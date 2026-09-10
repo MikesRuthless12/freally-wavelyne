@@ -642,7 +642,6 @@
     "pickForGroup": "Pilih perangkat ini untuk sebuah grup",
     "rack": "Rak perangkat",
     "recipe": "Resep",
-    "recipeApply_one": "Pindahkan {{count}} kontrol",
     "recipeApply_other": "Pindahkan {{count}} kontrol",
     "recipeCopied": "Tersalin",
     "recipeCopy": "Salin",
@@ -966,6 +965,7 @@
     "loudnessCaption": "Apa yang akan dilakukan tiap layanan pada master ini",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Mengukur master terhadap apa yang dilakukan tiap layanan padanya. Memakan CPU selama aktif.",
+    "loudnessIncomplete": "Pengukur tertinggal, jadi sebagian audio tidak pernah diukur. Pembacaan ini mencakup kurang dari seluruh sesi.",
     "loudnessIntegrated": "Terintegrasi",
     "loudnessOverPeak": "di atas batas puncak mereka",
     "loudnessPlatform": "Layanan",
@@ -1384,15 +1384,18 @@
     "restore": "Kembalikan"
   },
   "sessionCard": {
+    "clips_other": "{{count}} klip",
     "close": "Tutup",
+    "codeTooLong": "Kode ruang ini terlalu panjang untuk gambar, dan memaksanya muat akan menerbitkan alamat jaringanmu. Bagikan kodenya secara terpisah.",
     "copy": "Salin",
     "copyUnavailable": "Platform ini tidak mengizinkan Ronin menaruh gambar di papan klip. Gunakan Simpan.",
     "includeRoomCode": "Sertakan kode ruang",
     "noRoom": "Tidak ada ruang terbuka, jadi tidak ada kode.",
     "preview": "Pratinjau kartu yang akan disimpan",
-    "roomCodeWarning": "Perlakukan seperti kata sandi — siapa pun yang melihatnya bisa bergabung.",
+    "roomCodeWarning": "Perlakukan ini seperti kata sandi — siapa pun yang melihatnya bisa bergabung, dan kode ini juga memuat alamat jaringanmu.",
     "save": "Simpan",
     "saved": "Tersimpan.",
-    "title": "Kartu sesi"
+    "title": "Kartu sesi",
+    "tracks_other": "{{count}} trek"
   }
 }

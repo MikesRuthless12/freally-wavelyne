@@ -32,9 +32,9 @@ import {
 } from '../../state/sessionCard';
 import { useModalKeys } from '../motion/useModal';
 
-import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard } from './drawCard';
+import { CARD_HEIGHT, CARD_WIDTH, SCALE_KEYS, drawSessionCard, fitsOnCard } from './drawCard';
 
-import type { Card, Palette } from './drawCard';
+import type { Card, Labels, Palette } from './drawCard';
 
 /**
  * Reads the card's colours from the running theme, so it matches the app.
@@ -61,11 +61,18 @@ export function SessionCard() {
   const facts = useSessionCard((state) => state.facts);
   const includeRoomCode = useSessionCard((state) => state.includeRoomCode);
   const problem = useSessionCard((state) => state.problem);
-  const savedTo = useSessionCard((state) => state.savedTo);
+  const saved = useSessionCard((state) => state.saved);
   // ⚠ The code the room actually holds. `null` when there is no room, which is
   // why the toggle is disabled rather than hidden — a producer who expected it
   // should be told why it is not there.
   const roomCode = useRoom((state) => state.code);
+  // ⛔⛔ **A ROOM CODE IS THE WHOLE SDP OFFER, AND IT CARRIES THE PRODUCER'S
+  // PUBLIC IP.** `ronin_link::code` says so in its own header. A few kilobytes
+  // cannot go on a 1200-pixel picture, and making it fit would publish that
+  // address permanently on the one artefact meant to be posted in public — so
+  // the toggle is offered only for a code short enough to read off the card.
+  // See `MAX_CODE_CHARS_ON_CARD`.
+  const codeFits = fitsOnCard(roomCode);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [copyRefused, setCopyRefused] = useState<string | null>(null);
 
@@ -76,12 +83,28 @@ export function SessionCard() {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     const card: Card = {
-      ...facts,
-      // ⛔ The one place a room code can enter a card. Off by default.
-      roomCode: includeRoomCode ? (roomCode ?? null) : null,
+      bpm: facts.bpm,
+      scaleRoot: facts.scaleRoot,
+      seconds: facts.seconds,
+      shape: facts.shape,
+      // ⛔ The one place a room code can enter a card, and it is gated twice:
+      // the producer asked for it, AND it is short enough to be readable.
+      roomCode: includeRoomCode && codeFits ? (roomCode ?? null) : null,
     };
-    drawSessionCard(context, card, palette());
-  }, [open, facts, includeRoomCode, roomCode]);
+    // ⛔ **The card's words come from the same keys the app's own surfaces
+    // draw.** `editor.kinds.<kind>` is what the scale picker renders, so a
+    // German producer's card says *Harmonisch Moll* exactly as their picker
+    // does. ⚠ It used to hold its own English switch and disagree with every
+    // other surface — on the one artefact designed to be posted publicly.
+    const labels: Labels = {
+      // ⛔ `SCALE_KEYS` rather than a template literal: a fourteenth scale kind
+      // must be a compile error here, not a raw key painted onto a public PNG.
+      scale: t(SCALE_KEYS[facts.scaleKind]),
+      tracks: t('sessionCard.tracks', { count: facts.tracks }),
+      clips: t('sessionCard.clips', { count: facts.clips }),
+    };
+    drawSessionCard(context, card, palette(), labels);
+  }, [open, facts, includeRoomCode, roomCode, codeFits, t]);
 
   if (!open) return null;
 
@@ -149,8 +172,8 @@ export function SessionCard() {
         <label className="ronin-card-toggle">
           <input
             type="checkbox"
-            checked={includeRoomCode}
-            disabled={roomCode === null}
+            checked={includeRoomCode && codeFits}
+            disabled={!codeFits}
             data-testid="session-card-room-code"
             onChange={(event) => {
               setIncludeRoomCode(event.target.checked);
@@ -158,7 +181,11 @@ export function SessionCard() {
           />
           <span>{t('sessionCard.includeRoomCode')}</span>
           <span className="ronin-card-warning" data-testid="session-card-warning">
-            {roomCode === null ? t('sessionCard.noRoom') : t('sessionCard.roomCodeWarning')}
+            {roomCode === null
+              ? t('sessionCard.noRoom')
+              : codeFits
+                ? t('sessionCard.roomCodeWarning')
+                : t('sessionCard.codeTooLong')}
           </span>
         </label>
 
@@ -179,7 +206,7 @@ export function SessionCard() {
             {copyRefused}
           </p>
         )}
-        {savedTo !== undefined && (
+        {saved && (
           <p role="status" className="ronin-card-warning" data-testid="session-card-saved">
             {t('sessionCard.saved')}
           </p>

@@ -22,14 +22,23 @@ interface SessionCardStore {
   includeRoomCode: boolean;
   /** Whatever the save refused, in its own words. */
   problem?: string | undefined;
-  /** Where it was written, for the confirmation. */
-  savedTo?: string | undefined;
+  /**
+   * ⛔ **That it was written, not where.**
+   *
+   * ⚠ This held the full path and the dialog showed only "Saved." — so a
+   * filesystem path sat in the store of the one feature whose entire premise is
+   * that no path can reach the artefact. § F-31 forbids a path on the card; a
+   * path in the state behind it is a leak waiting for the next person who wants
+   * to show a nice confirmation.
+   */
+  saved: boolean;
 }
 
 export const useSessionCard = create<SessionCardStore>(() => ({
   open: false,
   facts: null,
   includeRoomCode: false,
+  saved: false,
 }));
 
 /** Test seam. */
@@ -39,7 +48,7 @@ export function resetSessionCardForTest(): void {
     facts: null,
     includeRoomCode: false,
     problem: undefined,
-    savedTo: undefined,
+    saved: false,
   });
 }
 
@@ -51,7 +60,7 @@ export async function openSessionCard(): Promise<void> {
     open: true,
     includeRoomCode: false,
     problem: undefined,
-    savedTo: undefined,
+    saved: false,
   });
   const facts = await callBackend<SessionCardFacts>('session_card_facts');
   useSessionCard.setState({ facts: facts ?? null });
@@ -74,19 +83,25 @@ export function setIncludeRoomCode(include: boolean): void {
  * § F-31 forbids uploading anything and nothing on this path can.
  */
 export async function saveSessionCard(png: Uint8Array): Promise<void> {
+  // ⚠ The backend answers with the path it wrote, or `null` for a cancelled
+  // picker. Only the DIFFERENCE is kept — see `saved`.
   const { value, error } = await callBackendResult<string | null>('session_card_save', {
     // ⚠ A plain array: Tauri's IPC is JSON and a `Uint8Array` does not survive it.
     png: Array.from(png),
     suggested: 'session-card',
   });
   if (error !== undefined) {
-    useSessionCard.setState({ problem: error, savedTo: undefined });
+    useSessionCard.setState({ problem: error, saved: false });
     return;
   }
   // ⚠ `null` means the producer cancelled the picker, which is not a failure and
-  // must not be reported as one.
+  // must not be reported as one — and is not a save either.
   useSessionCard.setState({
-    savedTo: value ?? undefined,
+    // ⛔ **A path, or it did not happen.** `value !== null` was true for
+    // `undefined` too — which is what `callBackendResult` answers when there is
+    // no backend at all — so the dialog said "Saved." in a browser-only render
+    // where no picker had opened and no file had been written.
+    saved: typeof value === 'string',
     problem: undefined,
   });
 }

@@ -39,9 +39,14 @@ pub struct MaskingCell {
     pub a: u32,
     /// The higher meter slot.
     pub b: u32,
-    /// The worst band's index, or `null` when no band is implicated.
-    pub band: Option<u32>,
-    /// That band's centre frequency, for the label.
+    /// ⛔ **That band's centre frequency, for the label.** `0` when no band is
+    /// implicated, which only happens on a cell that is `known: false` — the
+    /// panel draws those as unheard and never reads this.
+    ///
+    /// ⚠ **The band INDEX used to travel beside this and nothing read it.** The
+    /// panel labels a cell in hertz; an ISO band number is an implementation
+    /// detail of the reduction. It is still computed — it is how `colliding` is
+    /// matched — it just does not cross the wire.
     pub centre_hz: f64,
     /// The smoothed score, 0 to 1.
     pub score: f64,
@@ -73,6 +78,25 @@ pub struct MaskingView {
     pub cells: Vec<MaskingCell>,
 }
 
+impl MaskingView {
+    /// ⛔ **The radar switched off.**
+    ///
+    /// ⚠ **One place, because it was written out by hand in three.** A literal
+    /// per call site is a field that gets added to the struct and forgotten in
+    /// two of them — and the field most likely to be forgotten is the one that
+    /// says a number is not to be trusted.
+    #[must_use]
+    pub fn off() -> Self {
+        Self {
+            on: false,
+            behind: 0,
+            dropped: 0,
+            slots: 0,
+            cells: Vec::new(),
+        }
+    }
+}
+
 /// ⛔ **One transform per watched track, plus the buffers they need.**
 pub struct MaskingWorker {
     analysers: Vec<Analyser>,
@@ -100,14 +124,6 @@ impl MaskingWorker {
         }
     }
 
-    /// ⛔ **How many slots fell behind their ring on the last step.** Non-zero
-    /// means the worker is not keeping up and the numbers are stale — the panel
-    /// is entitled to say so rather than draw a confident matrix.
-    #[must_use]
-    pub const fn behind(&self) -> usize {
-        self.behind
-    }
-
     /// ⛔ **One tick: read every tap, transform it, advance the radar by `dt`.**
     ///
     /// ⚠ `dt` is wall-clock seconds since the last step, not a frame count, so
@@ -116,23 +132,31 @@ impl MaskingWorker {
     pub fn step(&mut self, taps: &Taps, radar: &mut Radar, dt: f64) {
         self.behind = 0;
         for slot in 0..self.analysers.len() {
-            let Some(read) = taps.read(slot, &mut self.window, self.cursors[slot]) else {
+            // ⛔ **Ask before copying.** One atomic load says whether this slot
+            // has anything new; the read below copies 4,096 samples. Doing it
+            // the other way round memcpy'd the whole bank every tick and then
+            // threw most of it away — at thirty-two slots and ten ticks a second
+            // that is ~5 MB/s moved to answer a question a `u64` answers.
+            let Some(written) = taps.written(slot) else {
                 continue;
             };
             // ⛔ Nothing has ever been written here. Leave it Unknown — see the
             // module header for why `filled` cannot answer this.
-            if read.cursor == 0 {
+            if written == 0 {
                 self.energies[slot] = BandEnergies::default();
                 continue;
-            }
-            if read.skipped > 0 {
-                self.behind += 1;
             }
             // ⚠ Nothing new since the last look: keep the previous reduction
             // rather than re-transforming the same samples, which would only cost
             // CPU to produce the same answer.
-            if read.cursor == self.cursors[slot] {
+            if written == self.cursors[slot] {
                 continue;
+            }
+            let Some(read) = taps.read(slot, &mut self.window, self.cursors[slot]) else {
+                continue;
+            };
+            if read.skipped > 0 {
+                self.behind += 1;
             }
             self.cursors[slot] = read.cursor;
             let analyser = &mut self.analysers[slot];
@@ -164,22 +188,50 @@ impl MaskingWorker {
         let colliding = radar.collisions();
         let mut cells = Vec::new();
         let slots = self.analysers.len();
-        for a in 0..slots {
-            for b in (a + 1)..slots {
+        // ⛔⛔ **ONLY SLOTS THE SESSION ACTUALLY USES.**
+        //
+        // ▶ `slots` is the BANK size — `MAX_RADAR_CHANNELS`, always 32, whatever
+        // the session holds. A four-track session leaves twenty-eight rings
+        // untouched, and a pair of untouched slots is `known: false` with no
+        // band. ⛔ So the fix for the inverted skip below, on its own, emitted
+        // **490 phantom cells** — `Slot 12 · Slot 19 — not heard yet` — five
+        // times a second, and buried the six real pairs under them.
+        //
+        // ⚠ `written > 0` is the honest signal that a slot exists: the audio
+        // thread pushes every rendered channel, silent or not, so a track that
+        // is present has a written ring and a slot past the session never does.
+        // It is the same signal `step` uses to leave a slot Unknown.
+        let live: Vec<usize> = (0..slots)
+            .filter(|slot| taps.written(*slot).is_some_and(|written| written > 0))
+            .collect();
+        for (index, &a) in live.iter().enumerate() {
+            for &b in &live[index + 1..] {
                 let known = self.presence_of(a) == Presence::Heard
                     && self.presence_of(b) == Presence::Heard;
                 let worst = radar.worst_band(a, b);
-                // ⚠ Nothing heard and nothing found: not worth a cell.
-                if !known && worst.is_none() {
+                // ⛔⛔ **THIS TEST WAS THE WRONG WAY ROUND AND IT COST BOTH
+                // HALVES OF THE FEATURE.**
+                //
+                // ▶ It read `!known && worst.is_none()`, so:
+                //   1. every **clean, heard** pair was emitted as a zero — all
+                //      496 of them for a 32-track session, ten times a second,
+                //      against a header that promises exactly the opposite; and
+                //   2. every **unheard** pair was DROPPED, because nothing has
+                //      been heard means no band scores above zero. Those are
+                //      precisely the cells [[ronin-a-correction-only-subtracts]]
+                //      exists for: a pair nobody has listened to must read as
+                //      unknown, and instead it did not appear at all — which the
+                //      panel draws as clean.
+                //
+                // ⚠ A cell earns its place by having something to SAY: a band is
+                // implicated, or a side has not been heard.
+                if known && worst.is_none() {
                     continue;
                 }
-                let (band, score) = worst.map_or((None, 0.0), |(band, score)| {
-                    #[allow(clippy::cast_possible_truncation)]
-                    (Some(band as u32), score)
-                });
+                let (band, score) = worst.map_or((None, 0.0), |(band, score)| (Some(band), score));
                 let centre_hz = band.map_or(0.0, |index| {
                     ronin_dsp::analysis::BAND_CENTRES_HZ
-                        .get(index as usize)
+                        .get(index)
                         .copied()
                         .unwrap_or(0.0)
                 });
@@ -187,16 +239,16 @@ impl MaskingWorker {
                 cells.push(MaskingCell {
                     a: a as u32,
                     b: b as u32,
-                    band,
                     centre_hz,
                     score,
                     known,
                     colliding: colliding
                         .iter()
-                        .any(|c| c.a == a && c.b == b && Some(c.band as u32) == band),
+                        .any(|c| c.a == a && c.b == b && Some(c.band) == band),
                 });
             }
         }
+        drop(live);
         cells.sort_by(|x, y| {
             y.score
                 .partial_cmp(&x.score)
@@ -309,18 +361,110 @@ mod tests {
         let mut worker = MaskingWorker::new(2, 48_000.0);
         let mut radar = Radar::new(2);
         let block = tone(1_000.0, 0.1, WINDOW, 48_000.0);
+        // ⛔ **BOTH slots are rendered — one carries music, the other silence.**
+        //
+        // ⚠ This used to push slot 0 only, so slot 1 was not a track at all and
+        // `view` (rightly) had no pair to report. The real half-known case is a
+        // track that EXISTS and has not been heard: a muted part, or one that
+        // has not come in yet. That is what a producer sees, and it must read
+        // "not heard yet" rather than "does not clash with anything".
+        let silence = vec![0.0_f32; WINDOW];
         for _ in 0..10 {
             taps.push(0, &block);
+            taps.push(1, &silence);
             worker.step(&taps, &mut radar, 0.1);
         }
+        assert_eq!(worker.presence_of(0), Presence::Heard);
+        assert_eq!(
+            worker.presence_of(1),
+            Presence::Unknown,
+            "a silent track was reported as heard"
+        );
         let view = worker.view(&taps, &radar);
         assert!(view.on);
+        // ⛔⛔ **THIS ASSERTION WAS VACUOUS AND THE BUG IT MISSED WAS THE ONE IT
+        // WAS WRITTEN FOR.** `view` dropped every unheard pair, so `cells` was
+        // EMPTY and the loop below asserted nothing at all — a green over a
+        // panel that drew an unlistened pair as clean. ⚠ The count comes first
+        // now, so an empty matrix can never pass again.
+        assert_eq!(
+            view.cells.len(),
+            1,
+            "the one pair in a two-slot session did not reach the panel"
+        );
         for cell in &view.cells {
             assert!(
                 !cell.known,
                 "a pair with an unheard side was reported as known: {cell:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_clean_heard_pair_is_left_out_rather_than_sent_as_a_zero() {
+        // ⛔ The other half of the same condition, and the reason the header
+        // promises a sparse matrix. Two tracks seven octaves apart have nothing
+        // to say to each other; a 32-track session emitting all 496 of those ten
+        // times a second is ~200 KB/s of IPC to draw nothing.
+        let taps = Taps::new();
+        taps.set_enabled(true);
+        let mut worker = MaskingWorker::new(2, 48_000.0);
+        let mut radar = Radar::new(2);
+        let low = tone(80.0, 0.1, WINDOW, 48_000.0);
+        let high = tone(8_000.0, 0.1, WINDOW, 48_000.0);
+        for _ in 0..40 {
+            taps.push(0, &low);
+            taps.push(1, &high);
+            worker.step(&taps, &mut radar, 0.1);
+        }
+        // ⚠ Both sides ARE heard — this is not the unknown case.
+        assert_eq!(worker.presence_of(0), Presence::Heard);
+        assert_eq!(worker.presence_of(1), Presence::Heard);
+        assert!(
+            worker.view(&taps, &radar).cells.is_empty(),
+            "a clean pair was sent as a zero: {:?}",
+            worker.view(&taps, &radar).cells
+        );
+    }
+
+    #[test]
+    fn empty_slots_in_the_bank_never_become_cells() {
+        // ⛔⛔ **THE BANK IS ALWAYS 32 SLOTS; A SESSION IS NOT.**
+        //
+        // ▶ `masking_enable` builds the worker with `taps.slots()` —
+        // `MAX_RADAR_CHANNELS`, whatever the session holds. A four-track session
+        // leaves twenty-eight rings untouched, and an untouched pair is
+        // `known: false` with no band. ⛔ Reporting those would put **490
+        // phantom rows** — `Slot 12 · Slot 19 — not heard yet` — in front of a
+        // producer five times a second and bury the six real pairs under them.
+        //
+        // ⚠ This is a full-size bank with only two slots fed, which is the
+        // shipped shape. The other tests in this file build two-slot workers and
+        // cannot see it.
+        let taps = Taps::new();
+        taps.set_enabled(true);
+        let slots = taps.slots();
+        assert!(slots >= 8, "a bank of {slots} cannot exercise this");
+        let mut worker = MaskingWorker::new(slots, 48_000.0);
+        let mut radar = Radar::new(slots);
+
+        let block = tone(1_000.0, 0.1, WINDOW, 48_000.0);
+        for _ in 0..40 {
+            taps.push(0, &block);
+            taps.push(1, &block);
+            worker.step(&taps, &mut radar, 0.1);
+        }
+
+        let view = worker.view(&taps, &radar);
+        assert_eq!(
+            view.cells.len(),
+            1,
+            "a {slots}-slot bank with two live tracks produced {} cells",
+            view.cells.len()
+        );
+        let cell = &view.cells[0];
+        assert_eq!((cell.a, cell.b), (0, 1));
+        assert!(cell.known, "the one live pair was not reported as heard");
     }
 
     #[test]

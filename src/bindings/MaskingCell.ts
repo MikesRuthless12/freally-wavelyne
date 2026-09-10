@@ -13,11 +13,14 @@ a: number,
  */
 b: number, 
 /**
- * The worst band's index, or `null` when no band is implicated.
- */
-band: number | null, 
-/**
- * That band's centre frequency, for the label.
+ * ⛔ **That band's centre frequency, for the label.** `0` when no band is
+ * implicated, which only happens on a cell that is `known: false` — the
+ * panel draws those as unheard and never reads this.
+ *
+ * ⚠ **The band INDEX used to travel beside this and nothing read it.** The
+ * panel labels a cell in hertz; an ISO band number is an implementation
+ * detail of the reduction. It is still computed — it is how `colliding` is
+ * matched — it just does not cross the wire.
  */
 centreHz: number, 
 /**

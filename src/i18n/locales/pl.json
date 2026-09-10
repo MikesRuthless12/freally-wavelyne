@@ -642,8 +642,10 @@
     "pickForGroup": "Wybierz to urządzenie do grupy",
     "rack": "Regał urządzeń",
     "recipe": "Przepis",
-    "recipeApply_one": "Przesuń {{count}} regulatorów",
-    "recipeApply_other": "Przesuń {{count}} regulatorów",
+    "recipeApply_few": "Przesuń {{count}} regulatory",
+    "recipeApply_many": "Przesuń {{count}} regulatorów",
+    "recipeApply_one": "Przesuń {{count}} regulator",
+    "recipeApply_other": "Przesuń {{count}} regulatory",
     "recipeCopied": "Skopiowano",
     "recipeCopy": "Kopiuj",
     "recipeNoChange": "Ten przepis to dokładnie to, czym już jest to urządzenie.",
@@ -966,6 +968,7 @@
     "loudnessCaption": "Co każda usługa zrobiłaby z tym masterem",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Mierzy master względem tego, co robi z nim każda usługa. Zużywa procesor, gdy jest włączone.",
+    "loudnessIncomplete": "Miernik nie nadążył, więc część dźwięku nigdy nie została zmierzona. Ten odczyt obejmuje mniej niż całą sesję.",
     "loudnessIntegrated": "Zintegrowana",
     "loudnessOverPeak": "powyżej ich limitu szczytu",
     "loudnessPlatform": "Usługa",
@@ -1384,15 +1387,24 @@
     "restore": "Przywróć"
   },
   "sessionCard": {
+    "clips_few": "{{count}} klipy",
+    "clips_many": "{{count}} klipów",
+    "clips_one": "{{count}} klip",
+    "clips_other": "{{count}} klipy",
     "close": "Zamknij",
+    "codeTooLong": "Ten kod pokoju jest za długi na obraz, a dopasowanie go opublikowałoby twój adres sieciowy. Udostępnij kod osobno.",
     "copy": "Kopiuj",
     "copyUnavailable": "Ta platforma nie pozwala Roninowi umieścić obrazu w schowku. Użyj Zapisz.",
     "includeRoomCode": "Dołącz kod pokoju",
     "noRoom": "Żaden pokój nie jest otwarty, więc nie ma kodu.",
     "preview": "Podgląd karty, która zostanie zapisana",
-    "roomCodeWarning": "Traktuj go jak hasło — każdy, kto go zobaczy, może dołączyć.",
+    "roomCodeWarning": "Traktuj to jak hasło — każdy, kto go zobaczy, może dołączyć, a kod zawiera też twój adres sieciowy.",
     "save": "Zapisz",
     "saved": "Zapisano.",
-    "title": "Karta sesji"
+    "title": "Karta sesji",
+    "tracks_few": "{{count}} ścieżki",
+    "tracks_many": "{{count}} ścieżek",
+    "tracks_one": "{{count}} ścieżka",
+    "tracks_other": "{{count}} ścieżki"
   }
 }

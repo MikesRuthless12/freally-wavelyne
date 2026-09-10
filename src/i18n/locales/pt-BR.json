@@ -642,7 +642,8 @@
     "pickForGroup": "Escolher este dispositivo para um grupo",
     "rack": "Rack de dispositivos",
     "recipe": "Receita",
-    "recipeApply_one": "Mover {{count}} controles",
+    "recipeApply_many": "Mover {{count}} controles",
+    "recipeApply_one": "Mover {{count}} controle",
     "recipeApply_other": "Mover {{count}} controles",
     "recipeCopied": "Copiado",
     "recipeCopy": "Copiar",
@@ -966,6 +967,7 @@
     "loudnessCaption": "O que cada serviço faria com este master",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Mede o master em relação ao que cada serviço faz com ele. Consome CPU enquanto está ligado.",
+    "loudnessIncomplete": "O medidor ficou para trás, então parte do áudio nunca foi medida. Esta leitura cobre menos do que a sessão inteira.",
     "loudnessIntegrated": "Integrada",
     "loudnessOverPeak": "acima do limite de pico deles",
     "loudnessPlatform": "Serviço",
@@ -1384,15 +1386,22 @@
     "restore": "Restaurar"
   },
   "sessionCard": {
+    "clips_many": "{{count}} clipes",
+    "clips_one": "{{count}} clipe",
+    "clips_other": "{{count}} clipes",
     "close": "Fechar",
+    "codeTooLong": "Este código de sala é longo demais para uma imagem, e ajustá-lo publicaria o seu endereço de rede. Compartilhe o código à parte.",
     "copy": "Copiar",
     "copyUnavailable": "Esta plataforma não deixa o Ronin colocar uma imagem na área de transferência. Use Salvar.",
     "includeRoomCode": "Incluir o código da sala",
     "noRoom": "Nenhuma sala aberta, então não há código.",
     "preview": "Uma prévia do cartão que será salvo",
-    "roomCodeWarning": "Trate como uma senha: quem vir pode entrar.",
+    "roomCodeWarning": "Trate isto como uma senha — quem vir pode entrar, e o código também contém o seu endereço de rede.",
     "save": "Salvar",
     "saved": "Salvo.",
-    "title": "Cartão da sessão"
+    "title": "Cartão da sessão",
+    "tracks_many": "{{count}} faixas",
+    "tracks_one": "{{count}} faixa",
+    "tracks_other": "{{count}} faixas"
   }
 }

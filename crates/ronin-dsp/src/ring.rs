@@ -94,6 +94,74 @@ impl SampleRing {
         self.written.store(start + 1, Ordering::Release);
     }
 
+    /// ⛔⛔ **THE LOSSLESS READ — for a consumer that must see every sample.**
+    ///
+    /// ▶ **Why this exists.** [`Self::read_latest`] hands back the newest
+    /// `out.len()` samples *whatever* `since` was, which is right for a spectrum
+    /// and **wrong for a measurement**. The loudness meter read a 4,096-sample
+    /// window ten times a second against a stream arriving at 4,800 — so about
+    /// 15% of the master never reached it and the K-weighting filter took a
+    /// splice discontinuity on every tick. ⛔ The integrated LUFS it printed was
+    /// not a BS.1770 measurement of the programme, and nothing said so.
+    ///
+    /// This fills `out` **forward from `since`** instead: oldest first,
+    /// contiguous, no gap. Call it in a loop until `filled` is zero to drain the
+    /// backlog. `skipped` is the samples that were overwritten before the
+    /// consumer got to them — genuine loss, and the caller is expected to say so
+    /// out loud rather than average over the hole.
+    ///
+    /// ⚠ **The returned `cursor` is how far YOU have consumed**, not where the
+    /// producer is — which is the difference that makes the loop terminate and
+    /// makes a partial take safe. It is still the value to pass back as `since`.
+    ///
+    /// ⛔ **Revalidated after the copy.** The producer can overwrite a slot
+    /// while this is reading it. The window is re-checked against the write
+    /// cursor afterwards and a read the producer lapped is **discarded and
+    /// counted** rather than returned as audio stitched from two moments. At the
+    /// rates this runs at it never fires; a measurement that silently averaged
+    /// torn samples would be exactly the kind of quiet wrong number this whole
+    /// feature exists to replace.
+    pub fn read_since(&self, out: &mut [f32], since: u64) -> ReadResult {
+        // ⛔ Acquire: pairs with the Release in `push`.
+        let cursor = self.written.load(Ordering::Acquire);
+        let capacity = self.capacity() as u64;
+        // Anything older than this has been written over already.
+        let oldest = cursor.saturating_sub(capacity);
+        let from = since.max(oldest);
+        let skipped = from.saturating_sub(since);
+        #[allow(clippy::cast_possible_truncation)]
+        let available = cursor.saturating_sub(from) as usize;
+        let wanted = out.len().min(available);
+        #[allow(clippy::cast_possible_truncation)]
+        let start = from as usize;
+        for (offset, slot) in out.iter_mut().take(wanted).enumerate() {
+            let index = start.wrapping_add(offset) & self.mask;
+            *slot = f32::from_bits(self.slots[index].load(Ordering::Relaxed));
+        }
+        for slot in out.iter_mut().skip(wanted) {
+            *slot = 0.0;
+        }
+        // ⛔ Did the producer lap us mid-copy? See the doc comment.
+        let after = self.written.load(Ordering::Acquire);
+        let lapped = after.saturating_sub(from).saturating_sub(capacity);
+        if lapped > 0 {
+            for slot in out.iter_mut() {
+                *slot = 0.0;
+            }
+            return ReadResult {
+                // Resync to the oldest sample still standing.
+                cursor: after.saturating_sub(capacity),
+                filled: 0,
+                skipped: skipped + lapped,
+            };
+        }
+        ReadResult {
+            cursor: from + wanted as u64,
+            filled: wanted,
+            skipped,
+        }
+    }
+
     /// ⛔ **The consumer's call.** Fills `out` with the newest samples and says
     /// how many were passed over since `since`.
     ///
@@ -206,6 +274,123 @@ mod tests {
         let mut out = [0.0_f32; 3];
         ring.read_latest(&mut out, 0);
         assert_eq!(out, [2.0, 3.0, 4.0]);
+    }
+
+    #[test]
+    fn a_lossless_read_loses_nothing() {
+        // ⛔⛔ **THE PROPERTY THE LOUDNESS METER NEEDS AND `read_latest` DOES NOT
+        // HAVE.** A consumer draining in a loop must see every sample the
+        // producer wrote, once each, in order. This drives a stream four times
+        // the size of the reader's buffer through, which is exactly the shape
+        // that lost 15% of the master before.
+        let ring = SampleRing::new(1_024);
+        let mut seen: Vec<f32> = Vec::new();
+        let mut cursor = 0;
+        let mut out = [0.0_f32; 256];
+        for round in 0..8_u32 {
+            let block: Vec<f32> = (0..100).map(|n| (round * 100 + n) as f32).collect();
+            ring.push(&block);
+            loop {
+                let result = ring.read_since(&mut out, cursor);
+                assert_eq!(result.skipped, 0, "a caught-up reader lost samples");
+                cursor = result.cursor;
+                if result.filled == 0 {
+                    break;
+                }
+                seen.extend_from_slice(&out[..result.filled]);
+            }
+        }
+        let expected: Vec<f32> = (0..800).map(|n| n as f32).collect();
+        assert_eq!(seen.len(), 800, "the drain did not see every sample");
+        assert_eq!(
+            seen, expected,
+            "the samples arrived out of order or duplicated"
+        );
+    }
+
+    #[test]
+    fn the_same_stream_through_read_latest_loses_most_of_it() {
+        // ⛔⛔ **THE CONTROL.** This is not a test of `read_latest` — it is proof
+        // that the bug was real and that `read_since` is not a rename.
+        //
+        // ⚠ **The ratio is the shipped one.** The loudness meter read a
+        // 4,096-sample window against 4,800 samples arriving per tick, so the
+        // reader's buffer was SMALLER than one tick's audio. That is reproduced
+        // here as 256 against 400: whatever `since` says, `read_latest` returns
+        // the newest 256, and the 144 in between are never seen by anybody.
+        //
+        // ⚠ Every sample is a distinct value and they go into a set, so a
+        // duplicate cannot be mistaken for coverage — an earlier version of this
+        // test counted repeats and passed while measuring nothing.
+        let ring = SampleRing::new(1_024);
+        let mut seen = std::collections::BTreeSet::new();
+        let mut cursor = 0;
+        let mut out = [0.0_f32; 256];
+        for round in 0..8_u32 {
+            let block: Vec<f32> = (0..400).map(|n| (round * 400 + n + 1) as f32).collect();
+            ring.push(&block);
+            let result = ring.read_latest(&mut out, cursor);
+            cursor = result.cursor;
+            for sample in &out[..result.filled] {
+                seen.insert(sample.to_bits());
+            }
+        }
+        assert!(
+            seen.len() < 3_200,
+            "read_latest saw all 3,200 samples — it is no longer the lossy one"
+        );
+        // ⚠ And the same stream, drained losslessly, sees every one of them.
+        let ring = SampleRing::new(1_024);
+        let mut lossless = std::collections::BTreeSet::new();
+        let mut cursor = 0;
+        for round in 0..8_u32 {
+            let block: Vec<f32> = (0..400).map(|n| (round * 400 + n + 1) as f32).collect();
+            ring.push(&block);
+            loop {
+                let result = ring.read_since(&mut out, cursor);
+                cursor = result.cursor;
+                if result.filled == 0 {
+                    break;
+                }
+                for sample in &out[..result.filled] {
+                    lossless.insert(sample.to_bits());
+                }
+            }
+        }
+        assert_eq!(
+            lossless.len(),
+            3_200,
+            "the lossless drain missed {} samples the producer wrote",
+            3_200 - lossless.len()
+        );
+    }
+
+    #[test]
+    fn a_reader_that_falls_behind_is_told_exactly_how_much_it_lost() {
+        // ⛔ The honest half. A ring of 1,024 handed 3,000 samples has dropped
+        // the first 1,976 on the floor, and the reader must be told that rather
+        // than handed the tail as if it were the whole thing.
+        let ring = SampleRing::new(1_024);
+        ring.push(&vec![1.0; 3_000]);
+        let mut out = [0.0_f32; 256];
+        let result = ring.read_since(&mut out, 0);
+        assert_eq!(result.skipped, 3_000 - 1_024);
+        assert_eq!(result.filled, 256);
+        assert_eq!(result.cursor, (3_000 - 1_024) + 256);
+    }
+
+    #[test]
+    fn a_lossless_read_of_an_untouched_ring_reports_nothing_rather_than_zeros() {
+        // ⛔ `filled == 0`, so the caller feeds nothing to its meter. A reader
+        // that trusted a zero-filled buffer would measure silence that was never
+        // played — the same defect as the radar calling an unheard track clean.
+        let ring = SampleRing::new(64);
+        let mut out = [9.0_f32; 16];
+        let result = ring.read_since(&mut out, 0);
+        assert_eq!(result.filled, 0);
+        assert_eq!(result.cursor, 0);
+        assert_eq!(result.skipped, 0);
+        assert!(out.iter().all(|sample| *sample == 0.0));
     }
 
     #[test]

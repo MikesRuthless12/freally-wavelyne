@@ -262,7 +262,15 @@ fn a_muted_track_is_rendered_and_named_rather_than_silently_omitted() {
     let Some(channel) = rig.projection.channel_of(first) else {
         panic!("the first track has no channel");
     };
-    rig.mixer.set_mute(channel, true);
+    // ⚠ Written through the channel directly, the way `mixer.rs`'s own tests do.
+    // ⛔ There is deliberately no `set_mute` setter: `Channel::mute` is DERIVED
+    // from a project op (`mixer_set_mute` commits `TrackField::Muted` and
+    // reprojects), and a public setter beside it would be a seventh way to write
+    // a field whose authority is the project.
+    match rig.mixer.get_mut(channel) {
+        Some(strip) => strip.mute = true,
+        None => panic!("the first track has no channel to mute"),
+    }
 
     let report = rig.export(&into);
 
@@ -340,6 +348,88 @@ fn the_tempo_map_carries_the_projects_own_tempo() {
     );
 
     let _ = std::fs::remove_dir_all(&into);
+}
+
+#[test]
+fn a_project_name_cannot_escape_the_folder_the_producer_chose() {
+    // ⛔⛔ **THE SECURITY REVIEW FOUND THIS, AND THE TEST BELOW COULD NOT.**
+    //
+    // ▶ `a_track_named_with_slashes_does_not_escape_the_folder` drives *track*
+    // names — and it hands `export` an `into` path it built itself. The one line
+    // that derived `into` from attacker text lived in `main.rs`, outside its
+    // reach: `chosen.join(format!("{}.ronin.export", copy.name()))`, with the
+    // project name **raw**.
+    //
+    // ⚠ **The project name is attacker text.** `room_adopt_snapshot` takes a
+    // snapshot straight from the page; `Project::shared` clears `path`,
+    // `embedded` and `peaks_chunk` but not `name`; and the only constraint
+    // anywhere is a 512-byte length cap.
+    //
+    // ⛔ **On Windows `join` does not merely append.** An absolute or
+    // drive-prefixed name REPLACES the folder the producer picked in the native
+    // dialog — so `\\host\share\loot` would have opened an SMB session to a
+    // machine the attacker names and written the producer's rendered stems onto
+    // it. Every shape below is driven, not reasoned about.
+    let chosen = temp("folder-escape");
+
+    for hostile in [
+        "../../evil",
+        "..\\..\\evil",
+        "a/b",
+        "a\\b",
+        "C:\\Windows\\Temp\\loot",
+        "\\\\attacker.example\\share\\loot",
+        "C:relative",
+        "\\Windows\\loot",
+        "..",
+        ".",
+        "",
+        "   ",
+        "CON",
+        "nul",
+    ] {
+        let project = Project::new(AuthorId::nil(), hostile, 0);
+        let folder = companion::folder_in(&chosen, &project);
+
+        // ⛔ **It is INSIDE the chosen folder**, whatever the name said.
+        assert_eq!(
+            folder.parent(),
+            Some(chosen.as_path()),
+            "the name {hostile:?} moved the export out of the chosen folder: {folder:?}"
+        );
+
+        // ⛔ **And the leaf is ONE component** — not a path that
+        // `create_dir_all` would walk.
+        let leaf = folder
+            .file_name()
+            .unwrap_or_else(|| panic!("{hostile:?} produced no leaf at all: {folder:?}"));
+        let leaf = leaf.to_string_lossy();
+        assert!(
+            !leaf.contains('/') && !leaf.contains('\\') && !leaf.contains(".."),
+            "the name {hostile:?} left a path in the leaf: {leaf:?}"
+        );
+        assert!(
+            leaf.ends_with(".ronin.export"),
+            "the name {hostile:?} lost the suffix: {leaf:?}"
+        );
+        assert_eq!(
+            std::path::Path::new(&*leaf).components().count(),
+            1,
+            "the name {hostile:?} made the leaf more than one component: {leaf:?}"
+        );
+    }
+
+    // ⚠ **Anti-vacuity: an ordinary name still reads as itself.** A scrub that
+    // returned a constant would pass every assertion above.
+    let ordinary = Project::new(AuthorId::nil(), "Night Drive", 0);
+    let folder = companion::folder_in(&chosen, &ordinary);
+    assert_eq!(
+        folder
+            .file_name()
+            .map(|leaf| leaf.to_string_lossy().into_owned()),
+        Some("Night Drive.ronin.export".to_owned()),
+        "a perfectly good project name was mangled"
+    );
 }
 
 #[test]

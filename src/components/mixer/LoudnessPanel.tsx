@@ -46,6 +46,19 @@ export function LoudnessPanel() {
       data-testid="loudness-panel"
       aria-label={t('mixer.loudness')}
     >
+      {/* ⛔⛔ **AN INCOMPLETE INTEGRATION IS NOT A BS.1770 MEASUREMENT.** The
+          meter reads the master's tap ring; if it ever falls behind, audio is
+          overwritten before it is measured and the LUFS figure below stands for
+          less music than was played. ⚠ § F-17's whole premise is that these
+          numbers mean what they say, so the panel says when one does not — the
+          figure stays visible and qualified rather than vanishing, because a
+          producer needs to know it is there AND that it is short. */}
+      {!view.complete && (
+        <p role="status" className="ronin-loudness-warning" data-testid="loudness-incomplete">
+          {t('mixer.loudnessIncomplete')}
+        </p>
+      )}
+
       <dl className="ronin-loudness-figures">
         <div>
           <dt>{t('mixer.loudnessIntegrated')}</dt>

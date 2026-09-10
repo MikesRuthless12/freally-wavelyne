@@ -642,7 +642,6 @@
     "pickForGroup": "Chọn thiết bị này cho một nhóm",
     "rack": "Giá thiết bị",
     "recipe": "Công thức",
-    "recipeApply_one": "Chuyển {{count}} núm điều khiển",
     "recipeApply_other": "Chuyển {{count}} núm điều khiển",
     "recipeCopied": "Đã sao chép",
     "recipeCopy": "Sao chép",
@@ -966,6 +965,7 @@
     "loudnessCaption": "Mỗi dịch vụ sẽ làm gì với bản master này",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Đo bản master so với những gì mỗi dịch vụ làm với nó. Tốn CPU khi đang bật.",
+    "loudnessIncomplete": "Bộ đo bị chậm nên một phần âm thanh chưa từng được đo. Số liệu này bao gồm ít hơn toàn bộ phiên làm việc.",
     "loudnessIntegrated": "Tích hợp",
     "loudnessOverPeak": "vượt trần đỉnh của họ",
     "loudnessPlatform": "Dịch vụ",
@@ -1384,15 +1384,18 @@
     "restore": "Khôi phục"
   },
   "sessionCard": {
+    "clips_other": "{{count}} đoạn",
     "close": "Đóng",
+    "codeTooLong": "Mã phòng này quá dài để đặt lên ảnh, và việc ép cho vừa sẽ công khai địa chỉ mạng của bạn. Hãy chia sẻ mã riêng.",
     "copy": "Sao chép",
     "copyUnavailable": "Nền tảng này không cho Ronin đặt ảnh vào bảng nhớ tạm. Hãy dùng Lưu.",
     "includeRoomCode": "Kèm mã phòng",
     "noRoom": "Không có phòng nào đang mở nên không có mã.",
     "preview": "Xem trước thẻ sẽ được lưu",
-    "roomCodeWarning": "Hãy coi nó như mật khẩu — ai thấy đều có thể tham gia.",
+    "roomCodeWarning": "Hãy coi đây như mật khẩu — ai nhìn thấy đều có thể tham gia, và mã này cũng chứa địa chỉ mạng của bạn.",
     "save": "Lưu",
     "saved": "Đã lưu.",
-    "title": "Thẻ phiên"
+    "title": "Thẻ phiên",
+    "tracks_other": "{{count}} track"
   }
 }

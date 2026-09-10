@@ -30,6 +30,17 @@ lra: number | null,
  */
 truePeakDbtp: number | null, 
 /**
+ * ⛔⛔ **Whether every sample the master played reached this meter.**
+ *
+ * ▶ BS.1770 integrates over the whole programme. A figure computed from a
+ * *sample* of the programme is a different quantity wearing the same units,
+ * and § F-17's whole premise is that the number means what it says. ⚠ This
+ * is `false` when the worker fell behind its ring and audio was overwritten
+ * before it was measured — the panel says so rather than printing a LUFS
+ * figure that quietly stands for less music than was played.
+ */
+complete: boolean, 
+/**
  * The table, one row per platform.
  */
 platforms: Array<PlatformRow>, 

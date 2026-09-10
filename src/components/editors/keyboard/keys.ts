@@ -18,6 +18,8 @@
  * feature, if the feature arrives.
  */
 
+import { pitchClassName } from '../../../lib/notes';
+
 /** Semitones of the white keys within one octave: C D E F G A B. */
 export const WHITE_SEMIS = [0, 2, 4, 5, 7, 9, 11] as const;
 
@@ -210,6 +212,5 @@ export function clampStart(startNote: number, octaves: number): number {
  * matters more than the choice itself.
  */
 export function noteName(note: number): string {
-  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  return `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
+  return `${pitchClassName(note)}${Math.floor(note / 12) - 1}`;
 }

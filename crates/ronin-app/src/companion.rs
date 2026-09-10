@@ -55,7 +55,7 @@ use ronin_explorer::smf::{OutNote, OutSong, OutTrack};
 use ronin_project::project::Project;
 use ronin_project::track::TrackKind;
 
-use crate::bounce::{song_frames, BounceError, Stem};
+use crate::bounce::{BounceError, Stem};
 use crate::playback::Playback;
 
 /// What a finished export produced, for the panel to report.
@@ -101,30 +101,47 @@ fn numbered(index: usize, total: usize, name: &str, extension: &str) -> String {
 
 /// ⛔ **A file name a producer's operating system will actually accept.**
 ///
-/// ⚠ Track names are free text and travel to somebody else's machine. This keeps
-/// letters, digits, spaces, hyphens and underscores, and trims the trailing dots
-/// and spaces Windows silently removes — the same rule `takewire::file_name`
-/// applies to a take arriving over a room, for the same reason.
+/// ⚠ [`crate::takewire::safe_stem`] is the rule, shared with the take wire and
+/// the session card. ⛔ It was written out here character for character, and the
+/// three copies had already drifted on the length cap.
 fn safe(name: &str) -> String {
-    let mut out: String = name
-        .chars()
-        .map(|c| {
-            if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' {
-                c
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    while out.ends_with('.') || out.ends_with(' ') {
-        out.pop();
-    }
-    let trimmed = out.trim().to_owned();
-    if trimmed.is_empty() {
-        "part".to_owned()
-    } else {
-        trimmed
-    }
+    crate::takewire::safe_stem(name, crate::takewire::MAX_TAKE_NAME_CHARS, "part")
+}
+
+/// ⛔⛔ **WHERE AN EXPORT GOES — and the ONLY way to work it out.**
+///
+/// ▶ **`main.rs` built this itself and used the project name RAW.** Every
+/// *track* name that becomes a filename goes through [`safe`]; the project name,
+/// which becomes a whole **path component of the destination**, did not. ⛔ The
+/// name is arbitrary attacker text: `room_adopt_snapshot` takes a snapshot
+/// straight from the page, `Project::shared` deliberately clears `path`,
+/// `embedded` and `peaks_chunk` but **not** `name`, and the only constraint
+/// anywhere is a 512-byte length cap.
+///
+/// # ⛔ On Windows this is worse than `..`
+///
+/// `Path::join` does not merely append. Per `PathBuf::push`:
+/// - `..\..\x` — resolved by `create_dir_all`, so the export escapes the folder
+///   the producer picked.
+/// - `C:\Windows\Temp\x` or `\\attacker.example\share\loot` — prefix **and**
+///   root, so the join **discards the chosen folder entirely**. The producer's
+///   dialog choice is ignored and a UNC name opens an SMB session to a machine
+///   the attacker names, carrying the producer's Windows credentials and then
+///   their fully rendered stems.
+/// - `C:foo` — a prefix with no root replaces `self` outright (drive-relative).
+/// - `\Windows\x` — a root with no prefix replaces everything but the drive.
+///
+/// ⚠ And a plain `/` from an entirely **benign** collaborator does the same
+/// thing quietly.
+///
+/// ▶ **So the caller does not get to build this path.** It hands over the folder
+/// the producer chose and the project; the leaf is scrubbed here, by the same
+/// rule every other name in the export follows, and
+/// `a_project_name_cannot_escape_the_folder_the_producer_chose` drives the whole
+/// list above at this function.
+#[must_use]
+pub fn folder_in(chosen: &Path, project: &Project) -> std::path::PathBuf {
+    chosen.join(format!("{}.ronin.export", safe(project.name())))
 }
 
 /// ⛔ **The tempo map, as plain text.**
@@ -259,11 +276,17 @@ pub fn export(
         rendered_muted: Vec::new(),
     };
 
+    // ⛔ **A copy with every mute cleared, so a muted part is rendered rather
+    // than handed over as a silent file that looks correct.**
+    //
+    // ⚠ **Built once, outside the loop.** It was rebuilt per track, and it does
+    // not depend on the track: the same whole mixer — every channel, every
+    // device chain — was deep-copied thirty-two times to export thirty-two
+    // stems, and every copy was identical.
+    let mut unmuted = mixer.clone();
+    unmuted.clear_mutes();
+
     for (index, track) in tracks.iter().enumerate() {
-        // ⛔ A copy with every mute cleared, so a muted part is rendered rather
-        // than handed over as a silent file that looks correct.
-        let mut unmuted = mixer.clone();
-        unmuted.clear_mutes();
         if let Some(channel) = projection.channel_of(track.id) {
             if mixer.get(channel).is_some_and(|c| c.mute) {
                 report.rendered_muted.push(track.name.clone());
@@ -314,6 +337,23 @@ pub fn export(
     if !midi_tracks.is_empty() {
         std::fs::create_dir_all(&midi_dir)?;
     }
+    // ⛔ **The per-track file borrows the song's header rather than copying it.**
+    //
+    // ⚠ **This was `..whole.clone()`, and `whole` GROWS.** Track *n* cloned the
+    // n−1 tracks already accumulated — every note of them — to write a file
+    // containing none of them. That is quadratic in the notes of the project:
+    // a thirty-track song copied its own MIDI about four hundred and fifty
+    // times to write thirty single-track files.
+    //
+    // ▶ The tempo and time-signature maps are what a single-track file needs
+    // from the song, and they do not change as tracks are added — so they are
+    // cloned ONCE here, before the loop, and reused.
+    let header = OutSong {
+        ppq: whole.ppq,
+        tempo: whole.tempo.clone(),
+        time_sig: whole.time_sig.clone(),
+        tracks: Vec::new(),
+    };
     for (index, track) in midi_tracks.iter().enumerate() {
         let part = OutTrack {
             name: track.name.clone(),
@@ -321,7 +361,9 @@ pub fn export(
         };
         let single = OutSong {
             tracks: vec![part.clone()],
-            ..whole.clone()
+            ppq: header.ppq,
+            tempo: header.tempo.clone(),
+            time_sig: header.time_sig.clone(),
         };
         let path = midi_dir.join(numbered(index, midi_tracks.len(), &track.name, "mid"));
         std::fs::write(path, ronin_explorer::smf::write(&single))?;
@@ -399,10 +441,4 @@ fn write_wav(path: &Path, stem: &Stem) -> Result<(), CompanionError> {
     )
     .map_err(|error| CompanionError::Io(std::io::Error::other(format!("{error}"))))?;
     Ok(())
-}
-
-/// How long the exported parts are, in frames — the same length for every one.
-#[must_use]
-pub fn export_frames(project: &Project, sample_rate: u32) -> usize {
-    song_frames(project, sample_rate)
 }

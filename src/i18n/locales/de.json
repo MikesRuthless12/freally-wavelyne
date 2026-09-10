@@ -966,6 +966,7 @@
     "loudnessCaption": "Was jeder Dienst mit diesem Master machen würde",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Misst den Master gegen das, was jeder Dienst mit ihm macht. Kostet CPU, solange es an ist.",
+    "loudnessIncomplete": "Das Messgerät kam nicht mit, daher wurde ein Teil des Audiomaterials nie gemessen. Dieser Wert deckt weniger als die gesamte Session ab.",
     "loudnessIntegrated": "Integriert",
     "loudnessOverPeak": "über deren Peak-Grenze",
     "loudnessPlatform": "Dienst",
@@ -1384,15 +1385,20 @@
     "restore": "Verkleinern"
   },
   "sessionCard": {
+    "clips_one": "{{count}} Clip",
+    "clips_other": "{{count}} Clips",
     "close": "Schließen",
+    "codeTooLong": "Dieser Raumcode ist zu lang für ein Bild, und ihn passend zu machen würde deine Netzwerkadresse veröffentlichen. Teile den Code separat.",
     "copy": "Kopieren",
     "copyUnavailable": "Diese Plattform lässt Ronin kein Bild in die Zwischenablage legen. Nutze stattdessen Speichern.",
     "includeRoomCode": "Raumcode einschließen",
     "noRoom": "Es ist kein Raum offen, also gibt es keinen Code.",
     "preview": "Eine Vorschau der Karte, die gespeichert wird",
-    "roomCodeWarning": "Behandle ihn wie ein Passwort — wer ihn sieht, kann beitreten.",
+    "roomCodeWarning": "Behandle ihn wie ein Passwort — wer ihn sieht, kann beitreten, und der Code enthält auch deine Netzwerkadresse.",
     "save": "Speichern",
     "saved": "Gespeichert.",
-    "title": "Session-Karte"
+    "title": "Session-Karte",
+    "tracks_one": "{{count}} Spur",
+    "tracks_other": "{{count}} Spuren"
   }
 }

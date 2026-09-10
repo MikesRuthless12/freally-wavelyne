@@ -966,6 +966,7 @@
     "loudnessCaption": "Her servisin bu master’a yapacağı",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Master’ı her servisin ona yaptığına göre ölçer. Açıkken işlemci harcar.",
+    "loudnessIncomplete": "Ölçer geri kaldı, bu yüzden sesin bir kısmı hiç ölçülmedi. Bu değer oturumun tamamından azını kapsıyor.",
     "loudnessIntegrated": "Bütünleşik",
     "loudnessOverPeak": "tepe sınırlarının üzerinde",
     "loudnessPlatform": "Servis",
@@ -1384,15 +1385,20 @@
     "restore": "Geri yükle"
   },
   "sessionCard": {
+    "clips_one": "{{count}} klip",
+    "clips_other": "{{count}} klip",
     "close": "Kapat",
+    "codeTooLong": "Bu oda kodu bir görsele sığmayacak kadar uzun ve sığdırmak ağ adresini yayınlar. Kodu ayrıca paylaş.",
     "copy": "Kopyala",
     "copyUnavailable": "Bu platform Ronin’in panoya görsel koymasına izin vermiyor. Bunun yerine Kaydet’i kullanın.",
     "includeRoomCode": "Oda kodunu ekle",
     "noRoom": "Açık bir oda yok, bu yüzden kod da yok.",
     "preview": "Kaydedilecek kartın önizlemesi",
-    "roomCodeWarning": "Bunu bir parola gibi görün — gören herkes katılabilir.",
+    "roomCodeWarning": "Bunu bir parola gibi düşün — gören herkes katılabilir ve kod ağ adresini de taşır.",
     "save": "Kaydet",
     "saved": "Kaydedildi.",
-    "title": "Oturum kartı"
+    "title": "Oturum kartı",
+    "tracks_one": "{{count}} parça",
+    "tracks_other": "{{count}} parça"
   }
 }

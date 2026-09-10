@@ -12,6 +12,8 @@
  * converts between them.
  */
 
+import { pitchClassName } from '../../../lib/notes';
+
 import type { EditorNote } from '../../../bindings/EditorNote';
 import type { Scale } from '../../../bindings/Scale';
 
@@ -106,9 +108,8 @@ export function isBlack(pitch: number): boolean {
  * preference later rather than a number sprinkled through the drawing.
  */
 export function pitchName(pitch: number): string {
-  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const octave = Math.floor(pitch / 12) - 1;
-  return `${names[((pitch % 12) + 12) % 12] ?? '?'}${octave}`;
+  return `${pitchClassName(pitch)}${octave}`;
 }
 
 /** How the roll is currently laid out. */

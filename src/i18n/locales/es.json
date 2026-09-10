@@ -642,7 +642,8 @@
     "pickForGroup": "Elegir este dispositivo para un grupo",
     "rack": "Rack de dispositivos",
     "recipe": "Receta",
-    "recipeApply_one": "Mover {{count}} controles",
+    "recipeApply_many": "Mover {{count}} controles",
+    "recipeApply_one": "Mover {{count}} control",
     "recipeApply_other": "Mover {{count}} controles",
     "recipeCopied": "Copiado",
     "recipeCopy": "Copiar",
@@ -966,6 +967,7 @@
     "loudnessCaption": "Lo que cada servicio le haría a este máster",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Mide el máster frente a lo que cada servicio le hace. Consume CPU mientras está activo.",
+    "loudnessIncomplete": "El medidor se quedó atrás, así que parte del audio nunca se midió. Esta lectura abarca menos que la sesión completa.",
     "loudnessIntegrated": "Integrada",
     "loudnessOverPeak": "por encima de su límite de pico",
     "loudnessPlatform": "Servicio",
@@ -1384,15 +1386,22 @@
     "restore": "Restaurar"
   },
   "sessionCard": {
+    "clips_many": "{{count}} clips",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
     "close": "Cerrar",
+    "codeTooLong": "Este código de sala es demasiado largo para una imagen, y ajustarlo publicaría tu dirección de red. Comparte el código aparte.",
     "copy": "Copiar",
     "copyUnavailable": "Esta plataforma no permite que Ronin ponga una imagen en el portapapeles. Usa Guardar.",
     "includeRoomCode": "Incluir el código de sala",
     "noRoom": "No hay ninguna sala abierta, así que no hay código.",
     "preview": "Una vista previa de la tarjeta que se guardará",
-    "roomCodeWarning": "Trátalo como una contraseña: quien lo vea puede entrar.",
+    "roomCodeWarning": "Trátalo como una contraseña: cualquiera que lo vea puede unirse, y el código también contiene tu dirección de red.",
     "save": "Guardar",
     "saved": "Guardada.",
-    "title": "Tarjeta de sesión"
+    "title": "Tarjeta de sesión",
+    "tracks_many": "{{count}} pistas",
+    "tracks_one": "{{count}} pista",
+    "tracks_other": "{{count}} pistas"
   }
 }

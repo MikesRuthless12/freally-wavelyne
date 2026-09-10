@@ -190,12 +190,62 @@ pub fn file_name(name: &str, id: ronin_project::AudioSourceId) -> String {
     format!("{stem}-{id}.wav")
 }
 
+/// ⛔⛔ **THE FILENAME SCRUB — ONE FUNCTION, NOT THREE.**
+///
+/// ▶ The identical map/cap/trim/device-name pipeline was written out in
+/// `companion::safe`, [`file_name`] and `main.rs`'s `session_card_save`.
+/// ⚠ **They had already drifted**: two capped at [`MAX_TAKE_NAME_CHARS`] and the
+/// third hard-coded sixty. The next rule change would have landed in one or two
+/// of the three, which is precisely the shape this project keeps finding.
+///
+/// ▶ The rules:
+/// - **Alphanumeric in ANY script**, plus space, hyphen and underscore — kept;
+///   everything else **replaced**, never removed, so `a/b` cannot become `ab`
+///   and read as a name the producer never gave anything.
+/// - ⛔ **`char::is_alphanumeric`, not `is_ascii_alphanumeric`.** The ASCII rule
+///   erased every non-Latin name: a Japanese producer exporting a twelve-track
+///   song got `01-part.wav` … `12-part.wav`, in a product that ships eighteen
+///   locales. ⚠ It is still safe — `.`, `/`, `\`, `:` and NUL are not
+///   alphanumeric in any script, so traversal, drive-relative, UNC and
+///   alternate-data-stream shapes remain impossible.
+/// - Trailing dots and spaces come off *after* the scrub, because the scrub
+///   produces them.
+/// - Capped, so a long name cannot blow the path limit once it is joined to a
+///   folder somebody else chose.
+/// - ⛔ [`is_device_name`] — `CON`, `NUL`, `COM1` and the rest are names Windows
+///   will not create.
+#[must_use]
+pub fn safe_stem(name: &str, max: usize, fallback: &str) -> String {
+    let kept: String = name
+        .chars()
+        .map(|character| {
+            if character.is_alphanumeric() || matches!(character, ' ' | '-' | '_') {
+                character
+            } else {
+                ' '
+            }
+        })
+        .take(max)
+        .collect();
+    let stem = kept.trim().trim_end_matches(['.', ' ']).trim();
+    if stem.is_empty() || is_device_name(stem) {
+        fallback.to_owned()
+    } else {
+        stem.to_owned()
+    }
+}
+
 /// ⛔ **Windows opens these as devices, not as files, with or without an
-/// extension.** ⚠ Case-insensitive, and `COM1`–`COM9`/`LPT1`–`LPT9` as well as
+/// extension.**
+///
+/// ⚠ **`pub` because it is not takewire's rule, it is the product's.** The
+/// companion export and the session card write files a producer hands to
+/// somebody else, and each had its own scrub that omitted this check until
+/// `/simplify` found them. ⚠ Case-insensitive, and `COM1`–`COM9`/`LPT1`–`LPT9` as well as
 /// the four bare ones. ▶ It is checked on every platform: a project written on
 /// Windows is opened on Linux and back again, and a file called `AUX.wav` that
 /// only exists on one of them is a project that stops opening when it moves.
-fn is_device_name(stem: &str) -> bool {
+pub fn is_device_name(stem: &str) -> bool {
     const BARE: [&str; 4] = ["con", "prn", "aux", "nul"];
     let lower = stem.to_ascii_lowercase();
     if BARE.contains(&lower.as_str()) {

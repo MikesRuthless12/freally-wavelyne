@@ -3,18 +3,16 @@
  *
  * ⛔⛔ **NOTHING IS COMPUTED HERE.** BS.1770-4 is
  * `ronin_dsp::analysis::loudness` and `ronin_dsp::level`, stepped on its own
- * thread. This asks for the figures that thread last produced. § F-17: *"never
- * let the meter and the number disagree — one source, one reader."*
+ * thread. This asks for the figures that thread has folded. § F-17: *"never let
+ * the meter and the number disagree — one source, one reader."*
  *
- * ⛔ **It polls only while the panel is open.** A producer who never opens
- * Loudness pays nothing: the tap bank stays off, no analysers exist, and no
- * interval runs.
+ * ⚠ The lifecycle is [`polledPanel`], shared with the Masking Radar. This file
+ * is the three facts that differ, plus the master's slot.
  */
 
-import { create } from 'zustand';
+import { polledPanel } from './polled';
 
 import type { LoudnessView } from '../bindings/LoudnessView';
-import { callBackend } from '../lib/backend';
 
 /**
  * ⚠ Four times a second. The meter thread ticks at ten; a producer riding a
@@ -23,27 +21,10 @@ import { callBackend } from '../lib/backend';
  */
 const POLL_MS = 250;
 
-interface LoudnessStore {
-  view: LoudnessView | null;
-  on: boolean;
-}
+const panel = polledPanel<LoudnessView>('loudness_enable', 'loudness_state', POLL_MS);
 
-export const useLoudness = create<LoudnessStore>(() => ({ view: null, on: false }));
-
-/** Test seam: puts the store back the way it starts. */
-export function resetLoudnessForTest(): void {
-  stopWatching();
-  useLoudness.setState({ view: null, on: false });
-}
-
-let timer: ReturnType<typeof setInterval> | null = null;
-
-function stopWatching(): void {
-  if (timer !== null) {
-    clearInterval(timer);
-    timer = null;
-  }
-}
+/** The figures, and whether the meter is running. */
+export const useLoudness = panel.use;
 
 /**
  * ⛔ **Turns the master measurement on or off.**
@@ -53,14 +34,5 @@ function stopWatching(): void {
  * could label a track "master" with total confidence.
  */
 export async function enableLoudness(on: boolean, slot: number): Promise<void> {
-  const view = await callBackend<LoudnessView>('loudness_enable', { on, slot });
-  useLoudness.setState({ on, view: view ?? null });
-  stopWatching();
-  if (!on) return;
-  timer = setInterval(() => {
-    void (async () => {
-      const next = await callBackend<LoudnessView>('loudness_state');
-      if (next !== undefined) useLoudness.setState({ view: next });
-    })();
-  }, POLL_MS);
+  await panel.enable(on, { slot });
 }

@@ -417,7 +417,6 @@ const PLAYBACK_TICK_MS: u64 = 20;
 struct LoudnessMeasure {
     run: ronin_app::loudness::LoudnessRun,
     slot: usize,
-    view: ronin_app::loudness::LoudnessView,
 }
 
 /// ⛔⛔ **THE TAP BANK IS SHARED, SO IT IS ON WHEN *EITHER* PANEL WANTS IT.**
@@ -432,18 +431,23 @@ fn refresh_taps(audio: &Audio) {
     audio.taps.set_enabled(wanted);
 }
 
-/// ⛔ **The radar's running analysis** — the worker, the smoothed scores, and the
-/// last matrix it produced.
+/// ⛔ **The radar's running analysis** — the worker and the smoothed scores.
 ///
 /// ⚠ Held together because they must advance together: a worker stepped without
 /// its radar produces spectra nobody scores, and a radar advanced without its
 /// worker smooths yesterday's numbers towards themselves.
+///
+/// ⛔ **It does NOT hold a copy of the matrix.** It used to: the thread built a
+/// `MaskingView` every tick and the command handed back the copy. That is a
+/// second home for a fact — ten views a second built for a panel that reads
+/// five — and this project has a recorded defect for every one of those it has
+/// shipped. [`ronin_app::masking::MaskingWorker::view`] is a pure function of
+/// the worker and the radar, so the command computes it when somebody asks.
 use ronin_app::masking::MaskingView;
 
 struct MaskingRun {
     worker: ronin_app::masking::MaskingWorker,
     radar: ronin_dsp::analysis::masking::Radar,
-    view: ronin_app::masking::MaskingView,
 }
 
 /// ⚠ Ten times a second. Far inside the tap ring's ~171 ms of history, so the
@@ -477,14 +481,6 @@ fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingVie
             *guard = Some(MaskingRun {
                 worker: ronin_app::masking::MaskingWorker::new(slots, rate),
                 radar: ronin_dsp::analysis::masking::Radar::new(slots),
-                view: ronin_app::masking::MaskingView {
-                    on: true,
-                    behind: 0,
-                    dropped: 0,
-                    #[allow(clippy::cast_possible_truncation)]
-                    slots: slots as u32,
-                    cells: Vec::new(),
-                },
             });
         }
     } else {
@@ -494,43 +490,27 @@ fn masking_enable(on: bool, audio: tauri::State<'_, Audio>) -> Result<MaskingVie
     // other panel too — see `refresh_taps`.
     drop(guard);
     refresh_taps(&audio);
-    let guard = audio
-        .masking
-        .lock()
-        .map_err(|_| "the radar is wedged".to_owned())?;
-    Ok(guard.as_ref().map_or(
-        ronin_app::masking::MaskingView {
-            on: false,
-            behind: 0,
-            dropped: 0,
-            slots: 0,
-            cells: Vec::new(),
-        },
-        |run| run.view.clone(),
-    ))
+    // ⚠ One reader, so switching on and polling cannot ever disagree about what
+    // the radar is doing.
+    masking_state(audio)
 }
 
-/// ⛔ **The matrix, as the analysis thread last left it.**
+/// ⛔ **The matrix, from the scores the analysis thread has smoothed.**
 ///
-/// ⚠ It reads what the worker produced rather than computing anything, so a
-/// panel polling this cannot make the transforms run more often than the thread
-/// decided to.
+/// ⚠ **Reading this cannot make the transforms run.** The FFTs happen on the
+/// analysis thread and nowhere else; this reduces scores that thread has
+/// already produced into cells, which is arithmetic over a matrix already in
+/// memory. A panel that polled ten times faster would get the same numbers ten
+/// times, never ten times the CPU.
 #[tauri::command]
 fn masking_state(audio: tauri::State<'_, Audio>) -> Result<MaskingView, String> {
     let guard = audio
         .masking
         .lock()
         .map_err(|_| "the radar is wedged".to_owned())?;
-    Ok(guard.as_ref().map_or(
-        ronin_app::masking::MaskingView {
-            on: false,
-            behind: 0,
-            dropped: 0,
-            slots: 0,
-            cells: Vec::new(),
-        },
-        |run| run.view.clone(),
-    ))
+    Ok(guard.as_ref().map_or_else(MaskingView::off, |run| {
+        run.worker.view(&audio.taps, &run.radar)
+    }))
 }
 
 /// ⛔⛔ **THE ANALYSIS THREAD — NEVER THE AUDIO THREAD.** § F-16.
@@ -558,7 +538,6 @@ fn start_masking(app: tauri::AppHandle) {
                     continue;
                 };
                 run.worker.step(&audio.taps, &mut run.radar, dt);
-                run.view = run.worker.view(&audio.taps, &run.radar);
             }
         });
 }
@@ -583,12 +562,17 @@ fn loudness_enable(
             .map_err(|_| "the loudness meter is wedged".to_owned())?;
         if on {
             let rate = f64::from(session_rate(&audio));
-            let run = ronin_app::loudness::LoudnessRun::new(rate, ronin_app::masking::WINDOW)?;
-            let view = run.view(true);
+            let mut run = ronin_app::loudness::LoudnessRun::new(rate, ronin_app::masking::WINDOW)?;
+            // ⛔⛔ **THE MEASUREMENT BEGINS HERE, NOT AT THE FIRST TICK.** The tap
+            // bank outlives any one meter and its counter never resets, so a
+            // meter opened after the Radar had been running found a ring
+            // millions of samples in and reported all of it as audio it had
+            // missed — `complete: false` for the whole session on a meter that
+            // had missed nothing.
+            run.start(&audio.taps, slot as usize);
             *guard = Some(LoudnessMeasure {
                 run,
                 slot: slot as usize,
-                view,
             });
         } else {
             *guard = None;
@@ -598,7 +582,12 @@ fn loudness_enable(
     loudness_state(audio)
 }
 
-/// ⛔ **The master's figures, as the meter thread last left them.**
+/// ⛔ **The master's figures, from the state the meter thread has folded.**
+///
+/// ⚠ Built here rather than kept as a copy on [`LoudnessMeasure`]: the panel
+/// polls every 250 ms and the thread ticks every 100, so a cached view was the
+/// platform table deep-cloned ten times a second to be read four — and a second
+/// home for a fact, which is the shape this project keeps finding defects in.
 #[tauri::command]
 fn loudness_state(
     audio: tauri::State<'_, Audio>,
@@ -607,32 +596,11 @@ fn loudness_state(
         .loudness
         .lock()
         .map_err(|_| "the loudness meter is wedged".to_owned())?;
-    Ok(guard.as_ref().map_or_else(
-        || {
-            // ⚠ Off, but the table still travels: the panel shows what each
-            // platform asks for before anything has been measured, which is the
-            // state a producer opens it in.
-            ronin_app::loudness::LoudnessView {
-                on: false,
-                integrated_lufs: None,
-                short_term_lufs: None,
-                momentary_lufs: None,
-                lra: None,
-                true_peak_dbtp: None,
-                platforms: ronin_app::loudness::targets()
-                    .unwrap_or_default()
-                    .into_iter()
-                    .map(|target| ronin_app::loudness::PlatformRow {
-                        target,
-                        change_db: None,
-                        over_true_peak: false,
-                    })
-                    .collect(),
-                targets_updated: String::new(),
-            }
-        },
-        |measure| measure.view.clone(),
-    ))
+    Ok(guard
+        .as_ref()
+        .map_or_else(ronin_app::loudness::LoudnessView::off, |measure| {
+            measure.run.view(true)
+        }))
 }
 
 /// ⛔ **The master's loudness, on its own thread.**
@@ -654,7 +622,6 @@ fn start_loudness(app: tauri::AppHandle) {
                 continue;
             };
             measure.run.step(&audio.taps, measure.slot);
-            measure.view = measure.run.view(true);
         });
 }
 
@@ -7228,7 +7195,10 @@ fn export_companion(
     // across N offline passes would freeze the window for the whole export, and
     // Ronin draws its own titlebar — there is no OS chrome to fall back on.
     let copy = with_session(&project, |session| session.project().clone())?;
-    let folder = chosen.join(format!("{}.ronin.export", copy.name()));
+    // ⛔⛔ **NOT `chosen.join(copy.name())`** — that is what this line was, and the
+    // project name is attacker text that reaches it raw through an adopted
+    // snapshot. See `companion::folder_in`, which owns the rule.
+    let folder = ronin_app::companion::folder_in(&chosen, &copy);
 
     let mut playback = ronin_app::playback::Playback::new(rate);
     playback.reproject(&copy);
@@ -7320,16 +7290,27 @@ fn session_card_save(
     suggested: String,
 ) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
-    // ⛔ A bare stem: letters, digits, spaces, hyphens and underscores only.
-    let stem: String = suggested
+    // ⛔ A bare stem, by the product's own scrub rather than a fourth spelling of
+    // it. ⚠ **Replaced, not filtered** — this used `.filter()`, which drops a
+    // character instead of substituting it, so `a/b` became `ab` and read as a
+    // name the producer never gave anything. `takewire.rs` states that rule and
+    // `/simplify` caught this copy breaking it.
+    let kept: String = suggested
         .chars()
-        .filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-' || *c == '_')
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, ' ' | '-' | '_') {
+                character
+            } else {
+                ' '
+            }
+        })
         .take(60)
         .collect();
-    let stem = if stem.trim().is_empty() {
+    let trimmed = kept.trim().trim_end_matches(['.', ' ']).trim();
+    let stem = if trimmed.is_empty() || ronin_app::takewire::is_device_name(trimmed) {
         "session-card".to_owned()
     } else {
-        stem.trim().to_owned()
+        trimmed.to_owned()
     };
     let Some(chosen) = app
         .dialog()

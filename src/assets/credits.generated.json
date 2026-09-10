@@ -8615,11 +8615,11 @@
     {
       "kind": "npm",
       "name": "js-yaml",
-      "version": "4.3.1",
+      "version": "4.3.2",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.1.tgz",
+      "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz",
       "dev": true
     },
     {

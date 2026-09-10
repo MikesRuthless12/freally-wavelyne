@@ -27,6 +27,7 @@
 //! recorder physically cannot write outside are therefore one answer, not two
 //! that can drift.
 
+use crate::arrangement::track_id;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -453,8 +454,4 @@ fn reorder(sheet: &mut LyricTrack) {
                 .retain(|syllable| syllable.tick >= start && syllable.tick < end);
         }
     }
-}
-
-fn track_id(text: &str) -> Result<TrackId, EditError> {
-    TrackId::parse(text).ok_or_else(|| "that is not a track id".to_owned())
 }

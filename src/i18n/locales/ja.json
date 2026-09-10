@@ -642,7 +642,6 @@
     "pickForGroup": "このデバイスをグループに選ぶ",
     "rack": "デバイスラック",
     "recipe": "レシピ",
-    "recipeApply_one": "{{count}} 個のコントロールを動かす",
     "recipeApply_other": "{{count}} 個のコントロールを動かす",
     "recipeCopied": "コピーしました",
     "recipeCopy": "コピー",
@@ -966,6 +965,7 @@
     "loudnessCaption": "各サービスがこのマスターに行うこと",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "各サービスがこのマスターに何をするかを測ります。オンの間はCPUを消費します。",
+    "loudnessIncomplete": "メーターが追いつかず、一部のオーディオが測定されていません。この数値はセッション全体より少ない範囲を示しています。",
     "loudnessIntegrated": "積分値",
     "loudnessOverPeak": "ピーク上限を超過",
     "loudnessPlatform": "サービス",
@@ -1384,15 +1384,18 @@
     "restore": "元のサイズに戻す"
   },
   "sessionCard": {
+    "clips_other": "{{count}} クリップ",
     "close": "閉じる",
+    "codeTooLong": "このルームコードは画像に載せるには長すぎ、収めようとするとネットワークアドレスを公開してしまいます。コードは別途共有してください。",
     "copy": "コピー",
     "copyUnavailable": "このプラットフォームでは Ronin が画像をクリップボードに置けません。代わりに保存を使ってください。",
     "includeRoomCode": "ルームコードを含める",
     "noRoom": "ルームが開いていないため、含めるコードがありません。",
     "preview": "保存されるカードのプレビュー",
-    "roomCodeWarning": "パスワードと同じ扱いを — 見た人は誰でも参加できます。",
+    "roomCodeWarning": "パスワードと同じ扱いをしてください。見た人は誰でも参加でき、コードにはあなたのネットワークアドレスも含まれています。",
     "save": "保存",
     "saved": "保存しました。",
-    "title": "セッションカード"
+    "title": "セッションカード",
+    "tracks_other": "{{count}} トラック"
   }
 }

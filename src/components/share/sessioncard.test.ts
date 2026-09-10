@@ -14,9 +14,15 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard } from './drawCard';
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  MAX_CODE_CHARS_ON_CARD,
+  drawSessionCard,
+  fitsOnCard,
+} from './drawCard';
 
-import type { Card, Palette } from './drawCard';
+import type { Card, Labels, Palette } from './drawCard';
 
 const DARK: Palette = {
   background: '#101012',
@@ -61,9 +67,6 @@ function card(overrides: Partial<Card> = {}): Card {
   return {
     bpm: 174,
     scaleRoot: 9,
-    scaleKind: 'minor',
-    tracks: 12,
-    clips: 48,
     seconds: 222,
     shape: Array.from({ length: 96 }, (_, index) => (index % 8) / 8),
     roomCode: null,
@@ -71,15 +74,26 @@ function card(overrides: Partial<Card> = {}): Card {
   };
 }
 
+/**
+ * ⚠ **What `SessionCard.tsx` reads out of the catalogue**, standing in for
+ * i18next. The card draws these verbatim, so a test that passed German here
+ * would see German on the canvas — which is the property
+ * `draws the words it is given, in whatever language they arrive in` asserts.
+ */
+function labels(overrides: Partial<Labels> = {}): Labels {
+  return { scale: 'Minor', tracks: '12 tracks', clips: '48 clips', ...overrides };
+}
+
 describe('the session card', () => {
   it('draws the tempo, the key and the counts', () => {
     const { ctx, painted } = recorder();
-    drawSessionCard(ctx, card(), DARK);
+    drawSessionCard(ctx, card(), DARK, labels());
     const all = painted.join(' | ');
     expect(all).toContain('174');
     expect(all).toContain('BPM');
-    // A 9 with a minor scale is A minor.
-    expect(all).toContain('A minor');
+    // ⚠ A 9 is `A`, and `Minor` is the catalogue's word — the same key the scale
+    // picker draws, which is exactly the point of passing it in.
+    expect(all).toContain('A Minor');
     expect(all).toContain('12 tracks');
     expect(all).toContain('48 clips');
     // 222 seconds is 3:42.
@@ -98,10 +112,10 @@ describe('the session card', () => {
     // EXACTLY ONE entry, and that entry must be the code. There is nothing a
     // wrongly-unconditional branch can paint that this does not see.
     const off = recorder();
-    drawSessionCard(off.ctx, card({ roomCode: null }), DARK);
+    drawSessionCard(off.ctx, card({ roomCode: null }), DARK, labels());
 
     const on = recorder();
-    drawSessionCard(on.ctx, card({ roomCode: 'RONIN-7Q4X' }), DARK);
+    drawSessionCard(on.ctx, card({ roomCode: 'RONIN-7Q4X' }), DARK, labels());
 
     expect(on.painted.length, 'enabling the code did not add exactly one drawn string').toBe(
       off.painted.length + 1,
@@ -117,9 +131,9 @@ describe('the session card', () => {
   it('⛔ an empty room code is treated as no room code', () => {
     // ⚠ `''` is not a code and must not reserve a slot on the card.
     const empty = recorder();
-    drawSessionCard(empty.ctx, card({ roomCode: '' }), DARK);
+    drawSessionCard(empty.ctx, card({ roomCode: '' }), DARK, labels());
     const none = recorder();
-    drawSessionCard(none.ctx, card({ roomCode: null }), DARK);
+    drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
     expect(empty.painted).toEqual(none.painted);
   });
 
@@ -129,7 +143,7 @@ describe('the session card', () => {
     // `roomCode` — so the strongest assertion available is that nothing
     // path-shaped reaches the canvas even when the room code is a hostile value.
     const { ctx, painted } = recorder();
-    drawSessionCard(ctx, card({ roomCode: 'C:/Users/mike/Secret/unreleased.wav' }), DARK);
+    drawSessionCard(ctx, card({ roomCode: 'C:/Users/mike/Secret/unreleased.wav' }), DARK, labels());
     const all = painted.join(' | ');
     // ⚠ The room code IS drawn — it is the one field the producer opted into —
     // so this asserts the shape of what a card can hold, not that the string was
@@ -149,10 +163,108 @@ describe('the session card', () => {
     // drawn WITH, never what is drawn — a card that lost its key in light mode
     // would be a card somebody posts with a hole in it.
     const dark = recorder();
-    drawSessionCard(dark.ctx, card(), DARK);
+    drawSessionCard(dark.ctx, card(), DARK, labels());
     const light = recorder();
-    drawSessionCard(light.ctx, card(), LIGHT);
+    drawSessionCard(light.ctx, card(), LIGHT, labels());
     expect(light.painted).toEqual(dark.painted);
+  });
+
+  it('⛔ draws the words it is given, in whatever language they arrive in', () => {
+    // ⛔⛔ **THE CARD HELD ITS OWN ENGLISH.** A thirteen-arm switch in this file
+    // returned `"harmonic minor"`, so a German producer's shared card said
+    // *harmonic minor* where their own scale picker says *Harmonisch Moll* —
+    // a visible disagreement on the one artefact designed to be posted
+    // publicly, and the same shape as the sharp glyph below.
+    //
+    // ⚠ **This goes red the moment a word is hard-coded back in.** It asserts
+    // the German strings ARE on the canvas and that no English one is: a draw
+    // that ignored `labels` and switched on a kind again could not pass it.
+    const { ctx, painted } = recorder();
+    drawSessionCard(
+      ctx,
+      card(),
+      DARK,
+      labels({ scale: 'Harmonisch Moll', tracks: '12 Spuren', clips: '48 Clips' }),
+    );
+    const all = painted.join(' | ');
+    expect(all).toContain('A Harmonisch Moll');
+    expect(all).toContain('12 Spuren');
+    expect(all).toContain('48 Clips');
+    expect(all).not.toContain('minor');
+    expect(all).not.toContain('tracks');
+    expect(all).not.toContain('clips');
+  });
+
+  it('⛔ spells a sharp the way the rest of the app spells it', () => {
+    // ⛔ **The card used `C♯` where the piano roll, the keyboard and the scale
+    // picker all use `C#`.** Three surfaces said one thing and the shareable
+    // one said another. All four now read the same table, so this asserts the
+    // glyph a producer actually sees.
+    const { ctx, painted } = recorder();
+    drawSessionCard(ctx, card({ scaleRoot: 1 }), DARK, labels());
+    const all = painted.join(' | ');
+    expect(all).toContain('C# Minor');
+    expect(all).not.toContain('♯');
+  });
+
+  it('⛔⛔ never draws a room code that is too long to read off the picture', () => {
+    // ⛔⛔ **A RONIN ROOM CODE IS THE WHOLE SDP OFFER.** `ronin_link::code` says
+    // it in its own header: *"the code contains the host's public IP address"*,
+    // and *"a four-peer SDP with every candidate a laptop can gather is a few
+    // kilobytes"*. The toggle drew that at 28px on a 1200-pixel canvas — off the
+    // left edge, across the shape and the mark, keeping only the tail. Nobody
+    // could join from it.
+    //
+    // ⛔⛔ **AND THE OBVIOUS FIX IS THE DANGEROUS ONE.** Shrinking or wrapping it
+    // to fit would publish the producer's public IP, permanently, on the one
+    // artefact designed to be posted in public. ▶ So it is not drawn at all, and
+    // this asserts the painted list is IDENTICAL to the no-code case — nothing
+    // partial, nothing truncated, nothing extra.
+    const realistic = `RONIN1 ${'aZ9_-bY8'.repeat(250)}`;
+    expect(realistic.length).toBeGreaterThan(1_000);
+
+    const none = recorder();
+    drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
+    const long = recorder();
+    drawSessionCard(long.ctx, card({ roomCode: realistic }), DARK, labels());
+
+    expect(long.painted).toEqual(none.painted);
+    expect(long.painted.join(' | ')).not.toContain('RONIN1');
+  });
+
+  it('⚠ still draws a code short enough to read', () => {
+    // ⛔ Anti-vacuity for the test above: a rule that dropped EVERY code would
+    // pass it while quietly deleting the feature.
+    const short = 'RONIN-7Q4X';
+    expect(fitsOnCard(short)).toBe(true);
+    expect(fitsOnCard('x'.repeat(MAX_CODE_CHARS_ON_CARD))).toBe(true);
+    expect(fitsOnCard('x'.repeat(MAX_CODE_CHARS_ON_CARD + 1))).toBe(false);
+    expect(fitsOnCard(null)).toBe(false);
+    expect(fitsOnCard(''), 'an empty code is not a code').toBe(false);
+
+    const none = recorder();
+    drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
+    const on = recorder();
+    drawSessionCard(on.ctx, card({ roomCode: short }), DARK, labels());
+    expect(on.painted).toEqual([...none.painted, short]);
+  });
+
+  it('⛔ drops a code that MEASURES too wide even when its length passes', () => {
+    // ⛔ **The character count is a cheap predicate; the draw measures.** A card
+    // is rendered on somebody else's machine in somebody else's fonts, so a
+    // short code in a very wide face must still be dropped rather than run off
+    // the canvas. ⚠ This recorder reports 200px per character, which no real
+    // face does — that is the point: it drives the measurement branch, which a
+    // length check alone can never reach.
+    const wide = recorder();
+    (wide.ctx as unknown as { measureText: (text: string) => { width: number } }).measureText = (
+      text: string,
+    ) => ({ width: text.length * 200 });
+    drawSessionCard(wide.ctx, card({ roomCode: 'RONIN-7Q4X' }), DARK, labels());
+
+    const none = recorder();
+    drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
+    expect(wide.painted).toEqual(none.painted);
   });
 
   it('is the size chat clients preview well', () => {
@@ -164,7 +276,12 @@ describe('the session card', () => {
     // ⚠ A producer who presses the key on a fresh project gets a card, not a
     // crash and not an empty rectangle.
     const { ctx, painted } = recorder();
-    drawSessionCard(ctx, card({ bpm: 120, tracks: 0, clips: 0, seconds: 0, shape: [] }), DARK);
+    drawSessionCard(
+      ctx,
+      card({ bpm: 120, seconds: 0, shape: [] }),
+      DARK,
+      labels({ tracks: '0 tracks', clips: '0 clips' }),
+    );
     const all = painted.join(' | ');
     expect(all).toContain('120');
     expect(all).toContain('0 tracks');

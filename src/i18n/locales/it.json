@@ -642,7 +642,8 @@
     "pickForGroup": "Scegli questo dispositivo per un gruppo",
     "rack": "Rack dei dispositivi",
     "recipe": "Ricetta",
-    "recipeApply_one": "Sposta {{count}} controlli",
+    "recipeApply_many": "Sposta {{count}} controlli",
+    "recipeApply_one": "Sposta {{count}} controllo",
     "recipeApply_other": "Sposta {{count}} controlli",
     "recipeCopied": "Copiato",
     "recipeCopy": "Copia",
@@ -966,6 +967,7 @@
     "loudnessCaption": "Cosa farebbe ogni servizio a questo master",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Misura il master rispetto a ciò che ogni servizio gli fa. Consuma CPU mentre è attivo.",
+    "loudnessIncomplete": "Il misuratore è rimasto indietro, quindi parte dell’audio non è mai stata misurata. Questa lettura copre meno dell’intera sessione.",
     "loudnessIntegrated": "Integrata",
     "loudnessOverPeak": "oltre il loro limite di picco",
     "loudnessPlatform": "Servizio",
@@ -1384,15 +1386,22 @@
     "restore": "Ripristina"
   },
   "sessionCard": {
+    "clips_many": "{{count}} clip",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clip",
     "close": "Chiudi",
+    "codeTooLong": "Questo codice stanza è troppo lungo per un’immagine, e farlo entrare pubblicherebbe il tuo indirizzo di rete. Condividi il codice a parte.",
     "copy": "Copia",
     "copyUnavailable": "Questa piattaforma non permette a Ronin di mettere un’immagine negli appunti. Usa Salva.",
     "includeRoomCode": "Includi il codice stanza",
     "noRoom": "Nessuna stanza aperta, quindi non c’è codice.",
     "preview": "Un’anteprima della scheda che verrà salvata",
-    "roomCodeWarning": "Trattalo come una password: chi lo vede può entrare.",
+    "roomCodeWarning": "Trattalo come una password: chiunque lo veda può entrare, e il codice contiene anche il tuo indirizzo di rete.",
     "save": "Salva",
     "saved": "Salvata.",
-    "title": "Scheda della sessione"
+    "title": "Scheda della sessione",
+    "tracks_many": "{{count}} tracce",
+    "tracks_one": "{{count}} traccia",
+    "tracks_other": "{{count}} tracce"
   }
 }

@@ -33,6 +33,7 @@ import {
   useAudioEditor,
 } from '../../state/audioEditor';
 
+import { PITCH_NAMES } from '../../lib/notes';
 import { useChords } from '../../lib/shortcuts';
 import { showEditorFace, useEditorFace, type EditorFace } from '../../state/layout';
 
@@ -82,9 +83,6 @@ const TRANSFORMS = ['quantize', 'humanize', 'legato', 'reverse', 'toScale', 'inv
 
 /** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
 const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
-
-/** The roots a scale can have, as pitch classes. */
-const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 /** The scale kinds the picker offers. ⚠ Mirrors `ScaleKind`. */
 const KINDS = [
@@ -364,7 +362,7 @@ export function Editor() {
               });
             }}
           >
-            {ROOTS.map((name, at) => (
+            {PITCH_NAMES.map((name, at) => (
               <option key={name} value={String(at)}>
                 {name}
               </option>

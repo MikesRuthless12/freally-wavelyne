@@ -642,7 +642,6 @@
     "pickForGroup": "选中此设备以分组",
     "rack": "设备架",
     "recipe": "配方",
-    "recipeApply_one": "移动 {{count}} 个控件",
     "recipeApply_other": "移动 {{count}} 个控件",
     "recipeCopied": "已复制",
     "recipeCopy": "复制",
@@ -966,6 +965,7 @@
     "loudnessCaption": "各平台会对这条母带做什么",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "衡量母带以及各平台会对它做什么。开启时会占用处理器。",
+    "loudnessIncomplete": "仪表未能跟上，部分音频从未被测量。此读数涵盖的范围小于整个会话。",
     "loudnessIntegrated": "积分值",
     "loudnessOverPeak": "超过其峰值上限",
     "loudnessPlatform": "平台",
@@ -1384,15 +1384,18 @@
     "restore": "向下还原"
   },
   "sessionCard": {
+    "clips_other": "{{count}} 个片段",
     "close": "关闭",
+    "codeTooLong": "此房间代码太长，无法放在图片上，强行放入会公开你的网络地址。请单独分享代码。",
     "copy": "复制",
     "copyUnavailable": "此平台不允许 Ronin 将图片放入剪贴板。请改用保存。",
     "includeRoomCode": "包含房间代码",
     "noRoom": "没有打开的房间，因此没有代码。",
     "preview": "将要保存的卡片预览",
-    "roomCodeWarning": "请像对待密码一样对待它——看到的人都能加入。",
+    "roomCodeWarning": "请像对待密码一样对待它——看到的人都能加入，而且该代码还包含你的网络地址。",
     "save": "保存",
     "saved": "已保存。",
-    "title": "会话卡片"
+    "title": "会话卡片",
+    "tracks_other": "{{count}} 个音轨"
   }
 }

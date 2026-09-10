@@ -32,10 +32,10 @@
  * Exit code 0 = clean. Anything else = the build stops.
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ROOT } from './lib/files.mjs';
+import { ROOT, walk } from './lib/files.mjs';
 
 const SRC = join(ROOT, 'src-tauri', 'src');
 const MAIN = join(SRC, 'main.rs');
@@ -51,19 +51,13 @@ const MIN_COMMANDS = 100;
 // What is declared
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Every `.rs` file under `src-tauri/src`, recursively. */
-function rustFiles(dir) {
-  const out = [];
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) out.push(...rustFiles(path));
-    else if (entry.endsWith('.rs')) out.push(path);
-  }
-  return out;
-}
-
 /**
- * ⛔ Reads the function name that a `#[tauri::command]` attribute applies to.
+ * ⛔ Reads the function name that a command attribute applies to.
+ *
+ * ⚠ **Both spellings.** `#[tauri::command]` is what this tree writes, but
+ * `#[command]` is legal wherever `tauri::command` is imported — and a gate that
+ * knew only the long form would pass over the very command a future `use`
+ * statement made invisible to it.
  *
  * ⚠ The attribute is not always immediately above the `fn`: `#[allow(...)]` and
  * doc comments sit between them often enough that assuming adjacency would make
@@ -74,7 +68,7 @@ function declaredIn(path) {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);
   const found = [];
   for (let i = 0; i < lines.length; i += 1) {
-    if (!/^\s*#\[tauri::command\b/.test(lines[i])) continue;
+    if (!/^\s*#\[(?:tauri::)?command\b/.test(lines[i])) continue;
     for (let j = i + 1; j < lines.length; j += 1) {
       const line = lines[j].trim();
       if (line === '' || line.startsWith('//') || line.startsWith('#[')) continue;
@@ -130,7 +124,12 @@ function registered() {
 // The comparison
 // ─────────────────────────────────────────────────────────────────────────────
 
-const declared = rustFiles(SRC).flatMap(declaredIn);
+// ⚠ `walk` from `scripts/lib/files.mjs` — the repository's one directory
+// walker. This file hand-rolled a fifth beside it while importing `ROOT` from
+// the very module that exports it. `walk` also skips build directories, which a
+// walk over `src-tauri/src` happens not to need today and would need the moment
+// anything generated landed there.
+const declared = walk(SRC, { match: /\.rs$/ }).flatMap(declaredIn);
 const roster = registered();
 const problems = [];
 

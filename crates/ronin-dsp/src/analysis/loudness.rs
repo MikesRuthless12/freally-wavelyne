@@ -103,12 +103,6 @@ impl TruePeak {
         }
     }
 
-    /// The highest inter-sample magnitude seen, as a linear amplitude.
-    #[must_use]
-    pub const fn peak_amplitude(&self) -> f64 {
-        self.peak
-    }
-
     /// ⛔ **The reading, in dBTP.** [`SILENCE_DB`] when nothing has been measured.
     #[must_use]
     pub fn peak_dbtp(&self) -> f64 {
@@ -157,18 +151,6 @@ impl LoudnessRange {
         if lufs.is_finite() {
             self.short_term_lufs.push(lufs);
         }
-    }
-
-    /// How many readings have been taken.
-    #[must_use]
-    pub fn len(&self) -> usize {
-        self.short_term_lufs.len()
-    }
-
-    /// Whether nothing has been recorded.
-    #[must_use]
-    pub fn is_empty(&self) -> bool {
-        self.short_term_lufs.is_empty()
     }
 
     /// ⛔ **The range, in LU.** `0.0` before there is anything to spread.

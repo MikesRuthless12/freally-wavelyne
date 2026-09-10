@@ -642,7 +642,7 @@
     "pickForGroup": "Kies dit apparaat voor een groep",
     "rack": "Apparatenrek",
     "recipe": "Recept",
-    "recipeApply_one": "{{count}} regelaars verzetten",
+    "recipeApply_one": "{{count}} regelaar verzetten",
     "recipeApply_other": "{{count}} regelaars verzetten",
     "recipeCopied": "Gekopieerd",
     "recipeCopy": "Kopiëren",
@@ -966,6 +966,7 @@
     "loudnessCaption": "Wat elke dienst met deze master zou doen",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Meet de master tegen wat elke dienst ermee doet. Kost CPU zolang het aan staat.",
+    "loudnessIncomplete": "De meter liep achter, dus een deel van de audio is nooit gemeten. Deze waarde beslaat minder dan de hele sessie.",
     "loudnessIntegrated": "Geïntegreerd",
     "loudnessOverPeak": "boven hun piekgrens",
     "loudnessPlatform": "Dienst",
@@ -1384,15 +1385,20 @@
     "restore": "Vorig formaat"
   },
   "sessionCard": {
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
     "close": "Sluiten",
+    "codeTooLong": "Deze ruimtecode is te lang voor een afbeelding, en hem passend maken zou je netwerkadres publiceren. Deel de code apart.",
     "copy": "Kopiëren",
     "copyUnavailable": "Dit platform laat Ronin geen afbeelding op het klembord zetten. Gebruik Opslaan.",
     "includeRoomCode": "Kamercode toevoegen",
     "noRoom": "Er is geen kamer open, dus er is geen code.",
     "preview": "Een voorbeeld van de kaart die wordt opgeslagen",
-    "roomCodeWarning": "Behandel het als een wachtwoord — wie het ziet, kan meedoen.",
+    "roomCodeWarning": "Behandel dit als een wachtwoord — wie het ziet kan meedoen, en de code bevat ook je netwerkadres.",
     "save": "Opslaan",
     "saved": "Opgeslagen.",
-    "title": "Sessiekaart"
+    "title": "Sessiekaart",
+    "tracks_one": "{{count}} track",
+    "tracks_other": "{{count}} tracks"
   }
 }

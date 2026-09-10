@@ -642,7 +642,6 @@
     "pickForGroup": "이 장치를 그룹으로 선택",
     "rack": "디바이스 랙",
     "recipe": "레시피",
-    "recipeApply_one": "컨트롤 {{count}}개 이동",
     "recipeApply_other": "컨트롤 {{count}}개 이동",
     "recipeCopied": "복사됨",
     "recipeCopy": "복사",
@@ -966,6 +965,7 @@
     "loudnessCaption": "각 서비스가 이 마스터에 할 처리",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "각 서비스가 이 마스터에 무엇을 하는지 측정합니다. 켜져 있는 동안 CPU를 사용합니다.",
+    "loudnessIncomplete": "미터가 뒤처져 일부 오디오가 측정되지 않았습니다. 이 수치는 세션 전체보다 적은 범위를 나타냅니다.",
     "loudnessIntegrated": "통합",
     "loudnessOverPeak": "피크 상한 초과",
     "loudnessPlatform": "서비스",
@@ -1384,15 +1384,18 @@
     "restore": "이전 크기로 복원"
   },
   "sessionCard": {
+    "clips_other": "클립 {{count}}개",
     "close": "닫기",
+    "codeTooLong": "이 룸 코드는 이미지에 넣기에 너무 길고, 억지로 맞추면 네트워크 주소가 공개됩니다. 코드는 따로 공유하세요.",
     "copy": "복사",
     "copyUnavailable": "이 플랫폼에서는 Ronin이 이미지를 클립보드에 넣을 수 없습니다. 대신 저장을 사용하세요.",
     "includeRoomCode": "룸 코드 포함",
     "noRoom": "열린 룸이 없어 포함할 코드가 없습니다.",
     "preview": "저장될 카드 미리보기",
-    "roomCodeWarning": "비밀번호처럼 다루세요 — 보는 사람은 누구나 참여할 수 있습니다.",
+    "roomCodeWarning": "비밀번호처럼 다루세요. 본 사람은 누구나 참여할 수 있으며, 코드에는 네트워크 주소도 담겨 있습니다.",
     "save": "저장",
     "saved": "저장했습니다.",
-    "title": "세션 카드"
+    "title": "세션 카드",
+    "tracks_other": "트랙 {{count}}개"
   }
 }

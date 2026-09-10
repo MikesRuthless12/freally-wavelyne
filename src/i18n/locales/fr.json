@@ -642,7 +642,8 @@
     "pickForGroup": "Choisir cet appareil pour un groupe",
     "rack": "Rack d’appareils",
     "recipe": "Recette",
-    "recipeApply_one": "Déplacer {{count}} réglages",
+    "recipeApply_many": "Déplacer {{count}} réglages",
+    "recipeApply_one": "Déplacer {{count}} réglage",
     "recipeApply_other": "Déplacer {{count}} réglages",
     "recipeCopied": "Copié",
     "recipeCopy": "Copier",
@@ -966,6 +967,7 @@
     "loudnessCaption": "Ce que chaque service ferait à ce master",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Mesure le master face à ce que chaque service lui fait. Consomme du processeur tant qu’il est actif.",
+    "loudnessIncomplete": "Le mesureur a pris du retard, donc une partie de l’audio n’a jamais été mesurée. Cette valeur couvre moins que la session entière.",
     "loudnessIntegrated": "Intégrée",
     "loudnessOverPeak": "au-dessus de leur plafond de crête",
     "loudnessPlatform": "Service",
@@ -1384,15 +1386,22 @@
     "restore": "Restaurer"
   },
   "sessionCard": {
+    "clips_many": "{{count}} clips",
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
     "close": "Fermer",
+    "codeTooLong": "Ce code de salon est trop long pour une image, et le faire tenir publierait ton adresse réseau. Partage le code séparément.",
     "copy": "Copier",
     "copyUnavailable": "Cette plateforme ne laisse pas Ronin mettre une image dans le presse-papiers. Utilisez Enregistrer.",
     "includeRoomCode": "Inclure le code de salon",
     "noRoom": "Aucun salon ouvert, donc aucun code à inclure.",
     "preview": "Un aperçu de la carte qui sera enregistrée",
-    "roomCodeWarning": "Traitez-le comme un mot de passe : quiconque le voit peut entrer.",
+    "roomCodeWarning": "Traite-le comme un mot de passe — quiconque le voit peut rejoindre, et le code contient aussi ton adresse réseau.",
     "save": "Enregistrer",
     "saved": "Enregistrée.",
-    "title": "Carte de session"
+    "title": "Carte de session",
+    "tracks_many": "{{count}} pistes",
+    "tracks_one": "{{count}} piste",
+    "tracks_other": "{{count}} pistes"
   }
 }

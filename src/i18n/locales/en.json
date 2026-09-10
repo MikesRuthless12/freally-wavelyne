@@ -966,6 +966,7 @@
     "loudnessCaption": "What each service would do to this master",
     "loudnessChange": "{{db}} dB",
     "loudnessCost": "Measures the master against what each service does to it. Costs CPU while it is on.",
+    "loudnessIncomplete": "The meter fell behind, so some audio was never measured. This reading covers less than the whole session.",
     "loudnessIntegrated": "Integrated",
     "loudnessOverPeak": "over their peak ceiling",
     "loudnessPlatform": "Service",
@@ -1384,15 +1385,20 @@
     "restore": "Restore down"
   },
   "sessionCard": {
+    "clips_one": "{{count}} clip",
+    "clips_other": "{{count}} clips",
     "close": "Close",
+    "codeTooLong": "This room code is too long to put on a picture, and making it fit would publish your network address. Share the code separately.",
     "copy": "Copy",
     "copyUnavailable": "This platform will not let Ronin put an image on the clipboard. Use Save instead.",
     "includeRoomCode": "Include the room code",
     "noRoom": "No room is open, so there is no code to include.",
     "preview": "A preview of the card that will be saved",
-    "roomCodeWarning": "Treat this like a password — anybody who sees it can join.",
+    "roomCodeWarning": "Treat this like a password — anybody who sees it can join, and the code also carries your network address.",
     "save": "Save",
     "saved": "Saved.",
-    "title": "Session card"
+    "title": "Session card",
+    "tracks_one": "{{count}} track",
+    "tracks_other": "{{count}} tracks"
   }
 }

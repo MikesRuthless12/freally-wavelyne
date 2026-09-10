@@ -37,10 +37,13 @@ use ronin_dsp::ring::SampleRing;
 /// ⛔ **How many tracks the radar can watch at once.**
 ///
 /// ⚠ **Thirty-two, and the number is a memory decision rather than a musical
-/// one.** At [`RING_SLOTS`] × 4 bytes that is 512 KiB for the whole bank, which
-/// is affordable to hold for the life of the process. The alternative — one ring
-/// per meter slot — is 16 MiB, on a machine this project has already recorded as
-/// too small for two builds at once.
+/// one.** 8,192 slots × 4 bytes × 32 rings is **1 MiB** for the whole bank. The
+/// alternative — one ring per meter slot — is 1,024 rings, or **32 MiB**, on a
+/// machine this project has already recorded as too small for two builds at once.
+///
+/// ⚠ **Both figures were stated at half their real value until `/simplify`
+/// measured them.** [[ronin-declared-number-is-not-a-measurement]] applies to a
+/// doc comment exactly as it applies to a gate.
 ///
 /// ⚠ A session with more tracks than this still meters and still renders
 /// everything; the radar simply does not watch past the thirty-second, and
@@ -147,6 +150,40 @@ impl Taps {
                 self.dropped.fetch_add(1, Ordering::Relaxed);
             }
         }
+    }
+
+    /// ⛔⛔ **Drains one slot losslessly** — the loudness meter's door.
+    ///
+    /// ▶ [`Self::read`] hands back the newest window whatever `since` was, which
+    /// is right for a spectrum and **wrong for a measurement**. Call this in a
+    /// loop until `filled` is zero to consume everything the audio thread wrote,
+    /// in order, once each. See [`ronin_dsp::ring::SampleRing::read_since`] for
+    /// what the shipped meter lost without it.
+    ///
+    /// Returns `None` for a slot past the end of the bank.
+    pub fn read_since(
+        &self,
+        slot: usize,
+        out: &mut [f32],
+        since: u64,
+    ) -> Option<ronin_dsp::ring::ReadResult> {
+        self.rings.get(slot).map(|ring| ring.read_since(out, since))
+    }
+
+    /// ⛔ **How many samples a slot has ever taken** — one atomic load, no copy.
+    ///
+    /// ⚠ For the reader that wants to know whether there is anything new
+    /// *before* paying for a window. The masking worker copied 4,096 samples per
+    /// slot per tick and then discarded them when the cursor had not moved,
+    /// which at thirty-two slots and ten ticks a second is megabytes a second
+    /// memcpy'd to answer a question one `u64` answers.
+    ///
+    /// Returns `None` for a slot past the end of the bank.
+    #[must_use]
+    pub fn written(&self, slot: usize) -> Option<u64> {
+        self.rings
+            .get(slot)
+            .map(ronin_dsp::ring::SampleRing::written)
     }
 
     /// ⛔ **Reads the most recent window for one slot** — the worker's door.

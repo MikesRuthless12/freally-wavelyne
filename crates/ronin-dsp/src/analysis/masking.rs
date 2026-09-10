@@ -123,14 +123,27 @@ impl BandEnergies {
             power[band] += p;
         }
         for (slot, &p) in self.db.iter_mut().zip(power.iter()) {
-            let amplitude_squared = p * calibration;
-            *slot = if amplitude_squared > 0.0 {
-                (10.0 * amplitude_squared.log10()).max(FLOOR_DB)
-            } else {
-                FLOOR_DB
-            };
+            // ⚠ `power_to_db` rather than `10·log10` written out again: it is the
+            // one place in the crate that decides what "too quiet to have a
+            // decibel value" means, and a second answer here would put the
+            // radar's floor somewhere the meters' floor is not.
+            *slot = crate::level::power_to_db(p * calibration).max(FLOOR_DB);
         }
-        self.presence = Presence::Heard;
+        // ⛔⛔ **HEARD MEANS THERE WAS SOMETHING TO HEAR.**
+        //
+        // ⚠ This set `Heard` unconditionally, so a **silent** track — muted, or
+        // simply not playing yet — read as heard the instant its channel was
+        // rendered, and the matrix reported it as having nothing in common with
+        // anything. ⛔ That is the *"a correction only ever subtracts"* defect
+        // this whole presence flag exists to prevent: "we listened and there is
+        // no clash" and "there was nothing to listen to" are different claims,
+        // and only one of them is a measurement.
+        //
+        // ▶ A window whose every band sits on the floor carries no audio. The
+        // slot stays `Unknown` and the panel draws it as not heard yet.
+        if self.db.iter().any(|db| *db > FLOOR_DB) {
+            self.presence = Presence::Heard;
+        }
     }
 }
 
@@ -192,7 +205,6 @@ pub struct Radar {
     smoothed: Vec<f64>,
     /// Seconds each pair-band has been over [`COLLISION_SCORE`].
     held: Vec<f64>,
-    presence: Vec<Presence>,
 }
 
 impl Radar {
@@ -204,7 +216,6 @@ impl Radar {
             tracks,
             smoothed: vec![0.0; pairs * BANDS],
             held: vec![0.0; pairs * BANDS],
-            presence: vec![Presence::Unknown; tracks],
         }
     }
 
@@ -228,9 +239,6 @@ impl Radar {
     /// `(a, b)` and `(b, a)` would double the work and let the two disagree.
     pub fn advance(&mut self, energies: &[BandEnergies], dt: f64) {
         let n = self.tracks.min(energies.len());
-        for (track, slot) in self.presence.iter_mut().take(n).enumerate() {
-            *slot = energies[track].presence;
-        }
         // ⚠ A one-pole towards the new value. `dt` comes from the worker, so a
         // slow tick smooths over the same WALL-CLOCK second rather than the same
         // number of frames — a smoother defined in frames would change meaning
@@ -268,16 +276,6 @@ impl Radar {
             .get(self.at(a, b, band))
             .copied()
             .unwrap_or(0.0)
-    }
-
-    /// ⛔ **Whether this track has been heard at all.** `Unknown` must never be
-    /// drawn as "clean".
-    #[must_use]
-    pub fn presence_of(&self, track: usize) -> Presence {
-        self.presence
-            .get(track)
-            .copied()
-            .unwrap_or(Presence::Unknown)
     }
 
     /// ⛔ **The worst band for a pair, and its score** — what a matrix cell draws.

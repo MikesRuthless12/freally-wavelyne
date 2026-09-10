@@ -758,7 +758,10 @@ fn clip_id(text: &str) -> Result<ClipId, EditError> {
 }
 
 /// The same, for a track.
-fn track_id(text: &str) -> Result<TrackId, EditError> {
+///
+/// ⚠ `pub(crate)` because `lyrics.rs` had a byte-identical copy of it. One
+/// parser, one message: two would drift the first time the wording changed.
+pub(crate) fn track_id(text: &str) -> Result<TrackId, EditError> {
     TrackId::parse(text).ok_or_else(|| "that is not a track id".to_owned())
 }
 

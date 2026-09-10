@@ -124,10 +124,32 @@ fn a_track_nothing_has_written_for_is_unknown_and_never_clean() {
     assert_eq!(silent.presence, Presence::Unknown);
 
     let mut radar = Radar::new(2);
-    radar.advance(&[heard(1_000.0, -20.0), silent], 0.1);
-    assert_eq!(radar.presence_of(1), Presence::Unknown);
-    // ⚠ And no band is implicated at all — `None`, not band zero. The matrix
-    // reads `presence_of` to decide UNKNOWN, and `worst_band` to decide what to
-    // name; neither may invent a band for a track nobody has heard.
-    assert_eq!(radar.worst_band(0, 1), None);
+    radar.advance(&[heard(1_000.0, -20.0), silent.clone()], 0.1);
+
+    // ⚠ **This line used to re-assert `silent.presence` and measured NOTHING.**
+    // ⛔ `advance` takes `&[BandEnergies]` and cannot write back, so asserting
+    // the same field of the same untouched local ten lines later was a green
+    // that `advance` could be deleted entirely without disturbing. ▶ The real
+    // property is that the radar SCORES nothing against a track nobody has
+    // heard, and that is what is asserted now — `None`, not band zero, so the
+    // matrix cannot invent a band for it.
+    assert_eq!(
+        radar.worst_band(0, 1),
+        None,
+        "a band was implicated against a track nothing has been written for"
+    );
+
+    // ⛔⛔ **ANTI-VACUITY, AND IT IS THE WHOLE POINT.** `worst_band` returning
+    // `None` for everything would satisfy the assertion above while measuring
+    // nothing. The same radar, given two tracks it HAS heard in the same band,
+    // must name it.
+    let mut both = Radar::new(2);
+    for _ in 0..20 {
+        both.advance(&[heard(1_000.0, -20.0), heard(1_000.0, -20.0)], 0.1);
+    }
+    let (band, score) = both
+        .worst_band(0, 1)
+        .expect("two heard tracks on one tone implicate a band");
+    assert_eq!(Some(band), band_of(1_000.0));
+    assert!(score > 0.0);
 }

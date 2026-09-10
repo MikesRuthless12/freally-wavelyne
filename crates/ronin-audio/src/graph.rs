@@ -1782,8 +1782,12 @@ impl RenderPlan {
     /// that keeps it that way: a new render path cannot forget the tap, because
     /// it will not compile. ⛔ An `Option` with a `None` default would have made
     /// forgetting free, and *"a mechanism nobody calls"* is this project's most
-    /// recorded defect. Pass `&Taps::default()` where there is genuinely nothing
-    /// to watch — a bounce, a freeze, a test — and it costs one atomic load.
+    /// recorded defect. ⛔ Pass `&Taps::none()` where there is genuinely
+    /// nothing to watch — a bounce, a freeze, a test — which allocates nothing
+    /// and costs one relaxed atomic load. ⚠ **NOT `Taps::default()`**, which
+    /// routes through `Taps::new()` and allocates the whole 1 MiB bank; this
+    /// sentence said `default()` until `/simplify` caught it, and every real
+    /// call site had correctly ignored the advice.
     pub fn process(
         &mut self,
         input: &[f32],

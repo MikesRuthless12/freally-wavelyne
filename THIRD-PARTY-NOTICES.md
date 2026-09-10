@@ -853,7 +853,7 @@ application. 927 in total.
 | jiti *(build only)* | 2.7.0 | MIT |
 | js-tokens *(build only)* | 4.0.0 | MIT |
 | js-tokens *(build only)* | 9.0.1 | MIT |
-| js-yaml *(build only)* | 4.3.1 | MIT |
+| js-yaml *(build only)* | 4.3.2 | MIT |
 | jsdom *(build only)* | 26.1.0 | MIT |
 | jsesc *(build only)* | 3.1.0 | MIT |
 | json-buffer *(build only)* | 3.0.1 | MIT |

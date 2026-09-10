@@ -772,21 +772,6 @@ impl Mixer {
         }
     }
 
-    /// ⛔ **Sets a channel's mute** — TASK-125.
-    ///
-    /// ▶ **Added for the companion export**, whose § F-29 rule is *"never
-    /// silently omit a muted or frozen track; render it and label it."* Handing
-    /// a collaborator a correctly-named, correctly-lengthed **silent** file is
-    /// omitting it in the worst way, because the file looks right. The exporter
-    /// clones the mixer, clears the mute on the part it is rendering, and labels
-    /// the result — ⚠ the producer's own mute is untouched, exactly as
-    /// [`Self::press_solo`]'s caller leaves their solo alone.
-    pub fn set_mute(&mut self, id: ChannelId, mute: bool) {
-        if let Some(channel) = self.get_mut(id) {
-            channel.mute = mute;
-        }
-    }
-
     /// ⛔ **Clears every mute, on this copy.** Used when rendering the full set of
     /// parts for a companion export.
     pub fn clear_mutes(&mut self) {

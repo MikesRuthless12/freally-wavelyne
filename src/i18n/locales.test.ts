@@ -16,6 +16,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -476,6 +477,18 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // Vietnamese producer uses — Vietnamese music software says "track", not
   // "bản nhạc", which means a piece of music rather than a channel.
   'mixer.newTrack': ['nl', 'vi'],
+  // ⚠ **And the session card's counted forms.** Dutch pluralises "track" exactly
+  // as English does. ⛔ Vietnamese is NOT here: it has no plural inflection, so
+  // it carries only `_other` — the category English spells "tracks" — and the
+  // two differ. Listing it would name a form Vietnamese does not have.
+  'sessionCard.tracks_one': ['nl'],
+  'sessionCard.tracks_other': ['nl'],
+  // ⚠ **"Clip" is the studio's word in four of them**, taken whole — Spanish,
+  // French and Dutch pluralise it English's way too, and Italian leaves it
+  // uninflected (so only its singular matches). ⛔ German capitalises the noun
+  // and Portuguese says *clipe*, so neither is here and both are still checked.
+  'sessionCard.clips_one': ['es', 'fr', 'it', 'nl'],
+  'sessionCard.clips_other': ['es', 'fr', 'nl'],
   // ⚠ "Expression" is the German and the French word, spelled as English
   // spells it — and it is what the MIDI standard calls controller 11.
   'editor.cc.expression': ['de', 'fr'],
@@ -864,8 +877,119 @@ describe('the shipped locales', () => {
   });
 });
 
+/**
+ * ⛔⛔ **A COUNTED KEY DOES NOT HAVE THE SAME KEYS IN EVERY LANGUAGE, AND THE
+ * PARITY GATE USED TO DEMAND THAT IT DID.**
+ *
+ * ▶ Russian, Ukrainian and Polish resolve a count through **four** CLDR
+ * categories (`one`, `few`, `many`, `other`); Arabic through **six**; Japanese
+ * through **one**. A gate asserting every catalogue carries exactly English's
+ * keys therefore forbids the only correct shape — so `sessionCard.tracks`
+ * shipped as `_one`/`_other`, and **i18next does not fall back to `_other`
+ * within the language: it falls through to ENGLISH.** A Russian producer's
+ * shared card read *"12 tracks · 48 clips"* for every count but one.
+ *
+ * ⚠ Verified by running the shipped i18next against these catalogues, not
+ * reasoned about — see `resolves every counted key in every language`.
+ */
+const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other'] as const;
+
+/** The categories a locale actually uses, from the platform's own CLDR data. */
+function categoriesFor(code: string): string[] {
+  return [...new Intl.PluralRules(code).resolvedOptions().pluralCategories];
+}
+
+/** `a.b_many` → `a.b`; anything else unchanged. */
+function baseKey(key: string): string {
+  for (const suffix of PLURAL_SUFFIXES) {
+    if (key.endsWith(`_${suffix}`)) return key.slice(0, -(suffix.length + 1));
+  }
+  return key;
+}
+
+/**
+ * ⛔ The counted keys, by base name — anything English carries a plural form of.
+ *
+ * ⚠ Derived, never listed. A list would be a fourth place to forget a key.
+ */
+const COUNTED = new Set([...english.keys()].filter((key) => baseKey(key) !== key).map(baseKey));
+
+describe('counted keys resolve, in the language, at every count', () => {
+  /**
+   * ⛔⛔ **THE GATE THAT WOULD HAVE CAUGHT IT, AND THE ONLY ONE THAT COULD.**
+   *
+   * ▶ `sessionCard.tracks` shipped with `_one` and `_other` only. Every static
+   * check passed: the key existed everywhere, both forms were present, the
+   * placeholders matched, nothing was untranslated. ⛔ And a Russian producer's
+   * shared card read **"12 tracks · 48 clips"** in English, because i18next
+   * resolves a count of 12 in Russian through the `many` category, does **not**
+   * fall back to `_other` within the language, and falls through to English
+   * instead.
+   *
+   * ⚠ **So this runs the shipped i18next**, at real counts, in every language.
+   * A declared plural form is not a resolved one —
+   * [[ronin-declared-number-is-not-a-measurement]] applies to a catalogue
+   * exactly as it applies to a gate.
+   *
+   * ⛔ **`fallbackLng: false` is what makes the answer unambiguous.** Comparing
+   * against the English string cannot tell a fallback from a loanword: Dutch
+   * really does say *"12 tracks"*. With no fallback, a category the locale does
+   * not carry comes back as the key itself.
+   */
+  const COUNTS = [0, 1, 2, 3, 5, 11, 12, 21, 48, 101, 1_000];
+
+  const counted = [
+    ...new Set([...english.keys()].filter((key) => baseKey(key) !== key).map(baseKey)),
+  ];
+
+  it('there are counted keys to check', () => {
+    // ⚠ Anti-vacuity: if the derivation breaks, this gate must fail rather than
+    // sweep an empty list and report success.
+    expect(counted.length).toBeGreaterThan(0);
+  });
+
+  for (const code of LOCALE_CODES) {
+    it(`${code} resolves every counted key at every count`, async () => {
+      const resources = Object.fromEntries(
+        LOCALE_CODES.map((each) => [
+          each,
+          {
+            // ⚠ Typed rather than `any`: a catalogue is a nested tree of
+            // strings, and saying so keeps the lint that catches a genuine
+            // untyped parse elsewhere.
+            translation: JSON.parse(
+              readFileSync(join(LOCALES_DIR, `${each}.json`), 'utf8'),
+            ) as Record<string, unknown>,
+          },
+        ]),
+      );
+      const i18n = createInstance();
+      await i18n.init({ lng: code, fallbackLng: false, resources });
+
+      for (const key of counted) {
+        for (const count of COUNTS) {
+          const rendered = i18n.t(key, { count });
+          expect(rendered, `${code} · ${key} · ${count} did not resolve`).not.toBe(key);
+          expect(
+            rendered,
+            `${code} · ${key} · ${count} left its placeholder unfilled`,
+          ).not.toContain('{{count}}');
+          expect(rendered.trim(), `${code} · ${key} · ${count} rendered empty`).not.toBe('');
+          expect(rendered, `${code} · ${key} · ${count} did not put the number in`).toContain(
+            String(count),
+          );
+        }
+      }
+    });
+  }
+});
+
 describe('catalog parity', () => {
-  const englishKeys = [...english.keys()].sort((a, b) => a.localeCompare(b));
+  // ⚠ **BASE keys.** A counted key contributes its base once, whatever set of
+  // categories the language needs — see `PLURAL_SUFFIXES` above.
+  const englishKeys = [...new Set([...english.keys()].map(baseKey))].sort((a, b) =>
+    a.localeCompare(b),
+  );
 
   it('English has keys at all', () => {
     expect(englishKeys.length).toBeGreaterThan(0);
@@ -877,14 +1001,48 @@ describe('catalog parity', () => {
 
     it(`${code} has exactly the same keys as English`, () => {
       expect(catalog).toBeDefined();
-      const keys = [...(catalog?.keys() ?? [])].sort((a, b) => a.localeCompare(b));
+      const keys = [...new Set([...(catalog?.keys() ?? [])].map(baseKey))].sort((a, b) =>
+        a.localeCompare(b),
+      );
       // Both directions: a missing key AND a key nobody else has.
       expect(keys).toEqual(englishKeys);
     });
 
+    it(`${code} carries exactly the plural forms its language uses`, () => {
+      // ⛔⛔ **NOT English's forms — its OWN.** Too few and i18next falls through
+      // to English at the counts the missing category covers; too many is dead
+      // weight the next translator will try to keep in step. ⚠ The list comes
+      // from `Intl.PluralRules`, so a language whose rules change gets the truth
+      // rather than whatever somebody typed in 2026.
+      const wanted = categoriesFor(code).sort();
+      for (const base of [...COUNTED].sort()) {
+        const have = PLURAL_SUFFIXES.filter(
+          (suffix) => catalog?.get(`${base}_${suffix}`) !== undefined,
+        ).sort();
+        expect(have, `${code} · ${base}`).toEqual(wanted);
+        expect(
+          catalog?.get(base),
+          `${code} · ${base} exists unsuffixed as well as counted, which shadows the forms`,
+        ).toBeUndefined();
+      }
+    });
+
     it(`${code} uses the same placeholders as English in every key`, () => {
-      for (const [key, englishValue] of english) {
-        const translated = catalog?.get(key) ?? '';
+      // ⚠ **Driven from the LOCALE's keys, not English's.** A counted key does
+      // not have the same categories in both — Japanese carries only `_other`
+      // where English carries `_one` and `_other` — so looking English's keys up
+      // here reported every language that needs fewer forms as having lost its
+      // placeholders. ▶ Every string the locale actually ships is still checked,
+      // and `has exactly the same keys as English` is what proves none is
+      // missing.
+      for (const [key, translated] of catalog ?? []) {
+        // ⛔ `_other` is the form every language has, so it is the one English
+        // is guaranteed to be able to answer with.
+        const englishValue =
+          english.get(key) ??
+          english.get(`${baseKey(key)}_other`) ??
+          english.get(baseKey(key)) ??
+          '';
         expect(placeholders(translated), `${code} · ${key}`).toEqual(placeholders(englishValue));
       }
     });
@@ -982,6 +1140,9 @@ describe('the registries', () => {
 
   it('has no SAME_AS_ENGLISH entry that is no longer true', () => {
     // If somebody translates the string properly, the excuse should go with it.
+    // ⚠ A counted key's entry names a form the locale actually carries; a
+    // language that does not use that category has nothing to excuse, and
+    // `carries exactly the plural forms its language uses` is what checks that.
     for (const [key, codes] of Object.entries(SAME_AS_ENGLISH)) {
       for (const code of codes) {
         expect(
@@ -1003,7 +1164,12 @@ describe('the registries', () => {
    * the singular case to show it.
    */
   function isPlural(key: string): boolean {
-    return english?.get(`${key}_one`) !== undefined && english?.get(`${key}_other`) !== undefined;
+    // ⚠ `_other` is the one category EVERY language has, so it is the honest
+    // test for "this key is counted". ⛔ It used to require `_one` **and**
+    // `_other` and nothing else — which is exactly the two-form shape that
+    // breaks Russian, Ukrainian, Polish and Arabic. The per-locale category set
+    // is gated in `catalog parity`.
+    return english?.get(`${key}_other`) !== undefined;
   }
 
   it('resolves every literal key used in src/', () => {

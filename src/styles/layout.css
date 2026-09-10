@@ -904,3 +904,11 @@
   color: var(--color-warning);
   font-size: var(--text-micro);
 }
+
+/* ⛔ The figures below this are qualified, not wrong — so it reads as a caveat
+ * above them rather than as an error that replaced them. */
+.ronin-loudness-warning {
+  margin: 0 0 var(--space-2);
+  color: var(--color-warning);
+  font-size: var(--text-micro);
+}

@@ -42,6 +42,7 @@
  * real one, and the spec drives a fake.
  */
 
+import { Assembly, readPiece } from './pieces';
 import { callBackendResult } from '../backend';
 
 import type { PeerId } from './peer';
@@ -398,24 +399,7 @@ export class Room {
    * ⚠ **One at a time, per peer.** A second `id` from the same peer abandons the
    * first — a transfer that was interrupted is not one to keep half of.
    */
-  private assembling: {
-    from: PeerId;
-    id: string;
-    count: number;
-    pieces: (string | undefined)[];
-    /**
-     * ⛔⛔ **HOW MANY SLOTS ARE ACTUALLY FILLED**, counted rather than derived.
-     *
-     * ⚠ **`pieces.some(each => each === undefined)` DOES NOT WORK**, and it read
-     * as though it did. `new Array(n)` is *sparse* — its slots are holes, not
-     * `undefined` values — and every iteration method **skips holes**. So `some`
-     * returned `false` on an array with one piece in it out of two, and a
-     * project was handed over as complete after its first envelope. ▶ Found by
-     * `does not splice two transfers into one project`.
-     */
-    have: number;
-    chars: number;
-  } | null = null;
+  private assembling: Assembly<PeerId> | null = null;
 
   /**
    * ⛔⛔ **OPERATIONS THAT ARRIVED BEFORE THE PROJECT DID.**
@@ -439,14 +423,7 @@ export class Room {
    * travel anyway, so a separate random one would be a second thing to carry and
    * to get wrong.
    */
-  private takeAssembling: {
-    from: PeerId;
-    id: string;
-    count: number;
-    pieces: (string | undefined)[];
-    have: number;
-    chars: number;
-  } | null = null;
+  private takeAssembling: Assembly<PeerId> | null = null;
 
   /**
    * ⛔⛔ **TAKE PIECES THAT ARRIVED BEFORE THE PROJECT DID.**
@@ -625,67 +602,32 @@ export class Room {
       return;
     }
 
-    const parts = splitAtMost(body, 4);
-    if (parts === null) {
-      this.strike(from, 'that is not a piece of a project');
-      return;
-    }
-    const [id = '', rawIndex = '', rawCount = '', piece = ''] = parts;
-    const index = Number(rawIndex);
-    const count = Number(rawCount);
-    if (
-      id === '' ||
-      rawIndex === '' ||
-      rawCount === '' ||
-      !Number.isInteger(index) ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > MAX_SNAPSHOT_PIECES ||
-      index < 0 ||
-      index >= count
-    ) {
+    const piece = readPiece(body, MAX_SNAPSHOT_PIECES);
+    if (piece === null) {
       this.strike(from, 'that piece of a project does not say where it goes');
       return;
     }
 
     // ⚠ A new id, or a different sender, abandons whatever was in flight: a
     // transfer that was interrupted is not one to keep half of.
-    if (this.assembling === null || this.assembling.id !== id || this.assembling.from !== from) {
-      this.assembling = {
+    if (this.assembling === null || !this.assembling.continues(from, piece)) {
+      this.assembling = new Assembly(from, piece, MAX_SNAPSHOT_CHARS);
+    }
+    const outcome = this.assembling.absorb(piece);
+    if (outcome.refused !== null) {
+      this.strike(
         from,
-        id,
-        count,
-        // ⚠ `fill` makes it dense. The counter below is what completeness is
-        // actually read from, but a sparse array is a trap for the next reader
-        // too.
-        pieces: new Array<string | undefined>(count).fill(undefined),
-        have: 0,
-        chars: 0,
-      };
-    }
-    const held = this.assembling;
-    if (held.count !== count) {
-      this.strike(from, 'that transfer changed its own length');
+        outcome.refused === 'changedLength'
+          ? 'that transfer changed its own length'
+          : 'that project is larger than this room carries',
+      );
       await this.abandonProject();
       return;
     }
-    // ⛔ **A repeated index REPLACES rather than adds**, and its old size comes
-    // off the total first — otherwise one index sent for ever would pass every
-    // bound while growing without limit.
-    const before = held.pieces[index];
-    held.chars -= before?.length ?? 0;
-    if (before === undefined) held.have += 1;
-    held.pieces[index] = piece;
-    held.chars += piece.length;
-    if (held.chars > MAX_SNAPSHOT_CHARS) {
-      this.strike(from, 'that project is larger than this room carries');
-      await this.abandonProject();
-      return;
-    }
-    if (held.have < held.count) return;
+    if (!outcome.done) return;
 
     this.assembling = null;
-    const refused = await this.events.onProject?.(from, held.pieces.join(''));
+    const refused = await this.events.onProject?.(from, outcome.text);
     if (typeof refused === 'string') {
       this.strike(from, refused);
       // ⛔⛔ **A REFUSED PROJECT ABANDONS THE WAIT.** ▶ Found by review: this
@@ -763,25 +705,8 @@ export class Room {
       return;
     }
 
-    const parts = splitAtMost(body, 4);
-    if (parts === null) {
-      this.strike(from, 'that is not a piece of a take');
-      return;
-    }
-    const [id = '', rawIndex = '', rawCount = '', piece = ''] = parts;
-    const index = Number(rawIndex);
-    const count = Number(rawCount);
-    if (
-      id === '' ||
-      rawIndex === '' ||
-      rawCount === '' ||
-      !Number.isInteger(index) ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > MAX_TAKE_PIECES ||
-      index < 0 ||
-      index >= count
-    ) {
+    const piece = readPiece(body, MAX_TAKE_PIECES);
+    if (piece === null) {
       this.strike(from, 'that piece of a take does not say where it goes');
       return;
     }
@@ -789,7 +714,12 @@ export class Room {
     // ⛔⛔ **THE ROOM'S RUNNING TOTAL, COUNTED BEFORE ANYTHING IS KEPT.** ⚠ A
     // per-transfer ceiling bounds one take; four peers sending takes for hours
     // is unbounded with every message inside every other bound.
-    this.takeChars += piece.length;
+    //
+    // ⛔ **Counted here and never refunded**, which is why it is not inside
+    // `Assembly`: the per-transfer total there DOES refund a replaced index, and
+    // that refund is exactly what a peer sending one index for ever would be
+    // relying on. Two totals, two rules, and the difference is the defence.
+    this.takeChars += piece.body.length;
     if (this.takeChars > MAX_TAKES_CHARS_PER_ROOM) {
       this.strike(from, 'that is more take audio than this room carries');
       this.takeAssembling = null;
@@ -798,43 +728,24 @@ export class Room {
 
     // ⚠ A different sample, or a different sender, abandons whatever was in
     // flight: an interrupted transfer is not one to keep half of.
-    if (
-      this.takeAssembling === null ||
-      this.takeAssembling.id !== id ||
-      this.takeAssembling.from !== from
-    ) {
-      this.takeAssembling = {
+    if (this.takeAssembling === null || !this.takeAssembling.continues(from, piece)) {
+      this.takeAssembling = new Assembly(from, piece, MAX_TAKE_CHARS);
+    }
+    const outcome = this.takeAssembling.absorb(piece);
+    if (outcome.refused !== null) {
+      this.strike(
         from,
-        id,
-        count,
-        pieces: new Array<string | undefined>(count).fill(undefined),
-        have: 0,
-        chars: 0,
-      };
-    }
-    const held = this.takeAssembling;
-    if (held.count !== count) {
-      this.strike(from, 'that take changed its own length');
+        outcome.refused === 'changedLength'
+          ? 'that take changed its own length'
+          : 'that take is larger than this room carries',
+      );
       this.takeAssembling = null;
       return;
     }
-    // ⛔ A repeated index REPLACES, and its old size comes off this transfer's
-    // total first — the room's running total above is deliberately not refunded,
-    // because that is what a peer sending one index for ever would be relying on.
-    const before = held.pieces[index];
-    held.chars -= before?.length ?? 0;
-    if (before === undefined) held.have += 1;
-    held.pieces[index] = piece;
-    held.chars += piece.length;
-    if (held.chars > MAX_TAKE_CHARS) {
-      this.strike(from, 'that take is larger than this room carries');
-      this.takeAssembling = null;
-      return;
-    }
-    if (held.have < held.count) return;
+    if (!outcome.done) return;
 
     this.takeAssembling = null;
-    const refused = await this.events.onTake?.(from, id, held.pieces.join(''));
+    const refused = await this.events.onTake?.(from, piece.id, outcome.text);
     if (typeof refused === 'string') this.strike(from, refused);
   }
 
@@ -1281,26 +1192,6 @@ export async function writeThroughSidecar(
   // the four call sites wrote `typeof wire === 'string'` to work around it.
   if (answer.error !== undefined || answer.value === undefined) return null;
   return answer.value;
-}
-
-/**
- * ⚠ **`n` fields where the last one is the rest** — the shape `splitn` has in
- * Rust, and the shape `String.split` does **not**: that would cut a project's
- * JSON at every newline it happens to contain.
- *
- * Returns `null` when there are fewer than `n` fields.
- */
-function splitAtMost(text: string, n: number): string[] | null {
-  const parts: string[] = [];
-  let at = 0;
-  for (let field = 0; field < n - 1; field += 1) {
-    const next = text.indexOf('\n', at);
-    if (next < 0) return null;
-    parts.push(text.slice(at, next));
-    at = next + 1;
-  }
-  parts.push(text.slice(at));
-  return parts;
 }
 
 /**
