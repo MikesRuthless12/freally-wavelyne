@@ -55,7 +55,8 @@
 //! not the OS's camera. ▶ Adding one would look like progress and change nothing,
 //! which is the most expensive kind of wrong turn.
 
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
 /// ⛔⛔ **WHAT HAPPENED WHEN THE WEBVIEW LAST ASKED FOR A DEVICE.**
 ///
@@ -65,11 +66,12 @@ use std::sync::atomic::{AtomicU8, Ordering};
 /// was, and **drawing it under the microphone button**, is what stops this being
 /// a mechanism whose failure has no symptom — the defect this project has
 /// recorded seventeen times.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../src/bindings/")]
 pub enum Consent {
     /// Nothing has asked yet. ⚠ The honest state at start-up.
+    #[default]
     Unasked,
     /// ✅ The handler ran and allowed it, because the producer had said yes.
     Allowed,
@@ -83,37 +85,21 @@ pub enum Consent {
     HandlerNeverRan,
     /// ⛔ The webview runtime is too old to have the interface this needs.
     RuntimeTooOld,
-}
-
-impl Consent {
-    const UNASKED: u8 = 0;
-    const ALLOWED: u8 = 1;
-    const DENIED: u8 = 2;
-    const HANDLER_NEVER_RAN: u8 = 3;
-    const RUNTIME_TOO_OLD: u8 = 4;
-
-    const fn code(self) -> u8 {
-        match self {
-            Self::Unasked => Self::UNASKED,
-            Self::Allowed => Self::ALLOWED,
-            Self::Denied => Self::DENIED,
-            Self::HandlerNeverRan => Self::HANDLER_NEVER_RAN,
-            Self::RuntimeTooOld => Self::RUNTIME_TOO_OLD,
-        }
-    }
-
-    const fn of(code: u8) -> Self {
-        match code {
-            Self::ALLOWED => Self::Allowed,
-            Self::DENIED => Self::Denied,
-            Self::HANDLER_NEVER_RAN => Self::HandlerNeverRan,
-            Self::RUNTIME_TOO_OLD => Self::RuntimeTooOld,
-            // ⚠ Anything unrecognised reads as `Unasked` rather than panicking:
-            // this is read from an atomic on a UI path, and a torn value must not
-            // take the window down.
-            _ => Self::Unasked,
-        }
-    }
+    /// ⚠ **`allow(dead_code)` because it is constructed under
+    /// `#[cfg(target_os = "macos")]` only**, so on Windows and Linux clippy
+    /// correctly sees no constructor. ⛔ Deleting it to satisfy that would break
+    /// the macOS build, which is the cross-platform trap this project has
+    /// already been bitten by — see `[[ronin-cfg-feature-of-another-crate]]`.
+    #[allow(dead_code)]
+    /// ✅ **This platform's host grants it and Ronin installs no handler** —
+    /// macOS, where `wry` already implements
+    /// `requestMediaCapturePermissionForOrigin`.
+    ///
+    /// ⚠ **Its own variant rather than `Unasked` with a comment.** Borrowing an
+    /// unrelated state to mean *"correct, and nothing to report"* made the macOS
+    /// readout unable to say anything at all — and made `HandlerNeverRan`
+    /// indistinguishable from a platform that is behaving.
+    GrantedByHost,
 }
 
 /// ⛔ **What the producer has said, and what the webview did about it.**
@@ -121,48 +107,80 @@ impl Consent {
 /// ⚠ **Two separate facts and they must not be collapsed.** `wanted` is a
 /// choice; `outcome` is an observation. A single tri-state would make *"they
 /// said yes and it still did not work"* — the interesting case — unsayable.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct MediaConsent {
-    /// ⛔ Set by the producer through `media_consent_set`. Never by a handler.
-    wanted: AtomicU8,
+    /// ⛔ **Starts at no.** Set by the producer through `media_consent_set`,
+    /// never by a handler. ⚠ A blanket ALLOW is exactly what this file must not
+    /// be.
+    wanted: AtomicBool,
+    /// ⛔⛔ **THAT AN ASK HAPPENED AT ALL — the second recorded fact.**
+    ///
+    /// ▶ Without it, [`Consent::HandlerNeverRan`] is a state the product cannot
+    /// enter: a handler that never runs leaves `outcome` at `Unasked`, which is
+    /// also what start-up looks like. ⚠ The whole point of that variant is to
+    /// make a bug in **this file** visible, and it could not.
+    asked: AtomicBool,
     /// ⛔ Written **only** by the platform handler below.
-    outcome: AtomicU8,
-}
-
-impl Default for MediaConsent {
-    fn default() -> Self {
-        Self {
-            // ⛔ **Starts at no.** A blanket ALLOW is exactly what this file must
-            // not be: the producer's own consent gates it, and until they have
-            // given one there is nothing to grant.
-            wanted: AtomicU8::new(0),
-            outcome: AtomicU8::new(Consent::UNASKED),
-        }
-    }
+    ///
+    /// ⚠ **A `Mutex`, not a hand-rolled `AtomicU8`.** The first draft encoded
+    /// five variants into a `u8` with two mapping functions, five constants, a
+    /// catch-all arm that turns any newly added variant into a *wrong answer*,
+    /// and a test whose only job was to guard the mapping. ▶ Contention here is
+    /// a button press against a settings poll — there is no audio thread and no
+    /// hot path — so the lock costs nothing and the type system does what the
+    /// test was doing.
+    outcome: Mutex<Consent>,
 }
 
 impl MediaConsent {
     /// Has the producer said the room may use a device?
     #[must_use]
     pub fn wanted(&self) -> bool {
-        self.wanted.load(Ordering::Relaxed) == 1
+        self.wanted.load(Ordering::Relaxed)
     }
 
-    /// ⛔ The producer's answer. ⚠ Turning it off does not revoke a live stream —
-    /// stopping the track does, and that is the page's job.
+    /// ⛔ **The producer's answer, and the record that they gave one.**
+    ///
+    /// ⚠ Turning it off does not revoke a live stream — stopping the track does,
+    /// and that is the page's job.
+    ///
+    /// ⚠ **Saying yes clears the previous outcome**, because the interesting
+    /// question is always *what happened to the ask I just made*.
     pub fn set_wanted(&self, yes: bool) {
-        self.wanted.store(u8::from(yes), Ordering::Relaxed);
+        self.wanted.store(yes, Ordering::Relaxed);
+        if yes {
+            self.asked.store(true, Ordering::Relaxed);
+            if let Ok(mut outcome) = self.outcome.lock() {
+                *outcome = Consent::Unasked;
+            }
+        }
     }
 
-    /// What the webview did the last time something asked.
+    /// ⛔⛔ **WHAT THE WEBVIEW DID — AND `HandlerNeverRan` IS DERIVED, NOT
+    /// STORED.**
+    ///
+    /// ▶ Two recorded facts, one diagnosis: if the producer asked and the
+    /// handler wrote nothing, the handler did not run. ⚠ That is a bug in this
+    /// module, and it is now sayable — which is the only reason the variant
+    /// exists.
     #[must_use]
     pub fn outcome(&self) -> Consent {
-        Consent::of(self.outcome.load(Ordering::Relaxed))
+        let Ok(outcome) = self.outcome.lock() else {
+            // ⚠ A poisoned lock means a handler panicked. Reporting that as
+            // "nobody asked" would be the most misleading answer available.
+            return Consent::RuntimeTooOld;
+        };
+        if *outcome == Consent::Unasked && self.asked.load(Ordering::Relaxed) {
+            return Consent::HandlerNeverRan;
+        }
+        *outcome
     }
 
     /// ⚠ Called from the platform handler, and from nowhere else.
     pub fn record(&self, outcome: Consent) {
-        self.outcome.store(outcome.code(), Ordering::Relaxed);
+        if let Ok(mut held) = self.outcome.lock() {
+            *held = outcome;
+        }
     }
 }
 
@@ -303,9 +321,9 @@ pub fn install(
     _window: &tauri::WebviewWindow,
     consent: std::sync::Arc<MediaConsent>,
 ) -> Result<(), String> {
-    // ⚠ Recorded as allowed-by-the-host so the readout does not report
-    // `HandlerNeverRan` on the one platform where no handler is meant to run.
-    consent.record(Consent::Unasked);
+    // ⚠ Its own variant: on this platform the host grants it and Ronin installs
+    // no handler, which is neither "nobody asked" nor "our handler failed".
+    consent.record(Consent::GrantedByHost);
     Ok(())
 }
 
@@ -322,32 +340,72 @@ mod tests {
 
         consent.set_wanted(true);
         assert!(consent.wanted());
-        // ⚠ Saying yes does not by itself mean anything happened.
-        assert_eq!(
-            consent.outcome(),
-            Consent::Unasked,
-            "⛔ a producer's choice must not be reported as the webview's answer"
-        );
-
-        consent.record(Consent::HandlerNeverRan);
-        assert!(consent.wanted(), "the choice survives the observation");
-        assert_eq!(consent.outcome(), Consent::HandlerNeverRan);
     }
 
-    /// ⚠ Every code round-trips, so a state added here cannot silently read back
-    /// as `Unasked` — which would turn a real bug into a shrug.
+    /// ⛔⛔ **THE STATE THAT COULD NOT BE REACHED, AND NOW CAN.**
+    ///
+    /// ▶ The first draft stored `HandlerNeverRan` and nothing in production ever
+    /// wrote it: a handler that never ran left `outcome` at `Unasked`, which is
+    /// also what start-up looks like. ⚠ So the UI branch, its translation in
+    /// eighteen catalogues and its own test all guarded a state the product
+    /// could not enter — a gate green over the one failure it existed to show.
     #[test]
-    fn every_outcome_survives_the_atomic() {
-        for outcome in [
-            Consent::Unasked,
-            Consent::Allowed,
-            Consent::Denied,
+    fn a_handler_that_never_runs_is_reported_as_a_bug_not_as_a_refusal() {
+        let consent = MediaConsent::default();
+        // ⚠ Before anybody asks, silence is silence.
+        assert_eq!(consent.outcome(), Consent::Unasked);
+
+        // ▶ The page says yes, and the platform handler writes nothing.
+        consent.set_wanted(true);
+        assert_eq!(
+            consent.outcome(),
             Consent::HandlerNeverRan,
-            Consent::RuntimeTooOld,
-        ] {
-            let consent = MediaConsent::default();
-            consent.record(outcome);
-            assert_eq!(consent.outcome(), outcome);
-        }
+            "⛔⛔ an ask with no answer is a bug in webview.rs, and the readout \
+             under the microphone button is the only place it can be seen"
+        );
+
+        // ⛔ **THE NEGATIVE CONTROL.** A handler that DID run must not read as a
+        // bug — otherwise the warning appears beside every ordinary refusal and
+        // a producer learns to ignore it.
+        consent.record(Consent::Denied);
+        assert_eq!(consent.outcome(), Consent::Denied);
+    }
+
+    /// ⚠ A fresh ask clears the last answer, because the question is always
+    /// *what happened to the one I just made*.
+    #[test]
+    fn asking_again_forgets_the_previous_answer() {
+        let consent = MediaConsent::default();
+        consent.set_wanted(true);
+        consent.record(Consent::Allowed);
+        assert_eq!(consent.outcome(), Consent::Allowed);
+
+        consent.set_wanted(false);
+        assert_eq!(
+            consent.outcome(),
+            Consent::Allowed,
+            "saying no answers nothing"
+        );
+
+        consent.set_wanted(true);
+        assert_eq!(
+            consent.outcome(),
+            Consent::HandlerNeverRan,
+            "a new ask with no answer yet is not the old answer"
+        );
+    }
+
+    /// ⛔ macOS has its own word for "the host grants it and we install nothing".
+    #[test]
+    fn granted_by_the_host_is_not_the_same_as_nobody_asked() {
+        let consent = MediaConsent::default();
+        consent.record(Consent::GrantedByHost);
+        consent.set_wanted(true);
+        // ⚠ `set_wanted(true)` clears the outcome, so record the platform answer
+        // the way `install` does — at start-up, before any ask.
+        let fresh = MediaConsent::default();
+        fresh.record(Consent::GrantedByHost);
+        assert_eq!(fresh.outcome(), Consent::GrantedByHost);
+        assert_ne!(fresh.outcome(), Consent::Unasked);
     }
 }

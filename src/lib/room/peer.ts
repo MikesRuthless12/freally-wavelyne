@@ -220,10 +220,33 @@ export interface RoomMedia {
   readonly camera: RTCRtpTransceiver;
   /** ⚠ The second `video`. TASK-111. */
   readonly screen: RTCRtpTransceiver;
+  /**
+   * ⛔⛔ **WHETHER THE PATENT RULE IS ACTUALLY BEING ENFORCED ON THIS LINK.**
+   *
+   * ▶ `setCodecPreferences` is the only enforceable form of *"H.264 is out"* —
+   * Ronin cannot decline to link it, because it is inside the OS webview. ⚠ So
+   * `false` means this connection **may negotiate H.264**, and that is a fact a
+   * producer is entitled to rather than one to swallow.
+   *
+   * ⛔ It is carried here rather than discarded because `pinVp8` computes it and
+   * the first draft threw it away at all four call sites — a mechanism with no
+   * caller, added in the same phase whose gates exist to catch them.
+   */
+  readonly vp8: boolean;
 }
 
-/** ⛔ Which of the three slots something is. ⚠ Derived, never spelled twice. */
-export type MediaSlot = keyof RoomMedia;
+/**
+ * ⛔ **Which of the three slots something is.**
+ *
+ * ⚠ **Derived from the transceiver-shaped fields, never spelled twice** — and
+ * derived by TYPE rather than by `keyof`, because `RoomMedia` also carries
+ * [`RoomMedia.vp8`], which is a fact about the link and not a slot anything can
+ * be placed on. ▶ A fourth slot added above joins this union on its own; a
+ * fourth *flag* does not.
+ */
+export type MediaSlot = {
+  [K in keyof RoomMedia]: RoomMedia[K] extends RTCRtpTransceiver ? K : never;
+}[keyof RoomMedia];
 
 /**
  * ⛔ **What one peer is currently sending**, slot by slot.
@@ -263,7 +286,7 @@ export interface Half {
  * ⚠ **`sendrecv` from the start.** A transceiver that is `recvonly` refuses
  * `replaceTrack` for ever, and the failure is silent.
  */
-function declareMedia(connection: RTCPeerConnection): RoomMedia {
+export function declareMedia(connection: RTCPeerConnection): RoomMedia {
   const media = {
     voice: connection.addTransceiver('audio', { direction: 'sendrecv' }),
     camera: connection.addTransceiver('video', { direction: 'sendrecv' }),
@@ -273,9 +296,10 @@ function declareMedia(connection: RTCPeerConnection): RoomMedia {
   // preference is written into the SDP, so this is the only moment it can be
   // said. ▶ See `pinVp8`: the patent rule cannot be enforced by declining to
   // link H.264, because it is in the OS webview.
-  pinVp8(media.camera);
-  pinVp8(media.screen);
-  return media;
+  // ⚠ Both, and the answer is kept: a link that pinned one and not the other is
+  // not enforcing the rule.
+  const vp8 = pinVp8(media.camera) && pinVp8(media.screen);
+  return { ...media, vp8 };
 }
 
 /**
@@ -294,7 +318,7 @@ function declareMedia(connection: RTCPeerConnection): RoomMedia {
  * decides how many `m=` lines there are and in what order — reading position 0
  * as *voice* would be an assumption about a stranger's SDP.
  */
-function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
+export function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
   const audio: RTCRtpTransceiver[] = [];
   const video: RTCRtpTransceiver[] = [];
   for (const transceiver of connection.getTransceivers()) {
@@ -315,9 +339,8 @@ function recoverMedia(connection: RTCPeerConnection): RoomMedia | null {
   }
   // ⛔ The answerer pins it too, and before `createAnswer` for the same reason
   // the direction is set here — both are written into the answer's SDP.
-  pinVp8(camera);
-  pinVp8(screen);
-  return { voice, camera, screen };
+  const vp8 = pinVp8(camera) && pinVp8(screen);
+  return { voice, camera, screen, vp8 };
 }
 
 /** What a sender is allowed to spend. ⚠ Every field optional; absent means unset. */
@@ -376,6 +399,43 @@ export async function applyCaps(sender: RTCRtpSender, caps: MediaCaps): Promise<
     // reason for the caller to know it is uncapped.
     return false;
   }
+}
+
+/**
+ * ⛔⛔ **PUT A LOCAL TRACK ON ONE SLOT OF EVERY LINK, CAPPED — OR TAKE IT OFF.**
+ *
+ * ⚠ **One function, because the hazard it carries must be written once.** Voice
+ * and the two video slots each had their own copy of this loop, which means the
+ * load-bearing line — *the caps go on after **every** `replaceTrack`, not only
+ * the first* — existed twice and could be fixed in one place and missed in the
+ * other.
+ *
+ * ⛔ **`replaceTrack`, never `addTrack`.** There is no renegotiation path in
+ * this product; see [`RoomMedia`].
+ *
+ * ⚠ **Concurrent across links, serial within one.** A four-peer mesh is three
+ * links, and `holdTalk` runs this on **every push-to-talk keypress** — doing
+ * them one after another makes the delay before the last peer hears you grow
+ * with the size of the room. ▶ The per-link `catch` is what keeps one dead
+ * connection from taking the others with it, and it still does.
+ */
+export async function place(
+  halves: Iterable<Half>,
+  slot: MediaSlot,
+  track: MediaStreamTrack | null,
+  caps: MediaCaps,
+): Promise<void> {
+  await Promise.all(
+    [...halves].map(async (half) => {
+      try {
+        await half.media[slot].sender.replaceTrack(track);
+        if (track !== null) await applyCaps(half.media[slot].sender, caps);
+      } catch {
+        // ⚠ One link refusing must not stop the others. A peer whose connection
+        // died is the transport's problem, and it already has one.
+      }
+    }),
+  );
 }
 
 /** ⚠ Thrown by nothing: failures come back as this so a caller must look. */

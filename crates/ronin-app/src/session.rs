@@ -886,7 +886,11 @@ impl Session {
     /// **returned type** already carries one, with a message that says what
     /// dropping it costs.
     pub fn relinkable(&self) -> Relinkable {
-        if self.library.is_empty() {
+        // ⚠ **Both cheap checks BEFORE the roots are cloned.** A producer may
+        // have 128 roots, and the ordinary case — an operation that resolved
+        // fine — has nothing to look for at all. ▶ `Relinkable::of` would throw
+        // the clone away a line later; not making it is the same answer for less.
+        if self.library.is_empty() || self.project.missing_audio().is_empty() {
             return Relinkable::default();
         }
         Relinkable::of(&self.project, self.library.clone())
@@ -897,12 +901,16 @@ impl Session {
     ///
     /// ⚠ Touches no disk: [`Relinkable::search`] has already done every read,
     /// off the lock. This is a handful of `relink_audio` calls and a map extend.
-    pub fn apply_relink(&mut self, found: &crate::relink::Search) {
+    pub fn apply_relink(&mut self, found: crate::relink::Search) {
         if found.is_empty() {
             return;
         }
-        crate::relink::apply(&mut self.project, found);
-        self.needed.extend(found.clone());
+        crate::relink::apply(&mut self.project, &found);
+        // ⚠ **Taken by value so this is a move, not a clone.** Every
+        // `Found::Same` owns a `PathBuf`, so cloning was one heap allocation per
+        // resolved source **inside the lock this whole change exists to
+        // shorten**. Both callers drop it immediately afterwards.
+        self.needed.extend(found);
     }
 
     /// ⛔⛔ **WHAT THIS PROJECT STILL WANTS, AS THE PANEL SHOWS IT** — TASK-106B.

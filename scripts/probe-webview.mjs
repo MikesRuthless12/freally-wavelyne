@@ -41,59 +41,21 @@
  * Usage: node scripts/probe-webview.mjs
  */
 
-import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { chromium } from 'playwright';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+import { ROOT } from './lib/files.mjs';
+import { driveShippedApp, replaceSection } from './lib/shipped-app.mjs';
 
 /** ⚠ Not 9223 — `live-to-do.mjs` uses that, and the two must be runnable together. */
 const PORT = 9224;
-const READY_MS = 40_000;
-
-async function waitForDebugger() {
-  const deadline = Date.now() + READY_MS;
-  for (;;) {
-    try {
-      const answer = await fetch(`http://127.0.0.1:${PORT}/json/version`);
-      if (answer.ok) return;
-    } catch {
-      // ⚠ Not yet listening. The deadline below is what makes this terminate.
-    }
-    if (Date.now() > deadline) {
-      throw new Error(`the webview never opened a debugger on ${PORT} within ${READY_MS} ms`);
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-}
 
 async function probe() {
-  const exe = join(root, 'target', 'release', 'freally-ronin.exe');
-  if (!existsSync(exe)) {
-    throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
-  }
-
-  console.log(`▶ launching ${exe}`);
-  const app = spawn(exe, [], {
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
-    stdio: 'ignore',
-  });
+  // ⛔ The launch and the CDP attach are `scripts/lib/shipped-app.mjs`'s, so this
+  // script and `live-to-do.mjs` cannot drift about how they reach the binary.
+  const { page, kill } = await driveShippedApp(PORT);
 
   try {
-    await waitForDebugger();
-    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-    const context = browser.contexts()[0];
-    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForSelector('[data-testid="transport-play"]', { timeout: READY_MS });
-
     // ⛔ **The three expressions, evaluated in the shipped webview.** ⚠ `origin`
     // and the user agent come too, because when an answer is `false` the very
     // next question is *"loaded from what?"* and a second run to find out is a
@@ -127,14 +89,16 @@ async function probe() {
     // observation from JavaScript and completely different facts about the
     // product — and only one of them means a human was asked.
     await new Promise((r) => setTimeout(r, 2_500));
-    const { writeFileSync: write } = await import('node:fs');
-    write(join(root, 'private', 'live-to-do', 'probe-permission.png'), await page.screenshot());
+    writeFileSync(
+      join(ROOT, 'private', 'live-to-do', 'probe-permission.png'),
+      await page.screenshot(),
+    );
 
     const microphone = await asking;
 
     return { ...facts, microphone };
   } finally {
-    app.kill();
+    kill();
   }
 }
 
@@ -288,14 +252,5 @@ see it: Playwright is Chromium-only and \`ci:linux\` drives no webview.
 
 `;
 
-const doc = join(root, 'Live-To-Do.md');
-const existing = readFileSync(doc, 'utf8');
-const previous = /^## ⛔⛔ PRE-9\.5-PROBE/m.exec(existing);
-const at = previous === null ? -1 : previous.index;
-const next = at === -1 ? -1 : existing.indexOf('\n## ', at + previous[0].length);
-const updated =
-  at === -1
-    ? `${section}\n${existing}`
-    : existing.slice(0, at) + section + (next === -1 ? '' : existing.slice(next + 1));
-writeFileSync(doc, updated);
+replaceSection(/^## ⛔⛔ PRE-9\.5-PROBE/m, section);
 console.log('✔ the probe is written into Live-To-Do.md, with macOS and Linux left as ☐');

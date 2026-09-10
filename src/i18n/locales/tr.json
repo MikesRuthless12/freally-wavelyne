@@ -1217,6 +1217,11 @@
     "joinPlaceholder": "Sana gönderilen oda kodunu buraya yapıştır",
     "leave": "Odadan ayrıl",
     "make": "Oda kodu oluştur",
+    "mediaGap": {
+      "insecureContext": "Bu kurulu sürüm güvenli bir bağlamda çalışmıyor, bu yüzden kamera ve mikrofon ona kapalı. Bu bir paketleme sorunu, bilgisayarının değil.",
+      "noMediaDevices": "Bu webview kamera ve mikrofon desteği olmadan derlenmiş, bu yüzden burada ses ve video çalışamaz.",
+      "noWebrtc": "Bu sürümde WebRTC hiç yok, bu yüzden burada oda kurulamaz — sadece kamera değil. Lütfen bunu bildir."
+    },
     "members": "Odada",
     "micOff": "Konuşmayı bırak",
     "micOn": "Konuş",
@@ -1226,6 +1231,9 @@
     "needsSamples": "İhtiyacın olan sample'lar",
     "needsWhy": "Ronin bilgisayarlar arasında asla sample göndermez. Bunları birlikte çalıştığın kişiden ya da paketi satın aldığın yerden edin; sonrasında kendiliğinden çalacaklar.",
     "noEchoCancellation": "Bu bilgisayar yankı engellemesi vermedi; diğerleri kendilerini hoparlörlerinden duyabilir. Kulaklık bunu çözer.",
+    "noVp8": "Bu sürüm VP8 kodeğini sabitleyemedi, bu yüzden bir oda H.264 kullanabilir. Video yine de çalışır.",
+    "noiseGate": "Gürültü kapısı",
+    "noiseGateWhy": "Kanalın yaklaşık {{at}} dB altında susar. Yankı engellemesini devre dışı bırakabilir — dinle ve kendini duyuyorsan kapat.",
     "password": "Bunu bir parola gibi düşün. Bilgisayarının genel adresini içerir.",
     "preparing": "Kodun hazırlanıyor…",
     "preparingWhy": "Ağın hâlâ yanıt veriyor. Bitmeden oluşturulan bir kod bağlanamaz.",

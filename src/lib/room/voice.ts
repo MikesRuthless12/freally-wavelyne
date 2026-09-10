@@ -239,18 +239,15 @@ export function problemFor(error: unknown): VoiceProblem {
  * ⛔ **WHAT A ROOM COSTS, AS ARITHMETIC RATHER THAN A CLAIM** — `prd.md` § 2.5.
  *
  * ▶ A full mesh with `peers` **other** people means sending one stream to each
- * and receiving one from each. ⚠ Returned in bits per second in both directions,
- * so the Settings readout is a computed number and not a table entry somebody
- * has to remember to update — this project's *"a declared number is not a
- * measurement"* rule applied to a figure that really is arithmetic.
+ * and receiving one from each. ⚠ **One number, in bits per second, and it is
+ * BOTH directions** — up and down are equal by construction here, so returning
+ * them as a pair was two names for one value.
+ *
+ * ▶ Computed rather than a table entry somebody has to remember to update: this
+ * project's *"a declared number is not a measurement"* rule applied to a figure
+ * that really is arithmetic.
  */
-export function roomBudget(
-  peers: number,
-  bitrate: number = VOICE_BITRATE,
-): {
-  readonly up: number;
-  readonly down: number;
-} {
+export function roomBudget(peers: number, bitrate: number = VOICE_BITRATE): number {
   const others = Math.max(0, Math.trunc(peers));
-  return { up: others * bitrate, down: others * bitrate };
+  return others * bitrate;
 }

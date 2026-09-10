@@ -275,16 +275,6 @@
  * hundreds of lines; a list that grew the panel would push the code and the
  * roster off the top of the region.
  */
-.ronin-chat-log {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  list-style: none;
-  margin: 0;
-  max-block-size: 12rem;
-  overflow-y: auto;
-  padding: 0;
-}
 
 .ronin-chat-line {
   display: flex;
@@ -297,13 +287,6 @@
   flex: none;
   font-size: var(--text-small);
   font-weight: 600;
-}
-
-.ronin-chat-text {
-  color: var(--color-text);
-  font-size: var(--text-small);
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .ronin-chat-entry {
@@ -325,7 +308,13 @@
    block is what stands between the owner's rule and a producer staring at
    silent clips wondering what broke — it must read as information, not as an
    error, because nothing has gone wrong. */
-.ronin-room-needed {
+/* ⛔⛔ **ONE CARD, AND THAT IS DELIBERATE.** Three panels stack inside the room
+ * region — what you need to buy, what you are sending, and who wrote what — and
+ * three cards that looked *almost* the same would read as a rendering fault
+ * rather than as a family. ⚠ Written once so they cannot drift. */
+.ronin-room-needed,
+.ronin-voice,
+.ronin-split-sheet {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   display: flex;
@@ -359,7 +348,12 @@
   max-width: 46ch;
 }
 
-.ronin-room-needed-list {
+/* ⛔ **ONE SHAPE, THREE PLACES.** The chat log, the needed-samples list and the
+ * Split Sheet are the same scrolling list, and the `12rem` was written out three
+ * times — so a change to one silently left the other two behind. */
+.ronin-chat-log,
+.ronin-room-needed-list,
+.ronin-split-sheet-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -377,7 +371,10 @@
   min-width: 0;
 }
 
-.ronin-room-needed-file {
+/* ⛔ The same row text in three lists. */
+.ronin-chat-text,
+.ronin-room-needed-file,
+.ronin-split-sheet-author {
   color: var(--color-text);
   font-size: var(--text-small);
   min-width: 0;
@@ -407,14 +404,6 @@
  * ⛔ It borrows `.ronin-room-needed`'s shape deliberately: both are a bordered
  * card of rows inside the room panel, and two cards that sit under each other
  * looking almost the same is worse than two that look the same on purpose. */
-.ronin-split-sheet {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
-}
 
 .ronin-split-sheet-title {
   color: var(--color-text);
@@ -434,29 +423,11 @@
   max-width: 46ch;
 }
 
-.ronin-split-sheet-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  list-style: none;
-  margin: 0;
-  max-block-size: 12rem;
-  overflow-y: auto;
-  padding: 0;
-}
-
 .ronin-split-sheet-row {
   align-items: baseline;
   display: flex;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.ronin-split-sheet-author {
-  color: var(--color-text);
-  font-size: var(--text-small);
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 /* ⚠ Tabular figures, and it is not decoration: these are percentages in a
@@ -501,14 +472,6 @@
 }
 
 /* ── Voice — TASK-109 ───────────────────────────────────────────────────────*/
-.ronin-voice {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
-}
 
 .ronin-voice-row {
   align-items: center;
@@ -643,4 +606,28 @@
 .ronin-voice-outofreach {
   color: var(--color-text-3);
   font-size: var(--text-micro);
+}
+
+/* ⛔ The microphone level — TASK-109.
+ *
+ * ⚠ Written by an animation frame rather than by React: a meter is the one
+ * thing in an interface that should read rather than subscribe. */
+.ronin-mic-level {
+  background: var(--color-surface-2);
+  block-size: 4px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  width: 100%;
+}
+
+.ronin-mic-level-bar {
+  background: var(--color-primary);
+  block-size: 100%;
+  width: 0;
+}
+
+/* ⛔ A gate that is SHUT is the state a producer needs to see — it is the one
+   that means nobody can hear them. */
+.ronin-mic-level-bar[data-open='false'] {
+  background: var(--color-text-3);
 }

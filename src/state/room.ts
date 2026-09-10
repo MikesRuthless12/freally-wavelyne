@@ -76,8 +76,7 @@ import { diagnose } from '../lib/room/diagnose';
 import type { Diagnosis } from '../lib/room/diagnose';
 import { CURSOR_STALE_MS } from '../lib/room/cursor';
 import { usePreferences } from './preferences';
-import { closeTiles } from './tiles';
-import { closeVoice } from './voice';
+import { closeCapture, placeLocal } from './capture';
 
 export { STUN_SERVERS };
 
@@ -449,8 +448,7 @@ function listen(peer: PeerId, half: Half): void {
   });
   half.channel.addEventListener('close', () => {
     session?.room.forget(peer);
-    // ⚠ A peer who has gone is not a peer sending nothing.
-    setMedia(peer, null);
+    forgetMedia(peer);
   });
 
   // ⛔⛔ **THE ONE `track` LISTENER IN THE PRODUCT, AND IT IS ON THE
@@ -466,7 +464,7 @@ function listen(peer: PeerId, half: Half): void {
   // ⛔ **Here and nowhere else**, for the reason that header gives: a `Half` may
   // not enter `halves` by any route but `hold`, so this is the single place that
   // can promise every link is heard.
-  setMedia(peer, { voice: null, camera: null, screen: null });
+  updateMedia(peer, () => NO_MEDIA);
   half.connection.addEventListener('track', (event: RTCTrackEvent) => {
     // ⛔ **Routed by transceiver identity, not by track kind.** Two of the three
     // slots are `video`, so `kind` cannot tell a camera from a screen share —
@@ -476,7 +474,7 @@ function listen(peer: PeerId, half: Half): void {
 
     const { track } = event;
     const write = (live: boolean) => {
-      setMedia(peer, (had) => ({ ...had, [slot]: live ? track : null }));
+      updateMedia(peer, (had) => ({ ...had, [slot]: live ? track : null }));
     };
     // ⚠ `muted` is true at the moment a track arrives on a transceiver the far
     // side has not put anything on yet — which is every slot, on every
@@ -502,19 +500,28 @@ function slotOf(media: RoomMedia, transceiver: RTCRtpTransceiver): MediaSlot | n
   return null;
 }
 
+/** ⛔ The three slots, before anybody has put anything on them. Named once. */
+const NO_MEDIA: PeerMedia = { voice: null, camera: null, screen: null };
+
 /**
- * Writes one peer's media into the store. `null` removes them entirely.
+ * Changes one peer's media in the store.
  *
  * ⚠ A new `Map` every time rather than a mutated one: zustand compares by
  * reference, and a mutated map is a change no subscriber ever sees.
  */
-function setMedia(peer: PeerId, next: PeerMedia | ((had: PeerMedia) => PeerMedia) | null): void {
+function updateMedia(peer: PeerId, change: (had: PeerMedia) => PeerMedia): void {
   useRoom.setState((state) => {
     const media = new Map(state.media);
-    if (next === null) media.delete(peer);
-    else if (typeof next === 'function') {
-      media.set(peer, next(media.get(peer) ?? { voice: null, camera: null, screen: null }));
-    } else media.set(peer, next);
+    media.set(peer, change(media.get(peer) ?? NO_MEDIA));
+    return { media };
+  });
+}
+
+/** ⛔ A peer who has gone is not a peer sending nothing. */
+function forgetMedia(peer: PeerId): void {
+  useRoom.setState((state) => {
+    const media = new Map(state.media);
+    media.delete(peer);
     return { media };
   });
 }
@@ -558,6 +565,13 @@ export function liveHalves(): readonly Half[] {
 function hold(peer: PeerId, half: Half): void {
   listen(peer, half);
   session?.halves.set(peer, half);
+  // ⛔⛔ **THE SEND DIRECTION'S HALF OF THE SAME PROMISE** — the cleanup pass,
+  // 2026-09-10. ▶ `listen` above wires what arrives; without this line a peer
+  // who joins **after** the microphone or camera is already on gets a sender
+  // with no track — and there is no renegotiation path in this product, so it
+  // never recovers. ⚠ Here for exactly the reason `listen` is here: `hold` is
+  // the only writer of `halves`, so it is the only place that can promise it.
+  void placeLocal(half);
 }
 
 /** ⛔ Starts a session if there is not one, so both halves share one room. */
@@ -1232,8 +1246,7 @@ export async function leaveRoom(): Promise<void> {
   // with a live capture is the one failure this feature must never have: the
   // light stays on, the producer has no control that turns it off, and the
   // obvious reading is that the application is listening to them.
-  closeVoice();
-  closeTiles();
+  void closeCapture();
   void callBackendResult('sync_sharing', { sharing: false });
   const live = session;
   await live?.room.leave();

@@ -1217,6 +1217,11 @@
     "joinPlaceholder": "Paste the room code you were sent",
     "leave": "Leave the room",
     "make": "Create a room code",
+    "mediaGap": {
+      "insecureContext": "This installed build does not run in a secure context, so the camera and microphone are closed to it. That is a packaging problem, not a problem with your computer.",
+      "noMediaDevices": "This webview was built without camera and microphone support, so voice and video cannot run here.",
+      "noWebrtc": "This build has no WebRTC at all, so a room cannot form here — not just the camera. Please report this."
+    },
     "members": "In the room",
     "micOff": "Stop talking",
     "micOn": "Talk",
@@ -1226,6 +1231,9 @@
     "needsSamples": "Samples you need",
     "needsWhy": "Ronin never sends samples between computers. Get these from whoever you are working with, or from wherever you bought the pack, and they will play automatically.",
     "noEchoCancellation": "This machine did not give echo cancellation, so the others may hear themselves through your speakers. Headphones fix it.",
+    "noVp8": "This build could not pin the VP8 codec, so a room may use H.264 instead. Video still works.",
+    "noiseGate": "Noise gate",
+    "noiseGateWhy": "Your channel goes quiet below about {{at}} dB. It may stop the echo canceller working — listen and turn it off if you hear yourself.",
     "password": "Treat this like a password. It contains your computer’s public address.",
     "preparing": "Preparing your code…",
     "preparingWhy": "Your network is still answering. A code made before it finishes cannot connect.",

@@ -1217,6 +1217,11 @@
     "joinPlaceholder": "Den erhaltenen Raumcode hier einfügen",
     "leave": "Raum verlassen",
     "make": "Raumcode erstellen",
+    "mediaGap": {
+      "insecureContext": "Diese installierte Version läuft nicht in einem sicheren Kontext, daher sind Kamera und Mikrofon für sie geschlossen. Das ist ein Verpackungsproblem, nicht eines deines Computers.",
+      "noMediaDevices": "Diese Webview wurde ohne Kamera- und Mikrofonunterstützung gebaut, daher können Sprache und Video hier nicht laufen.",
+      "noWebrtc": "Diese Version hat überhaupt kein WebRTC, daher kann hier kein Raum entstehen — nicht nur die Kamera. Bitte melde das."
+    },
     "members": "Im Raum",
     "micOff": "Nicht mehr sprechen",
     "micOn": "Sprechen",
@@ -1226,6 +1231,9 @@
     "needsSamples": "Samples, die dir fehlen",
     "needsWhy": "Ronin überträgt niemals Samples zwischen Computern. Hol sie dir bei der Person, mit der du arbeitest, oder dort, wo du das Pack gekauft hast – danach werden sie automatisch abgespielt.",
     "noEchoCancellation": "Dieser Computer hat keine Echounterdrückung geliefert, also hören die anderen sich womöglich über deine Lautsprecher. Kopfhörer beheben das.",
+    "noVp8": "Diese Version konnte den VP8-Codec nicht festlegen, daher kann ein Raum stattdessen H.264 verwenden. Video funktioniert weiterhin.",
+    "noiseGate": "Rauschsperre",
+    "noiseGateWhy": "Dein Kanal wird unterhalb von etwa {{at}} dB still. Das kann die Echounterdrückung ausschalten — hör hin und schalte es aus, wenn du dich selbst hörst.",
     "password": "Behandle das wie ein Passwort. Es enthält die öffentliche Adresse deines Rechners.",
     "preparing": "Code wird vorbereitet…",
     "preparingWhy": "Dein Netzwerk antwortet noch. Ein Code, der vorher entsteht, kann keine Verbindung aufbauen.",

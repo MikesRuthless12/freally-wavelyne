@@ -616,6 +616,12 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // ordinary and need no sentence, and a message beside every normal session
   // would train a producer to stop reading this line.
   'room.consent': ['handlerNeverRan', 'runtimeTooOld'],
+  // ⛔⛔ **WHAT THIS WEBVIEW CANNOT DO AT ALL** — PRE-9.5-PROBE. `Voice.tsx`
+  // draws `` t(`room.mediaGap.${gap}`) `` above every control, because a camera
+  // button over a build with no `mediaDevices` is a button that can only fail.
+  // ⚠ The three arms are every member of `MediaGap`, and the order they are
+  // decided in matters: the fact that EXPLAINS the others wins.
+  'room.mediaGap': ['insecureContext', 'noMediaDevices', 'noWebrtc'],
   // ⛔⛔ **WHY A CONNECTION DID NOT FORM** — TASK-104, FR-C09. `RoomPanel` draws
   // `` t(`room.cause.${diagnosis.cause}`) `` where the cause crosses the pipe
   // from `ronin_link::diagnose::Cause`. ▶ A seventh cause added in Rust would

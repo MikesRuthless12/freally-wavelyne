@@ -1216,6 +1216,11 @@
     "joinPlaceholder": "Tempel kode ruang yang dikirimkan kepadamu",
     "leave": "Keluar dari ruang",
     "make": "Buat kode ruang",
+    "mediaGap": {
+      "insecureContext": "Versi terpasang ini tidak berjalan dalam konteks aman, jadi kamera dan mikrofon tertutup untuknya. Itu masalah pemaketan, bukan komputermu.",
+      "noMediaDevices": "Webview ini dibangun tanpa dukungan kamera dan mikrofon, jadi suara dan video tidak bisa berjalan di sini.",
+      "noWebrtc": "Versi ini sama sekali tidak punya WebRTC, jadi ruang tidak bisa terbentuk di sini — bukan cuma kamera. Mohon laporkan ini."
+    },
     "members": "Di ruang ini",
     "micOff": "Berhenti bicara",
     "micOn": "Bicara",
@@ -1225,6 +1230,9 @@
     "needsSamples": "Sample yang kamu butuhkan",
     "needsWhy": "Ronin tidak pernah mengirim sample antar komputer. Dapatkan dari orang yang bekerja denganmu, atau dari tempat kamu membeli pack-nya, dan sample akan berbunyi otomatis.",
     "noEchoCancellation": "Komputer ini tidak memberikan peredam gema, jadi yang lain mungkin mendengar diri mereka lewat speakermu. Headphone mengatasinya.",
+    "noVp8": "Versi ini tidak bisa mengunci codec VP8, jadi ruang mungkin memakai H.264. Video tetap berjalan.",
+    "noiseGate": "Gerbang derau",
+    "noiseGateWhy": "Kanalmu senyap di bawah sekitar {{at}} dB. Ini bisa menghentikan peredam gema — dengarkan dan matikan jika kamu mendengar dirimu sendiri.",
     "password": "Perlakukan ini seperti kata sandi. Kode ini memuat alamat publik komputermu.",
     "preparing": "Menyiapkan kodemu…",
     "preparingWhy": "Jaringanmu masih menjawab. Kode yang dibuat sebelum selesai tidak bisa terhubung.",

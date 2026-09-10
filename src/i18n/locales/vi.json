@@ -1216,6 +1216,11 @@
     "joinPlaceholder": "Dán mã phòng bạn nhận được vào đây",
     "leave": "Rời phòng",
     "make": "Tạo mã phòng",
+    "mediaGap": {
+      "insecureContext": "Bản đã cài này không chạy trong ngữ cảnh bảo mật, nên camera và micrô bị đóng với nó. Đó là vấn đề đóng gói, không phải máy của bạn.",
+      "noMediaDevices": "Webview này được dựng mà không hỗ trợ camera và micrô, nên giọng nói và video không chạy được ở đây.",
+      "noWebrtc": "Bản dựng này hoàn toàn không có WebRTC, nên không thể tạo phòng ở đây — không chỉ camera. Vui lòng báo lại."
+    },
     "members": "Trong phòng",
     "micOff": "Ngừng nói",
     "micOn": "Nói",
@@ -1225,6 +1230,9 @@
     "needsSamples": "Sample bạn cần",
     "needsWhy": "Ronin không bao giờ gửi sample giữa các máy tính. Hãy lấy từ người đang làm việc cùng bạn, hoặc từ nơi bạn đã mua gói, rồi chúng sẽ tự phát.",
     "noEchoCancellation": "Máy này không cung cấp khử tiếng vọng, nên người khác có thể nghe thấy chính họ qua loa của bạn. Dùng tai nghe sẽ hết.",
+    "noVp8": "Bản dựng này không ghim được codec VP8, nên phòng có thể dùng H.264. Video vẫn hoạt động.",
+    "noiseGate": "Cổng chặn ồn",
+    "noiseGateWhy": "Kênh của bạn im lặng dưới khoảng {{at}} dB. Nó có thể làm khử tiếng vọng ngừng hoạt động — hãy nghe thử và tắt nếu bạn nghe thấy chính mình.",
     "password": "Hãy coi đây như một mật khẩu. Nó chứa địa chỉ công khai của máy bạn.",
     "preparing": "Đang chuẩn bị mã của bạn…",
     "preparingWhy": "Mạng của bạn vẫn đang trả lời. Mã tạo trước khi xong sẽ không kết nối được.",

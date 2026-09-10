@@ -1219,6 +1219,11 @@
     "joinPlaceholder": "Wklej tutaj otrzymany kod pokoju",
     "leave": "Opuść pokój",
     "make": "Utwórz kod pokoju",
+    "mediaGap": {
+      "insecureContext": "Ta zainstalowana wersja nie działa w bezpiecznym kontekście, więc kamera i mikrofon są dla niej zamknięte. To problem pakowania, nie twojego komputera.",
+      "noMediaDevices": "Ten webview zbudowano bez obsługi kamery i mikrofonu, więc głos i wideo tu nie zadziałają.",
+      "noWebrtc": "Ta wersja w ogóle nie ma WebRTC, więc nie powstanie tu żaden pokój — nie chodzi tylko o kamerę. Zgłoś to, proszę."
+    },
     "members": "W pokoju",
     "micOff": "Przestań mówić",
     "micOn": "Mów",
@@ -1228,6 +1233,9 @@
     "needsSamples": "Sample, których potrzebujesz",
     "needsWhy": "Ronin nigdy nie przesyła sampli między komputerami. Zdobądź je od osoby, z którą pracujesz, albo tam, gdzie kupiłeś pakiet — potem zagrają automatycznie.",
     "noEchoCancellation": "Ten komputer nie zapewnił usuwania echa, więc inni mogą słyszeć siebie przez twoje głośniki. Słuchawki to rozwiązują.",
+    "noVp8": "Ta wersja nie mogła wymusić kodeka VP8, więc pokój może użyć H.264. Wideo nadal działa.",
+    "noiseGate": "Bramka szumów",
+    "noiseGateWhy": "Twój kanał milknie poniżej około {{at}} dB. Może to wyłączyć usuwanie echa — posłuchaj i wyłącz, jeśli słyszysz siebie.",
     "password": "Traktuj to jak hasło. Zawiera publiczny adres twojego komputera.",
     "preparing": "Przygotowywanie kodu…",
     "preparingWhy": "Twoja sieć wciąż odpowiada. Kod utworzony wcześniej nie zdoła się połączyć.",

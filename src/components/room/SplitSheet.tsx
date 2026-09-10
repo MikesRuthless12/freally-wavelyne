@@ -24,7 +24,7 @@
  * prevent.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend } from '../../lib/backend';
@@ -35,36 +35,39 @@ export function SplitSheet() {
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<Sheet | null>(null);
 
-  // ⚠ Read on mount and on demand rather than pushed: the ledger derives from a
-  // log that only changes when somebody acts, and a panel that re-derived on
-  // every operation would walk the whole log inside a room's busiest moment.
-  const read = useCallback(() => {
+  // ⚠ Read on mount rather than pushed: the ledger derives from a log that only
+  // changes when somebody acts, and a panel that re-derived on every operation
+  // would walk the whole log inside a room's busiest moment.
+  useEffect(() => {
     void (async () => {
       const next = await callBackend<Sheet>('split_sheet');
       if (next) setSheet(next);
     })();
   }, []);
 
-  useEffect(read, [read]);
-
   return (
     <section className="ronin-split-sheet" data-testid="split-sheet">
       <h3 className="ronin-split-sheet-title">{t('room.splitSheet')}</h3>
 
-      {sheet && !sheet.derived ? (
+      {/*
+        ⛔⛔ **ONE CHAIN, BECAUSE THE THREE STATES ARE EXCLUSIVE.**
+
+        ▶ They were three independent conditions, and the third did not test
+        `derived` at all — so "not derived yet" and "here are the rows" were kept
+        apart by an invariant held **by hand** rather than by the expression. ⚠ In
+        a document people SIGN, two of those on screen at once is not a layout
+        bug, it is a contradiction about who wrote the music.
+      */}
+      {sheet === null ? null : !sheet.derived ? (
         // ⛔ The not-yet case, said in those words. See the header.
         <p className="ronin-split-sheet-pending" data-testid="split-sheet-pending">
           {t('room.splitSheetPending')}
         </p>
-      ) : null}
-
-      {sheet?.derived && sheet.contributions.length === 0 ? (
+      ) : sheet.contributions.length === 0 ? (
         <p className="ronin-split-sheet-empty" data-testid="split-sheet-empty">
           {t('room.splitSheetEmpty')}
         </p>
-      ) : null}
-
-      {sheet && sheet.contributions.length > 0 ? (
+      ) : (
         <ul className="ronin-split-sheet-list">
           {sheet.contributions.map((row) => (
             <li key={row.author} className="ronin-split-sheet-row">
@@ -89,7 +92,7 @@ export function SplitSheet() {
             </li>
           ))}
         </ul>
-      ) : null}
+      )}
     </section>
   );
 }

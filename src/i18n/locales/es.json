@@ -1218,6 +1218,11 @@
     "joinPlaceholder": "Pega aquí el código de sala que te enviaron",
     "leave": "Salir de la sala",
     "make": "Crear un código de sala",
+    "mediaGap": {
+      "insecureContext": "Esta versión instalada no se ejecuta en un contexto seguro, así que la cámara y el micrófono le están cerrados. Es un problema de empaquetado, no de tu equipo.",
+      "noMediaDevices": "Esta webview se compiló sin compatibilidad con cámara y micrófono, así que aquí no pueden funcionar la voz ni el vídeo.",
+      "noWebrtc": "Esta versión no tiene WebRTC en absoluto, así que aquí no puede formarse una sala, no solo la cámara. Por favor, repórtalo."
+    },
     "members": "En la sala",
     "micOff": "Dejar de hablar",
     "micOn": "Hablar",
@@ -1227,6 +1232,9 @@
     "needsSamples": "Samples que necesitas",
     "needsWhy": "Ronin nunca envía samples entre ordenadores. Consíguelos de la persona con la que trabajas, o de donde compraste el pack, y sonarán automáticamente.",
     "noEchoCancellation": "Este equipo no ofreció cancelación de eco, así que los demás podrían oírse por tus altavoces. Los auriculares lo solucionan.",
+    "noVp8": "Esta versión no pudo fijar el códec VP8, así que una sala puede usar H.264 en su lugar. El vídeo sigue funcionando.",
+    "noiseGate": "Puerta de ruido",
+    "noiseGateWhy": "Tu canal se silencia por debajo de unos {{at}} dB. Puede impedir que funcione la cancelación de eco: escucha y desactívalo si te oyes a ti mismo.",
     "password": "Trátalo como una contraseña. Contiene la dirección pública de tu equipo.",
     "preparing": "Preparando tu código…",
     "preparingWhy": "Tu red todavía está respondiendo. Un código creado antes de que termine no puede conectarse.",

@@ -1218,6 +1218,11 @@
     "joinPlaceholder": "Colle ici le code de salle qu'on t'a envoyé",
     "leave": "Quitter la salle",
     "make": "Créer un code de salle",
+    "mediaGap": {
+      "insecureContext": "Cette version installée ne s'exécute pas dans un contexte sécurisé : la caméra et le micro lui sont fermés. C'est un problème d'empaquetage, pas de votre ordinateur.",
+      "noMediaDevices": "Cette webview a été compilée sans prise en charge de la caméra et du micro : la voix et la vidéo ne peuvent pas fonctionner ici.",
+      "noWebrtc": "Cette version n'a pas de WebRTC du tout : aucune salle ne peut se former ici, pas seulement la caméra. Merci de le signaler."
+    },
     "members": "Dans la salle",
     "micOff": "Arrêter de parler",
     "micOn": "Parler",
@@ -1227,6 +1232,9 @@
     "needsSamples": "Samples qu'il te manque",
     "needsWhy": "Ronin n'envoie jamais de samples d'un ordinateur à l'autre. Récupère-les auprès de la personne avec qui tu travailles, ou là où tu as acheté le pack : ils seront ensuite lus automatiquement.",
     "noEchoCancellation": "Cette machine n'a pas fourni d'annulation d'écho : les autres risquent de s'entendre via vos haut-parleurs. Un casque règle le problème.",
+    "noVp8": "Cette version n'a pas pu imposer le codec VP8 ; une salle peut donc utiliser H.264 à la place. La vidéo fonctionne toujours.",
+    "noiseGate": "Porte de bruit",
+    "noiseGateWhy": "Votre canal devient silencieux en dessous d'environ {{at}} dB. Cela peut empêcher l'annulation d'écho de fonctionner — écoutez et désactivez-la si vous vous entendez.",
     "password": "Traite-le comme un mot de passe. Il contient l’adresse publique de ton ordinateur.",
     "preparing": "Préparation de ton code…",
     "preparingWhy": "Ton réseau répond encore. Un code créé avant la fin ne pourra pas se connecter.",

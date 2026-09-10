@@ -102,3 +102,21 @@ export function mediaGap(support: MediaSupport = mediaSupport()): MediaGap | nul
   if (!support.mediaDevices) return 'noMediaDevices';
   return null;
 }
+
+/**
+ * ⛔⛔ **THE ONE PLACE THAT ASKS WHETHER THERE IS A `mediaDevices` AT ALL.**
+ *
+ * ⚠ The guard was hand-rolled at three call sites in the first draft, each
+ * slightly different — which is how a triple diverges. ▶ `getUserMedia` on an
+ * `undefined` `mediaDevices` throws a `TypeError`, and `problemFor` maps that to
+ * `unavailable`: **the packaging, not the machine**. Throwing the same
+ * `TypeError` here keeps every caller on one failure path.
+ *
+ * @throws {TypeError} when this webview has no media door at all.
+ */
+export function requireMediaDevices(): MediaDevices {
+  if (typeof navigator === 'undefined' || navigator.mediaDevices === undefined) {
+    throw new TypeError('navigator.mediaDevices is undefined');
+  }
+  return navigator.mediaDevices;
+}

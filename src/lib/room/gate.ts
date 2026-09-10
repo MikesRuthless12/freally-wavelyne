@@ -47,6 +47,23 @@ export const ATTACK_SECONDS = 0.01;
 export const RELEASE_SECONDS = 0.25;
 
 /**
+ * ⛔ **The analysis window, matched to the tick below.**
+ *
+ * ⚠ 512 samples at 48 kHz is **10.7 ms**, which is one tick's worth. ▶ The first
+ * draft used 1024 — a 21 ms window polled every 10 ms, so **half of every frame
+ * was samples already measured on the previous tick**, and the loop was twice
+ * the length for no extra information.
+ */
+const METER_FFT = 512;
+
+/**
+ * ⚠ **10 ms, because that is [`ATTACK_SECONDS`].** A decision slower than the
+ * attack would clip the start of a word; one faster measures the same samples
+ * twice.
+ */
+const TICK_MS = 10;
+
+/**
  * ⛔⛔ **SHOULD THE GATE BE OPEN?** — pure, and the whole rule.
  *
  * ⚠ **`isOpen` is an input, not state held here.** The decision depends on where
@@ -78,23 +95,74 @@ export function gateDecision(
 export function rmsDb(frame: Float32Array): number {
   if (frame.length === 0) return Number.NEGATIVE_INFINITY;
   let sum = 0;
-  for (const sample of frame) sum += sample * sample;
+  // ⚠ Indexed rather than `for…of`: this runs 100 times a second on the thread
+  // that draws the arrangement, and the iterator protocol is measurably more
+  // work per sample for no gain on a `Float32Array`.
+  for (let i = 0; i < frame.length; i += 1) {
+    const sample = frame[i] as number;
+    sum += sample * sample;
+  }
   const rms = Math.sqrt(sum / frame.length);
   // ⚠ `20 * log10(0)` is `-Infinity`, which is the honest answer for digital
   // silence and compares correctly against every threshold.
   return rms === 0 ? Number.NEGATIVE_INFINITY : 20 * Math.log10(rms);
 }
 
-/** What [`attachGate`] hands back, so a caller can both send it and stop it. */
-export interface GatedMic {
-  /** ⛔ The track to `replaceTrack` onto the voice transceiver. */
-  readonly track: MediaStreamTrack;
-  /** ⚠ The current level, for the meter. Read per animation frame. */
+/**
+ * ⛔⛔ **A LEVEL, MEASURED WITHOUT BEING IN THE WAY.**
+ *
+ * ⚠ **This is the shape the microphone meter uses when the gate is OFF**, which
+ * is the default. ▶ It is critical that it is a **tap** rather than a stage:
+ * whether putting a WebAudio graph between the microphone and the sender defeats
+ * the engine's echo canceller is **unproven**, so a meter that sat in the send
+ * path would make that unanswered question apply to every producer instead of
+ * only the ones who turned gating on.
+ */
+export interface MicMeter {
+  /** ⚠ dBFS. `-Infinity` for digital silence, never `NaN`. */
   readonly level: () => number;
-  /** ⛔ Whether the gate is open right now. */
-  readonly open: () => boolean;
   /** Tears the graph down. ⚠ Does **not** stop the microphone track it was given. */
   readonly stop: () => void;
+}
+
+/** What [`attachGate`] hands back — a meter that is also a send path. */
+export interface GatedMic extends MicMeter {
+  /** ⛔ The track to `replaceTrack` onto the voice transceiver. */
+  readonly track: MediaStreamTrack;
+  /** ⛔ Whether the gate is open right now. Drawn beside the meter. */
+  readonly open: () => boolean;
+}
+
+/**
+ * ⛔ **Measure the microphone WITHOUT touching what is sent.**
+ *
+ * ⚠ `source.connect(analyser)` and **nothing after it** — an `AnalyserNode` with
+ * no onward connection still receives, so this observes the signal without
+ * becoming part of it. ▶ The track on the wire remains the one `getUserMedia`
+ * handed over, untouched, which is what keeps the engine's own echo canceller
+ * the only thing in the path.
+ */
+export function attachMeter(context: AudioContext, microphone: MediaStream): MicMeter {
+  const source = context.createMediaStreamSource(microphone);
+  const analyser = context.createAnalyser();
+  analyser.fftSize = METER_FFT;
+  source.connect(analyser);
+
+  const frame = new Float32Array(analyser.fftSize);
+  let level = Number.NEGATIVE_INFINITY;
+  const ticking = setInterval(() => {
+    analyser.getFloatTimeDomainData(frame);
+    level = rmsDb(frame);
+  }, TICK_MS);
+
+  return {
+    level: () => level,
+    stop: () => {
+      clearInterval(ticking);
+      source.disconnect();
+      analyser.disconnect();
+    },
+  };
 }
 
 /**
@@ -119,9 +187,7 @@ export function attachGate(
 ): GatedMic {
   const source = context.createMediaStreamSource(microphone);
   const analyser = context.createAnalyser();
-  // ⚠ 1024 at 48 kHz is about 21 ms — short enough to catch a word's start,
-  // long enough that the RMS is not dominated by one glottal pulse.
-  analyser.fftSize = 1024;
+  analyser.fftSize = METER_FFT;
   const gain = context.createGain();
   const destination = context.createMediaStreamDestination();
 
@@ -150,7 +216,7 @@ export function attachGate(
   // ⚠ A timer rather than a `ScriptProcessorNode` (deprecated) or an
   // `AudioWorklet` (a second file to ship and load): the decision only has to be
   // as fast as the attack, and 10 ms is faster than a syllable.
-  const ticking = setInterval(decide, 10);
+  const ticking = setInterval(decide, TICK_MS);
 
   return {
     track: destination.stream.getAudioTracks()[0] as MediaStreamTrack,

@@ -10,4 +10,4 @@
  * a mechanism whose failure has no symptom — the defect this project has
  * recorded seventeen times.
  */
-export type Consent = "unasked" | "allowed" | "denied" | "handlerNeverRan" | "runtimeTooOld";
+export type Consent = "unasked" | "allowed" | "denied" | "handlerNeverRan" | "runtimeTooOld" | "grantedByHost";

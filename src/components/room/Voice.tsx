@@ -1,73 +1,93 @@
 /**
- * ⛔⛔ **THE MICROPHONE, AND EVERYTHING A PRODUCER CAN SEE ABOUT IT** —
- * TASK-109, FR-C06.
+ * ⛔⛔ **WHAT THIS MACHINE IS SENDING, AND EVERYTHING A PRODUCER CAN SEE ABOUT
+ * IT** — TASK-109, TASK-110, TASK-111.
  *
  * ▶ `prd.md` § 2.5: ~32 kbps mono Opus, transparent for speech. ⛔ **Voice is
- * never the thing the app disables to save bandwidth**, and nothing on this
- * panel implies it should be — there is no quality selector and no *"reduce
- * voice"*.
+ * never the thing the app disables to save bandwidth**, and nothing here implies
+ * it should be — there is no quality selector and no *"reduce voice"*.
  *
- * # ⛔⛔ FOUR THINGS ARE DRAWN, AND EACH ONE EXISTS BECAUSE ITS ABSENCE IS SILENT
+ * # ⛔⛔ EVERY LINE BELOW EXISTS BECAUSE ITS ABSENCE WOULD BE SILENT
  *
- * | **The button** | the affordance. Nothing else opens a microphone. |
+ * | **The buttons** | the affordances. Nothing else opens a device. |
  * | ⛔ **The named failure** | `getUserMedia` fails six distinguishable ways and *"could not start voice"* sends a producer nowhere. Same rule as FR-C09's diagnosis. |
  * | ⛔⛔ **What the engine GRANTED** | the only honest evidence about echo cancellation this product has — the canceller is inside the webview where no test can reach it. |
- * | ⛔⛔ **What the permission handler DID** | `handlerNeverRan` after an attempt is a bug in `webview.rs`, and without this line it is indistinguishable from a producer saying no. |
- *
- * ⚠ The last one is the difference between a diagnosis and a shrug. Measured on
- * 2026-09-10: before `webview.rs` existed, `getUserMedia` in the shipped binary
- * **hung for ever with no dialog and no error**.
+ * | ⛔⛔ **What the permission handler DID** | measured on 2026-09-10: before `webview.rs` existed, `getUserMedia` in the shipped binary **hung for ever with no dialog and no error**. |
+ * | ⛔⛔ **Whether VP8 is actually pinned** | `setCodecPreferences` is the only enforceable form of *"H.264 is out"*. If it did not take, the rule is not being enforced and saying nothing would imply it was. |
+ * | ⚠ **The level** | the one control whose state a producer must never misread is an open microphone. |
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend } from '../../lib/backend';
+import { mediaGap } from '../../lib/room/media';
+import { OPEN_DB } from '../../lib/room/gate';
 import { roomBudget } from '../../lib/room/voice';
-import { liveHalves } from '../../state/room';
-import { startCamera, startScreen, stopCamera, stopScreen, useTiles } from '../../state/tiles';
-import { holdTalk, setPushToTalk, startVoice, stopVoice, useVoice } from '../../state/voice';
+import { IS_APPLE } from '../../lib/shortcuts';
+import {
+  gateIsOpen,
+  holdTalk,
+  micLevel,
+  setNoiseGate,
+  setPushToTalk,
+  startCapture,
+  stopCapture,
+  useCapture,
+} from '../../state/capture';
 
 import type { Consent } from '../../bindings/Consent';
 
-/** ⛔ Ronin's own consent, which `webview.rs`'s handler is gated on. */
-async function consent(yes: boolean): Promise<void> {
-  await callBackend('media_consent_set', { yes });
-}
+/** ⛔ The floor the meter draws from. Quieter than this is "nothing". */
+const FLOOR_DB = -60;
 
 /**
- * ⛔⛔ **SCREEN SHARE IS OUT ON macOS, AND THE BUTTON SAYS SO RATHER THAN
- * FAILING** — owner's decision, 2026-09-09.
+ * ⚠ **Polled on an animation frame, not pushed from a timer.**
  *
- * ▶ `objc2-web-kit`'s `WKMediaCaptureType` has no display-capture variant and
- * the Cocoa route is private SPI in a notarised binary. ⚠ A button that threw
- * `NotAllowedError` on one platform would read as a bug on the producer's
- * machine; a named sentence reads as what it is — a limit somebody chose.
- *
- * ⚠ **`userAgent`, not `platform`** — the latter is deprecated and already
- * frozen or absent in some engines, which would make this silently false on the
- * very platform it is about.
+ * ⛔ The first draft wrote the level into the store ten times a second, which
+ * re-ran every selector in this component and in the roster to move one bar. ▶ A
+ * meter is the one thing in an interface that should read rather than subscribe.
  */
-function screenShareIsOut(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  return /Mac OS X|Macintosh/i.test(navigator.userAgent);
+function MicLevel() {
+  const bar = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let running = true;
+    const draw = () => {
+      if (!running) return;
+      const element = bar.current;
+      if (element !== null) {
+        const level = micLevel();
+        const filled = Math.max(0, Math.min(1, (level - FLOOR_DB) / (0 - FLOOR_DB)));
+        element.style.width = `${filled * 100}%`;
+        element.dataset['open'] = String(gateIsOpen());
+      }
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+    return () => {
+      running = false;
+    };
+  }, []);
+
+  return (
+    <div className="ronin-mic-level" data-testid="room-mic-level">
+      <div ref={bar} className="ronin-mic-level-bar" />
+    </div>
+  );
 }
 
 export function Voice({ peers }: { readonly peers: number }) {
   const { t } = useTranslation();
-  const cameraOn = useTiles((state) => state.cameraOn);
-  const screenOn = useTiles((state) => state.screenOn);
-  const cameraProblem = useTiles((state) => state.cameraProblem);
-  const screenProblem = useTiles((state) => state.screenProblem);
-  const on = useVoice((state) => state.on);
-  const problem = useVoice((state) => state.problem);
-  const granted = useVoice((state) => state.granted);
-  const pushToTalk = useVoice((state) => state.pushToTalk);
-  const talking = useVoice((state) => state.talking);
+  const on = useCapture((state) => state.on);
+  const problem = useCapture((state) => state.problem);
+  const granted = useCapture((state) => state.granted);
+  const noiseGate = useCapture((state) => state.noiseGate);
+  const pushToTalk = useCapture((state) => state.pushToTalk);
+  const talking = useCapture((state) => state.talking);
+  const vp8 = useCapture((state) => state.vp8);
   const [handled, setHandled] = useState<Consent | null>(null);
 
-  // ⚠ Read after every attempt rather than once: the interesting value —
-  // `handlerNeverRan` — only exists *because* something asked.
+  // ⚠ Read after every attempt rather than once: the interesting values —
+  // `handlerNeverRan`, `runtimeTooOld` — only exist *because* something asked.
   useEffect(() => {
     void (async () => {
       const said = await callBackend<Consent>('media_consent');
@@ -75,28 +95,24 @@ export function Voice({ peers }: { readonly peers: number }) {
     })();
   }, [on, problem]);
 
-  const toggle = useCallback(() => {
-    void (async () => {
-      const halves = liveHalves();
-      if (on) await stopVoice(halves, consent);
-      else await startVoice(halves, consent);
-    })();
-  }, [on]);
+  const toggle = useCallback((slot: 'voice' | 'camera' | 'screen', isOn: boolean) => {
+    void (isOn ? stopCapture(slot) : startCapture(slot));
+  }, []);
 
   // ⛔⛔ **PUSH-TO-TALK IS HELD, SO IT NEEDS BOTH EDGES.** ▶ A `keydown` with no
   // `keyup` leaves a microphone open for the rest of the session, which is the
-  // one failure this feature must never have. ⚠ `blur` closes it too: alt-tabbing
-  // away with the key down never delivers the `keyup`.
+  // one failure this feature must never have. ⚠ `blur` closes it too:
+  // alt-tabbing away with the key down never delivers the `keyup`.
   useEffect(() => {
-    if (!pushToTalk || !on) return;
+    if (!pushToTalk || !on.voice) return;
     const down = (event: KeyboardEvent) => {
-      if (event.code === 'Backquote' && !event.repeat) void holdTalk(liveHalves(), true);
+      if (event.code === 'Backquote' && !event.repeat) void holdTalk(true);
     };
     const up = (event: KeyboardEvent) => {
-      if (event.code === 'Backquote') void holdTalk(liveHalves(), false);
+      if (event.code === 'Backquote') void holdTalk(false);
     };
     const gone = () => {
-      void holdTalk(liveHalves(), false);
+      void holdTalk(false);
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -106,49 +122,56 @@ export function Voice({ peers }: { readonly peers: number }) {
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', gone);
       // ⛔ And on unmount, so leaving the room does not leave it open.
-      void holdTalk(liveHalves(), false);
+      void holdTalk(false);
     };
-  }, [pushToTalk, on]);
+  }, [pushToTalk, on.voice]);
 
-  const budget = roomBudget(peers);
+  // ⛔ What this webview cannot do at all, said once and above everything —
+  // a camera button over a build with no `mediaDevices` is a button that can
+  // only fail. See `lib/room/media.ts` for why the order matters.
+  const gap = mediaGap();
 
   return (
     <section className="ronin-voice" data-testid="room-voice">
+      {gap !== null ? (
+        <p className="ronin-voice-problem" data-testid="room-media-gap">
+          {t(`room.mediaGap.${gap}`)}
+        </p>
+      ) : null}
+
       <div className="ronin-voice-row">
         <button
           type="button"
           className="ronin-button"
           data-testid="room-mic"
-          data-on={String(on)}
-          aria-pressed={on}
-          onClick={toggle}
+          data-on={String(on.voice)}
+          aria-pressed={on.voice}
+          onClick={() => {
+            toggle('voice', on.voice);
+          }}
         >
-          {on ? t('room.micOff') : t('room.micOn')}
+          {on.voice ? t('room.micOff') : t('room.micOn')}
         </button>
 
-        {/* ⛔ TASK-110 — the camera. ⚠ Same consent path as the microphone:
-            `webview.rs`'s handler is gated on it and denies by default. */}
         <button
           type="button"
           className="ronin-button"
           data-testid="room-camera"
-          data-on={String(cameraOn)}
-          aria-pressed={cameraOn}
+          data-on={String(on.camera)}
+          aria-pressed={on.camera}
           onClick={() => {
-            void (async () => {
-              const halves = liveHalves();
-              if (cameraOn) await stopCamera(halves, consent);
-              else await startCamera(halves, consent);
-            })();
+            toggle('camera', on.camera);
           }}
         >
-          {cameraOn ? t('room.cameraOff') : t('room.cameraOn')}
+          {on.camera ? t('room.cameraOff') : t('room.cameraOn')}
         </button>
 
         {/* ⛔⛔ TASK-111 — the shared screen, or the sentence saying why not.
-            ⚠ No consent call: `getDisplayMedia` shows the OS's own picker, and
-            choosing a window in it IS the consent. */}
-        {screenShareIsOut() ? (
+            ▶ macOS is out by the owner's decision of 2026-09-09: WKWebView has
+            no display-capture variant and the Cocoa route is private SPI in a
+            notarised binary. ⚠ A button that threw would read as a bug on the
+            producer's machine instead of a limit somebody chose. */}
+        {IS_APPLE ? (
           <span className="ronin-voice-outofreach" data-testid="room-screen-out">
             {t('room.screenNotOnMac')}
           </span>
@@ -157,83 +180,95 @@ export function Voice({ peers }: { readonly peers: number }) {
             type="button"
             className="ronin-button"
             data-testid="room-screen"
-            data-on={String(screenOn)}
-            aria-pressed={screenOn}
+            data-on={String(on.screen)}
+            aria-pressed={on.screen}
             onClick={() => {
-              void (async () => {
-                const halves = liveHalves();
-                if (screenOn) await stopScreen(halves);
-                else await startScreen(halves);
-              })();
+              toggle('screen', on.screen);
             }}
           >
-            {screenOn ? t('room.screenOff') : t('room.screenOn')}
+            {on.screen ? t('room.screenOff') : t('room.screenOn')}
           </button>
         )}
+      </div>
 
+      {/* ⚠ Only while the microphone is open — a meter over a shut one is a
+          decoration that reads as a fault. */}
+      {on.voice ? <MicLevel /> : null}
+
+      <div className="ronin-voice-row">
         <label className="ronin-voice-ptt">
           <input
             type="checkbox"
             data-testid="room-ptt"
             checked={pushToTalk}
             onChange={(event) => {
-              void setPushToTalk(liveHalves(), event.target.checked);
+              void setPushToTalk(event.target.checked);
             }}
           />
           {t('room.pushToTalk')}
         </label>
+
+        {/* ⛔⛔ **THE CONTROL THAT MAKES THE NOISE GATE REACHABLE AT ALL.** ⚠ It
+            ships OFF: whether a WebAudio graph between the microphone and the
+            sender defeats the engine's own echo canceller is UNPROVEN, and can
+            only be answered by listening. A producer turns it on knowingly. */}
+        <label className="ronin-voice-ptt">
+          <input
+            type="checkbox"
+            data-testid="room-noise-gate"
+            checked={noiseGate}
+            onChange={(event) => {
+              void setNoiseGate(event.target.checked);
+            }}
+          />
+          {t('room.noiseGate')}
+        </label>
       </div>
 
-      {/* ⚠ Only while it means something, and it says whether it is OPEN rather
-          than which key — the key is in the shortcut sheet, where every other
-          gesture's name lives. */}
-      {on && pushToTalk ? (
+      {on.voice && noiseGate ? (
+        <p className="ronin-voice-talking">{t('room.noiseGateWhy', { at: OPEN_DB })}</p>
+      ) : null}
+
+      {on.voice && pushToTalk ? (
         <p className="ronin-voice-talking" data-testid="room-talking" data-live={String(talking)}>
           {talking ? t('room.talking') : t('room.holdToTalk')}
         </p>
       ) : null}
 
-      {/* ⛔ The named cause. Never a spinner, never "something went wrong".
-          ⚠ Three separate lines rather than one: a camera that failed and a
-          microphone that failed are two different things to fix, and a producer
-          reading one message would not know which control it was about. */}
-      {problem !== null ? (
-        <p className="ronin-voice-problem" data-testid="room-voice-problem">
-          {t(`room.voiceProblem.${problem}`)}
-        </p>
-      ) : null}
-      {cameraProblem !== null ? (
-        <p className="ronin-voice-problem" data-testid="room-camera-problem">
-          {t(`room.voiceProblem.${cameraProblem}`)}
-        </p>
-      ) : null}
-      {screenProblem !== null ? (
-        <p className="ronin-voice-problem" data-testid="room-screen-problem">
-          {t(`room.voiceProblem.${screenProblem}`)}
-        </p>
-      ) : null}
+      {/* ⛔ The named cause, per slot. Three lines rather than one: a camera that
+          failed and a microphone that failed are two different things to fix. */}
+      {(['voice', 'camera', 'screen'] as const).map((slot) =>
+        problem[slot] === null ? null : (
+          <p key={slot} className="ronin-voice-problem" data-testid={`room-${slot}-problem`}>
+            {t(`room.voiceProblem.${problem[slot]}`)}
+          </p>
+        ),
+      )}
 
-      {/* ⛔⛔ What the engine actually gave. ⚠ Drawn only when it is BAD news:
-          a producer does not need telling that echo cancellation is on, and a
-          green tick beside every session would train them to stop reading it. */}
+      {/* ⛔⛔ Drawn only when it is BAD news. A green tick beside every session
+          would train a producer to stop reading these lines, which costs exactly
+          the case they exist for. */}
       {granted !== null && !granted.echoCancellation ? (
         <p className="ronin-voice-warning" data-testid="room-no-aec">
           {t('room.noEchoCancellation')}
         </p>
       ) : null}
 
-      {/* ⛔⛔ What the PERMISSION HANDLER did — the line that stops a bug in
-          `webview.rs` being indistinguishable from a producer saying no. */}
+      {!vp8 ? (
+        <p className="ronin-voice-warning" data-testid="room-no-vp8">
+          {t('room.noVp8')}
+        </p>
+      ) : null}
+
       {handled === 'handlerNeverRan' || handled === 'runtimeTooOld' ? (
         <p className="ronin-voice-warning" data-testid="room-consent-broken">
           {t(`room.consent.${handled}`)}
         </p>
       ) : null}
 
-      {/* ⚠ Arithmetic over the peers, not a number in a table — the same rule
-          the meters follow. */}
+      {/* ⚠ Arithmetic over the peers, not a number in a table. */}
       <p className="ronin-voice-budget" data-testid="room-voice-budget">
-        {t('room.voiceBudget', { up: Math.round(budget.up / 1000) })}
+        {t('room.voiceBudget', { up: Math.round(roomBudget(peers) / 1000) })}
       </p>
     </section>
   );

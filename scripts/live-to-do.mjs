@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 import { decodePng, encodePng } from './lib/png.mjs';
+import { waitForDebugger } from './lib/shipped-app.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -84,23 +85,6 @@ function box(image, { x, y, width, height }, thickness = 4) {
 }
 
 /** Wait until the debugger answers, or give up loudly. */
-async function waitForDebugger() {
-  const deadline = Date.now() + READY_MS;
-  for (;;) {
-    try {
-      const response = await fetch(`http://127.0.0.1:${PORT}/json/version`);
-      if (response.ok) return;
-    } catch {
-      // ⚠ Not yet. A connection refused here is the ordinary case for the
-      // first second or two, not a failure.
-    }
-    if (Date.now() > deadline) {
-      throw new Error(`the window never opened a debugger on ${PORT} within ${READY_MS} ms`);
-    }
-    await new Promise((done) => setTimeout(done, 250));
-  }
-}
-
 /**
  * ⛔ **One figure**: screenshot the window, box `selector`, save it.
  *
@@ -177,7 +161,7 @@ async function main() {
 
   const steps = [];
   try {
-    await waitForDebugger();
+    await waitForDebugger(PORT);
     const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
     const context = browser.contexts()[0];
     const page = context.pages()[0] ?? (await context.waitForEvent('page'));

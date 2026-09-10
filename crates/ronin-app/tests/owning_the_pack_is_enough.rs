@@ -368,7 +368,9 @@ fn the_search_really_does_find_it_when_it_runs() {
     // `main.rs` the middle one runs with the lock given back; here there is no
     // lock, and what is under test is that it still answers.
     let found = work.search();
-    guest.apply_relink(&found);
+    // ⚠ By value since the cleanup pass: `apply_relink` moves the map into
+    // `needed` rather than cloning every `PathBuf` inside the lock.
+    guest.apply_relink(found.clone());
 
     assert!(
         guest.project().missing_audio().is_empty(),

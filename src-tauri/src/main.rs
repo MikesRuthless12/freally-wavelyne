@@ -4591,10 +4591,7 @@ fn room_adopt_snapshot(
         Ok(work) => {
             // ⛔ **The disk, with the lock given back.** Playback keeps its 20 ms
             // tick throughout, however long and however hostile the snapshot.
-            let found = work.search();
-            // ⚠ A second, short lock: `relink_audio` calls and a map extend, no
-            // file reads at all.
-            with_session(&project, |session| session.apply_relink(&found))?;
+            finish_relink(&project, work)?;
             Ok(ronin_app::Admitted::applied(seam_state(&audio, &project)?))
         }
         Err(error) => Ok(ronin_app::Admitted::refused(error.to_string())),
@@ -5636,6 +5633,28 @@ fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
+/// ⛔⛔ **RUN A RELINK SEARCH OFF THE LOCK, THEN WRITE IT BACK** — TASK-116A.
+///
+/// ▶ **The three-step shape, written once.** It was open-coded in
+/// `room_adopt_snapshot` and again in `sync_admit`, which means the next caller
+/// writes it a third time — and the whole point of `Relinkable` being
+/// `#[must_use]` is that the sequence is not optional.
+///
+/// ⛔ **The lock is not taken at all when there is nothing to write.**
+/// `sync_admit` runs for **every** operation any peer sends, and `found` is
+/// empty for every one that does not carry an `AudioSource` — which is
+/// essentially all of them. Acquiring the mutex the playback worker needs every
+/// 20 ms, per peer edit, to call a function that early-returns, is a cost the
+/// old code did not have and this one should not add.
+fn finish_relink(project: &Project, work: ronin_app::relink::Relinkable) -> Result<(), String> {
+    // ⛔ The disk, with no lock held. See `Relinkable`.
+    let found = work.search();
+    if found.is_empty() {
+        return Ok(());
+    }
+    with_session(project, |session| session.apply_relink(found))
+}
+
 /// Runs something with the session, or says the session is wedged.
 ///
 /// ⚠ A poisoned mutex means a previous command panicked while holding it. The
@@ -5856,8 +5875,7 @@ fn sync_admit(
     // demand**, under the mutex the audio thread takes every 20 ms.
     let outcome = match outcome {
         Ok(admission) => {
-            let found = admission.relink.search();
-            with_session(&project, |session| session.apply_relink(&found))?;
+            finish_relink(&project, admission.relink)?;
             Ok(admission.operation)
         }
         Err(error) => Err(error),

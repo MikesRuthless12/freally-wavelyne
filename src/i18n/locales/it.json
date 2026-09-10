@@ -1218,6 +1218,11 @@
     "joinPlaceholder": "Incolla qui il codice stanza che ti hanno mandato",
     "leave": "Esci dalla stanza",
     "make": "Crea un codice stanza",
+    "mediaGap": {
+      "insecureContext": "Questa versione installata non gira in un contesto sicuro, quindi videocamera e microfono le sono chiusi. È un problema di pacchettizzazione, non del tuo computer.",
+      "noMediaDevices": "Questa webview è stata compilata senza supporto per videocamera e microfono, quindi voce e video non possono funzionare qui.",
+      "noWebrtc": "Questa versione non ha WebRTC affatto, quindi qui non può formarsi una stanza, non solo la videocamera. Segnalalo, per favore."
+    },
     "members": "Nella stanza",
     "micOff": "Smetti di parlare",
     "micOn": "Parla",
@@ -1227,6 +1232,9 @@
     "needsSamples": "Sample che ti servono",
     "needsWhy": "Ronin non invia mai sample tra computer. Procurateli da chi sta lavorando con te, o da dove hai comprato il pack: poi suoneranno automaticamente.",
     "noEchoCancellation": "Questo computer non ha fornito la cancellazione dell’eco, quindi gli altri potrebbero sentirsi dai tuoi altoparlanti. Le cuffie risolvono.",
+    "noVp8": "Questa versione non è riuscita a fissare il codec VP8, quindi una stanza può usare H.264. Il video funziona comunque.",
+    "noiseGate": "Gate del rumore",
+    "noiseGateWhy": "Il tuo canale ammutolisce sotto circa {{at}} dB. Può impedire alla cancellazione dell’eco di funzionare: ascolta e disattivala se ti senti.",
     "password": "Trattalo come una password. Contiene l’indirizzo pubblico del tuo computer.",
     "preparing": "Preparazione del codice…",
     "preparingWhy": "La tua rete sta ancora rispondendo. Un codice creato prima della fine non può connettersi.",

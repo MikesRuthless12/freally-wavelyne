@@ -23,7 +23,9 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { displayName } from '../../lib/room/cursor';
+import { displayName, peerColour } from '../../lib/room/cursor';
+
+import type { PeerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 
 import type { Member } from '../../state/room';
@@ -34,11 +36,16 @@ function Tile({
   label,
   testid,
   contain,
+  colour,
 }: {
   readonly track: MediaStreamTrack;
   readonly label: string;
   readonly testid: string;
   readonly contain: boolean;
+  /** ⛔ TASK-105: *"a peer's colour is identical in every surface"* — cursor,
+   *  camera ring, chat, Split Sheet row. ⚠ Through `peerColour`, so a tile and
+   *  its owner's chat row cannot drift apart. */
+  readonly colour: PeerColour;
 }) {
   const element = useRef<HTMLVideoElement | null>(null);
 
@@ -55,7 +62,7 @@ function Tile({
   }, [track]);
 
   return (
-    <figure className="ronin-tile" data-testid={testid}>
+    <figure className="ronin-tile" data-testid={testid} style={{ borderColor: peerColour(colour) }}>
       <video
         ref={element}
         autoPlay
@@ -74,14 +81,15 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
   const media = useRoom((state) => state.media);
 
-  const faces = members.flatMap((member) => {
-    const track = media.get(member.id)?.camera;
-    return track == null ? [] : [{ member, track }];
-  });
-  const presenting = members.flatMap((member) => {
-    const track = media.get(member.id)?.screen;
-    return track == null ? [] : [{ member, track }];
-  });
+  // ⚠ One helper: the two differed only in which slot they read, and a pair of
+  // near-identical `flatMap`s is where a fix to one silently misses the other.
+  const sending = (slot: 'camera' | 'screen') =>
+    members.flatMap((member) => {
+      const track = media.get(member.id)?.[slot];
+      return track == null ? [] : [{ member, track }];
+    });
+  const faces = sending('camera');
+  const presenting = sending('screen');
 
   // ⚠ Nothing at all rather than an empty frame: a room where nobody has turned
   // a camera on should look like a room, not like a broken video call.
@@ -104,6 +112,7 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
           label={t('room.presenting', { who: displayName(member) })}
           testid={`room-screen-${member.id}`}
           contain
+          colour={member.colour}
         />
       ))}
 
@@ -115,6 +124,7 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
             label={displayName(member)}
             testid={`room-camera-${member.id}`}
             contain={false}
+            colour={member.colour}
           />
         ))}
       </div>

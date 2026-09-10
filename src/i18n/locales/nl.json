@@ -1217,6 +1217,11 @@
     "joinPlaceholder": "Plak hier de ruimtecode die je hebt gekregen",
     "leave": "Ruimte verlaten",
     "make": "Maak een ruimtecode",
+    "mediaGap": {
+      "insecureContext": "Deze geïnstalleerde versie draait niet in een veilige context, dus camera en microfoon zijn ervoor gesloten. Dat is een verpakkingsprobleem, niet een van je computer.",
+      "noMediaDevices": "Deze webview is gebouwd zonder camera- en microfoonondersteuning, dus spraak en video kunnen hier niet werken.",
+      "noWebrtc": "Deze versie heeft helemaal geen WebRTC, dus hier kan geen ruimte tot stand komen — niet alleen de camera. Meld dit alsjeblieft."
+    },
     "members": "In de ruimte",
     "micOff": "Stoppen met spreken",
     "micOn": "Spreken",
@@ -1226,6 +1231,9 @@
     "needsSamples": "Samples die je nodig hebt",
     "needsWhy": "Ronin stuurt nooit samples tussen computers. Haal ze op bij degene met wie je werkt, of waar je de pack hebt gekocht — daarna spelen ze vanzelf af.",
     "noEchoCancellation": "Deze computer leverde geen echo-onderdrukking, dus de anderen horen zichzelf mogelijk via je luidsprekers. Een koptelefoon lost dit op.",
+    "noVp8": "Deze versie kon de VP8-codec niet vastzetten, dus een ruimte gebruikt mogelijk H.264. Video werkt nog steeds.",
+    "noiseGate": "Ruispoort",
+    "noiseGateWhy": "Je kanaal wordt stil onder ongeveer {{at}} dB. Het kan de echo-onderdrukking uitschakelen — luister en zet het uit als je jezelf hoort.",
     "password": "Behandel dit als een wachtwoord. Het bevat het openbare adres van je computer.",
     "preparing": "Je code wordt voorbereid…",
     "preparingWhy": "Je netwerk antwoordt nog. Een code die eerder ontstaat, kan geen verbinding maken.",

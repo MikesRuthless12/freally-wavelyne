@@ -30,7 +30,7 @@ import { useTranslation } from 'react-i18next';
 
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
-import { mutePeer, useVoice } from '../../state/voice';
+import { mutePeer, useCapture } from '../../state/capture';
 
 import type { Member } from '../../state/room';
 
@@ -40,7 +40,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
   // somebody who can be silenced. A control over a peer with no voice would be
   // a button that does nothing, which is worse than no button.
   const media = useRoom((state) => state.media);
-  const muted = useVoice((state) => state.muted);
+  const muted = useCapture((state) => state.muted);
 
   return (
     <div className="ronin-roster" data-testid="room-roster">

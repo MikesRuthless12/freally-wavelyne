@@ -165,12 +165,14 @@ describe('why a microphone did not start', () => {
 
 describe('what a room costs', () => {
   it('⛔ is arithmetic over the peers, not a number in a table', () => {
-    // ▶ Three OTHER people in a four-person mesh.
-    expect(roomBudget(3)).toEqual({ up: 96_000, down: 96_000 });
-    expect(roomBudget(0)).toEqual({ up: 0, down: 0 });
+    // ▶ Three OTHER people in a four-person mesh. ⚠ One number: a mesh sends one
+    // stream to each peer and receives one from each, so up and down are equal
+    // by construction.
+    expect(roomBudget(3)).toBe(96_000);
+    expect(roomBudget(0)).toBe(0);
   });
 
   it('⚠ a nonsense peer count reads as zero rather than negative', () => {
-    expect(roomBudget(-2).up).toBe(0);
+    expect(roomBudget(-2)).toBe(0);
   });
 });
