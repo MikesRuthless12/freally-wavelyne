@@ -14,7 +14,15 @@ Windows · macOS · Linux
 
 ---
 
-> **Status: in development. There are no downloads.**
+> **Status: in development. Downloads are coming — they are not here yet.**
+>
+> **What Ronin is:** a **standalone desktop application** for Windows, macOS and
+> Linux. It installs, it runs offline, and it needs no browser and no account.
+>
+> ⚠ **A browser build is planned and is not built.** The question *"can this
+> DSP run in a web page?"* has been answered yes and a WASM/native numeric parity
+> gate is already in the build, but **there is no web app to use today** and
+> nothing on any site links to one. When there is, it will be said here first.
 >
 > **There are no downloads, and there will not be until `v1.0.0`.** No beta on
 > this page, no preview build, no early access. A DAW that half-works is worse
@@ -35,7 +43,9 @@ Windows · macOS · Linux
 > The only network traffic Ronin makes is a collaboration connection you opened,
 > a STUN lookup that Settings names, and an update check you pressed.
 >
-> **Documentation:** *(GitHub Pages site goes live at `v1.0.0b`)*
+> **Documentation:** *(GitHub Pages site goes live at `v1.0.0b`. No installer,
+> no download and no web app appears on it before `v1.0.0` — until then its
+> honest answer to "where do I get it" is "you build it, and here is how".)*
 
 ## Where it is today
 
@@ -268,12 +278,18 @@ nothing anybody can switch off.
 **The room**
 - Up to four producers, peer to peer, no account and no server
 - Live cursors, chat, voice, camera tiles and screen share
-- **Takeover** — hand one track to someone else and take it back with one key
-- **Kumite** — a beat battle mode with turns, a shared clock and end-of-battle
-  playback
-- **The Split Sheet** — who wrote what, derived from the edit log, exported as
-  Markdown, CSV or PDF
-- A **shared File Explorer** — drag a sample out of somebody else's library
+- **Takeover** — hand one track to someone else and take it back with one key.
+  While they hold it they are the only writer for it, **including you** — and it
+  is enforced where edits are checked, not in the interface
+- **Kumite** — a beat battle mode where each turn owns its own bars. The
+  countdown is a countdown; **the bars are the rule**, so two computers can never
+  disagree about whose edit was legal
+- **The Split Sheet** — who wrote what, derived from the edit log, with work
+  anybody undid netted out. *Export to Markdown, CSV and PDF is still to come*
+- **Takes travel automatically** — a recording made in the room lands on
+  everybody's timeline. ⚠ **Samples never do**: a room sends the reference to a
+  sample, never the file, because byte-identical is what piracy produces.
+  Browsing somebody else's library is *not built* and may not be
 
 **Things no other DAW has**
 - **The Cut** — draw a blade stroke across the arrangement and it splits every

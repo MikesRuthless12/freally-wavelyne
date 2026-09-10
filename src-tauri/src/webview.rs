@@ -363,7 +363,15 @@ pub fn install(
     window: &tauri::WebviewWindow,
     consent: std::sync::Arc<MediaConsent>,
 ) -> Result<(), String> {
-    use glib::object::Cast;
+    // ⛔⛔ **`Cast` COMES THROUGH `webkit2gtk`, NOT FROM A BARE `glib`.**
+    //
+    // ⚠ This read `use glib::object::Cast;` — and `src-tauri` does not depend on
+    // `glib` directly, so the path resolved to nothing and took
+    // `downcast_ref` with it. ▶ **It had never been compiled**: the only route
+    // to a Linux build on this machine is `docker/linux-release.Dockerfile`, and
+    // that image could not build at all (it copied a directory that no longer
+    // exists and missed a workspace member). Two broken things hid each other.
+    use webkit2gtk::glib::object::Cast;
     use webkit2gtk::{
         PermissionRequestExt, UserMediaPermissionRequestExt, WebViewExt, WebViewExtManual,
     };
@@ -402,10 +410,23 @@ pub fn install(
                     // application never asks for.
                     return false;
                 };
-                if media.is_for_display_device() {
-                    // ⛔ A screen share is `getDisplayMedia`, which shows the
-                    // OS's own picker and is its own consent. It must never be
-                    // granted by the device permission.
+                // ⛔⛔ **AN ALLOW-LIST, NOT A DENY-LIST, AND THE FIRST ATTEMPT WAS
+                // THE WRONG WAY ROUND.**
+                //
+                // ⚠ This asked `is_for_display_device()`, which **does not exist**
+                // in `webkit2gtk` 2.0 — so the Linux build did not compile, and
+                // nothing on this machine could see that until the container
+                // build was repaired. ▶ The method arrived in a later WebKitGTK
+                // than this project pins.
+                //
+                // ▶ **Naming the two kinds Ronin actually asks for is better than
+                // naming the one it refuses**: a screen-capture request is
+                // neither an audio nor a video *device*, so it falls out
+                // automatically — and so does any kind a future WebKitGTK adds.
+                // ⚠ A screen share is `getDisplayMedia`, which shows the OS's own
+                // picker and is its own consent; it must never be granted on the
+                // strength of a microphone permission.
+                if !media.is_for_audio_device() && !media.is_for_video_device() {
                     media.deny();
                     return true;
                 }

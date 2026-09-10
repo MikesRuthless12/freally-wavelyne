@@ -867,6 +867,17 @@ pub struct ReedVoice {
     reed_delay: [u32; MAX_REEDS],
     reed_jitter: [f32; MAX_REEDS],
     breath_bp: Biquad,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **`wheel_bend`, not `bend`, and the name is load-bearing.** This file
+    /// already has a `bend`: a free reed goes *flat* as bellows pressure rises,
+    /// and `spec.bend_cents` is that physical behaviour. Two different pitch
+    /// bends under one name in one file is a mistake waiting to be made.
+    ///
+    /// ⚠ **Multiplied into `pmod`** at each of the three render paths, which is
+    /// already the per-sample pitch multiplier vibrato and the pressure bend
+    /// ride on. Nothing else in the engine needs to know.
+    wheel_bend: f32,
 
     // Pressure-dependent brightness (two cascaded one-poles, coefficient in
     // [0,1] by construction so it cannot go unstable at any rate).
@@ -954,6 +965,7 @@ impl ReedVoice {
             reed_delay: [0; MAX_REEDS],
             reed_jitter: [0.0; MAX_REEDS],
             breath_bp: Biquad::default(),
+            wheel_bend: 1.0,
             lp_a: 0.0,
             lp_b: 0.0,
             dc_x: 0.0,
@@ -1011,6 +1023,13 @@ impl ReedVoice {
         let sr = sr.clamp(8000.0, 384_000.0);
         if (sr - self.sr).abs() > 0.5 || self.rot_line.len() < 16 {
             self.alloc(sr);
+        }
+    }
+
+    /// Bend every wheel, pipe and reed to `ratio` x the played pitch.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.wheel_bend = ratio;
         }
     }
 
@@ -1232,6 +1251,7 @@ impl ReedVoice {
         self.env = 0.0;
         self.n_add = 0;
         self.n_reed = 0;
+        self.wheel_bend = 1.0;
         self.add_phase = [0.0; MAX_PARTIALS];
         self.add_gain = [0.0; MAX_PARTIALS];
         self.add_delay = [0; MAX_PARTIALS];
@@ -1405,7 +1425,7 @@ impl ReedVoice {
 
     fn render_tonewheel(&mut self, p: &ReedParams, vib_cents: f32) -> f32 {
         self.update_drawbars(p);
-        let pmod = cents_approx(vib_cents);
+        let pmod = cents_approx(vib_cents) * self.wheel_bend;
         let mut sum = 0.0;
         for i in 0..self.n_add {
             if self.age < self.add_delay[i] || self.add_gain[i] <= 0.0 {
@@ -1448,7 +1468,7 @@ impl ReedVoice {
             self.wob_b -= 1.0;
         }
         let wob = fast_sin(self.wob_a) * 1.6 + fast_sin(self.wob_b) * 2.6;
-        let pmod = cents_approx(vib_cents + wob);
+        let pmod = cents_approx(vib_cents + wob) * self.wheel_bend;
 
         let mut sum = 0.0;
         for i in 0..self.n_add {
@@ -1482,7 +1502,9 @@ impl ReedVoice {
         // bellows come up, and leaning on it pulls it under.
         const NOMINAL: f32 = 0.55;
         let bend = -s.bend_cents * (press - NOMINAL);
-        let pmod = cents_approx(vib_cents + bend);
+        // ⚠ `bend` here is the reed's own pressure sag; `wheel_bend` is the
+        // producer's wheel. See the field.
+        let pmod = cents_approx(vib_cents + bend) * self.wheel_bend;
 
         let mut sum = 0.0;
         for i in 0..self.n_reed {

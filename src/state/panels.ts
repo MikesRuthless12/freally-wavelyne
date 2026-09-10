@@ -31,7 +31,7 @@
 import { create } from 'zustand';
 
 import { callBackend } from '../lib/backend';
-import { DETACHABLE_IDS, type DetachableId } from './preferences';
+import { DETACHABLE_IDS, PANEL_IDS, type DetachableId, type PanelId } from './preferences';
 
 interface PanelState {
   /**
@@ -55,6 +55,16 @@ interface PanelState {
    * inside the application window.
    */
   readonly away: Readonly<Record<DetachableId, boolean>>;
+  /**
+   * ⛔⛔ **REGIONS THE PRODUCER ASKED FOR ANYWAY, THOUGH THE WINDOW IS NARROW**
+   * — TASK-116.
+   *
+   * ⚠ **Session state, deliberately not a preference.** ▶ Insisting is an answer
+   * to *this window at this size right now*; persisting it would restore a
+   * cramped layout on a machine where there was room, which is the opposite of
+   * what `product-vision.md`'s collapse order is for.
+   */
+  readonly insisted: Readonly<Record<PanelId, boolean>>;
 }
 
 /** Nothing is detached until a producer detaches something. */
@@ -65,10 +75,35 @@ function noneAway(): Record<DetachableId, boolean> {
   >;
 }
 
+/** ⚠ Nothing is insisted on until a producer presses a collapsed region's button. */
+function noneInsisted(): Record<PanelId, boolean> {
+  return Object.fromEntries(PANEL_IDS.map((id) => [id, false])) as Record<PanelId, boolean>;
+}
+
 export const usePanels = create<PanelState>(() => ({
   awake: true,
   away: noneAway(),
+  insisted: noneInsisted(),
 }));
+
+/**
+ * ⛔⛔ **SHOW A REGION THE WINDOW SAYS IS TOO NARROW FOR.**
+ *
+ * ▶ **This exists because collapsing used to mean *unreachable*.** `layout.ts`
+ * force-hides the room below 1180 CSS px and its titlebar button was
+ * **disabled**. ⚠ A 1280-*physical*-pixel laptop at the 150 % scaling Windows
+ * ships with is about **853 CSS px** — a number `layout.ts` computes itself — so
+ * on an ordinary machine there was **no way to open a room at all**, which makes
+ * § F-07's sixty-second target unreachable rather than merely slow.
+ *
+ * ⛔ **The collapse ORDER is unchanged and still documented** — peers →
+ * explorer → mixer → editor, `product-vision.md` § Layout system. What changed
+ * is that the automatic hiding is now a **default a producer can overrule**,
+ * not a lock. ▶ Cramped and usable beats correct and unreachable.
+ */
+export function insistOnPanel(id: PanelId): void {
+  usePanels.setState((state) => ({ insisted: { ...state.insisted, [id]: true } }));
+}
 
 /**
  * ⛔ **Which region this window is**, from its own Tauri label.
@@ -173,5 +208,5 @@ export function takePanelMask(mask: number): void {
 
 /** ⚠ Tests only. */
 export function resetPanelsForTest(): void {
-  usePanels.setState({ awake: true, away: noneAway() });
+  usePanels.setState({ awake: true, away: noneAway(), insisted: noneInsisted() });
 }

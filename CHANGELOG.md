@@ -10,10 +10,118 @@ verified but not published.
 
 ## [Unreleased]
 
-**The room** (Phase 9) is at the top, then **the writing tools** (Phase 8),
+**Faces, voices, turns and credits** (Phase 9.5) is at the top, then **the room**
+(Phase 9), then **the writing tools** (Phase 8),
 **Ronin's own devices** (Phase 7), **plugin hosting**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — you can see them, hear them, hand them a track, and print who wrote what
+
+⛔⛔ **Voice, camera and screen share, in the room panel.** Press *Talk* and the
+others hear you; press *Camera* and they see you. One person at a time can share
+a screen. ⚠ **Your microphone and camera are off until you press something, and
+Ronin refuses them by default** — the application holds its own consent and the
+webview asks the operating system only after you have said yes. Closing the room
+or turning a control off stops the track, which is what turns the hardware light
+out.
+
+⚠ **Nothing about a camera or a microphone is recorded, buffered to disk, or sent
+anywhere but to the peers in your room.** There is no server in the path. ⚠ A
+shared screen carries **video only** — whatever is playing on your desktop,
+including music you did not write, stays on your machine.
+
+⛔ **Screen share is Windows and Linux.** macOS has no display-capture route out
+of an embedded webview that does not need private API in a notarised binary, so
+the button is absent there and says why rather than failing when pressed.
+
+⛔⛔ **Takeover — hand one track to somebody and take it back with one key.**
+While they hold it they are the **only** writer for it, *including you*, whose
+own edits to that track are refused until you take it back. ⚠ And the hold is
+**confining** as well as exclusive: they may write that track and nothing else.
+Handing over a bassline is not handing over the session.
+
+⚠ **Taking it back is a stamp, not a switch.** An edit they made before they
+could have known is still theirs and still lands; one made after does not.
+Refusing everything in flight would punish somebody for the speed of light.
+
+⛔ **A hold binds only the machine that gave it**, and lasts exactly as long as
+the connection. Somebody who disconnects holds nothing — otherwise leaving the
+room would lock you out of your own track for the rest of the session.
+
+⛔⛔ **Kumite — a beat battle where each turn owns its own bars.** Every turn gets
+a disjoint stretch of the timeline, fixed when the battle starts, so *whose turn
+it is* and *inside their range* are the same question. ⚠ **The countdown on
+screen gates nothing, and that is deliberate**: a check that consulted a wall
+clock would let two computers reach opposite answers about the same edit and let
+the two projects drift apart silently. Stalling the clock buys nothing, and there
+is no turn to claim or refuse to yield.
+
+⚠ **Bar windows cover clip placement.** Patterns, tracks, automation, CC and drum
+lanes span the whole timeline by construction and stay under last-writer-wins;
+the panel says so rather than letting you discover it.
+
+⛔⛔ **The Split Sheet is derived, and work you took back is not counted.** An
+undo is a normal operation in the log, so a naive count would credit a producer
+for eight notes they undid — and credit them twice, once for the work and once
+for the undo. Redo is resolved too: work undone and then redone is credited
+again. ⚠ Per author: operations, notes, clips, devices and the tracks they
+touched, with the shares summing to the total they are fractions of.
+
+⚠ **A derived fact cannot be typed in.** `Contribution` carries no text at all —
+only ids, integers and timestamps — and it has no deserialiser, so it can never
+arrive from a file, a peer or the page. It can only ever be computed. Names are
+resolved at the edge, from ids, and an author this machine has no channel for
+keeps their id rather than borrowing somebody else's handle.
+
+⚠ **Export to Markdown, CSV and PDF is not built yet**, and neither is the
+editable percentage column. What ships is the derivation, on screen.
+
+### Changed — a peer cannot speak as somebody else
+
+⛔⛔ **Identity is the connection, not a field in the message.** Until this
+release an operation's author was a string the sender chose: the old check
+refused only an operation claiming to be *you*, and did nothing about a peer
+stamping a **third party's** identity on one. That would have made a handed-over
+track, a battle turn and a credit line forgeable in one line each.
+
+▶ A room has no accounts and nothing could ever sign a message, so Ronin uses the
+one thing it can know: the connection the bytes physically arrived on. The first
+message down a connection introduces who is speaking, and after that **neither
+half of that pair may change** — a connection cannot rename itself, and a fresh
+connection cannot claim somebody Ronin is already hearing from. ⚠ An identity
+never seen before is believed the first time it speaks; with no accounts there is
+nothing better available, and pretending otherwise would be worse than the limit.
+
+⛔ **A refusal is no longer a strike.** Three refusals disconnect a peer, and
+every permission refusal used to count — so somebody whose countdown said the
+buzzer had not gone yet, or whose grant was revoked a moment ago, collected
+strikes for behaving exactly as designed. Only a malformed or forged message
+counts now, and the distinction is a compile error rather than a comment.
+
+### Fixed — five dead ends in the room panel
+
+⛔⛔ **A collapsed region can be opened again.** The room panel hides itself below
+1180 CSS pixels and its titlebar button was **disabled** — but a 1280-pixel
+laptop at the display scaling Windows ships with reports about 853, so on an
+ordinary machine there was **no way to open a room at all**. Collapsing is now a
+default you can overrule. Cramped and usable beats correct and unreachable.
+
+⛔ **There is a way back from a half-made room.** A producer who pressed *Create*
+and then wanted to join a friend's room instead was stranded: no join field, no
+*Leave*, and nothing that returned the panel to the start. Restarting the
+application was the only recovery.
+
+⛔ **A named failure now has a button under it.** When a connection gathered fine
+and then never opened, the panel drew an accurate explanation of a permanent
+failure with nothing to press — *a spinner with extra steps*.
+
+⛔ **An empty code is a refusal, not a code.** With no backend the panel drew an
+empty box with a live *Copy* button and a *treat this like a password* warning
+beside it.
+
+⚠ *"Receiving the project…"* no longer sits over an idle panel, and the second
+and third joiner get an empty paste box instead of the last one's text.
 
 ### Added — one key turns the session into something you can post
 

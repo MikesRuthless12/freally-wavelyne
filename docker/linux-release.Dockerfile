@@ -67,13 +67,24 @@ RUN npm ci
 
 # ⚠ **Every workspace member, or none of them.** `cargo fetch` reads the whole
 # workspace manifest, so copying a subset fails on the first member that is
-# missing — `engine/` and `synth/` are members too, and the first version of
-# this file copied only `crates/` and `src-tauri/` and died on exactly that.
+# missing — the first version of this file copied only `crates/` and
+# `src-tauri/` and died on exactly that.
+#
+# ⛔⛔ **AND THE LIST DRIFTED ANYWAY, WHICH IS THE FAILURE THE COMMENT ABOVE
+# WAS WRITTEN ABOUT.** ▶ It copied `engine/`, which was removed from the tree,
+# and did **not** copy `factory/`, which is a member — so the documented Linux
+# release path could not build at all. It failed at `COPY engine`, before
+# `cargo fetch` could reach the missing member and say something useful.
+#
+# ⚠ **The list below is `[workspace] members` in `Cargo.toml`**, less the ones
+# that arrive with `COPY . .` further down. Adding a member means adding a line
+# here, and there is no gate that can notice — which is why this comment names
+# the file to check.
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY src-tauri ./src-tauri
-COPY engine ./engine
 COPY synth ./synth
+COPY factory ./factory
 RUN cargo fetch
 
 COPY . .

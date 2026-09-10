@@ -3279,6 +3279,31 @@ fn byte(slot: &mut u8, after: &Value) -> Value {
     Value::Int(i64::from(previous))
 }
 
+/// ⛔ **How Takeover resolves a clip to its track** — TASK-112.
+///
+/// ⚠ A trait implementation rather than a method the validator calls directly,
+/// so `Sync` keeps knowing nothing about the project model — and so a gate can
+/// hand the check a two-line map instead of building an arrangement.
+impl crate::takeover::TrackLookup for Project {
+    fn track_of_clip(&self, clip: crate::id::ClipId) -> Option<crate::id::TrackId> {
+        self.clip(clip).map(|clip| clip.track_id)
+    }
+}
+
+/// ⛔ **Where a clip sits, for TASK-114's turn windows.**
+///
+/// ⚠ Beside `TrackLookup` and for the same reason. ▶ `clips` is one flat map, so
+/// this is a lookup rather than a walk of the arrangement.
+impl crate::kumite::ClipSpans for Project {
+    fn span_of_clip(&self, clip: crate::id::ClipId) -> Option<(u64, u64)> {
+        // ⚠ `end_tick()` rather than the sum: it saturates, and a stored clip's
+        // bounds are checked by `Project::check` — but this is read from the
+        // permission path, and a permission that can panic is not one.
+        self.clip(clip)
+            .map(|clip| (clip.start_tick, clip.end_tick()))
+    }
+}
+
 #[cfg(test)]
 mod identity_tests {
     use super::*;

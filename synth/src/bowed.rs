@@ -934,6 +934,13 @@ pub struct BowedVoice {
     vib_gain: f32,
     scoop_coef: f32,
     scoop: f32,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **Multiplied into `scoop` at the one `Player::tick` call**, because
+    /// `scoop` is already exactly this quantity — the attack pitch settle — so
+    /// a bend is the same kind of thing arriving from a different place. No
+    /// second pitch path through the player.
+    bend: f32,
 }
 
 impl BowedVoice {
@@ -978,6 +985,7 @@ impl BowedVoice {
             vib_gain: 0.0,
             scoop_coef: 0.001,
             scoop: 1.0,
+            bend: 1.0,
         };
         v.tone_lp.lowpass(4000.0, 0.62, sr);
         v.noise_bp.bandpass(2000.0, 0.7, sr);
@@ -1012,6 +1020,7 @@ impl BowedVoice {
         self.scratch_env = 0.0;
         self.vib_gain = 0.0;
         self.scoop = 1.0;
+        self.bend = 1.0;
         for b in &mut self.bodies {
             b.reset();
         }
@@ -1019,6 +1028,17 @@ impl BowedVoice {
         self.noise_bp.reset();
         self.scratch_hp.reset();
         self.dc.reset();
+    }
+
+    /// Bend every player to `ratio` x its bowed pitch.
+    ///
+    /// ⚠ **The body resonances and the tone filter stay where they are.** A
+    /// violin's body does not move when the finger slides, and dragging it
+    /// along is the sampler artefact this engine exists to avoid.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.bend = ratio;
+        }
     }
 
     pub fn note_off(&mut self) {
@@ -1262,7 +1282,8 @@ impl BowedVoice {
         }
 
         // Sum the players first so the borrow of `players` ends cleanly.
-        let (gain, vib_gain, scoop) = (self.gain, self.vib_gain, self.scoop);
+        let (gain, vib_gain) = (self.gain, self.vib_gain);
+        let scoop = self.scoop * self.bend;
         let n = self.n_players;
         let mut src = 0.0f32;
         for pl in self.players[..n].iter_mut() {

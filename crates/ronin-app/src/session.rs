@@ -23,12 +23,15 @@
 use std::path::{Path, PathBuf};
 
 use ronin_project::history::{History, Step};
-use ronin_project::id::{AudioSourceId, AuthorId};
+use ronin_project::id::{AudioSourceId, AuthorId, TrackId};
 use ronin_project::io::{self as project_io, RecentProjects};
 use ronin_project::journal::{self, FlushReason, Journal, Recovery};
+use ronin_project::kumite::{Battle, Turn};
 use ronin_project::op::{Edit, OpKind, Operation, Value};
+use ronin_project::peer::PeerId;
 use ronin_project::project::ApplyError;
-use ronin_project::sync::{Sync, SyncError, Verdict};
+use ronin_project::sync::{Permissions, Sync, SyncError, Verdict};
+use ronin_project::takeover::{Grant, Grants};
 use ronin_project::template::Template;
 use ronin_project::Project;
 use serde::{Deserialize, Serialize};
@@ -131,6 +134,18 @@ pub enum SessionError {
     /// The project came from a newer Ronin and may only be read.
     #[error("this project was saved by a newer Ronin and can only be read")]
     ReadOnly,
+    /// ⛔⛔ **THIS TRACK IS HANDED OVER AND SOMEBODY ELSE IS HOLDING IT** —
+    /// TASK-112, § F-02.
+    ///
+    /// ⚠ **This is the OWNER's own refusal.** *"While held, they are the only
+    /// writer for that scope — including the owner, who sees their own edits
+    /// refused."* ▶ A grant that bound everybody except the person who gave it
+    /// would be a suggestion, not a handover.
+    #[error("you handed that track over — take it back to edit it again")]
+    HandedOver {
+        /// Which track, so the panel can name it.
+        track: TrackId,
+    },
     /// The operation itself was refused — see [`ApplyError`].
     #[error(transparent)]
     Apply(#[from] ApplyError),
@@ -247,6 +262,17 @@ impl Admission {
 pub struct Session {
     author: AuthorId,
     project: Project,
+    /// ⛔⛔ **WHAT THIS MACHINE HAS HANDED TO WHOM** — TASK-112, FR-C10.
+    ///
+    /// ⚠ **Here rather than in `Sync`** because a grant is a decision this
+    /// producer made, not something learned from traffic — and because
+    /// `set_sharing` has to clear it in the same place it clears `sync` and
+    /// `outbox`, or a stale grant locks the owner out of their own project after
+    /// everybody has left.
+    grants: Grants,
+    /// ⛔ **Whose bars are whose** — TASK-114. ⚠ Session state like `grants`:
+    /// never saved, never loaded, dropped when the room closes.
+    battle: Battle,
     history: History,
     journal: Option<Journal>,
     path: Option<PathBuf>,
@@ -302,6 +328,38 @@ pub struct Session {
     offered: Option<PathBuf>,
 }
 
+impl SessionError {
+    /// ⛔⛔ **DOES THIS COST THE PEER A STRIKE?**
+    ///
+    /// ▶ Only a malformed or forged message does — see
+    /// [`ronin_project::sync::SyncError::is_hostile`]. ⚠ Everything else is this
+    /// machine saying no, and three of those must not disconnect somebody who is
+    /// behaving perfectly.
+    /// ⚠ **Exhaustive, with no `_` arm.** ▶ It had one, and the comment at the
+    /// call site claimed otherwise — so the next variant added here would have
+    /// defaulted to *no strike* silently, which is the failure this function
+    /// exists to make impossible.
+    #[must_use]
+    pub const fn is_hostile(&self) -> bool {
+        match self {
+            Self::Sync(error) => error.is_hostile(),
+            // ⛔ **A snapshot is a strike.** ▶ It is the largest thing a peer can
+            // put in front of this machine's parser, and only the peer who minted
+            // the room code sends one at all.
+            Self::Snapshot(_) => true,
+            // ⛔ **A take is a strike**: it carries audio and asserts *"I recorded
+            // this"*. ⚠ Except the two that are **this machine's own disk saying
+            // no**, which are nobody's fault.
+            Self::Take(error) => {
+                !matches!(error, TakeError::NotWritten(_) | TakeError::NoTakesFolder)
+            }
+            // ✅ This machine's own model, its own state, or its own permission —
+            // never the sender's doing.
+            Self::Apply(_) | Self::ReadOnly | Self::HandedOver { .. } => false,
+        }
+    }
+}
+
 impl Session {
     /// A new, unsaved session opened from a template.
     #[must_use]
@@ -328,6 +386,8 @@ impl Session {
             saved_at: Some(saved_at),
             read_only: false,
             sync: Sync::new(),
+            grants: Grants::default(),
+            battle: Battle::default(),
             outbox: Vec::new(),
             needed: std::collections::BTreeMap::new(),
             library: Vec::new(),
@@ -455,11 +515,170 @@ impl Session {
         gesture: (OpKind, Vec<Edit>),
         now: i64,
     ) -> Result<Option<Operation>, SessionError> {
+        // ⛔⛔ **§ F-02's HARDEST SENTENCE, AND IT IS ENFORCED HERE.**
+        //
+        // ▶ *"While held, they are the **only** writer for that scope"* —
+        // **including the owner, who sees their own edits refused.** ⚠ A grant
+        // that bound everybody except the person who gave it would not be a
+        // handover; it would be a suggestion.
+        //
+        // ⚠ **Before `editable()?.commit`**, so nothing reaches the log, the
+        // journal or the outbox — a refusal after the fact would have to be
+        // undone, and undo is the thing this feature is most careful about.
+        self.refuse_if_handed_over(&gesture.1)?;
         let applied = self.editable()?.commit(gesture, now)?;
         if let Some(operation) = &applied {
             self.landed(operation, true);
         }
         Ok(applied)
+    }
+
+    /// ⛔ **Refuses a local gesture that reaches into a track this machine has
+    /// handed away.**
+    ///
+    /// ⚠ Built as a bare `Operation` rather than reusing `Grants::verdict`'s
+    /// caller shape, because at this point there is no operation yet — the
+    /// gesture has not been minted, and minting one to ask permission would put
+    /// a Lamport stamp on something that may never happen.
+    fn refuse_if_handed_over(&self, edits: &[Edit]) -> Result<(), SessionError> {
+        for edit in edits {
+            if let Some(track) = self.grants.track_of_edit(&edit.target, &self.project) {
+                // ⛔⛔ **ANY live grant on this track locks this machine out**, and
+                // there is no holder comparison to make: a grant's holder is a
+                // `PeerId`, this producer is not a peer of their own room, and
+                // the panel only ever offers somebody else. ▶ § F-02's *"the
+                // only writer for that scope, including the owner, who sees
+                // their own edits refused."*
+                if self.grants.holder_of(track).is_some() {
+                    return Err(SessionError::HandedOver { track });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// ⛔ **Hand a track to a peer.** ⚠ Only this machine's own grants bind it —
+    /// see `ronin_project::takeover`.
+    ///
+    /// ⛔ **The holder is a channel.** ▶ It needs no binding and no prior
+    /// operation from them, so a peer who has joined and not yet written can be
+    /// handed a track — which is the ordinary case, not an edge one.
+    pub fn grant(&mut self, track: TrackId, holder: PeerId) {
+        self.grants.give(track, holder);
+    }
+
+    /// ⛔⛔ **BEGIN A BATTLE** — TASK-114, § F-01.
+    ///
+    /// ⚠ `bars_per_turn` is resolved to ticks **here**, once, against the metre
+    /// as it stands — see `ronin_project::kumite`'s header for why that
+    /// conversion must never happen inside the predicate.
+    ///
+    /// ⚠ Answers `false` when the battle could not work: no order, no rounds,
+    /// or more turns than the arena may hold.
+    pub fn open_battle(
+        &mut self,
+        order: Vec<PeerId>,
+        origin: u64,
+        bars_per_turn: u32,
+        rounds: u32,
+    ) -> bool {
+        let ticks = u64::from(bars_per_turn).saturating_mul(self.ticks_per_bar(origin));
+        self.battle.start(order, origin, ticks, rounds)
+    }
+
+    /// ⛔ **Over.** ⚠ Everything written during it stays written.
+    pub fn close_battle(&mut self) {
+        self.battle.stop();
+    }
+
+    /// Every window, for the ruler and the panel.
+    #[must_use]
+    pub fn schedule(&self) -> Vec<Turn> {
+        self.battle.schedule()
+    }
+
+    /// ⛔ **How long a bar is at this point on the timeline.**
+    ///
+    /// ⚠ **Read once, at the start of a battle, and then frozen into the
+    /// windows.** A bar is `numerator × (4 / denominator) × ppq`, and the metre
+    /// can change anywhere — so this is a fact about a moment, not a constant.
+    fn ticks_per_bar(&self, at: u64) -> u64 {
+        let metre = self
+            .project
+            .time_sig_map()
+            .iter()
+            .rfind(|mark| mark.tick <= at)
+            .copied()
+            .unwrap_or(ronin_project::project::TimeSigMark {
+                tick: 0,
+                numerator: 4,
+                denominator: 4,
+            });
+        // ⛔⛔ **MULTIPLY BEFORE DIVIDING, AND THE THREE `.max(1)` GUARDS WERE
+        // HIDING A WRONG ANSWER.**
+        //
+        // ⚠ This was `4 / denominator`, which is INTEGER division: every
+        // denominator above 4 truncated to zero, and a `.max(1)` quietly rounded
+        // it back up. ▶ A 6/8 project therefore got `6 × 1 × 960 = 5760` ticks
+        // for a bar that is **2880** — and `Battle::start` freezes that into every
+        // window, so the arena silently covered **twice** the bars the panel
+        // claimed. The windows are what `Sync::admit` enforces.
+        //
+        // ⚠ A bar is `numerator × (4 / denominator) × ppq`; done in this order
+        // it is exact for every metre, and `u64` has room to spare — 4/4 at 960
+        // is 3840, and the largest representable metre here is nowhere near the
+        // ceiling.
+        u64::from(metre.numerator.max(1))
+            .saturating_mul(4)
+            .saturating_mul(u64::from(ronin_project::project::PPQ))
+            / u64::from(metre.denominator.max(1))
+    }
+
+    /// ⛔ **Take it back, at the current Lamport stamp.**
+    ///
+    /// ⚠ The stamp is what lets an operation the holder minted before they could
+    /// have known about this still land — § F-02's *"in-flight operations from
+    /// the holder AFTER the revoke Lamport stamp are rejected"*.
+    pub fn revoke(&mut self, track: TrackId) {
+        let at = self.project.log().lamport();
+        self.grants.revoke(track, at);
+    }
+
+    /// ⛔⛔ **A PEER WHO HAS GONE HOLDS NOTHING** — § F-02.
+    ///
+    /// ⛔⛔ **KEYED ON THE CHANNEL, NOT ON AN `AuthorId`, AND THAT IS THE ONLY
+    /// SHAPE THAT WORKS.** ▶ A departure is a `PeerId`: `bye`, a dead channel
+    /// and three strikes all arrive with the id the transport knows, and the
+    /// page has never held an `AuthorId` for anybody. ⚠ Asking the caller for
+    /// one would mean inventing a second, page-side peer-to-author table beside
+    /// the one `Sync` already keeps — two tables that can disagree about who
+    /// holds a grant.
+    ///
+    /// ⛔ **Both halves, in one call, because the one that gets forgotten is
+    /// always the second.** The grants go and so does the binding: peer ids are
+    /// minted per session, so a kept row would let a later stranger inherit this
+    /// channel's author — see `ronin_project::peer::Binding::forget`.
+    ///
+    /// ⚠ **Not conditional on the binding.** A peer can be handed a track and
+    /// leave without ever writing, so there is nothing bound to look up — and
+    /// that is exactly the case where a grant left live would lock this producer
+    /// out of their own track for the rest of the session.
+    pub fn release_peer(&mut self, peer: &PeerId) {
+        self.grants.release_holder(peer);
+        self.sync.forget(peer);
+    }
+
+    /// ⚠ Which channel each author speaks on — for the Split Sheet's labels
+    /// only. See `Sync::channels`.
+    #[must_use]
+    pub fn channels(&self) -> Vec<(AuthorId, PeerId)> {
+        self.sync.channels()
+    }
+
+    /// What is live, for the panel and the rails.
+    #[must_use]
+    pub fn grants(&self) -> Vec<Grant> {
+        self.grants.live()
     }
 
     /// ⛔⛔ **AN OPERATION LANDED. THE ONE FUNNEL.**
@@ -557,6 +776,18 @@ impl Session {
             // it the moment another one opens.
             self.sync = Sync::new();
             self.outbox.clear();
+            // ⛔⛔ **AND THE GRANTS, IN THE SAME PLACE** — TASK-112, § F-02.
+            //
+            // ▶ A grant only means anything while the holder is in the room. ⚠
+            // Keeping one past the close would lock this producer out of their
+            // own track for the rest of the session, by somebody who is no
+            // longer there and cannot give it back — which is the exact shape
+            // `release_holder` exists to prevent on a disconnect, arriving by a
+            // different door.
+            self.grants.clear();
+            // ⛔ **And the battle**, for the same reason: a turn window means
+            // nothing without the room whose peers it names.
+            self.battle.stop();
         }
     }
 
@@ -583,7 +814,7 @@ impl Session {
     /// operation — ⚠ **a strike**, which the caller counts. [`SessionError::Apply`]
     /// when it is well formed and this project cannot take it, and
     /// [`SessionError::ReadOnly`] on a project that may not be edited.
-    pub fn admit(&mut self, raw: &str) -> Result<Admission, SessionError> {
+    pub fn admit(&mut self, from: &PeerId, raw: &str) -> Result<Admission, SessionError> {
         if self.read_only {
             return Err(SessionError::ReadOnly);
         }
@@ -591,7 +822,19 @@ impl Session {
         // ⚠ **This machine's clock**, so a stamp impossibly far ahead of the
         // room is refused before it can poison it — see `MAX_LAMPORT_LEAP`.
         let clock = self.project.log().lamport();
-        let verdict = self.sync.admit(raw, author, clock)?;
+        // ⛔⛔ **`from` IS THE CHANNEL, AND IT IS WHAT MAKES EVERY PERMISSION
+        // BELOW WORTH CHECKING** — TASK-112A. See `ronin_project::peer`.
+        //
+        // ⚠ **Disjoint field borrows**: `sync` is taken mutably while `project`
+        // and `grants` are read. That is legal in one function and is why the
+        // lookup is a trait rather than a method on `Session`.
+        let permissions = Permissions {
+            grants: &self.grants,
+            tracks: &self.project,
+            battle: &self.battle,
+            clips: &self.project,
+        };
+        let verdict = self.sync.admit(raw, from, author, clock, permissions)?;
 
         // ⛔⛔ **THE CLOCK MOVES ON EVERY WELL-FORMED ARRIVAL, ABOVE THE MATCH.**
         // ⚠ A dropped operation is still evidence of how far the room has got,
@@ -646,6 +889,23 @@ impl Session {
         if self.read_only {
             return Err(SessionError::ReadOnly);
         }
+        // ⛔⛔ **AN UNDO IS A WRITE, AND IT REACHED PAST THE GRANT GUARD.**
+        //
+        // ⚠ `refuse_if_handed_over` was called from `commit` alone — and undo
+        // does not go through `commit`. ▶ So `Ctrl+Z` renamed, moved or deleted
+        // on a track this producer had handed away, put it in the journal **and
+        // broadcast it to the holder**, who cannot refuse it: a grant binds only
+        // the machine that issued it. Every destination `commit`'s own comment
+        // names — the log, the journal, the outbox — was reached.
+        //
+        // ⚠ **Peeked before the call**, because `History::undo` mutates the
+        // stacks: a check afterwards could not be unwound.
+        if let Some(next) = self.history.peek_undo(self.author) {
+            // ⚠ Cloned because the guard borrows `self` and `history` is a field
+            // of it — an undo step is one gesture, so this is a few edits.
+            let edits = next.edits.clone();
+            self.refuse_if_handed_over(&edits)?;
+        }
         let step = self.history.undo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
             // ⛔⛔ **AN UNDO IS AN OPERATION AND THE ROOM HAS TO HEAR IT.**
@@ -664,6 +924,11 @@ impl Session {
     pub fn redo(&mut self, now: i64) -> Result<Option<Step>, SessionError> {
         if self.read_only {
             return Err(SessionError::ReadOnly);
+        }
+        // ⛔⛔ **AND A REDO IS A WRITE LIKE ANY OTHER** — see `undo`.
+        if let Some(next) = self.history.peek_redo(self.author) {
+            let edits = next.edits.clone();
+            self.refuse_if_handed_over(&edits)?;
         }
         let step = self.history.redo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {

@@ -8,7 +8,7 @@ use crate::filter::Svf;
 use crate::lfo::Lfo;
 use crate::modulation::{ModBus, ModDest, ModSource};
 use crate::noise::Noise;
-use crate::note::note_to_hz;
+use crate::note::{note_to_hz, semitones_to_ratio};
 use crate::oscillator::{OscRender, WtOsc};
 use crate::patch::{Patch, SubShape};
 use crate::rng::Rng;
@@ -49,6 +49,33 @@ pub struct Voice {
     /// Built lazily for whichever modelled engine the patch selects, and rebuilt
     /// only when the engine changes (never inside `render`).
     model: Option<crate::model_voice::ModelVoice>,
+    /// Where the wheel was when this voice was struck, in semitones.
+    ///
+    /// ⛔⛔ **A MODELLED ENGINE IS TOLD ITS PITCH ONCE, AT `note_on`.** So the
+    /// bend has to arrive twice: folded into the struck frequency, and then as
+    /// a *relative* ratio for every move after that. Keeping the strike value
+    /// here is what makes the second one relative — without it, a wheel held at
+    /// +2 when the key went down would bend the note to +4 the moment it
+    /// twitched.
+    bend_at_strike: f32,
+    /// The wheel position the model has already been told about, so an
+    /// untouched wheel costs nothing.
+    ///
+    /// ⛔ **This is the guard that keeps the offline render bit-identical.**
+    /// `pack.rs` bakes and gates 2,729,088 presets on level and fingerprint and
+    /// never bends; with this equal to `bend_at_strike`, `set_bend` is not
+    /// called at all and not one coefficient moves.
+    bend_told: f32,
+    /// Set by [`Self::silence`] and cleared at the next strike.
+    ///
+    /// ⛔⛔ **A PANIC HAS TO BE ABLE TO OVERRIDE "LET THE MODEL RING".** The
+    /// `env_gain` line below pins the amp envelope at unity for as long as a
+    /// modelled engine reports itself active — which is right for a key
+    /// release, because a church bell should outlive its envelope — and it is
+    /// exactly what made an all-notes-off unable to stop one. Measured: a
+    /// second after a panic, `Signature` was still at 100% of its playing
+    /// level, `Impact` at 10%, `WorldPerc` at 8%.
+    panicking: bool,
 
     amp_env: Adsr,
     mod_env: Adsr,
@@ -118,6 +145,9 @@ impl Voice {
             rng: Rng::new(seed),
             seed,
             model: None,
+            bend_at_strike: 0.0,
+            bend_told: 0.0,
+            panicking: false,
             amp_env: Adsr::new(sample_rate),
             mod_env: Adsr::new(sample_rate),
             lfo1: Lfo::new(sample_rate),
@@ -207,7 +237,15 @@ impl Voice {
         }
     }
 
-    pub fn note_on(&mut self, note: u8, velocity: f32, patch: &Patch, age: u64, glide: bool) {
+    pub fn note_on(
+        &mut self,
+        note: u8,
+        velocity: f32,
+        patch: &Patch,
+        age: u64,
+        glide: bool,
+        bend_semitones: f32,
+    ) {
         self.note = note;
         self.velocity = velocity;
         self.age = age;
@@ -217,6 +255,11 @@ impl Voice {
         }
         self.active = true;
         self.random_const = self.rng.bipolar();
+        // ⚠ Struck here, so every later move is measured from here. Equal to
+        // `bend_told`, so a still wheel never reaches `set_bend`.
+        self.bend_at_strike = bend_semitones;
+        self.bend_told = bend_semitones;
+        self.panicking = false;
 
         self.osc_a
             .reset_phases(&mut self.rng, patch.osc_a.phase_free);
@@ -237,7 +280,15 @@ impl Voice {
                 self.model = crate::model_voice::ModelVoice::new(patch.engine, self.sample_rate);
             }
             if let Some(model) = &mut self.model {
-                let freq = note_to_hz(note as f32 + patch.osc_a.pitch_semitones());
+                // ⛔⛔ **THE WHEEL IS FOLDED IN HERE, NOT ONLY IN `render`.** A
+                // modelled engine derives its whole apparatus — mode
+                // frequencies, delay lengths, filter tracking — from the pitch
+                // it is handed once. Striking it at the nominal note and
+                // bending afterwards would build the instrument in the wrong
+                // key and then transpose it, which is a different sound; and
+                // for the one engine that cannot retune (Impact) it would mean
+                // no bend at all.
+                let freq = note_to_hz(note as f32 + patch.osc_a.pitch_semitones() + bend_semitones);
                 model.note_on(freq, velocity, &patch.model, &mut self.rng);
             }
         }
@@ -269,6 +320,27 @@ impl Voice {
         self.mod_env.note_off();
         if let Some(model) = &mut self.model {
             model.note_off();
+        }
+    }
+
+    /// Stop this voice, whatever it is playing — the panic path.
+    ///
+    /// ⛔⛔ **A KEY COMING UP AND A PANIC ARE DIFFERENT QUESTIONS, AND ANSWERING
+    /// BOTH WITH `note_off` LEFT A GONG RINGING THROUGH AN ALL-NOTES-OFF.** A
+    /// modelled instrument with no damper is *right* to ignore a key release —
+    /// nobody stops a tower bell by letting go of the rope — but a panic has to
+    /// land. See `ModelVoice::silence`.
+    pub fn silence(&mut self) {
+        // ⛔ **This is what makes the panic land on EVERY engine, not just the
+        // one that can refuse a note-off.** See the field, and `env_gain` in
+        // `render`: while it is set, a modelled voice fades on the patch's own
+        // amp release like any other, instead of being held at unity for as
+        // long as its model says it is ringing.
+        self.panicking = true;
+        self.amp_env.note_off();
+        self.mod_env.note_off();
+        if let Some(model) = &mut self.model {
+            model.silence();
         }
     }
 
@@ -309,7 +381,12 @@ impl Voice {
             .model
             .as_ref()
             .map_or(false, |m| patch.engine.is_modelled() && m.is_active());
-        if !self.amp_env.is_active() && !model_ringing {
+        // ⚠ **A panicked voice retires with its envelope, not with its
+        // model.** Otherwise stopping everything frees no polyphony: the voice
+        // is silent (`env_gain` follows the envelope once `panicking` is set)
+        // and still held for as long as its bank rings. Nothing audible is cut
+        // — the envelope is already at zero by the time this fires.
+        if !self.amp_env.is_active() && (!model_ringing || self.panicking) {
             self.active = false;
             return (0.0, 0.0);
         }
@@ -353,6 +430,23 @@ impl Voice {
             // envelope, modulation, FX — still applies, which is what lets a
             // church bell or a bowed cello be shaped like any other patch.
             if let Some(model) = &mut self.model {
+                // ⛔⛔ **AND IT IS TOLD ABOUT THE WHEEL, WHICH IT NEVER USED TO
+                // BE.** `base_note` above is the whole bend implementation for
+                // the wavetable path, and the modelled branch below reads none
+                // of it: `render` takes no pitch. So a bell, a guitar, a horn,
+                // a voice and a piano all ignored the pitch wheel completely —
+                // twelve of the thirteen engines, on a control the product
+                // draws above the keyboard.
+                //
+                // ⚠ **Only when it has moved.** An untouched wheel does not
+                // reach `set_bend` at all, which is what keeps `pack.rs`'s
+                // 2,729,088 baked presets bit-identical.
+                if ctx.pitch_bend != self.bend_told {
+                    self.bend_told = ctx.pitch_bend;
+                    // Relative to the pitch the voice was struck at, because
+                    // that is what the engine's stored base already is.
+                    model.set_bend(semitones_to_ratio(ctx.pitch_bend - self.bend_at_strike));
+                }
                 let s = model.render(&patch.model);
                 out_l += s;
                 out_r += s;
@@ -442,9 +536,13 @@ impl Voice {
         } else {
             0.25 + 0.75 * self.velocity
         };
-        let env_gain = if patch.engine.is_modelled() {
+        let env_gain = if patch.engine.is_modelled() && !self.panicking {
             // Follow the envelope while the key is held, but never force the
             // ringing tail to zero faster than the model decays.
+            //
+            // ⛔ **Unless a panic asked for silence.** Then the envelope wins:
+            // a producer who stops everything is not asking to wait out a
+            // gong. See `Self::panicking`.
             amp_env_v.max(if model_ringing { 1.0 } else { 0.0 })
         } else {
             amp_env_v

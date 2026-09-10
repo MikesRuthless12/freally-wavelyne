@@ -10,6 +10,10 @@ repository.workspace = true
 description = "The authorship ledger and the Split Sheet export."
 
 [dependencies]
+# ⛔ TASK-115: the ledger is a READING of the operation log, so it depends on
+# the crate that owns it. ⚠ One direction only — `ronin-project` must never
+# depend on this, or the log would know about its own interpretations.
+ronin-project = { path = "../ronin-project" }
 serde.workspace = true
 ts-rs.workspace = true
 

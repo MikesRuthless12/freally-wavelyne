@@ -32,6 +32,7 @@ import {
   setMute,
 } from '../../state/mixer';
 import { useMixer } from '../../state/seam';
+import { holderOf, useTakeover } from '../../state/takeover';
 import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
@@ -81,6 +82,10 @@ export function TrackHeader({
 }) {
   const { t } = useTranslation();
   const selected = useMixer((state) => state.selected) === track.id;
+  // ⚠ **Subscribed to the one boolean, not to the table.** Every header in a
+  // 200-track project renders on any grant otherwise, for a change that
+  // concerns one of them.
+  const handedOut = useTakeover((state) => holderOf(state.grants, track.id) !== null);
   const [renaming, setRenaming] = useState(false);
   const [picking, setPicking] = useState(false);
 
@@ -116,6 +121,28 @@ export function TrackHeader({
         if (regroup !== undefined) startPointerDrag(event, track.id, regroup);
       }}
     >
+      {/*
+        ⛔⛔ **HANDED OUT — TASK-112, § F-02.**
+
+        ⚠ **Here as well as in the room panel, because this is where the
+        producer is when it matters.** A track whose edits are being refused
+        with nothing on it to say why reads as the application being broken;
+        the panel is on the other side of the window and may be closed.
+
+        ⛔ **A glyph and a title, not a colour.** The peer's colour says WHO,
+        and a state carried by hue alone is invisible to a producer with any of
+        the three common colour deficiencies.
+      */}
+      {handedOut ? (
+        <span
+          className="ronin-track-handed"
+          data-testid={`track-handed-${track.id}`}
+          title={t('room.handedOut')}
+        >
+          <Glyph name="room" size={12} />
+        </span>
+      ) : null}
+
       {/* ⛔ The kind badge: a different SHAPE per kind, not only a colour. */}
       <span
         className="ronin-track-kind"

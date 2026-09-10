@@ -292,9 +292,17 @@ whenProjectArrives((state) => {
  * an operation: `sync_admit` hands it to `ronin_project::sync`, which bounds it,
  * orders it against everything already applied, and keeps the peer's own author
  * id — which is what leaves it out of this producer's `Ctrl+Z`.
+ *
+ * ⛔⛔ **AND `from` GOES WITH IT** — TASK-112A. ▶ It is the peer id of the data
+ * channel the bytes arrived on, which `Envelope::route` guarantees for a
+ * non-relayable kind. ⚠ Rust binds it to the operation's declared `AuthorId`
+ * first-writer-wins and refuses any later disagreement, which is what stops a
+ * peer stamping a third party's author on an operation to write inside their
+ * Takeover grant. **This side does not check anything** — a check here would be
+ * a second, looser opinion than the one that is enforced.
  */
-whenPeerEdits(async (raw) => {
-  const answer = await callBackendResult<Admitted>('sync_admit', { raw });
+whenPeerEdits(async (from, raw) => {
+  const answer = await callBackendResult<Admitted>('sync_admit', { raw, from });
   // ⚠ The command itself could not be reached. Not the peer's doing.
   if (answer.error !== undefined || answer.value === undefined) return null;
 

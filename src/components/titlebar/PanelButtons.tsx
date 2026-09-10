@@ -124,20 +124,41 @@ export function PanelButtons() {
       data-testid="panel-buttons"
       className="ronin-panel-row"
     >
+      {/*
+        ⛔⛔ **A COLLAPSED REGION IS MARKED, NOT DISABLED** — TASK-116.
+
+        ▶ The button carried a `disabledReason`, which is § F-34's own disabled
+        state and the right shape for a control that can do nothing. ⚠ But a
+        collapsed region whose only opener is dead is a region a producer
+        **cannot reach**. Below 1180 CSS px that was the room — and an ordinary
+        1280-physical-pixel laptop at the 150 % scaling Windows ships with sits
+        at about 853 — so § F-07's sixty-second target was unreachable rather
+        than merely slow.
+
+        ⚠ **The sentence is kept as a hint rather than a refusal**: the region
+        will be cramped, and saying so before the press is the honest half of
+        what `disabledReason` was doing. Pressing it insists — see
+        `insistOnPanel`.
+      */}
       {PANELS.map((panel) => (
         <ImageButton
           key={panel.id}
           glyph={panel.glyph}
           label={t(panel.labelKey)}
-          hint={t('hints.panel', {
-            region: t(panel.labelKey),
-            chord: formatChord(chords[panel.shortcut]),
-          })}
+          hint={
+            // ⚠ The narrow sentence REPLACES the chord hint rather than sitting
+            // beside it: at this width the useful thing to say is that the
+            // region will be cramped, not which key opens it.
+            collapsed.includes(panel.id)
+              ? t('panels.tooNarrow', { region: t(panel.labelKey) })
+              : t('hints.panel', {
+                  region: t(panel.labelKey),
+                  chord: formatChord(chords[panel.shortcut]),
+                })
+          }
           chord={chords[panel.shortcut]}
           pressed={shown[panel.id]}
-          {...(collapsed.includes(panel.id)
-            ? { disabledReason: t('panels.tooNarrow', { region: t(panel.labelKey) }) }
-            : {})}
+
           onClick={() => {
             togglePanel(panel.id);
           }}

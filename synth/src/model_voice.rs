@@ -122,6 +122,69 @@ impl ModelVoice {
         }
     }
 
+    /// Bend this voice to `ratio` x the pitch it was struck at.
+    ///
+    /// ⛔⛔ **BEFORE THIS, TWELVE OF THE THIRTEEN ENGINES COULD NOT BEND AT
+    /// ALL.** `Voice::render` computed `current_note + ctx.pitch_bend` and then
+    /// handed the modelled branch nothing — `render` takes no pitch — so the
+    /// wheel moved the two wavetable oscillators and left every bell, guitar,
+    /// horn, voice and piano exactly where it found them. A producer with a
+    /// controller could bend and a producer on the same patch with the drawn
+    /// knob could not, with no line anywhere saying why.
+    ///
+    /// ⚠ **`ratio` is RELATIVE TO THE STRUCK PITCH, not absolute.** The caller
+    /// already folded the wheel's position at note-on into the frequency it
+    /// passed to [`Self::note_on`], so an engine's stored base *is* the struck
+    /// pitch. Handing an absolute ratio here would bend the already-bent note
+    /// again. See `Voice::bend_at_strike`.
+    ///
+    /// ⚠ **1.0 must be a true no-op in every arm.** The offline render never
+    /// bends, `pack.rs` gates 2.7 million presets on level and fingerprint, and
+    /// a coefficient touched for no reason is a gate moved for no reason. The
+    /// caller guards this too; both belts are deliberate.
+    pub fn set_bend(&mut self, ratio: f32) {
+        match self {
+            ModelVoice::Modal(v) => v.set_bend(ratio),
+            ModelVoice::String(v) => v.set_bend(ratio),
+            ModelVoice::Bowed(v) => v.set_bend(ratio),
+            ModelVoice::Wind(v) => v.set_bend(ratio),
+            ModelVoice::Piano(v) => v.set_bend(ratio),
+            ModelVoice::Reed(v) => v.set_bend(ratio),
+            ModelVoice::Vocal(v) => v.set_bend(ratio),
+            ModelVoice::DrumMachine(v) => v.set_bend(ratio),
+            ModelVoice::Percussion(v) => v.set_bend(ratio),
+            // ⚠ `set_wheel_bend`: that engine's `set_bend` is its own glide.
+            ModelVoice::WorldPerc(v) => v.set_wheel_bend(ratio),
+            // ⛔ **Bent at the strike and not after it, on purpose.** An impact
+            // is a layered one-shot — a run-up, a hit, a tail — whose layers
+            // are keyed off the note at `note_on` and then live out their own
+            // envelopes. It *is* playable and it *does* follow the wheel,
+            // because the caller bends the frequency it is struck with; what it
+            // does not do is slide while the boom decays, which is not a thing
+            // a cinematic hit does. This arm is the decision, not an omission.
+            ModelVoice::Impact(_) => {}
+            ModelVoice::Signature(v) => v.set_bend(ratio),
+        }
+    }
+
+    /// Stop this voice — the panic path, distinct from a key coming up.
+    ///
+    /// ⛔⛔ **`note_off` IS NOT A PANIC, AND ON THE MODAL ENGINE IT IS A NO-OP
+    /// FOR NINE KINDS.** An undamped instrument — a tower bell, a gong, a
+    /// glockenspiel bar — correctly ignores a key release, so routing an
+    /// all-notes-off through `note_off` left it sounding at full level for its
+    /// whole natural decay: `is_active()` stays true while the bank rings and
+    /// `Voice::render` pins `env_gain` at unity for exactly that long.
+    ///
+    /// ⚠ **Every other engine already stops on `note_off`**, so they delegate.
+    /// Only the one that can refuse needs its own answer.
+    pub fn silence(&mut self) {
+        match self {
+            ModelVoice::Modal(v) => v.silence(),
+            _ => self.note_off(),
+        }
+    }
+
     pub fn note_off(&mut self) {
         match self {
             ModelVoice::Modal(v) => v.note_off(),

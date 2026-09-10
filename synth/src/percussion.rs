@@ -341,6 +341,12 @@ pub struct PercVoice {
     drop_coeff: f32,
     drop_env: f32,
     drop_active: bool,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **Folded into the pitch envelope's own multiplier**, so poles move in
+    /// exactly one place. A second retune path is how two of them come to
+    /// disagree about where a partial is.
+    bend: f32,
     ctl: u32,
     // Scrape / rattle pulse train (guiro, shaker).
     rasp_left: u32,
@@ -383,6 +389,7 @@ impl PercVoice {
             drop_coeff: 0.0,
             drop_env: 0.0,
             drop_active: false,
+            bend: 1.0,
             ctl: 0,
             rasp_left: 0,
             rasp_timer: 0,
@@ -431,6 +438,7 @@ impl PercVoice {
         self.drop_semis = 0.0;
         self.drop_env = 0.0;
         self.drop_active = false;
+        self.bend = 1.0;
         self.ctl = 0;
         self.rasp_left = 0;
         self.rasp_timer = 0;
@@ -454,6 +462,26 @@ impl PercVoice {
             self.choking = true;
             // 30 ms to silence: the pedal closing on an open hat.
             self.choke_k = (-6.9078 / (0.030 * self.sr)).exp();
+        }
+    }
+
+    /// Retune every partial to `ratio` x its struck pitch.
+    ///
+    /// ⚠ **Straight into `retune`, which takes no parameters** — unlike
+    /// `StringVoice`, whose retune needs the params and therefore has to
+    /// wait for the next render. Deferring here would buy nothing and cost
+    /// a float compare on every sample of every voice.
+    ///
+    /// ⚠ **Except while the pitch envelope is running**, which re-places
+    /// every pole each control tick anyway and will pick this up. Poles
+    /// move in exactly one place.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if !ratio.is_finite() || ratio <= 0.0 || ratio == self.bend {
+            return;
+        }
+        self.bend = ratio;
+        if !self.drop_active {
+            self.retune();
         }
     }
 }
@@ -1401,7 +1429,8 @@ impl PercVoice {
     /// rate; a two-pole resonator whose angle moves keeps its stored energy, so
     /// this glides the ring rather than restarting it.
     fn retune(&mut self) {
-        let mult = (2.0f32).powf((self.drop_semis * self.drop_env / 12.0).clamp(-2.0, 2.0));
+        let mult =
+            (2.0f32).powf((self.drop_semis * self.drop_env / 12.0).clamp(-2.0, 2.0)) * self.bend;
         let sr = self.sr;
         let nyq = sr * 0.47;
         for p in self.partials[..self.n_partials].iter_mut() {

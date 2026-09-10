@@ -101,6 +101,42 @@ const ALLOWED: &[(&str, &str)] = &[
         "⛔⛔ Turns a peer's bytes into an Operation, or refuses them — TASK-106.          ⚠ It APPLIES nothing: it hands the operation back and          `Session::admit` puts it through `Project::accept`, which is on this          list. The only state it changes is the stamp table above.",
     ),
     (
+        "Battle::start",
+        "⛔⛔ TASK-114's turn table. ⚠ It holds an immutable peer order and a          window length in TICKS — who may place a clip where, for the length of          one battle. That is SESSION state, never saved and never loaded, and it          is dropped whole when the room closes. ▶ Precedent is `Grants::give`          and `Sync::wrote`, both here for the same reason. ⛔ The windows are          fixed HERE, once, and the predicate that reads them consults nothing —          see `kumite`'s header on why a wall clock cannot be the boundary.",
+    ),
+    (
+        "Battle::stop",
+        "The same table, when the battle ends or the room closes. ⚠ Everything          written during a battle stays written: a battle is a permission, not a          container.",
+    ),
+    (
+        "Grants::give",
+        "⛔⛔ TASK-112's takeover table. ⚠ It holds a TrackId, a PeerId and a          revoke stamp — who may write where, for as long as a connection lasts.          That is SESSION state and not project content: it is never saved, never          loaded, and dropped whole when the room closes, so two producers in one          room legitimately hold different tables and neither is an edit the          other should see. ▶ Precedent is exact: `Sync::wrote` is here for the          same reason.",
+    ),
+    (
+        "Grants::revoke",
+        "The same table, taking one back. ⚠ Stamps the row rather than deleting          it, because an operation the holder minted before the revoke is still          theirs — § F-02. No project content either way.",
+    ),
+    (
+        "Grants::release_holder",
+        "The same table, on a disconnect. ⛔ Without it everybody leaves and the          producer is locked out of their own track for the rest of the session          by somebody who is not there.",
+    ),
+    (
+        "Grants::clear",
+        "The same table, when the room closes. ⚠ A grant means nothing outside a          room, and keeping one past the close is the same lock-out.",
+    ),
+    (
+        "Binding::check",
+        "⛔⛔ TASK-112A's channel→author table. ⚠ It learns which AuthorId a data          channel speaks for, first-writer-wins, so a peer cannot restamp a third          party's author on an operation. ▶ Per-session identity, minted fresh          every connection and never written to a .ronin — the opposite of          project content. ⚠ It checks and records in ONE call deliberately: two          calls are two chances for a caller to do one and not the other, and the          one that gets forgotten is always the check.",
+    ),
+    (
+        "Binding::forget",
+        "The same table, on a departure. ⛔ Peer ids are minted per session, so a          kept row would let an id the sidecar later hands to somebody else          inherit a stranger's author.",
+    ),
+    (
+        "Sync::forget",
+        "The one door to `Binding::forget`, so a departure is one call rather          than two things to remember — see `Session::release_peer`.",
+    ),
+    (
         "OperationLog::reauthor",
         "The log half of the same — see `Project::reauthor`. ⚠ Changes no track,          clip or note, and no operation already recorded.",
     ),
@@ -185,6 +221,24 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "CcPoint",
     "MidiSource",
     "AudioSource",
+    //  ⛔ One window of TASK-114's battle, and a value like every other name on
+    //  this list. ⚠ `Serialize` + `TS` so the panel and the ruler can draw it,
+    //  and deliberately NOT `Deserialize` — nothing decodes a turn off the wire
+    //  into an enforcing row, exactly as nothing decodes a `Grant`.
+    "Turn",
+    //  ⛔⛔ One row of TASK-112's takeover table, and a value like every other
+    //  name on this list. ⚠ It travels OUT to the panel and the track rails
+    //  (`Serialize` + `TS`) and is deliberately NOT `Deserialize`: nothing
+    //  decodes a grant off the wire, from a .ronin or from the page, so a
+    //  foreign grant cannot enter this machine's table at all. ▶ That is what
+    //  makes "a grant binds only the machine that issued it" an invariant of the
+    //  container rather than a comparison somebody can forget.
+    "Grant",
+    //  ⛔ TASK-112A's borrowed bundle of what `Sync::admit` is allowed to
+    //  consult — two shared references and nothing else. ⚠ It owns nothing and
+    //  outlives nothing; it exists so the signature is shaped ONCE for the
+    //  takeover scope and the kumite turn rather than twice.
+    "Permissions",
     //  ⛔ What you must already own to hear a sample — TASK-106B. Two names
     //  that ride inside an `AudioSource`, which is itself on this list; it holds
     //  no project state of its own and is replaced wholesale like every other

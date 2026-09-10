@@ -77,6 +77,8 @@ import type { Diagnosis } from '../lib/room/diagnose';
 import { CURSOR_STALE_MS } from '../lib/room/cursor';
 import { usePreferences } from './preferences';
 import { closeCapture, placeLocal } from './capture';
+import { forgetBattle } from './kumite';
+import { forgetGrants, releaseTheDeparted } from './takeover';
 
 export { STUN_SERVERS };
 
@@ -250,7 +252,24 @@ interface RoomState {
   readonly me: PeerId | null;
 }
 
-const EMPTY: RoomState = {
+/**
+ * ⛔⛔ **EVERYTHING ABOUT *THIS ATTEMPT AT A ROOM*, AS ONE VALUE.**
+ *
+ * ▶ **`resetRoom` used to enumerate a hand-picked subset of these**, and the bug
+ * it kept getting was *somebody forgot a field*: `waitingForProject` left a
+ * *"receiving the project"* warning over an idle panel, `answerTaken` left the
+ * paste box holding a joiner's stale text. ⚠ Both were fixed by adding one more
+ * name to a list — and three more were still stranded: `wanted`, `takesExpected`
+ * and `takesTaken` render at the **top level** of the panel with no phase guard,
+ * so a joiner who adopted a project, lost the room and pressed *Try again* saw
+ * *"this project needs these samples"* and *"N takes arriving"* for a room that
+ * no longer existed.
+ *
+ * ⛔ **So the question is asked once, here, at the declaration.** A new field has
+ * to go in this half or the next; there is no third place, and no reset to
+ * forget it in.
+ */
+const EMPTY_ATTEMPT = {
   phase: 'idle',
   code: null,
   problem: null,
@@ -265,13 +284,25 @@ const EMPTY: RoomState = {
   takesExpected: 0,
   takesTaken: 0,
   answerTaken: false,
+  diagnosis: null,
+} as const satisfies Partial<RoomState>;
+
+/**
+ * ⛔ **Everything about the ROOM, which `resetRoom` deliberately keeps.**
+ *
+ * ⚠ *Try again* tidies a half-made attempt; it does not tear a live room down.
+ * ▶ Dropping the roster here would silently evict a producer from a session they
+ * are still in — which is why `resetRoom` and `leaveRoom` are two functions.
+ */
+const EMPTY_ROOM = {
   members: [],
   chat: [],
-  diagnosis: null,
   me: null,
   cursors: new Map(),
   media: new Map(),
-};
+} satisfies Partial<RoomState>;
+
+const EMPTY: RoomState = { ...EMPTY_ATTEMPT, ...EMPTY_ROOM };
 
 export const useRoom = create<RoomState>(() => EMPTY);
 
@@ -616,18 +647,35 @@ function begin(): Session {
   const room = new Room(me, transportFor(halves, pending), handle(me), {
     onRoster: () => {
       publish();
+      const held = new Set(session?.room.view().members ?? []);
       // ⚠ A peer who has gone leaves no pointer behind.
       useRoom.setState((state) => {
-        const held = new Set(session?.room.view().members ?? []);
         if ([...state.cursors.keys()].every((peer) => held.has(peer))) return {};
         const next = new Map([...state.cursors].filter(([peer]) => held.has(peer)));
         return { cursors: next };
       });
+      // ⛔⛔ **AND THEY HOLD NOTHING** — TASK-112, § F-02: *"never leave a grant
+      // live after the holder disconnects."*
+      //
+      // ▶ **Here because this is the only departure hook this product has.** It
+      // fires for a `bye`, for a dead channel and for three strikes; there is no
+      // per-peer callback that could be wired for two of those and forgotten for
+      // the third. ⚠ Without it everybody leaves and this producer is locked out
+      // of their own track for the rest of the session, by somebody who is no
+      // longer there and cannot give it back.
+      void releaseTheDeparted([...held]);
     },
     onChat: (line) => {
       useRoom.setState((state) => ({ chat: keepRecent(state.chat, line) }));
     },
-    onOperation: async (_from, raw) => (peerEdits === null ? null : peerEdits(raw)),
+    // ⛔⛔ **THE SENDER GOES WITH IT** — TASK-112A. ▶ This line used to read
+    // `async (_from, raw)` and throw the sender away, which left
+    // `Sync::admit` with nothing to key a permission on but `operation.author`
+    // — a JSON field the sender chose. ⚠ `op` is non-relayable, so
+    // `Envelope::route` guarantees this `from` is the peer whose data channel
+    // it physically arrived on, and that channel is the only identity a room
+    // has: there is no server, no accounts and nothing that could sign.
+    onOperation: async (from, raw) => (peerEdits === null ? null : peerEdits(from, raw)),
 
     /**
      * ⛔⛔ **ONLY THE PEER WHO MINTED THE CODE HANDS OVER A PROJECT** —
@@ -1067,7 +1115,17 @@ function awaitOpen(live: Session, peer: PeerId, half: Half): void {
     connecting.delete(failing);
     if (half.channel.readyState === 'open') return;
     void diagnose(null, half.sdp, false).then((diagnosis) => {
-      if (half.channel.readyState !== 'open') useRoom.setState({ diagnosis });
+      if (half.channel.readyState === 'open') return;
+      // ⛔⛔ **AND THE PHASE MOVES TO `failed`** — TASK-116.
+      //
+      // ⚠ **It used to set only the diagnosis and leave the phase at
+      // `ready`.** ▶ So the panel drew a named cause — *"the network gave
+      // every server a different address"* — with **no button underneath it**,
+      // because `Try again` renders on `failed`. A producer read an accurate
+      // explanation of a permanent failure and had nothing to press: *"a
+      // spinner with extra steps"*, in this panel's own words, which is exactly
+      // what FR-C09 forbids.
+      useRoom.setState({ diagnosis, phase: 'failed' });
     });
   }, CONNECT_TIMEOUT_MS);
   connecting.add(failing);
@@ -1222,7 +1280,7 @@ export async function sendChat(text: string): Promise<void> {
  * bytes; importing the seam here would make the two a cycle. ▶ One line of
  * indirection, and it is the line that keeps the dependency pointing one way.
  */
-let peerEdits: ((raw: string) => Promise<string | null>) | null = null;
+let peerEdits: ((from: string, raw: string) => Promise<string | null>) | null = null;
 
 /**
  * ⛔ **Where an adopted project's new state goes** — TASK-106A.
@@ -1241,12 +1299,17 @@ export function whenProjectArrives(handler: (state: SeamState | undefined) => vo
 /**
  * ⛔ Tells this module where a peer's operations should go.
  *
+ * ⚠ **`from` is the peer id of the channel it arrived on**, not a name the
+ * operation claims — see `RoomEvents.onOperation` and TASK-112A.
+ *
  * ⚠ **The handler answers**: a sentence when the operation was refused, `null`
  * when it was taken. ▶ That answer is what lets an operation-layer refusal be a
  * strike against the peer that sent it, counted by the same counter the envelope
  * layer uses — see `RoomEvents.onOperation`.
  */
-export function whenPeerEdits(handler: (raw: string) => Promise<string | null>): void {
+export function whenPeerEdits(
+  handler: (from: string, raw: string) => Promise<string | null>,
+): void {
   peerEdits = handler;
 }
 
@@ -1299,6 +1362,15 @@ export async function leaveRoom(): Promise<void> {
   connecting.clear();
   session = null;
   useRoom.setState(EMPTY);
+  // ⛔ **The grants go with the room.** ⚠ Rust drops its own table in
+  // `Session::set_sharing(false)`, which `sync_sharing` above just called — this
+  // is the picture catching up, so the panel does not show a handover into a
+  // room that is gone.
+  forgetGrants();
+  // ⛔ **And the battle**, for the same reason: a turn window names peers, and
+  // there is no room left for them to be in. Rust drops its own in
+  // `Session::set_sharing(false)`.
+  forgetBattle();
 }
 
 /**
@@ -1315,19 +1387,25 @@ export async function leaveRoom(): Promise<void> {
  * failed *attempt*, not a departure — anybody already in the room stays.
  */
 export function resetRoom(): void {
-  useRoom.setState({
-    phase: 'idle',
-    code: null,
-    answerCode: null,
-    problem: null,
-    refusal: null,
-    diagnosis: null,
-    hosting: false,
-  });
+  // ⛔⛔ **THE ATTEMPT, WHOLE — NOT A LIST OF FIELDS.** ▶ See `EMPTY_ATTEMPT`:
+  // every bug this function ever had was one somebody forgot to add, and a
+  // subset written by hand is a list that goes stale the next time a field is
+  // added. ⚠ The room half is deliberately kept — this tidies a half-made
+  // attempt, it does not evict anybody from a live session.
+  useRoom.setState(EMPTY_ATTEMPT);
+  // ⛔ **And the grants and the battle**, which are Rust's tables mirrored here.
+  // ⚠ They belong to a room this attempt never joined.
+  forgetGrants();
+  forgetBattle();
 }
 
 /** ⚠ Test seam: forgets everything, the way a fresh window has nothing. */
 export function resetRoomForTest(): void {
   session = null;
   useRoom.setState(EMPTY);
+  forgetGrants();
+  // ⛔ **And the battle**, for the same reason: a turn window names peers, and
+  // there is no room left for them to be in. Rust drops its own in
+  // `Session::set_sharing(false)`.
+  forgetBattle();
 }

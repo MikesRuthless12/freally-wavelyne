@@ -14,6 +14,11 @@ pub fn cents_to_ratio(cents: f32) -> f32 {
 }
 
 /// Semitone offset to a frequency multiplier.
+///
+/// ⚠ **Exactly 1.0 at 0**, which the modelled engines' bend guards rely on to
+/// tell "unbent" from "bent by nothing": `powf(0.0)` is exactly 1.0 in IEEE
+/// 754, so an untouched wheel produces a ratio that compares equal and skips
+/// every retune.
 #[inline]
 pub fn semitones_to_ratio(semis: f32) -> f32 {
     (2.0f32).powf(semis / 12.0)

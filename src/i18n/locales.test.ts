@@ -138,6 +138,21 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ Dutch uses `Help` for exactly this menu, as Windows itself does in Dutch.
   'menu.help': ['nl'],
 
+  // ⛔⛔ **`Kumite` IS THE WORD, IN EVERY LATIN-SCRIPT LANGUAGE.** ※手 — the
+  // karate term for sparring — is a Japanese loanword that entered German,
+  // Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish, Indonesian and
+  // Vietnamese unchanged, because every one of those markets learned it from the
+  // dojo rather than translating it. ▶ A `Sparring` or a `Combate` button would
+  // be dictionary work that no practitioner would recognise.
+  //
+  // ⚠ **The four non-Latin catalogues do NOT keep it and are not listed here**,
+  // which is what makes this a real decision rather than ten catalogues nobody
+  // got round to: Japanese has the original `組手`, Chinese `组手`, Korean
+  // `쿠미테` and Russian `Кумитэ`. ⛔ The other Kumite keys — the rule
+  // sentence, the hint, the buttons — are ordinary prose and ARE translated in
+  // all eighteen, so this entry covers exactly the proper noun.
+  'room.kumite': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+
   // ⚠ `Camera` is the ordinary word in Dutch and Vietnamese — both spell it
   // exactly this way — so it is a real translation rather than a gap. ▶ Same
   // call as `menu.transport` above: the other sixteen catalogues all differ,

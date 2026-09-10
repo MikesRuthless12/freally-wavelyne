@@ -43,16 +43,22 @@ pub mod id;
 pub mod io;
 pub mod journal;
 pub mod kata;
+/// ⛔⛔ **HAND A TRACK TO SOMEBODY, AND MEAN IT** — TASK-112, FR-C10, § F-02.
+pub mod kumite;
 pub mod length;
 pub mod log;
 /// ⛔ The Lyric Lane's line-and-syllable model — TASK-118, FR-025.
 pub mod lyrics;
 pub mod op;
 pub mod ops;
+/// ⛔⛔ **WHO SENT AN OPERATION** — TASK-112A. The channel is the only identity
+/// a room has, and the validator could not see it until this existed.
+pub mod peer;
 pub mod project;
 pub mod rewind;
 pub mod source;
 pub mod sync;
+pub mod takeover;
 pub mod takes;
 pub mod template;
 pub mod timeline;

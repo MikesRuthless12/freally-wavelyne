@@ -162,6 +162,20 @@ for (const dir of ['crates', 'engine', 'src-tauri'].map((d) => join(ROOT, d))) {
       /#\[ts\(([^\]]*)\)\][\s\S]{0,400}?\bpub (?:struct|enum) (\w+)/g,
     )) {
       const attrs = match[1] ?? '';
+      // ⛔⛔ **ONLY AN ATTRIBUTE THAT ACTUALLY EXPORTS WRITES A FILE.**
+      //
+      // ⚠ **This scanned every `#[ts(...)]`**, including the FIELD-level ones —
+      // `#[ts(type = "number")]` on a `u64`. ▶ The pattern then walked up to 400
+      // characters looking for a `pub struct`/`pub enum`, sailed past the end of
+      // the type that field belonged to, and attributed the NEXT type in the
+      // file to an attribute that was never on it.
+      //
+      // ⛔ So `ronin-project::kumite::Verdict` — which has no `TS` derive at all
+      // and writes nothing — was reported as colliding with
+      // `ronin-explorer::pack::Verdict`. ⚠ A gate that names the wrong file is
+      // worse than one that says nothing: the fix it asks for is a change to
+      // code that was never wrong.
+      if (!attrs.split(',').some((part) => part.trim() === 'export')) continue;
       const rustName = match[2] ?? '';
       const renamed = /\brename\s*=\s*"([^"]+)"/.exec(attrs);
       const name = renamed?.[1] ?? rustName;

@@ -22,7 +22,15 @@
 //!    again. Found by the Phase Gate 4 security review. The parameter was
 //!    removed.
 //!
-//! ⛔ Both parameters were **unused by Ronin's own front end**. `state/*.ts`
+//! 3. ⛔⛔ **AND THE GATE ITSELF HAD A BLIND SPOT, WHICH IS THE THIRD.** It
+//!    selected commands whose parameter list contains the literal `path:` — so
+//!    a command taking `rel: String`, `name: String` or `file: String` and
+//!    handing it to `read_dir` **passed in silence**. ▶ Found while planning
+//!    TASK-113, whose shared-folder browse is exactly a command that would have
+//!    been named that way. ⚠ The rule was always *"a filesystem path from the
+//!    page"*; only the **check** was about the word `path`.
+//!
+//! ⛔ Both of the first two parameters were **unused by Ronin's own front end**. `state/*.ts`
 //! passed `null` or nothing in every case, because the drag source that would
 //! have supplied one does not exist yet. They were pure attack surface, and
 //! each survived a full phase because nothing looked.
@@ -266,6 +274,74 @@ fn every_command_was_parsed() {
     );
 }
 
+/// ⛔⛔ **EVERY NAME A FILESYSTEM PATH ARRIVES UNDER, NOT JUST `path`.**
+///
+/// ▶ **This gate's own third instance.** It used to ask for the literal `path:`,
+/// so a command taking `rel: String` and calling `read_dir` was invisible to it
+/// — the rule was always *"a filesystem path from the page"* and only the check
+/// was about the word.
+///
+/// ⚠ **`String`-typed parameters only.** A `track: TrackId` is parsed into a
+/// UUID and cannot name a file; flagging it would be a gate crying about
+/// something harmless, *"and a gate that cries about something harmless is a
+/// gate people start editing to make quiet"*.
+const PATH_NAMES: &[&str] = &[
+    "path:",
+    // ⚠ A relative path is still a path — and `Path::join` with an absolute
+    // right-hand side REPLACES the left entirely, so `root.join(rel)` where
+    // `rel` is `C:\\Windows\\System32\\config\\SAM` **is** that path, with no
+    // error and no clue.
+    "rel:",
+    "relative:",
+    "file:",
+    "filename:",
+    "file_name:",
+    "folder:",
+    "dir:",
+    "directory:",
+    "target:",
+    "destination:",
+    "dest:",
+    "location:",
+    "root:",
+];
+
+/// ⚠ Whether a parameter list names something that could be a filesystem path.
+///
+/// ⛔ **A `String` (or `Option<String>`), because that is what a page can send.**
+/// ▶ `id: String` is excluded by name rather than by type — it is parsed into a
+/// UUID by every command that takes one, and `PATH_NAMES` is the allow-list of
+/// names that actually reach a filesystem call.
+fn names_a_path(signature: &str) -> bool {
+    PATH_NAMES.iter().any(|name| signature.contains(name))
+}
+
+/// ⛔⛔ **THE GATE THAT PROVES THE GATE ABOVE STILL SEES ANYTHING.**
+///
+/// ⚠ **HANDOFF trap 15: a selector that selects nothing must never look like a
+/// pass.** ▶ `names_a_path` is a list of strings, and a list of strings is
+/// exactly the kind of check that quietly stops matching — a rename from
+/// `path` to `at` costs nothing and this file would go green for ever.
+///
+/// ⛔ So this drives the predicate directly, including the shapes that were
+/// invisible before.
+#[test]
+fn the_path_selector_sees_more_than_the_word_path() {
+    assert!(names_a_path("app: AppHandle, path: String"));
+    assert!(
+        names_a_path("state: tauri::State<'_, Project>, rel: String"),
+        "⛔⛔ THE BLIND SPOT IS BACK — a command taking `rel` and calling read_dir \
+         is invisible to this gate again"
+    );
+    assert!(names_a_path("folder: String"));
+    assert!(names_a_path("destination: Option<String>"));
+    // ⚠ **The negative control.** A gate that answered `true` for everything
+    // would satisfy every assertion above and flag all fifty commands, which is
+    // the version people delete.
+    assert!(!names_a_path("id: String, gain: f32"));
+    assert!(!names_a_path("track: String, holder: String"));
+}
+
 #[test]
 fn no_command_opens_a_path_the_page_supplied() {
     let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
@@ -281,9 +357,9 @@ fn no_command_opens_a_path_the_page_supplied() {
         let Some(close) = body.find(')') else {
             continue;
         };
-        // ⚠ `path:` in the parameter list, not anywhere in the body — a local
-        // called `path` is fine and is what most of these commands build.
-        if body[..close].contains("path:") {
+        // ⚠ In the parameter list, not anywhere in the body — a local called
+        // `path` is fine and is what most of these commands build.
+        if names_a_path(&body[..close]) {
             takes_path.push((name.clone(), body.clone()));
         }
     }
@@ -334,7 +410,7 @@ fn arrangement_import_takes_no_path() {
 
     let signature = &body[..body.find(')').unwrap_or(body.len())];
     assert!(
-        !signature.contains("path:"),
+        !names_a_path(signature),
         "⛔ `arrangement_import` takes a path again. It persists what it is given \
          into `AudioSource.path`, which every later draw of that clip re-opens — so a \
          string from the page becomes a file Ronin opens for the life of the project."

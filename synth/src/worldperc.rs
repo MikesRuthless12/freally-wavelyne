@@ -502,6 +502,13 @@ pub struct WorldPercVoice {
     bend_env: f32,
     bend_k: f32,
     bend_active: bool,
+    /// Pitch multiplier from the producer's wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **`wheel_bend`, not `bend`, and the name is load-bearing.** `bend_a`,
+    /// `bend_b` and `bend_env` above are this engine's *own* pitch glide — the
+    /// cuica's thumb, the talking drum's squeeze. Two different pitch bends
+    /// under one name in one file is a mistake waiting to be made.
+    wheel_bend: f32,
     /// Slow pitch wobble, in semitones — the cuica's vocal warble.
     wob_depth: f32,
     wob_inc: f32,
@@ -580,6 +587,7 @@ impl WorldPercVoice {
             bend_env: 0.0,
             bend_k: 0.0,
             bend_active: false,
+            wheel_bend: 1.0,
             wob_depth: 0.0,
             wob_inc: 0.0,
             wob_phase: 0.0,
@@ -655,6 +663,7 @@ impl WorldPercVoice {
         self.bend_b = 0.0;
         self.bend_env = 0.0;
         self.bend_active = false;
+        self.wheel_bend = 1.0;
         self.wob_depth = 0.0;
         self.wob_inc = 0.0;
         self.wob_phase = 0.0;
@@ -698,6 +707,29 @@ impl WorldPercVoice {
         if self.kind.chokes_on_release() && self.active && !self.choking {
             self.choking = true;
             self.choke_k = (-6.9078 / (self.kind.choke_time() * self.sr).max(1.0)).exp();
+        }
+    }
+
+    /// Retune the whole bank to `ratio` x its struck pitch.
+    ///
+    /// ⚠ **`set_wheel_bend`, because `set_bend` is taken** — by this
+    /// engine's own glide, three arguments and semitones. The two are
+    /// different things and they are named differently.
+    ///
+    /// ⚠ **Retuned here rather than deferred to `render`.** `retune_all`
+    /// takes no parameters, so a deferral would buy nothing and cost a
+    /// float compare on every sample of every voice.
+    ///
+    /// ⚠ **Except while the glide is running**, which sweeps the whole
+    /// bank in chunks anyway and will pick this up — and going round it
+    /// would blow the chunking budget `retune_range` exists to hold.
+    pub fn set_wheel_bend(&mut self, ratio: f32) {
+        if !ratio.is_finite() || ratio <= 0.0 || ratio == self.wheel_bend {
+            return;
+        }
+        self.wheel_bend = ratio;
+        if !self.bend_active {
+            self.retune_all();
         }
     }
 }
@@ -2028,7 +2060,10 @@ impl WorldPercVoice {
             + self.bend_b * (1.0 - self.bend_env)
             + self.wob_depth * self.wob_phase.sin())
         .clamp(-24.0, 24.0);
-        let ratio = semitones_to_ratio(shift);
+        // ⚠ The producer's wheel multiplies the engine's own glide rather
+        // than replacing it: a cuica bent by hand while the thumb slides
+        // should do both.
+        let ratio = semitones_to_ratio(shift) * self.wheel_bend;
         let sr = self.sr;
         for q in self.partials[start..end.min(self.n_partials)].iter_mut() {
             let f = q.freq * ratio;

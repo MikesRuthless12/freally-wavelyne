@@ -24,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.5.5"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -67,7 +67,6 @@ ronin-explorer = { path = "crates/ronin-explorer" }
 ronin-midiex = { path = "crates/ronin-midiex" }
 ronin-link = { path = "crates/ronin-link" }
 ronin-ledger = { path = "crates/ronin-ledger" }
-ronin-engine = { path = "engine" }
 ronin-synth = { path = "synth" }
 ronin-factory = { path = "factory" }
 

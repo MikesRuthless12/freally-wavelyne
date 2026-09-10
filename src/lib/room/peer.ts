@@ -637,7 +637,21 @@ export async function codeFor(
     offer: `${me}\n${sdp}`,
   });
   if (answer.error !== undefined) return { refusal: answer.error };
-  return { code: answer.value ?? '' };
+  // ⛔⛔ **AN ABSENT BACKEND IS A REFUSAL, NOT AN EMPTY CODE** — TASK-116.
+  //
+  // ⚠ `callBackendResult` answers `{}` when there is no backend at all — every
+  // `vite dev` session, and any build where the sidecar did not start. ▶ This
+  // line used to be `answer.value ?? ''`, so `error` was `undefined`, the caller
+  // saw a *successful* empty code, and the panel drew an **empty box with a live
+  // Copy button and the "treat this like a password" warning** beside it.
+  //
+  // ⛔ A producer copies nothing, pastes nothing into Discord, and the room
+  // never forms — with no refusal anywhere to explain it. `room_no_broker.spec.ts`
+  // cannot see this: it asserts on requests, and no request is made.
+  if (answer.value === undefined || answer.value === '') {
+    return { refusal: 'this build cannot make a room code' };
+  }
+  return { code: answer.value };
 }
 
 /**

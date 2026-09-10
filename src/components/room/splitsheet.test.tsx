@@ -10,7 +10,7 @@
  * # ⛔ WHAT THIS ASSERTS, AND WHY EACH ONE IS BEHAVIOUR
  *
  * | **The command is actually invoked** | ⚠ not that the string `split_sheet` appears in the file — a grep would match the import and pass over a panel that never called it |
- * | **"Not derived yet" and "nobody contributed" are DIFFERENT screens** | the whole reason `derived` is carried in the type; a document people sign must not confuse them |
+ * | ⚠ **An empty sheet says "nobody", and that is now the ONLY thing it can mean** | a `derived` flag separated *not yet* from *nobody* while `split_sheet` answered a placeholder; the derivation always runs now, so a flag that cannot vary would read as a live safeguard while protecting nothing |
  * | **The share is arithmetic over two integers** | a wrong denominator is the defect that produces a confidently wrong number in a credit document |
  * | ⛔ **A zero denominator reads as 0 %, never `NaN`** | the case that reaches a screen the moment the derivation lands and the log is empty |
  *
@@ -24,6 +24,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Contribution } from '../../bindings/Contribution';
 import type { SplitSheet as Sheet } from '../../bindings/SplitSheet';
 
 const { calls, reply, callBackend } = vi.hoisted(() => {
@@ -51,6 +52,7 @@ vi.mock('../../lib/backend', () => ({
 // ⚠ Imported after the mock is registered, which `vi.hoisted` is what makes
 // safe: the component captures `callBackend` at module load.
 const { SplitSheet } = await import('./SplitSheet');
+const { useArrangement } = await import('../../state/arrangement');
 
 afterEach(() => {
   calls.length = 0;
@@ -60,48 +62,64 @@ afterEach(() => {
 
 /** A sheet, with the fields a case does not care about filled in plausibly. */
 function sheet(patch: Partial<Sheet>): Sheet {
-  return { derived: true, contributions: [], totalOperations: 0, ...patch };
+  return { contributions: [], totalOperations: 0, ...patch };
+}
+
+/**
+ * ⚠ One row. ▶ **`author` and `parts` are IDS since TASK-115**, not names:
+ * `Contribution` carries no strings at all, so a derived fact cannot smuggle a
+ * path or a plugin blob out of the process. The panel is the exporter and
+ * resolves them — which is exactly what the cases below drive.
+ */
+function row(author: string, operations: number, parts: string[]): Contribution {
+  return {
+    author,
+    operations,
+    parts,
+    notes: 0,
+    clips: 0,
+    devices: 0,
+    firstAt: 0,
+    lastAt: 0,
+  };
 }
 
 describe('the Split Sheet panel', () => {
   it('⛔ calls split_sheet — the crate is reachable from the screen', async () => {
-    reply['split_sheet'] = sheet({ derived: false });
+    reply['split_sheet'] = sheet({});
     render(<SplitSheet />);
     await waitFor(() => {
       expect(calls.map((c) => c.name)).toContain('split_sheet');
     });
   });
 
-  it('⛔⛔ says NOT DERIVED YET rather than nobody contributed', async () => {
-    reply['split_sheet'] = sheet({ derived: false });
+  it('⛔ says nobody contributed when the derivation found nobody', async () => {
+    reply['split_sheet'] = sheet({ contributions: [] });
     render(<SplitSheet />);
-    // ⚠ The two sentences are different keys, and this asserts the pending one
-    // is on screen and the empty one is not. A panel that rendered "nobody
-    // contributed" over an underived sheet would be a false statement about
-    // authorship, which is the one thing § F-03 cannot afford.
-    await expect(screen.findByTestId('split-sheet-pending')).resolves.toBeTruthy();
-    // ⛔ A `queryByText(/nobody has written/i)` here would pass VACUOUSLY: this
-    // harness renders i18n KEYS, not prose, so that regex matches nothing
-    // whatever the panel drew. The testid is what actually distinguishes them.
-    expect(screen.queryByTestId('split-sheet-empty')).toBeNull();
-  });
-
-  it('⛔ says nobody contributed only once the derivation has actually run', async () => {
-    reply['split_sheet'] = sheet({ derived: true, contributions: [] });
-    render(<SplitSheet />);
-    await waitFor(() => {
-      expect(screen.queryByTestId('split-sheet-pending')).toBeNull();
-    });
+    await waitFor(() => {});
     expect(screen.getByTestId('split-sheet-empty')).toBeTruthy();
   });
 
   it('⛔ turns two integers into a percentage, and names the tracks', async () => {
+    // ⛔⛔ **THE EXPORTER RESOLVES IDS, AND THIS IS WHERE THAT IS PROVEN.**
+    // ▶ `Contribution.parts` is `TrackId`s since TASK-115 — the derived fact
+    // carries no strings at all, so a panel that printed `row.parts` raw would
+    // put UUIDs in a document people sign.
+    useArrangement.setState({
+      view: {
+        ...(useArrangement.getState().view ?? ({} as never)),
+        tracks: [
+          { id: 'track-drums', name: 'Drums' },
+          { id: 'track-bass', name: 'Bass Sub' },
+          { id: 'track-lead', name: 'Lead' },
+        ],
+      } as never,
+    });
     reply['split_sheet'] = sheet({
-      derived: true,
       totalOperations: 200,
       contributions: [
-        { author: 'Ada', operations: 150, parts: ['Drums', 'Bass Sub'] },
-        { author: 'Kai', operations: 50, parts: ['Lead'] },
+        row('ada-author-id', 150, ['track-drums', 'track-bass']),
+        row('kai-author-id', 50, ['track-lead']),
       ],
     });
     render(<SplitSheet />);
@@ -117,15 +135,17 @@ describe('the Split Sheet panel', () => {
     // ⚠ Reachable the moment the derivation lands over an empty log, and `NaN%`
     // on a credit document is the kind of thing that gets screenshotted.
     reply['split_sheet'] = sheet({
-      derived: true,
       totalOperations: 0,
-      contributions: [{ author: 'Ada', operations: 0, parts: [] }],
+      contributions: [row('ada-author-id', 0, [])],
     });
     render(<SplitSheet />);
     await expect(screen.findByText('0%')).resolves.toBeTruthy();
     expect(screen.queryByText(/NaN/)).toBeNull();
     // ⚠ And the row really is there — otherwise "no NaN on screen" is true of
     // an empty panel, which is the vacuous half of this assertion.
-    expect(screen.getByText('Ada')).toBeTruthy();
+    // ⚠ An author with no channel on this machine keeps a SHORTENED ID rather
+    // than borrowing somebody else's handle — a false name in a signed document
+    // is worse than an unreadable one.
+    expect(screen.getByText('ada-auth')).toBeTruthy();
   });
 });

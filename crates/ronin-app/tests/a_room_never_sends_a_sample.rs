@@ -31,6 +31,7 @@ use std::path::PathBuf;
 
 use ronin_app::session::Session;
 use ronin_project::id::AuthorId;
+use ronin_project::peer::PeerId;
 use ronin_project::template::Template;
 use ronin_project::{ops, AudioSource, AudioSourceId, Need};
 
@@ -473,8 +474,10 @@ fn stripping_changes_nothing_a_peer_needs_to_apply_the_edit() {
     // here beyond what the assertions below read, and dropping the `Relinkable`
     // is deliberate — this case is about what SURVIVED the wire, not about
     // relinking.
+    // ⚠ The channel is the guest's view of whoever sent it — see TASK-112A. This
+    // case is about what survived the wire, not about who sent it.
     let admission = guest
-        .admit(&sent[0])
+        .admit(&PeerId::new("thehostchannel"), &sent[0])
         .expect("a peer's operation is admitted");
     admission.operation.expect("and applied");
 

@@ -178,21 +178,40 @@ test.describe('the collapse order', () => {
     await expect(page.getByTestId('region-arrangement')).toBeVisible();
   });
 
-  test('greys out the button for a region the window cannot fit, and says why', async ({
+  test('marks the button for a region the window cannot fit, and still opens it', async ({
     page,
   }) => {
-    // ⛔ § F-34's disabled state, and the reason it exists: a lit toggle whose
-    // region cannot appear is a control that does nothing, and nobody can tell
-    // by looking. The tooltip carries the *why*.
+    // ⛔⛔ **THIS USED TO ASSERT THE BUTTON WAS *DISABLED*, AND THAT WAS THE
+    // BUG.**
+    //
+    // ▶ § F-34's disabled state is right for a control that can do nothing. ⚠ But
+    // this button is a collapsed region's **only opener** — so disabling it made
+    // the region unreachable, and for the room that made § F-07's sixty-second
+    // target unreachable rather than slow. ⛔ A 1280-*physical*-pixel laptop at
+    // the 150 % scaling Windows ships with is about **853 CSS px**, so it was
+    // every ordinary machine, not an edge.
+    //
+    // ✅ **Collapsing is a default a producer can overrule.** The sentence stays,
+    // as a hint rather than a refusal: the region will be cramped, and saying so
+    // before the press is the honest half of what the disabled state was doing.
     await open(page, 900);
     const room = page.getByTestId('panel-button-room');
-    await expect(room).toBeDisabled();
-    await expect(room).toHaveAttribute('aria-pressed', 'false');
-    expect(await room.getAttribute('title')).toMatch(/narrow|schmal|狭|窄|étroit/i);
-
-    await page.setViewportSize({ width: 1440, height: HEIGHT });
     await expect(room).toBeEnabled();
+    await expect(room).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('region-room')).toBeHidden();
+    // ⚠ The *why* is still carried, on the hint rather than in a refusal.
+    expect(await room.getAttribute('data-hint')).toMatch(/narrow|schmal|狭|窄|étroit/i);
+
+    // ⛔⛔ **AND PRESSING IT ACTUALLY OPENS THE ROOM.** ▶ This is the property
+    // that was broken — not the attribute, the reachability. A button that is
+    // enabled and does nothing would pass every assertion above.
+    await room.click();
+    await expect(page.getByTestId('region-room')).toBeVisible();
     await expect(room).toHaveAttribute('aria-pressed', 'true');
+
+    // ⚠ **THE NEGATIVE CONTROL** — a region nobody asked for stays collapsed at
+    // this width, so overruling one is not overruling the table.
+    await expect(page.getByTestId('region-explorer')).toBeHidden();
   });
 });
 

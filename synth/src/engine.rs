@@ -158,7 +158,12 @@ impl SynthEngine {
 
         let age = self.age_counter;
         let patch = &self.patch;
-        self.voices[idx].note_on(note, velocity, patch, age, glide);
+        // ⚠ **The wheel's position at the strike, passed in.** A modelled
+        // engine is told its pitch once and derives everything from it, so a
+        // note struck while the wheel is held has to be *built* bent — see
+        // `Voice::bend_at_strike`.
+        let bend = self.ctx.pitch_bend;
+        self.voices[idx].note_on(note, velocity, patch, age, glide, bend);
     }
 
     pub fn note_off(&mut self, note: u8) {
@@ -169,10 +174,17 @@ impl SynthEngine {
         }
     }
 
+    /// Stop everything — the panic.
+    ///
+    /// ⛔ **`silence`, not `note_off`.** A modelled instrument with no damper
+    /// ignores a key release on purpose (a tower bell, a gong, a glockenspiel
+    /// bar), so a panic sent as a note-off simply did not land: the voice kept
+    /// sounding at full level for its whole natural decay, ~19 s for a church
+    /// bell, with nothing on screen able to stop it.
     pub fn all_notes_off(&mut self) {
         for v in &mut self.voices {
             if v.active {
-                v.note_off();
+                v.silence();
             }
         }
     }

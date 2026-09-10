@@ -495,10 +495,32 @@
  * `.ronin-modal` carrying no padding of its own the title sat flush in the
  * corner and the actions hard against the edge. Found by driving the shipped
  * app on 2026-09-09; every one of 153 e2e tests was green over it. */
+/*
+ * ⚠ **Sized to the picture, not to the frame.** ▶ The preview is a 1200×630
+ * card — a 1.9:1 letterbox — so a dialog wide enough to look like Settings put
+ * a strip of artwork in the middle of a lot of empty panel. ⛔ 560 is the width
+ * at which the preview, its one toggle and the two buttons read as one object.
+ */
 .ronin-modal-card {
-  width: min(680px, 100%);
+  width: min(560px, 100%);
   height: auto;
-  max-height: min(620px, 100%);
+  max-height: min(560px, 100%);
+}
+
+/* ⚠ The card dialog's own heading: one step down from a settings modal, because
+   what matters here is the picture underneath it, not the label above it. */
+.ronin-modal-card .ronin-modal-title {
+  font-size: calc(var(--text-h3) * var(--ui-type-scale));
+}
+
+/* ⚠ The project's name beside the heading, quiet enough not to compete with it
+   and long enough to be worth truncating. */
+.ronin-card-which {
+  overflow: hidden;
+  color: var(--color-text-3);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The padded, scrolling middle — the card's equivalent of a settings panel. */
@@ -506,12 +528,14 @@
   overflow-y: auto;
   min-height: 0;
   flex: 1;
-  padding: var(--space-4);
+  /* ⚠ Tighter than a settings panel: there is one control in here. */
+  padding: var(--space-3);
 }
 
 .ronin-card-preview {
+  display: block;
   width: 100%;
-  max-width: 600px;
+  max-width: 100%;
   height: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -522,7 +546,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--color-border);
   gap: var(--space-2);
 }
@@ -532,7 +556,7 @@
   grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-2);
   align-items: center;
-  margin-block: var(--space-2);
+  margin-block: var(--space-3) 0;
 }
 
 /* ⛔ § F-31: the warning is INLINE, on the toggle, not in a tooltip. It spans

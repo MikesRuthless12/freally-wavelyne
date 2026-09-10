@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-dsp"
-version = "0.4.0"
+version = "0.5.5"
 dependencies = [
  "ronin-factory",
  "ronin-synth",
@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-factory"
-version = "0.4.0"
+version = "0.5.5"
 dependencies = [
  "ronin-synth",
  "serde",
@@ -60,7 +60,7 @@ dependencies = [
 
 [[package]]
 name = "ronin-synth"
-version = "0.4.0"
+version = "0.5.5"
 dependencies = [
  "serde",
  "serde_json",

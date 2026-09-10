@@ -7,19 +7,15 @@ import type { Contribution } from "./Contribution";
  * ⚠ **`derived` is not decoration.** An empty `contributions` can mean two
  * opposite things — *the derivation has not run* and *the derivation ran and
  * found nobody* — and a producer reading a credit document has to be able to
- * tell them apart. TASK-115A ships the first; only TASK-115 can ship the
- * second.
+ * tell them apart.
  */
 export type SplitSheet = { 
 /**
- * ⛔ `false` until TASK-115 lands. The panel says so in those words.
- */
-derived: boolean, 
-/**
- * One row per author, highest share first once there is a share to sort by.
+ * One row per author, most operations first.
  */
 contributions: Array<Contribution>, 
 /**
- * The denominator every share is a fraction of.
+ * ⛔ The denominator every share is a fraction of. ⚠ **Standing operations**,
+ * so it agrees with the numerators above it.
  */
 totalOperations: number, };

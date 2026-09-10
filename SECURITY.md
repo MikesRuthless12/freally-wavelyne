@@ -143,6 +143,59 @@ somebody else can write to.
   the exemption cannot quietly widen.
 - **No AI or ML runtime, model file or inference crate is in the dependency
   graph**, and a build gate enforces that too.
+- ⛔⛔ **A peer cannot speak as somebody else** — new in Phase 9.5.
+
+  ▶ Until this phase, an operation's author was **a field the sender chose**.
+  The old check refused only an operation claiming to be *you*; it did **not**
+  stop a peer stamping a **third party's** identity on one. ⚠ That would have
+  made a handed-over track, a battle turn and a credit line forgeable in one
+  line each.
+
+  ⛔ **A room has no accounts, and nothing could ever sign a message** — there is
+  no server and no registration. So the identity Ronin uses is the one thing it
+  can actually know: **the connection the bytes physically arrived on**. The
+  first message down a connection introduces who is speaking, and after that
+  **neither half of that pair may change** — a connection cannot rename itself,
+  and a fresh connection cannot claim somebody Ronin is already hearing from.
+
+  ⚠ **What that does not cover, said plainly rather than discovered later:** an
+  identity Ronin has **never seen** is believed the first time it speaks. With no
+  accounts there is nothing better available, and pretending otherwise would be
+  worse than the limit.
+
+- ⛔⛔ **Handing a track over is enforced where edits are checked, not in the
+  interface** — new in Phase 9.5.
+
+  ▶ While somebody holds a track they are the only writer for it — **including
+  you**, whose own edits to that track are refused until you take it back. ⚠ And
+  the hold is **confining** as well as exclusive: they may write that track and
+  nothing else. Handing over a bassline is not handing over the session.
+
+  ⛔ **A hold binds only the machine that gave it.** Somebody else granting *your*
+  track away changes nothing on your computer — nothing decodes a grant off the
+  wire at all — which is what stops a stranger locking you out of your own
+  project in a room with no accounts.
+
+  ⚠ **Taking it back is a stamp, not a switch.** An edit they made before they
+  could have known is still theirs and still lands; one made after does not.
+  Refusing everything in flight would punish somebody for the speed of light, and
+  three refusals disconnects a peer.
+
+  ⚠ **A hold lasts exactly as long as the connection.** Somebody who disconnects
+  holds nothing — otherwise leaving the room would lock you out of your own track
+  for the rest of the session.
+
+- ⚠ **A battle claims a stretch of the timeline, and a clock never decides
+  anything** — new in Phase 9.5.
+
+  ▶ Each turn owns its own bars, fixed when the battle starts, so *whose turn it
+  is* and *inside their range* are the same question. ⛔ **The countdown on screen
+  gates nothing.** That is deliberate: a check that consulted a wall clock would
+  let two computers reach opposite answers about the same edit and let the two
+  projects drift apart **silently**, which is the one failure this design exists
+  to prevent. ⚠ So stalling the clock buys nothing, and there is no turn to
+  claim or refuse to yield.
+
 - ⛔⛔ **Your camera and microphone are off until you press something, and
   Ronin refuses them by default** — new in Phase 9.5.
 

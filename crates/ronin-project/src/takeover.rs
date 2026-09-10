@@ -1,0 +1,397 @@
+//! ⛔⛔ **HAND A TRACK TO SOMEBODY, AND MEAN IT** — TASK-112, FR-C10, § F-02.
+//!
+//! ▶ § F-02: *"While held, they are the **only** writer for that scope."* ⚠ The
+//! hard half of that sentence is the rest of it — *"including the owner, who
+//! sees their own edits refused"* — and it is the one nobody writes a test for,
+//! so it gets the first one.
+//!
+//! # ⛔⛔ A GRANT IS KEYED ON THE CHANNEL, NOT ON AN `AuthorId`
+//!
+//! [`Grant::holder`] is a [`PeerId`] — the data channel a peer is connected on
+//! — and `Sync::admit` already holds the channel an operation physically
+//! arrived on. ▶ So the permission check is **one comparison against something
+//! the sender could not choose**, with nothing to resolve and nothing to forge.
+//!
+//! ⚠ **An `AuthorId` key was tried first and it is wrong twice over.** The page
+//! has never held an `AuthorId` for anybody — the roster, the cursors and the
+//! handles are all keyed by `PeerId` — so a grant could not be issued from the
+//! panel or released on a departure without inventing a second peer→author table
+//! beside the one [`crate::peer::Binding`] already keeps: two tables that can
+//! disagree about who holds a track. ⛔ And an `AuthorId` outlives the session,
+//! so a peer who left and rejoined on a fresh channel would **silently still
+//! hold** what they were handed. A grant lasts exactly as long as a connection,
+//! which is exactly what a `PeerId` names.
+//!
+//! ⚠ The binding in [`crate::peer`] is still load-bearing — it is what stops a
+//! peer restamping a third party's author on an operation, which the Split Sheet
+//! and the undo attribution both read — but **no grant depends on it**.
+//!
+//! # ⛔⛔ A GRANT IS ENFORCED ONLY ON THE MACHINE THAT ISSUED IT
+//!
+//! ▶ **That removes a denial of service and needs no agreement about who owns
+//! what.** If any peer's grant bound every machine, peer C could hand peer O's
+//! track to themselves and lock O out of their own project. ⚠ Because a room has
+//! no accounts, nothing could tell C's claim from O's.
+//!
+//! ⛔⛔ **THIS IS A PROPERTY OF THE CONTAINER, NOT A COMPARISON.** [`Grants`] is
+//! reached only through `Session`, which is one machine, and the only thing that
+//! inserts is [`Grants::give`] — called from the one Tauri command the producer
+//! drives. **Nothing decodes a grant off the wire**, so every row in the table is
+//! this machine's by construction.
+//!
+//! ⚠ **There used to be a `Grant::owner` field compared against `me` on every
+//! edit.** It could never differ, because nothing could put a foreign grant in
+//! the table — a runtime check standing in for an invariant, and this project's
+//! signature defect wearing a different coat. ▶ If a `grant` wire kind is ever
+//! added it must be **advisory**: it tells the holder's UI they have been handed
+//! something, and it must never construct an enforcing row here.
+//!
+//! ✅ So: **O granting O's track away locks O out** — which is the feature — and
+//! **C granting O's track away changes nothing on O's machine**, which is the
+//! absence of the attack.
+//!
+//! # ⛔ THE SCOPE, AND THE ONE IT DELIBERATELY REFUSES
+//!
+//! A grant names a **track**. ⛔ `Target::Note` names a `MidiSourceId`, and a
+//! `MidiSource` is deliberately **shared across placements** — so a pattern
+//! placed on two tracks means a note edit inside a track grant would reach a
+//! track that was never granted, and § F-02 says *"never let a grant span more
+//! than its scope."*
+//!
+//! ▶ **Owner's decision, 2026-09-09: refuse note edits under a track grant and
+//! say why.** ⚠ The alternative needs a source→clips reverse index that does not
+//! exist — `Project::clips_on` is by track only — and building one to widen a
+//! permission is the wrong order.
+//!
+//! # ⚠ REVOKING IS A LAMPORT STAMP, NOT A SWITCH
+//!
+//! § F-02: *"in-flight operations from the holder after the revoke Lamport stamp
+//! are rejected."* ▶ An operation the holder minted **before** they could have
+//! known about the revoke is theirs and it lands; one minted after does not. ⛔
+//! Rejecting everything in flight would punish a peer for network latency, and
+//! this product counts a refusal as a strike.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::Serialize;
+
+use crate::id::{ClipId, TrackId};
+use crate::op::{Operation, Target};
+use crate::peer::PeerId;
+
+/// ⛔ **What one peer has been handed.**
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Grant {
+    /// The track that was handed over.
+    pub track: TrackId,
+    /// ⛔⛔ **Who holds it — the CHANNEL, not an `AuthorId`.** ⚠ `Sync::admit`
+    /// compares this against the channel an operation physically arrived on, so
+    /// there is nothing here a sender could choose. See the module header for
+    /// why an `AuthorId` was the wrong key.
+    pub holder: PeerId,
+    /// ⚠ `None` while it is live. `Some(stamp)` once revoked, and operations
+    /// stamped **at or before** it still land.
+    ///
+    /// ⚠ **`number` on the wire, not `bigint`.** ▶ Tauri IPC is JSON, so a Rust
+    /// `u64` arrives as a JavaScript number whatever the binding says — and a
+    /// `bigint` annotation would make the page compare a `number` against a type
+    /// it can never hold. A Lamport stamp is a count of operations in one
+    /// session; 2^53 of them is not a session anybody has.
+    #[ts(type = "number | null")]
+    pub revoked_at: Option<u64>,
+}
+
+impl Grant {
+    /// ⛔⛔ **IS THIS GRANT LIVE FOR AN OPERATION STAMPED HERE?**
+    ///
+    /// ⚠ **At or before the revoke stamp is still the holder's.** § F-02:
+    /// *"in-flight operations from the holder AFTER the revoke Lamport stamp are
+    /// rejected."* ▶ An operation minted before the holder could have known about
+    /// the revoke is theirs — refusing it would cost them a strike for the speed
+    /// of light, and three strikes disconnects them.
+    #[must_use]
+    fn live_at(&self, stamp: u64) -> bool {
+        match self.revoked_at {
+            None => true,
+            Some(at) => stamp <= at,
+        }
+    }
+}
+
+/// What [`Grants::verdict`] made of an operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verdict {
+    /// ✅ Nothing about this operation is inside a grant. Ordinary traffic.
+    Free,
+    /// ✅ Inside a grant, and this author holds it.
+    Held,
+    /// ⛔ Inside a grant somebody else holds.
+    Outside,
+    /// ⛔⛔ **A note edit under a track grant**, which cannot be resolved to a
+    /// track without an index this crate does not have. See the module header.
+    Unscopable,
+}
+
+/// ⛔ **Every live grant this machine knows about.**
+#[derive(Debug, Clone, Default)]
+pub struct Grants {
+    /// ⚠ Keyed by track: a track is held by at most one person at a time, and a
+    /// map that allowed two would make *"the only writer"* unrepresentable.
+    by_track: BTreeMap<TrackId, Grant>,
+}
+
+impl Grants {
+    /// ⛔ Hand a track over. ⚠ Replaces any existing grant on that track, which
+    /// is what *"the only writer"* means.
+    pub fn give(&mut self, track: TrackId, holder: PeerId) {
+        self.by_track.insert(
+            track,
+            Grant {
+                track,
+                holder,
+                revoked_at: None,
+            },
+        );
+    }
+
+    /// ⛔⛔ **REVOKE AT A STAMP, NOT AT AN INSTANT.**
+    ///
+    /// ⚠ The grant is **kept**, with the stamp on it, because an operation the
+    /// holder minted before this point is still theirs and must still land.
+    /// Deleting the row would refuse it and cost the holder a strike for the
+    /// speed of light.
+    pub fn revoke(&mut self, track: TrackId, at: u64) {
+        if let Some(grant) = self.by_track.get_mut(&track) {
+            grant.revoked_at = Some(at);
+        }
+    }
+
+    /// ⛔⛔ **A PEER WHO HAS GONE HOLDS NOTHING** — § F-02: *"never leave a grant
+    /// live after the holder disconnects."*
+    ///
+    /// ⚠ Without this, everybody leaves and the owner is locked out of their own
+    /// project for the rest of the session by somebody who is not there.
+    pub fn release_holder(&mut self, holder: &PeerId) {
+        self.by_track.retain(|_, grant| &grant.holder != holder);
+    }
+
+    /// ⛔ Everything, for when the room closes.
+    pub fn clear(&mut self) {
+        self.by_track.clear();
+    }
+
+    /// What is live, for the panel and for the rail.
+    #[must_use]
+    pub fn live(&self) -> Vec<Grant> {
+        self.by_track
+            .values()
+            .filter(|grant| grant.revoked_at.is_none())
+            .cloned()
+            .collect()
+    }
+
+    /// ⚠ Who holds this track right now, if anybody. Used to draw the rail.
+    #[must_use]
+    pub fn holder_of(&self, track: TrackId) -> Option<&PeerId> {
+        self.by_track
+            .get(&track)
+            .filter(|grant| grant.revoked_at.is_none())
+            .map(|grant| &grant.holder)
+    }
+
+    /// ⛔⛔ **THE ONE QUESTION THE VALIDATOR ASKS.**
+    ///
+    /// `from` is the channel the operation arrived on — the only identity a room
+    /// has. `stamp` is its Lamport stamp, which is what decides an in-flight
+    /// write against a revoke.
+    ///
+    /// ⚠ **Whole-operation, never edit-by-edit.** An operation is one gesture and
+    /// one undo step; applying half of it would leave a project in a state no
+    /// single action produced.
+    #[must_use]
+    pub fn verdict(
+        &self,
+        operation: &Operation,
+        from: &PeerId,
+        stamp: u64,
+        tracks: &dyn TrackLookup,
+    ) -> Verdict {
+        // ⚠ **Nothing to enforce when this machine has never given anything
+        // away.** ▶ A room with no grants must behave exactly as it did before
+        // this module existed.
+        //
+        // ⛔ **A REVOKED GRANT STILL COUNTS.** It is not a deleted one: § F-02
+        // requires the holder's later writes to be *rejected*, so the row keeps
+        // its force after the stamp. Asking `live()` here would short-circuit to
+        // `Free` the moment anything was revoked and hand the holder the track
+        // back — the opposite of taking it away.
+        if self.by_track.is_empty() {
+            return Verdict::Free;
+        }
+
+        // ⛔⛔ **A GRANT IS TWO RULES AND ONLY ONE OF THEM IS OBVIOUS.**
+        //
+        // 1. **Exclusive** — nobody but the holder may write the granted track.
+        //    That is § F-02's *"they are the only writer for that scope"*.
+        // 2. ⛔ **Confining** — the holder may write **nothing else**. ▶ That is
+        //    what *hand a track over* means: they are fixing your bassline, not
+        //    gaining a track and keeping the run of the project. § F-02: *"never
+        //    let a grant span more than its scope."*
+        let confined = self.held_by(from, stamp);
+        // ⚠ **Hoisted, because it does not vary across the operation.** ▶ It sat
+        // inside the loop below, and `MAX_EDITS` is 1024 — a MIDI-heavy gesture
+        // scanned the whole grants table a thousand times for one answer.
+        let any_live = self.any_live_at(stamp);
+
+        let mut seen = Verdict::Free;
+        for edit in &operation.edits {
+            match track_of(&edit.target, tracks) {
+                Scope::On(track) => {
+                    if !confined.is_empty() {
+                        // ⛔ Rule 2 — **any** track they hold, not one of them.
+                        if !confined.contains(&track) {
+                            return Verdict::Outside;
+                        }
+                        seen = Verdict::Held;
+                        continue;
+                    }
+                    if let Some(grant) = self.by_track.get(&track) {
+                        // ⛔ **TWO REASONS, ONE OUTCOME.**
+                        //
+                        // ▶ **Rule 1** — the grant is live and this is not its
+                        // holder. ⚠ `confined` was `None`, so the comparison has
+                        // already been made and cannot be forgotten here.
+                        //
+                        // ▶ **Or revoked, and the holder is still writing.**
+                        // § F-02: *"in-flight operations from the holder AFTER
+                        // the revoke Lamport stamp are rejected."* ⚠ A revoke is
+                        // instant and authoritative: the owner may be editing
+                        // this track right now, and a late write from the person
+                        // they just took it from would clobber them.
+                        if grant.live_at(stamp) || &grant.holder == from {
+                            return Verdict::Outside;
+                        }
+                    }
+                }
+                // ⛔⛔ **AN EDIT THAT CANNOT BE PLACED ON A TRACK.** ▶ A
+                // `MidiSource` is shared across placements, so this could be
+                // inside a grant and there is no way to tell. ⚠ Refused **and
+                // named** rather than silently allowed — owner's decision,
+                // 2026-09-09.
+                //
+                // ⚠ Only while a grant is LIVE at this stamp: once everything is
+                // revoked, ordinary note editing must work again.
+                Scope::Unresolvable => {
+                    if any_live {
+                        return Verdict::Unscopable;
+                    }
+                }
+                Scope::NotATrack => {
+                    // ⚠ A confined holder does not get the project's own fields
+                    // either: renaming the song is not inside a track.
+                    if !confined.is_empty() {
+                        return Verdict::Outside;
+                    }
+                }
+            }
+        }
+        seen
+    }
+
+    /// ⛔⛔ **EVERY TRACK THIS CHANNEL HOLDS, NOT THE FIRST ONE.**
+    ///
+    /// ⚠ **This answered `Option<TrackId>` and took `find`** — which over a
+    /// `BTreeMap` is the grant with the lowest `TrackId`, a UUID. ▶ `Grants::give`
+    /// happily hands one peer two tracks, and the panel offers it: a separate
+    /// select per track, every member in each. ⛔ So a holder given Bass and
+    /// Drums could write **whichever of the two happened to sort lower**, and the
+    /// other came back *"that track is handed over and somebody else is holding
+    /// it"* — false, they were holding it. Their machine applied the edit and the
+    /// owner's did not: two projects, quietly different, and which track worked
+    /// changed from session to session.
+    fn held_by(&self, from: &PeerId, stamp: u64) -> BTreeSet<TrackId> {
+        self.by_track
+            .values()
+            .filter(|grant| &grant.holder == from && grant.live_at(stamp))
+            .map(|grant| grant.track)
+            .collect()
+    }
+
+    fn any_live_at(&self, stamp: u64) -> bool {
+        self.by_track.values().any(|grant| grant.live_at(stamp))
+    }
+}
+
+/// ⛔ **How a target relates to a track.**
+///
+/// ⚠ Three answers rather than `Option<TrackId>`, because *"this is not about a
+/// track"* and *"this is about a track and I cannot tell which"* are opposite
+/// verdicts and an `Option` would collapse them into one.
+enum Scope {
+    /// ✅ This edit is about exactly this track.
+    On(TrackId),
+    /// ⛔ It could be about a granted track and there is no way to know.
+    Unresolvable,
+    /// ✅ It is not about a track at all — the project's name, a kata, a branch.
+    NotATrack,
+}
+
+impl Grants {
+    /// ⛔ **Which track one edit is about**, for the owner lock.
+    ///
+    /// ⚠ `None` when the edit is not about a track *or* cannot be resolved to
+    /// one. ▶ The local guard is deliberately narrower than the peer check: a
+    /// producer editing their own MIDI pattern must not be stopped because they
+    /// handed a different track away, and unlike a peer's operation this one
+    /// cannot be forged.
+    #[must_use]
+    pub fn track_of_edit(&self, target: &Target, tracks: &dyn TrackLookup) -> Option<TrackId> {
+        match track_of(target, tracks) {
+            Scope::On(track) => Some(track),
+            Scope::Unresolvable | Scope::NotATrack => None,
+        }
+    }
+}
+
+/// ⛔ **Something that can say which track a clip sits on.**
+///
+/// ⚠ A trait rather than `&Project` so `Sync` keeps knowing nothing about the
+/// project model — and so a gate can hand it a two-line map instead of building
+/// an arrangement.
+pub trait TrackLookup {
+    /// The track a clip is on, or `None` if this machine has never seen it.
+    fn track_of_clip(&self, clip: ClipId) -> Option<TrackId>;
+}
+
+fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
+    match target {
+        Target::Track { id } | Target::TrackField { id, .. } => Scope::On(*id),
+        Target::DrumLane { track, .. }
+        | Target::Automation { track, .. }
+        | Target::DeviceParam { track, .. } => Scope::On(*track),
+
+        // ⚠ **A clip DOES resolve** — `Clip::track_id` is on the clip itself, so
+        // this is a map lookup rather than a scan. ▶ An unknown clip is
+        // unresolvable rather than free: a peer naming a clip this machine has
+        // never seen must not thereby escape a grant.
+        Target::Clip { id } | Target::ClipField { id, .. } => match tracks.track_of_clip(*id) {
+            Some(track) => Scope::On(track),
+            None => Scope::Unresolvable,
+        },
+
+        // ⛔ Keyed by `MidiSourceId`, which is shared across placements.
+        Target::MidiSource { .. }
+        | Target::MidiSourceField { .. }
+        | Target::CcLane { .. }
+        | Target::Note { .. }
+        | Target::NoteField { .. } => Scope::Unresolvable,
+
+        Target::ProjectField { .. }
+        | Target::AudioSource { .. }
+        | Target::Branch { .. }
+        | Target::Kata { .. }
+        | Target::Lyrics { .. } => Scope::NotATrack,
+    }
+}

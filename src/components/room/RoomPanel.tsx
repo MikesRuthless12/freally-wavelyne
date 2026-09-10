@@ -57,6 +57,8 @@ import { Needed } from './Needed';
 import { Roster } from './Roster';
 import { Chat } from './Chat';
 import { SplitSheet } from './SplitSheet';
+import { Kumite } from './Kumite';
+import { Takeover } from './Takeover';
 import { Tiles } from './Tiles';
 import { Voice } from './Voice';
 
@@ -334,6 +336,49 @@ export function RoomPanel() {
         </p>
       ) : null}
 
+      {/*
+        ⛔⛔ **THE WAY BACK, AND WITHOUT IT THE ONLY WAY OUT IS RESTARTING THE
+        APPLICATION** — TASK-116.
+
+        ⚠ **`resetRoom` had exactly ONE caller in the whole tree**: the `failed`
+        block above. ▶ But the join textarea renders only at `idle`, and *Leave*
+        renders only once somebody is actually in the room — so a producer who
+        pressed *Create*, got a code, and then decided to join a friend's room
+        instead was **stranded**: no join field, no Leave, and nothing that
+        returns the panel to `idle`. The same is true of a joiner still waiting
+        at `preparing`.
+
+        ⛔ **Drawn only while nobody else is here.** Once a room has two members
+        this would be a second, quieter *Leave* that skipped the teardown — and
+        two buttons that half do the same thing is how a producer loses a
+        session.
+      */}
+      {phase !== 'idle' && phase !== 'failed' && members.length <= 1 ? (
+        <button
+          type="button"
+          className="ronin-button"
+          data-testid="room-start-over"
+          onClick={() => {
+            // ⛔⛔ **`leaveRoom`, NOT `resetRoom`, AND THE DIFFERENCE IS A TRAP.**
+            //
+            // ⚠ `resetRoom` tidies the STORE. ▶ It does not clear the armed
+            // 15-second connect timers, does not close the half-open
+            // `RTCPeerConnection`s, and does not tell Rust the room is over. So
+            // pressing this at `ready` left the attempt alive: thirteen seconds
+            // later `awaitOpen` fired, found the channel still shut, and forced
+            // the panel to `failed` with a diagnosis for the attempt the
+            // producer had already cancelled — taking the join box away
+            // mid-paste.
+            //
+            // ⛔ `leaveRoom` does all of it, and ends by calling `resetRoom`'s
+            // work anyway.
+            void leaveRoom();
+          }}
+        >
+          {t('room.startOver')}
+        </button>
+      ) : null}
+
       {/* ⛔⛔ WHICH SERVER WAS CONTACTED, ON SCREEN — § F-07. */}
       {phase === 'ready' ? (
         <p className="ronin-room-contacted" data-testid="room-contacted">
@@ -416,6 +461,17 @@ export function RoomPanel() {
             what is proven here is the path from the crate to the screen, red
             then green, before one line of arithmetic exists.
           */}
+          {/*
+            ⛔⛔ **TASK-112 — hand a track over, and take it back.** ⚠ Above the
+            Split Sheet because it is the control a producer reaches for during
+            a session; the sheet is what they read at the end of one.
+          */}
+          <Takeover members={members} />
+          {/*
+            ⛔⛔ **TASK-114 — the battle.** ⚠ Below Takeover because a handover is
+            an everyday act and a battle is an occasion.
+          */}
+          <Kumite members={members} />
           <SplitSheet />
           <button
             type="button"

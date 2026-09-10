@@ -957,6 +957,16 @@ pub struct WindVoice {
     part_hz: [f32; MAX_PARTIALS],
     a_sin: [f32; MAX_PARTIALS],
     a_cos: [f32; MAX_PARTIALS],
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **Into `fmul`**, which is already the instantaneous pitch multiplier
+    /// vibrato, pressure tremor and the attack scoop all ride on — a bend is
+    /// the same kind of thing from a different source.
+    ///
+    /// ⚠ **The bore's formants and the breath band do not follow it.** Those
+    /// are the body of the instrument, and a flute player's embouchure bend
+    /// does not resize the tube.
+    bend: f32,
     n_active: usize,
 
     phase: f32,
@@ -1020,6 +1030,7 @@ impl WindVoice {
             part_hz: [0.0; MAX_PARTIALS],
             a_sin: [0.0; MAX_PARTIALS],
             a_cos: [0.0; MAX_PARTIALS],
+            bend: 1.0,
             n_active: 0,
             phase: 0.0,
             f0: 440.0,
@@ -1077,6 +1088,13 @@ impl WindVoice {
         self.sample_rate = sr.clamp(8000.0, 384000.0);
         self.build_bodies();
         self.reset();
+    }
+
+    /// Bend the blown pitch to `ratio` x the note.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.bend = ratio;
+        }
     }
 
     pub fn note_on(&mut self, freq_hz: f32, velocity: f32, p: &WindParams, rng: &mut Rng) {
@@ -1233,6 +1251,7 @@ impl WindVoice {
         self.scoop = 0.0;
         self.phase = 0.0;
         self.n_active = 0;
+        self.bend = 1.0;
         self.vib_ramp = 0.0;
         self.vib_delay_left = 0;
         self.lfo_s = 0.0;
@@ -1362,8 +1381,11 @@ impl WindVoice {
         }
 
         // Instantaneous frequency: vibrato + pressure wander + attack scoop.
-        let fmul =
-            1.0 + vib * self.vib_pitch + tremor * self.tremor_pitch + self.scoop * self.scoop_depth;
+        let fmul = (1.0
+            + vib * self.vib_pitch
+            + tremor * self.tremor_pitch
+            + self.scoop * self.scoop_depth)
+            * self.bend;
         let f = (self.f0 * fmul).clamp(8.0, self.sample_rate * 0.45);
         self.phase += TAU * f / self.sample_rate;
         if self.phase >= TAU {

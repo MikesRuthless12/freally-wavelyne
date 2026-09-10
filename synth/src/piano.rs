@@ -60,7 +60,7 @@
 
 use crate::resonator::{Biquad, BodyFilter, BodyPeak, Mode};
 use crate::rng::Rng;
-use core::f32::consts::PI;
+use core::f32::consts::{PI, TAU};
 
 /// Upper bound on resonators per voice (partials x unison strings).
 const MAX_MODES: usize = 96;
@@ -887,6 +887,14 @@ fn soft_clip(x: f32) -> f32 {
 pub struct PianoVoice {
     sample_rate: f32,
     modes: [Mode; MAX_MODES],
+    /// Each live mode's unbent frequency and T60, so the bank can be retuned
+    /// while it rings. `Mode` folds both into two coefficients and there is no
+    /// way back out of them — see `ModalVoice::base_f`, which is the same
+    /// problem with the same answer.
+    base_f: [f32; MAX_MODES],
+    t60: [f32; MAX_MODES],
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    bend: f32,
     n_modes: usize,
     /// One pre-built body filter per kind, so `note_on` never allocates.
     bodies: Vec<BodyFilter>,
@@ -915,6 +923,9 @@ impl PianoVoice {
         let mut v = PianoVoice {
             sample_rate: sr,
             modes: [Mode::default(); MAX_MODES],
+            base_f: [0.0; MAX_MODES],
+            t60: [0.0; MAX_MODES],
+            bend: 1.0,
             n_modes: 0,
             bodies: Vec::new(),
             body_idx: 0,
@@ -1142,7 +1153,10 @@ impl PianoVoice {
                     continue;
                 }
                 let amp = a * camp[c];
-                self.modes[idx].set(fc, (pt60 * ct60[c]).clamp(0.01, t60_cap), sr);
+                let ct = (pt60 * ct60[c]).clamp(0.01, t60_cap);
+                self.modes[idx].set(fc, ct, sr);
+                self.base_f[idx] = fc;
+                self.t60[idx] = ct;
                 // Mode's impulse response peaks at energy/sin(w), so pre-scale
                 // by sin(w) to get exactly `amp` regardless of frequency.
                 self.modes[idx].strike(amp * (2.0 * PI * fc / sr).sin());
@@ -1162,7 +1176,10 @@ impl PianoVoice {
             }
             // The bell only really speaks when the tine is hit hard.
             let a = ea * (0.04 + 0.96 * vel * vel * vel);
-            self.modes[idx].set(f, (t60_0 * et).clamp(0.01, t60_cap), sr);
+            let et60 = (t60_0 * et).clamp(0.01, t60_cap);
+            self.modes[idx].set(f, et60, sr);
+            self.base_f[idx] = f;
+            self.t60[idx] = et60;
             self.modes[idx].strike(a * (2.0 * PI * f / sr).sin());
             l1 += a;
             idx += 1;
@@ -1202,6 +1219,33 @@ impl PianoVoice {
 
     pub fn note_off(&mut self) {
         self.gate = false;
+    }
+
+    /// Retune every string partial to `ratio` x its struck pitch, mid-ring.
+    ///
+    /// ⚠ **The soundboard does not move with it.** `bodies` is the instrument's
+    /// fixed resonance and a bent note does not resize a Rhodes' tone bar.
+    ///
+    /// ⚠ **Guarded on no-change**, so an unbent voice never touches a
+    /// coefficient and the offline render stays bit-identical.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if !ratio.is_finite() || ratio <= 0.0 || ratio == self.bend {
+            return;
+        }
+        let was = self.bend;
+        self.bend = ratio;
+        let sr = self.sample_rate;
+        let top = sr * 0.49;
+        for i in 0..self.n_modes {
+            let before = (self.base_f[i] * was).clamp(1.0, top);
+            let after = (self.base_f[i] * ratio).clamp(1.0, top);
+            self.modes[i].set(after, self.t60[i], sr);
+            // ⛔ **Level corrected with the pitch — see `Mode::scale`.** A
+            // ringing mode's envelope goes as `1 / sin(w)`, so retuning alone
+            // would make the wheel a volume control too.
+            let (w0, w1) = (TAU * before / sr, TAU * after / sr);
+            self.modes[i].scale(w1.sin() / w0.sin().max(1.0e-6));
+        }
     }
 
     #[inline]
@@ -1278,6 +1322,7 @@ impl PianoVoice {
             m.reset();
         }
         self.n_modes = 0;
+        self.bend = 1.0;
         for b in &mut self.bodies {
             b.reset();
         }

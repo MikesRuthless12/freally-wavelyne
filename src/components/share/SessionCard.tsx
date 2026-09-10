@@ -23,6 +23,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useProject } from '../../state/project';
 import { useRoom } from '../../state/room';
 import {
   closeSessionCard,
@@ -59,6 +60,8 @@ export function SessionCard() {
   const { t } = useTranslation();
   const open = useSessionCard((state) => state.open);
   const facts = useSessionCard((state) => state.facts);
+  // ⚠ The project's own name, for the header — see the note beside it.
+  const summary = useProject((state) => state.summary);
   const includeRoomCode = useSessionCard((state) => state.includeRoomCode);
   const problem = useSessionCard((state) => state.problem);
   const saved = useSessionCard((state) => state.saved);
@@ -167,6 +170,18 @@ export function SessionCard() {
       >
         <header className="ronin-modal-header" data-fluid-row>
           <h2 className="ronin-modal-title">{t('sessionCard.title')}</h2>
+          {/*
+            ⚠ **Which session, beside the heading.** ▶ *"Session card"* names the
+            kind of thing this dialog makes and says nothing about what is in it
+            — and a producer with three projects open reads the same four words
+            every time. ⛔ The name is not drawn ON the card (§ F-31's layout is
+            tempo, key, size and the mark), so this is the only place it appears.
+          */}
+          {summary?.name ? (
+            <span className="ronin-card-which" data-testid="session-card-which">
+              {summary.name}
+            </span>
+          ) : null}
           <span className="ronin-region-fill" aria-hidden="true" />
         </header>
 

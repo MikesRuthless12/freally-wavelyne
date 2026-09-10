@@ -645,6 +645,14 @@ pub struct VocalVoice {
     env: AmpEnv,
     rng: Rng,
     f0: f32,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⛔ **Applied to the SOURCE and never to the FORMANTS.** That split is
+    /// the whole premise of source-filter voice synthesis and it is also what a
+    /// real singer does: sliding up a fifth does not move the resonances of a
+    /// skull. Multiplying `update_formants`'s `f0` by this as well is exactly
+    /// the chipmunk artefact a sampler gives you.
+    bend: f32,
     vel: f32,
     out_gain: f32,
     voiced_gain: f32,
@@ -673,6 +681,7 @@ impl VocalVoice {
             env: AmpEnv::default(),
             rng: Rng::new(0x5065_4348),
             f0: 220.0,
+            bend: 1.0,
             vel: 0.8,
             out_gain: 0.0,
             voiced_gain: 1.0,
@@ -702,6 +711,7 @@ impl VocalVoice {
         self.env.done = true;
         self.active = false;
         self.scoop = 0.0;
+        self.bend = 1.0;
         self.morph_phase = 0.0;
         self.pitch_ticks = 0;
         self.formant_ticks = 0;
@@ -771,6 +781,19 @@ impl VocalVoice {
 
     pub fn note_off(&mut self) {
         self.env.releasing = true;
+    }
+
+    /// Bend the sung pitch to `ratio` x the note, leaving the vowel alone.
+    ///
+    /// ⚠ **Picked up at the next control-rate tick**, not immediately.
+    /// `update_pitch` runs every `PITCH_BLOCK` samples and re-derives every
+    /// singer's increment from `f0` — so there is nothing to recompute here,
+    /// and doing it here would be a second pitch path that could disagree
+    /// with that one.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.bend = ratio;
+        }
     }
 
     /// Start a note. Fully re-initializes every piece of state, so a stolen
@@ -870,7 +893,8 @@ impl VocalVoice {
     fn update_pitch(&mut self, p: &VocalParams) {
         let sr = self.sample_rate;
         let dt = PITCH_BLOCK as f32 / sr;
-        let f0 = self.f0;
+        // ⚠ The bend rides here and NOWHERE else — see the field's note.
+        let f0 = self.f0 * self.bend;
         let age_s = self.age as f32 / sr;
         // Vibrato is not present at note onset; singers ease it in.
         let vib_gain = ((age_s - cl(p.vibrato_delay, 0.0, 10.0, 0.3)) / 0.35).clamp(0.0, 1.0);

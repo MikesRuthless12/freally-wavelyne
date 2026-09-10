@@ -706,6 +706,14 @@ pub struct StringVoice {
     cached_damping: f32,
     cached_brightness: f32,
     cached_releasing: bool,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **Applied inside `retune` rather than written into `freq_a`/`freq_b`**,
+    /// so the struck pitch stays the struck pitch and a bend is always relative
+    /// to it. Writing it into the latched frequencies would compound: every
+    /// wheel move would bend the already-bent string again.
+    bend: f32,
+    cached_bend: f32,
 }
 
 impl StringVoice {
@@ -744,6 +752,8 @@ impl StringVoice {
             cached_damping: 0.5,
             cached_brightness: 0.5,
             cached_releasing: false,
+            bend: 1.0,
+            cached_bend: 1.0,
         };
         v.build_rate_dependent();
         v
@@ -818,6 +828,10 @@ impl StringVoice {
         self.releasing = false;
         self.rel_gain = 1.0;
         self.rel_coef = (-6.9078 / (san(p.release, 0.35).clamp(0.02, 4.0) * sr)).exp();
+        // ⚠ **Struck unbent.** `Voice::render` re-applies the live wheel on the
+        // first sample, so the bend is expressed in one place.
+        self.bend = 1.0;
+        self.cached_bend = 1.0;
         self.retune(p);
 
         // Excitation. Harder playing narrows the pick contact area (brighter),
@@ -943,10 +957,32 @@ impl StringVoice {
         }
         let base = tr.bright_hz * bright_mul * self.jit_bright * cut_scale;
 
-        let cut_a = base.max(self.freq_a * tr.bright_ratio);
-        let cut_b = base.max(self.freq_b * tr.bright_ratio);
-        self.a.tune(self.freq_a, cut_a, t60, sr);
-        self.b.tune(self.freq_b, cut_b, t60, sr);
+        // ⚠ **The bend moves the string, not the model of the string.**
+        // `note_freq` above still drives the decay-vs-pitch curve from the
+        // *fretted* note, which is what a real bend does: pulling a string
+        // sideways raises its pitch without turning it into a shorter string.
+        let bend = if self.bend.is_finite() && self.bend > 0.0 {
+            self.bend
+        } else {
+            1.0
+        };
+        let f_a = self.freq_a * bend;
+        let f_b = self.freq_b * bend;
+        let cut_a = base.max(f_a * tr.bright_ratio);
+        let cut_b = base.max(f_b * tr.bright_ratio);
+        self.a.tune(f_a, cut_a, t60, sr);
+        self.b.tune(f_b, cut_b, t60, sr);
+    }
+
+    /// Bend the string to `ratio` x its plucked pitch.
+    ///
+    /// ⚠ **Stored, not acted on.** `retune` needs the params and `set_bend` has
+    /// none, so the next `render` picks it up through the change gate it
+    /// already runs — one retune path rather than two.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.bend = ratio;
+        }
     }
 
     pub fn render(&mut self, p: &StringParams) -> f32 {
@@ -962,6 +998,11 @@ impl StringVoice {
             || damping != self.cached_damping
             || brightness != self.cached_brightness
             || self.releasing != self.cached_releasing
+            // ⚠ **Through the retune gate that already exists**, rather than a
+            // second one. A waveguide bends by changing its delay length, which
+            // is what `retune` does — so a bent string is a re-tuned string and
+            // there is nothing else to build.
+            || self.bend != self.cached_bend
         {
             if p.kind != self.kind {
                 self.kind = p.kind;
@@ -977,6 +1018,7 @@ impl StringVoice {
             // and a released note keeps its full sustain and brightness while an
             // output fade takes it away.
             self.cached_releasing = self.releasing;
+            self.cached_bend = self.bend;
             self.retune(p);
         }
 

@@ -1289,3 +1289,17 @@
 .ronin-key[data-held='true'] .ronin-key-name {
   color: var(--color-bg);
 }
+
+/*
+ * ⛔ **A track handed to a peer — TASK-112, § F-02.**
+ *
+ * ⚠ Drawn in the header rather than only in the room panel: this is where the
+ * producer is when their own edit is refused, and a refusal with nothing on
+ * screen to explain it reads as the application being broken.
+ */
+.ronin-track-handed {
+  align-items: center;
+  color: var(--color-primary);
+  display: flex;
+  flex: none;
+}

@@ -615,6 +615,13 @@ pub struct SignatureVoice {
     drift_a: Drift,
     drift_b: Drift,
     osc: Additive,
+    /// Pitch multiplier from the wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **Forwarded, not re-implemented.** A Signature kind is a composition
+    /// of the other modelled engines plus an additive bank, and every one of
+    /// those already knows how to bend itself. Bending the composite any other
+    /// way would be a fourteenth pitch path disagreeing with thirteen.
+    bend: f32,
     env: ArEnv,
     ctl: u32,
 
@@ -697,6 +704,7 @@ impl SignatureVoice {
             drift_a: Drift::new(0.2, sr, SEED ^ 0x0D01),
             drift_b: Drift::new(0.13, sr, SEED ^ 0x0D02),
             osc: Additive::new(),
+            bend: 1.0,
             env: ArEnv::default(),
             ctl: 0,
             st_hymnal: HymnalState::default(),
@@ -885,6 +893,9 @@ impl SignatureVoice {
 
     pub fn note_on(&mut self, freq_hz: f32, velocity: f32, p: &SignatureParams, rng: &mut Rng) {
         let sr = self.sample_rate;
+        // ⚠ Struck unbent; `Voice::render` re-applies the live wheel on the
+        // first sample, so the bend is expressed in exactly one place.
+        self.bend = 1.0;
         self.freq = if freq_hz.is_finite() {
             freq_hz.clamp(20.0, 8000.0)
         } else {
@@ -968,6 +979,45 @@ impl SignatureVoice {
         self.gate = false;
         self.env.gate = false;
         self.active = false;
+    }
+
+    /// Bend every source this kind is built from to `ratio` x its pitch.
+    ///
+    /// ⚠ **The character blocks are deliberately untouched, with ONE
+    /// exception.** A reverb, a tape wow, a spectral freeze and a pitch
+    /// shifter are the *room and the medium*, and bending those with the note
+    /// is what a varispeed does to a whole mix. The **resonator bank** is not
+    /// one of those: it is tuned by `set_root` to the played note and on the
+    /// kinds built around it — Pale Hymnal's sympathetic cloud is the loudest
+    /// and longest part of the sound — it *is* the instrument. Left behind, it
+    /// detunes against the source it is supposed to be ringing with. Measured
+    /// before that was fixed: a fifth of bend moved this kind by x1.000.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if !ratio.is_finite() || ratio <= 0.0 {
+            return;
+        }
+        self.bend = ratio;
+        if let Some(v) = self.piano.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(v) = self.modal.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(v) = self.string.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(v) = self.bowed.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(v) = self.vocal.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(v) = self.wind.as_mut() {
+            v.set_bend(ratio);
+        }
+        if let Some(b) = self.bank.as_mut() {
+            b.set_bend(ratio);
+        }
     }
 
     pub fn note_off(&mut self) {
@@ -1765,7 +1815,9 @@ impl SignatureVoice {
             let q = self.st_sub.q;
             self.set_lp(c, q);
         }
-        let s = self.osc.process(1.0 + dp * self.st_sub.pitch_depth);
+        let s = self
+            .osc
+            .process((1.0 + dp * self.st_sub.pitch_depth) * self.bend);
         let e = self.env.process();
         let breath = 0.82 + 0.18 * dc;
         let x = self
@@ -1881,7 +1933,12 @@ impl SignatureVoice {
         let tr = self.drift_a.process();
         let trem = 1.0 - (0.12 + 0.5 * m(p.motion)) * (0.5 + 0.5 * tr);
         let e = self.env.process();
-        let tone = self.osc.process(1.0 + tr * self.st_filament.pitch_depth) * e * trem * 0.30;
+        let tone = self
+            .osc
+            .process((1.0 + tr * self.st_filament.pitch_depth) * self.bend)
+            * e
+            * trem
+            * 0.30;
         let a = self.air_wet(tone * 3.0);
         let air_amt = m(p.air);
         (tone * (0.40 + 0.60 * (1.0 - air_amt)) + a * (1.2 + 1.8 * air_amt)) * 0.77
@@ -1959,7 +2016,12 @@ impl SignatureVoice {
             self.st_nave.trem_phase -= 1.0;
         }
         let trem = 1.0 - self.st_nave.trem_depth * (0.5 - 0.5 * psin(self.st_nave.trem_phase));
-        let s = self.osc.process(1.0 + d * self.st_nave.pitch_depth) * e * trem * 0.26;
+        let s = self
+            .osc
+            .process((1.0 + d * self.st_nave.pitch_depth) * self.bend)
+            * e
+            * trem
+            * 0.26;
         let rev = self.swell_wet(s);
         let body = s + rev * self.st_nave.reverse;
         let wet = self.verb_wet(body * 0.55);

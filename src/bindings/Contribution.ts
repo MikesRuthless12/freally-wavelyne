@@ -3,25 +3,51 @@
 /**
  * ⛔ **One producer's share of a project, as arithmetic over the log.**
  *
- * ▶ `build-prompts-guide.md` § F-03. ⚠ **`parts` is `TrackId`s resolved to
- * names, not roles** — owner's decision, 2026-09-09. § F-03 models
- * `Drums|Melody|Chords|Bass|Counter|Vocal|Other` and **no such field exists**:
- * `TrackKind` is `Audio|Midi|Group|Master` and a `Track` has no role. Inferring
- * one from the drum kit or the instrument device is out by this project's own
- * *arithmetic, not a model* rule — a confidently wrong *"Melody"* in a document
- * people sign is exactly what that rule exists to prevent.
+ * ▶ `build-prompts-guide.md` § F-03. ⚠ **No `String` fields, deliberately** —
+ * see the module header. Names belong to the exporter.
+ *
+ * ⚠ **`parts` is `TrackId`s, not roles** — owner's decision, 2026-09-09. § F-03
+ * models `Drums|Melody|Chords|Bass|Counter|Vocal|Other` and **no such field
+ * exists**: `TrackKind` is `Audio|Midi|Group|Master` and a `Track` has no role.
+ * Inferring one from the drum kit or the instrument device is out by this
+ * project's own *arithmetic, not a model* rule — a confidently wrong *"Melody"*
+ * in a document people sign is exactly what that rule exists to prevent.
  */
 export type Contribution = { 
 /**
- * The handle this author typed. ⚠ Unverified, like every handle in a room:
- * there is no account and no signalling server, so nothing could verify it.
+ * Who. ⚠ An id: the handle is unverified and belongs to the negotiated half
+ * of the sheet, not to the derived half.
  */
 author: string, 
 /**
- * How many admitted operations this author has in the log.
+ * ⛔ **Operations that still stand.** Undone work is not counted.
  */
 operations: number, 
 /**
- * ⚠ Track names, in the order the tracks sit in the project.
+ * Notes they wrote that still stand.
  */
-parts: Array<string>, };
+notes: number, 
+/**
+ * Clips they placed that still stand.
+ */
+clips: number, 
+/**
+ * ⛔ Devices they added, from **both** paths — see the module header.
+ */
+devices: number, 
+/**
+ * ⚠ The tracks they touched, as ids. The exporter resolves the names.
+ */
+parts: string[], 
+/**
+ * When they first wrote, in milliseconds since the Unix epoch.
+ *
+ * ⛔ **For the human reading the sheet, never for ordering.** A wall clock
+ * is not monotonic, is not agreed between peers, and goes backwards twice a
+ * year — `lamport` is the ordering key and it is not in this struct.
+ */
+firstAt: number, 
+/**
+ * When they last wrote.
+ */
+lastAt: number, };

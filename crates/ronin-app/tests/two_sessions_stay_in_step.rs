@@ -24,6 +24,7 @@ use ronin_app::session::Session;
 use ronin_project::history::History;
 use ronin_project::id::AuthorId;
 use ronin_project::ops;
+use ronin_project::peer::PeerId;
 use ronin_project::sync::Sync;
 use ronin_project::template::Template;
 
@@ -38,6 +39,28 @@ use serde as _;
 use serde_json as _;
 use thiserror as _;
 use ts_rs as _;
+
+/// ⛔ **A CHANNEL, FOR GATES THAT ARE NOT ABOUT CHANNELS** — TASK-112A.
+///
+/// ⚠ Every case in this file predates `Session::admit` carrying the sender, and
+/// none of them is about identity or permission. ▶ The channel is derived from
+/// the operation's **own** declared author, so two authors never collide down one
+/// peer id and these gates keep measuring what they were written to measure.
+/// `takeover_identity.rs` is where the binding rule is actually driven.
+///
+/// ⚠ Rubbish that is not an operation gets a channel anyway — it is refused at
+/// the parse, long before anything looks at who sent it.
+fn from_whoever_signed_it(raw: &str) -> PeerId {
+    let said = serde_json::from_str::<serde_json::Value>(raw)
+        .ok()
+        .and_then(|body| {
+            body.get("author")
+                .and_then(|who| who.as_str())
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| "unparseable".to_owned());
+    PeerId::new(&said)
+}
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join("ronin-sync-tests").join(name);
@@ -118,7 +141,9 @@ fn an_edit_on_one_machine_reaches_the_other() {
     assert_eq!(outbox.len(), 1, "the gesture was not queued for the room");
 
     for operation in &outbox {
-        there.admit(operation).expect("admits");
+        there
+            .admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
 
     assert_eq!(
@@ -185,7 +210,8 @@ fn undo_here_takes_back_my_edit_and_not_theirs() {
         .commit(ops::rename_track(track, "Theirs"), 1)
         .expect("commits");
     for operation in &there.drain_outbox() {
-        here.admit(operation).expect("admits");
+        here.admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
     assert_eq!(
         here.project().tracks().first().map(|t| t.name.as_str()),
@@ -229,7 +255,9 @@ fn an_undo_is_broadcast_like_any_other_operation() {
     here.commit(ops::rename_track(track, "Guitar"), 1)
         .expect("commits");
     for operation in &here.drain_outbox() {
-        there.admit(operation).expect("admits");
+        there
+            .admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
 
     here.undo(2).expect("undoes");
@@ -241,7 +269,9 @@ fn an_undo_is_broadcast_like_any_other_operation() {
     );
 
     for operation in &after_undo {
-        there.admit(operation).expect("admits");
+        there
+            .admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
     assert_ne!(
         there.project().tracks().first().map(|t| t.name.as_str()),
@@ -271,7 +301,8 @@ fn an_operation_forged_with_this_machines_author_is_refused() {
 
     for operation in &forged {
         assert!(
-            here.admit(operation).is_err(),
+            here.admit(&from_whoever_signed_it(operation), operation)
+                .is_err(),
             "an operation claiming to be from this machine was accepted"
         );
     }
@@ -290,7 +321,11 @@ fn rubbish_from_a_peer_is_refused_without_taking_the_session_down() {
     let mut here = session_on(&shared, &dir, AuthorId::new());
 
     for hostile in ["", "null", "{}", "[1,2,3]", "\u{1F600}", &"x".repeat(4096)] {
-        assert!(here.admit(hostile).is_err(), "{hostile:?} was accepted");
+        assert!(
+            here.admit(&from_whoever_signed_it(hostile), hostile)
+                .is_err(),
+            "{hostile:?} was accepted"
+        );
     }
 
     // ⚠ And the session still works afterwards, which is the half a test that
@@ -327,10 +362,13 @@ fn two_machines_editing_at_once_end_at_the_same_value() {
     let from_there = there.drain_outbox();
 
     for operation in &from_there {
-        here.admit(operation).expect("admits");
+        here.admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
     for operation in &from_here {
-        there.admit(operation).expect("admits");
+        there
+            .admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
 
     let ours = here.project().tracks().first().map(|t| t.name.clone());
@@ -354,7 +392,8 @@ fn a_peers_operation_is_in_the_log_under_their_own_name() {
         .commit(ops::rename_track(track, "Theirs"), 1)
         .expect("commits");
     for operation in &there.drain_outbox() {
-        here.admit(operation).expect("admits");
+        here.admit(&from_whoever_signed_it(operation), operation)
+            .expect("admits");
     }
 
     let history = History::from_log(here.project().log().operations());
@@ -382,7 +421,9 @@ fn what_publish_writes_is_what_admit_reads() {
         vec![published.clone()],
         "the queue holds something other than what `publish` writes"
     );
-    assert!(there.admit(&published).is_ok());
+    assert!(there
+        .admit(&from_whoever_signed_it(&published), &published)
+        .is_ok());
 }
 
 /// ⛔⛔ **UNDO WORKS AFTER OPENING A SAVED PROJECT — AND IT DID NOT.**

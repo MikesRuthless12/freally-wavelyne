@@ -717,6 +717,17 @@ pub struct ResonatorBank {
     chord_len: usize,
     count: usize,
     root: f32,
+    /// Pitch multiplier from the producer's wheel. 1.0 is unbent.
+    ///
+    /// ⛔⛔ **THIS BANK IS THE INSTRUMENT, NOT THE ROOM.** Every other
+    /// character block here — the reverb, the tape wow, the air bloom — is a
+    /// medium the note passes through and must NOT follow a bend. This one is
+    /// tuned by `set_root` to the played note, so on the kinds built around it
+    /// (Pale Hymnal's sympathetic cloud is the loudest part of the sound) a
+    /// bank left behind means the wheel moves the source and the sustain
+    /// stays put: the chord detunes against itself. Measured before this: the
+    /// whole kind read x1.000 to a fifth of bend.
+    bend: f32,
     decay: f32,
     decay_tilt: f32,
     spread: f32,
@@ -757,6 +768,7 @@ impl ResonatorBank {
             chord_len: 5,
             count: count.clamp(1, MAX_MODES),
             root: 220.0,
+            bend: 1.0,
             decay: 2.5,
             decay_tilt: 0.55,
             spread: 0.0,
@@ -788,6 +800,27 @@ impl ResonatorBank {
         } else {
             220.0
         };
+        self.retune();
+    }
+
+    /// Bend the whole bank to `ratio` x its root, keeping the root itself.
+    ///
+    /// ⚠ **A multiplier rather than a new root**, so the bend is always
+    /// relative to the note and cannot compound: writing it into `root` would
+    /// bend the already-bent bank again on the next wheel move.
+    ///
+    /// ⚠ Click-free: `retune` writes only the modes' coefficients and leaves
+    /// their ringing state alone.
+    pub fn set_bend(&mut self, ratio: f32) {
+        let next = if ratio.is_finite() && ratio > 0.0 {
+            ratio
+        } else {
+            1.0
+        };
+        if next == self.bend {
+            return;
+        }
+        self.bend = next;
         self.retune();
     }
 
@@ -871,7 +904,7 @@ impl ResonatorBank {
                 }
             };
             let ratio = base * cents_to_ratio(self.spread * self.detune[i]);
-            let freq = self.root * ratio;
+            let freq = self.root * ratio * self.bend;
             // Modes above Nyquist are muted rather than folded down.
             if !freq.is_finite() || freq > nyq || freq < 20.0 {
                 self.gains[i] = 0.0;
@@ -921,6 +954,21 @@ impl ResonatorBank {
         }
         self.damp.reset();
         self.drive_gain = 1.0;
+        // ⛔⛔ **THE BEND GOES BACK TO CENTRE WITH EVERYTHING ELSE, AND
+        // FORGETTING IT LEFT A PERMANENT DETUNE.** A bank is struck through
+        // `SignatureVoice::note_on`, which calls `reset()` and then
+        // `set_root(f)` — and `f` already carries the wheel, because
+        // `Voice::note_on` folds it into the frequency. So a stale multiplier
+        // here bent an already-bent root a second time, and `Voice` never
+        // corrected it: the wheel had not *moved*, so `set_bend` was never
+        // called again. The sympathetic cloud sat a fifth above the piano it
+        // is supposed to ring with, for the life of the note.
+        //
+        // ⚠ **Only reachable since the keyboard knob stopped springing back**
+        // (2026-09-10), because before that a wheel could not still be held
+        // when the next key went down. Pinned by
+        // `a_second_note_on_a_held_wheel_is_not_double_bent`.
+        self.bend = 1.0;
     }
 
     #[inline]

@@ -516,6 +516,15 @@ pub struct DrumMachineVoice {
     tone_bend: [f32; MAX_TONE],
     tone_env: [Decay; MAX_TONE],
     pitch_env: Decay,
+    /// Pitch multiplier from the producer's wheel. 1.0 is unbent.
+    ///
+    /// ⚠ **`wheel_bend`, not `bend`.** `tone_bend` above is the circuit's own
+    /// pitch-drop envelope — the thing that makes a 909 kick a kick. This is
+    /// the producer's hand, and an 808 sub bent by hand is a trap staple.
+    ///
+    /// ⚠ **Tones only.** The noise band and the filters are the circuit, and a
+    /// bent 808 does not move its own hat.
+    wheel_bend: f32,
 
     // Noise channel (snare snappy, claps, maracas).
     noise_amp: f32,
@@ -583,6 +592,7 @@ impl DrumMachineVoice {
             tone_f: [100.0; MAX_TONE],
             tone_amp: [0.0; MAX_TONE],
             tone_bend: [0.0; MAX_TONE],
+            wheel_bend: 1.0,
             tone_env: [Decay::default(); MAX_TONE],
             pitch_env: Decay::default(),
             noise_amp: 0.0,
@@ -637,6 +647,7 @@ impl DrumMachineVoice {
         self.sample = 0;
         self.silent_for = 0;
         self.n_tone = 0;
+        self.wheel_bend = 1.0;
         self.n_metal = 0;
         self.noise_amp = 0.0;
         self.metal_amp = 0.0;
@@ -807,6 +818,13 @@ impl DrumMachineVoice {
         self.tone_env[i].trigger(1.0);
         self.tone_ph[i] = 0.0;
         self.n_tone += 1;
+    }
+
+    /// Bend every tone circuit to `ratio` x its pitch.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.wheel_bend = ratio;
+        }
     }
 
     fn pitch_drop(&mut self, t60: f32) {
@@ -1341,7 +1359,8 @@ impl DrumMachineVoice {
         for i in 0..self.n_tone {
             let e = self.tone_env[i].process();
             env_peak = env_peak.max(e * self.tone_amp[i]);
-            let f = (self.tone_f[i] * (1.0 + self.tone_bend[i] * pe)).clamp(2.0, sr * 0.48);
+            let f = (self.tone_f[i] * (1.0 + self.tone_bend[i] * pe) * self.wheel_bend)
+                .clamp(2.0, sr * 0.48);
             let ph = self.tone_ph[i] + f / sr;
             self.tone_ph[i] = if ph >= 1.0 { ph - 1.0 } else { ph };
             out += (self.tone_ph[i] * TAU).sin() * self.tone_amp[i] * e;

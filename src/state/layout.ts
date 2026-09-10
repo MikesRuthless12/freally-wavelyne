@@ -19,7 +19,7 @@ import { create } from 'zustand';
 import type { GlyphName } from '../components/glyphs/geometry';
 import type { ShortcutId } from '../lib/shortcuts';
 
-import { detachPanel, usePanels } from './panels';
+import { detachPanel, insistOnPanel, usePanels } from './panels';
 
 import {
   DETACHABLE_IDS,
@@ -188,9 +188,39 @@ export function regionMeta(id: DetachableId): RegionMeta {
 }
 
 /** Shows or hides a region, and remembers it. */
-export function togglePanel(id: PanelId): void {
+/**
+ * ⛔⛔ **THE ONE WRITER OF A REGION'S VISIBILITY.**
+ *
+ * ▶ **Because "asking for a region insists on it" has to be a property of
+ * writing the preference, not something each opener remembers.** ⚠ There are two
+ * openers today and five call sites across the menu bar, the shortcut table, the
+ * timeline and the titlebar; the next one — a menu item, a *reveal the room when
+ * a peer joins*, a deep link — would reintroduce the unreachable-region bug on
+ * an 853 CSS px laptop by simply not knowing about a second call.
+ *
+ * ⚠ **Only on the way ON.** Insisting while hiding something would leave a flag
+ * set for a region nobody asked to see.
+ */
+function setPanelShown(id: PanelId, shown: boolean): void {
   const { panels, update } = usePreferences.getState();
-  update({ panels: { ...panels, [id]: !panels[id] } });
+  // ⛔ **Only when the region is ACTUALLY collapsed right now.**
+  //
+  // ⚠ It insisted on every open, and `insisted` is never cleared — so opening
+  // the room on a wide screen set the flag, and dragging the window narrow
+  // afterwards no longer collapsed it. ▶ One session of ordinary use and the
+  // documented collapse order applied to nothing, including the editor, which
+  // `showPanel` opens implicitly on every clip double-click.
+  if (shown && collapsedAt(useViewport.getState().width).includes(id)) {
+    insistOnPanel(id);
+  }
+  if (panels[id] !== shown) update({ panels: { ...panels, [id]: shown } });
+}
+
+/** Shows or hides a region, and remembers it. */
+export function togglePanel(id: PanelId): void {
+  // ⚠ **What the producer SEES, not what the preference holds** — see
+  // `panelIsShown`. Pressing an unlit button lights it, always.
+  setPanelShown(id, !panelIsShown(id));
 }
 
 /**
@@ -210,9 +240,9 @@ export function showPanel(id: PanelId): void {
     void detachPanel(id);
     return;
   }
-  const { panels, update } = usePreferences.getState();
-  if (panels[id]) return;
-  update({ panels: { ...panels, [id]: true } });
+  // ⚠ **Called even when it is already on**: it may be on AND collapsed, which
+  // is exactly the case where `showPanel` looks as if it did nothing.
+  setPanelShown(id, true);
 }
 
 /**
@@ -376,6 +406,24 @@ export const useViewport = create<ViewportState>((set) => ({
   },
 }));
 
+/**
+ * ⛔⛔ **WHETHER A REGION IS ACTUALLY ON SCREEN, IN ONE PLACE.**
+ *
+ * ▶ **The button is lit from this, and pressing it must read the same thing.**
+ * ⚠ `togglePanel` used to flip the raw *preference*, which disagrees with what
+ * a producer sees the moment a region is collapsed: the button showed **off**
+ * while the preference said on, so pressing it turned the preference **off** and
+ * the region stayed hidden. ⛔ An unlit button that does not light when pressed
+ * is the shape § F-34 exists to forbid, and it was the last thing standing
+ * between an 853 CSS px laptop and a room.
+ */
+function panelIsShown(id: PanelId): boolean {
+  const { panels } = usePreferences.getState();
+  const { away, insisted } = usePanels.getState();
+  const collapsed = collapsedAt(useViewport.getState().width).includes(id);
+  return panels[id] && (!collapsed || insisted[id]) && !away[id];
+}
+
 /** Every region's real visibility, for the frame. */
 export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   const panels = usePreferences((state) => state.panels);
@@ -384,21 +432,38 @@ export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   // Otherwise detaching the mixer would leave two of them: the one on the
   // second display, and the one the frame went on drawing in its place.
   const away = usePanels((state) => state.away);
+  // ⛔⛔ **AND WHAT THE PRODUCER ASKED FOR ANYWAY** — TASK-116. ⚠ Collapsing is
+  // a default, not a lock: below 1180 CSS px the room used to be hidden with its
+  // button DISABLED, and an ordinary laptop at 150 % scaling sits at ~853 — so
+  // there was no way to open a room at all. See `insistOnPanel`.
+  const insisted = usePanels((state) => state.insisted);
   const collapsed = collapsedAt(width);
   return Object.fromEntries(
-    PANEL_IDS.map((id) => [id, panels[id] && !collapsed.includes(id) && !away[id]]),
+    PANEL_IDS.map((id) => [
+      id,
+      panels[id] && (!collapsed.includes(id) || insisted[id]) && !away[id],
+    ]),
   ) as Record<PanelId, boolean>;
 }
 
 /**
  * Regions the window is too narrow for.
  *
- * ⚠ Their buttons are **disabled with a reason**, which is § F-34's own
- * disabled state — rather than lit-but-doing-nothing, which is what a toggle
- * whose region cannot fit would otherwise be.
+ * ⚠ **Their buttons are marked, not disabled** — TASK-116. ▶ They used to carry
+ * a `disabledReason`, which is § F-34's own disabled state and was the right
+ * shape for a control that could do nothing. ⛔ But collapsing a region and
+ * disabling its only opener means the region is **unreachable**, and for the
+ * room that made § F-07's sixty-second target unreachable too on a laptop at
+ * the scaling Windows ships with. See `insistOnPanel`.
  */
 export function useCollapsedPanels(): readonly PanelId[] {
-  return collapsedAt(useViewport((state) => state.width));
+  const collapsed = collapsedAt(useViewport((state) => state.width));
+  // ⛔ **Collapsed AND NOT OVERRULED.** ⚠ It used to report a region the producer
+  // had insisted on as collapsed anyway, so `PanelButtons` had to re-derive the
+  // real answer as `collapsed.includes(id) && !shown[id]` — the visibility rule
+  // written a second time, in a component, where it can drift.
+  const insisted = usePanels((state) => state.insisted);
+  return collapsed.filter((id) => !insisted[id]);
 }
 
 /** How big a resizable region is. */

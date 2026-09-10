@@ -30,7 +30,7 @@
 
 use crate::resonator::{Biquad, Mode};
 use crate::rng::Rng;
-use core::f32::consts::PI;
+use core::f32::consts::{PI, TAU};
 
 /// Upper bound on simultaneous partials, for CPU. A church bell uses 12, a
 /// gong 22, a kalimba 4.
@@ -324,8 +324,29 @@ struct KindSpec {
     tilt_hard: f32,
     /// Per-note random detune spread, cents.
     detune_cents: f32,
-    /// T60 of the damper engaged by note_off.
-    release_t60: f32,
+    /// The damper this instrument has, as a T60 — or `None` when it has none.
+    ///
+    /// ⛔⛔ **AN INSTRUMENT WITH NO DAMPER MUST NOT HAVE ONE, AND NINE DID.**
+    /// Mike, 2026-09-10: *"ensuring that the bells sounded ultra-realistic for
+    /// all genres, not like a toy buzzing."* Measured: a **church bell** rang
+    /// 3.24 s where its own mode bank is tuned for nine, because releasing the
+    /// key engaged a 5 s damper — and nobody dampens a tower bell. You let go
+    /// of the rope and it keeps sounding. A gong, orchestra bells, a steel pan
+    /// and a handpan were the same; so, less audibly, were a marimba bar, a
+    /// xylophone bar, a music-box comb and a kalimba tine.
+    ///
+    /// ▶ **`Option`, not a long number, and that is the point.** The first fix
+    /// gave the undamped kinds a release of 4x their ring — inaudible, but
+    /// still a damper, and it left the *question* ("does this instrument have
+    /// one?") encoded as a ratio between two floats that nobody had to answer
+    /// for a new kind. `None` makes `note_off` a no-op, which is what an
+    /// undamped instrument does, and the compiler now asks every future kind.
+    ///
+    /// ⚠ **Nothing is needed to free the voice.** `render` already retires on
+    /// its own peak follower (`age > 128 && env < SILENCE`), which is what the
+    /// old "a long release so they still free the voice eventually" note was
+    /// worried about and did not need to be.
+    damper: Option<f32>,
     /// Mallet/impact noise burst.
     noise_amp: f32,
     noise_freq: f32,
@@ -345,7 +366,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.4,
             tilt_hard: 0.45,
             detune_cents: 4.0,
-            release_t60: 5.0,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.12,
             noise_freq: 3500.0,
             noise_q: 0.7,
@@ -360,7 +382,7 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.5,
             tilt_hard: 0.50,
             detune_cents: 4.0,
-            release_t60: 3.0,
+            damper: Some(3.0),
             noise_amp: 0.14,
             noise_freq: 4000.0,
             noise_q: 0.7,
@@ -375,7 +397,7 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.4,
             tilt_hard: 0.50,
             detune_cents: 4.0,
-            release_t60: 1.2,
+            damper: Some(1.2),
             noise_amp: 0.13,
             noise_freq: 5000.0,
             noise_q: 0.7,
@@ -395,7 +417,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.6,
             tilt_hard: 0.60,
             detune_cents: 2.5,
-            release_t60: 1.2,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.16,
             noise_freq: 6000.0,
             noise_q: 0.7,
@@ -410,7 +433,7 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 2.2,
             tilt_hard: 1.10,
             detune_cents: 2.5,
-            release_t60: 0.30,
+            damper: Some(0.30),
             noise_amp: 0.10,
             noise_freq: 2200.0,
             noise_q: 0.6,
@@ -425,7 +448,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.5,
             tilt_hard: 0.70,
             detune_cents: 3.0,
-            release_t60: 0.9,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.18,
             noise_freq: 3500.0,
             noise_q: 0.6,
@@ -442,7 +466,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 2.0,
             tilt_hard: 0.90,
             detune_cents: 2.0,
-            release_t60: 0.80,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.14,
             noise_freq: 1400.0,
             noise_q: 0.6,
@@ -457,7 +482,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.4,
             tilt_hard: 0.50,
             detune_cents: 2.0,
-            release_t60: 0.40,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.22,
             noise_freq: 3000.0,
             noise_q: 0.5,
@@ -472,8 +498,7 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 2.0,
             tilt_hard: 1.00,
             detune_cents: 2.0,
-            // The damper bar drops onto the bars the moment the key is released.
-            release_t60: 0.12,
+            damper: Some(0.12),
             noise_amp: 0.10,
             noise_freq: 1800.0,
             noise_q: 0.6,
@@ -488,7 +513,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.8,
             tilt_hard: 0.80,
             detune_cents: 5.0,
-            release_t60: 0.9,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.16,
             noise_freq: 2500.0,
             noise_q: 0.5,
@@ -503,7 +529,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.3,
             tilt_hard: 0.45,
             detune_cents: 3.0,
-            release_t60: 1.5,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.16,
             noise_freq: 3200.0,
             noise_q: 0.6,
@@ -520,7 +547,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             // Large plates are never in tune with themselves; wide scatter is
             // what produces the characteristic slow beating wash.
             detune_cents: 25.0,
-            release_t60: 3.0,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.25,
             noise_freq: 1200.0,
             noise_q: 0.4,
@@ -535,7 +563,8 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 1.7,
             tilt_hard: 0.70,
             detune_cents: 3.0,
-            release_t60: 2.0,
+            // ⚠ No damper: nothing stops this but time.
+            damper: None,
             noise_amp: 0.12,
             noise_freq: 1500.0,
             noise_q: 0.5,
@@ -550,7 +579,7 @@ fn kind_spec(kind: ModalKind) -> KindSpec {
             tilt_soft: 2.0,
             tilt_hard: 0.90,
             detune_cents: 8.0,
-            release_t60: 0.45,
+            damper: Some(0.45),
             noise_amp: 0.20,
             noise_freq: 700.0,
             noise_q: 0.4,
@@ -646,6 +675,24 @@ pub struct ModalVoice {
     /// Scratch: `sin(w)` per mode, needed to convert a target amplitude into the
     /// impulse energy `Mode::strike` expects.
     sinw: [f32; MAX_MODES],
+    /// Each live mode's unbent frequency and T60, kept so the bank can be
+    /// **retuned while it rings**.
+    ///
+    /// ⛔⛔ **WITHOUT THESE A BELL COULD NOT BE BENT AT ALL.** `Mode` holds only
+    /// its two recursion coefficients, and `c1` folds frequency and decay
+    /// together — there is no way back out of it to "the same mode, a semitone
+    /// up". These two are the mode's own description, so [`Self::set_bend`] can
+    /// re-derive the coefficients from scratch.
+    ///
+    /// ⚠ **They travel with the retirement swap below.** `render` compacts the
+    /// bank by swapping a dead mode to the end; a parallel array that did not
+    /// move with it would describe a different mode after the first swap. That
+    /// is why `amp` and `sinw` above are *not* maintained here — they are read
+    /// only inside `note_on`, before any swap can have happened.
+    base_f: [f32; MAX_MODES],
+    t60: [f32; MAX_MODES],
+    /// The pitch multiplier the bank is currently tuned to. 1.0 is unbent.
+    bend: f32,
     n_modes: usize,
 
     body: [Biquad; MAX_BODY],
@@ -663,7 +710,9 @@ pub struct ModalVoice {
     releasing: bool,
     rel_gain: f32,
     rel_coeff: f32,
-    release_t60: f32,
+    /// The damper this note was struck with, or `None` for an instrument
+    /// that has none — see `KindSpec::damper`.
+    damper: Option<f32>,
 
     env: f32,
     env_coeff: f32,
@@ -708,6 +757,9 @@ impl ModalVoice {
             modes: [Mode::default(); MAX_MODES],
             amp: [0.0; MAX_MODES],
             sinw: [0.0; MAX_MODES],
+            base_f: [0.0; MAX_MODES],
+            t60: [0.0; MAX_MODES],
+            bend: 1.0,
             n_modes: 0,
             body: [Biquad::default(); MAX_BODY],
             n_body: 0,
@@ -721,7 +773,7 @@ impl ModalVoice {
             releasing: false,
             rel_gain: 1.0,
             rel_coeff: 1.0,
-            release_t60: 1.0,
+            damper: None,
             env: 0.0,
             env_coeff: 0.0,
             age: 0,
@@ -819,6 +871,9 @@ impl ModalVoice {
             self.modes[n].set(f, t60, sr);
             self.amp[n] = a;
             self.sinw[n] = sin_eff.max(1e-5);
+            // The mode's own description, for `set_bend` to re-derive from.
+            self.base_f[n] = f;
+            self.t60[n] = t60;
             amp_sum += a;
             n += 1;
         }
@@ -856,22 +911,119 @@ impl ModalVoice {
             * (0.2 + 0.8 * vel)
             * spec.gain;
 
-        self.release_t60 = spec.release_t60;
+        self.damper = spec.damper;
+        // ⚠ **Struck unbent, always.** The caller re-applies the live wheel on
+        // the first sample (see `Voice::render`), so the bend is expressed in
+        // exactly one place rather than half here and half there.
+        self.bend = 1.0;
         self.rng = Rng::new(rng.next_u64());
         self.trem_phase = rng.next_f32();
         self.trem_inc = 0.0;
         self.active = true;
     }
 
-    /// Engage the instrument's damper (if it has one). Undamped instruments use
-    /// a long release so they still free the voice eventually.
+    /// Stop, whatever the instrument is — the panic path.
+    ///
+    /// ⛔⛔ **THIS EXISTS BECAUSE `note_off` CORRECTLY DOES NOTHING ON NINE OF
+    /// THE FOURTEEN KINDS.** "The key came up" and "stop now" are different
+    /// questions, and answering both with the damper meant an undamped bell
+    /// ignored an all-notes-off completely — closing the keyboard, changing
+    /// part or a DAW's own panic all left a gong ringing.
+    ///
+    /// ⚠ **A fast fade, not a cut.** Stopping a ringing mode dead mid-cycle is
+    /// a click, and a bank of twenty-four of them is a loud one.
+    ///
+    /// ⚠ **The same fade for every kind, including the ones that have a
+    /// damper of their own.** A first cut used the instrument's damper where
+    /// it had one, on the reasoning that that is what stopping it sounds like
+    /// — and a tubular bell's damper is 3 s, so a panic left it audible for a
+    /// second and a half. A panic is not a pedal; it means *now*.
+    pub fn silence(&mut self) {
+        if !self.active || self.releasing {
+            return;
+        }
+        /// Short enough to read as "stopped", long enough not to click.
+        const PANIC_T60: f32 = 0.12;
+        self.releasing = true;
+        self.rel_gain = 1.0;
+        self.rel_coeff = (-6.9078 / (PANIC_T60 * self.sample_rate)).exp();
+    }
+
+    /// Retune the whole bank to `ratio` x its struck pitch, **while it rings**.
+    ///
+    /// ⛔⛔ **A MODELLED VOICE COULD NOT BE BENT AT ALL BEFORE THIS.**
+    /// `Voice::render` computed `current_note + ctx.pitch_bend` and then handed
+    /// the modelled branch nothing — `model.render()` takes no pitch — so the
+    /// wheel moved the two wavetable oscillators and left every bell, string,
+    /// horn and piano exactly where it found them. Twelve of the thirteen
+    /// engines, silent on a control the product draws.
+    ///
+    /// ⚠ **Click-free, because `Mode::set` writes only `c1`/`c2`.** `y1` and
+    /// `y2` are the ringing state and they are left alone, so a retuned mode
+    /// continues from where it was rather than restarting — which is what a
+    /// real bent note does and is why this can be called mid-ring at all.
+    ///
+    /// ⚠ **The body resonances deliberately do NOT move.** A kalimba's box and
+    /// a timpano's kettle are fixed frequencies; bending the note and dragging
+    /// the body with it is the classic sampler artefact this engine's whole
+    /// docstring is about avoiding.
+    ///
+    /// ⚠ **Guarded on `ratio == self.bend`**, so an unbent voice never touches
+    /// a coefficient. That is what keeps the offline render bit-identical, and
+    /// `pack.rs` gates 2.7 million presets on exactly that.
+    pub fn set_bend(&mut self, ratio: f32) {
+        if !ratio.is_finite() || ratio <= 0.0 || ratio == self.bend {
+            return;
+        }
+        let was = self.bend;
+        self.bend = ratio;
+        let sr = self.sample_rate;
+        let top = sr * 0.49;
+        for i in 0..self.n_modes {
+            // ⚠ `Mode::set` clamps to `sr * 0.49`, so a partial bent past
+            // Nyquist piles up at the top rather than folding back down as an
+            // alias — a wrong-but-quiet outcome instead of a wrong-and-loud one.
+            // The clamp is mirrored here so the gain below is computed against
+            // the frequency the mode will actually run at.
+            let before = (self.base_f[i] * was).clamp(1.0, top);
+            let after = (self.base_f[i] * ratio).clamp(1.0, top);
+            self.modes[i].set(after, self.t60[i], sr);
+            // ⛔ **And its level is corrected — see `Mode::scale`.** A ringing
+            // mode's envelope goes as `1 / sin(w)`, so retuning it alone makes
+            // a bend a volume control as well as a pitch one.
+            let (w0, w1) = (TAU * before / sr, TAU * after / sr);
+            self.modes[i].scale(w1.sin() / w0.sin().max(1.0e-6));
+        }
+    }
+
+    /// Engage the instrument's damper, if it has one.
+    ///
+    /// ⛔ **A key coming up is not a request to stop.** Nine of the fourteen
+    /// kinds have no damper at all (see [`KindSpec::damper`]) and this is a
+    /// no-op for them — a tower bell keeps sounding when you let go of the
+    /// rope, and the voice retires on `render`'s own peak follower rather than
+    /// on a release.
+    ///
+    /// ⛔⛔ **A PANIC IS A DIFFERENT QUESTION AND MUST USE [`Self::silence`].**
+    /// Routing an all-notes-off through here left a gong sounding at full
+    /// level for its whole natural decay with nothing on screen able to stop
+    /// it: `is_active()` stays true while the bank rings, and `Voice::render`
+    /// holds `env_gain` at unity for exactly that long, so the amp envelope's
+    /// release cannot take it away either.
     pub fn note_off(&mut self) {
+        // ⛔ **An instrument with no damper ignores this entirely.** See
+        // `KindSpec::damper`: a tower bell, a gong, a glockenspiel bar and a
+        // kalimba tine are not stopped by letting go of anything, and the
+        // voice retires on its own peak follower rather than on a release.
+        let Some(t60) = self.damper else {
+            return;
+        };
         if self.releasing || !self.active {
             return;
         }
         self.releasing = true;
         self.rel_gain = 1.0;
-        self.rel_coeff = (-6.9078 / (self.release_t60.max(0.01) * self.sample_rate)).exp();
+        self.rel_coeff = (-6.9078 / (t60.max(0.01) * self.sample_rate)).exp();
     }
 
     #[inline]
@@ -934,6 +1086,11 @@ impl ModalVoice {
                 if self.modes[i].energy() < MODE_FLOOR {
                     self.n_modes -= 1;
                     self.modes.swap(i, self.n_modes);
+                    // ⚠ **The description swaps with the mode.** Leaving these
+                    // behind would have `set_bend` retune the surviving mode to
+                    // the dead one's frequency the next time the wheel moved.
+                    self.base_f.swap(i, self.n_modes);
+                    self.t60.swap(i, self.n_modes);
                     self.modes[self.n_modes].reset();
                 } else {
                     i += 1;
@@ -986,6 +1143,7 @@ impl ModalVoice {
         self.noise_bp.reset();
         self.n_modes = 0;
         self.n_body = 0;
+        self.bend = 1.0;
         self.noise_env = 0.0;
         self.noise_gain = 0.0;
         self.trem_phase = 0.0;
@@ -1109,7 +1267,22 @@ mod tests {
             }
             assert!(v.is_active(), "{} died before note_off", kind.name());
             v.note_off();
-            let limit = (sr * 10.0) as usize;
+            // ⛔⛔ **BUDGETED FROM THE INSTRUMENT'S OWN RING, NOT A FLAT TEN
+            // SECONDS — AND THE FLAT ONE WAS ENCODING A BUG.** This asserted
+            // that every kind retires within 10 s of note_off, which a gong
+            // specified at `base_t60: 10.0` can only do if something is cutting
+            // it short. Something was: nine undamped kinds were being dampened
+            // anyway, so a tower bell tuned for nine seconds went quiet in 3.2.
+            // Fixing that made this test fail, which is the test doing its job
+            // in reverse — it had been passing *because* of the defect.
+            //
+            // ⚠ **2.5x + 3 s covers the SLOWEST mode, not the fundamental.** A
+            // church bell's hum carries `dmul` 1.7, so its real T60 is 15.3 s
+            // and reaching `SILENCE` (-76 dB) takes about 19. What the test is
+            // for is that a voice cannot ring *forever* and leak polyphony;
+            // `engines_release_their_voices` holds the harder 30 s line over
+            // the whole voice path.
+            let limit = (sr * (kind_spec(kind).base_t60 * 2.5 + 3.0)) as usize;
             let mut i = 0;
             while v.is_active() && i < limit {
                 v.render(&p);
@@ -1120,6 +1293,147 @@ mod tests {
                 "{} still active {:.1}s after note_off",
                 kind.name(),
                 i as f32 / sr
+            );
+        }
+    }
+
+    /// ⛔⛔ **WHICH INSTRUMENTS HAVE A DAMPER, STATED ONCE AND CHECKED BOTH
+    /// WAYS.**
+    ///
+    /// Mike, 2026-09-10: *"ensuring that the bells sounded ultra-realistic for
+    /// all genres, not like a toy buzzing."* A church bell rang 3.24 s where
+    /// its mode bank is tuned for nine, because `note_off` engaged a damper it
+    /// does not have.
+    ///
+    /// ⚠ **One table over ALL fourteen kinds, not two hand-kept lists.** The
+    /// first cut of this gate was two tests over two lists that between them
+    /// covered ten — and the four they missed (music box, marimba, xylophone,
+    /// kalimba) were four more of the same defect. A single exhaustive table
+    /// cannot leave a kind unclassified, and `ModalKind::ALL` below makes
+    /// forgetting one a failure rather than a silence.
+    #[test]
+    fn every_kind_is_damped_or_not_on_purpose() {
+        /// `true` where a player can physically stop the sound by releasing:
+        /// a vibraphone pedal, a celesta damper, a hand on a timpano, a
+        /// handbell against a chest, an orchestral chime's damper bar.
+        /// Everything else rings until it stops.
+        const DAMPED: &[(ModalKind, bool)] = &[
+            (ModalKind::ChurchBell, false),
+            (ModalKind::TubularBell, true),
+            (ModalKind::HandBell, true),
+            (ModalKind::Glockenspiel, false),
+            (ModalKind::Celesta, true),
+            (ModalKind::MusicBox, false),
+            (ModalKind::Marimba, false),
+            (ModalKind::Xylophone, false),
+            (ModalKind::Vibraphone, true),
+            (ModalKind::Kalimba, false),
+            (ModalKind::Steelpan, false),
+            (ModalKind::Gong, false),
+            (ModalKind::Handpan, false),
+            (ModalKind::Timpani, true),
+        ];
+
+        assert_eq!(
+            DAMPED.len(),
+            ModalKind::ALL.len(),
+            "a ModalKind was added without saying whether it has a damper"
+        );
+        for &kind in ModalKind::ALL {
+            let want = DAMPED
+                .iter()
+                .find(|(k, _)| *k == kind)
+                .unwrap_or_else(|| panic!("{} is not in the damper table", kind.name()))
+                .1;
+            let spec = kind_spec(kind);
+            assert_eq!(
+                spec.damper.is_some(),
+                want,
+                "{}: the table says it {} a damper, its spec says it {}",
+                kind.name(),
+                if want { "has" } else { "does not have" },
+                if spec.damper.is_some() {
+                    "does"
+                } else {
+                    "does not"
+                }
+            );
+            // ⚠ **And a damper has to actually shorten the sound**, or it is
+            // one in name only — which is how the church bell's five seconds
+            // looked before anybody measured it.
+            if let Some(t60) = spec.damper {
+                assert!(
+                    t60 < spec.base_t60,
+                    "{} has a damper that is slower than its own ring                      ({t60:.2}s against {:.2}s), so releasing the key does                      nothing a listener could hear",
+                    kind.name(),
+                    spec.base_t60
+                );
+            }
+        }
+    }
+
+    /// ⛔⛔ **"THE KEY CAME UP" AND "STOP NOW" ARE DIFFERENT QUESTIONS.**
+    ///
+    /// An undamped kind must ignore the first and obey the second. Answering
+    /// both with the damper is what left a gong ringing through an
+    /// all-notes-off; answering neither would put the damper back on a tower
+    /// bell. Both halves are asserted, over every kind.
+    #[test]
+    fn a_key_release_is_not_a_panic() {
+        let sr = 48_000.0;
+        /// Level after `secs` of rendering, as a fraction of the level while
+        /// the note was sounding.
+        fn ran(v: &mut ModalVoice, p: &ModalParams, secs: f32, sr: f32) -> f32 {
+            let mut loud = 0.0f32;
+            for _ in 0..(sr as usize / 4) {
+                loud = loud.max(v.render(p).abs());
+            }
+            let mut after = 0.0f32;
+            for _ in 0..((secs * sr) as usize) {
+                v.render(p);
+            }
+            for _ in 0..2048 {
+                after = after.max(v.render(p).abs());
+            }
+            if loud <= 1.0e-6 {
+                0.0
+            } else {
+                after / loud
+            }
+        }
+
+        for &kind in ModalKind::ALL {
+            let p = ModalParams::for_kind(kind);
+            let spec = kind_spec(kind);
+
+            // 1. A key release. An undamped kind must be barely affected.
+            let mut v = ModalVoice::new(sr);
+            let mut rng = Rng::new(7);
+            v.note_on(220.0, 1.0, &p, &mut rng);
+            let mut released = ModalVoice::new(sr);
+            let mut rng2 = Rng::new(7);
+            released.note_on(220.0, 1.0, &p, &mut rng2);
+            released.note_off();
+            let free = ran(&mut v, &p, 0.4, sr);
+            let after_key = ran(&mut released, &p, 0.4, sr);
+            if spec.damper.is_none() && free > 0.02 {
+                assert!(
+                    after_key > free * 0.7,
+                    "{} has no damper, but letting go took it from {free:.4}                      to {after_key:.4} — a key release is not a stop",
+                    kind.name()
+                );
+            }
+
+            // 2. A panic. EVERY kind must go quiet, damper or not.
+            let mut panicked = ModalVoice::new(sr);
+            let mut rng3 = Rng::new(7);
+            panicked.note_on(220.0, 1.0, &p, &mut rng3);
+            panicked.silence();
+            let after_panic = ran(&mut panicked, &p, 0.4, sr);
+            assert!(
+                after_panic < 0.02,
+                "{} was still at {after_panic:.4} of its playing level 0.4 s                  after a panic",
+                kind.name()
             );
         }
     }

@@ -4712,20 +4712,205 @@ fn room_needs(project: tauri::State<'_, Project>) -> Result<Vec<ronin_app::Wante
 /// ⛔⛔ **THE SPLIT SHEET — WHO WROTE WHAT** — TASK-115A, the caller half.
 ///
 /// ▶ `build-prompts-guide.md` § F-03, FR-C13. ⚠ **This returns an EMPTY sheet
-/// on purpose and TASK-115 fills it in.** `crates/ronin-ledger` had been a
+/// on purpose and TASK-115 filled it in.** `crates/ronin-ledger` had been a
 /// workspace member with no dependant since the first commit — 24 lines whose
 /// only test compared a string constant against itself — and this project has
 /// shipped a finished, tested mechanism with no caller often enough that the
-/// order is now deliberate: **the seam to the screen is proven first, red then
-/// green, and the derivation lands into a path that is already known to work.**
+/// order was deliberate: **the seam to the screen was proven first, red then
+/// green, and the derivation landed into a path already known to work.**
 ///
-/// ⚠ **`derived: false` is the honest answer, not a placeholder.** An empty
-/// sheet could mean *the derivation has not run* or *it ran and found nobody*,
-/// and a producer reading a credit document has to be able to tell those apart.
-/// [`ronin_ledger::SplitSheet::empty`] says the first in the type.
+/// # ⛔⛔ THE SHEET IS DERIVED FROM THE LOG, EVERY TIME IT IS ASKED FOR
+///
+/// ⚠ **Nothing is cached and nothing is stored.** § F-03: *"never re-enter
+/// anything by hand into the derived columns."* ▶ A cached sheet is a second
+/// record of authorship that can disagree with the log, and the log is the one
+/// four other features already read.
+///
+/// ⛔ **An undo is a normal operation in that log**, so the derivation nets the
+/// undone set out first — see `ronin_ledger`'s header. A count of edits would
+/// credit a producer for work they took back and report it in a document people
+/// sign.
+///
+/// ⚠ `derived: true` now, always: this ran. *"Nobody contributed"* and *"not
+/// derived yet"* stay different sentences, and only `SplitSheet::empty` says the
+/// second one.
+/// ⛔ **`(async)`, and it matters more now than it did.** ⚠ A synchronous command
+/// runs on the UI thread. ▶ This one was synchronous while it answered a
+/// constant; it now walks the whole operation log under the session lock, and
+/// `OperationLog` has no cap — so on an FR-013-scale project that is hundreds of
+/// thousands of entries, at the moment a second peer joins.
 #[tauri::command(async)]
-fn split_sheet() -> ronin_ledger::SplitSheet {
-    ronin_ledger::SplitSheet::empty()
+fn split_sheet(project: tauri::State<'_, Project>) -> Result<ronin_ledger::SplitSheet, String> {
+    with_session(&project, |session| {
+        ronin_ledger::derive(session.project().log().operations())
+    })
+}
+
+/// ⛔⛔ **WHICH CHANNEL EACH AUTHOR SPEAKS ON** — TASK-115.
+///
+/// ▶ **The join the Split Sheet needed and could not have.** The log is keyed
+/// by `AuthorId`; the roster, the colours and the handles are keyed by `PeerId`.
+/// Until TASK-112A built the binding, nothing in this product connected the two,
+/// so a sheet derived from the log could only have printed raw UUIDs.
+///
+/// ⚠ **For a LABEL, never for a permission.** A handle is typed by the person
+/// it names and nothing can verify it — there is no account and no signalling
+/// server. ⛔ The roster already says so on screen and the sheet inherits that
+/// caveat; every rule in this product keys on the channel directly so that no
+/// decision ever passes through a name.
+#[tauri::command]
+fn split_sheet_channels(
+    project: tauri::State<'_, Project>,
+) -> Result<Vec<(String, String)>, String> {
+    with_session(&project, |session| {
+        session
+            .channels()
+            .into_iter()
+            .map(|(author, peer)| (author.to_string(), peer.to_string()))
+            .collect()
+    })
+}
+
+/// ⛔⛔ **HAND A TRACK TO A PEER** — TASK-112, FR-C10, § F-02.
+///
+/// ▶ *"While held, they are the **only** writer for that scope."* ⚠ Including
+/// this producer, whose own edits to that track are refused from the moment this
+/// returns — see `Session::commit`.
+///
+/// ⛔ **A grant binds only the machine that issued it.** Peer C granting peer O's
+/// track away changes nothing on O's machine; that is what stops a grant being a
+/// denial of service in a room with no accounts.
+#[tauri::command]
+fn takeover_grant(
+    project: tauri::State<'_, Project>,
+    track: String,
+    holder: String,
+) -> Result<Vec<ronin_project::takeover::Grant>, String> {
+    let track = parse_track(&track)?;
+    // ⛔ **A peer id, because that is what the roster holds.** ⚠ Bounded rather
+    // than validated into real-or-fake: the sidecar's `check_address` already
+    // refuses anything that is not sixteen hex, and a second, looser opinion
+    // here would be a rule that disagrees with the one that is enforced.
+    let holder = ronin_project::peer::PeerId::new(&holder);
+    with_session(&project, |session| {
+        session.grant(track, holder);
+        session.grants()
+    })
+}
+
+/// ⛔⛔ **TAKE IT BACK** — § F-02: *"revoke is one key and instant."*
+///
+/// ⚠ **At the current Lamport stamp, not at an instant.** An operation the
+/// holder minted before they could have known about this still lands; one minted
+/// after does not. ▶ Refusing everything in flight would cost the holder a strike
+/// for the speed of light, and three strikes disconnects them.
+#[tauri::command]
+fn takeover_revoke(
+    project: tauri::State<'_, Project>,
+    track: String,
+) -> Result<Vec<ronin_project::takeover::Grant>, String> {
+    let track = parse_track(&track)?;
+    with_session(&project, |session| {
+        session.revoke(track);
+        session.grants()
+    })
+}
+
+/// ⛔ **What is handed out right now**, for the panel and the track rails.
+#[tauri::command]
+fn takeover_grants(
+    project: tauri::State<'_, Project>,
+) -> Result<Vec<ronin_project::takeover::Grant>, String> {
+    with_session(&project, |session| session.grants())
+}
+
+/// ⛔⛔ **A PEER WHO HAS GONE HOLDS NOTHING** — § F-02: *"never leave a grant live
+/// after the holder disconnects."*
+///
+/// ▶ Called from the room's one departure hook, which is already the single
+/// function reached by `bye`, by a dead channel and by three strikes. ⚠ Without
+/// it, everybody leaves and this producer is locked out of their own project for
+/// the rest of the session.
+///
+/// ⛔ **And it forgets who that channel was**, so a peer id the sidecar later
+/// mints for somebody else does not inherit a stranger's grants.
+#[tauri::command]
+fn takeover_release(
+    project: tauri::State<'_, Project>,
+    peer: String,
+) -> Result<Vec<ronin_project::takeover::Grant>, String> {
+    // ⛔ **THE CHANNEL, NOT AN AUTHOR.** ▶ The page has never held an
+    // `AuthorId` for anybody — the roster, the cursors and the handles are all
+    // keyed by `PeerId` — so this takes the id the transport knows and lets
+    // `Session` resolve it through the binding it already keeps.
+    let peer = ronin_project::peer::PeerId::new(&peer);
+    with_session(&project, |session| {
+        session.release_peer(&peer);
+        session.grants()
+    })
+}
+
+/// ⛔⛔ **BEGIN A BATTLE** — TASK-114, § F-01.
+///
+/// ⚠ **`order` is a list of channels**, in the turn order, and it is fixed for
+/// the whole battle. ▶ That immutability is what makes the design convergent:
+/// nothing is claimed, nothing is yielded, and *"whose turn it is"* and *"inside
+/// their range"* are the same predicate. See `ronin_project::kumite`'s header
+/// for why a wall clock cannot be the enforcement boundary.
+///
+/// ⛔ **A battle binds only the machine that opened it**, exactly as a Takeover
+/// grant does — nothing here decodes one off the wire.
+///
+/// # Errors
+/// A sentence when the battle could not work: no peers, no rounds, or more
+/// turns than one arena may hold.
+#[tauri::command]
+fn kumite_start(
+    project: tauri::State<'_, Project>,
+    order: Vec<String>,
+    origin: String,
+    bars_per_turn: u32,
+    rounds: u32,
+) -> Result<Vec<ronin_project::kumite::Turn>, String> {
+    // ⚠ Ticks arrive as a string: a `u64` tick can exceed what JSON's number
+    // type carries exactly, and this project sends them as text everywhere else
+    // for that reason.
+    let origin: u64 = origin
+        .parse()
+        .map_err(|_| "that is not a position on the timeline".to_owned())?;
+    let order: Vec<ronin_project::peer::PeerId> = order
+        .iter()
+        .map(|said| ronin_project::peer::PeerId::new(said))
+        .collect();
+    // ⚠ `?` twice: the outer is the lock, the inner is the battle refusing to
+    // start. Two failures with two sentences, not one collapsed into the other.
+    with_session(&project, |session| {
+        if session.open_battle(order, origin, bars_per_turn, rounds) {
+            Ok(session.schedule())
+        } else {
+            Err("a battle needs at least one producer, one bar and one round".to_owned())
+        }
+    })?
+}
+
+/// ⛔ **Over.** ⚠ Everything written during the battle stays written — a battle
+/// is a permission, not a container.
+#[tauri::command]
+fn kumite_stop(
+    project: tauri::State<'_, Project>,
+) -> Result<Vec<ronin_project::kumite::Turn>, String> {
+    with_session(&project, |session| {
+        session.close_battle();
+        session.schedule()
+    })
+}
+
+/// ⛔ **Every window, for the ruler and the panel.** ⚠ Empty when none is running.
+#[tauri::command]
+fn kumite_schedule(
+    project: tauri::State<'_, Project>,
+) -> Result<Vec<ronin_project::kumite::Turn>, String> {
+    with_session(&project, |session| session.schedule())
 }
 
 /// ⛔⛔ **THE PRODUCER SAYS WHETHER THE ROOM MAY USE A DEVICE** — TASK-109A.
@@ -5854,6 +6039,7 @@ fn sync_admit(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
     raw: String,
+    from: String,
 ) -> Result<ronin_app::Admitted, String> {
     // ⚠ **The library, so a sample a peer drags in mid-session is looked for the
     // moment it lands.** ⛔ `Session::admit` no longer does the search itself —
@@ -5866,7 +6052,10 @@ fn sync_admit(
         .unwrap_or_default();
     let outcome = with_session(&project, |session| {
         session.set_library(library);
-        session.admit(&raw)
+        // ⛔⛔ **THE CHANNEL IT ARRIVED ON** — TASK-112A. ▶ `operation.author` is
+        // a field the sender chose; this is not. Every permission the validator
+        // checks is keyed on the binding between the two.
+        session.admit(&ronin_project::peer::PeerId::new(&from), &raw)
     })?;
     // ⛔⛔ **THE SEARCH HAPPENS HERE, OUTSIDE THE LOCK** — TASK-116A, and for the
     // same reason as `room_adopt_snapshot` above. ⚠ This path is the worse of the
@@ -5892,9 +6081,19 @@ fn sync_admit(
         // peer was dropped on their third edit, silently, with the roster simply
         // losing a member. `SessionError`'s own doc drew the distinction and the
         // seam threw it away.
-        Err(error @ ronin_app::session::SessionError::Sync(_)) => {
-            Ok(ronin_app::Admitted::refused(error.to_string()))
-        }
+        // ⛔⛔ **AND THE STRIKE IS DERIVED FROM THE TYPE, NOT FROM THE VARIANT
+        // NAMED HERE** — TASK-112/114's cleanup pass.
+        //
+        // ⚠ **This used to be `matches!(SessionError::Sync(_))`**, which was right
+        // when every `SyncError` meant *malformed or forged*. ▶ TASK-112 and
+        // TASK-114 then added five **permission** outcomes to that same enum —
+        // and a peer whose countdown says the buzzer has not gone yet, or whose
+        // grant was revoked a moment ago, started collecting strikes for
+        // behaving exactly as designed. Three of them disconnects.
+        //
+        // ⛔ `is_hostile` is an exhaustive match with no `_` arm, so a sixth
+        // refusal cannot land on the strike counter by default.
+        Err(error) if error.is_hostile() => Ok(ronin_app::Admitted::refused(error.to_string())),
         Err(error) => Ok(ronin_app::Admitted::failed(error.to_string())),
     }
 }
@@ -8196,6 +8395,14 @@ fn main() {
             room_adopt_snapshot,
             room_needs,
             split_sheet,
+            takeover_grant,
+            takeover_revoke,
+            takeover_grants,
+            takeover_release,
+            split_sheet_channels,
+            kumite_start,
+            kumite_stop,
+            kumite_schedule,
             media_consent_set,
             media_consent,
             room_takes_to_send,

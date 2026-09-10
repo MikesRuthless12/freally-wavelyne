@@ -59,10 +59,13 @@
 //! caller is what owns the connection; what this module owes is that a refusal
 //! is **distinguishable** and never a panic.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use crate::id::AuthorId;
+use crate::kumite::{Battle, ClipSpans, Verdict as TurnVerdict};
 use crate::op::{Operation, Target};
+use crate::peer::{Binding, Claim, PeerId};
+use crate::takeover::{Grants, TrackLookup, Verdict as GrantVerdict};
 
 /// ⛔ **The largest operation this will accept from a peer, or send to one.**
 ///
@@ -191,10 +194,62 @@ pub enum SyncError {
     /// promise TASK-106 exists to keep.
     #[error("an operation cannot arrive claiming to be from this machine")]
     Impersonation,
+    /// ⛔⛔ **A CHANNEL CLAIMING TO BE SOMEBODY IT ALREADY SAID IT WAS NOT.**
+    ///
+    /// ▶ TASK-112A. `Impersonation` above refuses only a peer claiming to be
+    /// *this machine*; it never stopped one stamping a **third party's**
+    /// `AuthorId` on an operation. ⚠ Without this, a Takeover grant, a Kumite
+    /// turn and a Split Sheet credit are all forgeable in one line, because the
+    /// only thing they can be keyed on is a JSON field the sender chose.
+    ///
+    /// ▶ The channel a message arrived on is the only identity a room has — see
+    /// `crate::peer` for what first-writer-wins does and does not buy.
+    #[error("that channel already belongs to somebody else")]
+    WrongAuthor,
+    /// ⛔⛔ **THIS TRACK IS HELD BY SOMEBODY ELSE** — TASK-112, § F-02.
+    ///
+    /// ⚠ *"While held, they are the only writer for that scope"* — **including
+    /// the owner, who sees their own edits refused.**
+    #[error("that track is handed over and somebody else is holding it")]
+    OutsideYourScope,
+    /// ⛔⛔ **AN EDIT THAT CANNOT BE PLACED ON A TRACK, WHILE A GRANT IS LIVE.**
+    ///
+    /// ▶ A `MidiSource` is shared across placements, so a note edit inside a
+    /// track grant could reach a track nobody granted. ⚠ § F-02: *"never let a
+    /// grant span more than its scope."* Refused, and named, rather than
+    /// silently allowed — owner's decision, 2026-09-09.
+    #[error("that edit could be on a handed-over track and there is no way to tell")]
+    Unscopable,
+    /// ⛔⛔ **THE BARS BELONG TO SOMEBODY ELSE'S TURN** — TASK-114, § F-01.
+    ///
+    /// ⚠ Not a strike-worthy forgery and not a bug: a peer whose clock says the
+    /// buzzer has not gone yet will send this, and the answer is that the write
+    /// is refused, not that they are hostile. ▶ The countdown is display; the
+    /// window is the rule.
+    #[error("those bars are not this turn's")]
+    NotYourBars,
+    /// ⛔ **A clip edit whose window cannot be decided.**
+    ///
+    /// ⚠ Named rather than silently allowed, for the reason
+    /// [`Self::Unscopable`] is: a permission that fails open is not one.
+    #[error("that clip cannot be placed in a turn")]
+    Unplaceable,
     /// ⚠ An operation with nothing in it. ⛔ Not harmless: it would take a slot
     /// on an undo stack and undo nothing, which reads as a broken `Ctrl+Z`.
     #[error("that operation changes nothing")]
     Empty,
+    /// ⛔⛔ **THE SENDER'S OWN CLOCK WENT BACKWARDS.**
+    ///
+    /// ⚠ Impossible for an honest peer — a Lamport clock strictly increases for
+    /// one node, and the channel is ordered. ▶ Reusing a stamp is how a revoked
+    /// holder kept writing a track they no longer held.
+    #[error("that operation reuses stamp {stamp}; this channel has already spent {spent}")]
+    StampReused {
+        /// What the operation claimed.
+        stamp: u64,
+        /// The highest this channel has already used.
+        spent: u64,
+    },
     /// ⛔⛔ **A stamp impossibly far ahead of this machine's clock.** See
     /// [`MAX_LAMPORT_LEAP`] for what accepting one does, and for how long.
     #[error("that operation is stamped {stamp}, and this room has only reached {clock}")]
@@ -250,6 +305,98 @@ impl Verdict {
 pub struct Sync {
     /// The last stamp applied at each target.
     written: HashMap<Target, Stamp>,
+    /// ⛔⛔ **WHICH AUTHOR EACH CHANNEL BELONGS TO** — TASK-112A.
+    ///
+    /// ⚠ **Here rather than in `Session`** because it is learned from the
+    /// traffic this type already reads, and a copy kept beside it would be a
+    /// second opinion about identity that could disagree with the one enforcing
+    /// it. ▶ `Sync::new()` on every room change takes it with them, which is
+    /// correct: peer ids are per session.
+    binding: Binding,
+    /// ⛔⛔ **THE HIGHEST STAMP EACH CHANNEL HAS SPENT** — the cleanup pass.
+    ///
+    /// ▶ **A Lamport stamp is a number the sender chose**, and every permission
+    /// in this crate is decided against it: `Grant::live_at` asks *"is this at or
+    /// below the revoke?"*, and `Battle` windows are read at it. ⚠ So a revoked
+    /// holder simply kept stamping every operation at `revoked_at` and went on
+    /// writing the track for ever — and could **binary-search** the revoke stamp
+    /// with unlimited probes, because a scope refusal is deliberately not a
+    /// strike.
+    ///
+    /// ⛔ **A Lamport clock never goes backwards for one node.** A peer's own
+    /// stamps strictly increase, and `Kind::Op` arrives on an ordered data
+    /// channel — so this costs an honest peer nothing and closes the whole
+    /// choose-your-own-stamp class at once, rather than one permission at a time.
+    ///
+    /// ⚠ Keyed by channel, not by author: peer ids are per session, so a
+    /// reconnect starts clean.
+    spent: BTreeMap<PeerId, u64>,
+}
+
+/// ⛔⛔ **EVERYTHING THE VALIDATOR NEEDS BESIDES THE OPERATION ITSELF.**
+///
+/// ▶ **One value, shaped once, deliberately.** `Sync::admit` has exactly one
+/// production caller, so adding a parameter is a compile error at one site — but
+/// TASK-114's turn table is coming to the same check, and changing this
+/// function's signature twice would mean threading a second parameter through
+/// the whole seam a second time. ⚠ A field added to this struct is a one-file
+/// change; a parameter added to `admit` is not.
+pub struct Permissions<'a> {
+    /// ⛔ What this machine has handed to whom — TASK-112.
+    pub grants: &'a Grants,
+    /// ⚠ How a clip is resolved to its track. See `takeover::TrackLookup`.
+    pub tracks: &'a dyn TrackLookup,
+    /// ⛔ Whose bars are whose — TASK-114. ⚠ `Battle::default()` is *no battle*,
+    /// so a room that has never opened one is unaffected.
+    pub battle: &'a Battle,
+    /// ⚠ Where a clip sits, for the windows an edit touches that its own bytes
+    /// do not carry. See `kumite::ClipSpans`.
+    pub clips: &'a dyn ClipSpans,
+}
+
+impl SyncError {
+    /// ⛔⛔ **IS THIS THE PEER'S FAULT, OR JUST A NO?**
+    ///
+    /// ▶ **Three strikes disconnects a peer**, and until this existed *every*
+    /// `SyncError` was a strike. ⚠ That is right for a forgery and wrong for a
+    /// permission: a peer whose countdown says the buzzer has not gone yet will
+    /// send a write outside their bars — the clock is deliberately **not**
+    /// synchronised, so that is the expected case, not misbehaviour — and they
+    /// were disconnected on the third one.
+    ///
+    /// ⛔ **This is the same defect one layer up, wearing a different coat.**
+    /// `main.rs` and `seam.ts` both carry long comments about having stopped
+    /// treating `ApplyError` as a strike, for exactly this reason: *"the peer was
+    /// dropped on their third edit, silently, and the roster just lost a
+    /// member."* ▶ Five permission outcomes were then added on the strike side of
+    /// that very split.
+    ///
+    /// ⚠ **Exhaustive on purpose, with no `_` arm.** A sixth refusal added later
+    /// does not compile until somebody has decided which of these two things it
+    /// is — which is the only way this stays right.
+    #[must_use]
+    pub const fn is_hostile(&self) -> bool {
+        match self {
+            // ⛔ Malformed, oversized, or claiming to be somebody else. ▶ None of
+            // these is reachable by a peer running this build in good faith.
+            Self::TooLarge { .. }
+            | Self::Malformed
+            | Self::TooManyEdits { .. }
+            | Self::Impersonation
+            | Self::WrongAuthor
+            | Self::Empty
+            | Self::StampReused { .. }
+            | Self::FromTheFuture { .. } => true,
+
+            // ✅ **A NO, NOT A FORGERY.** ▶ The write is refused and the peer
+            // stays. Every one of these is reachable by an honest peer: a grant
+            // revoked a moment ago, a turn boundary crossed by the length of a
+            // network hop, a note edit inside a source that cannot be placed.
+            Self::OutsideYourScope | Self::Unscopable | Self::NotYourBars | Self::Unplaceable => {
+                false
+            }
+        }
+    }
 }
 
 impl Sync {
@@ -275,6 +422,41 @@ impl Sync {
         }
     }
 
+    /// ⛔⛔ **WHICH CHANNEL EACH AUTHOR SPEAKS ON** — TASK-115.
+    ///
+    /// ▶ **The mapping the Split Sheet needed and could not have.** The log is
+    /// keyed by `AuthorId`; the roster, the colours and the handles are keyed by
+    /// `PeerId`, and until TASK-112A nothing in this product joined the two — so
+    /// a sheet derived from the log could only ever have printed raw UUIDs.
+    ///
+    /// ⚠ **This is for a LABEL, never for a permission.** A handle is typed by
+    /// the person it names and nothing can verify it; the roster says so on
+    /// screen and the sheet inherits that caveat. ⛔ Every rule in this crate
+    /// keys on the channel directly — see `takeover` — precisely so that no
+    /// decision ever passes through a name.
+    #[must_use]
+    pub fn channels(&self) -> Vec<(AuthorId, PeerId)> {
+        self.binding.channels()
+    }
+
+    /// ⛔⛔ **A PEER WHO HAS GONE TAKES THEIR IDENTITY WITH THEM** — TASK-112A.
+    ///
+    /// ⚠ **Peer ids are minted per session**, so keeping the row would let an id
+    /// the sidecar later hands to somebody else inherit a stranger's `AuthorId`.
+    ///
+    /// ⚠ **It used to answer who they were and nothing read it.** ▶ That was
+    /// written when a grant was keyed on an `AuthorId` and releasing one needed
+    /// the lookup; grants are keyed on the channel now, so the answer had no
+    /// consumer — and a return value nobody reads is a claim about a caller that
+    /// does not exist.
+    pub fn forget(&mut self, peer: &PeerId) {
+        self.binding.forget(peer);
+        // ⚠ And the clock they had spent. ▶ Peer ids are minted per session, so a
+        // recycled id must not inherit a stranger's high-water mark and find
+        // every one of its own stamps refused.
+        self.spent.remove(peer);
+    }
+
     /// ⛔⛔ **A RUN OF BYTES FROM A PEER BECOMES AN OPERATION, OR A REFUSAL.**
     ///
     /// `me` is this machine's author id. The log's clock is moved on by whatever
@@ -283,7 +465,14 @@ impl Sync {
     /// # Errors
     /// [`SyncError`], one variant per reason. ⚠ Never a panic: this is the
     /// function a hostile peer reaches.
-    pub fn admit(&mut self, raw: &str, me: AuthorId, clock: u64) -> Result<Verdict, SyncError> {
+    pub fn admit(
+        &mut self,
+        raw: &str,
+        from: &PeerId,
+        me: AuthorId,
+        clock: u64,
+        permissions: Permissions<'_>,
+    ) -> Result<Verdict, SyncError> {
         // ⛔ **Length first, before the parser is handed anything.**
         if raw.len() > MAX_MESSAGE_BYTES {
             return Err(SyncError::TooLarge {
@@ -311,6 +500,69 @@ impl Sync {
         }
         if operation.author == me {
             return Err(SyncError::Impersonation);
+        }
+
+        // ⛔⛔ **WHO ACTUALLY SENT THIS** — TASK-112A, and every permission below
+        // is worthless without it.
+        //
+        // ▶ `operation.author` is a JSON field the sender chose. `from` is the
+        // channel it physically arrived on, and `Kind::Op` is non-relayable, so
+        // `Envelope::route` already guarantees the two describe the same hop.
+        // ⚠ First-writer-wins: a channel may introduce itself once and may never
+        // rename itself. See `crate::peer` for the exact bound.
+        if self.binding.check(from, operation.author) == Claim::Contradicts {
+            return Err(SyncError::WrongAuthor);
+        }
+
+        // ⛔⛔ **AND THE SENDER'S OWN CLOCK MAY NOT GO BACKWARDS.**
+        //
+        // ⚠ **Every permission below is decided against `operation.lamport`**,
+        // which is a number the sender chose. ▶ Without this, a holder whose
+        // grant was revoked at stamp N keeps stamping N and keeps writing — and
+        // probes for N at no cost, because a scope refusal is not a strike.
+        //
+        // ⛔ **Hostile, not a permission refusal.** A peer's own Lamport clock
+        // strictly increases by construction and the channel is ordered, so no
+        // honest build can produce this.
+        match self.spent.get(from) {
+            Some(spent) if operation.lamport <= *spent => {
+                return Err(SyncError::StampReused {
+                    stamp: operation.lamport,
+                    spent: *spent,
+                });
+            }
+            _ => {}
+        }
+
+        // ⛔⛔ **THE SCOPE CHECK, HERE AND NOT LOWER DOWN** — TASK-112, § F-02.
+        //
+        // ⚠ **Before the clock block below**, for the reason that block's own
+        // comment gives: the caller advances the clock from the verdict, so a
+        // check that ran afterwards would have already done the damage it was
+        // there to prevent.
+        match permissions
+            .grants
+            .verdict(&operation, from, operation.lamport, permissions.tracks)
+        {
+            GrantVerdict::Free | GrantVerdict::Held => {}
+            GrantVerdict::Outside => return Err(SyncError::OutsideYourScope),
+            GrantVerdict::Unscopable => return Err(SyncError::Unscopable),
+        }
+
+        // ⛔⛔ **AND WHOSE BARS THESE ARE** — TASK-114, § F-01.
+        //
+        // ⚠ **Beside the scope check, not folded into it**, because they answer
+        // different questions and can both be running: a producer may hold a
+        // Takeover grant on a track *and* be inside a battle. ▶ Both are pure
+        // functions of the operation and the tables — see `kumite`'s header for
+        // why the clock is not consulted and never can be.
+        match permissions
+            .battle
+            .verdict(&operation, from, permissions.clips)
+        {
+            TurnVerdict::Free | TurnVerdict::Yours => {}
+            TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
+            TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
         }
         // ⛔⛔ **A STAMP FROM THE FUTURE IS REFUSED BEFORE THE CLOCK SEES IT.**
         // ⚠ Before, because the caller advances the clock from the verdict — so
@@ -345,6 +597,10 @@ impl Sync {
             return Ok(Verdict::Superseded(Box::new(operation)));
         }
 
+        // ⚠ **The channel has now spent this stamp**, whatever the verdict below
+        // makes of the operation: a refused operation still proves the sender's
+        // clock has passed that point.
+        self.spent.insert(from.clone(), operation.lamport);
         self.wrote(&operation);
         Ok(Verdict::Apply(Box::new(operation)))
     }
@@ -383,6 +639,67 @@ impl Sync {
 
 #[cfg(test)]
 mod tests {
+    /// ⛔ **THE SENDER, FOR TESTS THAT ARE NOT ABOUT SENDERS** — TASK-112A.
+    ///
+    /// ⚠ Every case below predates the channel being plumbed through, and none
+    /// of them is about identity or permission. ▶ This keeps them measuring what
+    /// they were written to measure; `takeover_identity.rs` and
+    /// `takeover_scope.rs` are where the new rules are actually driven.
+    ///
+    /// ⛔ **A free function rather than a `Sync` method.** A test-only method on
+    /// the type would be a second door into the validator, and the whole point of
+    /// TASK-112A is that there is exactly one.
+    fn admit_from_anybody(
+        sync: &mut Sync,
+        raw: &str,
+        me: crate::id::AuthorId,
+        clock: u64,
+    ) -> Result<Verdict, SyncError> {
+        struct NoClips;
+        impl crate::takeover::TrackLookup for NoClips {
+            fn track_of_clip(&self, _clip: crate::id::ClipId) -> Option<crate::id::TrackId> {
+                None
+            }
+        }
+        impl crate::kumite::ClipSpans for NoClips {
+            fn span_of_clip(&self, _clip: crate::id::ClipId) -> Option<(u64, u64)> {
+                None
+            }
+        }
+        let grants = crate::takeover::Grants::default();
+        // ⚠ No battle either: these cases are about ordering and bounds, not
+        // about turns — `kumite_windows.rs` is where those are driven.
+        let battle = crate::kumite::Battle::default();
+        // ⛔⛔ **ONE CHANNEL PER AUTHOR, WHICH IS WHAT A REAL ROOM HAS.**
+        //
+        // ⚠ A single fixed channel would push two different authors down one
+        // connection, and the binding would correctly refuse the second — so
+        // four ordering tests would go red for a reason that has nothing to do
+        // with ordering. ▶ Deriving the channel from the author models the
+        // arrangement the transport actually produces.
+        let channel = serde_json::from_str::<serde_json::Value>(raw)
+            .ok()
+            .and_then(|parsed| {
+                parsed
+                    .get("author")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned)
+            })
+            .unwrap_or_else(|| "unparseable".to_owned());
+        sync.admit(
+            raw,
+            &crate::peer::PeerId::new(&channel),
+            me,
+            clock,
+            Permissions {
+                grants: &grants,
+                tracks: &NoClips,
+                battle: &battle,
+                clips: &NoClips,
+            },
+        )
+    }
+
     use super::*;
     use crate::id::TrackId;
     use crate::op::{Edit, OpKind, TrackField, Value};
@@ -428,7 +745,7 @@ mod tests {
         let text = Sync::publish(&sent).expect("publishes");
 
         let mut sync = Sync::new();
-        let verdict = sync.admit(&text, me, 0).expect("admits");
+        let verdict = admit_from_anybody(&mut sync, &text, me, 0).expect("admits");
         assert_eq!(applied(&verdict), Some(&sent));
     }
 
@@ -441,23 +758,39 @@ mod tests {
 
         // Peer A hears them in order.
         let mut a = Sync::new();
-        let first = a
-            .admit(&Sync::publish(&early).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
-        let second = a
-            .admit(&Sync::publish(&late).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
+        let first = admit_from_anybody(
+            &mut a,
+            &Sync::publish(&early).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
+        let second = admit_from_anybody(
+            &mut a,
+            &Sync::publish(&late).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(applied(&first).is_some());
         assert_eq!(applied(&second).map(|op| op.lamport), Some(7));
 
         // ⛔ Peer B hears them backwards, and the older one is dropped.
         let mut b = Sync::new();
-        let first = b
-            .admit(&Sync::publish(&late).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
-        let second = b
-            .admit(&Sync::publish(&early).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
+        let first = admit_from_anybody(
+            &mut b,
+            &Sync::publish(&late).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
+        let second = admit_from_anybody(
+            &mut b,
+            &Sync::publish(&early).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert_eq!(applied(&first).map(|op| op.lamport), Some(7));
         assert!(
             matches!(second, Verdict::Superseded(_)),
@@ -486,13 +819,13 @@ mod tests {
             let mut sync = Sync::new();
             let mut standing = None;
             for operation in order {
-                let verdict = sync
-                    .admit(
-                        &Sync::publish(operation).expect("publishes"),
-                        me,
-                        u64::MAX / 2,
-                    )
-                    .expect("admits");
+                let verdict = admit_from_anybody(
+                    &mut sync,
+                    &Sync::publish(operation).expect("publishes"),
+                    me,
+                    u64::MAX / 2,
+                )
+                .expect("admits");
                 if let Some(applied) = applied(&verdict) {
                     standing = Some(applied.author);
                 }
@@ -517,15 +850,20 @@ mod tests {
             operation
         };
 
-        sync.admit(&Sync::publish(&late).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
-        let verdict = sync
-            .admit(
-                &Sync::publish(&elsewhere).expect("publishes"),
-                me,
-                u64::MAX / 2,
-            )
-            .expect("admits");
+        admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&late).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
+        let verdict = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&elsewhere).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(
             applied(&verdict).is_some(),
             "a different target is not a conflict"
@@ -544,13 +882,13 @@ mod tests {
         sync.wrote(&mine);
 
         let theirs = naming(AuthorId::new(), 4, "theirs");
-        let verdict = sync
-            .admit(
-                &Sync::publish(&theirs).expect("publishes"),
-                me,
-                u64::MAX / 2,
-            )
-            .expect("admits");
+        let verdict = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&theirs).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(matches!(verdict, Verdict::Superseded(_)));
     }
 
@@ -568,9 +906,13 @@ mod tests {
         sync.wrote(&naming(me, 20, "mine"));
 
         let stale = naming(AuthorId::new(), 12, "stale");
-        let verdict = sync
-            .admit(&Sync::publish(&stale).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
+        let verdict = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&stale).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(matches!(verdict, Verdict::Superseded(_)));
 
         // ⛔ **Read off the verdict without matching on it**, which is what makes
@@ -591,16 +933,24 @@ mod tests {
         let mut sync = Sync::new();
 
         let first = naming(AuthorId::new(), 4, "first");
-        let applied = sync
-            .admit(&Sync::publish(&first).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
+        let applied = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&first).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(matches!(applied, Verdict::Apply(_)));
         assert_eq!(applied.operation().lamport, 4);
 
         let stale = naming(AuthorId::new(), 2, "stale");
-        let dropped = sync
-            .admit(&Sync::publish(&stale).expect("publishes"), me, u64::MAX / 2)
-            .expect("admits");
+        let dropped = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&stale).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        )
+        .expect("admits");
         assert!(matches!(dropped, Verdict::Superseded(_)));
         assert_eq!(dropped.operation().lamport, 2);
     }
@@ -639,7 +989,7 @@ mod tests {
         let mut sync = Sync::new();
         let huge = "x".repeat(MAX_MESSAGE_BYTES + 1);
         assert!(matches!(
-            sync.admit(&huge, me, 0),
+            admit_from_anybody(&mut sync, &huge, me, 0),
             Err(SyncError::TooLarge { .. })
         ));
     }
@@ -649,7 +999,10 @@ mod tests {
         let me = AuthorId::new();
         let mut sync = Sync::new();
         let forged = Sync::publish(&naming(me, 3, "forged")).expect("publishes");
-        assert_eq!(sync.admit(&forged, me, 0), Err(SyncError::Impersonation));
+        assert_eq!(
+            admit_from_anybody(&mut sync, &forged, me, 0),
+            Err(SyncError::Impersonation)
+        );
     }
 
     #[test]
@@ -659,7 +1012,10 @@ mod tests {
         let mut empty = naming(AuthorId::new(), 3, "nothing");
         empty.edits.clear();
         let text = Sync::publish(&empty).expect("publishes");
-        assert_eq!(sync.admit(&text, me, 0), Err(SyncError::Empty));
+        assert_eq!(
+            admit_from_anybody(&mut sync, &text, me, 0),
+            Err(SyncError::Empty)
+        );
     }
 
     /// ⛔⛔ **BOTH BOUNDS ARE LIVE, AND THIS IS THE ONE THAT PROVES IT.**
@@ -693,7 +1049,7 @@ mod tests {
             "the byte bound fired first, so the count bound was never tested"
         );
         assert!(matches!(
-            sync.admit(&text, me, 0),
+            admit_from_anybody(&mut sync, &text, me, 0),
             Err(SyncError::TooManyEdits { .. })
         ));
     }
@@ -716,11 +1072,11 @@ mod tests {
             real.clone(),
         ];
         for seed in &seeds {
-            let _ = sync.admit(seed, me, 0);
+            let _ = admit_from_anybody(&mut sync, seed, me, 0);
             // ⚠ And every prefix, which is what a half-arrived message is.
             for end in 0..seed.len() {
                 if seed.is_char_boundary(end) {
-                    let _ = sync.admit(&seed[..end], me, 0);
+                    let _ = admit_from_anybody(&mut sync, &seed[..end], me, 0);
                 }
             }
         }

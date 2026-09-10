@@ -152,6 +152,28 @@ impl Mode {
         self.y2 = 0.0;
     }
 
+    /// Scale the stored oscillation without disturbing its phase.
+    ///
+    /// ⛔⛔ **RETUNING A RINGING MODE CHANGES ITS LEVEL, NOT ONLY ITS PITCH.**
+    /// The recursion runs `y[k] = E * r^k * sin(k*w) / sin(w)`, so for a given
+    /// stored state the mode's envelope scales as `1 / sin(w)` — which is the
+    /// same fact `strike`'s callers already use when they pre-multiply by
+    /// `sin(w)` to land on a target amplitude. Move `w` under a pitch bend and
+    /// the ring gets quieter going up and louder coming down: about 1 dB at
+    /// the default two-semitone range, 3.5 dB at a fifth, 6 dB at an octave.
+    /// A bend is a pitch control, not a volume control, so the caller
+    /// compensates here.
+    ///
+    /// ⚠ **The gain is `sin(w_new) / sin(w_old)`, and getting it the other way
+    /// round makes it worse rather than better** — measured, a fifth up went
+    /// from -3.5 dB to -7.3 dB. The stored state has to grow to hold the same
+    /// envelope at a higher angle, not shrink.
+    #[inline]
+    pub fn scale(&mut self, gain: f32) {
+        self.y1 *= gain;
+        self.y2 *= gain;
+    }
+
     #[inline]
     pub fn process(&mut self) -> f32 {
         let y = self.c1 * self.y1 + self.c2 * self.y2;
