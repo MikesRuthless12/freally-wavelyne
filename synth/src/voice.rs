@@ -219,7 +219,7 @@ impl Voice {
     /// on the audio thread — invisible in a test that only ever plays one.
     ///
     /// ⚠ Call it whenever the engine is selected, from wherever selecting
-    /// happens; in Wavelyne that is `Crucible::set_param`, which runs on the
+    /// happens; in Ronin that is `Crucible::set_param`, which runs on the
     /// thread that builds the render graph.
     pub fn prime(&mut self, patch: &Patch) {
         if !patch.engine.is_modelled() {

@@ -86,6 +86,40 @@ const NPM_ONLY = {
 const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
 
 /**
+ * ⛔⛔ **`deny.toml`'s PER-CRATE exceptions, which this gate must honour too.**
+ *
+ * ▶ `cargo deny` supports two ways to permit a licence: `licenses.allow`, which
+ * is global, and `licenses.exceptions`, which names one crate. This gate read
+ * only the first — so a licence correctly scoped to one crate over there was
+ * reported as forbidden over here, and the only way to make both green was to
+ * widen the global allowlist. ⚠ That is the gate arguing the project into the
+ * *less* precise of two tools, which is exactly backwards.
+ *
+ * ⚠ Parsed rather than imported because this file reads `deny.toml` as text
+ * already (see `allowedFromDenyToml`) and a TOML parser would be a dependency
+ * for two lines.
+ *
+ * @returns {Map<string, Set<string>>} crate name → the licences it alone may use
+ */
+function exceptionsFromDenyToml() {
+  const toml = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+  const block = /\nexceptions = \[([\s\S]*?)\]\s*\n/.exec(toml);
+  const out = new Map();
+  if (block === null) return out;
+  for (const entry of block[1].matchAll(/\{([^}]*)\}/g)) {
+    const crate = /crate\s*=\s*"([^"]+)"/.exec(entry[1])?.[1];
+    if (crate === undefined) continue;
+    const allowed = [...entry[1].matchAll(/"([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((name) => name !== crate);
+    out.set(crate, new Set(allowed));
+  }
+  return out;
+}
+
+const EXCEPTIONS = exceptionsFromDenyToml();
+
+/**
  * ⛔ Denied by name, with the reason. Matched against every identifier in a
  * licence expression, so `GPL-3.0-or-later` and `(MIT OR GPL-2.0)` both trip.
  */
@@ -179,15 +213,52 @@ function unwrap(expression) {
 }
 
 /**
+ * @param {string} expression the SPDX expression
+ * @param {string} [name] the crate, so `deny.toml`'s per-crate exceptions apply
  * @returns `{ ok: true, taken }` where `taken` names the licence we rely on, or
  *          `{ ok: false, reason }`.
  */
-function evaluate(expression) {
+function evaluate(expression, name) {
   if (expression === undefined || expression === null || String(expression).trim() === '') {
     return { ok: false, reason: 'no licence could be read at all' };
   }
   const result = evaluateNode(String(expression));
-  return result.ok ? result : { ok: false, reason: result.reason };
+  if (result.ok) return result;
+
+  // ⛔ **The exception is consulted LAST and is scoped to one crate.** A licence
+  // that is fine for `webpki-root-certs` is not thereby fine for anything else,
+  // which is the whole reason it is an exception rather than an allowlist line.
+  const only = name === undefined ? undefined : EXCEPTIONS.get(name);
+  if (only !== undefined) {
+    const leaf = String(expression).replace(/\s+/g, ' ').trim();
+    // ⛔⛔ **AND IT CAN NEVER REACH A DENIED LICENCE.**
+    //
+    // ▶ `deny.toml` states why this script exists at all: cargo-deny's silence
+    // over a copyleft crate is the dangerous failure, so the explicit denial
+    // "lives now in `check-licences.mjs`". ⚠ The exception branch was consulted
+    // *after* `evaluateNode` failed — and `evaluateNode` is where
+    // `DENIED_PREFIXES` lives — so `exceptions = [{ crate = "x", allow =
+    // ["GPL-3.0"] }]` made this gate answer `{ ok: true }` for a GPL crate, and
+    // cargo-deny would have accepted the same line. One config edit reopened the
+    // route this file was written to close, with no message anywhere.
+    //
+    // ⛔ An exception may waive an *unrecognised* licence. It may not waive a
+    // refused one; that is a conversation, not a config entry.
+    const refused = deniedReason(leaf);
+    if (refused !== null) {
+      return {
+        ok: false,
+        reason:
+          `${refused}. ⛔⛔ deny.toml lists an exception for "${String(name)}" allowing ` +
+          `"${leaf}", and an exception CANNOT waive a denied licence — see DENIED_PREFIXES. ` +
+          'Remove the crate or remove the exception.',
+      };
+    }
+    if (only.has(leaf)) {
+      return { ok: true, taken: leaf };
+    }
+  }
+  return { ok: false, reason: result.reason };
 }
 
 function evaluateNode(expression) {
@@ -420,7 +491,7 @@ if (dependencies.length < 50) {
 
 const credits = [];
 for (const dependency of dependencies) {
-  const verdict = evaluate(dependency.licence);
+  const verdict = evaluate(dependency.licence, dependency.name);
   if (!verdict.ok) {
     fail(`${dependency.kind} ${dependency.name}@${dependency.version}: ${verdict.reason}`);
     continue;

@@ -1332,7 +1332,7 @@
     "notYet": "这里暂时没有可设置的内容 —— {{section}} 的设置将来会放在这里。",
     "plugins": "插件",
     "pressAKey": "请按一个键…",
-    "privacy": "没有账户，没有遥测，也没有任何自动连接。",
+    "privacy": "没有账号，没有遥测。Wavelyne 只在你要求时才联网——你打开的房间，或者你主动发起的更新检查。",
     "rebind": "更改 {{action}} 的快捷键",
     "recording": "录音",
     "reset": "重置",
@@ -1347,6 +1347,7 @@
     "theme": "主题",
     "themeDescription": "跟随系统，或自行选择。",
     "title": "设置",
+    "updates": "更新",
     "version": "版本",
     "viewAgreement": "查看协议"
   },
@@ -1461,6 +1462,26 @@
     "stopRecording": "停止录音",
     "truncated": "录音被提前中断：{{reason}}",
     "writing": "正在录音 — 丢失 {{dropped}} 个采样"
+  },
+  "updates": {
+    "atLaunch": "Wavelyne 启动时检查",
+    "atLaunchHint": "已关闭。打开后，每次启动 Wavelyne 会发出一次请求。其他一切都不会改变。",
+    "check": "检查更新",
+    "checking": "正在检查…",
+    "current": "这已经是最新版本。",
+    "endpoint": "将会请求：{{url}}",
+    "failed": "检查没有完成：{{reason}}",
+    "found": "有可用版本 {{version}}。",
+    "install": "安装并重启",
+    "installing": "正在下载并验证签名…",
+    "lastChecked": "上次检查",
+    "lastCheckedHint": "Wavelyne 上一次真正联网查看的时间。",
+    "never": "从未",
+    "noNotes": "此版本没有附带说明。",
+    "notNow": "暂不",
+    "privacy": "只有在你按下下面的按钮时，或者你打开了启动时检查，Wavelyne 才会查找更新。它只请求一个文件，不会发送任何关于你、这台电脑或你作品的信息。",
+    "size": "列表显示下载大小为 {{size}}。",
+    "sizeUnknown": "列表没有说明下载大小。"
   },
   "window": {
     "close": "关闭",

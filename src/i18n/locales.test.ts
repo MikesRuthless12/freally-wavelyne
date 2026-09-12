@@ -153,6 +153,19 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // all eighteen, so this entry covers exactly the proper noun.
   'room.kumite': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
 
+  // ⛔ **`Updates` IS the German and the Dutch word for this**, and it is the
+  // word on that menu in Windows' own German and Dutch builds, in Ableton's,
+  // and in every installer either market has ever run. ▶ `Aktualisierungen` and
+  // `Bijwerkingen` are dictionary answers — and the Dutch one is worse than
+  // unidiomatic, because *bijwerkingen* is what a pharmacist calls side effects.
+  //
+  // ⚠ **The other sixteen catalogues all differ**, including Spanish
+  // `Actualizaciones`, Turkish `Güncellemeler` and Japanese `アップデート`, so
+  // this is a decision about two languages rather than a gap in eighteen. ⛔ And
+  // it covers exactly the section's name: every one of the twenty `updates.*`
+  // strings under it is ordinary prose and is translated in all eighteen.
+  'settings.updates': ['de', 'nl'],
+
   // ⚠ `Camera` is the ordinary word in Dutch and Vietnamese — both spell it
   // exactly this way — so it is a real translation rather than a gap. ▶ Same
   // call as `menu.transport` above: the other sixteen catalogues all differ,

@@ -1,5 +1,12 @@
 //! ⛔⛔ **DERIVED, NOT WRITTEN — the body below is `Freally MIDI Master`'s
-//! `plugin/src/synth/presets/mod.rs`, lines 73 to 246.**
+//! `library/src/presets/mod.rs`, from `VARIATIONS_PER_COMBO` to its test
+//! module.**
+//!
+//! ⚠ **The path and the line numbers used to be `plugin/src/synth/presets/mod.rs`,
+//! lines 73 to 246.** Both were stale: the upstream moved the file, and line
+//! numbers in a comment go wrong the first time anybody inserts a paragraph above
+//! them. `tests/the_factory_library_is_not_forked.rs` names the real path and
+//! derives the real boundaries, so this sentence no longer carries either.
 //!
 //! ▶ `docs/product-roadmap.md` TASK-195 asks for *"all the instruments that
 //! 'Freally MIDI Master' has inside of 'Freally Wavelyne'"*, and the reason that
@@ -21,7 +28,7 @@
 //! That is the same gate `synth/` already carries, pointed at a second import.
 
 use crate::{articulation, generator, tone};
-use crate::{Articulation, Family, Genre, Instrument, Tone};
+use crate::{Articulation, Collection, Family, Genre, Instrument, Tone};
 use synth::patch::Patch;
 
 /// Distinct variations generated per (instrument, genre) pair.
@@ -172,11 +179,29 @@ pub fn combo_count() -> usize {
 ///
 /// ⚠ **5,400 rows for one genre with no family filter**, which is why the
 /// browser that calls this has to be virtualized.
-pub fn presets_for(genre: Genre, family: Option<Family>) -> Vec<PresetId> {
+pub fn presets_for(
+    genre: Genre,
+    family: Option<Family>,
+    collection: Option<Collection>,
+) -> Vec<PresetId> {
     let mut out = Vec::new();
     for &instrument in Instrument::ALL {
         if let Some(wanted) = family {
             if instrument.family() != wanted {
+                continue;
+            }
+        }
+        // ⛔⛔ **NARROWED HERE RATHER THAN RETAINED AFTERWARDS, AND THE BROWSER
+        // REBUILD IS WHY.** The File Explorer used to enter the library at a
+        // *family*, so this was nearly always called with `Some(family)` and built
+        // a slice. It now enters at a **shelf**, with no family until the producer
+        // opens a folder — so a `retain` after the fact meant building all 1,648
+        // instruments × 24 variations (39,552 ids, ~633 KB) and throwing four
+        // fifths away, on every page of every scroll, on the thread a DAW draws
+        // its window from. Skipping the instrument here is 24 pushes that never
+        // happen.
+        if let Some(wanted) = collection {
+            if instrument.collection() != wanted {
                 continue;
             }
         }

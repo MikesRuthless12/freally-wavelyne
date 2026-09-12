@@ -197,6 +197,36 @@ const GATES = [
     args: ['playwright', 'test', '--project=sweep'],
   },
   {
+    // ⛔⛔ **THE PUBLIC SITE — TASK-130 … TASK-132A.**
+    //
+    // ▶ `docs/` is published from `main` by GitHub Pages, so it is the one
+    // thing here a stranger reads first and the only one where a mistake is
+    // public the moment it is pushed. ⚠ No CDN, no tracker, no font file; the
+    // ladder agreeing with CHANGELOG.md in both directions; eighteen locales at
+    // full key parity; every screenshot described and every description used.
+    id: 'docs-site',
+    title: 'The docs site',
+    command: 'node',
+    args: ['scripts/check-docs-site.mjs'],
+  },
+  {
+    // ⛔⛔ **THE DOCUMENTATION SCREENSHOTS STILL SHOW THIS BUILD** — TASK-132A.
+    //
+    // ▶ § F-33: *"A documentation screenshot of a build that no longer exists
+    // is worse than no screenshot, and it is exactly what happens without this
+    // gate."*
+    //
+    // ⛔ `DOCS_SHOTS=check` is load-bearing. Without it the same command
+    // **rewrites** `docs/img/`, so the gate would pass by overwriting the thing
+    // it was meant to compare — and `ci:local` would mutate the working tree,
+    // which this repository has been bitten by once already.
+    id: 'docs-shots',
+    title: 'Documentation screenshots still match',
+    command: 'npx',
+    args: ['playwright', 'test', '--project=docs-shots'],
+    env: { DOCS_SHOTS: 'check' },
+  },
+  {
     id: 'conformance',
     title: 'Plugin-host conformance',
     command: 'node',
@@ -378,7 +408,12 @@ for (const gate of GATES) {
   const started = process.hrtime.bigint();
   const run = launch(gate.command, gate.args, {
     cwd: ROOT,
-    env: ENVIRONMENT,
+    // ⚠ `gate.env` is a per-gate addition, not a replacement: `CI=true` and the
+    // rest of the environment still apply. It exists for the documentation
+    // screenshots, which are the same command in two modes — one writes files
+    // into the repository and one compares. A gate that ran the writing mode
+    // would make `ci:local` mutate the tree it is checking.
+    env: { ...ENVIRONMENT, ...(gate.env ?? {}) },
     stdio: 'inherit',
   });
   const seconds = Number(process.hrtime.bigint() - started) / 1e9;

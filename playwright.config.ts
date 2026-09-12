@@ -86,14 +86,37 @@ export default defineConfig({
           ],
         },
       },
-      // ⚠ Everything except the sweep, which is its own gate because it is
-      // 37 tests and its deliverable is the screenshots rather than the tick.
-      testIgnore: /sweep\.spec\.ts/,
+      // ⚠ Everything except the sweep and the documentation shots, each of
+      // which is its own gate because its deliverable is the pictures rather
+      // than the tick.
+      testIgnore: /(sweep|docs-shots)\.spec\.ts/,
     },
     {
       name: 'sweep',
       use: { ...devices['Desktop Chrome'] },
       testMatch: /sweep\.spec\.ts/,
+    },
+    {
+      // ⛔⛔ **THE ANNOTATED DOCUMENTATION SCREENSHOTS — TASK-132A, § F-33.**
+      //
+      // ▶ Its own project for two reasons, and the second is the one that
+      // matters: it **writes files into the repository**, which no other spec
+      // does, and it has two modes — `DOCS_SHOTS=write` renders them,
+      // `DOCS_SHOTS=check` compares. Leaving it in `e2e` would mean every
+      // ordinary test run silently rewrote `docs/img/`.
+      //
+      // ⛔ **A pinned viewport and no device scale factor**, because a
+      // screenshot taken at a different size is a different picture and the
+      // drift gate would be red for a reason that has nothing to do with the
+      // product. This is the same 1280×720 the rest of the suite uses — the
+      // minimum window the product supports.
+      name: 'docs-shots',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+        deviceScaleFactor: 1,
+      },
+      testMatch: /docs-shots\.spec\.ts/,
     },
   ],
 

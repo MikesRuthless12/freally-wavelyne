@@ -16,6 +16,14 @@ Windows · macOS · Linux
 
 > **Status: in development. Downloads are coming — they are not here yet.**
 >
+> **Feature freeze — 11 September 2026.** The feature list above and below is
+> now closed. Until `v1.0.0` stable, only defects, hardening, optimisation,
+> documentation and localisation land in this tree; an idea that arrives during
+> the beta gets a version number after 1.0 rather than a place in it. ⚠ Three
+> tasks specified before the freeze are still being finished and are named in
+> the changelog — carrying an unfinished feature is not the same as adding a new
+> one, and saying which is which in advance is the point of a freeze.
+>
 > **What Wavelyne is:** a **standalone desktop application** for Windows, macOS and
 > Linux. It installs, it runs offline, and it needs no browser and no account.
 >
@@ -40,12 +48,19 @@ Windows · macOS · Linux
 > (`scripts/check-denylist.mjs`), not left as a promise.
 >
 > **It does not phone home.** No telemetry, no analytics, no crash reporting.
-> The only network traffic Wavelyne makes is a collaboration connection you opened,
-> a STUN lookup that Settings names, and an update check you pressed.
+> There are exactly three occasions on which Wavelyne uses the network and you
+> started every one of them: a collaboration session you opened, the STUN lookup
+> that establishes it, and an update check you pressed — or one at launch, if you
+> switched that on, which is **off by default**. The update check asks for one
+> static file and sends nothing about you or your machine, every update is
+> signed, and none is installed without your choice.
 >
-> **Documentation:** *(GitHub Pages site goes live at `v1.0.0b`. No installer,
-> no download and no web app appears on it before `v1.0.0` — until then its
-> honest answer to "where do I get it" is "you build it, and here is how".)*
+> **Documentation:** the site is in [`docs/`](docs/) and publishes from `main`
+> to GitHub Pages at `v1.0.0b` — home, the full manual with annotated
+> screenshots, and the changelog, in all 18 languages. ⛔ **No installer, no
+> download and no web app appears on it before `v1.0.0`**: the download page is
+> built and switched off, and until it is switched on the site's honest answer
+> to "where do I get it" is "you build it, and here is exactly how".
 
 ## Where it is today
 
@@ -178,6 +193,19 @@ take, and see **which mode you actually got and why** — because trading latenc
 against sharing the device with your browser is your decision, not ours. On
 Windows the choice is made against the audio engine's real period, asked of
 `IAudioClient3` directly.
+
+**Done — it can update itself, and it asks first.** *Settings ▸ Updates* names
+the exact address that would be contacted and the last time one actually was.
+⛔ Checking at launch is a switch and it is off; with it off nothing is
+contacted and the panel shows no result at all. It never draws *"you are up to
+date"* over a check that did not happen, because those are different facts.
+Every update is signed and one that does not verify is refused.
+
+**Done — a documentation site, in eighteen languages.** Home, the full manual
+with annotated screenshots of the real build, the changelog and the version
+ladder — no CDN, no analytics, no tracker, no embedded font, no third-party
+script, enforced by a build gate. ⛔ **No downloads on it**, and none before
+`v1.0.0`.
 
 **Done — a recording becomes notes, and a pattern becomes a recording.**
 Right-click a clip in the arrangement and it converts to the other kind, **beside

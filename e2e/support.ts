@@ -2,6 +2,13 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
+ * ⚠ The fallback when Playwright hands a test no `baseURL` — the same port
+ * `playwright.config.ts` pins. Written once here rather than in every spot a
+ * spec compares an origin.
+ */
+export const PREVIEW_ORIGIN = 'http://127.0.0.1:4173';
+
+/**
  * Opening the application, the way every spec needs it.
  *
  * ⚠ **Three things happen between `goto` and a usable window, and each has
@@ -213,4 +220,43 @@ export async function chooseTheme(page: Page, theme: 'system' | 'dark' | 'light'
   if (theme === 'system') await expect(root).not.toHaveAttribute('data-theme', /.*/);
   else await expect(root).toHaveAttribute('data-theme', theme);
   await closeSettings(page);
+}
+
+/**
+ * ⛔⛔ **EVERY URL THIS PAGE ASKS FOR, FROM BEFORE THE FIRST NAVIGATION.**
+ *
+ * ▶ This is the primitive behind the strongest claims this product makes — *"no
+ * telemetry"*, *"no broker"*, *"no connection you did not ask for"* — and it was
+ * written out by hand in three specs (`room_no_broker`, `updater_optin`,
+ * `smoke`), which is three copies of the thing those claims rest on.
+ *
+ * ⚠ **Call it before `openApp`.** A dependency pulled in by a module's top level
+ * lands before any listener attached inside a test body, so a recorder installed
+ * after the navigation is a recorder that cannot see the requests that matter.
+ */
+export function recordRequests(page: Page): string[] {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    asked.push(request.url());
+  });
+  page.on('websocket', (socket) => {
+    asked.push(socket.url());
+  });
+  return asked;
+}
+
+/**
+ * The recorded requests that left the page's own origin.
+ *
+ * ⛔ **An allowlist of one — this origin — rather than a denylist of hosts.**
+ * The front end has no business contacting *anything* off its own origin, so the
+ * strictest rule is also the correct one, and it catches a mirror, a CDN or a
+ * shortener that no list of names would have.
+ *
+ * ⚠ `data:` URIs are not requests. Vite inlines small assets as one, and
+ * counting them would make the assertion fail over a build detail.
+ */
+export function offOrigin(asked: readonly string[], origin: string | undefined): string[] {
+  const here = origin ?? PREVIEW_ORIGIN;
+  return asked.filter((url) => !url.startsWith(here) && !url.startsWith('data:'));
 }

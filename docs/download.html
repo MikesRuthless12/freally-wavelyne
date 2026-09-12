@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download — Freally Wavelyne</title>
+    <meta
+      name="description"
+      content="There are no downloads before version 1.0.0. Until then the only way to run Freally Wavelyne is to build it, and that is a supported path."
+    />
+    <!-- ⚠ Not indexed while there is nothing here. A search result promising a
+         download that does not exist is worse than no search result. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      /*
+       * ⛔⛔ **THE STORED THEME, BEFORE THE FIRST PAINT.**
+       *
+       * ▶ `site.js` is the last script on the page and it loads after
+       * `i18n.js`, so a reader who chose light saw the DARK page until ~200 KB
+       * of JavaScript had arrived and run. That is exactly the flash
+       * `src/main.tsx` goes to trouble to avoid in the application — "a white
+       * flash in a dark room, which is the worst version of it" — and the site
+       * had it in the other direction.
+       *
+       * ⚠ Inline and in the head on purpose: an external file is a round trip,
+       * and a round trip is the flash. ⛔ It is first-party, ~200 bytes, and
+       * reads nothing but this site's own stored choice.
+       */
+      try {
+        var stored = localStorage.getItem('wavelyne.docs.theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        }
+      } catch (e) {
+        /* a private window, or storage blocked. The page still paints. */
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="nav.skip">Skip to the content</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="index.html">
+          <img src="wavelyne-icon.png" alt="" width="28" height="28" />
+          <span>Freally Wavelyne</span>
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="documentation.html" data-i18n="nav.documentation">Documentation</a>
+          <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
+          <a href="download.html" data-downloads-link data-i18n="nav.download">Download</a>
+          <a href="https://github.com/FreallyProducts/freally-wavelyne" data-i18n="nav.github"
+            >GitHub</a
+          >
+          <select class="locale" aria-label="Language" data-i18n-attr="aria-label:nav.language">
+          </select>
+          <button type="button" class="theme" data-i18n="nav.theme">Theme</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 data-i18n="download.title">Download</h1>
+
+      <!--
+        ⛔⛔ THIS PAGE IS BUILT AND SWITCHED OFF — TASK-130, flipped by TASK-154.
+
+        ▶ Charter rule 5 and the owner's standing instruction: no downloads and
+        no installers appear anywhere on this site until v1.0.0. The page exists
+        now because it is far easier to review a real page than an imagined one,
+        and because building it at the last minute is how a download page ships
+        with a broken link on the day it matters most.
+
+        ⚠ It is honest rather than hidden. `site.js` removes the navigation link,
+        which is the only way a reader would find it — but a static site cannot
+        hide a file it publishes, so anybody who types the URL gets a page that
+        tells them the truth instead of a 404 that tells them nothing.
+      -->
+      <div class="notice stop" data-i18n="download.none">
+        <strong>There is nothing to download yet, and that is on purpose.</strong> No beta on this
+        page, no preview build, no early access. A DAW that half-works is worse than one that is not
+        there yet, so Wavelyne ships when the whole quality matrix is green on all three operating
+        systems.
+      </div>
+
+      <section>
+        <h2 data-i18n="download.buildTitle">What to do instead</h2>
+        <p data-i18n="download.buildBody">
+          Build it. Until version 1.0.0 that is the only way to run Wavelyne, and it is a supported
+          path rather than a workaround — it is expected to work on a clean machine, and the
+          instructions are in the manual.
+        </p>
+        <p>
+          <a href="documentation.html#build" data-i18n="download.buildLink"
+            >Building from source →</a
+          >
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="download.whenTitle">When there will be</h2>
+        <p data-i18n="download.whenBody">
+          At version 1.0.0. The ladder on the home page says where the work is now, and every rung
+          on it is a build somebody could use rather than a date somebody guessed.
+        </p>
+        <p>
+          <a href="index.html#ladder" data-i18n="download.ladderLink">The road to 1.0 →</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p data-i18n="footer.licence">
+          Proprietary — All Rights Reserved. © Mike Weaver. The source is published for
+          transparency, evaluation and contribution; it is not open source.
+        </p>
+        <p data-i18n="footer.yours">
+          What you make with it is yours. Wavelyne's author claims no ownership of the projects,
+          MIDI, audio or renders you create with it.
+        </p>
+      </div>
+    </footer>
+
+    <script src="i18n.js"></script>
+    <script src="site.js"></script>
+  </body>
+</html>

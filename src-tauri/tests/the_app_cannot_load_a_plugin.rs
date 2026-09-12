@@ -28,27 +28,11 @@
 
 use std::fs;
 
-// ⚠ An integration test binary links the whole crate's dependency list — see
-// the note in `wavelyne-audio`'s `audio_thread.rs`.
-use wavelyne_app as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_ledger as _;
-// ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
-// own crate and inherits the list, so each has to be acknowledged here.
-use wavelyne_project as _;
-use serde as _;
-use serde_json as _;
-use tauri as _;
-use tauri_plugin_dialog as _;
-use tauri_plugin_single_instance as _;
-use ts_rs as _;
-#[cfg(windows)]
-use webview2_com as _;
-#[cfg(windows)]
-use windows_core as _;
+// ⛔ Every dependency this test crate links, acknowledged in one place — see
+// `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
+// `use` inside this module satisfies it for the whole binary.
+#[allow(unused_imports, dead_code)]
+mod common;
 
 /// A file from the repository root, relative to this crate.
 fn read(relative: &str) -> String {

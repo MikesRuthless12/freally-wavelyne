@@ -26,6 +26,14 @@
 
 mod hosting;
 mod room;
+// ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
+// macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
+// the webview one: two implementations of one screen is a real cost and it is
+// only worth paying where the private API was.
+// ⚠ NOT `#[cfg(target_os = "macos")]` on the module itself: the leap's arc and
+// its two constants compile everywhere so that `cargo test` on Windows and
+// Linux actually runs them. Only the AppKit half inside is gated.
+mod splash_macos;
 mod webview;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -5783,6 +5791,9 @@ const SKIP_SPLASH: &str = "skipSplash";
 
 /// The jump, plus its fade. ⛔ Must match `LEAP_MS + LEAVE_MS` in
 /// `src/splash/entry.tsx`; `splash.window.test.ts` fails the build if they part.
+///
+/// ⚠ It is `splash_macos`'s schedule too — `LEAP_HOLD_MS + LEAP_DURATION_MS +
+/// LEAVE_MS` is these same 2940 ms, and the same gate pins all three.
 const SPLASH_MS: u64 = 2520 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
@@ -5793,6 +5804,14 @@ const SPLASH_MS: u64 = 2520 + 420;
 /// error, a missing asset or a webview that failed to create the page would
 /// otherwise leave a process with no window — running, in the task list, and
 /// impossible to reach.
+///
+/// ⛔⛔ **IT IS FOR A PAGE, AND macOS HAS NO PAGE — see [`open_splash`].** This
+/// is deliberately *not* added to the macOS delay. It was, by accident, and the
+/// consequence was that every single Mac launch sat on a frozen splash for 4.4
+/// extra seconds: `splash_finished` is called *by the splash document*, the
+/// native splash is not a document, so the watchdog stopped being a safety net
+/// and silently became the normal path. A grace period on a path with nothing to
+/// wait for is not caution, it is 4 seconds of nothing.
 const SPLASH_GRACE_MS: u64 = 4000;
 // ─────────────────────────────────────────────────────────────────────────────
 // The project — TASK-041, TASK-041A, TASK-042
@@ -7895,6 +7914,146 @@ fn build_info() -> BuildInfo {
     BuildInfo::current()
 }
 
+// ── ⛔⛔ THE AUTO-UPDATER — TASK-128, § F-32 ─────────────────────────────────
+//
+// ▶ **The one outbound connection this binary makes**, and the single exception
+// to charter rule 3. The policy — *may a request happen at all* — is
+// `wavelyne_app::update` and is tested without a socket; what is here is the
+// plumbing that carries it out and the state that holds one checked update
+// between the check and the install.
+//
+// ⛔ **There is no `updater` capability and the page cannot reach the plugin.**
+// The plugin's own JavaScript bridge would need a permission grant; Wavelyne
+// grants none, exactly as `tauri-plugin-dialog` is used from Rust only. So the
+// only ways to open this socket are the two commands below, and both go through
+// `may_check`.
+
+/// The update this session has been offered, between the check and the install.
+///
+/// ⛔ **Held rather than re-fetched.** Re-running the check inside *Install*
+/// would be a second request the producer never asked for, and — worse — it
+/// could install a *different* build from the one whose version, notes and size
+/// they were shown and agreed to.
+#[derive(Default)]
+struct OfferedUpdate(Mutex<Option<tauri_plugin_updater::Update>>);
+
+/// Where the manifest is fetched from, for the disclosure in Settings.
+///
+/// ⛔ **Read from Rust rather than written in the page.** § F-32 requires the
+/// endpoint to be disclosed; a second copy of the URL in TypeScript is a second
+/// thing that can be stale, and the stale one would be the one on screen.
+#[tauri::command]
+fn update_endpoint() -> &'static str {
+    wavelyne_app::update::MANIFEST_ENDPOINT
+}
+
+/// ⛔⛔ **Asks whether there is a newer build — or refuses to ask.**
+///
+/// ⚠ **The refusal is checked here, against the stored document**, not in the
+/// page and not from an argument. See `wavelyne_app::update::may_check`: a
+/// `launch` reason with the toggle off returns `Refused` **before** an updater
+/// is built, so no socket is opened, no DNS lookup happens and nothing is sent.
+///
+/// ⚠ `Refused` is a returned state rather than an `Err`, because "you have the
+/// toggle off" and "the request failed" are different things to be told.
+#[tauri::command]
+async fn update_check(
+    app: tauri::AppHandle,
+    reason: wavelyne_app::update::CheckReason,
+    offered: tauri::State<'_, OfferedUpdate>,
+) -> Result<wavelyne_app::update::UpdateCheck, String> {
+    use wavelyne_app::update::{UpdateCheck, UpdateOffer};
+
+    // ⛔ FIRST, and before anything that could touch the network.
+    let document = store::read_document(store::PREFERENCES_FILE);
+    if !wavelyne_app::update::may_check(reason, document.as_deref()) {
+        return Ok(UpdateCheck::Refused);
+    }
+
+    let updater =
+        tauri_plugin_updater::UpdaterExt::updater(&app).map_err(|error| error.to_string())?;
+    let found = updater.check().await.map_err(|error| error.to_string())?;
+
+    let Some(update) = found else {
+        // ⚠ Clear the previous offer: an *Install* pressed after a check that
+        // came back clean must not install a build the last check found.
+        if let Ok(mut slot) = offered.0.lock() {
+            *slot = None;
+        }
+        return Ok(UpdateCheck::UpToDate);
+    };
+
+    // ⚠ **One document, read twice, never re-serialised.** `raw_json` is the
+    // manifest the plugin fetched and is already a `serde_json::Value`; both
+    // the date and the size come out of that one value rather than out of two
+    // sources that could disagree about which release this is.
+    let offer = UpdateOffer {
+        version: update.version.clone(),
+        date: wavelyne_app::update::declared_date(&update.raw_json),
+        notes: update.body.clone().unwrap_or_default(),
+        declared_bytes: wavelyne_app::update::declared_size(&update.raw_json, &update.target),
+    };
+
+    if let Ok(mut slot) = offered.0.lock() {
+        *slot = Some(update);
+    }
+    Ok(UpdateCheck::Found(offer))
+}
+
+/// ⛔⛔ **Downloads, verifies and installs the update the producer agreed to.**
+///
+/// ⚠ **It can only install something a check already offered.** With nothing in
+/// the slot this is an error naming that, rather than a check the producer did
+/// not ask for — which is the difference between "install what I was shown" and
+/// "go and find something".
+///
+/// ⛔ The MiniSign verification is the plugin's, against the public key in
+/// `tauri.conf.json`. A signature that does not verify is an `Err` the producer
+/// sees; there is no path here that skips it, and `updater_signature.rs` drives
+/// the same verifier against the same shipped key.
+#[tauri::command]
+async fn update_install(
+    app: tauri::AppHandle,
+    offered: tauri::State<'_, OfferedUpdate>,
+) -> Result<(), String> {
+    // ⚠ Taken out of the slot rather than borrowed across the await: the lock
+    // is a `std::sync::Mutex` and must not be held over one.
+    let update = {
+        let mut slot = offered
+            .0
+            .lock()
+            .map_err(|_| "the update slot was poisoned".to_owned())?;
+        slot.take()
+    };
+    let Some(update) = update else {
+        return Err("no update has been offered — check for one first".to_owned());
+    };
+
+    // ⛔⛔ **PUT IT BACK IF THE DOWNLOAD FAILS.** The offer was taken out of the
+    // slot above so the lock is not held across the await — and on any failure
+    // (a dropped connection, a full disk, a signature that did not verify) the
+    // `?` used to carry it away with the error. The page went to `failed`, the
+    // *Install* button is inside the `found` block, and the offer the producer
+    // had just reviewed was gone from both sides: retrying meant pressing
+    // *Check for updates* again, which is a second request and a second
+    // manifest fetch — the exact thing this slot exists to avoid.
+    if let Err(error) = update
+        .download_and_install(|_chunk, _total| {}, || {})
+        .await
+    {
+        if let Ok(mut slot) = offered.0.lock() {
+            *slot = Some(update);
+        }
+        return Err(error.to_string());
+    }
+
+    // ⚠ Windows never reaches this line — the NSIS/MSI installer exits the
+    // application itself. macOS and Linux do, and an update that has been
+    // written but not run is an update the producer will believe did not
+    // happen.
+    app.restart();
+}
+
 /// Minimises the window.
 #[tauri::command]
 fn window_minimize(window: WebviewWindow) -> Result<(), String> {
@@ -8016,6 +8175,17 @@ fn hand_over(app: &tauri::AppHandle) {
     if let Some(splash) = app.get_webview_window(SPLASH_WINDOW) {
         let _ = splash.close();
     }
+
+    // ⛔⛔ **AND THE NATIVE ONE ON macOS — TASK-134A.** ⚠ `take()` rather than a
+    // borrow: `Splash::close` consumes itself precisely so that the page's
+    // hand-off and the watchdog cannot both close the same `NSWindow`, and
+    // whichever arrives second finds an empty slot.
+    #[cfg(target_os = "macos")]
+    NATIVE_SPLASH.with(|slot| {
+        if let Some(splash) = slot.borrow_mut().take() {
+            splash.close();
+        }
+    });
 
     let Some(window) = app.get_webview_window(MAIN_WINDOW) else {
         return;
@@ -8276,8 +8446,47 @@ fn should_play_splash() -> bool {
 /// would crop it against the window's own edge, which is a hard straight line
 /// down the middle of the user's desktop with nothing to explain it. Cropping at
 /// the screen edge is the only crop that reads as intended.
-fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
-    let window = tauri::WebviewWindowBuilder::new(
+/// ⛔⛔ **macOS OPENS A NATIVE WINDOW INSTEAD — TASK-134A.**
+///
+/// ▶ There is no `WKWebView` in the macOS splash any more, which is the only
+/// thing that could remove `_setDrawsBackground` — see `splash_macos.rs` for
+/// what was actually private and why this had to land before the beta.
+///
+/// ⚠ **The figure is baked into the binary on macOS only.** A `bundle.resources`
+/// entry would be a file to find at run time on the one screen that has to
+/// appear before anything else has happened, and the whole asset is 1.2 MB of a
+/// release binary that is measured in tens.
+#[cfg(target_os = "macos")]
+fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
+    const FIGURE: &[u8] = include_bytes!("../../src/assets/splash/splash-2x.png");
+
+    let splash = splash_macos::show(FIGURE)?;
+    NATIVE_SPLASH.with(|slot| {
+        *slot.borrow_mut() = Some(splash);
+    });
+
+    // ⛔⛔ **THE ANIMATION'S OWN LENGTH, AND NO GRACE PERIOD.** Nothing here will
+    // call `splash_finished` — there is no document to call it — so this timer
+    // is not a watchdog behind a page, it *is* the hand-off. See
+    // `SPLASH_GRACE_MS` for what adding it here cost.
+    Some(SPLASH_MS)
+}
+
+/// ⚠ **Held on the main thread, because AppKit lives there.**
+///
+/// ⛔ A `Retained<NSWindow>` is not `Send`, so it cannot go in Tauri's managed
+/// state — and it should not: both the things that touch it (`setup`, and
+/// `hand_over` through `run_on_main_thread` or a synchronous command) already
+/// run on the main thread, which is exactly what a thread-local says out loud.
+#[cfg(target_os = "macos")]
+thread_local! {
+    static NATIVE_SPLASH: std::cell::RefCell<Option<splash_macos::Splash>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(not(target_os = "macos"))]
+fn open_splash(app: &tauri::AppHandle) -> Option<u64> {
+    let Ok(window) = tauri::WebviewWindowBuilder::new(
         app,
         SPLASH_WINDOW,
         tauri::WebviewUrl::App("splash.html".into()),
@@ -8294,7 +8503,9 @@ fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
     // Stealing focus would also take it away from whatever the user was doing.
     .focused(false)
     .visible(true)
-    .build()?;
+    .build() else {
+        return None;
+    };
 
     // ⚠ Physical pixels, like every other size in this file. `centered_on`'s
     // display bounds are physical, and mixing the two is what made the
@@ -8305,7 +8516,11 @@ fn open_splash(app: &tauri::AppHandle) -> tauri::Result<()> {
         let _ = window.set_size(PhysicalSize::new(size.width, size.height));
         let _ = window.set_position(PhysicalPosition::new(position.x, position.y));
     }
-    Ok(())
+
+    // ⚠ **The watchdog's delay, not the animation's.** The page calls
+    // `splash_finished` when the jump ends; this is only the fallback for a page
+    // that never got that far. See `SPLASH_GRACE_MS`.
+    Some(SPLASH_MS + SPLASH_GRACE_MS)
 }
 
 /// Which origin may read the meter snapshot.
@@ -8422,6 +8637,20 @@ fn main() {
             open_from_argv(app, &argv);
         }))
         .plugin(tauri_plugin_dialog::init())
+        // ⛔⛔ **THE AUTO-UPDATER — TASK-128, § F-32, AND THE ONE EXCEPTION TO
+        // CHARTER RULE 3.**
+        //
+        // ⚠ **Registering the plugin does NOT make a request.** It reads the
+        // endpoint and the public key out of `tauri.conf.json` and builds
+        // nothing else; the socket opens only inside `update_check`, and only
+        // after `wavelyne_app::update::may_check` has agreed. ⛔ The plugin's
+        // JavaScript bridge needs a capability grant that this application does
+        // not issue, so the page cannot reach around those two commands.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // ⛔ One checked update, held between the check and the install — see
+        // `OfferedUpdate`. ⚠ Installing must never re-check: the producer agreed
+        // to a specific version, with its notes and its size in front of them.
+        .manage(OfferedUpdate::default())
         .manage(audio)
         // ⛔ The drag in flight — TASK-049. See `Dropping`.
         .manage(Dropping::default())
@@ -8737,6 +8966,12 @@ fn main() {
             // ⛔ The Discord session card — TASK-121.
             session_card_facts,
             session_card_save,
+            // ⛔⛔ The auto-updater — TASK-128. ⚠ These three are the ONLY way
+            // the page can reach the network through the application shell; the
+            // plugin's own bridge is ungranted.
+            update_endpoint,
+            update_check,
+            update_install,
         ])
         .setup(|app| {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
@@ -8801,14 +9036,16 @@ fn main() {
             // `tauri.conf.json`) and is shown by `hand_over`. Everything below
             // decides who calls it.
             let handle = app.handle().clone();
-            if should_play_splash() && open_splash(&handle).is_ok() {
-                // The page calls `splash_finished` when the jump ends — and this
-                // calls it anyway if the page never does. See `SPLASH_GRACE_MS`.
+            // ⛔ **The splash names its own deadline.** On Windows and Linux that
+            // is the watchdog's, behind a page that normally calls
+            // `splash_finished` first; on macOS there is no page and it is the
+            // hand-off itself. ⚠ `and_then` keeps the short circuit: a splash
+            // that is switched off is never opened.
+            let deadline = should_play_splash().then(|| open_splash(&handle)).flatten();
+            if let Some(after) = deadline {
                 let watchdog = handle.clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_millis(
-                        SPLASH_MS + SPLASH_GRACE_MS,
-                    ));
+                    std::thread::sleep(std::time::Duration::from_millis(after));
                     // ⚠ A second handle for the closure: `run_on_main_thread`
                     // borrows the one it is called on, so the closure cannot own
                     // that same value.
@@ -9022,9 +9259,28 @@ fn install_panic_hook() {
     }));
 }
 
+// ⛔⛔ **NOTHING `#[cfg(test)]` MAY APPEAR ABOVE THIS LINE.**
+//
+// ▶ Three gates — `the_app_hosts_its_plugins`, `one_door_to_the_audio_thread`
+// and `the_conversion_reaches_the_page` — read this file and take the text
+// *before the first* `#[cfg(test)]` as the production half. A test-only item
+// higher up truncates that slice to nothing, and every rule they enforce goes
+// green over an empty string.
+//
+// ⚠ **That is not hypothetical.** TASK-128 put a one-line
+// `#[cfg(test)] use minisign_verify as _;` beside the imports at the top of
+// this file, and three gates failed at once: *"the audio-device thread has no
+// handle on the loaded plugins"*, *"the capture is attached in 0 places"*. The
+// handle and the capture were both exactly where they had always been.
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ⚠ A dev-dependency used only by `tests/updater_signature.rs`, which is its
+    // own crate — `unused_crate_dependencies` cannot see across targets, so the
+    // bin's *test* build reports it unused. ⛔ It is acknowledged in here rather
+    // than at the top of the file: see the note on this module.
+    use minisign_verify as _;
 
     #[test]
     fn the_command_returns_this_build() {

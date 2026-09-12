@@ -381,9 +381,9 @@ describe('gate 17 — clicking a device row auditions it', () => {
     expect(times('preview_device')).toBe(1);
 
     // ⚠ And it is THIS row that was auditioned.
-    expect(
-      screen.getByTestId('browser-device-crucible').getAttribute('data-selected'),
-    ).toBe('true');
+    expect(screen.getByTestId('browser-device-crucible').getAttribute('data-selected')).toBe(
+      'true',
+    );
   });
 
   it('⛔ focusing a row WITHOUT clicking it stays silent', () => {

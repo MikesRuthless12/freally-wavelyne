@@ -20,6 +20,7 @@ import { loadBuildInfo } from './state/build';
 import { countInFor } from './state/countIn';
 import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
+import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
 import { setCountIn } from './state/transport';
 import { watchDrops } from './state/drop';
@@ -93,6 +94,20 @@ void loadPreferences().then(async () => {
   // serves every window — see `state/drop.ts`.
   watchDrops(region);
 
+  // ⛔⛔ **THE LAUNCH UPDATE CHECK — TASK-128, § F-32, AND IT USUALLY DOES
+  // NOTHING.**
+  //
+  // ⛔ **It asks; Rust decides.** `update_check('launch')` returns `refused`
+  // without opening a socket unless `updateCheckAtLaunch` is `true` in the
+  // stored document — which it is not in a fresh install and is not unless
+  // somebody switched it on. Deciding here instead would put charter rule 3's
+  // one exception inside the page, where a bug or a tampered bundle could get
+  // it wrong; see `wavelyne_app::update::may_check`.
+  //
+  // ⛔ **Only the application window**, never a detached panel. Four panels out
+  // would otherwise be four requests for one launch — and the producer opted in
+  // to *a* check, not to one per window.
+  //
   root.render(
     <StrictMode>
       {/* ⛔ Outside `App`, not inside it. The window is borderless, so
@@ -105,4 +120,23 @@ void loadPreferences().then(async () => {
       </ErrorBoundary>
     </StrictMode>,
   );
+
+  // ⛔⛔ **THE LAUNCH UPDATE CHECK — TASK-128, § F-32, AND IT USUALLY DOES
+  // NOTHING.**
+  //
+  // ⛔ **It asks; Rust decides.** `update_check('launch')` returns `refused`
+  // without opening a socket unless `updateCheckAtLaunch` is `true` in the
+  // stored document — which it is not in a fresh install and is not unless
+  // somebody switched it on. Deciding here instead would put charter rule 3's
+  // one exception inside the page, where a bug or a tampered bundle could get
+  // it wrong; see `wavelyne_app::update::may_check`.
+  //
+  // ⛔ **Only the application window**, never a detached panel. Four panels out
+  // would otherwise be four requests for one launch — and the producer opted in
+  // to *a* check, not to one per window.
+  //
+  // ⚠ **After `root.render`, and the first version of this was above it** with
+  // a comment claiming otherwise. Nothing about an update may sit between a
+  // producer and their first frame.
+  if (region === undefined) void checkAtLaunch();
 });

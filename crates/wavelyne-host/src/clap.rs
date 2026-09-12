@@ -186,7 +186,7 @@ impl ClapDevice {
         let host_info = HostInfo::new(
             "Freally Wavelyne",
             "Freally",
-            "https://github.com/MikesRuthless12/freally-wavelyne",
+            "https://github.com/FreallyProducts/freally-wavelyne",
             env!("CARGO_PKG_VERSION"),
         )
         .map_err(|error| DeviceError::NotLoadable {

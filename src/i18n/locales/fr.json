@@ -1338,7 +1338,7 @@
     "notYet": "Rien à régler ici pour l'instant — c'est ici que viendront les réglages {{section}}.",
     "plugins": "Plugins",
     "pressAKey": "Appuyez sur une touche…",
-    "privacy": "Aucun compte, aucune télémétrie, aucune connexion automatique.",
+    "privacy": "Aucun compte, aucune télémétrie. Wavelyne ne se connecte que si vous le demandez : un salon que vous ouvrez, ou une recherche de mise à jour que vous avez demandée.",
     "rebind": "Modifier le raccourci de {{action}}",
     "recording": "Enregistrement",
     "reset": "Réinitialiser",
@@ -1353,6 +1353,7 @@
     "theme": "Thème",
     "themeDescription": "Suivre le système, ou en choisir un.",
     "title": "Réglages",
+    "updates": "Mises à jour",
     "version": "Version",
     "viewAgreement": "Voir le contrat"
   },
@@ -1467,6 +1468,26 @@
     "stopRecording": "Arrêter l’enregistrement",
     "truncated": "La prise a été interrompue : {{reason}}",
     "writing": "Enregistrement — {{dropped}} échantillons perdus"
+  },
+  "updates": {
+    "atLaunch": "Vérifier au démarrage d'Wavelyne",
+    "atLaunchHint": "Désactivé. Si vous l'activez, une requête est faite à chaque ouverture d'Wavelyne. Rien d'autre ne change.",
+    "check": "Rechercher des mises à jour",
+    "checking": "Vérification…",
+    "current": "C'est la version la plus récente.",
+    "endpoint": "Il interrogerait : {{url}}",
+    "failed": "La vérification n'a pas abouti : {{reason}}",
+    "found": "La version {{version}} est disponible.",
+    "install": "Installer et redémarrer",
+    "installing": "Téléchargement et vérification de la signature…",
+    "lastChecked": "Dernière vérification",
+    "lastCheckedHint": "La dernière fois qu'Wavelyne a réellement atteint internet pour regarder.",
+    "never": "Jamais",
+    "noNotes": "Cette version est arrivée sans notes.",
+    "notNow": "Pas maintenant",
+    "privacy": "Wavelyne cherche des mises à jour uniquement quand vous appuyez sur le bouton ci-dessous, ou au démarrage si vous l'activez. Il demande un fichier et n'envoie rien sur vous, cette machine ou vos projets.",
+    "size": "La liste annonce un téléchargement de {{size}}.",
+    "sizeUnknown": "La liste n'indique pas la taille du téléchargement."
   },
   "window": {
     "close": "Fermer",

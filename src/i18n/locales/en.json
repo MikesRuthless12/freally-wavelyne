@@ -1335,7 +1335,7 @@
     "notYet": "Nothing to set here yet — this is where {{section}} settings will live.",
     "plugins": "Plugins",
     "pressAKey": "Press a key…",
-    "privacy": "No account, no telemetry, no automatic connections of any kind.",
+    "privacy": "No account and no telemetry. Wavelyne connects only when you ask it to — a room you open, or an update check you asked for.",
     "rebind": "Change the shortcut for {{action}}",
     "recording": "Recording",
     "reset": "Reset",
@@ -1350,6 +1350,7 @@
     "theme": "Theme",
     "themeDescription": "Follow the system, or choose one.",
     "title": "Settings",
+    "updates": "Updates",
     "version": "Version",
     "viewAgreement": "View the agreement"
   },
@@ -1464,6 +1465,26 @@
     "stopRecording": "Stop recording",
     "truncated": "The take was cut short: {{reason}}",
     "writing": "Recording — {{dropped}} samples dropped"
+  },
+  "updates": {
+    "atLaunch": "Check when Wavelyne starts",
+    "atLaunchHint": "Off. With this on, one request is made each time Wavelyne opens. Nothing else changes.",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "current": "This is the newest build.",
+    "endpoint": "It would ask: {{url}}",
+    "failed": "The check did not finish: {{reason}}",
+    "found": "Version {{version}} is available.",
+    "install": "Install and restart",
+    "installing": "Downloading and checking the signature…",
+    "lastChecked": "Last checked",
+    "lastCheckedHint": "The last time Wavelyne actually reached the internet to look.",
+    "never": "Never",
+    "noNotes": "This release came with no notes.",
+    "notNow": "Not now",
+    "privacy": "Wavelyne looks for updates only when you press the button below, or at launch if you switch that on. It asks for one file and sends nothing about you, this machine or your projects.",
+    "size": "The list says the download is {{size}}.",
+    "sizeUnknown": "The list does not say how large the download is."
   },
   "window": {
     "close": "Close",

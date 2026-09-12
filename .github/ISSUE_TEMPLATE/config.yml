@@ -1,0 +1,19 @@
+# ⛔ `blank_issues_enabled: false` on purpose. Every template above collects the
+# five things that have been the answer to a real bug — version, operating
+# system, audio device, plugin list, crash filename — and a blank issue collects
+# none of them, which means a second round trip before anybody can start.
+#
+# ⚠ The links below are where the things that are NOT bug reports belong.
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or something you are not sure is a bug
+    url: https://github.com/FreallyProducts/freally-wavelyne/discussions
+    about: Ask here. A question is not a worse issue; it is a different thing.
+  - name: The manual
+    url: https://freallyproducts.github.io/freally-wavelyne/documentation.html
+    about: >-
+      Every panel, every shortcut, and a section called "The limits, stated
+      plainly" — several of the commonest reports are in it.
+  - name: A security problem
+    url: https://github.com/FreallyProducts/freally-wavelyne/security/advisories/new
+    about: ⛔ Not a public issue. Report it privately here; SECURITY.md has the terms.

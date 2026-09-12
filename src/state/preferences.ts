@@ -254,6 +254,34 @@ export interface Preferences {
    * 120 px type chosen for a television across a live room.
    */
   readonly prompter: PrompterSettings;
+  /**
+   * ⛔⛔ **THE ONE OUTBOUND CONNECTION, AND WHETHER IT MAY HAPPEN AT LAUNCH** —
+   * TASK-128, § F-32.
+   *
+   * ⛔ **Off, and it stays off until somebody switches it on.** This is charter
+   * rule 3's single exception and the default is the whole of the promise: a
+   * fresh install contacts nothing, ever, unless the producer presses *Check
+   * for updates*.
+   *
+   * ⛔⛔ **Rust reads this key out of the document itself** — it is not passed
+   * across the seam. See `wavelyne_app::update::may_check` and
+   * `CHECK_AT_LAUNCH_KEY`: a front end that lied about the toggle still could
+   * not open the socket. ⚠ **So the name of this field is load-bearing.**
+   * Renaming it here without renaming the constant there turns the toggle into
+   * a decoration that silently always refuses, which looks exactly like the
+   * network being down.
+   */
+  readonly updateCheckAtLaunch: boolean;
+  /**
+   * When a check last actually reached the network, as an ISO 8601 instant, or
+   * `null` for never.
+   *
+   * ⛔ **Written only when a request really happened.** A refusal does not stamp
+   * it — see `state/updates.ts`. A "last checked" date recorded on a day nothing
+   * was contacted would be a false statement on the one screen whose job is to
+   * be exact about what this application does on the network.
+   */
+  readonly updateLastChecked: string | null;
 }
 
 /**
@@ -477,6 +505,10 @@ export const DEFAULTS: Preferences = {
   // rig — beam-splitter glass, a bright live room — and neither is what somebody
   // who has never opened the control wants.
   prompter: { size: clampPrompterSize(64), glideMs: 120, mirror: false, contrast: false },
+  // ⛔ **Off.** Charter rule 3's exception is opt-in, and this is where "opt-in"
+  // is actually a value rather than a sentence in a document.
+  updateCheckAtLaunch: false,
+  updateLastChecked: null,
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -629,6 +661,19 @@ export function parsePreferences(raw: unknown): Preferences {
     keyboardOpen: source.keyboardOpen !== false,
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
+    // ⛔⛔ **`=== true`, and the safe direction is the one that contacts
+    // nobody.** The same rule `skipSplash` carries, for a sharper reason: this
+    // is the difference between an application that opens a socket at launch
+    // and one that does not. ⚠ **Rust applies exactly this rule to exactly this
+    // key** (`prefs::flag_in`), so a document the two read differently is a
+    // document that cannot exist.
+    updateCheckAtLaunch: source.updateCheckAtLaunch === true,
+    // ⚠ A non-string, an empty string and a missing key are all `null` — "never
+    // checked" — rather than something that renders as an invalid date.
+    updateLastChecked:
+      typeof source.updateLastChecked === 'string' && source.updateLastChecked !== ''
+        ? source.updateLastChecked
+        : null,
   };
 }
 

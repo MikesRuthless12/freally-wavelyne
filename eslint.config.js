@@ -114,4 +114,66 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+
+  {
+    // ⛔⛔ **THE PROBES SHIP CODE INTO A BROWSER, AND IT WAS NEVER LINTED.**
+    //
+    // ▶ `scripts/probe-*.mjs` drive the SHIPPED application over CDP, and the
+    // callbacks they hand to `Runtime.evaluate` run **inside the page** — so
+    // `document` and `window` are exactly right there and read as undefined
+    // under the Node block above.
+    //
+    // ⚠ **These were failing before this rule existed**, and nobody saw it: the
+    // commit that added the probes (`31dda7d`) never had `ci:local` run over it,
+    // which its own handoff says in its first item. `npm run lint` was red on
+    // `main`'s branch tip for a day.
+    //
+    // ⛔ **Node globals stay.** A probe is a Node script that *contains*
+    // browser code; taking `process` away to add `document` would trade one
+    // wrong answer for another.
+    files: ['scripts/probe-*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+
+  {
+    // ⛔⛔ **A TEST UNDER `scripts/` RUNS IN JSDOM, NOT IN BARE NODE** — TASK-137.
+    //
+    // ▶ `vitest.config.ts` sets `environment: 'jsdom'` for the whole suite,
+    // `scripts/**` included. So `scripts/docs-site.test.mjs` — which evaluates
+    // `docs/site.js` into a live document, because that is the only way to drive
+    // a browser script with no exports — legitimately has both `document` and
+    // `process`.
+    //
+    // ⚠ **Named rather than ignored**, for the same reason as the two blocks
+    // around it: an `ignores` entry would take every other rule off a test file,
+    // and a test nobody lints is where an unused mock quietly accumulates.
+    files: ['scripts/*.test.mjs'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+
+  {
+    // ⛔⛔ **THE DOCS SITE RUNS IN A BROWSER, NOT IN NODE** — TASK-130.
+    //
+    // ▶ `docs/*.js` is the published site's own script: `site.js` (the locale
+    // and theme switcher), `search.js`, and the two generated files. The
+    // `**/*.{js,mjs,cjs}` block above assumes Node, so every `document` and
+    // `window` in them read as undefined.
+    //
+    // ⚠ **Named rather than ignored.** An `ignores` entry would switch off every
+    // other rule too, on the one part of this repository that is served to
+    // strangers — and the browser globals are exactly what these files are
+    // allowed to use.
+    files: ['docs/*.js'],
+    languageOptions: {
+      globals: globals.browser,
+      // ⚠ `site.js` and `search.js` are plain scripts in a `<script src>`, not
+      // modules. `sourceType: 'script'` is what makes `'use strict'` at the top
+      // of an IIFE legal rather than redundant.
+      sourceType: 'script',
+    },
+  },
 );

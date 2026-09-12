@@ -161,14 +161,59 @@ fn a_decay_multiplier_can_go_past_the_real_instrument() {
 #[test]
 fn a_family_filter_narrows_the_list() {
     let genre = Genre::ALL[0];
-    let all = presets_for(genre, None);
+    let all = presets_for(genre, None, None);
     assert_eq!(all.len(), Instrument::ALL.len() * VARIATIONS_PER_COMBO);
-    let first = presets_for(genre, Some(Family::ALL[0]));
+    let first = presets_for(genre, Some(Family::ALL[0]), None);
     assert!(!first.is_empty());
     assert!(first.len() < all.len());
     assert!(first
         .iter()
         .all(|id| id.instrument.family() == Family::ALL[0]));
+}
+
+#[test]
+fn a_collection_filter_narrows_the_list_too() {
+    // ⛔⛔ **THE THIRD PARAMETER CAME FROM UPSTREAM AND ARRIVED UNTESTED HERE.**
+    //
+    // ▶ `Freally MIDI Master` added `collection` to `presets_for` on 2026-09-11
+    // (`8ffe123`) because its File Explorer now enters the library at a *shelf*
+    // rather than a family, and `factory/src/preset.rs` is re-derived from that
+    // file byte for byte — so the parameter landed in this product whether or not
+    // anything here uses it.
+    //
+    // ⚠ **Passing `None` at both call sites above would have compiled and told
+    // nobody anything.** This product's own browser reaches the library through
+    // `presets_for_instrument` today, so the narrowing is exercised by nothing
+    // else; an upstream change to it would be silent here until a producer found
+    // it.
+    let genre = Genre::ALL[0];
+    let all = presets_for(genre, None, None);
+    let shelf = Collection::ALL[0];
+    let narrowed = presets_for(genre, None, Some(shelf));
+
+    assert!(!narrowed.is_empty(), "no instrument is on the first shelf");
+    assert!(
+        narrowed.len() < all.len(),
+        "the shelf filter narrowed nothing"
+    );
+    assert!(
+        narrowed
+            .iter()
+            .all(|id| id.instrument.collection() == shelf),
+        "an instrument from another shelf came back"
+    );
+
+    // ⚠ And every shelf together is the whole library, which is what makes the
+    // shelves a partition rather than a set of tags.
+    let total: usize = Collection::ALL
+        .iter()
+        .map(|&shelf| presets_for(genre, None, Some(shelf)).len())
+        .sum();
+    assert_eq!(
+        total,
+        all.len(),
+        "the shelves do not partition the library — an instrument is on two of them or on none"
+    );
 }
 
 #[test]

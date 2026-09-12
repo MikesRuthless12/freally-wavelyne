@@ -1332,7 +1332,7 @@
     "notYet": "Belum ada yang bisa diatur di sini — pengaturan {{section}} akan ada di sini.",
     "plugins": "Plugin",
     "pressAKey": "Tekan sebuah tombol…",
-    "privacy": "Tanpa akun, tanpa telemetri, tanpa koneksi otomatis apa pun.",
+    "privacy": "Tanpa akun, tanpa telemetri. Wavelyne hanya terhubung bila kamu memintanya — ruang yang kamu buka, atau pemeriksaan pembaruan yang kamu minta.",
     "rebind": "Ubah pintasan untuk {{action}}",
     "recording": "Perekaman",
     "reset": "Setel ulang",
@@ -1347,6 +1347,7 @@
     "theme": "Tema",
     "themeDescription": "Ikuti sistem, atau pilih satu.",
     "title": "Pengaturan",
+    "updates": "Pembaruan",
     "version": "Versi",
     "viewAgreement": "Lihat perjanjian"
   },
@@ -1461,6 +1462,26 @@
     "stopRecording": "Hentikan perekaman",
     "truncated": "Rekaman terpotong: {{reason}}",
     "writing": "Merekam — {{dropped}} sampel hilang"
+  },
+  "updates": {
+    "atLaunch": "Periksa saat Wavelyne dijalankan",
+    "atLaunchHint": "Mati. Bila dinyalakan, satu permintaan dibuat setiap kali Wavelyne dibuka. Tidak ada yang lain berubah.",
+    "check": "Periksa pembaruan",
+    "checking": "Memeriksa…",
+    "current": "Ini versi terbaru.",
+    "endpoint": "Yang akan ditanyakan: {{url}}",
+    "failed": "Pemeriksaan tidak selesai: {{reason}}",
+    "found": "Versi {{version}} tersedia.",
+    "install": "Pasang dan mulai ulang",
+    "installing": "Mengunduh dan memeriksa tanda tangan…",
+    "lastChecked": "Terakhir diperiksa",
+    "lastCheckedHint": "Terakhir kali Wavelyne benar-benar menjangkau internet untuk melihat.",
+    "never": "Belum pernah",
+    "noNotes": "Rilis ini datang tanpa catatan.",
+    "notNow": "Nanti saja",
+    "privacy": "Wavelyne mencari pembaruan hanya ketika kamu menekan tombol di bawah, atau saat dibuka bila kamu menyalakannya. Ia meminta satu berkas dan tidak mengirim apa pun tentang kamu, komputer ini, atau proyekmu.",
+    "size": "Daftar menyebut unduhan sebesar {{size}}.",
+    "sizeUnknown": "Daftar tidak menyebut ukuran unduhan."
   },
   "window": {
     "close": "Tutup",

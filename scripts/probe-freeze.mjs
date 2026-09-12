@@ -104,7 +104,11 @@ async function main() {
         const began = performance.now();
         const add = invoke('device_add', { track, uid, at: 0 }).then(
           () => ({ ok: true, ms: Math.round(performance.now() - began) }),
-          (error) => ({ ok: false, ms: Math.round(performance.now() - began), error: String(error) }),
+          (error) => ({
+            ok: false,
+            ms: Math.round(performance.now() - began),
+            error: String(error),
+          }),
         );
 
         // ⛔⛔ **SAMPLED FOR THE WHOLE ADD, NOT ONCE AT THE START.**

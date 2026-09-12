@@ -1,0 +1,43 @@
+name: A translation is wrong
+description: A sentence that reads badly, or does not fit, in one of the eighteen languages.
+title: '[i18n] '
+labels: ['beta', 'i18n']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⛔ **These are the reports nobody else can make.** Every string ships in
+        eighteen languages and a build gate proves that none of them is missing
+        — but no gate can tell whether a sentence is the one a producer in that
+        language would actually use.
+
+        ⚠ The manual on the docs site is **English for now**, on purpose: a
+        half-translated manual is worse than an honest one. That is not a bug
+        report.
+
+  - type: input
+    id: language
+    attributes:
+      label: Which language
+      placeholder: 'Deutsch'
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where it appears
+      placeholder: 'Settings ▸ Updates, the toggle description'
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What it says, and what it should say
+      description: >-
+        Copy the sentence exactly, then write the one you would use. ⚠ If the
+        problem is that the text does not fit the control rather than that it is
+        wrong, say so and attach a screenshot.
+    validations:
+      required: true

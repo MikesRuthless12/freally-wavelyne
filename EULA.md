@@ -89,9 +89,9 @@ your projects, your audio, your generated output, or any information about you o
 your machine anywhere. Recording, editing, generation, playback, mixing and export
 are entirely local.
 
-**The Software makes no automatic outbound connection of any kind.** There are
+**The Software makes no outbound connection you did not ask for.** There are
 exactly three occasions on which it uses the network, and every one of them is
-something you started:
+something you started — by an action, or by switching an option on:
 
 1. **A collaboration session that you open or join.** The Software connects
    directly to the other people in that session, peer to peer. There is no server
@@ -105,6 +105,15 @@ something you started:
    launch if you have switched that on — it is **off by default**. It requests a
    static file describing the latest version and sends nothing about you or your
    machine. No update is ever installed without your explicit choice.
+   ⚠ **Switching on the launch check is the one thing that makes the Software
+   use the network without you doing anything on the day**, which is why it is
+   said here as well as in Settings: after that, one request is made each time
+   the Software opens, until you switch it off again. Settings shows the exact
+   address that would be contacted and the last time one actually was.
+   ⛔ Every update the Software will install carries a cryptographic signature
+   made with a key held only by the author; one that does not verify is refused
+   with an error rather than installed, and the Software will not fall back to
+   an unencrypted connection to fetch one.
 
 This can be reviewed in the source, and is enforced by a build gate
 (`scripts/check-denylist.mjs`) rather than left as a promise: **no part of the

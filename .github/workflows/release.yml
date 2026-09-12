@@ -1,0 +1,374 @@
+# Freally Wavelyne — the release, and the manifest that makes it updatable
+#
+# ⛔ EVERY ACTION IS PINNED TO A FULL COMMIT SHA. See `ci.yml`'s header for why a
+# tag is not a pin. ⚠ This file deliberately uses **no third-party action at
+# all**: the publishing and the artifact download are done with `gh`, which is
+# preinstalled on hosted runners, so there is nothing here to pin that is not
+# already GitHub's own.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+# ⛔⛔ WHAT MAKES THIS DIFFERENT FROM `ci.yml`'s `release` JOB
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# `ci.yml` builds installers and **retains** them — charter rule 5, no downloads
+# before v1.0.0. This file **publishes** them, and it is the first thing in the
+# project that ever has. It is therefore:
+#
+#   · **tag-driven only** — `v*`, or a deliberate dispatch naming a tag;
+#   · **a PRE-RELEASE** (`--prerelease`) until TASK-154 says otherwise, so it
+#     does not become "latest" on the repository's front page;
+#   · **the only workflow with `contents: write`**, and only in the one job that
+#     needs it.
+#
+# ⛔⛔ **AND IT IS THE ONLY PLACE `latest.json` IS EVER WRITTEN.** § F-32: if
+# either that file or any `.sig` is missing, the updater does **nothing at all**
+# and a producer reads that as "there is no update" — so
+# `scripts/build-updater-manifest.mjs` refuses to write a partial manifest and
+# this workflow fails rather than publishing one.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+# ⛔ WHAT THE OWNER HAS TO HAVE DONE BEFORE THIS CAN SUCCEED
+# ══════════════════════════════════════════════════════════════════════════════
+#
+#   1. `TAURI_SIGNING_PRIVATE_KEY` exists as a repository secret.
+#   2. The private key is backed up somewhere that is not the build machine.
+#   3. GitHub Actions is enabled (it is `disabled_manually` as of 2026-09-11).
+#   4. The self-hosted Windows runner answers to the `wavelyne` label.
+#
+# `packaging/README.md` is the full version of 1 and 2, including what happens
+# if the key is lost. ⚠ Read it before the first release, not after: the first
+# release is what makes the key irreplaceable.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag to build and publish, e.g. v1.0.0b'
+        type: string
+        required: true
+
+# ⛔ Read-only by default; the publish job raises it for itself alone.
+permissions:
+  contents: read
+
+# ⛔ Never two releases of the same tag at once. `cancel-in-progress` is
+# deliberately **false**: cancelling a half-published release leaves a release
+# page with some assets on it, which is the exact state `verify-downloads`
+# exists to catch and not a state worth creating on purpose.
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ── the tag and the version have to agree ──────────────────────────────────
+  #
+  # ⛔⛔ **THE QUIETEST POSSIBLE RELEASE BUG, CAUGHT IN TEN SECONDS.**
+  #
+  # The updater compares `latest.json`'s `version` against the running build's
+  # own version, which comes from `Cargo.toml` at compile time. If the tag says
+  # `v1.0.0b` and the workspace still says `0.5.5`, the release publishes
+  # perfectly, the manifest is valid, every signature verifies — and **no
+  # installation is ever offered the update**, because 1.0.0b is not newer than
+  # the 1.0.0b it already reports. Nothing anywhere reports a fault.
+  version:
+    name: the tag matches the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.read.outputs.tag }}
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - id: read
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          version="${tag#v}"
+
+          cargo_version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+          npm_version=$(node -p "require('./package.json').version")
+
+          echo "tag=$tag"            >> "$GITHUB_OUTPUT"
+          echo "version=$version"    >> "$GITHUB_OUTPUT"
+
+          fail=0
+          if [ "$version" != "$cargo_version" ]; then
+            echo "⛔⛔ the tag says $version and Cargo.toml says $cargo_version."
+            fail=1
+          fi
+          if [ "$version" != "$npm_version" ]; then
+            echo "⛔⛔ the tag says $version and package.json says $npm_version."
+            fail=1
+          fi
+          if [ "$fail" = 1 ]; then
+            echo
+            echo "A release whose manifest version is not the built version publishes"
+            echo "cleanly and updates NOBODY — the updater compares them and never sees"
+            echo "a newer build. Bump the version, re-tag, and run again."
+            exit 1
+          fi
+          echo "✅ tag $tag, version $version, and both manifests agree"
+
+  # ── build, on all three ────────────────────────────────────────────────────
+  build:
+    name: build · ${{ matrix.os }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
+      # different diagnoses and cancelling the others hides which.
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-latest
+            args: ''
+          - os: windows
+            runner: [self-hosted, windows, wavelyne]
+            args: ''
+          # ⛔⛔ **UNIVERSAL, AND IT IS NOT A PREFERENCE.** A `.app.tar.gz`
+          # carries no architecture in its name, so `latest.json` serves both
+          # `darwin-aarch64` and `darwin-x86_64` from this one file. An
+          # Apple-silicon-only build handed to an Intel Mac downloads, verifies,
+          # installs and will not launch — with the update reported as having
+          # succeeded. `scripts/lib/updater-manifest.mjs` holds the other half
+          # of this decision.
+          - os: macos
+            runner: macos-latest
+            args: '--target universal-apple-darwin'
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - name: Install the Linux webview and audio libraries
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: The macOS universal target
+        if: matrix.os == 'macos'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      # ⚠ Hosted runners only — the self-hosted one keeps a warmer `target/`
+      # than any cache could restore.
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        if: matrix.os != 'windows'
+        with:
+          workspaces: '. -> target'
+          key: release-${{ matrix.os }}
+
+      - run: npm ci --prefer-offline --no-audit --fund=false
+
+      # ⛔ A build input, reproduced rather than cached — `assets/oneshots/` is
+      # gitignored and `tauri.conf.json` declares it under `bundle.resources`.
+      - name: Bake the instrument one-shots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
+
+      # ⛔⛔ **THE OVERLAY IS WHAT TURNS SIGNING ON.**
+      #
+      # `bundle.createUpdaterArtifacts` is `false` in the committed config so
+      # that building from source needs no private key — the only way anybody
+      # outside this project can run Wavelyne before v1.0.0. This is the one
+      # place it is `true`, and `src-tauri/tests/updater_signature.rs` fails if
+      # that ever stops being so.
+      #
+      # ⚠ **An empty `TAURI_SIGNING_PRIVATE_KEY` does not fail here.** It fails
+      # later and confusingly, so it is checked first.
+      - name: The signing key is present
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            echo "⛔⛔ the repository secret TAURI_SIGNING_PRIVATE_KEY is not set."
+            echo
+            echo "Without it every artifact is unsigned, latest.json cannot be built,"
+            echo "and any release that did get published could never be installed by"
+            echo "the updater. See packaging/README.md."
+            exit 1
+          fi
+          echo "✅ a signing key is present"
+
+      - name: Build the installers and the updater artifacts
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          # ⚠ Empty on purpose: the key has no passphrase. A wrong one fails
+          # with an error that does not say which of the two is wrong.
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: npm run tauri build -- --config src-tauri/tauri.updater.conf.json ${{ matrix.args }}
+
+      # ⛔ Flattened into one directory, because a GitHub release has no folders
+      # and `latest.json`'s URLs are built from bare names.
+      - name: Collect what was built
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p collected
+          find target -type f \
+            \( -name '*.msi'      -o -name '*.msi.zip' \
+            -o -name '*-setup.exe' -o -name '*.nsis.zip' \
+            -o -name '*.dmg'      -o -name '*.app.tar.gz' \
+            -o -name '*.AppImage' -o -name '*.deb' \
+            -o -name '*.sig' \) \
+            -exec cp {} collected/ \;
+          ls -la collected
+          test "$(ls -A collected | wc -l)" -gt 0 || {
+            echo "⛔ nothing was built"; exit 1;
+          }
+
+      # ⛔⛔ **EVERY UPDATABLE ARTIFACT HAS A SIGNATURE BESIDE IT, CHECKED ON THE
+      # MACHINE THAT MADE IT.** Finding this out in the publish job means three
+      # builds have already been paid for.
+      - name: Every updater artifact is signed
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for file in collected/*.nsis.zip collected/*.msi.zip collected/*.app.tar.gz collected/*.AppImage; do
+            [ -e "$file" ] || continue
+            if [ ! -e "$file.sig" ]; then
+              echo "⛔⛔ $file has no signature beside it"
+              missing=1
+            fi
+          done
+          if [ "$missing" = 1 ]; then
+            echo
+            echo "An unsigned artifact is refused by the updater AFTER the producer has"
+            echo "already downloaded it. See § F-32."
+            exit 1
+          fi
+          echo "✅ every updater artifact on this runner is signed"
+
+      - name: Upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-${{ matrix.os }}
+          path: collected/**
+          retention-days: 7
+          if-no-files-found: error
+
+  # ── publish ────────────────────────────────────────────────────────────────
+  publish:
+    name: publish the pre-release and the manifest
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # ⛔ The only `write` in this repository's workflows, in the only job that
+      # needs it, and it is what creates the release.
+      contents: write
+      # ⚠ `gh run download` reads this run's own artifacts.
+      actions: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # ⚠ `gh` rather than `actions/download-artifact`, so this file adds no
+      # third-party action to pin. It is preinstalled on hosted runners.
+      - name: Gather all three builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p gathered release
+          gh run download "${{ github.run_id }}" --dir gathered
+          find gathered -type f -exec cp {} release/ \;
+          ls -la release
+
+      # ⛔ The changelog a producer reads **before** agreeing to install. § F-32
+      # requires it to be shown; an empty one is legal and is nearly always
+      # somebody forgetting, so the manifest script says so out loud.
+      - name: The release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ needs.version.outputs.version }}"
+          # ⚠ The section for this version out of CHANGELOG.md, from its heading
+          # to the next one. A changelog that has no section for the version
+          # being released produces an empty file rather than the whole file.
+          awk -v v="$version" '
+            $0 ~ "^## \\[?" v "\\]?" { taking = 1; next }
+            taking && /^## / { exit }
+            taking { print }
+          ' CHANGELOG.md > notes.md || true
+          if [ ! -s notes.md ]; then
+            echo "⚠ CHANGELOG.md has no section for $version"
+          fi
+          cat notes.md
+
+      - name: Build latest.json
+        run: |
+          node scripts/build-updater-manifest.mjs --build \
+            --dir release \
+            --version "${{ needs.version.outputs.version }}" \
+            --tag "${{ needs.version.outputs.tag }}" \
+            --notes-file notes.md \
+            --out release/latest.json
+
+      - name: Hash everything
+        shell: bash
+        run: |
+          set -euo pipefail
+          ( cd release && sha256sum -- * > SHA256SUMS.txt )
+          cat release/SHA256SUMS.txt
+
+      # ⛔⛔ **A PRE-RELEASE.** Charter rule 5 and the owner's standing
+      # instruction: the beta reaches testers through a link, and the docs site
+      # links nothing until TASK-154.
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${{ needs.version.outputs.tag }}" \
+            --title "Freally Wavelyne ${{ needs.version.outputs.version }}" \
+            --notes-file notes.md \
+            --prerelease \
+            release/*
+
+      # ⛔⛔ **AND THEN READ IT BACK OFF THE RELEASE PAGE.**
+      #
+      # ⚠ **Not the same question as building it.** Publishing is a separate
+      # step that can partly fail: a manifest that uploaded and an installer
+      # that did not is a release that looks complete and updates nobody. This
+      # asks what is actually *there*.
+      - name: The published release can actually update somebody
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "${{ needs.version.outputs.tag }}" \
+            --json assets --jq '.assets[].name' > assets.txt
+          cat assets.txt
+          node scripts/build-updater-manifest.mjs --verify \
+            --manifest release/latest.json --assets assets.txt

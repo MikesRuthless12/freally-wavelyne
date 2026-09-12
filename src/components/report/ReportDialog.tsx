@@ -22,8 +22,18 @@ import { useTranslation } from 'react-i18next';
 import { callBackend, hasBackend } from '../../lib/backend';
 import { useModalKeys } from '../motion/useModal';
 
-/** Where a pre-filled issue goes. ⚠ The repository, and nothing else. */
-const ISSUES_URL = 'https://github.com/MikesRuthless12/freally-wavelyne/issues/new';
+/**
+ * Where a pre-filled issue goes. ⚠ The repository, and nothing else.
+ *
+ * ⛔ **It was the WRONG OWNER until 2026-09-11**, and that is worth recording
+ * rather than quietly fixing: the repository moved to the `FreallyProducts`
+ * organisation and this URL did not move with it. Every producer who pressed
+ * *Open a pre-filled GitHub issue* got a 404 — a bug report that was written,
+ * formatted, and thrown away at the last step, by the one path the whole crash
+ * reporter exists to reach. ⚠ `Cargo.toml`'s `repository` field and the clap
+ * host's `HostInfo` had the same stale owner; all three are corrected together.
+ */
+const ISSUES_URL = 'https://github.com/FreallyProducts/freally-wavelyne/issues/new';
 
 /**
  * How much of a report fits in a URL.

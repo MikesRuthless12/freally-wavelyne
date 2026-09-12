@@ -946,11 +946,11 @@ impl SignatureVoice {
     ///
     /// ▶ The `need_*` helpers are `get_or_insert_with`, so a kind's source
     /// voices and character blocks are built **the first time a note asks for
-    /// them** — which, in a DAW, is on the audio thread. Wavelyne measured it:
+    /// them** — which, in a DAW, is on the audio thread. Ronin measured it:
     /// the ninth simultaneous note on the Signature engine allocated twenty
     /// times in the render callback, because voices 8..15 had never been used.
     ///
-    /// ⚠ Call this off the audio thread — Wavelyne does, from `Crucible`'s
+    /// ⚠ Call this off the audio thread — Ronin does, from `Crucible`'s
     /// `set_param`, which runs while the graph is being built.
     ///
     /// ⚠ It runs the kind's own set-up and then leaves the voice **silent and

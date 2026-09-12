@@ -37,6 +37,43 @@ fn ours() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
 }
 
+/// ⛔⛔ **IS THE UPSTREAM MID-EDIT? — added 2026-09-11.**
+///
+/// ▶ **This gate compares against a live working tree, not a release.** The
+/// sibling checkout is a working copy somebody else may be typing into right
+/// now, so the comparison's answer is not a property of *this* repository alone
+/// — and when it fails it accuses this crate of being forked, which names the
+/// wrong side.
+///
+/// ⚠ **That happened, and it is why this exists.** On 2026-09-11 the factory
+/// gate passed at 22:00 and failed at 22:20 with nothing in this repository
+/// touched: the other product's session had edited
+/// `library/src/presets/mod.rs` at 22:09, adding a parameter. The honest
+/// reading of that red is *"the upstream moved under you, mid-edit"*, and the
+/// honest response is to wait for them to commit — **not** to import a
+/// half-finished signature into this product.
+///
+/// ⛔ **It never skips and never softens the failure.** The comparison still
+/// runs and still fails; this only tells the reader which side moved.
+fn upstream_is_mid_edit(root: &Path, paths: &[&str]) -> bool {
+    let mut command = std::process::Command::new("git");
+    command
+        .arg("-C")
+        .arg(root)
+        .arg("status")
+        .arg("--porcelain")
+        .arg("--");
+    for path in paths {
+        command.arg(path);
+    }
+    // ⚠ No git, or not a checkout: answer "no" and let the comparison speak for
+    // itself. A missing tool must never become a reason to pass.
+    command
+        .output()
+        .ok()
+        .is_some_and(|out| !out.stdout.is_empty())
+}
+
 /// The upstream's `src`, if the sibling repository is on this machine.
 ///
 /// ⚠ Two directories up from this crate is the folder that holds both products.
@@ -124,12 +161,23 @@ fn this_crate_is_the_upstream_byte_for_byte() {
             differing.push(name.clone());
         }
     }
+    // ⚠ Two directories up from `<sibling>/synth/src` is the sibling checkout.
+    let moved = upstream
+        .parent()
+        .and_then(Path::parent)
+        .is_some_and(|root| upstream_is_mid_edit(root, &["synth/src"]));
     assert!(
         differing.is_empty(),
-        "⛔ THIS CRATE HAS BEEN FORKED. {} file(s) differ from the upstream: \
-         {differing:?}. A fix belongs in `Freally Secretarium`'s `havoc_dsp` \
-         and flows to all three products; patching a copy makes one product's \
-         instruments silently different from another's.",
+        "{}{} file(s) differ from the upstream: {differing:?}. A fix belongs in \
+         `Freally Secretarium`'s `havoc_dsp` and flows to all three products; patching a copy \
+         makes one product's instruments silently different from another's.",
+        if moved {
+            "⛔⛔ THE UPSTREAM IS MID-EDIT — `Freally MIDI Master`'s `synth/src` has UNCOMMITTED \
+             changes, so this compared against files somebody is typing into. Wait for them to \
+             commit before concluding anything. "
+        } else {
+            "⛔ THIS CRATE HAS BEEN FORKED. "
+        },
         differing.len()
     );
 }

@@ -31,7 +31,7 @@ import { expect, test } from '@playwright/test';
  * the same servers the panel names.
  */
 
-import { openApp, openSettings, closeSettings } from './support';
+import { openApp, openSettings, closeSettings, recordRequests } from './support';
 
 /**
  * ⛔ Hosts that would mean a broker or a signalling server is involved.
@@ -45,16 +45,8 @@ const BROKERS = ['peerjs', '0.peerjs.com', 'herokuapp', 'signal', 'ws://', 'wss:
 
 test.describe('the room needs no broker', () => {
   test('⛔ contacts no broker or signalling server while a room is opened', async ({ page }) => {
-    // ⚠ Recorded from before the first navigation, so nothing at start-up is
-    // missed — a dependency pulled in by a module's top level would otherwise
-    // land before any listener attached in a test body.
-    const asked: string[] = [];
-    page.on('request', (request) => {
-      asked.push(request.url());
-    });
-    page.on('websocket', (socket) => {
-      asked.push(socket.url());
-    });
+    // ⚠ Recorded from before the first navigation — see `recordRequests`.
+    const asked = recordRequests(page);
 
     await openApp(page);
     await expect(page.getByTestId('room-panel')).toBeVisible();

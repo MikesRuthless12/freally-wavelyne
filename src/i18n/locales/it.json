@@ -1338,7 +1338,7 @@
     "notYet": "Qui non c'è ancora nulla da impostare: qui andranno le impostazioni {{section}}.",
     "plugins": "Plugin",
     "pressAKey": "Premi un tasto…",
-    "privacy": "Nessun account, nessuna telemetria, nessuna connessione automatica.",
+    "privacy": "Nessun account, nessuna telemetria. Wavelyne si connette solo se glielo chiedi: una stanza che apri o un controllo aggiornamenti che hai richiesto.",
     "rebind": "Cambia la scorciatoia di {{action}}",
     "recording": "Registrazione",
     "reset": "Ripristina",
@@ -1353,6 +1353,7 @@
     "theme": "Tema",
     "themeDescription": "Segui il sistema, oppure scegline uno.",
     "title": "Impostazioni",
+    "updates": "Aggiornamenti",
     "version": "Versione",
     "viewAgreement": "Vedi il contratto"
   },
@@ -1467,6 +1468,26 @@
     "stopRecording": "Ferma la registrazione",
     "truncated": "La ripresa è stata interrotta: {{reason}}",
     "writing": "Registrazione — {{dropped}} campioni persi"
+  },
+  "updates": {
+    "atLaunch": "Controlla all'avvio di Wavelyne",
+    "atLaunchHint": "Disattivato. Se attivo, viene fatta una richiesta a ogni apertura di Wavelyne. Nient'altro cambia.",
+    "check": "Cerca aggiornamenti",
+    "checking": "Controllo in corso…",
+    "current": "Questa è la versione più recente.",
+    "endpoint": "Interrogherebbe: {{url}}",
+    "failed": "Il controllo non è stato completato: {{reason}}",
+    "found": "La versione {{version}} è disponibile.",
+    "install": "Installa e riavvia",
+    "installing": "Download e verifica della firma…",
+    "lastChecked": "Ultimo controllo",
+    "lastCheckedHint": "L'ultima volta che Wavelyne ha davvero raggiunto internet per guardare.",
+    "never": "Mai",
+    "noNotes": "Questa versione è arrivata senza note.",
+    "notNow": "Non ora",
+    "privacy": "Wavelyne cerca aggiornamenti solo quando premi il pulsante qui sotto, o all'avvio se lo attivi. Chiede un file e non invia nulla su di te, su questo computer o sui tuoi progetti.",
+    "size": "L'elenco indica un download di {{size}}.",
+    "sizeUnknown": "L'elenco non indica la dimensione del download."
   },
   "window": {
     "close": "Chiudi",

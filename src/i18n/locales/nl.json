@@ -1335,7 +1335,7 @@
     "notYet": "Hier valt nog niets in te stellen — hier komen de {{section}}-instellingen.",
     "plugins": "Plug-ins",
     "pressAKey": "Druk op een toets…",
-    "privacy": "Geen account, geen telemetrie, geen enkele automatische verbinding.",
+    "privacy": "Geen account, geen telemetrie. Wavelyne maakt alleen verbinding als je erom vraagt: een ruimte die je opent, of een updatecontrole waar je om hebt gevraagd.",
     "rebind": "De sneltoets voor {{action}} wijzigen",
     "recording": "Opname",
     "reset": "Herstellen",
@@ -1350,6 +1350,7 @@
     "theme": "Thema",
     "themeDescription": "Volg het systeem, of kies er een.",
     "title": "Instellingen",
+    "updates": "Updates",
     "version": "Versie",
     "viewAgreement": "Overeenkomst bekijken"
   },
@@ -1464,6 +1465,26 @@
     "stopRecording": "Opname stoppen",
     "truncated": "De opname is voortijdig gestopt: {{reason}}",
     "writing": "Opname — {{dropped}} samples verloren"
+  },
+  "updates": {
+    "atLaunch": "Controleren bij het starten van Wavelyne",
+    "atLaunchHint": "Uit. Staat dit aan, dan wordt er bij elke start van Wavelyne één verzoek gedaan. Verder verandert er niets.",
+    "check": "Controleren op updates",
+    "checking": "Bezig met controleren…",
+    "current": "Dit is de nieuwste versie.",
+    "endpoint": "Het zou dit opvragen: {{url}}",
+    "failed": "De controle is niet voltooid: {{reason}}",
+    "found": "Versie {{version}} is beschikbaar.",
+    "install": "Installeren en opnieuw starten",
+    "installing": "Downloaden en handtekening controleren…",
+    "lastChecked": "Laatst gecontroleerd",
+    "lastCheckedHint": "De laatste keer dat Wavelyne echt het internet heeft bereikt om te kijken.",
+    "never": "Nooit",
+    "noNotes": "Deze versie kwam zonder opmerkingen.",
+    "notNow": "Niet nu",
+    "privacy": "Wavelyne zoekt alleen naar updates als je hieronder op de knop drukt, of bij het starten als je dat aanzet. Het vraagt één bestand op en stuurt niets over jou, deze computer of je projecten.",
+    "size": "De lijst noemt {{size}} als downloadgrootte.",
+    "sizeUnknown": "De lijst noemt geen downloadgrootte."
   },
   "window": {
     "close": "Sluiten",

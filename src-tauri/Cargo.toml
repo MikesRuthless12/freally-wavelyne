@@ -21,13 +21,30 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# ⚠ `macos-private-api` is what lets a window be transparent on macOS, and the
-# splash window is transparent on purpose — § F-21's amendment: the figure over
-# the desktop, with no ground of any colour behind it. Tauri notes that this
-# makes an application ineligible for the Mac App Store; Wavelyne is distributed
-# from GitHub and charter rule 5 forbids downloads before v1.0.0 anyway, so the
-# trade is a real one and it is being made deliberately.
-tauri = { version = "2", features = ["macos-private-api"] }
+# ⛔⛔ **`macos-private-api` IS GONE — TASK-134A, 2026-09-11.**
+#
+# ▶ It was here because the splash window is transparent on purpose (§ F-21's
+# amendment: the figure over the desktop, with no ground of any colour behind
+# it) and Tauri needs a **private** call — `_setDrawsBackground` on `WKWebView`
+# — to stop a webview painting its own background.
+#
+# ⚠ **`NSWindow.isOpaque = false` was never the private part.** Only the webview
+# was. So the macOS splash stopped being a webview: `src/splash_macos.rs` opens a
+# transparent `NSWindow` with an `NSImageView` and a Core Animation leap, in
+# public AppKit throughout, and this feature came out with it.
+#
+# ⛔ **Why before the beta rather than after**, which is the owner's own argument
+# and it is a good one: a private call is a call Apple can remove in a point
+# release. If it went while the beta was in testers' hands, the splash would
+# paint an opaque rectangle over the desktop on every Mac — a support incident
+# nobody can fix remotely, during the one phase whose purpose is external
+# feedback.
+#
+# ⚠ **It was never an App Store task and pitching it as one would be a lie.**
+# Standing decision 0: the App Store sandbox forbids loading arbitrary
+# third-party dynamic libraries from user locations, which is exactly what VST3
+# and CLAP hosting is.
+tauri = "2"
 wavelyne-app.workspace = true
 
 # ⚠ The engine, for the meter protocol and the transport commands.
@@ -92,6 +109,41 @@ tauri-plugin-single-instance = "2"
 # anybody wants to argue.
 tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
 
+# ⛔⛔ **THE AUTO-UPDATER — TASK-128, § F-32, AND THE ONE EXCEPTION TO CHARTER
+# RULE 3.**
+#
+# ⚠ **This line adds an HTTP client to the graph, on purpose, for the first
+# time in eleven phases.** `scripts/check-denylist.mjs` fails on exactly that,
+# and it has an allowlist entry naming `tauri-plugin-updater` as the carrier —
+# so the exception is written down in the gate rather than argued around it. ⛔ A
+# `reqwest` that ever appears under any OTHER carrier is still a failure, which
+# is the whole reason the allowlist cuts one edge instead of a subtree.
+#
+# ⚠ **Default features, and each of the three is load-bearing.** This line was
+# `default-features = false, features = ["rustls-tls"]` for about an hour, and
+# that is a broken updater on every platform:
+#
+#   · `rustls-tls`   — ⛔ NOT `native-tls`. OpenSSL is not in this graph, and
+#                      pulling it in for one static GET would put a C toolchain
+#                      on the Linux runner and in every contributor's *Building
+#                      from source*. ⚠ It is also what brings `webpki-root-certs`
+#                      and its CDLA-Permissive-2.0 **data** licence; `deny.toml`
+#                      carries the reason that one is allowed.
+#   · `zip`          — ⛔⛔ **the updater cannot INSTALL without it.** Windows'
+#                      updater artifact is a `.zip` around the NSIS installer and
+#                      macOS's is a `.app.tar.gz`; with this off the download
+#                      succeeds, the signature verifies, and nothing can be
+#                      unpacked — a failure that appears only on a real release.
+#   · `system-proxy` — a producer behind a corporate proxy. ⚠ It reads the
+#                      machine's proxy settings and sends nothing extra; without
+#                      it, *Check for updates* times out for everybody on a
+#                      managed network with nothing on screen to explain why.
+#
+# ⛔ The policy — whether a request may be made at all — is NOT here. It is
+# `wavelyne_app::update`, which has no network and no window and can be tested
+# without either.
+tauri-plugin-updater = "2"
+
 # ⚠ **No longer test-only.** The plugin scan's folders and its cache are two
 # JSON documents beside the preferences — Phase 6 — and `Plugins::restored`
 # reads them at launch. The tests that read `tauri.conf.json` still use it too.
@@ -135,12 +187,68 @@ webview2-com = "0.38"
 # then never again, across restarts.
 windows-core = "0.61"
 
+# ── ⛔⛔ THE NATIVE macOS SPLASH — TASK-134A ─────────────────────────────────
+#
+# ⚠ **NOT ONE OF THESE IS A NEW CRATE.** `tauri` and `wry` already pull all
+# three on macOS and they are already in `Cargo.lock`, so naming them here adds
+# **zero** nodes to the dependency graph — `deny.toml`, `THIRD-PARTY-NOTICES.md`
+# and `credits.generated.json` are untouched. ▶ The same argument the Win32
+# bindings above carry.
+#
+# ⛔ **They are what let `macos-private-api` go.** See `src/splash_macos.rs`.
+#
+# ⚠ **Verified by `cargo check --target aarch64-apple-darwin`**, which
+# type-checks every AppKit call in that file from a Windows machine — the
+# bindings are pure Rust. ⛔ The rest of the workspace does NOT cross-check,
+# because `coreaudio-sys` wants the macOS SDK headers, so this is a check of the
+# splash and not of the build.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSWindow",
+  "NSView",
+  "NSResponder",
+  "NSImageView",
+  "NSImage",
+  "NSColor",
+  "NSScreen",
+  "NSGraphics",
+  "NSControl",
+  "NSCell",
+  "NSApplication",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSArray",
+  "NSData",
+  "NSGeometry",
+  "NSString",
+  "NSValue",
+] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = [
+  "std",
+  "CALayer",
+  "CAAnimation",
+  "CAMediaTiming",
+  "CAMediaTimingFunction",
+  "CABase",
+] }
+
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 # ⛔ WebKitGTK's media settings default to OFF in many distribution builds, and
 # its permission handler defaults to DENY.
 webkit2gtk = { version = "2.0", features = ["v2_40"] }
 
 [dev-dependencies]
+# ⛔ **The verifier the updater plugin itself uses**, named here so
+# `updater_signature.rs` can drive the real algorithm against the real shipped
+# public key rather than assert something about a mock.
+#
+# ⚠ **Zero new nodes in the graph.** `tauri-plugin-updater` already resolves it
+# — the same argument the Win32 bindings above carry — so `deny.toml`,
+# `THIRD-PARTY-NOTICES.md` and `credits.generated.json` are untouched by it.
+minisign-verify = "0.2"
 
 [lints]
 workspace = true

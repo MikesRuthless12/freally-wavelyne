@@ -481,6 +481,31 @@
   gap: var(--space-2);
 }
 
+/* ───────────────────────────────────────────────────────────────────
+ * The changelog of an offered update — TASK-128, § F-32.
+ *
+ * ⛔ **`pre-wrap`, because the text is a release note somebody wrote with line
+ * breaks in it** and collapsing them turns a list of changes into one
+ * paragraph. ⚠ `word-break` as well: the note comes off the network and a
+ * single unbroken 400-character token would otherwise push the dialog wider
+ * than the window.
+ *
+ * ⚠ It is a `<p>` and React escapes it. There is deliberately no markdown
+ * renderer anywhere near this string.
+ * ────────────────────────────────────────────────────────────────── */
+.wavelyne-update-notes {
+  margin: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text-2);
+  /* ⚠ The same `--ui-type-scale` every other description carries, so a producer
+     who scaled the interface up gets a changelog they can read too. */
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  line-height: 1.5;
+}
+
 /* ⛔ THE SESSION CARD — TASK-121, § F-31.
  *
  * ⚠ The preview is scaled DOWN to fit the dialog while the canvas itself stays

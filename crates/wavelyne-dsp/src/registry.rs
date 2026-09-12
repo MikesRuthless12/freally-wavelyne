@@ -8606,6 +8606,21 @@ pub fn is_buildable(type_id: &str) -> bool {
     find(type_id).is_some_and(|spec| spec.status == Status::Built)
 }
 
+/// ⛔ **Constructs a stock device, or answers `None` because this build does not
+/// have one.**
+///
+/// ⚠ **The expensive half of the pair above.** [`is_buildable`] answers the
+/// *same question* from the spec table in nanoseconds; this one allocates,
+/// primes and returns a live instance, and it is what the render graph needs
+/// when a device is actually going to process audio. ⛔ Asking this in order to
+/// throw the answer away was the **1,143 ms** on every reprojection that
+/// [`is_buildable`] exists to remove — so a caller that only wants to know
+/// *whether* a device exists must use that one.
+///
+/// ⛔ The two decisions are pinned together by `is_buildable_agrees_with_build`.
+/// A third case here without one there fails that gate rather than silently
+/// dropping a device out of the graph.
+#[must_use]
 pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dyn StockDevice>> {
     // ⛔⛔ **THE FACTORY LIBRARY'S 248, BY THEIR OWN IDS.**
     //

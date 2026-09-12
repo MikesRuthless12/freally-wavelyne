@@ -310,6 +310,8 @@ export type SettingsSectionId =
   | 'language'
   | 'collaboration'
   | 'shortcuts'
+  // ⛔ The auto-updater's disclosure and its two controls — TASK-128, § F-32.
+  | 'updates'
   | 'credits'
   | 'about';
 

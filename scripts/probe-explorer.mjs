@@ -134,7 +134,9 @@ async function main() {
       // but whether selected and hover are two different colours on screen.
       await first.hover();
       await page.waitForTimeout(200);
-      const hovered = await first.evaluate((node) => globalThis.getComputedStyle(node).backgroundColor);
+      const hovered = await first.evaluate(
+        (node) => globalThis.getComputedStyle(node).backgroundColor,
+      );
 
       await first.click();
       await page.waitForTimeout(1500);
@@ -311,9 +313,8 @@ async function main() {
         for (let frame = 0; frame < 25; frame += 1) {
           film.push(
             await page.evaluate(() => {
-              const face = document.querySelector('[data-testid="editor-rack"]') !== null
-                ? 'rack'
-                : 'clip';
+              const face =
+                document.querySelector('[data-testid="editor-rack"]') !== null ? 'rack' : 'clip';
               const refusal = document.querySelector('[data-testid="rack-refusal"]')?.textContent;
               return `${face}${refusal ? '!' : ''}`;
             }),
@@ -370,24 +371,33 @@ async function main() {
         // negatives that cannot be told apart from the outside. Calling the
         // command myself says whether the backend is the problem or the wiring
         // in front of it is.
-        const direct = await page.evaluate(async ({ track, uid }) => {
-          const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
-          if (!invoke) return { note: 'no invoke' };
-          if (!track || !uid) return { note: 'no track or no uid', track, uid };
-          const began = performance.now();
-          try {
-            const answer = await invoke('device_add', { track, uid, at: 0 });
-            return {
-              track,
-              uid,
-              ok: true,
-              ms: Math.round(performance.now() - began),
-              answer: JSON.stringify(answer).slice(0, 200),
-            };
-          } catch (error) {
-            return { track, uid, ok: false, ms: Math.round(performance.now() - began), threw: String(error).slice(0, 300) };
-          }
-        }, { track: trackId, uid });
+        const direct = await page.evaluate(
+          async ({ track, uid }) => {
+            const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
+            if (!invoke) return { note: 'no invoke' };
+            if (!track || !uid) return { note: 'no track or no uid', track, uid };
+            const began = performance.now();
+            try {
+              const answer = await invoke('device_add', { track, uid, at: 0 });
+              return {
+                track,
+                uid,
+                ok: true,
+                ms: Math.round(performance.now() - began),
+                answer: JSON.stringify(answer).slice(0, 200),
+              };
+            } catch (error) {
+              return {
+                track,
+                uid,
+                ok: false,
+                ms: Math.round(performance.now() - began),
+                threw: String(error).slice(0, 300),
+              };
+            }
+          },
+          { track: trackId, uid },
+        );
         line('track id', direct.track ?? '(none)');
         line('uid', direct.uid ?? '(none)');
         line('device_add succeeded', direct.ok);

@@ -22,7 +22,14 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     // ⛔ e2e is Playwright's job and it is a separate gate. A Playwright spec
     // picked up by vitest fails in a way that reads like a broken component.
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    //
+    // ⛔⛔ **`scripts/` IS IN THE SET FROM TASK-129, AND IT HAD TO BE.** The
+    // build scripts are as much a part of the product as `src/` — one of them
+    // decides whether an installed application can ever be updated again — and
+    // `src/**` alone meant a test written beside a script was **collected by
+    // nothing**: green, never run, and indistinguishable from a passing one.
+    // ⚠ That is this project's signature defect pointed at its own test suite.
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.mjs'],
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     css: true,
   },

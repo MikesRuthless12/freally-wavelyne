@@ -1332,7 +1332,7 @@
     "notYet": "ここにはまだ設定はありません — {{section}} の設定はここに入ります。",
     "plugins": "プラグイン",
     "pressAKey": "キーを押してください…",
-    "privacy": "アカウントなし、テレメトリなし、自動接続も一切ありません。",
+    "privacy": "アカウントなし、テレメトリなし。Wavelyne が接続するのは、あなたが求めたときだけです — あなたが開いたルーム、またはあなたが求めたアップデートの確認。",
     "rebind": "{{action}} のショートカットを変更",
     "recording": "録音",
     "reset": "リセット",
@@ -1347,6 +1347,7 @@
     "theme": "テーマ",
     "themeDescription": "システムに従うか、選んでください。",
     "title": "設定",
+    "updates": "アップデート",
     "version": "バージョン",
     "viewAgreement": "契約を表示"
   },
@@ -1461,6 +1462,26 @@
     "stopRecording": "録音を停止",
     "truncated": "テイクが途中で終わりました: {{reason}}",
     "writing": "録音中 — {{dropped}} サンプル欠落"
+  },
+  "updates": {
+    "atLaunch": "Wavelyne の起動時に確認する",
+    "atLaunchHint": "オフ。オンにすると Wavelyne を開くたびに 1 回だけ問い合わせます。ほかは何も変わりません。",
+    "check": "アップデートを確認",
+    "checking": "確認中…",
+    "current": "これが最新のビルドです。",
+    "endpoint": "問い合わせ先: {{url}}",
+    "failed": "確認を完了できませんでした: {{reason}}",
+    "found": "バージョン {{version}} が利用できます。",
+    "install": "インストールして再起動",
+    "installing": "ダウンロードして署名を確認しています…",
+    "lastChecked": "最終確認",
+    "lastCheckedHint": "Wavelyne が実際にインターネットへ確認しに行った最後の時刻です。",
+    "never": "なし",
+    "noNotes": "このリリースに変更点の記載はありません。",
+    "notNow": "後で",
+    "privacy": "Wavelyne は下のボタンを押したとき、または起動時の確認を有効にしたときにだけアップデートを探します。ファイルを 1 つ要求するだけで、あなた・このコンピューター・プロジェクトについては何も送りません。",
+    "size": "一覧によるとダウンロードは {{size}} です。",
+    "sizeUnknown": "一覧にダウンロードのサイズは書かれていません。"
   },
   "window": {
     "close": "閉じる",

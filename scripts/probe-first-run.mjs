@@ -74,7 +74,10 @@ async function run() {
   const child = spawn(exe, [`--remote-debugging-port=${PORT}`], {
     stdio: 'ignore',
     detached: false,
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+    env: {
+      ...process.env,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+    },
   });
 
   let browser;

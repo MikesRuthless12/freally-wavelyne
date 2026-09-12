@@ -1,0 +1,142 @@
+/*
+ * ⛔⛔ **THE MARKDOWN RENDERER, TESTED — TASK-137.**
+ *
+ * ▶ `scripts/lib/markdown.mjs` had **no test file at all**, and its output is
+ * published: `build-docs-site.mjs` runs `CHANGELOG.md` through it and writes the
+ * result into `docs/changelog.html`. So every escaping decision in it is a
+ * decision about what lands on a public page, asserted by nothing.
+ *
+ * ⛔ **It is dependency-free on purpose** — charter rule 4, and a Markdown
+ * library is a large amount of third-party code on the path to a page that says
+ * this product ships none. The trade is that the escaping is ours to prove.
+ */
+
+import { describe, expect, it } from 'vitest';
+
+import { escapeHtml, renderMarkdown, textOf } from './lib/markdown.mjs';
+
+describe('the markdown renderer', () => {
+  it('escapes before it renders, so markup in the source is text', () => {
+    // ⛔ Escape-first is the whole design. A renderer that escaped *afterwards*
+    // would have to un-escape its own tags, and that is where these things go
+    // wrong.
+    expect(renderMarkdown('<script>alert(1)</script>')).toContain('&lt;script&gt;');
+    expect(renderMarkdown('<script>alert(1)</script>')).not.toContain('<script>');
+  });
+
+  it('⛔ refuses a javascript: link rather than making it live', () => {
+    const out = renderMarkdown('[press](javascript:alert(1))');
+    expect(out).not.toContain('href="javascript:');
+    // ⚠ Left as literal text, which is visible and harmless. A silently dropped
+    // link is a hole somebody re-opens; a `[bad](…)` on the page gets fixed.
+    expect(out).toContain('[press]');
+  });
+
+  it('⛔ refuses a data: link too', () => {
+    expect(renderMarkdown('[x](data:text/html;base64,PHNjcmlwdD4=)')).not.toContain('href="data:');
+  });
+
+  it('takes an https link and a relative one', () => {
+    expect(renderMarkdown('[a](https://x.test/y)')).toContain('<a href="https://x.test/y">a</a>');
+    expect(renderMarkdown('[b](documentation.html#build)')).toContain(
+      '<a href="documentation.html#build">b</a>',
+    );
+  });
+
+  it('⛔ cannot be talked out of an attribute with a quote', () => {
+    // ⚠ The classic: a quote inside the href closing the attribute early and
+    // opening a second, executable one.
+    const out = renderMarkdown('[x](https://x.test/"onmouseover="alert(1))');
+
+    // ⛔ **The text survives; the QUOTES do not.** `onmouseover=` is still in
+    // there — as characters inside the href's value, which is inert — so
+    // asserting its absence would be asserting the wrong thing. What matters is
+    // that both quotes came out as `&quot;`, so the attribute never closed.
+    expect(out).toContain('&quot;onmouseover=&quot;');
+    expect(out, 'a second attribute was opened').not.toMatch(/"\s+onmouseover=/);
+
+    // ⛔ And the tag is exactly one `href` and nothing else, which is the claim
+    // in full. ⚠ Counting `=` would not do it — the href's own *value* contains
+    // one, which is the whole point of the attack.
+    const tag = /<a\s([^>]*)>/.exec(out);
+    expect(tag).not.toBeNull();
+    expect(String(tag?.[1]), 'the anchor grew a second attribute').toMatch(/^href="[^"]*"$/);
+  });
+
+  it('holds code spans out of the emphasis pass', () => {
+    // ⛔ The reason code is lifted out first: a backtick span containing an
+    // asterisk must not also become italics.
+    expect(renderMarkdown('`a *b* c`')).toContain('<code>a *b* c</code>');
+    expect(renderMarkdown('`a *b* c`')).not.toContain('<em>');
+  });
+
+  it('takes ** before *, so bold is not two empty italics', () => {
+    expect(renderMarkdown('**bold** and *italic*')).toContain('<strong>bold</strong>');
+    expect(renderMarkdown('**bold** and *italic*')).toContain('<em>italic</em>');
+  });
+
+  it('⛔⛔ survives a NUL byte in the source', () => {
+    // ▶ The sentinel that holds code spans aside is U+0000, and the comment on
+    // it used to claim the character "cannot occur in the source". It can — a
+    // file is bytes. A `NUL 0 NUL` run in the source was then replaced by held
+    // span 0, and an index past the end rendered the literal word "undefined"
+    // onto the published page.
+    const out = renderMarkdown('before \u00000\u0000 after and `x`');
+    expect(out).not.toContain('undefined');
+    expect(out).toContain('<code>x</code>');
+    // ⚠ Exactly one code span: the source's own NUL run must not have been
+    // mistaken for a second one.
+    expect(out.match(/<code>/g)).toHaveLength(1);
+  });
+
+  it('⛔⛔ does not let a pipe inside a code span add a column', () => {
+    // ▶ `CHANGELOG.md` carries the version ladder as a table. `cells()` split on
+    // `|` before `inline()` saw the backticks, so this row became three cells in
+    // a two-column table with the backticks rendered literally.
+    const out = renderMarkdown('| a | b |\n| --- | --- |\n| `x|y` | z |');
+    expect(out.match(/<td>/g), 'a two-column row must produce two cells').toHaveLength(2);
+    expect(out).toContain('<code>x|y</code>');
+  });
+
+  it('renders an ordinary table', () => {
+    const out = renderMarkdown('| a | b |\n| --- | --- |\n| 1 | 2 |');
+    expect(out).toContain('<th>a</th>');
+    expect(out).toContain('<td>1</td>');
+  });
+
+  it('gives every heading an id a link can reach', () => {
+    // ⚠ The manual's own navigation depends on these, and a heading with
+    // punctuation is the case that breaks a naive slug.
+    expect(renderMarkdown('## Building — from source')).toMatch(/<h2 id="building-from-source">/);
+  });
+
+  it('⛔ escapeHtml takes four, and the fourth is what makes the fifth unneeded', () => {
+    // ⛔ `&` must be replaced before the others or `<` becomes `&amp;lt;`.
+    // ⚠ **The apostrophe is deliberately NOT escaped**, and that is only safe
+    // because every attribute this renderer emits is double-quoted — so the two
+    // assertions below belong together. Escaping `"` without that second fact
+    // would be a hole; the second fact without the first would be worse.
+    expect(escapeHtml('&<>"\'')).toBe("&amp;&lt;&gt;&quot;'");
+
+    const out = renderMarkdown(
+      "# It's a heading\n\n[a](https://x.test/it's) and `it's` and **it's**\n",
+    );
+    expect(out, 'a single-quoted attribute would make the unescaped apostrophe a hole').not.toMatch(
+      /=\s*'/,
+    );
+  });
+
+  it('textOf strips the tags and leaves the words', () => {
+    // ⚠ This is what feeds the search index, so a tag leaking through would put
+    // markup in a result snippet.
+    const text = textOf(renderMarkdown('# Title\n\nSome **bold** words.'));
+    expect(text).toContain('Some bold words.');
+    expect(text).not.toContain('<');
+  });
+
+  it('leaves a bare ampersand and a bare < in a paragraph safe', () => {
+    const out = renderMarkdown('a & b < c');
+    expect(out).toContain('&amp;');
+    expect(out).toContain('&lt;');
+  });
+});

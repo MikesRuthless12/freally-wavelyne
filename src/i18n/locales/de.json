@@ -1335,7 +1335,7 @@
     "notYet": "Hier gibt es noch nichts einzustellen — hier kommen die {{section}}-Einstellungen hin.",
     "plugins": "Plugins",
     "pressAKey": "Taste drücken…",
-    "privacy": "Kein Konto, keine Telemetrie, keinerlei automatische Verbindungen.",
+    "privacy": "Kein Konto, keine Telemetrie. Wavelyne verbindet sich nur, wenn du es verlangst — ein Raum, den du öffnest, oder eine Update-Prüfung, um die du gebeten hast.",
     "rebind": "Tastenkürzel für {{action}} ändern",
     "recording": "Aufnahme",
     "reset": "Zurücksetzen",
@@ -1350,6 +1350,7 @@
     "theme": "Farbschema",
     "themeDescription": "Dem System folgen oder eines wählen.",
     "title": "Einstellungen",
+    "updates": "Updates",
     "version": "Version",
     "viewAgreement": "Vereinbarung ansehen"
   },
@@ -1464,6 +1465,26 @@
     "stopRecording": "Aufnahme stoppen",
     "truncated": "Die Aufnahme wurde vorzeitig beendet: {{reason}}",
     "writing": "Aufnahme läuft — {{dropped}} Samples verloren"
+  },
+  "updates": {
+    "atLaunch": "Beim Start von Wavelyne prüfen",
+    "atLaunchHint": "Aus. Ist dies an, wird bei jedem Start von Wavelyne eine Anfrage gestellt. Sonst ändert sich nichts.",
+    "check": "Nach Updates suchen",
+    "checking": "Wird geprüft …",
+    "current": "Dies ist die neueste Version.",
+    "endpoint": "Angefragt würde: {{url}}",
+    "failed": "Die Prüfung wurde nicht abgeschlossen: {{reason}}",
+    "found": "Version {{version}} ist verfügbar.",
+    "install": "Installieren und neu starten",
+    "installing": "Wird heruntergeladen, Signatur wird geprüft …",
+    "lastChecked": "Zuletzt geprüft",
+    "lastCheckedHint": "Das letzte Mal, dass Wavelyne tatsächlich das Internet erreicht hat, um nachzusehen.",
+    "never": "Nie",
+    "noNotes": "Zu dieser Version gibt es keine Anmerkungen.",
+    "notNow": "Jetzt nicht",
+    "privacy": "Wavelyne sucht nur dann nach Updates, wenn du unten auf die Schaltfläche drückst, oder beim Start, wenn du das einschaltest. Es fordert eine Datei an und sendet nichts über dich, diesen Rechner oder deine Projekte.",
+    "size": "Die Liste nennt {{size}} als Downloadgröße.",
+    "sizeUnknown": "Die Liste nennt keine Downloadgröße."
   },
   "window": {
     "close": "Schließen",

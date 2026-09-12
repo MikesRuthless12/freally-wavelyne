@@ -1,0 +1,65 @@
+name: The room would not connect
+description: Two producers, one session, and it did not happen.
+title: '[room] '
+labels: ['beta', 'room']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠ **Roughly one connection in ten will not form**, and that is a
+        documented limit rather than a bug: some networks give every outbound
+        connection a different address, and two of those cannot find each other
+        without a relay in the middle. Wavelyne ships without one — a relay
+        costs bandwidth forever, and that bill is what would end "free
+        permanently" — and there is a field for your own in
+        *Settings ▸ Collaboration*.
+
+        ⛔ **So the most useful thing you can tell us is the reason Wavelyne
+        gave.** There are nine of them and they are nine different problems.
+
+  - type: input
+    id: reason
+    attributes:
+      label: What did Wavelyne say?
+      description: The sentence in the room panel, word for word.
+      placeholder: 'Your network gives every server a different address'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: which
+    attributes:
+      label: Which side were you?
+      options:
+        - I made the code
+        - I pasted somebody else's code
+        - Both of us tried both ways
+    validations:
+      required: true
+
+  - type: textarea
+    id: networks
+    attributes:
+      label: What the two networks are
+      description: >-
+        Home broadband, a phone hotspot, an office network, a VPN, a university
+        network. ⚠ Do not paste a room code — it contains your public address,
+        and Wavelyne tells you to treat it like a password.
+    validations:
+      required: true
+
+  - type: input
+    id: relay
+    attributes:
+      label: Did a relay help?
+      description: 'Yes / no / did not try. The relay itself is yours; do not paste its credentials.'
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version, and both operating systems
+      placeholder: '1.0.0b — Windows 11 and macOS'
+    validations:
+      required: true

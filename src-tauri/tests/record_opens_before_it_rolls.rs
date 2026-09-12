@@ -40,31 +40,11 @@
 use std::fs;
 use std::path::Path;
 
-// ⚠ An integration test binary links the whole crate's dependency list, so
-// `unused_crate_dependencies` fires on every dependency this particular test
-// does not name — and CI runs clippy with `-D warnings`. These lines are the
-// documented way to say "linked, deliberately not used here". ⛔ They are not an
-// `#[allow]`: keeping the lint on means a dependency that becomes genuinely
-// unused by the binary is still a build failure.
-use wavelyne_app as _;
-use wavelyne_audio as _;
-use wavelyne_dsp as _;
-use wavelyne_explorer as _;
-use wavelyne_host as _;
-use wavelyne_ledger as _;
-// ⚠ TASK-109A named these in `src-tauri/Cargo.toml`; an integration test is its
-// own crate and inherits the list, so each has to be acknowledged here.
-use wavelyne_project as _;
-use serde as _;
-use serde_json as _;
-use tauri as _;
-use tauri_plugin_dialog as _;
-use tauri_plugin_single_instance as _;
-use ts_rs as _;
-#[cfg(windows)]
-use webview2_com as _;
-#[cfg(windows)]
-use windows_core as _;
+// ⛔ Every dependency this test crate links, acknowledged in one place — see
+// `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
+// `use` inside this module satisfies it for the whole binary.
+#[allow(unused_imports, dead_code)]
+mod common;
 
 /// The body of a function in `main.rs`, by name.
 ///

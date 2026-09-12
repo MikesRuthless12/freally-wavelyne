@@ -1,23 +1,25 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 927,
+    "total": 963,
     "byLicence": {
-      "MIT": 705,
-      "Apache-2.0": 101,
-      "BSD-3-Clause": 10,
+      "MIT": 729,
+      "Apache-2.0": 107,
+      "BSD-3-Clause": 11,
       "0BSD": 1,
       "Unlicense": 12,
       "BSD-3-Clause AND MIT": 1,
-      "Zlib": 18,
+      "Zlib": 19,
       "MPL-2.0": 17,
       "Apache-2.0 AND MIT": 1,
       "CC0-1.0": 1,
       "Unicode-3.0": 18,
-      "ISC": 18,
+      "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
       "BSD-2-Clause": 11,
+      "Apache-2.0 AND ISC": 1,
       "MIT AND Unicode-3.0": 1,
+      "CDLA-Permissive-2.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
       "CC-BY-4.0": 1,
@@ -191,6 +193,22 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/anyhow"
+    },
+    {
+      "kind": "crate",
+      "name": "arbitrary",
+      "version": "1.4.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust-Fuzz Project Developers",
+        "Nick Fitzgerald <fitzgen@gmail.com>",
+        "Manish Goregaokar <manishsmail@gmail.com>",
+        "Simonas Kazlauskas <arbitrary@kazlauskas.me>",
+        "Brian L. Troutwine <brian@troutwine.us>",
+        "Corey Farwell <coreyf@rwell.org>"
+      ],
+      "url": "https://github.com/rust-fuzz/arbitrary/"
     },
     {
       "kind": "crate",
@@ -798,6 +816,17 @@
     {
       "kind": "crate",
       "name": "core-foundation",
+      "version": "0.9.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Servo Project Developers"
+      ],
+      "url": "https://github.com/servo/core-foundation-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "core-foundation",
       "version": "0.10.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
@@ -1112,6 +1141,21 @@
         "Jacob Pratt <jacob@jhpratt.dev>"
       ],
       "url": "https://github.com/jhpratt/deranged"
+    },
+    {
+      "kind": "crate",
+      "name": "derive_arbitrary",
+      "version": "1.4.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust-Fuzz Project Developers",
+        "Nick Fitzgerald <fitzgen@gmail.com>",
+        "Manish Goregaokar <manishsmail@gmail.com>",
+        "Andre Bogus <bogusandre@gmail.com>",
+        "Corey Farwell <coreyf@rwell.org>"
+      ],
+      "url": "https://github.com/rust-fuzz/arbitrary"
     },
     {
       "kind": "crate",
@@ -1508,6 +1552,17 @@
         "Diggory Blake <diggsey@googlemail.com>"
       ],
       "url": "https://github.com/Diggsey/rust-field-offset"
+    },
+    {
+      "kind": "crate",
+      "name": "filetime",
+      "version": "0.2.29",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/alexcrichton/filetime"
     },
     {
       "kind": "crate",
@@ -2072,6 +2127,15 @@
     },
     {
       "kind": "crate",
+      "name": "hyper-rustls",
+      "version": "0.27.9",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/hyper-rustls"
+    },
+    {
+      "kind": "crate",
       "name": "hyper-util",
       "version": "0.1.20",
       "licence": "MIT",
@@ -2376,6 +2440,26 @@
     },
     {
       "kind": "crate",
+      "name": "jni",
+      "version": "0.22.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "jni team"
+      ],
+      "url": "https://github.com/jni-rs/jni-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "jni-macros",
+      "version": "0.22.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/jni-rs/jni-rs"
+    },
+    {
+      "kind": "crate",
       "name": "jni-sys",
       "version": "0.3.1",
       "licence": "MIT OR Apache-2.0",
@@ -2665,6 +2749,17 @@
         "Alex Huszagh <ahuszagh@gmail.com>"
       ],
       "url": "https://github.com/Alexhuszagh/minimal-lexical"
+    },
+    {
+      "kind": "crate",
+      "name": "minisign-verify",
+      "version": "0.2.5",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Frank Denis <github@pureftpd.org>"
+      ],
+      "url": "https://github.com/jedisct1/rust-minisign-verify"
     },
     {
       "kind": "crate",
@@ -2963,6 +3058,15 @@
     },
     {
       "kind": "crate",
+      "name": "objc2-osa-kit",
+      "version": "0.3.2",
+      "licence": "Zlib OR Apache-2.0 OR MIT",
+      "taken": "Zlib",
+      "authors": [],
+      "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
       "name": "objc2-quartz-core",
       "version": "0.3.2",
       "licence": "Zlib OR Apache-2.0 OR MIT",
@@ -3032,6 +3136,17 @@
     },
     {
       "kind": "crate",
+      "name": "openssl-probe",
+      "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/rustls/openssl-probe"
+    },
+    {
+      "kind": "crate",
       "name": "option-ext",
       "version": "0.2.0",
       "licence": "MPL-2.0",
@@ -3052,6 +3167,17 @@
         "Zeeshan Ali Khan <zeeshanak@gnome.org>"
       ],
       "url": "https://github.com/danieldg/ordered-stream"
+    },
+    {
+      "kind": "crate",
+      "name": "osakit",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Marat Dulin <mdevils@gmail.com>"
+      ],
+      "url": "https://github.com/mdevils/rust-osakit"
     },
     {
       "kind": "crate",
@@ -3583,6 +3709,15 @@
     },
     {
       "kind": "crate",
+      "name": "ring",
+      "version": "0.17.14",
+      "licence": "Apache-2.0 AND ISC",
+      "taken": "Apache-2.0 AND ISC",
+      "authors": [],
+      "url": "https://github.com/briansmith/ring"
+    },
+    {
+      "kind": "crate",
       "name": "rustc_version",
       "version": "0.4.1",
       "licence": "MIT OR Apache-2.0",
@@ -3615,6 +3750,60 @@
     },
     {
       "kind": "crate",
+      "name": "rustls",
+      "version": "0.23.44",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-native-certs",
+      "version": "0.8.4",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-native-certs"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-pki-types",
+      "version": "1.15.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/pki-types"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-platform-verifier",
+      "version": "0.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-platform-verifier"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-platform-verifier-android",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-platform-verifier"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-webpki",
+      "version": "0.103.15",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [],
+      "url": "https://github.com/rustls/webpki"
+    },
+    {
+      "kind": "crate",
       "name": "rustversion",
       "version": "1.0.23",
       "licence": "MIT OR Apache-2.0",
@@ -3634,6 +3823,18 @@
         "Andrew Gallant <jamslam@gmail.com>"
       ],
       "url": "https://github.com/BurntSushi/same-file"
+    },
+    {
+      "kind": "crate",
+      "name": "schannel",
+      "version": "0.1.29",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Steffen Butzer <steffen.butzer@outlook.com>"
+      ],
+      "url": "https://github.com/steffengy/schannel-rs"
     },
     {
       "kind": "crate",
@@ -3700,6 +3901,30 @@
         "bluss"
       ],
       "url": "https://github.com/bluss/scopeguard"
+    },
+    {
+      "kind": "crate",
+      "name": "security-framework",
+      "version": "3.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Kornel <kornel@geekhood.net>"
+      ],
+      "url": "https://github.com/kornelski/rust-security-framework"
+    },
+    {
+      "kind": "crate",
+      "name": "security-framework-sys",
+      "version": "2.17.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Kornel <kornel@geekhood.net>"
+      ],
+      "url": "https://github.com/kornelski/rust-security-framework"
     },
     {
       "kind": "crate",
@@ -3947,6 +4172,17 @@
     },
     {
       "kind": "crate",
+      "name": "simd_cesu8",
+      "version": "1.2.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Sean C. Roach <me@seancroach.dev>"
+      ],
+      "url": "https://github.com/seancroach/simd_cesu8"
+    },
+    {
+      "kind": "crate",
       "name": "simd-adler32",
       "version": "0.3.10",
       "licence": "MIT",
@@ -3955,6 +4191,17 @@
         "Marvin Countryman <me@maar.vin>"
       ],
       "url": "https://github.com/mcountryman/simd-adler32"
+    },
+    {
+      "kind": "crate",
+      "name": "simdutf8",
+      "version": "0.1.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Hans Kratz <hans@appfour.com>"
+      ],
+      "url": "https://github.com/rusticstuff/simdutf8"
     },
     {
       "kind": "crate",
@@ -4077,6 +4324,18 @@
     },
     {
       "kind": "crate",
+      "name": "subtle",
+      "version": "2.6.1",
+      "licence": "BSD-3-Clause",
+      "taken": "BSD-3-Clause",
+      "authors": [
+        "Isis Lovecruft <isis@patternsinthevoid.net>",
+        "Henry de Valence <hdevalence@hdevalence.ca>"
+      ],
+      "url": "https://github.com/dalek-cryptography/subtle"
+    },
+    {
+      "kind": "crate",
       "name": "swift-rs",
       "version": "1.0.8",
       "licence": "MIT OR Apache-2.0",
@@ -4143,6 +4402,28 @@
     },
     {
       "kind": "crate",
+      "name": "system-configuration",
+      "version": "0.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Mullvad VPN"
+      ],
+      "url": "https://github.com/mullvad/system-configuration-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "system-configuration-sys",
+      "version": "0.6.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Mullvad VPN"
+      ],
+      "url": "https://github.com/mullvad/system-configuration-rs"
+    },
+    {
+      "kind": "crate",
       "name": "system-deps",
       "version": "6.2.2",
       "licence": "MIT OR Apache-2.0",
@@ -4175,6 +4456,17 @@
         "Tauri Programme within The Commons Conservancy"
       ],
       "url": "https://github.com/tauri-apps/tao"
+    },
+    {
+      "kind": "crate",
+      "name": "tar",
+      "version": "0.4.46",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/composefs/tar-rs"
     },
     {
       "kind": "crate",
@@ -4268,6 +4560,17 @@
       "kind": "crate",
       "name": "tauri-plugin-single-instance",
       "version": "2.4.3",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
+      "name": "tauri-plugin-updater",
+      "version": "2.11.0",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4481,6 +4784,15 @@
         "Tokio Contributors <team@tokio.rs>"
       ],
       "url": "https://github.com/tokio-rs/tokio"
+    },
+    {
+      "kind": "crate",
+      "name": "tokio-rustls",
+      "version": "0.26.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/tokio-rustls"
     },
     {
       "kind": "crate",
@@ -4836,6 +5148,17 @@
     },
     {
       "kind": "crate",
+      "name": "untrusted",
+      "version": "0.9.0",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [
+        "Brian Smith <brian@briansmith.org>"
+      ],
+      "url": "https://github.com/briansmith/untrusted"
+    },
+    {
+      "kind": "crate",
       "name": "url",
       "version": "2.5.8",
       "licence": "MIT OR Apache-2.0",
@@ -5140,6 +5463,15 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/tauri-apps/webkit2gtk-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "webpki-root-certs",
+      "version": "1.0.9",
+      "licence": "CDLA-Permissive-2.0",
+      "taken": "CDLA-Permissive-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/webpki-roots"
     },
     {
       "kind": "crate",
@@ -5624,6 +5956,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows-registry",
+      "version": "0.6.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows-result",
       "version": "0.1.2",
       "licence": "MIT OR Apache-2.0",
@@ -5677,6 +6018,17 @@
       "kind": "crate",
       "name": "windows-sys",
       "version": "0.45.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Microsoft"
+      ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-sys",
+      "version": "0.52.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -5865,6 +6217,17 @@
     },
     {
       "kind": "crate",
+      "name": "xattr",
+      "version": "1.6.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Allen <steven@stebalien.com>"
+      ],
+      "url": "https://github.com/Stebalien/xattr"
+    },
+    {
+      "kind": "crate",
       "name": "yoke",
       "version": "0.8.3",
       "licence": "Unicode-3.0",
@@ -5972,6 +6335,17 @@
     },
     {
       "kind": "crate",
+      "name": "zeroize",
+      "version": "1.9.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The RustCrypto Project Developers"
+      ],
+      "url": "https://github.com/RustCrypto/utils"
+    },
+    {
+      "kind": "crate",
       "name": "zerotrie",
       "version": "0.2.5",
       "licence": "Unicode-3.0",
@@ -6002,6 +6376,20 @@
         "Manish Goregaokar <manishsmail@gmail.com>"
       ],
       "url": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "kind": "crate",
+      "name": "zip",
+      "version": "4.6.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Mathijs van de Nes <git@mathijs.vd-nes.nl>",
+        "Marli Frost <marli@frost.red>",
+        "Ryan Levick <ryan.levick@gmail.com>",
+        "Chris Hennick <hennickc@amazon.com>"
+      ],
+      "url": "https://github.com/zip-rs/zip2.git"
     },
     {
       "kind": "crate",

@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentation — Freally Wavelyne</title>
+    <meta
+      name="description"
+      content="The manual: every panel, every editor, the room, the plugins, the limits, and how to build from source."
+    />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      /*
+       * ⛔⛔ **THE STORED THEME, BEFORE THE FIRST PAINT.**
+       *
+       * ▶ `site.js` is the last script on the page and it loads after
+       * `i18n.js`, so a reader who chose light saw the DARK page until ~200 KB
+       * of JavaScript had arrived and run. That is exactly the flash
+       * `src/main.tsx` goes to trouble to avoid in the application — "a white
+       * flash in a dark room, which is the worst version of it" — and the site
+       * had it in the other direction.
+       *
+       * ⚠ Inline and in the head on purpose: an external file is a round trip,
+       * and a round trip is the flash. ⛔ It is first-party, ~200 bytes, and
+       * reads nothing but this site's own stored choice.
+       */
+      try {
+        var stored = localStorage.getItem('wavelyne.docs.theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        }
+      } catch (e) {
+        /* a private window, or storage blocked. The page still paints. */
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="nav.skip">Skip to the content</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="index.html">
+          <img src="wavelyne-icon.png" alt="" width="28" height="28" />
+          <span>Freally Wavelyne</span>
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="documentation.html" data-i18n="nav.documentation">Documentation</a>
+          <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
+          <a href="download.html" data-downloads-link data-i18n="nav.download">Download</a>
+          <a href="https://github.com/FreallyProducts/freally-wavelyne" data-i18n="nav.github"
+            >GitHub</a
+          >
+          <select class="locale" aria-label="Language" data-i18n-attr="aria-label:nav.language">
+          </select>
+          <button type="button" class="theme" data-i18n="nav.theme">Theme</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 data-i18n="docs.title">Documentation</h1>
+
+      <!-- ⛔⛔ THE MANUAL IS IN ENGLISH AND THIS SAYS SO, IN EVERY LANGUAGE.
+           § F-33 and the site plan ask for eighteen locales. The *site* is in
+           eighteen; the manual's prose is not, and a machine-translated manual
+           would be worse than an honest English one — the application's own
+           locale gate exists because half-translated is worse than untranslated.
+           This notice is translated, so a reader who switches language is told
+           in their own language what they are about to read. -->
+      <div class="notice" data-i18n="docs.englishNotice">
+        The application is in eighteen languages. This manual is in English for now — a
+        half-translated manual is worse than an honest one, and the sentences here are the ones a
+        translator will be given.
+      </div>
+
+      <div class="search">
+        <label class="search-label" for="q" data-i18n="search.label">Search the manual</label>
+        <input
+          id="q"
+          type="search"
+          autocomplete="off"
+          placeholder="room code, quantize, exclusive…"
+          data-i18n-attr="placeholder:search.placeholder"
+        />
+        <ul class="search-results"></ul>
+      </div>
+
+      <div class="manual">
+        <nav class="manual-toc" aria-label="Contents" data-i18n-attr="aria-label:docs.contents">
+          <ol>
+            <li><a href="#start" data-i18n="docs.toc.start">Getting started</a></li>
+            <li><a href="#window" data-i18n="docs.toc.window">The window and its panels</a></li>
+            <li><a href="#arrangement" data-i18n="docs.toc.arrangement">The arrangement</a></li>
+            <li><a href="#piano-roll" data-i18n="docs.toc.pianoRoll">The piano roll</a></li>
+            <li><a href="#drum-grid" data-i18n="docs.toc.drumGrid">The drum grid</a></li>
+            <li><a href="#automation" data-i18n="docs.toc.automation">Automation</a></li>
+            <li><a href="#recording" data-i18n="docs.toc.recording">Recording and comping</a></li>
+            <li><a href="#mixer" data-i18n="docs.toc.mixer">The mixer</a></li>
+            <li><a href="#plugins" data-i18n="docs.toc.plugins">Plugins</a></li>
+            <li><a href="#devices" data-i18n="docs.toc.devices">The stock devices</a></li>
+            <li><a href="#explorer" data-i18n="docs.toc.explorer">The File Explorer</a></li>
+            <li><a href="#room" data-i18n="docs.toc.room">The room</a></li>
+            <li><a href="#kumite" data-i18n="docs.toc.kumite">Kumite and the Split Sheet</a></li>
+            <li><a href="#lyrics" data-i18n="docs.toc.lyrics">The Lyric Lane</a></li>
+            <li><a href="#export" data-i18n="docs.toc.export">Export</a></li>
+            <li><a href="#settings" data-i18n="docs.toc.settings">Settings</a></li>
+            <li><a href="#updates" data-i18n="docs.toc.updates">Updates</a></li>
+            <li><a href="#shortcuts" data-i18n="docs.toc.shortcuts">Shortcuts</a></li>
+            <li><a href="#privacy" data-i18n="docs.toc.privacy">Privacy and the network</a></li>
+            <li><a href="#limits" data-i18n="docs.toc.limits">The limits, stated plainly</a></li>
+            <li><a href="#build" data-i18n="docs.toc.build">Building from source</a></li>
+            <li>
+              <a href="#troubleshooting" data-i18n="docs.toc.troubleshooting">Troubleshooting</a>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="manual-body">
+          <section id="start">
+            <h2>Getting started</h2>
+            <p>
+              Wavelyne installs like any other desktop application and runs offline. The first time
+              you open it you are shown the agreement; you have to accept it before the application
+              opens, and you can reopen it at any time from
+              <strong>Settings ▸ About ▸ View the agreement</strong>.
+            </p>
+            <p>
+              After that you are in a session called <em>New Project</em>. Nothing is saved anywhere
+              until you save it, except the crash journal — which records every change as you make
+              it so that a crash costs you nothing rather than costing you the afternoon.
+            </p>
+            <figure class="shot">
+              <img
+                src="img/start-01-first-window.png"
+                alt="The Wavelyne window on a first run, with the File Explorer down the left, the arrangement in the middle, and the transport controls along the bottom boxed in red."
+                loading="lazy"
+              />
+              <figcaption>
+                The window on a first run. The boxed strip is the transport: play, stop, record,
+                the tempo and the metronome.
+              </figcaption>
+            </figure>
+            <p>
+              Press <kbd>Space</kbd> to start and stop. Drag a sound from the File Explorer onto a
+              track, or double-click an empty part of a MIDI track to make a clip and start writing.
+            </p>
+          </section>
+
+          <section id="window">
+            <h2>The window and its panels</h2>
+            <p>
+              The window is borderless and Wavelyne draws its own minimise, maximise and close. The
+              four panels are toggled from the titlebar or with a key:
+            </p>
+            <table class="ladder">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Panel</th>
+                  <th>What it is</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>1</kbd></td>
+                  <td>File Explorer</td>
+                  <td>Your sounds, your plugins and Wavelyne's own devices, with a preview.</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>2</kbd></td>
+                  <td>Editor</td>
+                  <td>The piano roll, the drum grid, automation and the waveform editor.</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>3</kbd></td>
+                  <td>Mixer</td>
+                  <td>Faders, meters, the Masking Radar and the loudness panel.</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>4</kbd></td>
+                  <td>Room</td>
+                  <td>Room codes, the roster, chat, voice, cameras and screen share.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              On macOS every <kbd>Ctrl</kbd> below is <kbd>Cmd</kbd>. Any panel can be dragged out
+              into a window of its own, which keeps working on a second monitor.
+            </p>
+            <p>
+              Drag the divider between two panels to resize them. Below 1280 pixels wide the side
+              panels collapse on their own, because the arrangement stops being usable before they
+              do.
+            </p>
+          </section>
+
+          <section id="arrangement">
+            <h2>The arrangement</h2>
+            <p>
+              A timeline with a bar-and-beat ruler, a grid that follows the zoom, track headers down
+              the side, and clips drawn from what they actually are — a real waveform for audio,
+              real notes for a pattern.
+            </p>
+            <h3>Editing clips</h3>
+            <ul>
+              <li>Drag a clip to move it; hold <kbd>Alt</kbd> while dragging to copy it.</li>
+              <li>Drag either end to trim; drag the top corner to fade.</li>
+              <li>Drag the loop handle on the right edge to repeat it.</li>
+              <li>
+                <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes back the whole gesture — however many clips it
+                touched, one press.
+              </li>
+            </ul>
+            <h3>The Cut</h3>
+            <p>
+              Press <kbd>B</kbd> for the blade and drag a stroke across the arrangement. Every clip
+              the stroke crosses is split where it crossed, and the angle of the stroke sets how
+              long the crossfade is: a vertical stroke is a hard cut, a shallow one is a long
+              blend. Press <kbd>V</kbd> to go back to the pointer.
+            </p>
+            <h3>Turning a clip into the other kind</h3>
+            <p>
+              Right-click a MIDI clip and choose <strong>Render to audio</strong>; right-click an
+              audio clip and choose <strong>Convert to MIDI</strong>. Either way the result lands
+              <em>beside</em> the original rather than over it, and one press of undo puts things
+              back.
+            </p>
+            <p>
+              A pattern is rendered through whatever is on that track: the instrument in its slot
+              and then every audio effect after it. A device you switched off is not in the render.
+              The track's own fader and pan deliberately are not either — the new clip plays through
+              them, so printing them would apply them twice.
+            </p>
+            <p>
+              Converting audio to MIDI is imperfect and says so: it tells you how many hits it could
+              not read a pitch from. A drum loop converts to nothing at all, which is the honest
+              answer.
+            </p>
+          </section>
+
+          <section id="piano-roll">
+            <h2>The piano roll</h2>
+            <p>
+              Double-click a MIDI clip to open it. Draw notes with the pencil (<kbd>P</kbd>), or
+              double-click in the grid. The keyboard down the left side plays the instrument on the
+              track, and one key can be set to play a whole chord.
+            </p>
+            <h3>Scales</h3>
+            <p>
+              Around ninety scales. Choosing one highlights its notes, and
+              <kbd>Ctrl</kbd>+<kbd>K</kbd> moves whatever is selected onto it. Folding hides every
+              row that is not in the scale, which turns a chromatic grid into one you can read.
+            </p>
+            <h3>The note operations</h3>
+            <table class="ladder">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>U</kbd></td>
+                  <td>Quantize — snap the selected notes to the grid</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></td>
+                  <td>Humanize — push them back off it, by a little</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>L</kbd></td>
+                  <td>Legato — stretch each note to meet the next</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>R</kbd></td>
+                  <td>Reverse the order of the selected notes</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>K</kbd></td>
+                  <td>Move them onto the clip's scale</td>
+                </tr>
+                <tr>
+                  <td><kbd>Ctrl</kbd>+<kbd>D</kbd></td>
+                  <td>Duplicate in place</td>
+                </tr>
+                <tr>
+                  <td><kbd>Shift</kbd>+<kbd>D</kbd></td>
+                  <td>Duplicate after — the usual way to build a part</td>
+                </tr>
+                <tr>
+                  <td><kbd>←</kbd> <kbd>→</kbd></td>
+                  <td>Nudge by one grid division</td>
+                </tr>
+                <tr>
+                  <td><kbd>↑</kbd> <kbd>↓</kbd></td>
+                  <td>Move a semitone; with <kbd>Shift</kbd>, an octave</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The velocity lane under the grid has a handle per note. Ghost notes from any other
+              clip can be drawn behind the one you are editing, which is how you write a bassline
+              against a chord part without switching back and forth.
+            </p>
+          </section>
+
+          <section id="drum-grid">
+            <h2>The drum grid</h2>
+            <p>
+              The same clip seen as one row per drum instead of one row per pitch. Click a cell to
+              place a hit, drag across cells to fill them, and drag a hit up or down within its row
+              to change its velocity. Everything in the piano roll's table above works here too — it
+              is the same notes underneath.
+            </p>
+          </section>
+
+          <section id="automation">
+            <h2>Automation</h2>
+            <p>
+              Every fader, pan and device control can be automated. Open a track's automation lane,
+              choose the target, and draw. Points snap to the grid; hold <kbd>Alt</kbd> to place one
+              freely. A curve between two points can be bent by dragging its middle.
+            </p>
+            <p>
+              <strong>Kata</strong> are automation shapes you draw once and stamp anywhere — a
+              swell, a filter sweep, a sidechain-shaped duck — so a gesture you liked is reusable
+              rather than redrawn.
+            </p>
+          </section>
+
+          <section id="recording">
+            <h2>Recording and comping</h2>
+            <p>
+              Arm a track, press record, play. Audio is written to disk as it arrives rather than
+              held in memory, so a crash costs you the last block and not the take.
+            </p>
+            <p>
+              Record over the same bars again and you get a second take stacked under the first.
+              Choose the parts you want from each and Wavelyne assembles the comp.
+              <strong>The takes you did not choose are never deleted</strong> — that is what Shadow
+              Takes means, and it is why changing your mind a week later costs nothing.
+            </p>
+            <p>
+              A count-in is set in <strong>Settings ▸ Recording</strong>. It is off by default.
+            </p>
+          </section>
+
+          <section id="mixer">
+            <h2>The mixer</h2>
+            <p>
+              <kbd>Ctrl</kbd>+<kbd>3</kbd>. A strip per track with a fader, a pan, mute, solo, the
+              device rack and a meter that is drawn from the audio the engine actually produced —
+              never from a prediction.
+            </p>
+            <h3>The Masking Radar</h3>
+            <p>
+              Press <strong>Radar</strong> and Wavelyne watches for pairs of tracks fighting for
+              the same band — the bass and the kick, the vocal and the pad — and names the pair and
+              the frequency. It costs CPU while it is on and the tooltip says so.
+            </p>
+            <p>
+              A pair that has not been heard yet reads <strong>Not heard yet</strong>, not "clean".
+              If the session has more tracks than the radar watches, it tells you that too rather
+              than silently showing a subset.
+            </p>
+            <h3>Loudness and true peak</h3>
+            <p>
+              Press <strong>Loudness</strong> for integrated LUFS, short-term, the range and true
+              peak, plus a table of what each streaming service targets and what it would do to your
+              master. Each target carries the date it was last checked.
+            </p>
+            <p>
+              If the meter ever fell behind under load it says so — <em>"the meter fell behind, so
+              some audio was never measured"</em>. A number with no warning beside it means a
+              complete measurement.
+            </p>
+          </section>
+
+          <section id="plugins">
+            <h2>Plugins</h2>
+            <p>
+              Wavelyne hosts <strong>VST3 and CLAP</strong>, and each plugin runs in a process of
+              its own. A plugin that crashes greys out that device and leaves your session running.
+            </p>
+            <p>
+              Your plugins appear in the File Explorer under <em>Plugins</em>. Drag one onto a
+              track, or select the track and click it. Open its own editor from the device rack —
+              the real interface you bought, not a list of sliders — and closing and reopening it
+              brings it back at the size it was.
+            </p>
+            <p>
+              Delay compensation is graph-wide and is proved by a null test: the same signal through
+              a latency-reporting device and around it, cancelling to silence. A plugin this machine
+              does not have becomes a named placeholder that still costs its samples, so a project
+              opened somewhere else stays in time.
+            </p>
+          </section>
+
+          <section id="devices">
+            <h2>The stock devices</h2>
+            <p>
+              Sixty-nine instruments and effects ship inside Wavelyne, including
+              <strong>Freally Secretarium</strong>. Every panel is drawn from the device's own
+              description, so the readout on a knob is the number the DSP is using rather than a
+              second one that agrees most of the time.
+            </p>
+            <h3>Faces</h3>
+            <p>
+              A device shows what it is doing rather than only what it is set to: a compressor draws
+              its gain reduction, an equaliser draws its response, a stereo device draws its field.
+            </p>
+            <p>
+              <strong>Some faces are deliberately blank.</strong> A transfer curve, a spectrum and a
+              scope need a measurement that does not exist yet, and drawing a plausible shape from
+              the controls would be a picture of nothing. They stay blank until the measurement is
+              real.
+            </p>
+            <h3>Recipe strings</h3>
+            <p>
+              A device's settings copy as one line you can paste into a chat. A whole rack — stock
+              devices and hosted plugins together — saves as a file and recalls onto any track in
+              one undo step, including on a machine that is missing one of its plugins.
+            </p>
+            <h3>Devices that read the arrangement</h3>
+            <p>
+              Six of them do something no plugin can, because a plugin cannot see the arrangement it
+              is inside. A compressor already holding the chorus when it arrives; a gate that opens
+              for a hit two bars before it happens; a delay that empties <em>into</em> the bar line
+              so the tail runs out instead of being cut. Reading two bars of audio ahead is latency
+              and everybody pays for it; reading the structure costs nothing, and all of them
+              declare zero.
+            </p>
+          </section>
+
+          <section id="explorer">
+            <h2>The File Explorer</h2>
+            <p>
+              <kbd>Ctrl</kbd>+<kbd>1</kbd>. A home screen of places —
+              <em>Instruments</em>, <em>Audio Effects</em>, <em>MIDI Effects</em>,
+              <em>Plugins</em> — that you click into, a <strong>Choose folder</strong> button, and
+              the folders you have added listed by name.
+            </p>
+            <p>
+              The filter searches what a device <em>is</em> as well as what it is called, so typing
+              <code>compressor</code> finds <code>Vise</code>.
+            </p>
+            <h3>The preview</h3>
+            <p>
+              Click a device and you hear its own demonstration — a note chosen and a length
+              measured per instrument — with a waveform, a playhead, a loop, and
+              <kbd>←</kbd>/<kbd>→</kbd> to run it backwards or forwards. Point it at a folder of
+              your own and it previews your samples the same way. Five of the instruments are
+              samplers and say so rather than playing silence: they cannot sound until you load a
+              file.
+            </p>
+            <h3>Dragging a file in</h3>
+            <p>
+              Drag a <code>.wav</code> or a <code>.mid</code> straight from Windows Explorer or
+              Finder onto a bar in the arrangement and it lands
+              <strong>where you dropped it</strong>. MIDI goes onto MIDI tracks, audio onto audio
+              tracks, and the wrong kind is refused with a reason rather than being given a lane of
+              its own.
+            </p>
+            <p>
+              A dropped file is <strong>taken into the project</strong>, not referenced. Drop
+              something out of a temporary folder and delete the original, and the clip still plays.
+            </p>
+          </section>
+
+          <section id="room">
+            <h2>The room</h2>
+            <p>
+              <kbd>Ctrl</kbd>+<kbd>4</kbd>. Press <strong>Create a room code</strong>, wait for the
+              code, and send it to whoever you are working with. They paste it, send you theirs
+              back, you paste that into <strong>Let them in</strong>, and you are in the same
+              session.
+            </p>
+            <figure class="shot">
+              <img
+                src="img/room-01-create.png"
+                alt="The Room panel with the Create a room code button boxed in red and numbered 1, and the Let them in button — where you paste the code somebody sent you — boxed and numbered 2."
+                loading="lazy"
+              />
+              <figcaption>
+                1 makes your code. 2 is where their code goes. ⚠ Once a code exists, the sentence
+                beside it is the one that matters: treat it like a password, because it contains
+                your computer's public address.
+              </figcaption>
+            </figure>
+            <h3>What you get</h3>
+            <ul>
+              <li>A roster, with a colour each, and their cursors moving on your arrangement.</li>
+              <li>Chat. It lasts as long as the room and nothing is written to disk.</li>
+              <li>Voice, camera tiles and screen share — all off until you press something.</li>
+              <li>
+                <strong>Your undo is yours.</strong> <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes back your
+                last change and never somebody else's, even while their edits are arriving.
+              </li>
+              <li>
+                <strong>Takeover</strong> — hand one track to somebody and take it back with one
+                key. While they hold it they are the only writer for it, including you.
+              </li>
+            </ul>
+            <h3>What never travels</h3>
+            <p>
+              <strong>A take you recorded travels. A sample you bought never does.</strong> When
+              somebody joins a session that uses a sample pack they do not have, they get a list
+              called <em>Samples you need</em> and the reason: Wavelyne never sends samples between
+              computers. Byte-identical is what piracy produces, and this product will not be a
+              route to it.
+            </p>
+            <h3>When it does not connect</h3>
+            <p>
+              Roughly one connection in ten will not form, and Wavelyne names which of nine causes
+              it was — from <em>no network was found</em> to
+              <em>your network gives every server a different address</em>. That last one needs a
+              relay in the middle; there is a field for your own in
+              <strong>Settings ▸ Collaboration</strong>.
+            </p>
+          </section>
+
+          <section id="kumite">
+            <h2>Kumite and the Split Sheet</h2>
+            <p>
+              <strong>Kumite</strong> is a beat battle mode where each turn owns its own bars. The
+              countdown is a countdown, but the bars are the rule — so two computers can never
+              disagree about whose edit was legal.
+            </p>
+            <p>
+              <strong>The Split Sheet</strong> is who wrote what, derived from the edit log, with
+              work anybody undid netted out. It is a starting point for a conversation about credit,
+              not a legal document, and it says so.
+            </p>
+          </section>
+
+          <section id="lyrics">
+            <h2>The Lyric Lane</h2>
+            <p>
+              Select a vocal track and press <strong>Lyrics</strong>. A lane of words appears,
+              locked to the playhead. Add lines, move a line a bar earlier or later, split a line
+              into syllables, and point a recorded take at the words it belongs to.
+            </p>
+            <p>
+              Import a <code>.txt</code> or <code>.lrc</code> file and the words are
+              <strong>copied into the project</strong> — move the file afterwards and the words are
+              still there.
+            </p>
+            <p>
+              The type is meant to be sung from across a room, not read leaning in. Every lyric edit
+              is an operation, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back like everything else.
+            </p>
+          </section>
+
+          <section id="export">
+            <h2>Export</h2>
+            <p>
+              <strong>File ▸ Export companion folder…</strong> writes stems and MIDI that any other
+              DAW can open. Stems line up at bar 1, so importing them somewhere else does not mean
+              nudging thirty files into place.
+            </p>
+            <p>
+              Format, sample rate, bit depth, dither and where it goes are in
+              <strong>Settings ▸ Export</strong>.
+            </p>
+            <p>
+              <strong>Session cards.</strong> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or
+              <strong>File ▸ Session card…</strong>, renders a 1200×630 picture of the session —
+              tempo, key, track and clip counts, length and the shape of the arrangement — to post.
+              A room code cannot go on one: it is kilobytes long and contains your public address,
+              so the option is present, disabled, and says why.
+            </p>
+          </section>
+
+          <section id="settings">
+            <h2>Settings</h2>
+            <p>
+              <kbd>Ctrl</kbd>+<kbd>,</kbd>. Every change applies immediately and persists per
+              machine. There is no <em>Apply</em> button, because a settings dialog with one is a
+              settings dialog that can be wrong about what is in effect.
+            </p>
+            <h3>Audio</h3>
+            <p>
+              Choose your output and how much of the device to take. On Windows you can ask for
+              <strong>Exclusive</strong>, which gives you the lowest latency the hardware can do and
+              silences every other application. Wavelyne tells you
+              <strong>which mode you actually got and why</strong> — either
+              <em>the stream opened exclusively</em> or
+              <em>this machine would not open an exclusive stream, so the device is still
+              shared</em>. Never a silent downgrade.
+            </p>
+            <h3>Appearance and language</h3>
+            <p>
+              Both themes, eighteen languages, and the choice you make wins over the machine's on
+              the next launch. Right-to-left is real, not a text alignment.
+            </p>
+          </section>
+
+          <section id="updates">
+            <h2>Updates</h2>
+            <p>
+              <strong>Settings ▸ Updates.</strong> Wavelyne looks for an update
+              <strong>only</strong> when you press <em>Check for updates</em>, or at launch if you
+              switch that on — and it is <strong>off by default</strong>.
+            </p>
+            <figure class="shot">
+              <img
+                src="img/updates-01-panel.png"
+                alt="Settings with the Updates section selected, the Check for updates button boxed in red and numbered 1, and the Check when Wavelyne starts toggle boxed and numbered 2 in its off position."
+                loading="lazy"
+              />
+              <figcaption>
+                1 checks once, now. 2 is the launch check, and it is off until you turn it on. The
+                panel prints the exact address that would be contacted and the last time one
+                actually was.
+              </figcaption>
+            </figure>
+            <p>
+              The check requests one static file and sends nothing about you, this machine or your
+              projects. When an update is found you are shown the version, the date, the changelog
+              and the size, and you choose. Every artifact is signed; one whose signature does not
+              verify is refused with an error rather than installed.
+            </p>
+            <p>
+              With checking at launch switched off, nothing is contacted and the panel shows no
+              result at all — <em>Last checked</em> stays <em>Never</em>. It never draws "you are up
+              to date" over a check that did not happen, because those are different facts and only
+              one of them would be true.
+            </p>
+          </section>
+
+          <section id="shortcuts">
+            <h2>Shortcuts</h2>
+            <p>
+              Every one of these can be changed in <strong>Settings ▸ Shortcuts</strong>, and a
+              chord that is already taken says which action has it. On macOS read
+              <kbd>Ctrl</kbd> as <kbd>Cmd</kbd>.
+            </p>
+            <table class="ladder">
+              <thead>
+                <tr>
+                  <th>Chord</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><kbd>Space</kbd></td><td>Play or pause</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New project</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Open a project</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Save as</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo — yours, always</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td>Session card</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Settings</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>4</kbd></td><td>Show or hide a panel</td></tr>
+                <tr><td><kbd>B</kbd> / <kbd>V</kbd></td><td>The blade / the pointer</td></tr>
+                <tr><td><kbd>P</kbd></td><td>Draw mode (the pencil)</td></tr>
+                <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Bar 1 / the end of the arrangement</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select everything</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Clear the selection</td></tr>
+                <tr><td><kbd>Delete</kbd></td><td>Delete what is selected</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>Quantize</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></td><td>Humanize</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Legato</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Reverse the notes</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Move the notes to the scale</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate in place</td></tr>
+                <tr><td><kbd>Shift</kbd>+<kbd>D</kbd></td><td>Duplicate after</td></tr>
+                <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Nudge</td></tr>
+                <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>A semitone; with <kbd>Shift</kbd>, an octave</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="privacy">
+            <h2>Privacy and the network</h2>
+            <p>
+              Wavelyne needs no account, collects no telemetry, and never sends your projects, your
+              audio or anything about you or your machine anywhere. Recording, editing, generation,
+              playback, mixing and export are entirely local.
+            </p>
+            <p>There are exactly three occasions on which it uses the network:</p>
+            <ol>
+              <li>
+                <strong>A collaboration session you opened or joined.</strong> Directly to the other
+                people in it, peer to peer, with no server in the middle.
+              </li>
+              <li>
+                <strong>A STUN lookup</strong>, only while a room is being established, to discover
+                your public address. The server contacted is shown in Settings and can be replaced
+                with your own — or switched off entirely, which means the room contacts nobody at
+                all.
+              </li>
+              <li>
+                <strong>An update check</strong>, only when you press the button or switch on
+                checking at launch. Off by default. See <a href="#updates">Updates</a>.
+              </li>
+            </ol>
+            <p>
+              This is enforced by a build gate rather than promised: no HTTP client is reachable
+              from any part of Wavelyne except the collaboration and update components named above,
+              and the gate proves it by walking the dependency graph rather than by searching for
+              names. Crash reports are written to your disk, shown to you in full, and leave the
+              machine only if you choose to send one.
+            </p>
+          </section>
+
+          <section id="limits">
+            <h2>The limits, stated plainly</h2>
+            <ul>
+              <li>
+                <strong>Four producers in a room</strong>, because every peer sends to every other
+                peer and the fifth connection is where an ordinary home upload gives out.
+              </li>
+              <li>
+                <strong>Roughly one connection in ten will not form</strong> without a relay, and
+                Wavelyne does not ship one — a relay costs bandwidth forever, and that bill is what
+                ends "free permanently".
+              </li>
+              <li>
+                <strong>A joiner does not receive your project.</strong> Both machines open the same
+                file before the edits mean the same thing.
+              </li>
+              <li>
+                <strong>Samples never cross the wire.</strong> A take you recorded does; a sample
+                you bought does not.
+              </li>
+              <li>
+                <strong>Six devices are named and greyed with no controls</strong>, each for a
+                written reason rather than a shrug. The analyser and the gain-reduction trace are
+                not live.
+              </li>
+              <li>
+                <strong>A sampler cannot be rendered to audio yet.</strong> Converting a pattern on
+                a sampler track is refused by name rather than handed back as silence.
+              </li>
+              <li>
+                <strong>Screen share is Windows and Linux.</strong> macOS has no display-capture
+                route out of an embedded webview that does not need private API in a notarised
+                binary, so the button is absent there and says why.
+              </li>
+              <li>
+                <strong>A dropped peer is not detected yet.</strong> If somebody's network goes, the
+                roster keeps showing them.
+              </li>
+            </ul>
+          </section>
+
+          <section id="build">
+            <h2>Building from source</h2>
+            <p>
+              Until 1.0.0 this is the only way to run Wavelyne, so it is expected to work on a
+              clean machine. You need Node 22.12 or newer and a Rust toolchain — do not install a
+              Rust version by hand, because the repository pins the exact one and
+              <code>rustup</code> fetches it on the first build.
+            </p>
+            <pre><code>git clone https://github.com/FreallyProducts/freally-wavelyne
+cd freally-wavelyne
+npm ci
+npm run tauri dev        # run it
+npm run tauri:build      # build the installers
+npm run ci:local         # every gate, in CI's own environment</code></pre>
+            <p>
+              On Windows you need Visual Studio Build Tools with the C++ workload and the WebView2
+              runtime; on macOS the Xcode Command Line Tools; on Debian and Ubuntu
+              <code>libwebkit2gtk-4.1-dev</code>, <code>libgtk-3-dev</code>,
+              <code>libasound2-dev</code>, <code>librsvg2-dev</code> and <code>patchelf</code>.
+            </p>
+            <p>
+              There is no C++ in the repository and hosting VST3 did not add any: Steinberg
+              relicensed the VST3 SDK to MIT with 3.8, and the Rust bindings Wavelyne uses ship
+              pre-generated.
+            </p>
+            <p>
+              <strong>Building from source needs no signing key.</strong> Updater artifacts are
+              signed only by the release workflow, so a clean checkout builds installers without one.
+            </p>
+          </section>
+
+          <section id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <h3>There is no sound</h3>
+            <p>
+              Check <strong>Settings ▸ Audio</strong> first: the device, and which mode you actually
+              got. If another application has the interface in exclusive mode, Wavelyne cannot open
+              it and says so. A track that is silent when others are not is usually soloed
+              elsewhere, muted, or has its instrument slot empty.
+            </p>
+            <h3>A plugin does not appear</h3>
+            <p>
+              <strong>Settings ▸ Plugins</strong> lists the folders being scanned and what was
+              found. A plugin that failed to load is listed as blocked with the reason, and can be
+              unblocked to try again. Wavelyne hosts VST3 and CLAP; it does not host VST2 or AU.
+            </p>
+            <h3>The room will not connect</h3>
+            <p>
+              Read the reason it gives — there are nine of them and they are different problems.
+              <em>Your network gives every server a different address</em> means you need a relay,
+              which goes in <strong>Settings ▸ Collaboration</strong>. Check that the code you
+              pasted is the whole code: they are long, and a chat client that wrapped one will have
+              broken it.
+            </p>
+            <h3>Something crashed</h3>
+            <p>
+              A report is written to your machine automatically. <strong>Settings ▸ General</strong>
+              names the most recent one and opens the folder. The report contains the version, the
+              operating system, the audio device and the plugin list by name — never your project,
+              never a path from your disk, never a room code. It leaves your computer only if you
+              choose to send it.
+            </p>
+            <h3>A panel went blank but the music kept playing</h3>
+            <p>
+              That is a different failure from a crash and it is the one most people do not report.
+              The audio thread runs none of the interface's code, so playback continues and your
+              project is intact. A report was still written; Settings will name it.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p data-i18n="footer.licence">
+          Proprietary — All Rights Reserved. © Mike Weaver. The source is published for
+          transparency, evaluation and contribution; it is not open source.
+        </p>
+        <p data-i18n="footer.yours">
+          What you make with it is yours. Wavelyne's author claims no ownership of the projects,
+          MIDI, audio or renders you create with it.
+        </p>
+      </div>
+    </footer>
+
+    <script src="i18n.js"></script>
+    <script src="site.js"></script>
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

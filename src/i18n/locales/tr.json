@@ -1335,7 +1335,7 @@
     "notYet": "Burada ayarlanacak bir şey henüz yok — {{section}} ayarları buraya gelecek.",
     "plugins": "Eklentiler",
     "pressAKey": "Bir tuşa basın…",
-    "privacy": "Hesap yok, telemetri yok, hiçbir otomatik bağlantı yok.",
+    "privacy": "Hesap yok, telemetri yok. Wavelyne yalnızca sen istediğinde bağlanır: açtığın bir oda ya da istediğin bir güncelleme denetimi.",
     "rebind": "{{action}} kısayolunu değiştir",
     "recording": "Kayıt",
     "reset": "Sıfırla",
@@ -1350,6 +1350,7 @@
     "theme": "Tema",
     "themeDescription": "Sistemi izleyin ya da birini seçin.",
     "title": "Ayarlar",
+    "updates": "Güncellemeler",
     "version": "Sürüm",
     "viewAgreement": "Sözleşmeyi görüntüle"
   },
@@ -1464,6 +1465,26 @@
     "stopRecording": "Kaydı durdur",
     "truncated": "Alım yarıda kesildi: {{reason}}",
     "writing": "Kaydediliyor — {{dropped}} örnek kayboldu"
+  },
+  "updates": {
+    "atLaunch": "Wavelyne açılırken denetle",
+    "atLaunchHint": "Kapalı. Açıkken Wavelyne her açıldığında bir istek yapılır. Başka hiçbir şey değişmez.",
+    "check": "Güncellemeleri denetle",
+    "checking": "Denetleniyor…",
+    "current": "Bu en yeni sürüm.",
+    "endpoint": "Şuraya sorardı: {{url}}",
+    "failed": "Denetim tamamlanmadı: {{reason}}",
+    "found": "{{version}} sürümü mevcut.",
+    "install": "Kur ve yeniden başlat",
+    "installing": "İndiriliyor ve imza denetleniyor…",
+    "lastChecked": "Son denetim",
+    "lastCheckedHint": "Wavelyne'in bakmak için internete gerçekten ulaştığı son zaman.",
+    "never": "Hiç",
+    "noNotes": "Bu sürüm notsuz geldi.",
+    "notNow": "Şimdi değil",
+    "privacy": "Wavelyne güncellemeleri yalnızca aşağıdaki düğmeye bastığında ya da açtıysan başlangıçta arar. Tek bir dosya ister; senin, bu bilgisayarın veya projelerinin hakkında hiçbir şey göndermez.",
+    "size": "Liste indirmenin {{size}} olduğunu söylüyor.",
+    "sizeUnknown": "Liste indirmenin boyutunu söylemiyor."
   },
   "window": {
     "close": "Kapat",

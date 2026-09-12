@@ -1039,9 +1039,8 @@ fn stock_latency(descriptor: &wavelyne_host::device::DeviceDescriptor) -> u32 {
 /// instrument is the only one that ever pays. [`warm_stock_latency`] makes even
 /// that one free.
 fn latency_of_stock(uid: &str) -> u32 {
-    static KNOWN: std::sync::OnceLock<
-        std::sync::Mutex<std::collections::HashMap<String, u32>>,
-    > = std::sync::OnceLock::new();
+    static KNOWN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, u32>>> =
+        std::sync::OnceLock::new();
     let known = KNOWN.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 
     // ⚠ One key for the whole factory library. See the note above.

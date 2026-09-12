@@ -1332,7 +1332,7 @@
     "notYet": "Chưa có gì để đặt ở đây — cài đặt {{section}} sẽ nằm tại đây.",
     "plugins": "Plugin",
     "pressAKey": "Hãy bấm một phím…",
-    "privacy": "Không tài khoản, không đo từ xa, không kết nối tự động nào cả.",
+    "privacy": "Không tài khoản, không đo đạc từ xa. Wavelyne chỉ kết nối khi bạn yêu cầu — một phòng bạn mở, hoặc một lần kiểm tra cập nhật bạn yêu cầu.",
     "rebind": "Đổi phím tắt cho {{action}}",
     "recording": "Ghi âm",
     "reset": "Đặt lại",
@@ -1347,6 +1347,7 @@
     "theme": "Chủ đề",
     "themeDescription": "Theo hệ thống, hoặc tự chọn.",
     "title": "Cài đặt",
+    "updates": "Cập nhật",
     "version": "Phiên bản",
     "viewAgreement": "Xem thoả thuận"
   },
@@ -1461,6 +1462,26 @@
     "stopRecording": "Dừng ghi",
     "truncated": "Bản thu bị cắt ngắn: {{reason}}",
     "writing": "Đang thu — mất {{dropped}} mẫu"
+  },
+  "updates": {
+    "atLaunch": "Kiểm tra khi Wavelyne khởi động",
+    "atLaunchHint": "Đang tắt. Khi bật, mỗi lần mở Wavelyne sẽ có một yêu cầu. Không có gì khác thay đổi.",
+    "check": "Kiểm tra cập nhật",
+    "checking": "Đang kiểm tra…",
+    "current": "Đây là bản dựng mới nhất.",
+    "endpoint": "Nó sẽ hỏi: {{url}}",
+    "failed": "Việc kiểm tra chưa hoàn tất: {{reason}}",
+    "found": "Đã có phiên bản {{version}}.",
+    "install": "Cài đặt và khởi động lại",
+    "installing": "Đang tải về và kiểm tra chữ ký…",
+    "lastChecked": "Kiểm tra lần cuối",
+    "lastCheckedHint": "Lần gần nhất Wavelyne thực sự ra internet để xem.",
+    "never": "Chưa bao giờ",
+    "noNotes": "Bản phát hành này không kèm ghi chú.",
+    "notNow": "Để sau",
+    "privacy": "Wavelyne chỉ tìm bản cập nhật khi bạn nhấn nút bên dưới, hoặc lúc khởi động nếu bạn bật tuỳ chọn đó. Nó xin một tệp và không gửi bất cứ điều gì về bạn, máy này hay các dự án của bạn.",
+    "size": "Danh sách cho biết bản tải về nặng {{size}}.",
+    "sizeUnknown": "Danh sách không cho biết dung lượng bản tải về."
   },
   "window": {
     "close": "Đóng",

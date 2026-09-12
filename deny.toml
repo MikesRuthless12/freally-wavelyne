@@ -100,6 +100,8 @@ allow = [
   "BSL-1.0",
   "OpenSSL",       # ⚠ The dual OpenSSL/SSLeay text, which is BSD-shaped. Only
                    # reachable transitively via `ring`-family crates.
+  # ⚠ CDLA-Permissive-2.0 is NOT here. It is a per-crate exception below — see
+  # the note on `exceptions`, and the reason it is not a global allow.
 ]
 
 # ⛔ WHERE THE GPL DENIAL LIVES NOW — read this before adding anything above.
@@ -134,9 +136,32 @@ confidence-threshold = 0.93
 # workspace and nothing else.
 private = { ignore = true }
 
-# No exceptions. The table is present and empty on purpose: an absent table
-# reads as "nobody thought about it", and an empty one reads as "no".
-exceptions = []
+# ⛔⛔ **ONE EXCEPTION, SCOPED TO ONE CRATE — added 2026-09-11 with TASK-128.**
+#
+# ▶ The table was present and empty on purpose, and the reasoning stands: an
+# absent table reads as "nobody thought about it", and an empty one reads as
+# "no". This is the first entry, and it is an entry rather than a line in
+# `licenses.allow` for exactly the reason written twelve lines above about
+# `LicenseRef-AllRightsReserved`: **allowing the string globally would also
+# allow the next crate that happened to use it.**
+#
+# ⚠ **What it is.** `webpki-root-certs` is Mozilla's root certificate bundle
+# packaged for `rustls`. It reaches the graph through `tauri-plugin-updater`'s
+# `rustls-tls` feature — the deliberate alternative to `native-tls`, which would
+# put OpenSSL and a C toolchain on the Linux runner and into every contributor's
+# *Building from source*.
+#
+# ⚠ **Why it satisfies charter rule 4.** CDLA-Permissive-2.0 is the Linux
+# Foundation's permissive **data** licence: unlimited use, modification and
+# redistribution, no copyleft, no fee, and no obligation beyond keeping the
+# disclaimer of warranties with the data. It is not on the charter's named list
+# because that list names *software* licences and this is not one — what it
+# covers is a list of certificate authorities, not code.
+#
+# ⛔ **So a CODE dependency arriving under a data licence is a finding, not a
+# precedent** — and now that rule is the gate rather than a comment beside a
+# global allow that would have waved the next one through in silence.
+exceptions = [{ crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] }]
 
 [[licenses.clarify]]
 # `ring` splits its licence across files and cargo-deny cannot read it whole.

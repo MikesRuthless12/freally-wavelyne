@@ -10,11 +10,118 @@ verified but not published.
 
 ## [Unreleased]
 
-**Faces, voices, turns and credits** (Phase 9.5) is at the top, then **the room**
+**The beta's machinery** (Phase 11) is at the top, then **faces, voices, turns
+and credits** (Phase 9.5), then **the room**
 (Phase 9), then **the writing tools** (Phase 8),
 **Wavelyne's own devices** (Phase 7), **plugin hosting**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Fixed — what the Phase 11 reviews found
+
+⛔ **The macOS splash held the application back for seven seconds on every
+launch.** The native window has no page in it, so nothing ever called
+`splash_finished` — and the 4-second watchdog written for *"a page that threw"*
+had silently become macOS's normal path. The native splash now hands over on its
+own animation's length, and a gate reads the macOS branch to make sure the page
+watchdog never returns there.
+
+⛔ **And it was playing a different jump from Windows and Linux.** The Rust
+version had a symmetric parabola where the stylesheet has
+`51 − 17u − 78·sin(πu)`, no scaling at all, the sign of the vertical offset
+inverted, and a window 62 % of the display instead of all of it — so the figure
+dipped instead of leaping, never came toward you, and was cropped against an
+invisible box in the middle of the desktop. All four are corrected, and
+`splash_macos.rs` now **parses `window.css`'s own key frames** and fails if the
+two implementations disagree at any of the twenty-one samples.
+
+⛔ **The docs site stayed in the previous language when you chose English
+again.** Every translatable node ships its English in the markup, and the
+switcher read that as "there is nothing to do for English" — so picking Français
+and then English left a French page under `lang="en"`. From Arabic the layout
+un-mirrored while the text stayed Arabic. English is now a catalogue like any
+other, read off the page once before anything overwrites it.
+
+⛔ **A failed update download threw away the offer you had just reviewed**, so
+retrying meant a second network request. ⚠ The *Updates* panel also announced
+*"Nothing was contacted."* as a live result on every fresh install, underneath a
+switch that already said *"Off."* — a sentence about something nobody had done.
+
+⚠ Also: `--verify` without `--assets` reported the § F-32 catastrophe over a
+sound manifest; a `deny.toml` exception could silently waive the GPL denial; a
+`|` inside a code span added a column to a published table; and three gates were
+reading `main.rs` with a search a comment could answer, an indented method could
+satisfy, and — in one case — an anti-vacuity control that never reached the
+branch it was guarding.
+
+### ⛔ Feature freeze — 11 September 2026
+
+**The feature list is closed until `v1.0.0` stable.** From here only defects,
+hardening, optimisation, documentation and localisation land. An idea that
+arrives during the beta gets a version number *after* 1.0 rather than a place in
+it — a beta whose feature set moves is not a beta, and its bug reports stop
+meaning anything.
+
+⚠ **Three things specified before the line are still being finished** and are
+carried rather than cut: Session Timelapse, MixSir's stem delivery, and
+dead-peer reporting in the room. Carrying an unfinished feature is not the same
+as adding a new one.
+
+### Added — it can update itself, and there is a manual
+
+**Wavelyne can update itself, and it asks first.** *Settings ▸ Updates* shows
+the version you are running, a *Check for updates* button, the exact address
+that would be contacted, and the last time one actually was. ⛔ **Nothing happens
+until you press something.** Checking at launch is a switch and it is **off**;
+with it off nothing is contacted, the panel shows no result at all, and *Last
+checked* stays *Never*. ⛔ It never draws *"you are up to date"* over a check that
+did not happen — those are different facts and only one of them would be true.
+
+⚠ **What the check sends: nothing.** It asks for one static file and carries no
+information about you, this machine or your projects. When an update is found
+you are shown the version, the date, the changelog and the size, and you choose.
+⛔ **Every update is signed**, and one whose signature does not verify is refused
+with an error rather than installed — there is no path through that check.
+
+⛔ **Two sentences were corrected because of it, and both were already shipping.**
+Settings said *"no account, no telemetry, no automatic connections of any kind"*
+in eighteen languages, and the agreement said the same. A launch check you
+switched on **is** an automatic connection, so both now say Wavelyne makes *no
+connection you did not ask for* and name the three occasions on which it uses the
+network at all.
+
+**A documentation site, in eighteen languages.** Home, the full manual, the
+changelog, and the version ladder — with no CDN, no analytics, no tracker, no
+embedded font and no third-party script anywhere on it, which is the same
+promise the application makes and is enforced by a build gate rather than left
+as a claim. ⛔ **No downloads on it, and none until `v1.0.0`.** The download page
+is built, says plainly that there is nothing there yet, and is not linked.
+
+⚠ **The manual's prose is in English for now, and says so in all eighteen
+languages.** A half-translated manual is worse than an honest one.
+
+**Every documented procedure is illustrated by a real screenshot of the real
+build**, with the thing you are told to press boxed in red and numbered — taken
+by a headless pass against the built front end, never drawn by hand, and checked
+on every run so a picture of a build that no longer exists cannot survive.
+
+**A native splash on macOS.** It is the same figure and the same jump, drawn by
+AppKit instead of a second web view — which let the one private Apple API this
+product used go. ⚠ A private call is a call Apple can remove in a point release;
+had that happened during the beta, every Mac would have painted an opaque
+rectangle over the desktop. Windows and Linux are unchanged.
+
+### Fixed
+
+⛔ **The in-app *Open a pre-filled GitHub issue* button went nowhere.** It
+pointed at the repository's previous owner, so every producer who used it — the
+one path the whole crash reporter exists to reach — got a 404, after writing the
+report. The plugin host introduced itself to CLAP plugins with the same dead
+address.
+
+⚠ **`v0.4.5` was missing from the published version ladder**, and from the
+private one, although the phase behind it has been built since 2026-09-04. The
+two ladders are now generated from one file and compared on every build.
 
 ### Added — you can see them, hear them, hand them a track, and print who wrote what
 
@@ -2758,6 +2865,7 @@ hashed, and then **retained rather than published**.
 | `v0.2.5` | The editors — piano roll, drum grid, automation, comping, the Cut, Kata, Session Rewind |
 | `v0.3.0` | Plugin hosting and the stock devices |
 | `v0.4.0` | The generators, the File Explorer and Stem-to-Generators |
+| `v0.4.5` | The web go/no-go, the drop onto the timeline, per-device faces and exclusive audio |
 | `v0.5.0` | The room, core — serverless connection, presence, sync, chat |
 | `v0.5.5` | The room, live — voice, video, screen share, Takeover, Kumite, the Split Sheet |
 | `v0.6.0` | Identity — the Lyric Lane, Session Timelapse, session cards, the credits page |

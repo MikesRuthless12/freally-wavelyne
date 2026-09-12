@@ -35,6 +35,7 @@ import { PluginsSection } from './PluginsSection';
 import { ExportSection } from './ExportSection';
 import { RecordingSection } from './RecordingSection';
 import { ShortcutsSection } from './ShortcutsSection';
+import { UpdatesSection } from './UpdatesSection';
 
 /**
  * The sections, in `prd.md` § 8.8's order.
@@ -87,6 +88,11 @@ const SECTIONS = [
   // offline cannot make a silent network request.
   { id: 'collaboration', labelKey: 'settings.collaboration', Panel: CollaborationSection },
   { id: 'shortcuts', labelKey: 'settings.shortcuts', Panel: ShortcutsSection },
+  // ⛔⛔ **The auto-updater — TASK-128, § F-32.** ⚠ Beside Credits and About
+  // rather than beside Collaboration, because all three answer *"what is this
+  // build and what does it do on the network?"* — and a producer checking the
+  // no-telemetry claim reads them together.
+  { id: 'updates', labelKey: 'settings.updates', Panel: UpdatesSection },
   { id: 'credits', labelKey: 'settings.credits', Panel: CreditsSection },
   { id: 'about', labelKey: 'settings.about', Panel: AboutSection },
 ] as const satisfies readonly SectionEntry[];

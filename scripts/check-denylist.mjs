@@ -184,7 +184,20 @@ const ALLOWLIST = [
     category: 'http-client',
     carrier: 'tauri',
     reason:
-      'Tauri 2 links reqwest into every app for its own asset protocol and updater machinery — it is not optional and it is not reachable from any Wavelyne crate. ⛔ Wavelyne enables no HTTP plugin and no updater endpoint before v1.0.0b, and the packet-capture row in Live-To-Do.md is what proves the socket stays shut. If this ever appears outside the `tauri` subtree, that is the real finding.',
+      'Tauri 2 links reqwest into every app for its own asset protocol — it is not optional and no Wavelyne crate calls it. ⚠ Until TASK-128 this was the whole story; the updater below is now the second carrier and it is a DELIBERATE exception rather than an incidental one. If reqwest ever appears under a third carrier, that is the real finding.',
+  },
+  {
+    // ⛔⛔ **THE ONE DELIBERATE EXCEPTION TO CHARTER RULE 3 — TASK-128, § F-32.**
+    //
+    // ▶ This entry is different in kind from the `tauri` ones above it. Those
+    // say *"Tauri links this and we never call it"*. This one says **"Wavelyne
+    // calls it, on purpose, and here is everything that bounds it"** — so it is
+    // written out in full rather than pointing at another entry.
+    name: 'reqwest',
+    category: 'http-client',
+    carrier: 'tauri-plugin-updater',
+    reason:
+      'THE AUTO-UPDATER, and the only outbound connection the application shell makes — roadmap TASK-128, build spec § F-32, owner-sanctioned. ⛔ What bounds it: ONE endpoint, HTTPS only, pinned by a test in wavelyne_app::update; the request is a GET for a static latest.json and carries nothing about the user, the machine or the project; it happens only when the producer presses Check for updates, or at launch when updateCheckAtLaunch is true in the stored document — which Rust READS rather than being told, so a tampered front end cannot open the socket; the plugin JS bridge is ungranted, so the page can reach it only through update_check and update_install; and every artifact is MiniSign-verified before it is installed. ⚠ If a SECOND endpoint, a non-HTTPS one, or a check with no user action appears, this entry is the lie and the gate is right to be re-read.',
   },
   {
     name: 'hyper',

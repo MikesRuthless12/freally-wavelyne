@@ -81,6 +81,43 @@ fn sibling() -> Option<PathBuf> {
     root.is_dir().then_some(root)
 }
 
+/// ⛔⛔ **IS THE UPSTREAM MID-EDIT? — added 2026-09-11.**
+///
+/// ▶ **This gate compares against a live working tree, not a release.** The
+/// sibling checkout is a working copy somebody else may be typing into right
+/// now, so the comparison's answer is not a property of *this* repository alone
+/// — and when it fails it accuses this crate of being forked, which names the
+/// wrong side.
+///
+/// ⚠ **That happened, and it is why this exists.** On 2026-09-11 the factory
+/// gate passed at 22:00 and failed at 22:20 with nothing in this repository
+/// touched: the other product's session had edited
+/// `library/src/presets/mod.rs` at 22:09, adding a parameter. The honest
+/// reading of that red is *"the upstream moved under you, mid-edit"*, and the
+/// honest response is to wait for them to commit — **not** to import a
+/// half-finished signature into this product.
+///
+/// ⛔ **It never skips and never softens the failure.** The comparison still
+/// runs and still fails; this only tells the reader which side moved.
+fn upstream_is_mid_edit(root: &Path, paths: &[&str]) -> bool {
+    let mut command = std::process::Command::new("git");
+    command
+        .arg("-C")
+        .arg(root)
+        .arg("status")
+        .arg("--porcelain")
+        .arg("--");
+    for path in paths {
+        command.arg(path);
+    }
+    // ⚠ No git, or not a checkout: answer "no" and let the comparison speak for
+    // itself. A missing tool must never become a reason to pass.
+    command
+        .output()
+        .ok()
+        .is_some_and(|out| !out.stdout.is_empty())
+}
+
 /// ⛔⛔ **WHERE THE UPSTREAM'S PRESET MODULE LIVES — AND IT HAS MOVED ONCE.**
 ///
 /// ⛔ **This gate was skipping, quietly, and had been for days.** It pointed at
@@ -195,11 +232,23 @@ fn preset_is_the_upstream_slice_of_its_mod_rs() {
         .map(|at| ours[at..].trim_end().to_owned())
         .expect("our `preset.rs` no longer starts its body at VARIATIONS_PER_COMBO");
 
+    let moved =
+        sibling().is_some_and(|root| upstream_is_mid_edit(&root, &["library/src/presets/mod.rs"]));
     assert_eq!(
-        body, slice,
-        "⛔ `preset.rs` no longer matches the upstream's `mod.rs`. Re-derive it: \
-         everything from `/// Distinct variations generated per` up to \
-         `#[cfg(test)]`, under this crate's own header and `use` block."
+        body,
+        slice,
+        "{}",
+        if moved {
+            "⛔⛔ THE UPSTREAM IS MID-EDIT. `Freally MIDI Master`'s \
+             `library/src/presets/mod.rs` has UNCOMMITTED changes, so this compared against a \
+             file somebody is typing into. ⚠ Do NOT import it — a half-finished signature copied \
+             into this product is exactly what this gate exists to prevent. Wait for them to \
+             commit, then re-derive."
+        } else {
+            "⛔ `preset.rs` no longer matches the upstream's `mod.rs`. Re-derive it: everything \
+             from `/// Distinct variations generated per` up to `#[cfg(test)]`, under this \
+             crate's own header and `use` block."
+        }
     );
 }
 

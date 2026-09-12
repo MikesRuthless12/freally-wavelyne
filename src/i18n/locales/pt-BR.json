@@ -1338,7 +1338,7 @@
     "notYet": "Ainda não há nada para configurar aqui — as configurações de {{section}} virão para cá.",
     "plugins": "Plugins",
     "pressAKey": "Pressione uma tecla…",
-    "privacy": "Sem conta, sem telemetria, sem conexões automáticas de nenhum tipo.",
+    "privacy": "Sem conta e sem telemetria. O Wavelyne só se conecta quando você pede: uma sala que você abre ou uma verificação de atualização que você solicitou.",
     "rebind": "Alterar o atalho de {{action}}",
     "recording": "Gravação",
     "reset": "Redefinir",
@@ -1353,6 +1353,7 @@
     "theme": "Tema",
     "themeDescription": "Seguir o sistema ou escolher um.",
     "title": "Configurações",
+    "updates": "Atualizações",
     "version": "Versão",
     "viewAgreement": "Ver o contrato"
   },
@@ -1467,6 +1468,26 @@
     "stopRecording": "Parar a gravação",
     "truncated": "A tomada foi interrompida: {{reason}}",
     "writing": "Gravando — {{dropped}} amostras perdidas"
+  },
+  "updates": {
+    "atLaunch": "Verificar ao iniciar o Wavelyne",
+    "atLaunchHint": "Desligado. Com isso ligado, uma requisição é feita cada vez que o Wavelyne abre. Nada mais muda.",
+    "check": "Procurar atualizações",
+    "checking": "Verificando…",
+    "current": "Esta é a versão mais recente.",
+    "endpoint": "Ele consultaria: {{url}}",
+    "failed": "A verificação não terminou: {{reason}}",
+    "found": "A versão {{version}} está disponível.",
+    "install": "Instalar e reiniciar",
+    "installing": "Baixando e conferindo a assinatura…",
+    "lastChecked": "Última verificação",
+    "lastCheckedHint": "A última vez que o Wavelyne realmente alcançou a internet para olhar.",
+    "never": "Nunca",
+    "noNotes": "Esta versão veio sem notas.",
+    "notNow": "Agora não",
+    "privacy": "O Wavelyne procura atualizações apenas quando você aperta o botão abaixo, ou ao iniciar se você ligar isso. Ele pede um arquivo e não envia nada sobre você, este computador ou seus projetos.",
+    "size": "A lista diz que o download tem {{size}}.",
+    "sizeUnknown": "A lista não diz o tamanho do download."
   },
   "window": {
     "close": "Fechar",

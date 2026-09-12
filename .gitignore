@@ -57,6 +57,25 @@
 # one file while the habit was to make another beside it.
 /Live-To-Do*.md
 /docs/runbooks/triage.md
+# ⛔⛔ **EVERY internal runbook, not the one that existed when this was written.**
+#
+# ▶ `triage.md` was named individually and `release.md` — written 2026-09-11 and
+# carrying the `gh secret set` line and where the signing key is kept — landed
+# beside it UNIGNORED. That is trap 4 for the FOURTH time, and for the same
+# reason as the third: the rule named one file while the habit was to make
+# another next to it.
+#
+# ⛔ `crash.md` is the deliberate exception. It is the page a user is *sent* to
+# when the app dies, it says so in its own header, and it must stay published.
+/docs/runbooks/*.md
+!/docs/runbooks/crash.md
+# ⛔⛔ **A handoff goes in `docs/` out of habit, and `docs/` IS THE WEB ROOT.**
+#
+# ▶ `/HANDOFF.md` above only ever covered the repository root.
+# `docs/handoff-2026-09-10.md` was committed on 2026-09-10 and would have been
+# served as a public page the moment GitHub Pages was switched on. Glob, and
+# glob in the directory the file actually gets written to.
+/docs/handoff*.md
 *.private.md
 /private/
 

@@ -355,7 +355,17 @@ jobs:
       # treats a missing tool as a failure rather than a skip — which is the
       # behaviour we want, and it means the install step is load-bearing.
       - name: The supply-chain gates
-        run: node scripts/ci-local.mjs --only=names,commands,denylist,licences,npm-audit,cargo-deny,parity
+        # ⛔ `docs-site` joined here at TASK-130: it is the cheapest gate in the
+        # set — no browser, no compiler — and it guards the one thing in this
+        # repository a stranger reads first, published from `main` by GitHub
+        # Pages the moment it is pushed.
+        #
+        # ⚠ **`docs-shots` is deliberately NOT here.** It re-renders the
+        # documentation screenshots in a browser, and a Linux runner draws the
+        # same screen with different fonts — so the picture comparison is
+        # bounded to the machine that captured them (see the manifest's
+        # `renderedOn`). It runs in `ci:local`, where it is free and meaningful.
+        run: node scripts/ci-local.mjs --only=names,commands,denylist,licences,docs-site,npm-audit,cargo-deny,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ⛔⛔ **DEFERRED TO v1.0.0 BY THE OWNER, 2026-09-02, AND THIS JOB IS THE DEBT.**

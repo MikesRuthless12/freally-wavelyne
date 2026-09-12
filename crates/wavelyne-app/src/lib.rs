@@ -54,6 +54,9 @@ pub mod store;
 pub mod tags;
 pub mod takewire;
 pub mod timing;
+/// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
+/// application shell makes, and everything that decides whether it may happen.
+pub mod update;
 pub mod window;
 
 use serde::Serialize;

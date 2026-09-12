@@ -126,6 +126,22 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     webview leaves `getUserMedia` hanging with
                               #     no dialog and no error unless the host
                               #     answers the request.
+                              #   • `src-tauri/src/splash_macos.rs` — the native
+                              #     macOS splash (TASK-134A). AppKit is an
+                              #     Objective-C API and every call is a message
+                              #     send, which `objc2` models as `unsafe`
+                              #     wherever the framework's contract — main
+                              #     thread affinity, an `NSArray`'s element
+                              #     type, an `extern static` — is something Rust
+                              #     cannot check.
+                              #     ⛔ It is what let `macos-private-api` go: the
+                              #     private call was `_setDrawsBackground` on
+                              #     `WKWebView`, and nothing inside a page can
+                              #     avoid it, so removing the webview from the
+                              #     splash was the only way to remove the call.
+                              #     ⚠ Nobody has SEEN this run — it type-checks
+                              #     under `--target aarch64-apple-darwin` and no
+                              #     CI job on this project opens a Mac.
                               #   • `crates/wavelyne-audio/tests/audio_thread.rs`,
                               #     `crates/wavelyne-project/tests/undo_is_unlimited.rs`,
                               #     `crates/wavelyne-audio/tests/the_low_latency_stream_opens.rs`

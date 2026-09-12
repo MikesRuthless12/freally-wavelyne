@@ -87,26 +87,49 @@ fn every_instrument_has_a_baked_one_shot_and_it_is_audible() {
     }
 }
 
+/// How many clips the warm pass times.
+///
+/// ⚠ 64 × 517 kB is ~33 MB, which any page cache holds. It is a sample on
+/// purpose: the point of the warm pass is the *per-read code path*, and that does
+/// not vary by instrument — every clip is the same size and the same header.
+const WARM_SAMPLE: usize = 64;
+
 #[test]
 fn reading_a_one_shot_is_a_file_read_not_a_synthesis() {
-    // ⛔⛔ **THE MEAN IS THE CLAIM; THE WORST CASE IS THE DISK.**
+    // ⛔⛔ **THE WARM MEAN IS THE CLAIM; THE COLD PASS IS THE DISK.**
     //
-    // ⚠ **This gate went red in `ci:local` on 2026-09-03 and the code was
-    // fine.** `Bowed Iron` read in **75.0 ms** against a 50 ms worst-case bound
-    // — while the mean over all 248 clips was **1.10 ms**. Every clip is the
-    // same 517 kB, so it was not a large file: the bake step had just rewritten
-    // **31 MB**, and four test lanes hit a cold page cache at once.
+    // ⚠ **This gate has now gone red in `ci:local` TWICE with the code fine**, and
+    // the second time is why it was rebuilt rather than retuned again.
     //
-    // ▸ **What the gate is FOR is unchanged**, and worth restating because it
-    // is why the bound moved rather than the assertion being deleted: previewing
-    // must be a **file read**, not the synthesis it replaced. That defect costs
-    // **1,006 ms at the cheapest instrument** (`Crucible`) and **8,886 ms at the
-    // worst** (`Muster`). A 500 ms ceiling still catches the cheapest case with
-    // 2× margin.
+    //   · 2026-09-03 — `Bowed Iron` read in 75.0 ms against a 50 ms *worst-case*
+    //     bound while the mean over 248 clips was 1.10 ms. The fix moved the tight
+    //     bound to the mean, reasoning that "load averages out".
+    //   · 2026-09-11 — the **mean** was 44.09 ms against a 10 ms bound, and the
+    //     same 1,648 reads took 0.46 s on a quiet machine (0.28 ms mean) against
+    //     72.7 s under four lanes. A 157× swing.
     //
-    // ⛔ **So the tight bound goes on the MEAN, where load averages out.** ⚠ A
-    // gate whose verdict depends on what else the machine is doing is not a
-    // gate — it is a coin-toss that spends somebody's morning.
+    // ⛔ **Load does not average out, and the catalogue is why.** It was 248 clips
+    // (~128 MB) when that reasoning was written and it is **1,648 now (~850 MB)**.
+    // `ci:local` bakes all of them in the gate immediately before this one, so
+    // every read here is a first touch of a file just written, and no page cache
+    // on any machine holds 850 MB. The cold mean is now *necessarily* dominated by
+    // the disk — it is not a number about this product at all, and no threshold
+    // over it can be both tight and honest.
+    //
+    // ▸ **What the gate is FOR is unchanged**: previewing must be a **file read**,
+    // not the synthesis it replaced — 1,006 ms at the cheapest instrument
+    // (`Crucible`), 8,886 ms at the worst (`Muster`).
+    //
+    // ⛔ **So the two claims are measured separately, each where it is real.**
+    //
+    //   · The **cold pass** reads every clip, proves every one is there, and keeps
+    //     the loose 500 ms worst-case ceiling. That is the regression guard, and
+    //     it separates a read from the cheapest synthesis with 2× margin.
+    //   · The **warm pass** re-reads a sample back to back, so each timed read is
+    //     served from cache. That measures the *code path* — open, parse a 44-byte
+    //     header, convert i16 to f32 — which is the thing that would change if
+    //     previewing started synthesising again, and it is the number that can
+    //     carry a tight bound.
     let dir = oneshots();
     if !dir.is_dir() {
         panic!("assets/oneshots is missing — bake first");
@@ -127,19 +150,49 @@ fn reading_a_one_shot_is_a_file_read_not_a_synthesis() {
         }
     }
 
-    let mean = total / all.len() as f64;
+    let cold = total / all.len() as f64;
+
+    // ── the warm pass: the same read, served from cache ─────────────────────
+    //
+    // ⚠ **Read twice, back to back, and time the second.** Anything less does not
+    // guarantee a cache hit: the cold pass above walked ~850 MB, so the clips it
+    // started with are long evicted by the time it ends.
+    let mut warm_total = 0.0_f64;
+    let mut warm_worst = (0.0_f64, String::new());
+    for instrument in all.iter().take(WARM_SAMPLE) {
+        let path = dir.join(format!("{}.wav", instrument.id));
+        let _ = read(&path);
+        let t = Instant::now();
+        let got = read(&path);
+        let ms = t.elapsed().as_secs_f64() * 1000.0;
+        assert!(got.is_some(), "{} did not read twice", instrument.name);
+        warm_total += ms;
+        if ms > warm_worst.0 {
+            warm_worst = (ms, instrument.name.to_owned());
+        }
+    }
+    let warm = warm_total / WARM_SAMPLE as f64;
+
     println!(
-        "mean {mean:.2} ms over {} clips, worst {} at {:.1} ms",
+        "cold mean {cold:.2} ms over {} clips (worst {} at {:.1} ms); warm mean {warm:.2} ms over \
+         {WARM_SAMPLE} (worst {} at {:.1} ms)",
         all.len(),
         worst.1,
-        worst.0
+        worst.0,
+        warm_worst.1,
+        warm_worst.0
     );
-    // ⛔ **The claim: previewing is instant.** 10 ms is roughly 10× the measured
-    // mean under a loaded CI and still a hundredth of the cheapest synthesis.
+
+    // ⛔ **The claim: previewing is instant.** A cached 517 kB read plus the i16 →
+    // f32 conversion is a fraction of a millisecond; 10 ms leaves well over an
+    // order of magnitude for CPU contention and is still a hundredth of the
+    // cheapest synthesis this replaced.
     assert!(
-        mean < 10.0,
-        "⛔ reading a one-shot averages {mean:.2} ms across {} clips. Previewing is          supposed to be a file read, and this is not one.",
-        all.len()
+        warm < 10.0,
+        "⛔ reading a cached one-shot averages {warm:.2} ms over {WARM_SAMPLE} clips. Previewing \
+         is supposed to be a file read, and the read path itself is now slow enough that \
+         somebody would notice. ⚠ This is the WARM mean, so it is not disk weather — the cold \
+         mean this run was {cold:.2} ms."
     );
     // ⛔ **The regression it guards against**: synthesis on preview, which is
     // seconds. ⚠ Deliberately NOT tight — a cold page cache under four parallel
