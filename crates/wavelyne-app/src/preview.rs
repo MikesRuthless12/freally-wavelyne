@@ -964,18 +964,23 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
     // `Collection` — never five lists, and never a list this file decides the
     // membership of. ▶ See `Place::Expansion` and `Place::shelf`.
     if let Some(shelf) = place.shelf() {
-        let mut rows: Vec<DeviceRow> = wavelyne_dsp::secretarium::all()
-            .into_iter()
-            .filter(|i| i.collection == shelf)
+        // ⛔ **Narrowed at the source, not retained afterwards.** This used to be
+        // `secretarium::all()` — a clone of every one of the 1,648 rows, each
+        // allocating a `String` id — followed by a `.filter` that dropped four
+        // fifths of them, on every listing. See `secretarium::on_shelf`, and the
+        // upstream note it quotes: this is the same defect the `collection`
+        // parameter on `presets_for` was added to fix, on this side of the fork.
+        let mut rows: Vec<DeviceRow> = wavelyne_dsp::secretarium::on_shelf(shelf)
             .map(|i| DeviceRow {
                 // ⚠ Every one of the 248 is an instrument — that is what makes
                 // it one of the 248.
                 domain: crate::plugins::domain_name(wavelyne_project::track::Domain::Instrument)
                     .to_owned(),
-                // ⚠ Read before `i.id` is moved out of the instrument.
                 family: i.family.name().to_owned(),
                 roles: crate::tags::roles_of(i.instrument),
-                type_id: i.id,
+                // ⚠ The one allocation this row actually needs. The instrument
+                // itself is borrowed from the built-once catalogue.
+                type_id: i.id.clone(),
                 name: i.name.to_owned(),
                 what_it_is: i.family.name().to_owned(),
                 can_hear: true,

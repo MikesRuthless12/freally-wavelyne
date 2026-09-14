@@ -17,6 +17,19 @@ and credits** (Phase 9.5), then **the room**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Changed — the browser narrows at the source
+
+⚠ **Opening a shelf in the browser no longer builds the whole roster first.**
+Each of the five shelves — Instruments and the four Factory Expansions — was
+listed by cloning all 1,648 instruments and then discarding the four fifths that
+belong to the other shelves, on every listing. It now walks only the shelf
+asked for: **0.140 ms → 0.001 ms** measured in release for Instruments, and at
+least 1,298 string allocations that no longer happen each time.
+
+⛔ This is the same defect `Freally MIDI Master` fixed upstream the same day, and
+its reasoning came across with the import: a list narrowed after the fact is
+built in full on *"the thread a DAW draws its window from"*.
+
 ### Fixed — what the Phase 11 reviews found
 
 ⛔ **The macOS splash held the application back for seven seconds on every

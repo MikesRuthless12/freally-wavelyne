@@ -197,9 +197,39 @@ pub fn catalogue() -> &'static [Instrument] {
 }
 
 /// Every instrument the factory library has, owned.
+///
+/// ⚠ **A clone of all 1,648.** Callers that want *some* of them want
+/// [`on_shelf`]; callers that only read want [`catalogue`].
 #[must_use]
 pub fn all() -> Vec<Instrument> {
     CATALOGUE.clone()
+}
+
+/// ⛔⛔ **ONE SHELF'S INSTRUMENTS, BORROWED — NOT THE WHOLE LIBRARY, CLONED.**
+///
+/// ▶ **This exists because the upstream hit the same thing and said why.** When
+/// `Freally MIDI Master`'s File Explorer moved from entering the library at a
+/// *family* to entering it at a **shelf**, its `presets_for` grew a `collection`
+/// parameter with this note: *"a `retain` after the fact meant building all 1,648
+/// instruments × 24 variations (39,552 ids, ~633 KB) and throwing four fifths
+/// away, on every page of every scroll, on the thread a DAW draws its window
+/// from."*
+///
+/// ⛔ **Wavelyne's browser entered at a shelf too, and was doing exactly that.**
+/// `preview::devices_in` called `all()` — a clone of every one of the 1,648 rows,
+/// each allocating a `String` for its id — and then dropped four fifths of them.
+/// The Factory shelf holds **248** and the four expansions **1,400** between
+/// them, so **at least 1,298 of those allocations were wasted on every listing**,
+/// and a listing happens whenever a producer opens or re-filters the browser.
+///
+/// ⚠ It borrows from the built-once `CATALOGUE`, so nothing is copied until a
+/// caller asks for it — and the caller then clones only the id it was going to
+/// need anyway.
+///
+/// ⛔ **The shelf is read off the taxonomy**, never decided here. See
+/// [`Instrument::collection`].
+pub fn on_shelf(shelf: Collection) -> impl Iterator<Item = &'static Instrument> {
+    CATALOGUE.iter().filter(move |row| row.collection == shelf)
 }
 
 fn build_catalogue() -> Vec<Instrument> {
@@ -304,6 +334,61 @@ pub fn patch_for(instrument: &Instrument) -> Patch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn on_shelf_is_the_same_answer_the_filter_gave() {
+        // ⛔ **The replacement, held to the thing it replaced.** `devices_in` used
+        // to clone all 1,648 rows and `.filter` them; it now asks `on_shelf`. If
+        // the two ever disagree, a shelf gains or loses instruments and every
+        // total elsewhere stays right — which is the shape of failure the
+        // expansions gate was written for.
+        for &shelf in wavelyne_factory::Collection::ALL {
+            let narrowed: Vec<&Instrument> = on_shelf(shelf).collect();
+            let filtered: Vec<&Instrument> = catalogue()
+                .iter()
+                .filter(|i| i.collection == shelf)
+                .collect();
+            assert_eq!(
+                narrowed.len(),
+                filtered.len(),
+                "⛔ on_shelf({shelf:?}) returned {} rows and the filter returned {}",
+                narrowed.len(),
+                filtered.len()
+            );
+            // ⚠ Same rows in the same order — the browser sorts afterwards, but a
+            // narrowing that reordered would make that sort the only thing
+            // holding the list together.
+            assert!(
+                narrowed.iter().zip(&filtered).all(|(a, b)| a.id == b.id),
+                "⛔ on_shelf({shelf:?}) returned different instruments from the filter"
+            );
+        }
+    }
+
+    #[test]
+    fn the_shelves_partition_the_roster() {
+        // ⛔⛔ **EVERY INSTRUMENT IS ON EXACTLY ONE SHELF.** Not a tag set: if the
+        // five shelves double-counted or dropped one, the browser would show a
+        // roster that adds up to something other than the library and nothing
+        // else would notice. ⚠ This is the anti-vacuity half of the test above —
+        // `on_shelf` agreeing with a filter that was itself wrong would pass it.
+        let counted: usize = wavelyne_factory::Collection::ALL
+            .iter()
+            .map(|&shelf| on_shelf(shelf).count())
+            .sum();
+        assert_eq!(
+            counted,
+            catalogue().len(),
+            "⛔ the five shelves hold {counted} instruments and the roster holds {}",
+            catalogue().len()
+        );
+        assert!(
+            wavelyne_factory::Collection::ALL
+                .iter()
+                .all(|&shelf| on_shelf(shelf).count() > 0),
+            "⛔ a shelf is empty — a folder a producer can open onto nothing"
+        );
+    }
 
     #[test]
     fn the_roster_is_the_import_and_the_factory_shelf_is_still_248() {
