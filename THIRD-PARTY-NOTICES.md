@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**603 components ship inside Freally Wavelyne.** A further 360 are build
+**603 components ship inside Freally Wavelyne.** A further 358 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 963 in total.
+application. 961 in total.
 
-0BSD: 1 · Apache-2.0: 107 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 2 · MIT: 729 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
+0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 2 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
 
 ## Plug-in SDKs (3)
 
@@ -629,7 +629,7 @@ application. 963 in total.
 |---|---|---|
 | lucide-react | 1.34.0 | ISC |
 
-## npm packages (373)
+## npm packages (371)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -707,6 +707,11 @@ application. 963 in total.
 | @jridgewell/trace-mapping *(build only)* | 0.3.31 | MIT |
 | @napi-rs/lzma-linux-x64-gnu *(build only)* | 1.5.1 | MIT |
 | @playwright/test *(build only)* | 1.62.1 | Apache-2.0 |
+| @reticlehq/babel-plugin *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/browser *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/core *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/react *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/vite-plugin *(build only)* | 2.14.0 | Apache-2.0 |
 | @rolldown/pluginutils *(build only)* | 1.0.0-rc.3 | MIT |
 | @rollup/rollup-android-arm-eabi *(build only)* | 4.62.5 | MIT |
 | @rollup/rollup-android-arm64 *(build only)* | 4.62.5 | MIT |
@@ -733,6 +738,7 @@ application. 963 in total.
 | @rollup/rollup-win32-ia32-msvc *(build only)* | 4.62.5 | MIT |
 | @rollup/rollup-win32-x64-gnu *(build only)* | 4.62.5 | MIT |
 | @rollup/rollup-win32-x64-msvc *(build only)* | 4.62.5 | MIT |
+| @standard-schema/spec *(build only)* | 1.1.0 | MIT |
 | @tailwindcss/node *(build only)* | 4.3.3 | MIT |
 | @tailwindcss/oxide *(build only)* | 4.3.3 | MIT |
 | @tailwindcss/oxide-android-arm64 *(build only)* | 4.3.3 | MIT |
@@ -788,13 +794,13 @@ application. 963 in total.
 | @typescript-eslint/utils *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/visitor-keys *(build only)* | 8.68.0 | MIT |
 | @vitejs/plugin-react *(build only)* | 5.2.0 | MIT |
-| @vitest/expect *(build only)* | 3.2.7 | MIT |
-| @vitest/mocker *(build only)* | 3.2.7 | MIT |
-| @vitest/pretty-format *(build only)* | 3.2.7 | MIT |
-| @vitest/runner *(build only)* | 3.2.7 | MIT |
-| @vitest/snapshot *(build only)* | 3.2.7 | MIT |
-| @vitest/spy *(build only)* | 3.2.7 | MIT |
-| @vitest/utils *(build only)* | 3.2.7 | MIT |
+| @vitest/expect *(build only)* | 4.1.11 | MIT |
+| @vitest/mocker *(build only)* | 4.1.11 | MIT |
+| @vitest/pretty-format *(build only)* | 4.1.11 | MIT |
+| @vitest/runner *(build only)* | 4.1.11 | MIT |
+| @vitest/snapshot *(build only)* | 4.1.11 | MIT |
+| @vitest/spy *(build only)* | 4.1.11 | MIT |
+| @vitest/utils *(build only)* | 4.1.11 | MIT |
 | acorn *(build only)* | 8.18.0 | MIT |
 | acorn-jsx *(build only)* | 5.3.2 | MIT |
 | agent-base *(build only)* | 7.1.4 | MIT |
@@ -811,12 +817,10 @@ application. 963 in total.
 | brace-expansion *(build only)* | 5.0.9 | MIT |
 | brace-expansion *(build only)* | 1.1.18 | MIT |
 | browserslist *(build only)* | 4.28.8 | MIT |
-| cac *(build only)* | 6.7.14 | MIT |
 | callsites *(build only)* | 3.1.0 | MIT |
 | caniuse-lite *(build only)* | 1.0.30001810 | CC-BY-4.0 |
-| chai *(build only)* | 5.3.3 | MIT |
+| chai *(build only)* | 6.2.2 | MIT |
 | chalk *(build only)* | 4.1.2 | MIT |
-| check-error *(build only)* | 2.1.3 | MIT |
 | color-convert *(build only)* | 2.0.1 | MIT |
 | color-name *(build only)* | 1.1.4 | MIT |
 | concat-map *(build only)* | 0.0.1 | MIT |
@@ -828,7 +832,6 @@ application. 963 in total.
 | data-urls *(build only)* | 5.0.0 | MIT |
 | debug *(build only)* | 4.4.3 | MIT |
 | decimal.js *(build only)* | 10.6.0 | MIT |
-| deep-eql *(build only)* | 5.0.2 | MIT |
 | deep-is *(build only)* | 0.1.4 | MIT |
 | dequal *(build only)* | 2.0.3 | MIT |
 | detect-libc *(build only)* | 2.1.2 | Apache-2.0 |
@@ -837,7 +840,7 @@ application. 963 in total.
 | electron-to-chromium *(build only)* | 1.5.413 | ISC |
 | enhanced-resolve *(build only)* | 5.24.5 | MIT |
 | entities *(build only)* | 6.0.1 | BSD-2-Clause |
-| es-module-lexer *(build only)* | 1.7.0 | MIT |
+| es-module-lexer *(build only)* | 2.3.2 | MIT |
 | esbuild *(build only)* | 0.28.2 | MIT |
 | escalade *(build only)* | 3.2.0 | MIT |
 | escape-string-regexp *(build only)* | 4.0.0 | MIT |
@@ -888,7 +891,6 @@ application. 963 in total.
 | isexe *(build only)* | 2.0.0 | ISC |
 | jiti *(build only)* | 2.7.0 | MIT |
 | js-tokens *(build only)* | 4.0.0 | MIT |
-| js-tokens *(build only)* | 9.0.1 | MIT |
 | js-yaml *(build only)* | 4.3.2 | MIT |
 | jsdom *(build only)* | 26.1.0 | MIT |
 | jsesc *(build only)* | 3.1.0 | MIT |
@@ -912,7 +914,6 @@ application. 963 in total.
 | lightningcss-win32-x64-msvc *(build only)* | 1.32.0 | MPL-2.0 |
 | locate-path *(build only)* | 6.0.0 | MIT |
 | lodash.merge *(build only)* | 4.6.2 | MIT |
-| loupe *(build only)* | 3.2.1 | MIT |
 | lru-cache *(build only)* | 10.4.3 | ISC |
 | lru-cache *(build only)* | 5.1.1 | ISC |
 | lz-string *(build only)* | 1.5.0 | MIT |
@@ -925,6 +926,7 @@ application. 963 in total.
 | natural-compare *(build only)* | 1.4.0 | MIT |
 | node-releases *(build only)* | 2.0.53 | MIT |
 | nwsapi *(build only)* | 2.2.24 | MIT |
+| obug *(build only)* | 2.2.1 | MIT |
 | optionator *(build only)* | 0.9.4 | MIT |
 | p-limit *(build only)* | 3.1.0 | MIT |
 | p-locate *(build only)* | 5.0.0 | MIT |
@@ -933,7 +935,6 @@ application. 963 in total.
 | path-exists *(build only)* | 4.0.0 | MIT |
 | path-key *(build only)* | 3.1.1 | MIT |
 | pathe *(build only)* | 2.0.3 | MIT |
-| pathval *(build only)* | 2.0.1 | MIT |
 | picocolors *(build only)* | 1.1.1 | ISC |
 | picomatch *(build only)* | 4.0.7 | MIT |
 | playwright *(build only)* | 1.62.1 | Apache-2.0 |
@@ -962,20 +963,17 @@ application. 963 in total.
 | siginfo *(build only)* | 2.0.0 | ISC |
 | source-map-js *(build only)* | 1.2.1 | BSD-3-Clause |
 | stackback *(build only)* | 0.0.2 | MIT |
-| std-env *(build only)* | 3.10.0 | MIT |
+| std-env *(build only)* | 4.2.0 | MIT |
 | strip-indent *(build only)* | 3.0.0 | MIT |
 | strip-json-comments *(build only)* | 3.1.1 | MIT |
-| strip-literal *(build only)* | 3.1.0 | MIT |
 | supports-color *(build only)* | 7.2.0 | MIT |
 | symbol-tree *(build only)* | 3.2.4 | MIT |
 | tailwindcss *(build only)* | 4.3.3 | MIT |
 | tapable *(build only)* | 2.3.3 | MIT |
 | tinybench *(build only)* | 2.9.0 | MIT |
-| tinyexec *(build only)* | 0.3.2 | MIT |
+| tinyexec *(build only)* | 1.3.1 | MIT |
 | tinyglobby *(build only)* | 0.2.17 | MIT |
-| tinypool *(build only)* | 1.1.1 | MIT |
-| tinyrainbow *(build only)* | 2.0.0 | MIT |
-| tinyspy *(build only)* | 4.0.4 | MIT |
+| tinyrainbow *(build only)* | 3.1.1 | MIT |
 | tldts *(build only)* | 6.1.86 | MIT |
 | tldts-core *(build only)* | 6.1.86 | MIT |
 | tough-cookie *(build only)* | 5.1.2 | BSD-3-Clause |
@@ -989,8 +987,7 @@ application. 963 in total.
 | uri-js *(build only)* | 4.4.1 | BSD-2-Clause |
 | use-sync-external-store | 1.6.0 | MIT |
 | vite *(build only)* | 7.3.6 | MIT |
-| vite-node *(build only)* | 3.2.4 | MIT |
-| vitest *(build only)* | 3.2.7 | MIT |
+| vitest *(build only)* | 4.1.11 | MIT |
 | void-elements | 3.1.0 | MIT |
 | w3c-xmlserializer *(build only)* | 5.0.0 | MIT |
 | webidl-conversions *(build only)* | 7.0.0 | BSD-2-Clause |
@@ -1005,6 +1002,7 @@ application. 963 in total.
 | xmlchars *(build only)* | 2.2.0 | MIT |
 | yallist *(build only)* | 3.1.1 | ISC |
 | yocto-queue *(build only)* | 0.1.0 | MIT |
+| zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
 ## Artwork and assets (2)

@@ -10,7 +10,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import '../../i18n';
 
@@ -38,7 +38,7 @@ function ExplodesWith({ detail }: { detail: string }): never {
   throw error;
 }
 
-let consoleError: ReturnType<typeof vi.spyOn>;
+let consoleError: Mock<typeof console.error>;
 
 beforeEach(() => {
   callBackend.mockClear();

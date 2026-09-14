@@ -22,3 +22,8 @@ src/bindings
 # nobody reviewed. `docs/` is also where every private planning document lives.
 *.md
 docs/
+
+# ⛔ Reticle's own directory — machine-written runtime state: session journals and
+# per-machine counters, rewritten by the daemon on every run. Formatting them is a
+# change that survives until the next session and then reports as a dirty tree.
+.reticle/
