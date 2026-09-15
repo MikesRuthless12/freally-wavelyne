@@ -6,7 +6,6 @@
     "tagline": "Dört prodüktör. Tek oturum. Efendisiz."
   },
   "arrangement": {
-    "addMarker": "Oynatma başlığına işaret ekle",
     "canvas": "Zaman çizelgesi",
     "colourNumber": "Renk {{number}}",
     "colours": "Parça renkleri",
@@ -15,6 +14,7 @@
     "hasGenerator": "Bu parçada bir enstrüman var.",
     "importAudio": "Seçili parçaya bir kayıt aktar",
     "markerName": "İşaret {{number}}",
+    "markerToggle": "İmlecin olduğu yere işaret koy — zaten varsa kaldır",
     "metre": "Ölçü",
     "noProject": "Açık bir proje yok, bu yüzden henüz düzenlenecek bir şey de yok.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{limit}} dakikanın {{end}} kadarı",
@@ -880,7 +880,7 @@
     "input": "Bu parçanın hangi aygıt girişini kaydedeceğini seç.",
     "lyrics": "Seçili vokalin sözlerini, oynatma kafasına kilitli olarak gösterir.",
     "lyricsImport": ".txt veya .lrc dosyası alır. Sözler projeye kopyalanır.",
-    "marker": "Oynatma başlığının bulunduğu yere adlandırılmış bir işaret bırakır.",
+    "marker": "İmlecin olduğu yere adlandırılmış bir işaret bırakır; zaten varsa kaldırır.",
     "metre": "Projenin ölçüsü - bir ölçüde kaç vuruş olduğu ve bir vuruşun değeri.",
     "metronome": "Metronom tıklarını ve giriş sayımını açar.",
     "monitor": "Bu parçanın girişini çıkışlardan dinle. Mikrofon geri besleme yapmasın diye varsayılan olarak kapalı.",

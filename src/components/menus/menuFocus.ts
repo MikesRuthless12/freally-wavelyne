@@ -44,7 +44,8 @@ export function runFromMenu(action: ShortcutId): void {
   runEditorCommand(command);
 }
 
-/** Test seam — the surface is module state, so a test must be able to clear it. */
-export function resetSurfaceForTest(): void {
-  openedInRoll = false;
-}
+// ⚠ **`resetSurfaceForTest` was here and is gone — 2026-09-15.** It was a test
+// seam **no test ever called**, which is the same shape `src/test/setup.ts`
+// already records having deleted: *"three exported symbols read as live
+// wiring"*. ▶ A seam with no user is not protection, it is a claim that
+// something is being reset.

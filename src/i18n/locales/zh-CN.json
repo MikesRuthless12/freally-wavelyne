@@ -6,7 +6,6 @@
     "tagline": "四位制作人，同一个工程，无主。"
   },
   "arrangement": {
-    "addMarker": "在播放头处添加标记",
     "canvas": "时间线",
     "colourNumber": "颜色 {{number}}",
     "colours": "轨道颜色",
@@ -15,6 +14,7 @@
     "hasGenerator": "此轨道上有一个乐器。",
     "importAudio": "将录音导入所选轨道",
     "markerName": "标记 {{number}}",
+    "markerToggle": "在播放头处放一个标记，已经有就拿掉",
     "metre": "拍号",
     "noProject": "尚未打开工程，因此还没有可编排的内容。",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{limit}} 分钟中的 {{end}}",
@@ -879,7 +879,7 @@
     "input": "选择此音轨录制设备的哪一路输入。",
     "lyrics": "显示所选人声的歌词，跟着播放头走。",
     "lyricsImport": "读入 .txt 或 .lrc 文件。词会复制进工程。",
-    "marker": "在播放头所在位置放置一个具名标记。",
+    "marker": "在播放头的位置放一个带名字的标记；已经有的话就再拿掉。",
     "metre": "项目的拍号 — 每小节几拍，以及一拍有多长。",
     "metronome": "开启节拍器声和预备拍。",
     "monitor": "通过输出监听此音轨的输入。默认关闭，以免话筒产生啸叫。",

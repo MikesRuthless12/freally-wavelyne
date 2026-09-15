@@ -6,7 +6,6 @@
     "tagline": "Four producers. One session. No master."
   },
   "arrangement": {
-    "addMarker": "Add a marker at the playhead",
     "canvas": "Timeline",
     "colourNumber": "Colour {{number}}",
     "colours": "Track colours",
@@ -15,6 +14,7 @@
     "hasGenerator": "This track has an instrument on it.",
     "importAudio": "Import a recording onto the selected track",
     "markerName": "Marker {{number}}",
+    "markerToggle": "Add a marker at the playhead, or take one off if it is already there",
     "metre": "Metre",
     "noProject": "No project is open, so there is nothing to arrange yet.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} of {{limit}} min",
@@ -880,7 +880,7 @@
     "input": "Choose which device input this track captures.",
     "lyrics": "Show the words for the selected vocal, locked to the playhead.",
     "lyricsImport": "Take in a .txt or .lrc file. The words are copied into the project.",
-    "marker": "Drop a named marker where the playhead is.",
+    "marker": "Drops a named marker where the playhead is, and takes it off again if one is already there.",
     "metre": "The project's time signature — how many beats a bar has, and what a beat is worth.",
     "metronome": "Turn the metronome clicks and the count-in on.",
     "monitor": "Hear this track's input through the outputs. Off by default, so a microphone cannot feed back.",

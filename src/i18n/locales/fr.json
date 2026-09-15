@@ -6,7 +6,6 @@
     "tagline": "Quatre producteurs. Une seule session. Sans maître."
   },
   "arrangement": {
-    "addMarker": "Ajouter un repère à la tête de lecture",
     "canvas": "Chronologie",
     "colourNumber": "Couleur {{number}}",
     "colours": "Couleurs de piste",
@@ -15,6 +14,7 @@
     "hasGenerator": "Cette piste porte un instrument.",
     "importAudio": "Importer un enregistrement sur la piste sélectionnée",
     "markerName": "Repère {{number}}",
+    "markerToggle": "Placer un marqueur à la tête de lecture, ou l’enlever s’il y en a déjà un",
     "metre": "Mesure",
     "noProject": "Aucun projet ouvert, il n’y a donc encore rien à arranger.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} sur {{limit}} min",
@@ -881,7 +881,7 @@
     "input": "Choisir quelle entrée du périphérique cette piste capte.",
     "lyrics": "Affiche les paroles de la voix sélectionnée, calées sur la tête de lecture.",
     "lyricsImport": "Prend un fichier .txt ou .lrc. Les paroles sont copiées dans le projet.",
-    "marker": "Place un repère nommé à la position de la tête de lecture.",
+    "marker": "Dépose un marqueur nommé là où est la tête de lecture, et l’enlève s’il y en a déjà un.",
     "metre": "La mesure du projet : combien de temps dans une mesure, et ce que vaut un temps.",
     "metronome": "Active les clics du métronome et le décompte.",
     "monitor": "Écouter l’entrée de cette piste par les sorties. Désactivé par défaut, pour qu’un micro ne provoque pas de larsen.",

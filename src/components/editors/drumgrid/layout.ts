@@ -114,12 +114,6 @@ export function rowAt(rows: readonly DrumRow[], y: number, scrollY: number): Dru
   return at >= 0 ? rows[at] : undefined;
 }
 
-/** Where a row sits, in pixels from the top of the grid. */
-export function rowY(rows: readonly DrumRow[], pitch: number, scrollY: number): number {
-  const at = rows.findIndex((row) => row.pitch === pitch);
-  return at * LANE_HEIGHT - scrollY;
-}
-
 /** Which step a tick falls in. */
 export function stepOf(tick: number, step: number): number {
   return step <= 0 ? 0 : Math.floor(tick / step);

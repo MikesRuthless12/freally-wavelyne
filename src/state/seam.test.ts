@@ -47,11 +47,13 @@ import type { SeamState } from '../bindings/SeamState';
 import { addTrack, setGain } from './mixer';
 import { useArrangement, useMixer, useProject } from './seam';
 
+import { emptyView } from '../test/arrangement';
+
 const TRACK = '11111111-1111-4111-8111-111111111111';
 
 /** An arrangement with one track on it, spelled out rather than cast. */
 function view(name: string): ArrangementView {
-  return {
+  return emptyView({
     tracks: [
       {
         id: TRACK,
@@ -83,7 +85,7 @@ function view(name: string): ArrangementView {
     markers: [],
     settings: { snapTicks: 240, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
     lengthSeconds: 20,
-  };
+  });
 }
 
 /** A summary that says an edit happened. */

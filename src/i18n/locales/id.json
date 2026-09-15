@@ -6,7 +6,6 @@
     "tagline": "Empat produser. Satu sesi. Tanpa tuan."
   },
   "arrangement": {
-    "addMarker": "Tambahkan penanda di playhead",
     "canvas": "Linimasa",
     "colourNumber": "Warna {{number}}",
     "colours": "Warna trek",
@@ -15,6 +14,7 @@
     "hasGenerator": "Trek ini memiliki instrumen.",
     "importAudio": "Impor rekaman ke trek terpilih",
     "markerName": "Penanda {{number}}",
+    "markerToggle": "Taruh penanda di kepala main, atau lepas kalau sudah ada",
     "metre": "Birama",
     "noProject": "Tidak ada proyek yang terbuka, jadi belum ada yang bisa ditata.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} dari {{limit}} mnt",
@@ -879,7 +879,7 @@
     "input": "Pilih masukan perangkat mana yang direkam trek ini.",
     "lyrics": "Menampilkan lirik vokal terpilih, terkunci pada kepala pemutar.",
     "lyricsImport": "Mengambil berkas .txt atau .lrc. Katanya disalin ke proyek.",
-    "marker": "Letakkan penanda bernama di posisi playhead.",
+    "marker": "Menaruh penanda bernama di posisi kepala main, dan melepasnya lagi kalau sudah ada.",
     "metre": "Birama proyek - berapa ketukan dalam satu bar, dan nilai tiap ketukan.",
     "metronome": "Menyalakan bunyi metronom dan hitungan mundur.",
     "monitor": "Dengarkan masukan trek ini lewat keluaran. Mati secara bawaan, agar mikrofon tidak menimbulkan dengung.",

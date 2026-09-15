@@ -6,7 +6,6 @@
     "tagline": "Vier producers. Eén sessie. Geen meester."
   },
   "arrangement": {
-    "addMarker": "Marker bij de afspeelkop toevoegen",
     "canvas": "Tijdlijn",
     "colourNumber": "Kleur {{number}}",
     "colours": "Trackkleuren",
@@ -15,6 +14,7 @@
     "hasGenerator": "Deze track heeft een instrument.",
     "importAudio": "Een opname importeren op de geselecteerde track",
     "markerName": "Marker {{number}}",
+    "markerToggle": "Zet een marker bij de afspeelkop, of haal hem weg als er al een staat",
     "metre": "Maatsoort",
     "noProject": "Er is geen project geopend, dus er valt nog niets te arrangeren.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} van {{limit}} min",
@@ -880,7 +880,7 @@
     "input": "Kies welke apparaatingang dit spoor opneemt.",
     "lyrics": "Toont de tekst van de gekozen zangpartij, vast aan de afspeelkop.",
     "lyricsImport": "Neemt een .txt- of .lrc-bestand op. De woorden worden in het project gekopieerd.",
-    "marker": "Plaatst een benoemde marker waar de afspeelkop staat.",
+    "marker": "Zet een marker met een naam waar de afspeelkop staat, en haalt hem weer weg als er al een staat.",
     "metre": "De maatsoort van het project - hoeveel tellen een maat heeft en wat een tel waard is.",
     "metronome": "Zet de metronoomklikken en het aftellen aan.",
     "monitor": "Luister de ingang van dit spoor mee via de uitgangen. Standaard uit, zodat een microfoon niet kan rondzingen.",

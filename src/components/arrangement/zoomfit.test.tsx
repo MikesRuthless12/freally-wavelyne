@@ -9,7 +9,7 @@
  *
  * **The floor is not too high, and the arithmetic is asserted below rather than
  * argued.** A new project is five minutes long (`length::DEFAULT_LENGTH_MINUTES`).
- * At 960 PPQ and 120 BPM a second is 1 920 ticks, so five minutes is
+ * At 960 FIXTURE_PPQ and 120 BPM a second is 1 920 ticks, so five minutes is
  * **576 000 ticks**; across an 800 px canvas that needs 800 / 576 000 =
  * **0.00139** pixels a tick, and `MIN_PIXELS_PER_TICK` is **0.0008**. The floor
  * already shows 800 / 0.0008 = **1 000 000 ticks — 8.7 minutes** — so a
@@ -50,6 +50,8 @@ import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 
+import { FIXTURE_BAR, FIXTURE_PPQ, emptyView } from '../../test/arrangement';
+
 vi.mock('../../lib/backend', () => ({
   // ⚠ A mock must describe the whole module or every call is an undefined.
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -71,9 +73,6 @@ const { Arrangement } = await import('./Arrangement');
 /** How wide the surface pretends to be. ⚠ jsdom measures everything as zero. */
 const WIDTH = 800;
 
-const PPQ = 960;
-const BAR = PPQ * 4;
-
 /**
  * ⛔ **The owner's song, in ticks.**
  *
@@ -81,24 +80,15 @@ const BAR = PPQ * 4;
  * a second and 300 × 1 920 = 576 000. ⚠ Written as the multiplication rather
  * than as the number, so the derivation cannot come apart from the constant.
  */
-const FIVE_MINUTES = 300 * 2 * PPQ;
+const FIVE_MINUTES = 300 * 2 * FIXTURE_PPQ;
 
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
+  return emptyView({
     lengthTicks: FIVE_MINUTES,
     contentEndTicks: FIVE_MINUTES,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
     lengthSeconds: 300,
     ...overrides,
-  };
+  });
 }
 
 /**
@@ -196,7 +186,7 @@ describe('fitting the whole song on screen', () => {
     // track."* ⛔ This is the case that separates *fits the song* from *zooms
     // out a lot*: at the floor a thirty-second sketch is 5.8 % of the width,
     // which is the owner's complaint again with the word *fit* on the button.
-    const THIRTY_SECONDS = 30 * 2 * PPQ;
+    const THIRTY_SECONDS = 30 * 2 * FIXTURE_PPQ;
     seed({ lengthTicks: THIRTY_SECONDS, contentEndTicks: THIRTY_SECONDS });
 
     pressFit();
@@ -210,7 +200,7 @@ describe('fitting the whole song on screen', () => {
     // number the canvas draws its end marker at. A fit that trusted
     // `lengthTicks` would leave every clip past the declared end off screen,
     // which is precisely the song a producer presses this to look at.
-    seed({ lengthTicks: BAR * 8, contentEndTicks: FIVE_MINUTES });
+    seed({ lengthTicks: FIXTURE_BAR * 8, contentEndTicks: FIVE_MINUTES });
 
     pressFit();
 
@@ -246,7 +236,7 @@ describe('fitting the whole song on screen', () => {
     // floor to show a two-hour project would ask `invoke` for all four hundred
     // thousand of them at once — the shape this module's header names as the
     // mistake the window exists to avoid.
-    seed({ lengthTicks: BAR * 4000, contentEndTicks: BAR * 4000 });
+    seed({ lengthTicks: FIXTURE_BAR * 4000, contentEndTicks: FIXTURE_BAR * 4000 });
 
     pressFit();
 

@@ -6,7 +6,6 @@
     "tagline": "Cuatro productores. Una sesión. Sin amo."
   },
   "arrangement": {
-    "addMarker": "Añadir un marcador en el cabezal",
     "canvas": "Línea de tiempo",
     "colourNumber": "Color {{number}}",
     "colours": "Colores de pista",
@@ -15,6 +14,7 @@
     "hasGenerator": "Esta pista tiene un instrumento.",
     "importAudio": "Importar una grabación en la pista seleccionada",
     "markerName": "Marcador {{number}}",
+    "markerToggle": "Añadir un marcador en el cabezal, o quitarlo si ya hay uno",
     "metre": "Compás",
     "noProject": "No hay ningún proyecto abierto, así que todavía no hay nada que arreglar.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} de {{limit}} min",
@@ -881,7 +881,7 @@
     "input": "Elige qué entrada del dispositivo captura esta pista.",
     "lyrics": "Muestra la letra de la voz seleccionada, sincronizada con el cabezal.",
     "lyricsImport": "Toma un archivo .txt o .lrc. La letra se copia al proyecto.",
-    "marker": "Coloca un marcador con nombre donde está el cabezal.",
+    "marker": "Deja un marcador con nombre donde está el cabezal, y lo quita si ya hay uno.",
     "metre": "El compás del proyecto: cuántos pulsos tiene un compás y cuánto vale cada uno.",
     "metronome": "Activa los clics del metrónomo y la cuenta atrás.",
     "monitor": "Escucha la entrada de esta pista por las salidas. Desactivado por defecto, para que un micrófono no acople.",

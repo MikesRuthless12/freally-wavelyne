@@ -33,6 +33,8 @@ import {
 import { Scrollbar } from './Scrollbar';
 import { Timeline } from './Timeline';
 
+import { FIXTURE_BAR, emptyView } from '../../test/arrangement';
+
 const { callBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined),
@@ -50,27 +52,10 @@ vi.mock('../../lib/backend', () => ({
 /** How wide the surface pretends to be. ⚠ jsdom measures everything as zero. */
 const WIDTH = 800;
 
-/** One bar of 4/4 at 960 PPQ. */
-const PPQ = 960;
-const BAR = PPQ * 4;
+/** One bar of 4/4 at 960 FIXTURE_PPQ. */
 
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
-    // ⚠ Forty bars long, so there is something to scroll through.
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-    ...overrides,
-  };
+  return emptyView({ ...overrides });
 }
 
 /** Seeds an arrangement wide enough to scroll, at a known zoom. */
@@ -194,7 +179,7 @@ describe('Home and End', () => {
   it('⛔ Home goes back to bar 1 without moving the playhead', () => {
     seed();
     act(() => {
-      useArrangement.setState({ scrollTicks: BAR * 30 });
+      useArrangement.setState({ scrollTicks: FIXTURE_BAR * 30 });
     });
 
     scrollToStart();
@@ -210,7 +195,7 @@ describe('Home and End', () => {
     const onScreen = WIDTH / pixelsPerTick;
     // ⚠ The end is visible, and it is at the edge rather than past it — a jump
     // that scrolled to `endTick` itself would leave a screenful of nothing.
-    expect(scrollTicks + onScreen).toBeCloseTo(BAR * 40, 0);
+    expect(scrollTicks + onScreen).toBeCloseTo(FIXTURE_BAR * 40, 0);
   });
 
   it('⚠ End is bar 1 when the whole project already fits on screen', () => {
@@ -237,7 +222,7 @@ describe('the horizontal scrollbar', () => {
     const thumb = screen.getByTestId('arrangement-scrollbar-thumb');
     const drawn = Number.parseFloat(thumb.style.width);
     const { pixelsPerTick } = useArrangement.getState();
-    const share = WIDTH / pixelsPerTick / (BAR * 40);
+    const share = WIDTH / pixelsPerTick / (FIXTURE_BAR * 40);
 
     expect(drawn).toBeGreaterThan(0);
     expect(drawn).toBeLessThan(WIDTH);

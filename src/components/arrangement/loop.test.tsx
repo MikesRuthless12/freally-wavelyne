@@ -23,6 +23,8 @@ import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 
+import { FIXTURE_BAR, emptyView } from '../../test/arrangement';
+
 const { callBackendResult } = vi.hoisted(() => ({
   callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve({ value: undefined } as { value?: unknown; error?: string }),
@@ -41,29 +43,19 @@ const { resetArrangementForTest, setCanvasWidth, useArrangement } =
   await import('../../state/arrangement');
 const { Ruler } = await import('./Ruler');
 
-const PPQ = 960;
-const BAR = PPQ * 4;
 /** ⚠ The zoom the tests work at: one bar is 96 px, so a handle is findable. */
-const PIXELS_PER_TICK = 96 / BAR;
+const PIXELS_PER_TICK = 96 / FIXTURE_BAR;
 
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    // ⛔ Bar 0 to bar 4, off — what a new project opens with. See
-    // `LoopSpan::default`.
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: BAR, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
+  return emptyView({
+    settings: {
+      snapTicks: FIXTURE_BAR,
+      metronome: false,
+      scale: { root: 0, kind: 'major' },
+      seed: 0,
+    },
     ...overrides,
-  };
+  });
 }
 
 function seed(overrides: Partial<ArrangementView> = {}): void {
@@ -133,8 +125,8 @@ describe('the loop brace', () => {
     expect(loop).not.toBeNull();
     expect(loop?.end ?? 0).toBeGreaterThan(loop?.start ?? 0);
     // ⛔ The length is untouched. That is what makes the connector a connector.
-    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(BAR * 4);
-    expect(loop?.start).toBe(BAR * 2);
+    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(FIXTURE_BAR * 4);
+    expect(loop?.start).toBe(FIXTURE_BAR * 2);
   });
 
   it('⛔ dragging a handle moves that end and leaves the other', () => {
@@ -145,7 +137,7 @@ describe('the loop brace', () => {
 
     const loop = sentLoop();
     expect(loop?.start).toBe(0);
-    expect(loop?.end).toBe(BAR * 6);
+    expect(loop?.end).toBe(FIXTURE_BAR * 6);
   });
 
   it('⛔ the two ends can never cross', () => {
@@ -160,7 +152,7 @@ describe('the loop brace', () => {
     expect(loop).not.toBeNull();
     expect(loop?.end ?? 0).toBeGreaterThan(loop?.start ?? 0);
     // ⚠ One bar of the metre in force, not a fixed number of ticks.
-    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(BAR);
+    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(FIXTURE_BAR);
   });
 
   it('⛔ Ctrl-click turns it on, and turns it off again', () => {
@@ -178,11 +170,11 @@ describe('the loop brace', () => {
     expect(sentLoop()?.enabled).toBe(true);
     // ⚠ And the span is left exactly as it was: a toggle is not a resize.
     expect(sentLoop()?.start).toBe(0);
-    expect(sentLoop()?.end).toBe(BAR * 4);
+    expect(sentLoop()?.end).toBe(FIXTURE_BAR * 4);
     unmount();
 
     callBackendResult.mockClear();
-    seed({ loopSpan: { start: 0, end: BAR * 4, enabled: true } });
+    seed({ loopSpan: { start: 0, end: FIXTURE_BAR * 4, enabled: true } });
     render(<Ruler />);
     act(() => {
       fireEvent.pointerDown(ruler(), {
@@ -199,7 +191,7 @@ describe('the loop brace', () => {
   it('⚠ a drag leaves the brace switched however it was', () => {
     // Resizing a loop that is running must not stop it, and resizing one that is
     // off must not start it.
-    seed({ loopSpan: { start: 0, end: BAR * 4, enabled: true } });
+    seed({ loopSpan: { start: 0, end: FIXTURE_BAR * 4, enabled: true } });
     render(<Ruler />);
     drag(ruler(), 384, 576);
     expect(sentLoop()?.enabled).toBe(true);
@@ -217,8 +209,8 @@ describe('the loop brace', () => {
     const loop = sentLoop();
     expect(loop).not.toBeNull();
     expect(loop?.end ?? 0).toBeGreaterThan(loop?.start ?? 0);
-    expect(loop?.end).toBe(BAR * 4);
-    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(BAR);
+    expect(loop?.end).toBe(FIXTURE_BAR * 4);
+    expect((loop?.end ?? 0) - (loop?.start ?? 0)).toBe(FIXTURE_BAR);
   });
 
   it('⚠ the bar numbers still scrub rather than moving the loop', () => {

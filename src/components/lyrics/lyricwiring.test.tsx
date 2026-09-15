@@ -38,6 +38,8 @@ import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { LyricView } from '../../bindings/LyricView';
 
+import { FIXTURE_BAR, FIXTURE_PPQ, emptyView } from '../../test/arrangement';
+
 const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve<unknown>(undefined),
@@ -53,8 +55,6 @@ vi.mock('../../lib/backend', () => ({
   hasBackend: vi.fn(() => false),
 }));
 
-const PPQ = 960;
-const BAR = PPQ * 4;
 const TRACK = '11111111-2222-3333-4444-555555555555';
 const OTHER_TRACK = '11111111-2222-3333-4444-666666666666';
 const CLIP = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -75,7 +75,7 @@ function clip(id: string = CLIP, trackId: string = TRACK): ArrangementClip {
     trackId,
     name: 'Take 1',
     startTick: 0,
-    lengthTicks: BAR,
+    lengthTicks: FIXTURE_BAR,
     contentOffsetTicks: 0,
     muted: false,
     gainDb: 0,
@@ -104,34 +104,21 @@ function track(): ArrangementTrack {
 }
 
 function view(): ArrangementView {
-  return {
-    tracks: [track()],
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-  };
+  return emptyView({ tracks: [track()] });
 }
 
 function lyrics(): LyricView {
   return {
     track: TRACK,
     trackName: 'Lead vocal',
-    ppq: PPQ,
+    ppq: FIXTURE_PPQ,
     punch: null,
     snapshots: 0,
     lyrics: {
       id: '99999999-8888-7777-6666-555555555555',
       linkedTrackId: TRACK,
       name: 'Verse A',
-      lines: [{ startTick: 0, endTick: BAR, text: 'cold iron under doors', syllables: [] }],
+      lines: [{ startTick: 0, endTick: FIXTURE_BAR, text: 'cold iron under doors', syllables: [] }],
     },
   };
 }
@@ -252,7 +239,7 @@ describe('the lyrics toggle in the arrangement toolbar', () => {
     expect(args, 'the nudge reached nothing').toBeDefined();
     const change = args?.edit as { kind?: string; startTick?: number } | undefined;
     expect(change?.kind).toBe('moveLine');
-    expect(change?.startTick).toBe(BAR);
+    expect(change?.startTick).toBe(FIXTURE_BAR);
   });
 
   it('⛔⛔ removing the whole sheet asks twice when takes point at it', async () => {
@@ -337,7 +324,7 @@ describe('the lyrics toggle in the arrangement toolbar', () => {
     expect(edit?.syllables?.map((s) => s.text)).toEqual(['cold ', 'iron ', 'under ', 'doors']);
     // ⛔ And they land inside the line the producer split, in order.
     expect(edit?.syllables?.[0]?.tick).toBe(0);
-    expect(edit?.syllables?.at(-1)?.tick).toBeLessThan(BAR);
+    expect(edit?.syllables?.at(-1)?.tick).toBeLessThan(FIXTURE_BAR);
   });
 
   /**

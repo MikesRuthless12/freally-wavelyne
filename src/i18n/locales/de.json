@@ -6,7 +6,6 @@
     "tagline": "Vier Produzenten. Eine Session. Kein Meister."
   },
   "arrangement": {
-    "addMarker": "Marker am Abspielkopf setzen",
     "canvas": "Zeitleiste",
     "colourNumber": "Farbe {{number}}",
     "colours": "Spurfarben",
@@ -15,6 +14,7 @@
     "hasGenerator": "Auf dieser Spur liegt ein Instrument.",
     "importAudio": "Aufnahme auf die gewählte Spur importieren",
     "markerName": "Marker {{number}}",
+    "markerToggle": "Marker am Abspielkopf setzen — oder entfernen, wenn schon einer da ist",
     "metre": "Taktart",
     "noProject": "Kein Projekt geöffnet, also gibt es noch nichts zu arrangieren.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} von {{limit}} Min.",
@@ -880,7 +880,7 @@
     "input": "Wählen, welchen Geräteeingang diese Spur aufzeichnet.",
     "lyrics": "Zeigt den Text der gewählten Gesangsspur, an den Abspielkopf gekoppelt.",
     "lyricsImport": "Nimmt eine .txt- oder .lrc-Datei auf. Der Text wird ins Projekt kopiert.",
-    "marker": "Setzt einen benannten Marker an die Position des Abspielkopfs.",
+    "marker": "Setzt einen benannten Marker an den Abspielkopf — und nimmt ihn wieder weg, wenn dort schon einer ist.",
     "metre": "Die Taktart des Projekts - wie viele Schläge ein Takt hat und was ein Schlag wert ist.",
     "metronome": "Schaltet die Metronomklicks und den Einzähler ein.",
     "monitor": "Den Eingang dieser Spur über die Ausgänge mithören. Standardmäßig aus, damit kein Mikrofon rückkoppelt.",

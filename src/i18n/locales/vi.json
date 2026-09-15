@@ -6,7 +6,6 @@
     "tagline": "Bốn nhà sản xuất. Một phiên làm việc. Không chủ."
   },
   "arrangement": {
-    "addMarker": "Thêm điểm đánh dấu tại đầu phát",
     "canvas": "Dòng thời gian",
     "colourNumber": "Màu {{number}}",
     "colours": "Màu track",
@@ -15,6 +14,7 @@
     "hasGenerator": "Track này có một nhạc cụ.",
     "importAudio": "Nhập bản ghi vào track đang chọn",
     "markerName": "Đánh dấu {{number}}",
+    "markerToggle": "Đặt dấu mốc tại đầu phát, hoặc bỏ nếu đã có",
     "metre": "Nhịp",
     "noProject": "Chưa có dự án nào được mở, nên chưa có gì để sắp xếp.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} trên {{limit}} phút",
@@ -879,7 +879,7 @@
     "input": "Chọn đầu vào nào của thiết bị được rãnh này thu.",
     "lyrics": "Hiện lời của giọng hát đã chọn, khớp với đầu phát.",
     "lyricsImport": "Nhận tệp .txt hoặc .lrc. Lời được chép vào dự án.",
-    "marker": "Đặt một điểm đánh dấu có tên tại vị trí đầu phát.",
+    "marker": "Đặt một dấu mốc có tên tại vị trí đầu phát, và bỏ nó nếu đã có sẵn.",
     "metre": "Nhịp của dự án - mỗi ô nhịp có bao nhiêu phách và mỗi phách dài bao nhiêu.",
     "metronome": "Bật tiếng đần nhịp và đếm vào.",
     "monitor": "Nghe đầu vào của rãnh này qua ngõ ra. Mặc định tắt, để micrô không bị hú.",

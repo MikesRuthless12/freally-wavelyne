@@ -6,7 +6,6 @@
     "tagline": "Quattro producer. Una sessione. Senza padrone."
   },
   "arrangement": {
-    "addMarker": "Aggiungi un marcatore alla testina",
     "canvas": "Linea temporale",
     "colourNumber": "Colore {{number}}",
     "colours": "Colori traccia",
@@ -15,6 +14,7 @@
     "hasGenerator": "Questa traccia ha uno strumento.",
     "importAudio": "Importa una registrazione nella traccia selezionata",
     "markerName": "Marcatore {{number}}",
+    "markerToggle": "Metti un marcatore alla testina, o toglilo se ce n’è già uno",
     "metre": "Metro",
     "noProject": "Nessun progetto aperto, quindi non c’è ancora nulla da arrangiare.",
     "readout": "{{bar}}.{{beat}} • {{at}} / {{end}} su {{limit}} min",
@@ -881,7 +881,7 @@
     "input": "Scegli quale ingresso del dispositivo cattura questa traccia.",
     "lyrics": "Mostra il testo della voce selezionata, agganciato alla testina.",
     "lyricsImport": "Prende un file .txt o .lrc. Le parole vengono copiate nel progetto.",
-    "marker": "Colloca un marcatore con un nome dove si trova la testina.",
+    "marker": "Lascia un marcatore con un nome dov’è la testina, e lo toglie se ce n’è già uno.",
     "metre": "Il metro del progetto: quanti movimenti ha una battuta e quanto vale ognuno.",
     "metronome": "Attiva i clic del metronomo e il conteggio iniziale.",
     "monitor": "Ascolta l’ingresso di questa traccia dalle uscite. Disattivato per impostazione predefinita, così un microfono non innesca il feedback.",

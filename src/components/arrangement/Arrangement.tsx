@@ -32,6 +32,7 @@ import {
   MIN_PIXELS_PER_TICK,
   SUBTICKS_PER_TICK,
   addMarker,
+  removeMarker,
   dismissArrangementProblem,
   importAudio,
   refreshArrangement,
@@ -450,18 +451,47 @@ export function Arrangement() {
           ⚄
         </button>
 
+        {/*
+          ⛔⛔ **A TOGGLE, BECAUSE THERE WAS NO WAY TO TAKE A MARKER OFF.**
+
+          ▶ `removeMarker` existed, worked, and had **zero callers** — this
+          project's signature defect, and this one was user-visible: a producer
+          could put flags on the timeline and never take one off again. Found by
+          the whole-tree sweep at TASK-139.
+
+          ⛔ **Decided at PRESS time, not in render, and that is not a shortcut.**
+          Knowing whether a marker is under the playhead needs the playhead, and
+          subscribing to it here is a measured regression this file already
+          records: `usePlayhead()` re-rendered the whole subtree at frame rate —
+          two hundred `Row` objects rebuilt twelve thousand times a second for a
+          number nothing was drawing. See `atTick`.
+
+          ⚠ **So the LABEL says both things rather than guessing one.** A control
+          whose meaning you have to discover by pressing it is worse than two
+          controls, and this is the honest way to have one.
+
+          ⚠ **`Math.round`, the same rounding `addMarker` uses** to decide what it
+          replaces — so pressing twice at one playhead adds and then removes the
+          same marker, rather than leaving one a rounding error away.
+        */}
         <button
           type="button"
           className="wavelyne-strip-button"
-          aria-label={t('arrangement.addMarker')}
-          title={t('arrangement.addMarker')}
+          aria-label={t('arrangement.markerToggle')}
+          title={t('arrangement.markerToggle')}
           data-hint={t('hints.marker')}
           data-testid="arrangement-add-marker"
           onClick={() => {
-            void addMarker(
-              atTick(),
-              t('arrangement.markerName', { number: view.markers.length + 1 }),
-            );
+            const tick = Math.round(atTick());
+            const here = view.markers.find((marker) => marker.tick === tick);
+            if (here === undefined) {
+              void addMarker(
+                tick,
+                t('arrangement.markerName', { number: view.markers.length + 1 }),
+              );
+            } else {
+              void removeMarker(here.tick);
+            }
           }}
         >
           ⚑

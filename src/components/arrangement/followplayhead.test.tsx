@@ -46,6 +46,8 @@ import type { MeterSnapshot, TransportCode } from '../../lib/meterBridge';
 
 import { idleSignals } from '../../test/snapshot';
 
+import { FIXTURE_BAR, FIXTURE_PPQ, emptyView } from '../../test/arrangement';
+
 vi.mock('../../lib/backend', () => ({
   // ⚠ A mock must describe the whole module or every call is an undefined.
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -67,9 +69,6 @@ const { Arrangement } = await import('./Arrangement');
 /** How wide the surface pretends to be. ⚠ jsdom measures everything as zero. */
 const WIDTH = 800;
 
-const PPQ = 960;
-const BAR = PPQ * 4;
-
 /**
  * A tick well past the right-hand edge.
  *
@@ -80,20 +79,11 @@ const BAR = PPQ * 4;
 const OFF_THE_EDGE = 40_000;
 
 function view(): ArrangementView {
-  return {
-    tracks: [],
-    lengthTicks: BAR * 200,
-    contentEndTicks: BAR * 200,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
+  return emptyView({
+    lengthTicks: FIXTURE_BAR * 200,
+    contentEndTicks: FIXTURE_BAR * 200,
     lengthSeconds: 400,
-  };
+  });
 }
 
 /** A snapshot carrying the playhead at `tick`, the way the poller publishes it. */
@@ -105,7 +95,7 @@ function at(tick: number, state: TransportCode = 'playing'): MeterSnapshot {
       position: tick * SUBTICKS_PER_TICK,
       state,
       xruns: 0,
-      seconds: tick / (2 * PPQ),
+      seconds: tick / (2 * FIXTURE_PPQ),
       countIn: 0,
     },
     signals: idleSignals(),
@@ -249,7 +239,7 @@ describe('following the playhead', () => {
     expect(paged).toBeGreaterThan(0);
 
     // One beat later, still comfortably on screen.
-    await play(at(OFF_THE_EDGE + PPQ));
+    await play(at(OFF_THE_EDGE + FIXTURE_PPQ));
 
     expect(scrollTicks()).toBe(paged);
   });
@@ -296,7 +286,7 @@ describe('following the playhead', () => {
       // looking. ⚠ Two frames of it, so a hold that expired between them would
       // have both the chance and the reason to page.
       await play(at(OFF_THE_EDGE));
-      await play(at(OFF_THE_EDGE + BAR * 8));
+      await play(at(OFF_THE_EDGE + FIXTURE_BAR * 8));
 
       expect(scrollTicks()).toBe(chosen);
     } finally {
@@ -334,12 +324,12 @@ describe('following the playhead', () => {
     // must not find the next press of Play refusing to follow, with a toggle
     // sitting unlit for a reason that ended when they pressed Stop.
     seed();
-    await play(at(BAR * 2));
+    await play(at(FIXTURE_BAR * 2));
     wheelSideways();
     const chosen = scrollTicks();
     expect(toggle()).toHaveAttribute('aria-pressed', 'false');
 
-    await play(at(BAR * 2, 'stopped'));
+    await play(at(FIXTURE_BAR * 2, 'stopped'));
 
     expect(toggle()).toHaveAttribute('aria-pressed', 'true');
     // ⚠ **And stopping moved nothing.** Handing following back is not the same

@@ -17,6 +17,8 @@ import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 
+import { emptyView } from '../../test/arrangement';
+
 const { callBackendResult } = vi.hoisted(() => ({
   callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve({ value: undefined } as { value?: unknown; error?: string }),
@@ -34,25 +36,8 @@ vi.mock('../../lib/backend', () => ({
 const { resetArrangementForTest, useArrangement } = await import('../../state/arrangement');
 const { Arrangement } = await import('./Arrangement');
 
-const PPQ = 960;
-const BAR = PPQ * 4;
-
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-    ...overrides,
-  };
+  return emptyView({ ...overrides });
 }
 
 function seed(overrides: Partial<ArrangementView> = {}): void {

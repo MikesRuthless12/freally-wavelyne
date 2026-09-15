@@ -30,17 +30,17 @@ const POLL_MS = 1_000;
 let timer: ReturnType<typeof setInterval> | undefined;
 let watchers = 0;
 
-/**
- * Reads the engine once, now.
- *
- * ⛔ **Exported because a poll is the wrong latency for a button press.** The
- * transport draws the state the engine published, and at a one-second poll that
- * meant Play stayed unlit for up to a second after it was pressed — which
- * reads as a button that did not work, and is what a producer will press again.
- */
-export async function refreshAudio(): Promise<void> {
-  await read();
-}
+// ⚠ **`refreshAudio` was here and is gone — 2026-09-15, the whole-tree sweep.**
+//
+// ▶ It existed because *"a poll is the wrong latency for a button press"*: at a
+// one-second poll, Play stayed unlit for up to a second after it was pressed.
+// ⛔ That problem is real and it is **already solved, better, somewhere else**:
+// `state/transport.ts`'s `absorb` writes `useAudioStatus` straight from the
+// `TransportState` every press returns, so the store is current the moment the
+// command answers. ⚠ Nothing had called `refreshAudio` since.
+//
+// ⛔ A superseded function whose doc comment still argues for its own existence
+// is worse than no function: the next reader believes the reason.
 
 async function read(): Promise<void> {
   const status = await callBackend<AudioStatus>('audio_status');

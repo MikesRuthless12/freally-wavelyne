@@ -36,6 +36,8 @@ import type { ArrangementView } from '../../bindings/ArrangementView';
 
 import { idleSignals } from '../../test/snapshot';
 
+import { FIXTURE_BAR, emptyView } from '../../test/arrangement';
+
 const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined),
@@ -51,8 +53,6 @@ vi.mock('../../lib/backend', () => ({
   hasBackend: vi.fn(() => false),
 }));
 
-const PPQ = 960;
-const BAR = PPQ * 4;
 const LEFT = 200;
 const TOP = 100;
 
@@ -82,7 +82,7 @@ function clip(id: string, trackId: string, content: string): ArrangementClip {
     id,
     trackId,
     startTick: 0,
-    lengthTicks: BAR,
+    lengthTicks: FIXTURE_BAR,
     contentOffsetTicks: 0,
     name: id,
     color: null,
@@ -100,20 +100,7 @@ function clip(id: string, trackId: string, content: string): ArrangementClip {
 }
 
 function view(tracks: ArrangementTrack[]): ArrangementView {
-  return {
-    tracks,
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-  };
+  return emptyView({ tracks: tracks });
 }
 
 function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
