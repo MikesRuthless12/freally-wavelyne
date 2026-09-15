@@ -63,6 +63,8 @@ import { markPass, play, record, resetTransportForTest, stop } from '../state/tr
 
 import { useShortcuts } from './useShortcuts';
 
+import { idleSignals } from '../test/snapshot';
+
 /**
  * ⛔ **One ordered log of every command, with the arguments it carried.**
  *
@@ -187,17 +189,7 @@ function frame(state: TransportCode, position: number): void {
     channels: [],
     overflowed: false,
     transport: { position, state, xruns: 0, seconds: 0, countIn: 0 },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: 0,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-    },
+    signals: idleSignals(),
   };
   act(() => {
     publishSnapshot(snapshot);

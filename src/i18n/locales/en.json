@@ -824,18 +824,21 @@
     "formatDescription": "What a bounce is written as.",
     "normalise": "Normalise",
     "notBuilt": "not in this build",
+    "overall": "How far through the whole export",
     "sampleRate": "Sample rate",
     "stemPattern": "Stem names",
     "stemPatternHint": "{{project}} and {{track}} are filled in.",
     "tail": "Tail",
     "tailDescription": "How long to let reverb ring past the end.",
+    "thisFile": "This file {{percent}}%",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stems"
     },
     "writes": "What to write",
-    "writesNothing": "Nothing is selected, so a bounce would write no files."
+    "writesNothing": "Nothing is selected, so a bounce would write no files.",
+    "writing": "Writing file {{file}} of {{files}}"
   },
   "folders": {
     "filter": "Filter this folder",
@@ -1134,6 +1137,7 @@
     "saveAs": "Save as…",
     "saveAsDefault": "Save this as the default session",
     "sessionCard": "Session card…",
+    "timelapse": "Export timelapse…",
     "undo": "Undo {{gesture}}",
     "undoPlain": "Undo",
     "unsaved": "unsaved changes",
@@ -1225,6 +1229,11 @@
     "kumiteStart": "Start a battle",
     "kumiteStop": "End the battle",
     "leave": "Leave the room",
+    "link": {
+      "down": "Disconnected",
+      "open": "Connected",
+      "wobbling": "Wobbling"
+    },
     "make": "Create a room code",
     "mediaGap": {
       "insecureContext": "This installed build does not run in a secure context, so the camera and microphone are closed to it. That is a packaging problem, not a problem with your computer.",
@@ -1281,12 +1290,12 @@
     "unverified": "Names are typed by whoever is using them. Wavelyne cannot check them.",
     "voiceBudget": "Voice costs about {{up}} kbps up and the same down.",
     "voiceProblem": {
-      "refused": "Wavelyne was refused the microphone. Allow it and press Talk again.",
-      "noDevice": "No microphone was found on this computer.",
       "inUse": "Another program is holding the microphone. Close it and try again.",
-      "unsupported": "No microphone here can do what a room needs.",
+      "noDevice": "No microphone was found on this computer.",
+      "refused": "Wavelyne was refused the microphone. Allow it and press Talk again.",
       "unavailable": "This build cannot reach a microphone at all. That is a problem with the installed application, not with your computer.",
-      "unknown": "The microphone could not be opened, and the reason was not one this build recognises."
+      "unknown": "The microphone could not be opened, and the reason was not one this build recognises.",
+      "unsupported": "No microphone here can do what a room needs."
     },
     "you": "You"
   },
@@ -1438,6 +1447,39 @@
     "light": "Light",
     "system": "System",
     "toggle": "Switch theme"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "The first audio lands",
+      "firstDevice": "The first device goes on",
+      "firstGroupClip": "The first clip on a group bus",
+      "firstMidiClip": "The first MIDI part lands",
+      "firstMixerTouch": "The mixing starts",
+      "roomOpened": "Somebody else joins",
+      "sessionStart": "The session begins"
+    },
+    "chapters": "Chapters",
+    "close": "Close",
+    "derived": "Nothing was recorded while you worked. Every frame is rebuilt from your edit history when you export, so this works for a session you never thought to record.",
+    "export": "Export",
+    "frames_one": "{{count}} frame",
+    "frames_other": "{{count}} frames",
+    "includeChapters": "Write the chapter list beside it",
+    "length": "Length",
+    "noChapters": "Nothing in this session marks a chapter yet.",
+    "notAVideo": "This is an animated PNG, not a video. It plays in any browser and previews in Discord, but it cannot be uploaded to YouTube or TikTok, and the file is large.",
+    "rate": "Frames per second",
+    "saved": "Saved.",
+    "savedWithChapters": "Saved, with the chapter list beside it.",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "size": "Frame size",
+    "sizeLarge": "Large — 1280 × 720",
+    "sizeSmall": "Small — 640 × 360",
+    "title": "Session timelapse",
+    "tooShort": "This session is too short to make a timelapse. Make a few edits first.",
+    "willWrite": "Will write",
+    "working": "Rebuilding every frame from your edits…"
   },
   "tool": {
     "blade": "Cut",

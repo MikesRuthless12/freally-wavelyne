@@ -39,13 +39,13 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 6;
+export const METER_LAYOUT_VERSION = 7;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
-// layout 5's drag courier; 84 since layout 6's conversion progress — see
-// [[Signals]].
-export const METER_HEADER_BYTES = 84;
+// layout 5's drag courier; 84 since layout 6's conversion progress; 96 since
+// layout 7's export courier — see [[Signals]].
+export const METER_HEADER_BYTES = 96;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -136,6 +136,25 @@ export interface Signals {
    * equality every frame.
    */
   readonly convertPermille: number;
+  /**
+   * ⛔⛔ **Which file of a companion export is being written** — TASK-097A,
+   * **1-based**, or `0` when no export is running.
+   *
+   * ⚠ **One-based on purpose.** *"File 7 of 24"* is the number TASK-097A asks
+   * for in as many words, and a zero-based courier would make *"no export"* and
+   * *"the first file"* the same value on the wire.
+   */
+  readonly exportFile: number;
+  /** ⛔ How many files the whole export will write, or `0` when none is. */
+  readonly exportFiles: number;
+  /**
+   * ⛔ **How far through THAT file is**, in parts per thousand.
+   *
+   * ⚠ Two numbers, not one: a bar at 40 % of a 24-stem export is ambiguous
+   * between *"most of the way through this stem"* and *"most of the way through
+   * the job"*, and those are twenty minutes apart.
+   */
+  readonly exportPermille: number;
 }
 
 /** No drag is in flight. ⚠ Mirrors `wavelyne_audio::meter::drop_state`. */
@@ -266,6 +285,10 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     dropY: view.getInt32(72, true),
     convertState: view.getUint32(76, true),
     convertPermille: view.getUint32(80, true),
+    // ⛔ Layout 7: the export courier — TASK-097A.
+    exportFile: view.getUint32(84, true),
+    exportFiles: view.getUint32(88, true),
+    exportPermille: view.getUint32(92, true),
   };
 
   const channels: ChannelReading[] = [];

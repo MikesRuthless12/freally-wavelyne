@@ -19,6 +19,8 @@ import { DROP_DROPPED, DROP_NONE, DROP_OVER, type MeterSnapshot } from '../lib/m
 
 import { absorb, dragNow, resetDropForTest, takeDrop, watchDrops, windowLabel } from './drop';
 
+import { idleSignals } from '../test/snapshot';
+
 vi.mock('../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve({ value: undefined })),
@@ -36,19 +38,7 @@ function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
     channels: [],
     overflowed: false,
     transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: DROP_NONE,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-
-      ...signals,
-    },
+    signals: idleSignals({ ...signals }),
   };
 }
 

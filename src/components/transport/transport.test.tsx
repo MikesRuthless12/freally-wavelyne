@@ -26,6 +26,8 @@ import { resetTransportForTest } from '../../state/transport';
 
 import { TransportBar } from './TransportBar';
 
+import { idleSignals } from '../../test/snapshot';
+
 // ⛔ **One ordered log across BOTH doors.** `record_start` goes through
 // `callBackendResult` and `transport_record` through `callBackend`, so reading
 // the two mocks' call lists and concatenating them reports the order they were
@@ -261,17 +263,7 @@ describe('the transport', () => {
       act(() => {
         publishSnapshot({
           overflowed: false,
-          signals: {
-            seam: 0,
-            attention: 0,
-            panels: 0,
-            dropSerial: 0,
-            dropState: 0,
-            dropX: 0,
-            dropY: 0,
-            convertState: 0,
-            convertPermille: 0,
-          },
+          signals: idleSignals(),
           channels: [],
           transport: {
             position: beat * PPQ * SUBTICKS_PER_TICK,
@@ -324,17 +316,7 @@ describe('the transport', () => {
       act(() => {
         publishSnapshot({
           overflowed: false,
-          signals: {
-            seam: 0,
-            attention: 0,
-            panels: 0,
-            dropSerial: 0,
-            dropState: 0,
-            dropX: 0,
-            dropY: 0,
-            convertState: 0,
-            convertPermille: 0,
-          },
+          signals: idleSignals(),
           channels: [],
           transport: {
             position: 0,

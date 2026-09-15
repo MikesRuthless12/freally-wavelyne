@@ -186,6 +186,31 @@ pub struct Signals {
     /// meaning anything. ▶ A thousandth of a bar is finer than a pixel on any
     /// progress bar a person looks at.
     pub convert_permille: u32,
+    /// ⛔⛔ **WHICH FILE OF A COMPANION EXPORT IS BEING WRITTEN** — TASK-097A,
+    /// **1-based**, or `0` when no export is running.
+    ///
+    /// ⚠ **One-based, and `0` is the off state rather than "the first file".**
+    /// § F-29's export writes a stem per track and a MIDI file per MIDI track;
+    /// *"file 7 of 24"* is the number TASK-097A asks for in as many words, and a
+    /// zero-based courier would make *"no export"* and *"the first file"*
+    /// indistinguishable on the wire.
+    ///
+    /// ⚠ It rides here for the reason the conversion courier does: a Tauri
+    /// event needs `core:event:allow-listen` and this product grants nothing.
+    pub export_file: u32,
+    /// ⛔ **How many files the whole export will write**, or `0` when none is.
+    ///
+    /// ⚠ **Known before the first one is written**, because a bar whose
+    /// denominator arrives late reads as a job that keeps getting longer.
+    pub export_files: u32,
+    /// ⛔ **How far through THAT file is**, in parts per thousand.
+    ///
+    /// ⚠ Per-file **and** overall, which TASK-097A requires as two numbers:
+    /// *"a bar at 40 % during a 24-stem bounce is ambiguous between 'most of the
+    /// way through this stem' and 'most of the way through the job', and those
+    /// are twenty minutes apart."* The overall figure is derived from this and
+    /// the two above — by `Bouncing::overall_fraction`, in one place.
+    pub export_permille: u32,
 }
 
 /// ⛔ **What a drag of files is doing**, as it crosses the meter snapshot.
@@ -466,7 +491,7 @@ impl Meters {
     /// count-in's; 60 since layout 4's three cross-window counters; 76 since
     /// layout 5, which added the drag-and-drop courier — TASK-049; 84 since
     /// layout 6's conversion progress — TASK-099A.
-    pub const HEADER_BYTES: usize = 84;
+    pub const HEADER_BYTES: usize = 96;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -476,7 +501,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 6;
+    pub const LAYOUT_VERSION: u32 = 7;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -594,6 +619,10 @@ impl Meters {
         // ⛔ **The conversion courier** — TASK-099A, here for the same reason.
         out[76..80].copy_from_slice(&signals.convert_state.to_le_bytes());
         out[80..84].copy_from_slice(&signals.convert_permille.to_le_bytes());
+        // ⛔ **The export courier** — TASK-097A, here for the same reason again.
+        out[84..88].copy_from_slice(&signals.export_file.to_le_bytes());
+        out[88..92].copy_from_slice(&signals.export_files.to_le_bytes());
+        out[92..96].copy_from_slice(&signals.export_permille.to_le_bytes());
         Some(needed)
     }
 
@@ -1118,17 +1147,24 @@ mod tests {
                     // field is caught rather than reading a plausible zero.
                     convert_state: convert_state::HEARING,
                     convert_permille: 617,
+                    // ⛔ Layout 7, TASK-097A. ⚠ The SEVENTH file of twenty-four,
+                    // a third of the way through it — three numbers none of
+                    // which is a plausible zero, so a reader that dropped any
+                    // one of them is caught.
+                    export_file: 7,
+                    export_files: 24,
+                    export_permille: 333,
                 },
             )
             .expect("fits");
         assert_eq!(
-            written, 100,
-            "one channel is an 84-byte header plus 16 bytes"
+            written, 112,
+            "one channel is a 96-byte header plus 16 bytes"
         );
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &6_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &7_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1156,19 +1192,25 @@ mod tests {
         // reach this webview; see `Signals::convert_state`.
         assert_eq!(&buffer[76..80], &2_u32.to_le_bytes(), "convert state");
         assert_eq!(&buffer[80..84], &617_u32.to_le_bytes(), "convert permille");
+        // ⛔ Layout 7: the export courier — TASK-097A. Two numbers, because
+        // "most of the way through this stem" and "most of the way through the
+        // job" are twenty minutes apart.
+        assert_eq!(&buffer[84..88], &7_u32.to_le_bytes(), "export file");
+        assert_eq!(&buffer[88..92], &24_u32.to_le_bytes(), "export files");
+        assert_eq!(&buffer[92..96], &333_u32.to_le_bytes(), "export permille");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[84..88], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[88..92], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[92..96], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[96..100], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[96..100], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[100..104], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[104..108], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[108..112], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x06, 0x00, 0x00, 0x00, // version
+                0x07, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -1185,6 +1227,9 @@ mod tests {
                 0xf0, 0x00, 0x00, 0x00, // drop y — 240
                 0x02, 0x00, 0x00, 0x00, // convert state — hearing
                 0x69, 0x02, 0x00, 0x00, // convert permille — 617
+                0x07, 0x00, 0x00, 0x00, // export file — 7
+                0x18, 0x00, 0x00, 0x00, // export files — 24
+                0x4d, 0x01, 0x00, 0x00, // export permille — 333
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames

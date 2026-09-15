@@ -8,7 +8,8 @@
  */
 export type Bouncing = { 
 /**
- * Which file this is, 1-based. ⚠ 1-based because it is read by a person.
+ * Which file this is, 1-based. ⚠ 1-based because it is read by a person,
+ * and because `0` is how the courier says *no export is running*.
  */
 file: number, 
 /**
@@ -16,14 +17,15 @@ file: number,
  */
 files: number, 
 /**
- * What the current one is called.
+ * ⛔ **How far through the current file**, in parts per thousand.
+ *
+ * ⚠ **Permille rather than frames, and that is the courier's doing.**
+ * This travelled as `done`/`total` frames and a `name` — and then nothing
+ * carried it, because `app.emit` reaches nobody in this product and the
+ * meter snapshot is the only channel that works. ⛔ The snapshot carries
+ * fixed-width words; a track name cannot ride it at all. ▶ So the type is
+ * now exactly what can travel, which is what stopped it being a shape with
+ * no producer and no consumer for two phases. See
+ * `wavelyne_audio::meter::Signals::export_permille`.
  */
-name: string, 
-/**
- * Frames written of the current file.
- */
-done: number, 
-/**
- * Frames in the current file.
- */
-total: number, };
+permille: number, };

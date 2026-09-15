@@ -56,6 +56,7 @@ use wavelyne_project::project::Project;
 use wavelyne_project::track::TrackKind;
 
 use crate::bounce::{BounceError, Stem};
+use crate::exporting::Bouncing;
 use crate::playback::Playback;
 
 /// What a finished export produced, for the panel to report.
@@ -249,6 +250,12 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
 /// where. Every part is rendered at the song's full length so they line up when
 /// dropped at bar 1.
 ///
+/// ⚠ **`report` is called with a [`Bouncing`] as each file begins and as the
+/// blocks of it land** — TASK-097A's *"per-file progress AND overall progress
+/// when writing stems, because 'file 7 of 24' is the number a producer actually
+/// wants."* ⛔ It reaches the page through the meter snapshot and nothing else;
+/// see [`crate::exporting::Permille`].
+///
 /// # Errors
 /// [`CompanionError`] — the render refused, or the disk did.
 #[allow(clippy::too_many_arguments)]
@@ -261,6 +268,7 @@ pub fn export(
     projection: &crate::mixer::Projection,
     sample_rate: u32,
     into: &Path,
+    report_progress: &dyn Fn(Bouncing),
 ) -> Result<CompanionReport, CompanionError> {
     std::fs::create_dir_all(into)?;
     let stems_dir = into.join("stems");
@@ -286,12 +294,30 @@ pub fn export(
     let mut unmuted = mixer.clone();
     unmuted.clear_mutes();
 
+    // ⛔ **The denominator is known before the first file is written.** A bar
+    // whose total arrives late reads as a job that keeps getting longer — so
+    // every file this function will write is counted first: one stem per track,
+    // one MIDI file per MIDI track, and the one combined MIDI file when there is
+    // any MIDI at all. ⚠ The tempo map and the README are not counted: they are
+    // two small text writes and a bar that jumped for them would be noise.
+    let midi_count = tracks.iter().filter(|t| t.kind == TrackKind::Midi).count();
+    let files = u32::try_from(tracks.len() + midi_count + usize::from(midi_count > 0))
+        .unwrap_or(u32::MAX);
+    let at = |file: usize| u32::try_from(file).unwrap_or(u32::MAX);
+
     for (index, track) in tracks.iter().enumerate() {
         if let Some(channel) = projection.channel_of(track.id) {
             if mixer.get(channel).is_some_and(|c| c.mute) {
                 report.rendered_muted.push(track.name.clone());
             }
         }
+        // ⚠ **1-based**, because `0` is how the courier says nothing is running.
+        let file = at(index + 1);
+        report_progress(Bouncing {
+            file,
+            files,
+            permille: 0,
+        });
         let samples = crate::bounce::render(
             project,
             &unmuted,
@@ -301,6 +327,16 @@ pub fn export(
             projection,
             sample_rate,
             Some(track.id),
+            // ⛔ **Only what can be heard**, or this loop decodes every file
+            // once per track — a disk read that is squared in the track count.
+            crate::bounce::Reading::Audible,
+            &|permille| {
+                report_progress(Bouncing {
+                    file,
+                    files,
+                    permille,
+                });
+            },
         )?;
         let stem = Stem {
             track: Some(track.id),
@@ -355,6 +391,14 @@ pub fn export(
         tracks: Vec::new(),
     };
     for (index, track) in midi_tracks.iter().enumerate() {
+        // ⚠ **Whole files, not fractions.** Writing one MIDI track is a
+        // millisecond; a per-block figure for it would be a bar that flickered
+        // through a thousandth of the job.
+        report_progress(Bouncing {
+            file: at(tracks.len() + index + 1),
+            files,
+            permille: 1_000,
+        });
         let part = OutTrack {
             name: track.name.clone(),
             notes: notes_of(project, track.id),
@@ -371,6 +415,11 @@ pub fn export(
         report.midi += 1;
     }
     if !whole.tracks.is_empty() {
+        report_progress(Bouncing {
+            file: files,
+            files,
+            permille: 1_000,
+        });
         let combined = into.join(format!("{}.mid", safe(project.name())));
         std::fs::write(combined, wavelyne_explorer::smf::write(&whole))?;
     }

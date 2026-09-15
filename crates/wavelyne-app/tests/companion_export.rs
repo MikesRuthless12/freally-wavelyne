@@ -27,6 +27,7 @@ use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_midiex as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
@@ -136,7 +137,20 @@ impl Rig {
     }
 
     fn export(&mut self, into: &std::path::Path) -> companion::CompanionReport {
-        match companion::export(
+        self.export_watching(into).0
+    }
+
+    /// ⛔ **The export, plus every progress frame it reported** — TASK-097A.
+    ///
+    /// ⚠ Collected rather than ignored, because *"nothing ever produced a
+    /// `Bouncing`"* is exactly the state this whole mechanism was in for two
+    /// phases: built, unit-tested, and connected to nothing.
+    fn export_watching(
+        &mut self,
+        into: &std::path::Path,
+    ) -> (companion::CompanionReport, Vec<wavelyne_app::exporting::Bouncing>) {
+        let seen = std::cell::RefCell::new(Vec::new());
+        let done = companion::export(
             &self.project,
             &self.mixer,
             &mut self.playback,
@@ -145,8 +159,10 @@ impl Rig {
             &self.projection,
             RATE,
             into,
-        ) {
-            Ok(report) => report,
+            &|progress| seen.borrow_mut().push(progress),
+        );
+        match done {
+            Ok(report) => (report, seen.into_inner()),
             Err(error) => panic!("the companion export refused: {error}"),
         }
     }
@@ -458,4 +474,91 @@ fn a_track_named_with_slashes_does_not_escape_the_folder() {
     );
 
     let _ = std::fs::remove_dir_all(&into);
+}
+
+// ── ⛔⛔ The progress a long export reports — TASK-097A ─────────────────────
+
+#[test]
+fn the_export_reports_progress_and_the_denominator_is_right_from_the_first_frame() {
+    // ▶ **The gate for a mechanism that had no producer for two phases.**
+    // `Bouncing` existed, its arithmetic was unit-tested on both sides of the
+    // seam, and nothing in the product ever built one.
+    let mut session = Rig::new(3);
+    let folder = temp("progress");
+    let (report, seen) = session.export_watching(&folder);
+
+    assert!(
+        !seen.is_empty(),
+        "the export reported no progress at all — which is the state this whole          mechanism was in when it was found"
+    );
+
+    // ⛔ **The denominator is known before the first file.** A bar whose total
+    // arrives late reads as a job that keeps getting longer.
+    let files = seen[0].files;
+    assert!(files > 0, "the first frame must already know how many files");
+    assert!(
+        seen.iter().all(|at| at.files == files),
+        "the denominator moved during the export: {seen:?}"
+    );
+    assert!(
+        files >= report.stems,
+        "every stem written must be counted in the total"
+    );
+
+    // ⚠ **1-based, and never past the end.** `0` is how the courier says
+    // nothing is running, so a frame that used it would blank the bar mid-job.
+    assert!(
+        seen.iter().all(|at| at.file >= 1 && at.file <= files),
+        "a frame named a file outside 1..={files}: {seen:?}"
+    );
+    assert!(
+        seen.iter().all(wavelyne_app::exporting::Bouncing::running),
+        "every reported frame must read as running"
+    );
+
+    // ⛔ **It goes forwards.** A bar that went backwards would read as an
+    // export that restarted.
+    let mut furthest = 0.0_f64;
+    for at in &seen {
+        let overall = at.overall_fraction();
+        assert!(
+            overall + 1e-9 >= furthest,
+            "the overall figure went backwards at {at:?}"
+        );
+        furthest = overall;
+    }
+
+    // ⚠ **And it reaches the end**, rather than stopping at the last stem and
+    // leaving a bar that never fills.
+    assert!(
+        furthest > 0.99,
+        "the export finished at {furthest:.3} of itself"
+    );
+
+    let _ = std::fs::remove_dir_all(&folder);
+}
+
+#[test]
+fn a_frame_names_the_file_it_is_actually_writing() {
+    // ⚠ **The stems come first and the MIDI after**, which is the order the
+    // folder is written in — so a frame's `file` climbs monotonically and the
+    // stems occupy the first `report.stems` positions.
+    let mut session = Rig::new(3);
+    let folder = temp("order");
+    let (report, seen) = session.export_watching(&folder);
+
+    let mut previous = 0_u32;
+    for at in &seen {
+        assert!(
+            at.file >= previous,
+            "the file number went backwards, so the bar would jump back: {seen:?}"
+        );
+        previous = at.file;
+    }
+    assert!(
+        seen.iter().any(|at| at.file == report.stems),
+        "no frame named the last stem"
+    );
+
+    let _ = std::fs::remove_dir_all(&folder);
 }

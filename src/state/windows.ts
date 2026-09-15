@@ -26,6 +26,7 @@ import { openEditorFor } from '../components/editors/routing';
 import { readAttention, type Attention } from './across';
 import { closeAudioEditor } from './audioEditor';
 import { watchConverting } from './convert';
+import { watchExporting } from './exporting';
 import { closeEditor } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
@@ -59,6 +60,11 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // moment the arrangement was hidden — and a conversion outlives a panel
   // switch. ⚠ Reference-counted like the rest, so it costs no extra poller.
   const stopConverting = watchConverting();
+
+  // ⛔⛔ **AND SO IS THE EXPORT BAR** — TASK-097A, here for the same reason and
+  // with more of it: a companion export outlives every panel switch a producer
+  // can make while it runs, and it is the longest thing this application does.
+  const stopExporting = watchExporting();
 
   // ⚠ What this window last acted on. Module-local to the closure, because
   // every window has its own and nothing renders them.
@@ -113,6 +119,7 @@ export function connectWindows(region: DetachableId | undefined): () => void {
     stopVisibility();
     stopSnapshot();
     stopConverting();
+    stopExporting();
     stopMeters();
   };
 }

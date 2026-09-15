@@ -63,5 +63,9 @@ wavelyne-dsp.workspace = true
 # from a gesture that changed nothing, and the seam has to say which.
 thiserror.workspace = true
 
+# ⛔ **The Session Timelapse writes an APNG** — TASK-120. See the workspace
+# manifest for why this crate and not another.
+png.workspace = true
+
 [lints]
 workspace = true

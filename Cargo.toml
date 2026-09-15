@@ -51,6 +51,17 @@ thiserror = "2"
 # it means later is a version break across peers.
 sha2 = "0.10"
 
+# ⛔ **The Session Timelapse's container** — TASK-120. An APNG, written here
+# rather than shelling out: FFmpeg is GPL/LGPL and therefore out (§ F-25's Q5),
+# and the webview's VP8 encoder was voided when the owner moved Phase 9.5's media
+# onto the webview's own WebRTC stack.
+#
+# ⚠ **Already in the graph** — `png` arrives transitively through the image
+# stack and is already in `Cargo.lock` and `THIRD-PARTY-NOTICES.md`, so naming it
+# directly costs no new dependency, no licence review and no credits
+# regeneration. MIT OR Apache-2.0.
+png = "0.18"
+
 # The Rust->TypeScript type export behind the `bindings` gate. MIT.
 # Every type that crosses the Tauri seam derives `TS`, so the front end's
 # interface is generated from the struct rather than typed a second time beside

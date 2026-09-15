@@ -54,6 +54,8 @@ import {
 } from '../../state/prompter';
 import { useMixer } from '../../state/seam';
 
+import { idleSignals } from '../../test/snapshot';
+
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 
 const PPQ = 960;
@@ -122,17 +124,7 @@ function snapshot(ticks: number): MeterSnapshot {
       seconds: 0,
       countIn: 0,
     },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: 0,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-    },
+    signals: idleSignals(),
   };
 }
 

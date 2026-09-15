@@ -44,6 +44,8 @@ import '../../i18n';
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { MeterSnapshot, TransportCode } from '../../lib/meterBridge';
 
+import { idleSignals } from '../../test/snapshot';
+
 vi.mock('../../lib/backend', () => ({
   // ⚠ A mock must describe the whole module or every call is an undefined.
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -106,17 +108,7 @@ function at(tick: number, state: TransportCode = 'playing'): MeterSnapshot {
       seconds: tick / (2 * PPQ),
       countIn: 0,
     },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: 0,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-    },
+    signals: idleSignals(),
   };
 }
 

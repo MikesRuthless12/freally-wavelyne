@@ -29,6 +29,8 @@ import { awayFromMask, resetPanelsForTest, takePanelMask, usePanels } from './pa
 import { DETACHABLE_IDS } from './preferences';
 import { publishSnapshot, resetMetersForTest } from './meters';
 
+import { idleSignals } from '../test/snapshot';
+
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 /** What `attention` answers, per test. */
 let attention: unknown = { selected: null, clip: null };
@@ -62,19 +64,7 @@ function snapshot(signals: Partial<MeterSnapshot['signals']> = {}): MeterSnapsho
     channels: [],
     overflowed: false,
     transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: 0,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-
-      ...signals,
-    },
+    signals: idleSignals({ ...signals }),
   };
 }
 

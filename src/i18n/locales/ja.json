@@ -823,18 +823,21 @@
     "formatDescription": "バウンスを何で書き出すか。",
     "normalise": "ノーマライズ",
     "notBuilt": "このビルドには含まれていません",
+    "overall": "書き出し全体の進み具合",
     "sampleRate": "サンプルレート",
     "stemPattern": "ステム名",
     "stemPatternHint": "{{project}} と {{track}} が置き換えられます。",
     "tail": "テール",
     "tailDescription": "終端の後にリバーブを鳴らす長さ。",
+    "thisFile": "このファイル {{percent}}%",
     "write": {
       "master": "マスター",
       "midi": "MIDI",
       "stems": "ステム"
     },
     "writes": "書き出す対象",
-    "writesNothing": "何も選択されていません — ファイルは書き出されません。"
+    "writesNothing": "何も選択されていません — ファイルは書き出されません。",
+    "writing": "{{files}} 個中 {{file}} 個目のファイルを書き出し中"
   },
   "folders": {
     "filter": "このフォルダーを絞り込む",
@@ -1133,6 +1136,7 @@
     "saveAs": "名前を付けて保存…",
     "saveAsDefault": "これを既定のセッションにする",
     "sessionCard": "セッションカード…",
+    "timelapse": "タイムラプスを書き出す…",
     "undo": "{{gesture}} を元に戻す",
     "undoPlain": "元に戻す",
     "unsaved": "未保存の変更",
@@ -1224,6 +1228,11 @@
     "kumiteStart": "バトルを始める",
     "kumiteStop": "バトルを終える",
     "leave": "ルームから退出",
+    "link": {
+      "down": "切断",
+      "open": "接続中",
+      "wobbling": "不安定"
+    },
     "make": "ルームコードを作成",
     "mediaGap": {
       "insecureContext": "このインストール済みビルドは安全なコンテキストで動いていないため、カメラとマイクが使えません。パッケージングの問題であり、お使いのコンピューターの問題ではありません。",
@@ -1280,12 +1289,12 @@
     "unverified": "名前は使っている本人が入力したものです。Wavelyne には確認できません。",
     "voiceBudget": "音声はおよそ上り {{up}} kbps、下りも同じだけ使います。",
     "voiceProblem": {
-      "refused": "Wavelyne はマイクを拒否されました。許可してからもう一度「話す」を押してください。",
-      "noDevice": "このコンピューターにマイクが見つかりませんでした。",
       "inUse": "ほかのプログラムがマイクを使用しています。閉じてからやり直してください。",
-      "unsupported": "ここにあるマイクでは、ルームに必要な条件を満たせません。",
+      "noDevice": "このコンピューターにマイクが見つかりませんでした。",
+      "refused": "Wavelyne はマイクを拒否されました。許可してからもう一度「話す」を押してください。",
       "unavailable": "このビルドはマイクにまったく到達できません。お使いのコンピューターではなく、インストールされたアプリケーション側の問題です。",
-      "unknown": "マイクを開けませんでした。理由は、このビルドが知っているものではありません。"
+      "unknown": "マイクを開けませんでした。理由は、このビルドが知っているものではありません。",
+      "unsupported": "ここにあるマイクでは、ルームに必要な条件を満たせません。"
     },
     "you": "あなた"
   },
@@ -1435,6 +1444,37 @@
     "light": "ライト",
     "system": "システム",
     "toggle": "テーマを切り替える"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "最初のオーディオが置かれる",
+      "firstDevice": "最初のデバイスが入る",
+      "firstGroupClip": "グループバスに最初のクリップ",
+      "firstMidiClip": "最初のMIDIパートが置かれる",
+      "firstMixerTouch": "ミックスが始まる",
+      "roomOpened": "ほかの誰かが参加する",
+      "sessionStart": "セッションの始まり"
+    },
+    "chapters": "チャプター",
+    "close": "閉じる",
+    "derived": "作業中は何も記録していません。書き出すときに編集履歴からフレームを組み立て直すので、記録しようと思いつかなかったセッションでも作れます。",
+    "export": "書き出す",
+    "frames_other": "{{count}} フレーム",
+    "includeChapters": "チャプター一覧を横に書き出す",
+    "length": "長さ",
+    "noChapters": "このセッションにはまだチャプターになるものがありません。",
+    "notAVideo": "これはアニメーションPNGで、動画ではありません。どのブラウザーでも再生でき、Discordではプレビューされますが、YouTubeやTikTokにはアップロードできず、ファイルは大きくなります。",
+    "rate": "1秒あたりのフレーム数",
+    "saved": "保存しました。",
+    "savedWithChapters": "保存しました。チャプター一覧も横にあります。",
+    "seconds_other": "{{count}} 秒",
+    "size": "フレームの大きさ",
+    "sizeLarge": "大 — 1280 × 720",
+    "sizeSmall": "小 — 640 × 360",
+    "title": "セッションのタイムラプス",
+    "tooShort": "このセッションはタイムラプスを作るには短すぎます。まずいくつか編集してください。",
+    "willWrite": "書き出す量",
+    "working": "編集履歴からフレームを組み立て直しています…"
   },
   "tool": {
     "blade": "カット",

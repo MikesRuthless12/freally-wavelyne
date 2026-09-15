@@ -826,18 +826,21 @@
     "formatDescription": "W jakim formacie zapisywany jest zrzut.",
     "normalise": "Normalizuj",
     "notBuilt": "brak w tej kompilacji",
+    "overall": "Jak daleko jest cały eksport",
     "sampleRate": "Częstotliwość próbkowania",
     "stemPattern": "Nazwy śladów",
     "stemPatternHint": "{{project}} i {{track}} są podstawiane.",
     "tail": "Wybrzmienie",
     "tailDescription": "Jak długo pogłos ma wybrzmiewać po końcu.",
+    "thisFile": "Ten plik {{percent}}%",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Ślady"
     },
     "writes": "Co zapisać",
-    "writesNothing": "Nic nie wybrano — zrzut nie zapisałby żadnych plików."
+    "writesNothing": "Nic nie wybrano — zrzut nie zapisałby żadnych plików.",
+    "writing": "Zapisywanie pliku {{file}} z {{files}}"
   },
   "folders": {
     "filter": "Filtruj ten folder",
@@ -1136,6 +1139,7 @@
     "saveAs": "Zapisz jako…",
     "saveAsDefault": "Zapisz jako domyślną sesję",
     "sessionCard": "Karta sesji…",
+    "timelapse": "Eksportuj zapis poklatkowy…",
     "undo": "Cofnij {{gesture}}",
     "undoPlain": "Cofnij",
     "unsaved": "niezapisane zmiany",
@@ -1227,6 +1231,11 @@
     "kumiteStart": "Rozpocznij bitwę",
     "kumiteStop": "Zakończ bitwę",
     "leave": "Opuść pokój",
+    "link": {
+      "down": "Rozłączony",
+      "open": "Połączony",
+      "wobbling": "Chwieje się"
+    },
     "make": "Utwórz kod pokoju",
     "mediaGap": {
       "insecureContext": "Ta zainstalowana wersja nie działa w bezpiecznym kontekście, więc kamera i mikrofon są dla niej zamknięte. To problem pakowania, nie twojego komputera.",
@@ -1283,12 +1292,12 @@
     "unverified": "Nazwy wpisują sami używający. Wavelyne nie może ich sprawdzić.",
     "voiceBudget": "Głos kosztuje około {{up}} kb/s w górę i tyle samo w dół.",
     "voiceProblem": {
-      "refused": "Odmówiono Oscillateowi dostępu do mikrofonu. Zezwól i naciśnij Mów ponownie.",
-      "noDevice": "Nie znaleziono mikrofonu na tym komputerze.",
       "inUse": "Inny program zajmuje mikrofon. Zamknij go i spróbuj ponownie.",
-      "unsupported": "Żaden mikrofon tutaj nie potrafi tego, czego wymaga pokój.",
+      "noDevice": "Nie znaleziono mikrofonu na tym komputerze.",
+      "refused": "Odmówiono Oscillateowi dostępu do mikrofonu. Zezwól i naciśnij Mów ponownie.",
       "unavailable": "Ta wersja w ogóle nie może sięgnąć po mikrofon. To problem zainstalowanej aplikacji, nie twojego komputera.",
-      "unknown": "Nie udało się otworzyć mikrofonu, a powód nie jest jednym z tych, które ta wersja rozpoznaje."
+      "unknown": "Nie udało się otworzyć mikrofonu, a powód nie jest jednym z tych, które ta wersja rozpoznaje.",
+      "unsupported": "Żaden mikrofon tutaj nie potrafi tego, czego wymaga pokój."
     },
     "you": "Ty"
   },
@@ -1444,6 +1453,43 @@
     "light": "Jasny",
     "system": "Systemowy",
     "toggle": "Zmień motyw"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Pojawia się pierwsze audio",
+      "firstDevice": "Dochodzi pierwsze urządzenie",
+      "firstGroupClip": "Pierwszy klip na szynie grupowej",
+      "firstMidiClip": "Pojawia się pierwsza partia MIDI",
+      "firstMixerTouch": "Zaczyna się miksowanie",
+      "roomOpened": "Dołącza ktoś jeszcze",
+      "sessionStart": "Sesja się zaczyna"
+    },
+    "chapters": "Rozdziały",
+    "close": "Zamknij",
+    "derived": "Podczas pracy nic nie było nagrywane. Każda klatka jest odtwarzana z historii edycji w chwili eksportu, więc działa to nawet dla sesji, której nikt nie pomyślał nagrać.",
+    "export": "Eksportuj",
+    "frames_few": "{{count}} klatki",
+    "frames_many": "{{count}} klatek",
+    "frames_one": "{{count}} klatka",
+    "frames_other": "{{count}} klatki",
+    "includeChapters": "Zapisz obok listę rozdziałów",
+    "length": "Długość",
+    "noChapters": "Nic w tej sesji nie wyznacza jeszcze rozdziału.",
+    "notAVideo": "To animowany PNG, a nie plik wideo. Odtworzy się w każdej przeglądarce i pokaże podgląd na Discordzie, ale nie da się go wysłać na YouTube ani TikToka, a plik jest duży.",
+    "rate": "Klatki na sekundę",
+    "saved": "Zapisano.",
+    "savedWithChapters": "Zapisano, wraz z listą rozdziałów obok.",
+    "seconds_few": "{{count}} sekundy",
+    "seconds_many": "{{count}} sekund",
+    "seconds_one": "{{count}} sekunda",
+    "seconds_other": "{{count}} sekundy",
+    "size": "Rozmiar klatki",
+    "sizeLarge": "Duży — 1280 × 720",
+    "sizeSmall": "Mały — 640 × 360",
+    "title": "Poklatkowy zapis sesji",
+    "tooShort": "Ta sesja jest za krótka na zapis poklatkowy. Wprowadź najpierw kilka zmian.",
+    "willWrite": "Zostanie zapisane",
+    "working": "Odtwarzanie każdej klatki z Twoich zmian…"
   },
   "tool": {
     "blade": "Tnij",

@@ -22,6 +22,8 @@ import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '..
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
 
+import { idleSignals } from '../../test/snapshot';
+
 const { callBackend, hasBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined as unknown),
@@ -363,17 +365,7 @@ describe('the mixer rack', () => {
       useMeterState.setState({
         snapshot: {
           overflowed: false,
-          signals: {
-            seam: 0,
-            attention: 0,
-            panels: 0,
-            dropSerial: 0,
-            dropState: 0,
-            dropX: 0,
-            dropY: 0,
-            convertState: 0,
-            convertPermille: 0,
-          },
+          signals: idleSignals(),
           channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
           // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
           transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },

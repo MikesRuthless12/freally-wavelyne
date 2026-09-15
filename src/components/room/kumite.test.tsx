@@ -46,8 +46,8 @@ vi.mock('../../lib/backend', () => ({
 const { Kumite } = await import('./Kumite');
 const { forgetBattle, useKumite } = await import('../../state/kumite');
 
-const ME: Member = { id: 'me00000000000000', handle: 'me', colour: 1 };
-const ADA: Member = { id: 'ada0000000000000', handle: 'Ada', colour: 2 };
+const ME: Member = { id: 'me00000000000000', handle: 'me', colour: 1, link: 'open' as const };
+const ADA: Member = { id: 'ada0000000000000', handle: 'Ada', colour: 2, link: 'open' as const };
 const MEMBERS: readonly Member[] = [ME, ADA];
 
 const BAR = 4 * 960;

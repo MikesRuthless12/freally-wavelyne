@@ -228,6 +228,26 @@ pub struct Playback {
     /// — is what lets one ring per track carry a real crossfade rather than a
     /// dip.
     blend: Vec<f32>,
+    /// ⛔⛔ **WHICH TRACKS THIS WORKER MAY READ FROM DISK**, or `None` for all
+    /// of them.
+    ///
+    /// ⛔⛔ **`None` IS THE ONLY VALUE LIVE PLAYBACK MAY EVER HAVE**, and that
+    /// is not caution. A producer un-mutes a track and expects it *now*; a
+    /// worker that had stopped reading a muted track would have an empty ring
+    /// and a silence the length of its read-ahead at the moment the mute came
+    /// off. Live must read everything.
+    ///
+    /// ▶ **An offline render is the opposite case, and that is what makes this
+    /// safe:** its audibility is fixed for its whole length — `bounce::render`
+    /// clones the mixer, applies one exclusive solo, and never touches it again
+    /// — so a track that is inaudible at the first block is inaudible at the
+    /// last. Reading it decodes a whole file to multiply it by zero.
+    ///
+    /// ⚠ **The cost this removes is SQUARED in the track count.**
+    /// `companion::export` calls `bounce::render` once per track, and each call
+    /// planned every stream: a 32-track export did 32 x 32 track passes, and the
+    /// disk read grew as the square of what a producer sees on screen.
+    reading: Option<std::collections::BTreeSet<TrackId>>,
 }
 
 impl Playback {
@@ -243,7 +263,31 @@ impl Playback {
             interleaved: vec![0.0; CHUNK_FRAMES * 2],
             chunk: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
             blend: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
+            // ⛔ Everything, which is what live playback needs and what a worker
+            // that has not been told otherwise must do.
+            reading: None,
         }
+    }
+
+    /// ⛔⛔ **Narrows what this worker reads to the tracks that can be heard.**
+    ///
+    /// ⚠ **For an OFFLINE render only** — see [`Self::reading`] for why live
+    /// playback must never call this with anything but `None`.
+    ///
+    /// ⛔ **The set is the AUDIBLE set, not "the soloed track".** Soloing a
+    /// track inside a group leaves the group audible too, and a group can carry
+    /// clips of its own — so a filter that kept only the soloed track would drop
+    /// audio that is genuinely in the mix, silently. `Mixer::audible` is the one
+    /// answer to that question and this takes what it says.
+    pub fn only_read(&mut self, tracks: Option<std::collections::BTreeSet<TrackId>>) {
+        self.reading = tracks;
+    }
+
+    /// Whether this worker may read `track`.
+    fn reads(&self, track: TrackId) -> bool {
+        self.reading
+            .as_ref()
+            .is_none_or(|allowed| allowed.contains(&track))
     }
 
     /// ⛔ **Puts the worker on the rate the device opened at.**
@@ -406,7 +450,18 @@ impl Playback {
         }
         self.note_cursor = position;
 
+        // ⚠ A copy, because the loop below borrows `self.streams` mutably and
+        // `reads` borrows `self`. Three words per offline render.
+        let reading = self.reading.clone();
         for stream in &mut self.streams {
+            // ⛔ Same filter as `plan`, and for the same reason: an inaudible
+            // track's instrument renders into a channel multiplied by zero.
+            if reading
+                .as_ref()
+                .is_some_and(|allowed| !allowed.contains(&stream.track))
+            {
+                continue;
+            }
             let from = stream.notes_to.max(position);
             let to = ahead.max(from);
             if to == from {
@@ -550,6 +605,12 @@ impl Playback {
 
         let mut wanted = Vec::new();
         for stream in &self.streams {
+            // ⛔⛔ **An offline render reads only what can be heard.** See
+            // [`Self::reading`]: live playback is always `None` here, and an
+            // offline render's audibility is fixed for its whole length.
+            if !self.reads(stream.track) {
+                continue;
+            }
             let Some(ring) = bank.ring(stream.slot as usize) else {
                 continue;
             };

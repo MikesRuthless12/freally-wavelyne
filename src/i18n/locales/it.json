@@ -825,18 +825,21 @@
     "formatDescription": "Come viene scritto un bounce.",
     "normalise": "Normalizza",
     "notBuilt": "non presente in questa build",
+    "overall": "A che punto è l’intera esportazione",
     "sampleRate": "Frequenza di campionamento",
     "stemPattern": "Nomi degli stem",
     "stemPatternHint": "{{project}} e {{track}} vengono sostituiti.",
     "tail": "Coda",
     "tailDescription": "Per quanto lasciare risuonare il riverbero dopo la fine.",
+    "thisFile": "Questo file {{percent}} %",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stem"
     },
     "writes": "Cosa scrivere",
-    "writesNothing": "Non è selezionato nulla: non verrebbe scritto alcun file."
+    "writesNothing": "Non è selezionato nulla: non verrebbe scritto alcun file.",
+    "writing": "Scrittura del file {{file}} di {{files}}"
   },
   "folders": {
     "filter": "Filtra questa cartella",
@@ -1135,6 +1138,7 @@
     "saveAs": "Salva con nome…",
     "saveAsDefault": "Salva come sessione predefinita",
     "sessionCard": "Scheda della sessione…",
+    "timelapse": "Esporta il timelapse…",
     "undo": "Annulla {{gesture}}",
     "undoPlain": "Annulla",
     "unsaved": "modifiche non salvate",
@@ -1226,6 +1230,11 @@
     "kumiteStart": "Inizia una battle",
     "kumiteStop": "Termina la battle",
     "leave": "Esci dalla stanza",
+    "link": {
+      "down": "Disconnesso",
+      "open": "Connesso",
+      "wobbling": "Instabile"
+    },
     "make": "Crea un codice stanza",
     "mediaGap": {
       "insecureContext": "Questa versione installata non gira in un contesto sicuro, quindi videocamera e microfono le sono chiusi. È un problema di pacchettizzazione, non del tuo computer.",
@@ -1282,12 +1291,12 @@
     "unverified": "I nomi li scrive chi li usa. Wavelyne non può verificarli.",
     "voiceBudget": "La voce costa circa {{up}} kbps in salita e altrettanti in discesa.",
     "voiceProblem": {
-      "refused": "A Wavelyne è stato negato il microfono. Consentilo e premi di nuovo Parla.",
-      "noDevice": "Nessun microfono trovato su questo computer.",
       "inUse": "Un altro programma sta usando il microfono. Chiudilo e riprova.",
-      "unsupported": "Nessun microfono qui può fare ciò che serve a una stanza.",
+      "noDevice": "Nessun microfono trovato su questo computer.",
+      "refused": "A Wavelyne è stato negato il microfono. Consentilo e premi di nuovo Parla.",
       "unavailable": "Questa versione non riesce a raggiungere alcun microfono. È un problema dell’applicazione installata, non del tuo computer.",
-      "unknown": "Non è stato possibile aprire il microfono, e il motivo non è uno che questa versione riconosce."
+      "unknown": "Non è stato possibile aprire il microfono, e il motivo non è uno che questa versione riconosce.",
+      "unsupported": "Nessun microfono qui può fare ciò che serve a una stanza."
     },
     "you": "Tu"
   },
@@ -1441,6 +1450,41 @@
     "light": "Chiaro",
     "system": "Sistema",
     "toggle": "Cambia tema"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Arriva il primo audio",
+      "firstDevice": "Entra il primo dispositivo",
+      "firstGroupClip": "La prima clip su un bus di gruppo",
+      "firstMidiClip": "Arriva la prima parte MIDI",
+      "firstMixerTouch": "Inizia il missaggio",
+      "roomOpened": "Si unisce qualcun altro",
+      "sessionStart": "La sessione inizia"
+    },
+    "chapters": "Capitoli",
+    "close": "Chiudi",
+    "derived": "Non è stato registrato nulla mentre lavoravi. Ogni fotogramma viene ricostruito dalla cronologia delle modifiche al momento dell’esportazione, quindi funziona anche per una sessione che nessuno aveva pensato di registrare.",
+    "export": "Esporta",
+    "frames_many": "{{count}} fotogrammi",
+    "frames_one": "{{count}} fotogramma",
+    "frames_other": "{{count}} fotogrammi",
+    "includeChapters": "Scrivi accanto l’elenco dei capitoli",
+    "length": "Durata",
+    "noChapters": "Niente in questa sessione segna ancora un capitolo.",
+    "notAVideo": "Questo è un PNG animato, non un video. Si riproduce in qualsiasi browser e Discord ne mostra l’anteprima, ma non può essere caricato su YouTube o TikTok, e il file è grande.",
+    "rate": "Fotogrammi al secondo",
+    "saved": "Salvato.",
+    "savedWithChapters": "Salvato, con l’elenco dei capitoli accanto.",
+    "seconds_many": "{{count}} secondi",
+    "seconds_one": "{{count}} secondo",
+    "seconds_other": "{{count}} secondi",
+    "size": "Dimensione del fotogramma",
+    "sizeLarge": "Grande — 1280 × 720",
+    "sizeSmall": "Piccolo — 640 × 360",
+    "title": "Timelapse della sessione",
+    "tooShort": "Questa sessione è troppo breve per un timelapse. Fai prima qualche modifica.",
+    "willWrite": "Verrà scritto",
+    "working": "Ricostruzione di ogni fotogramma dalle tue modifiche…"
   },
   "tool": {
     "blade": "Taglia",

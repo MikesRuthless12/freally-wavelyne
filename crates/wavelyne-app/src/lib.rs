@@ -32,11 +32,11 @@ pub mod crash;
 pub mod drop;
 pub mod editor;
 pub mod exporting;
-/// ⛔ The masking radar’s analysis side — TASK-123.
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
 pub mod lyrics;
+/// ⛔ The masking radar’s analysis side — TASK-123.
 pub mod masking;
 pub mod mixer;
 pub mod notecapture;
@@ -53,6 +53,9 @@ pub mod sessioncard;
 pub mod store;
 pub mod tags;
 pub mod takewire;
+/// ⛔⛔ The Session Timelapse — TASK-120, FR-060. **Derived from the operation
+/// log at export time; there is no capture loop, and adding one is a regression.**
+pub mod timelapse;
 pub mod timing;
 /// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
 /// application shell makes, and everything that decides whether it may happen.

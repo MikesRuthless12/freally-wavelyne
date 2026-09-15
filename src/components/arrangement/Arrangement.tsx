@@ -50,6 +50,7 @@ import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
 import { ConvertBar } from './ConvertBar';
+import { ExportBar } from './ExportBar';
 import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
@@ -526,6 +527,12 @@ export function Arrangement() {
       {/* ⛔ **What a clip conversion is doing, and what it found** — TASK-099A.
           It draws nothing when none is running and none has finished. */}
       <ConvertBar />
+
+      {/* ⛔⛔ **How far through a companion export is** — TASK-097A. It draws
+          nothing when none is running, and it is here beside the conversion bar
+          because both are long jobs a producer starts from a menu and then
+          waits on. */}
+      <ExportBar />
 
       {problem !== undefined && (
         <p className="wavelyne-arr-problem" role="status" data-testid="arrangement-problem">

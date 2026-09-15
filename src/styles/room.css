@@ -202,6 +202,33 @@
 }
 
 /*
+ * ⛔⛔ **WHAT A PEER'S LINK IS DOING** — the room's dead-peer reporting.
+ *
+ * ⛔ **The WORD carries the meaning and the colour only reinforces it** — Part
+ * D: never colour or shape alone. ⚠ Which is also why there is no rule for
+ * `[data-link='open']`: an open link draws nothing at all, so the one word that
+ * matters is the only one on the row.
+ */
+.wavelyne-roster-link {
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+
+/* ⚠ ICE has lost its path and has not given up — it may come back by itself. */
+.wavelyne-roster-link[data-link='wobbling'] {
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: var(--color-warning);
+}
+
+/* ⛔ Failed or closed. It is not coming back without a new connection. */
+.wavelyne-roster-link[data-link='down'] {
+  background: color-mix(in srgb, var(--color-error) 18%, transparent);
+  color: var(--color-error);
+}
+
+/*
  * ⛔⛔ **"Names are typed by whoever is using them."** TASK-105 requires the
  * interface never to imply a handle is verified. ⚠ Quiet, and always present —
  * a disclosure that appears only sometimes is one nobody learns to trust.

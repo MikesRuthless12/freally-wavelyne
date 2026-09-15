@@ -824,18 +824,21 @@
     "formatDescription": "Bir bounce neyle yazılır.",
     "normalise": "Normalleştir",
     "notBuilt": "bu sürümde yok",
+    "overall": "Tüm dışa aktarmanın ne kadarı bitti",
     "sampleRate": "Örnekleme hızı",
     "stemPattern": "Stem adları",
     "stemPatternHint": "{{project}} ve {{track}} yerine konur.",
     "tail": "Kuyruk",
     "tailDescription": "Reverb’in sondan sonra ne kadar süreceği.",
+    "thisFile": "Bu dosya %{{percent}}",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stemler"
     },
     "writes": "Ne yazılacak",
-    "writesNothing": "Hiçbir şey seçilmedi — hiçbir dosya yazılmaz."
+    "writesNothing": "Hiçbir şey seçilmedi — hiçbir dosya yazılmaz.",
+    "writing": "{{files}} dosyadan {{file}}. dosya yazılıyor"
   },
   "folders": {
     "filter": "Bu klasörü süz",
@@ -1134,6 +1137,7 @@
     "saveAs": "Farklı kaydet…",
     "saveAsDefault": "Varsayılan oturum olarak kaydet",
     "sessionCard": "Oturum kartı…",
+    "timelapse": "Hızlandırılmış kaydı dışa aktar…",
     "undo": "{{gesture}} geri al",
     "undoPlain": "Geri al",
     "unsaved": "kaydedilmemiş değişiklikler",
@@ -1225,6 +1229,11 @@
     "kumiteStart": "Battle başlat",
     "kumiteStop": "Battle’ı bitir",
     "leave": "Odadan ayrıl",
+    "link": {
+      "down": "Bağlantı kesildi",
+      "open": "Bağlı",
+      "wobbling": "Sallantıda"
+    },
     "make": "Oda kodu oluştur",
     "mediaGap": {
       "insecureContext": "Bu kurulu sürüm güvenli bir bağlamda çalışmıyor, bu yüzden kamera ve mikrofon ona kapalı. Bu bir paketleme sorunu, bilgisayarının değil.",
@@ -1281,12 +1290,12 @@
     "unverified": "Adları kullananların kendisi yazar. Wavelyne bunları doğrulayamaz.",
     "voiceBudget": "Ses yaklaşık {{up}} kbps yükleme ve aynı kadar indirme kullanır.",
     "voiceProblem": {
-      "refused": "Wavelyne’e mikrofon reddedildi. İzin verip yeniden Konuş’a bas.",
-      "noDevice": "Bu bilgisayarda mikrofon bulunamadı.",
       "inUse": "Başka bir program mikrofonu kullanıyor. Kapatıp yeniden dene.",
-      "unsupported": "Buradaki hiçbir mikrofon bir odanın ihtiyacını karşılayamıyor.",
+      "noDevice": "Bu bilgisayarda mikrofon bulunamadı.",
+      "refused": "Wavelyne’e mikrofon reddedildi. İzin verip yeniden Konuş’a bas.",
       "unavailable": "Bu sürüm mikrofona hiç erişemiyor. Sorun kurulu uygulamada, bilgisayarında değil.",
-      "unknown": "Mikrofon açılamadı ve nedeni bu sürümün tanıdığı bir neden değil."
+      "unknown": "Mikrofon açılamadı ve nedeni bu sürümün tanıdığı bir neden değil.",
+      "unsupported": "Buradaki hiçbir mikrofon bir odanın ihtiyacını karşılayamıyor."
     },
     "you": "Sen"
   },
@@ -1438,6 +1447,39 @@
     "light": "Açık",
     "system": "Sistem",
     "toggle": "Temayı değiştir"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "İlk ses geliyor",
+      "firstDevice": "İlk cihaz ekleniyor",
+      "firstGroupClip": "Bir grup yolundaki ilk klip",
+      "firstMidiClip": "İlk MIDI parçası geliyor",
+      "firstMixerTouch": "Miksaj başlıyor",
+      "roomOpened": "Başka biri katılıyor",
+      "sessionStart": "Oturum başlıyor"
+    },
+    "chapters": "Bölümler",
+    "close": "Kapat",
+    "derived": "Sen çalışırken hiçbir şey kaydedilmedi. Her kare, dışa aktarırken düzenleme geçmişinden yeniden oluşturulur; yani kimsenin kaydetmeyi akıl etmediği bir oturum için de çalışır.",
+    "export": "Dışa aktar",
+    "frames_one": "{{count}} kare",
+    "frames_other": "{{count}} kare",
+    "includeChapters": "Bölüm listesini yanına yaz",
+    "length": "Süre",
+    "noChapters": "Bu oturumda henüz hiçbir şey bir bölüm işaretlemiyor.",
+    "notAVideo": "Bu bir hareketli PNG, video değil. Her tarayıcıda oynar ve Discord’da önizlenir, ama YouTube veya TikTok’a yüklenemez ve dosya büyüktür.",
+    "rate": "Saniyedeki kare",
+    "saved": "Kaydedildi.",
+    "savedWithChapters": "Kaydedildi, bölüm listesi yanında.",
+    "seconds_one": "{{count}} saniye",
+    "seconds_other": "{{count}} saniye",
+    "size": "Kare boyutu",
+    "sizeLarge": "Büyük — 1280 × 720",
+    "sizeSmall": "Küçük — 640 × 360",
+    "title": "Oturumun hızlandırılmış kaydı",
+    "tooShort": "Bu oturum hızlandırılmış kayıt için fazla kısa. Önce birkaç düzenleme yap.",
+    "willWrite": "Yazılacak",
+    "working": "Her kare düzenlemelerinden yeniden oluşturuluyor…"
   },
   "tool": {
     "blade": "Kes",

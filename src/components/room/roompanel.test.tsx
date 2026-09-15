@@ -66,7 +66,9 @@ describe('the way back out of a half-made room', () => {
     // ⛔ A `resetRoom` that cleared the roster would pass every case above and
     // silently drop a producer out of a live room when they pressed a button
     // meant to tidy the panel.
-    const members = [{ id: 'me00000000000000', handle: 'me', colour: 1 as const }];
+    const members = [
+      { id: 'me00000000000000', handle: 'me', colour: 1 as const, link: 'open' as const },
+    ];
     useRoom.setState({ phase: 'ready', members });
     resetRoom();
     expect(useRoom.getState().members).toEqual(members);

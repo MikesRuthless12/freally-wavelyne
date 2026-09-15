@@ -39,7 +39,8 @@
     "tauri": "tauri",
     "hostproc": "node scripts/build-hostproc.mjs",
     "tauri:dev": "npm run hostproc && tauri dev",
-    "tauri:build": "npm run hostproc && tauri build"
+    "tauri:build": "npm run hostproc && tauri build",
+    "release:local": "node scripts/release-local.mjs"
   },
   "dependencies": {
     "i18next": "^25.0.0",

@@ -5495,6 +5495,43 @@ fn publish_converting(app: &tauri::AppHandle, progress: &wavelyne_app::clipconve
     }
 }
 
+/// ⛔⛔ **HOW FAR THROUGH A COMPANION EXPORT IS** — TASK-097A.
+///
+/// ⚠ **It rides the meter snapshot, exactly as the conversion courier does**,
+/// and for the same reason: `app.emit` needs `core:event:allow-listen` and this
+/// product grants no capabilities at all. ▶ See the closing note in
+/// `src/lib/backend.ts`, where a push channel was built, unit-tested green and
+/// did nothing whatsoever in the shipped application.
+fn publish_exporting(app: &tauri::AppHandle, progress: &wavelyne_app::exporting::Bouncing) {
+    let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) else {
+        return;
+    };
+    let Ok(mut signals) = project.signals.lock() else {
+        return;
+    };
+    signals.export_file = progress.file;
+    signals.export_files = progress.files;
+    signals.export_permille = progress.permille.min(1_000);
+}
+
+/// ⛔ **An export is over** — the bar goes away rather than staying full.
+///
+/// ⚠ **And it must run on every path out of the command, including the
+/// refusals.** An export that failed at file nine leaves a bar at 37 % for the
+/// rest of the session otherwise — the rule `publish_converted` already states,
+/// applied to the other long job.
+fn publish_exported(app: &tauri::AppHandle) {
+    let Some(project) = <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app) else {
+        return;
+    };
+    let Ok(mut signals) = project.signals.lock() else {
+        return;
+    };
+    signals.export_file = 0;
+    signals.export_files = 0;
+    signals.export_permille = 0;
+}
+
 /// ⛔ **A conversion is over** — the bar goes away rather than staying full.
 ///
 /// ⚠ **A full bar that never leaves is a control saying *something happened
@@ -7697,7 +7734,10 @@ fn export_companion(
 
     let mut playback = wavelyne_app::playback::Playback::new(rate);
     playback.reproject(&copy);
-    wavelyne_app::companion::export(
+    // ⛔ **The bar a long export needs** — TASK-097A. ⚠ Cleared on EVERY path
+    // out, refusals included: an export that failed at file nine would otherwise
+    // leave a bar at 37 % for the rest of the session.
+    let done = wavelyne_app::companion::export(
         &copy,
         &mixer,
         &mut playback,
@@ -7706,9 +7746,10 @@ fn export_companion(
         &projection,
         rate,
         &folder,
-    )
-    .map(Some)
-    .map_err(|error| error.to_string())
+        &|progress| publish_exporting(&app, &progress),
+    );
+    publish_exported(&app);
+    done.map(Some).map_err(|error| error.to_string())
 }
 
 /// ⛔ **Asks for a FOLDER, through the operating system's own picker.**
@@ -7771,6 +7812,67 @@ fn session_card_facts(
     })
 }
 
+/// ⛔⛔ **What the timelapse dialog shows before anything is written** —
+/// TASK-120, FR-060, § F-25.
+///
+/// ⚠ **Read-only, and it costs one replay.** `derive_chapters` applies every
+/// operation to a shadow project; a session with a hundred thousand operations
+/// pays for that here rather than at the moment the producer presses Export.
+/// ⛔ The producer's own project is never touched — see `timelapse.rs`.
+#[tauri::command(async)]
+fn timelapse_plan(
+    project: tauri::State<'_, Project>,
+    options: wavelyne_app::timelapse::TimelapseOptions,
+) -> Result<wavelyne_app::timelapse::TimelapsePlan, String> {
+    // ⛔ **A COPY, and the lock is given back before the replay.** Wavelyne
+    // draws its own titlebar, so a command that holds the session lock across a
+    // long walk freezes a window with no OS chrome to fall back on — the same
+    // rule `export_companion` states.
+    let copy = with_session(&project, |session| session.project().clone())?;
+    Ok(wavelyne_app::timelapse::plan(&copy, options))
+}
+
+/// ⛔⛔ **Writes the timelapse, derived from the operation log** — TASK-120.
+///
+/// ⛔ **There is no capture loop and there must never be one.** Every frame is
+/// rebuilt from the log at this moment; nothing was recorded while the producer
+/// worked, which is why this works for a session nobody thought to record.
+///
+/// ⚠ `labels` arrives already translated, indexed by the chapter's position in
+/// the plan the page was shown. Rust has no locale and the eighteen catalogues
+/// live on the page's side of the seam.
+#[tauri::command(async)]
+fn timelapse_export(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    options: wavelyne_app::timelapse::TimelapseOptions,
+    labels: Vec<String>,
+) -> Result<Option<wavelyne_app::timelapse::TimelapseReport>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let copy = with_session(&project, |session| session.project().clone())?;
+    // ⛔ The product's one scrub — see `takewire::safe_stem`. The project name
+    // is attacker text: it reaches here raw through an adopted snapshot.
+    let stem = wavelyne_app::takewire::safe_stem(
+        copy.name(),
+        wavelyne_app::takewire::MAX_TAKE_NAME_CHARS,
+        "timelapse",
+    );
+    let Some(chosen) = app
+        .dialog()
+        .file()
+        .add_filter("Animated PNG", &["png"])
+        .set_file_name(format!("{stem}-timelapse.png"))
+        .blocking_save_file()
+        .and_then(|chosen| chosen.into_path().ok())
+    else {
+        // ⚠ Cancelling is not a failure.
+        return Ok(None);
+    };
+    wavelyne_app::timelapse::write(&copy, options, &labels, &chosen)
+        .map(Some)
+        .map_err(|error| error.to_string())
+}
+
 /// ⛔ **Writes the rendered card where the producer chooses.**
 ///
 /// ⚠ **`suggested` is reduced to a bare file stem HERE, in Rust**, before it
@@ -7785,28 +7887,17 @@ fn session_card_save(
     suggested: String,
 ) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
-    // ⛔ A bare stem, by the product's own scrub rather than a fourth spelling of
-    // it. ⚠ **Replaced, not filtered** — this used `.filter()`, which drops a
-    // character instead of substituting it, so `a/b` became `ab` and read as a
-    // name the producer never gave anything. `takewire.rs` states that rule and
-    // `/simplify` caught this copy breaking it.
-    let kept: String = suggested
-        .chars()
-        .map(|character| {
-            if character.is_ascii_alphanumeric() || matches!(character, ' ' | '-' | '_') {
-                character
-            } else {
-                ' '
-            }
-        })
-        .take(60)
-        .collect();
-    let trimmed = kept.trim().trim_end_matches(['.', ' ']).trim();
-    let stem = if trimmed.is_empty() || wavelyne_app::takewire::is_device_name(trimmed) {
-        "session-card".to_owned()
-    } else {
-        trimmed.to_owned()
-    };
+    // ⛔⛔ **`takewire::safe_stem`, not a fourth spelling of it.** That function's
+    // own header says it consolidated this call site — and it did not: the copy
+    // that stayed here used `is_ascii_alphanumeric`, so **every non-Latin project
+    // name scrubbed to nothing** and a Japanese producer's card was always called
+    // `session-card`, in a product that ships eighteen locales. ⚠ A doc comment
+    // claiming a consolidation is not a consolidation; the call is.
+    let stem = wavelyne_app::takewire::safe_stem(
+        &suggested,
+        wavelyne_app::takewire::MAX_TAKE_NAME_CHARS,
+        "session-card",
+    );
     let Some(chosen) = app
         .dialog()
         .file()
@@ -8965,6 +9056,8 @@ fn main() {
             export_companion,
             // ⛔ The Discord session card — TASK-121.
             session_card_facts,
+            timelapse_plan,
+            timelapse_export,
             session_card_save,
             // ⛔⛔ The auto-updater — TASK-128. ⚠ These three are the ONLY way
             // the page can reach the network through the application shell; the

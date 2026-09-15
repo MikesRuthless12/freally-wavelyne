@@ -823,18 +823,21 @@
     "formatDescription": "Bản bounce được ghi ở dạng nào.",
     "normalise": "Chuẩn hoá",
     "notBuilt": "không có trong bản dựng này",
+    "overall": "Toàn bộ bản xuất đã được bao nhiêu",
     "sampleRate": "Tần số lấy mẫu",
     "stemPattern": "Tên stem",
     "stemPatternHint": "{{project}} và {{track}} sẽ được thay.",
     "tail": "Đuôi",
     "tailDescription": "Để vang ngân bao lâu sau khi kết thúc.",
+    "thisFile": "Tệp này {{percent}}%",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stem"
     },
     "writes": "Ghi những gì",
-    "writesNothing": "Chưa chọn gì — sẽ không ghi tệp nào."
+    "writesNothing": "Chưa chọn gì — sẽ không ghi tệp nào.",
+    "writing": "Đang ghi tệp {{file}} trên {{files}}"
   },
   "folders": {
     "filter": "Lọc thư mục này",
@@ -1133,6 +1136,7 @@
     "saveAs": "Lưu thành…",
     "saveAsDefault": "Lưu làm phiên mặc định",
     "sessionCard": "Thẻ phiên…",
+    "timelapse": "Xuất bản tua nhanh…",
     "undo": "Hoàn tác {{gesture}}",
     "undoPlain": "Hoàn tác",
     "unsaved": "thay đổi chưa lưu",
@@ -1224,6 +1228,11 @@
     "kumiteStart": "Bắt đầu battle",
     "kumiteStop": "Kết thúc battle",
     "leave": "Rời phòng",
+    "link": {
+      "down": "Mất kết nối",
+      "open": "Đã kết nối",
+      "wobbling": "Chập chờn"
+    },
     "make": "Tạo mã phòng",
     "mediaGap": {
       "insecureContext": "Bản đã cài này không chạy trong ngữ cảnh bảo mật, nên camera và micrô bị đóng với nó. Đó là vấn đề đóng gói, không phải máy của bạn.",
@@ -1280,12 +1289,12 @@
     "unverified": "Tên do chính người dùng tự gõ. Wavelyne không kiểm tra được.",
     "voiceBudget": "Giọng nói tốn khoảng {{up}} kbps lên và tương tự xuống.",
     "voiceProblem": {
-      "refused": "Wavelyne bị từ chối micrô. Hãy cho phép rồi bấm Nói lại.",
-      "noDevice": "Không tìm thấy micrô nào trên máy này.",
       "inUse": "Một chương trình khác đang giữ micrô. Hãy đóng nó rồi thử lại.",
-      "unsupported": "Không micrô nào ở đây đáp ứng được yêu cầu của phòng.",
+      "noDevice": "Không tìm thấy micrô nào trên máy này.",
+      "refused": "Wavelyne bị từ chối micrô. Hãy cho phép rồi bấm Nói lại.",
       "unavailable": "Bản dựng này hoàn toàn không thể truy cập micrô. Đó là vấn đề của ứng dụng đã cài, không phải máy của bạn.",
-      "unknown": "Không mở được micrô, và lý do không nằm trong những gì bản dựng này nhận biết."
+      "unknown": "Không mở được micrô, và lý do không nằm trong những gì bản dựng này nhận biết.",
+      "unsupported": "Không micrô nào ở đây đáp ứng được yêu cầu của phòng."
     },
     "you": "Bạn"
   },
@@ -1435,6 +1444,37 @@
     "light": "Sáng",
     "system": "Hệ thống",
     "toggle": "Đổi giao diện"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Âm thanh đầu tiên xuất hiện",
+      "firstDevice": "Thiết bị đầu tiên được thêm",
+      "firstGroupClip": "Clip đầu tiên trên bus nhóm",
+      "firstMidiClip": "Phần MIDI đầu tiên xuất hiện",
+      "firstMixerTouch": "Bắt đầu hoà âm",
+      "roomOpened": "Có người khác tham gia",
+      "sessionStart": "Phiên bắt đầu"
+    },
+    "chapters": "Chương",
+    "close": "Đóng",
+    "derived": "Không có gì được ghi lại khi bạn làm việc. Mỗi khung hình được dựng lại từ lịch sử chỉnh sửa vào lúc xuất, nên cách này vẫn dùng được cho một phiên mà không ai nghĩ đến việc ghi lại.",
+    "export": "Xuất",
+    "frames_other": "{{count}} khung hình",
+    "includeChapters": "Ghi danh sách chương bên cạnh",
+    "length": "Thời lượng",
+    "noChapters": "Chưa có gì trong phiên này đánh dấu một chương.",
+    "notAVideo": "Đây là ảnh PNG động, không phải video. Nó chạy trên mọi trình duyệt và hiện xem trước trên Discord, nhưng không tải lên YouTube hay TikTok được, và tệp rất nặng.",
+    "rate": "Khung hình mỗi giây",
+    "saved": "Đã lưu.",
+    "savedWithChapters": "Đã lưu, kèm danh sách chương bên cạnh.",
+    "seconds_other": "{{count}} giây",
+    "size": "Kích thước khung hình",
+    "sizeLarge": "Lớn — 1280 × 720",
+    "sizeSmall": "Nhỏ — 640 × 360",
+    "title": "Bản tua nhanh phiên làm việc",
+    "tooShort": "Phiên này quá ngắn để làm bản tua nhanh. Hãy chỉnh sửa vài lần trước đã.",
+    "willWrite": "Sẽ ghi",
+    "working": "Đang dựng lại từng khung hình từ các chỉnh sửa của bạn…"
   },
   "tool": {
     "blade": "Cắt",

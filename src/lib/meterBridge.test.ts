@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x06,
+  0x07,
   0x00,
   0x00,
   0x00, // version
@@ -111,6 +111,18 @@ const GOLDEN = new Uint8Array([
   0x02,
   0x00,
   0x00, // convert permille — 617
+  0x07,
+  0x00,
+  0x00,
+  0x00, // export file — 7, and 1-based
+  0x18,
+  0x00,
+  0x00,
+  0x00, // export files — 24
+  0x4d,
+  0x01,
+  0x00,
+  0x00, // export permille — 333
   0x00,
   0x00,
   0x00,
@@ -165,6 +177,12 @@ describe('the meter snapshot layout', () => {
       // as a Tauri event for the reason `lib/backend.ts` closes with.
       convertState: 2,
       convertPermille: 617,
+      // ⛔ **Layout 7, TASK-097A.** ⚠ The seventh file of twenty-four, a
+      // third of the way through it — three numbers, none of them a plausible
+      // zero, so a reader that dropped any one is caught.
+      exportFile: 7,
+      exportFiles: 24,
+      exportPermille: 333,
     });
   });
 

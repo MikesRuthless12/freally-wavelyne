@@ -59,10 +59,12 @@ import {
   offerTo,
   readCode,
   settle,
+  watchLink,
 } from '../lib/room/peer';
 import type {
   Half,
   IceConfig,
+  LinkState,
   MediaSlot,
   PeerId,
   PeerMedia,
@@ -134,6 +136,19 @@ export interface Member {
    * camera ring, chat, Split Sheet row, Kumite indicator all read `--peer-N`.
    */
   readonly colour: PeerColour;
+  /**
+   * ⛔⛔ **WHAT THEIR LINK IS DOING** — Open, Wobbling or Down.
+   *
+   * ▶ **The room's dead-peer reporting**, and the owner's instruction was
+   * explicit: *build the reporting, not a re-dial*. Nothing in `src/` watched
+   * any ICE state until this existed, so a producer whose collaborator's network
+   * died went on seeing them here — with a cursor frozen mid-timeline — for the
+   * rest of the session.
+   *
+   * ⚠ **This machine's own row is always `open`.** There is no connection to
+   * itself to have a state, and drawing one would be a claim about nothing.
+   */
+  readonly link: LinkState;
 }
 
 interface RoomState {
@@ -371,8 +386,23 @@ function withColours(view: RoomView, me: PeerId): Member[] {
     id,
     handle: id === me ? handle(me) : (view.handles.get(id) ?? ''),
     colour: (index + 1) as PeerColour,
+    // ⚠ **`open` for this machine and for a peer nothing has reported yet.**
+    // A peer reaches the roster only once their channel opens — see `hold` —
+    // so "no report" means "it opened and has not changed since", which is
+    // exactly `open`. ⛔ A `wobbling` default would make every healthy room
+    // announce a problem it does not have.
+    link: id === me ? 'open' : (links.get(id) ?? 'open'),
   }));
 }
+
+/**
+ * ⛔ **What each peer's link is doing**, by peer.
+ *
+ * ⚠ **Module state, like `session`, and for the same reason the connections
+ * are**: this is written from an event handler at whatever rate the network
+ * moves, and `publish` is what turns it into something a panel redraws on.
+ */
+const links = new Map<PeerId, LinkState>();
 
 /** ⚠ Pushes the room's view into the store, which is the only thing that redraws. */
 function publish(): void {
@@ -487,6 +517,26 @@ function listen(peer: PeerId, half: Half): void {
   half.channel.addEventListener('close', () => {
     session?.room.forget(peer);
     forgetMedia(peer);
+    links.delete(peer);
+  });
+
+  // ⛔⛔ **THE DEAD-PEER REPORTING** — Open / Wobbling / Down.
+  //
+  // ▶ Owner's instruction: *build the REPORTING, not a re-dial.* Nothing here
+  // tears a connection down, re-offers, or touches the roster's membership: it
+  // says what the link is doing and lets the producer decide.
+  //
+  // ⚠ **It has to be here rather than beside the `close` handler's intent**,
+  // because the two answer different questions at very different speeds. SCTP's
+  // timeouts are minutes; `connectionState` reaches `disconnected` in seconds.
+  // A pulled cable is a *wobble* long before it is a close, and it was neither
+  // for the whole of Phase 9.
+  watchLink(half.connection, (state) => {
+    // ⚠ Only for a peer still held. A link that changes state while the peer is
+    // being forgotten must not put them back in the map `close` just emptied.
+    if (links.get(peer) === state) return;
+    links.set(peer, state);
+    publish();
   });
 
   // ⛔⛔ **THE ONE `track` LISTENER IN THE PRODUCT, AND IT IS ON THE
@@ -1360,6 +1410,9 @@ export async function leaveRoom(): Promise<void> {
   // different address, for a room that no longer exists.
   for (const timer of connecting) clearTimeout(timer);
   connecting.clear();
+  // ⛔ **And what every link was doing**, or the next room opens carrying the
+  // last one's report — the same class of leak `connecting` is cleared for.
+  links.clear();
   session = null;
   useRoom.setState(EMPTY);
   // ⛔ **The grants go with the room.** ⚠ Rust drops its own table in
@@ -1402,6 +1455,7 @@ export function resetRoom(): void {
 /** ⚠ Test seam: forgets everything, the way a fresh window has nothing. */
 export function resetRoomForTest(): void {
   session = null;
+  links.clear();
   useRoom.setState(EMPTY);
   forgetGrants();
   // ⛔ **And the battle**, for the same reason: a turn window names peers, and

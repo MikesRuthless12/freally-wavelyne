@@ -271,6 +271,29 @@ impl ExportSettings {
 /// on another.
 const FORBIDDEN: &[char] = &['/', '\\', ':', '*', '?', '"', '<', '>', '|', '\0'];
 
+/// ⛔ **How a long render says how far through the current file it is**, in
+/// parts per thousand.
+///
+/// ⚠ **A closure the CALLER supplies, never a channel this crate owns.**
+/// `bounce` and `companion` run on a worker thread and already hold everything
+/// they need; the one thing they must not decide is *where* the figure goes.
+/// ▶ `src-tauri` supplies one that writes the meter courier — the only channel
+/// that reaches this product's webview at all — and every test supplies one
+/// that ignores it.
+pub type Permille<'a> = &'a dyn Fn(u32);
+
+/// ⛔ **A reporter that goes nowhere**, for every caller that wants no bar.
+///
+/// ⚠ Named rather than written as `&|_| {}` at each site, so "this render
+/// reports nothing" is a thing a reader can see rather than infer from an empty
+/// closure body.
+///
+/// ⚠ No `#[must_use]`: the return type is a reference, which already carries
+/// one, and a doubled attribute is a `-D warnings` failure.
+pub fn silent() -> Permille<'static> {
+    &|_| {}
+}
+
 /// ⛔⛔ **WHAT A BOUNCE IN FLIGHT REPORTS — TWO NUMBERS.**
 ///
 /// ▶ *"Per-file progress AND overall progress when writing stems, because
@@ -279,31 +302,36 @@ const FORBIDDEN: &[char] = &['/', '\\', ':', '*', '?', '"', '<', '>', '|', '\0']
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
 pub struct Bouncing {
-    /// Which file this is, 1-based. ⚠ 1-based because it is read by a person.
+    /// Which file this is, 1-based. ⚠ 1-based because it is read by a person,
+    /// and because `0` is how the courier says *no export is running*.
     pub file: u32,
     /// How many files the whole job writes.
     pub files: u32,
-    /// What the current one is called.
-    pub name: String,
-    /// Frames written of the current file.
-    #[ts(type = "number")]
-    pub done: u64,
-    /// Frames in the current file.
-    #[ts(type = "number")]
-    pub total: u64,
+    /// ⛔ **How far through the current file**, in parts per thousand.
+    ///
+    /// ⚠ **Permille rather than frames, and that is the courier's doing.**
+    /// This travelled as `done`/`total` frames and a `name` — and then nothing
+    /// carried it, because `app.emit` reaches nobody in this product and the
+    /// meter snapshot is the only channel that works. ⛔ The snapshot carries
+    /// fixed-width words; a track name cannot ride it at all. ▶ So the type is
+    /// now exactly what can travel, which is what stopped it being a shape with
+    /// no producer and no consumer for two phases. See
+    /// `wavelyne_audio::meter::Signals::export_permille`.
+    pub permille: u32,
 }
 
 impl Bouncing {
+    /// ⛔ **Whether an export is running at all.** ⚠ `file` is 1-based, so a
+    /// zero is the off state rather than the first file.
+    #[must_use]
+    pub const fn running(&self) -> bool {
+        self.file > 0 && self.files > 0
+    }
+
     /// How far through the current file, `0…1`.
     #[must_use]
     pub fn file_fraction(&self) -> f64 {
-        if self.total == 0 {
-            return 1.0;
-        }
-        #[allow(clippy::cast_precision_loss)]
-        {
-            self.done as f64 / self.total as f64
-        }
+        f64::from(self.permille.min(1_000)) / 1_000.0
     }
 
     /// ⛔⛔ **HOW FAR THROUGH THE WHOLE JOB, AND IT IS NOT `file / files`.**
@@ -512,18 +540,14 @@ mod tests {
         let half_way_through_the_first = Bouncing {
             file: 1,
             files: 4,
-            name: "Kick".to_owned(),
-            done: 50,
-            total: 100,
+            permille: 500,
         };
         assert!((half_way_through_the_first.overall_fraction() - 0.125).abs() < 1e-9);
 
         let starting_the_first = Bouncing {
             file: 1,
             files: 4,
-            name: "Kick".to_owned(),
-            done: 0,
-            total: 100,
+            permille: 0,
         };
         assert!(
             (starting_the_first.overall_fraction() - 0.0).abs() < 1e-9,
@@ -536,9 +560,7 @@ mod tests {
         let finishing = Bouncing {
             file: 4,
             files: 4,
-            name: "Vox".to_owned(),
-            done: 100,
-            total: 100,
+            permille: 1_000,
         };
         assert!((finishing.overall_fraction() - 1.0).abs() < 1e-9);
         assert!((finishing.file_fraction() - 1.0).abs() < 1e-9);
@@ -552,9 +574,7 @@ mod tests {
         let seventh = Bouncing {
             file: 7,
             files: 24,
-            name: "Gtr".to_owned(),
-            done: 500,
-            total: 1_000,
+            permille: 500,
         };
         assert!((seventh.file_fraction() - 0.5).abs() < 1e-9);
         assert!((seventh.overall_fraction() - 0.270_833).abs() < 1e-5);
@@ -564,6 +584,8 @@ mod tests {
     #[test]
     fn an_empty_job_is_finished_rather_than_stuck_at_zero() {
         assert!((Bouncing::default().overall_fraction() - 1.0).abs() < 1e-9);
-        assert!((Bouncing::default().file_fraction() - 1.0).abs() < 1e-9);
+        // ⚠ The default is the OFF state, and it must read as such rather than
+        // as a job that is stuck at the start.
+        assert!(!Bouncing::default().running());
     }
 }

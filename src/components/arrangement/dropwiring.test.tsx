@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
-import { DROP_DROPPED, DROP_NONE, DROP_OVER, type MeterSnapshot } from '../../lib/meterBridge';
+import { DROP_DROPPED, DROP_OVER, type MeterSnapshot } from '../../lib/meterBridge';
 import { resetArrangementForTest, setCanvasWidth, useArrangement } from '../../state/arrangement';
 import { absorb, resetDropForTest, watchDrops } from '../../state/drop';
 
@@ -27,6 +27,8 @@ import { Timeline } from './Timeline';
 
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { ArrangementView } from '../../bindings/ArrangementView';
+
+import { idleSignals } from '../../test/snapshot';
 
 const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -92,19 +94,7 @@ function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
     channels: [],
     overflowed: false,
     transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: DROP_NONE,
-      dropX: 0,
-      dropY: 0,
-      convertState: 0,
-      convertPermille: 0,
-
-      ...signals,
-    },
+    signals: idleSignals({ ...signals }),
   };
 }
 

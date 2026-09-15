@@ -213,46 +213,47 @@ describe('the settings persist', () => {
 });
 
 describe('⛔⛔ the two progress numbers — per file AND overall', () => {
-  const at = (file: number, files: number, done: number, total: number): Bouncing => ({
+  // ⚠ **Permille, because that is what the meter courier carries.** This took
+  // `done`/`total` frames and a track name until layout 7 — and nothing ever
+  // produced one, because a name cannot ride a fixed-width snapshot. The type is
+  // now exactly what travels; see `Bouncing` and `Signals::export_permille`.
+  const at = (file: number, files: number, permille: number): Bouncing => ({
     file,
     files,
-    name: 'Gtr',
-    done,
-    total,
+    permille,
   });
 
   it('⛔⛔ the overall bar counts FINISHED files plus this one', () => {
     // ▶ NOT `file / files`. That jumps in steps, reads as stuck for the whole
     // of a long stem, and shows 1/24 done the instant the first one STARTS —
     // a bar ahead of the truth from its first frame.
-    expect(overallFraction(at(1, 4, 50, 100))).toBeCloseTo(0.125, 6);
-    expect(overallFraction(at(1, 4, 0, 100))).toBeCloseTo(0, 6);
+    expect(overallFraction(at(1, 4, 500))).toBeCloseTo(0.125, 6);
+    expect(overallFraction(at(1, 4, 0))).toBeCloseTo(0, 6);
   });
 
   it('⛔ one number cannot say both, which is why there are two', () => {
     // ⚠ Halfway through the seventh of twenty-four is 50 % of a file and 27 %
     // of the job — twenty minutes apart, and a single bar is ambiguous.
-    const seventh = at(7, 24, 500, 1_000);
+    const seventh = at(7, 24, 500);
     expect(fileFraction(seventh)).toBeCloseTo(0.5, 6);
     expect(overallFraction(seventh)).toBeCloseTo(0.270_833, 5);
     expect(fileFraction(seventh)).toBeGreaterThan(overallFraction(seventh));
   });
 
   it('the last frame of the last file is the whole job done', () => {
-    expect(overallFraction(at(4, 4, 100, 100))).toBeCloseTo(1, 6);
-    expect(fileFraction(at(4, 4, 100, 100))).toBeCloseTo(1, 6);
+    expect(overallFraction(at(4, 4, 1_000))).toBeCloseTo(1, 6);
+    expect(fileFraction(at(4, 4, 1_000))).toBeCloseTo(1, 6);
   });
 
   it('an empty job is finished rather than stuck at zero', () => {
-    expect(overallFraction(at(0, 0, 0, 0))).toBe(1);
-    expect(fileFraction(at(0, 0, 0, 0))).toBe(1);
+    expect(overallFraction(at(0, 0, 0))).toBe(1);
   });
 
   it('⛔ this side answers what Rust answers', () => {
     // ⚠ **Two implementations of one rule is the shape that drifts.** These are
     // the same cases `Bouncing`'s own gates drive in `exporting.rs`.
-    expect(overallFraction(at(1, 4, 50, 100))).toBeCloseTo(0.125, 6);
-    expect(overallFraction(at(7, 24, 500, 1_000))).toBeCloseTo(0.270_833, 5);
-    expect(overallFraction(at(4, 4, 100, 100))).toBeCloseTo(1, 6);
+    expect(overallFraction(at(1, 4, 500))).toBeCloseTo(0.125, 6);
+    expect(overallFraction(at(7, 24, 500))).toBeCloseTo(0.270_833, 5);
+    expect(overallFraction(at(4, 4, 1_000))).toBeCloseTo(1, 6);
   });
 });

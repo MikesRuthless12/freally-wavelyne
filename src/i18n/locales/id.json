@@ -823,18 +823,21 @@
     "formatDescription": "Bounce ditulis sebagai apa.",
     "normalise": "Normalisasi",
     "notBuilt": "tidak ada di build ini",
+    "overall": "Sudah sejauh mana seluruh ekspornya",
     "sampleRate": "Laju sampel",
     "stemPattern": "Nama stem",
     "stemPatternHint": "{{project}} dan {{track}} diisikan.",
     "tail": "Ekor",
     "tailDescription": "Berapa lama reverb dibiarkan berbunyi setelah akhir.",
+    "thisFile": "Berkas ini {{percent}}%",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stem"
     },
     "writes": "Apa yang ditulis",
-    "writesNothing": "Tidak ada yang dipilih — tidak ada berkas yang ditulis."
+    "writesNothing": "Tidak ada yang dipilih — tidak ada berkas yang ditulis.",
+    "writing": "Menulis berkas {{file}} dari {{files}}"
   },
   "folders": {
     "filter": "Saring folder ini",
@@ -1133,6 +1136,7 @@
     "saveAs": "Simpan sebagai…",
     "saveAsDefault": "Simpan sebagai sesi bawaan",
     "sessionCard": "Kartu sesi…",
+    "timelapse": "Ekspor selang waktu…",
     "undo": "Batalkan {{gesture}}",
     "undoPlain": "Batalkan",
     "unsaved": "perubahan belum tersimpan",
@@ -1224,6 +1228,11 @@
     "kumiteStart": "Mulai battle",
     "kumiteStop": "Akhiri battle",
     "leave": "Keluar dari ruang",
+    "link": {
+      "down": "Terputus",
+      "open": "Terhubung",
+      "wobbling": "Goyah"
+    },
     "make": "Buat kode ruang",
     "mediaGap": {
       "insecureContext": "Versi terpasang ini tidak berjalan dalam konteks aman, jadi kamera dan mikrofon tertutup untuknya. Itu masalah pemaketan, bukan komputermu.",
@@ -1280,12 +1289,12 @@
     "unverified": "Nama diketik sendiri oleh pemakainya. Wavelyne tidak bisa memeriksanya.",
     "voiceBudget": "Suara memakan sekitar {{up}} kbps ke atas dan sama banyaknya ke bawah.",
     "voiceProblem": {
-      "refused": "Wavelyne ditolak aksesnya ke mikrofon. Izinkan lalu tekan Bicara lagi.",
-      "noDevice": "Tidak ada mikrofon yang ditemukan di komputer ini.",
       "inUse": "Program lain sedang memakai mikrofon. Tutup lalu coba lagi.",
-      "unsupported": "Tidak ada mikrofon di sini yang bisa memenuhi kebutuhan ruang.",
+      "noDevice": "Tidak ada mikrofon yang ditemukan di komputer ini.",
+      "refused": "Wavelyne ditolak aksesnya ke mikrofon. Izinkan lalu tekan Bicara lagi.",
       "unavailable": "Versi ini sama sekali tidak bisa menjangkau mikrofon. Itu masalah aplikasi yang terpasang, bukan komputermu.",
-      "unknown": "Mikrofon tidak bisa dibuka, dan alasannya bukan yang dikenali versi ini."
+      "unknown": "Mikrofon tidak bisa dibuka, dan alasannya bukan yang dikenali versi ini.",
+      "unsupported": "Tidak ada mikrofon di sini yang bisa memenuhi kebutuhan ruang."
     },
     "you": "Kamu"
   },
@@ -1435,6 +1444,37 @@
     "light": "Terang",
     "system": "Sistem",
     "toggle": "Ganti tampilan"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Audio pertama masuk",
+      "firstDevice": "Perangkat pertama dipasang",
+      "firstGroupClip": "Klip pertama di bus grup",
+      "firstMidiClip": "Bagian MIDI pertama masuk",
+      "firstMixerTouch": "Pencampuran dimulai",
+      "roomOpened": "Orang lain bergabung",
+      "sessionStart": "Sesi dimulai"
+    },
+    "chapters": "Bab",
+    "close": "Tutup",
+    "derived": "Tidak ada yang direkam saat kamu bekerja. Setiap bingkai dibangun ulang dari riwayat suntinganmu ketika diekspor, jadi ini tetap bekerja untuk sesi yang tidak terpikir untuk direkam.",
+    "export": "Ekspor",
+    "frames_other": "{{count}} bingkai",
+    "includeChapters": "Tulis daftar bab di sebelahnya",
+    "length": "Durasi",
+    "noChapters": "Belum ada apa pun di sesi ini yang menandai sebuah bab.",
+    "notAVideo": "Ini PNG beranimasi, bukan video. Berjalan di peramban mana pun dan tampil sebagai pratinjau di Discord, tetapi tidak bisa diunggah ke YouTube atau TikTok, dan berkasnya besar.",
+    "rate": "Bingkai per detik",
+    "saved": "Tersimpan.",
+    "savedWithChapters": "Tersimpan, dengan daftar bab di sebelahnya.",
+    "seconds_other": "{{count}} detik",
+    "size": "Ukuran bingkai",
+    "sizeLarge": "Besar — 1280 × 720",
+    "sizeSmall": "Kecil — 640 × 360",
+    "title": "Selang waktu sesi",
+    "tooShort": "Sesi ini terlalu singkat untuk dibuat selang waktu. Lakukan beberapa suntingan dulu.",
+    "willWrite": "Akan ditulis",
+    "working": "Membangun ulang setiap bingkai dari suntinganmu…"
   },
   "tool": {
     "blade": "Potong",

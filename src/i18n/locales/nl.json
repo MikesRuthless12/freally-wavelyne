@@ -824,18 +824,21 @@
     "formatDescription": "Hoe een bounce wordt weggeschreven.",
     "normalise": "Normaliseren",
     "notBuilt": "niet in deze build",
+    "overall": "Hoe ver de hele export is",
     "sampleRate": "Samplefrequentie",
     "stemPattern": "Stemnamen",
     "stemPatternHint": "{{project}} en {{track}} worden ingevuld.",
     "tail": "Naklank",
     "tailDescription": "Hoe lang de galm na het einde mag doorklinken.",
+    "thisFile": "Dit bestand {{percent}} %",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stems"
     },
     "writes": "Wat er wordt geschreven",
-    "writesNothing": "Niets geselecteerd — een bounce zou geen bestanden schrijven."
+    "writesNothing": "Niets geselecteerd — een bounce zou geen bestanden schrijven.",
+    "writing": "Bestand {{file}} van {{files}} wordt geschreven"
   },
   "folders": {
     "filter": "Deze map filteren",
@@ -1134,6 +1137,7 @@
     "saveAs": "Opslaan als…",
     "saveAsDefault": "Als standaardsessie opslaan",
     "sessionCard": "Sessiekaart…",
+    "timelapse": "Timelapse exporteren…",
     "undo": "{{gesture}} ongedaan maken",
     "undoPlain": "Ongedaan maken",
     "unsaved": "niet-opgeslagen wijzigingen",
@@ -1225,6 +1229,11 @@
     "kumiteStart": "Battle starten",
     "kumiteStop": "Battle beëindigen",
     "leave": "Ruimte verlaten",
+    "link": {
+      "down": "Verbroken",
+      "open": "Verbonden",
+      "wobbling": "Wankel"
+    },
     "make": "Maak een ruimtecode",
     "mediaGap": {
       "insecureContext": "Deze geïnstalleerde versie draait niet in een veilige context, dus camera en microfoon zijn ervoor gesloten. Dat is een verpakkingsprobleem, niet een van je computer.",
@@ -1281,12 +1290,12 @@
     "unverified": "Namen worden getypt door wie ze gebruikt. Wavelyne kan ze niet controleren.",
     "voiceBudget": "Spraak kost ongeveer {{up}} kbps omhoog en evenveel omlaag.",
     "voiceProblem": {
-      "refused": "Wavelyne kreeg geen toegang tot de microfoon. Sta het toe en druk opnieuw op Spreken.",
-      "noDevice": "Er is geen microfoon op deze computer gevonden.",
       "inUse": "Een ander programma gebruikt de microfoon. Sluit het en probeer opnieuw.",
-      "unsupported": "Geen enkele microfoon hier kan wat een ruimte nodig heeft.",
+      "noDevice": "Er is geen microfoon op deze computer gevonden.",
+      "refused": "Wavelyne kreeg geen toegang tot de microfoon. Sta het toe en druk opnieuw op Spreken.",
       "unavailable": "Deze versie kan helemaal geen microfoon bereiken. Dat ligt aan de geïnstalleerde toepassing, niet aan je computer.",
-      "unknown": "De microfoon kon niet worden geopend, en de reden is er geen die deze versie kent."
+      "unknown": "De microfoon kon niet worden geopend, en de reden is er geen die deze versie kent.",
+      "unsupported": "Geen enkele microfoon hier kan wat een ruimte nodig heeft."
     },
     "you": "Jij"
   },
@@ -1438,6 +1447,39 @@
     "light": "Licht",
     "system": "Systeem",
     "toggle": "Thema wisselen"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "De eerste audio komt binnen",
+      "firstDevice": "Het eerste apparaat komt erbij",
+      "firstGroupClip": "De eerste clip op een groepsbus",
+      "firstMidiClip": "De eerste MIDI-partij komt binnen",
+      "firstMixerTouch": "Het mixen begint",
+      "roomOpened": "Iemand anders sluit aan",
+      "sessionStart": "De sessie begint"
+    },
+    "chapters": "Hoofdstukken",
+    "close": "Sluiten",
+    "derived": "Er is niets opgenomen terwijl je werkte. Elk beeld wordt bij het exporteren opnieuw opgebouwd uit je bewerkingsgeschiedenis, dus dit werkt ook voor een sessie waarvan niemand eraan dacht die op te nemen.",
+    "export": "Exporteren",
+    "frames_one": "{{count}} beeld",
+    "frames_other": "{{count}} beelden",
+    "includeChapters": "Schrijf de hoofdstukkenlijst ernaast",
+    "length": "Lengte",
+    "noChapters": "Niets in deze sessie markeert nog een hoofdstuk.",
+    "notAVideo": "Dit is een geanimeerde PNG, geen video. Hij speelt in elke browser en Discord toont een voorbeeld, maar je kunt hem niet uploaden naar YouTube of TikTok, en het bestand is groot.",
+    "rate": "Beelden per seconde",
+    "saved": "Opgeslagen.",
+    "savedWithChapters": "Opgeslagen, met de hoofdstukkenlijst ernaast.",
+    "seconds_one": "{{count}} seconde",
+    "seconds_other": "{{count}} seconden",
+    "size": "Beeldgrootte",
+    "sizeLarge": "Groot — 1280 × 720",
+    "sizeSmall": "Klein — 640 × 360",
+    "title": "Timelapse van de sessie",
+    "tooShort": "Deze sessie is te kort voor een timelapse. Maak eerst een paar bewerkingen.",
+    "willWrite": "Wordt geschreven",
+    "working": "Elk beeld wordt opnieuw opgebouwd uit je bewerkingen…"
   },
   "tool": {
     "blade": "Knippen",

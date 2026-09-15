@@ -36,6 +36,7 @@ use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_midiex as _;
+use png as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
@@ -182,6 +183,8 @@ impl Rig {
             &self.projection,
             RATE,
             None,
+            bounce::Reading::Audible,
+            wavelyne_app::exporting::silent(),
         )
     }
 
@@ -195,6 +198,7 @@ impl Rig {
             &self.notes,
             &self.projection,
             RATE,
+            wavelyne_app::exporting::silent(),
         )
     }
 }
@@ -336,5 +340,120 @@ fn a_bounce_does_not_leave_the_session_soloed() {
     assert_eq!(
         before, after,
         "⛔ the bounce changed the session's solo state"
+    );
+}
+
+// ── ⛔⛔ Reading only what can be heard, and proving it changes nothing ──────
+
+/// ⛔ **The same stem, rendered both ways.**
+///
+/// ▶ `companion::export` calls `bounce::render` once per track, and every call
+/// used to plan every stream — a 32-track export doing 32 × 32 track passes and
+/// decoding every file thirty-two times to multiply thirty-one of them by zero.
+///
+/// ⛔⛔ **An optimisation that changes the audio is not an optimisation.** So the
+/// claim is not "it is faster", which a machine-dependent timing measures badly;
+/// it is **the samples are identical**, which is exact and cannot be fooled by a
+/// fast disk.
+///
+/// ⚠ **The first version of this could not fail.** `render` chose the narrowing
+/// itself, so both of its renders were narrowed and it compared a filtered
+/// result to a filtered one. ▶ `Reading` is an argument now precisely so this
+/// test can take the other branch — the type system made the gate failable.
+fn rendered(rig: &mut Rig, track: wavelyne_project::TrackId, reading: bounce::Reading) -> Vec<f32> {
+    match bounce::render(
+        &rig.project,
+        &rig.mixer,
+        &mut rig.playback,
+        &rig.players,
+        &rig.notes,
+        &rig.projection,
+        RATE,
+        Some(track),
+        reading,
+        wavelyne_app::exporting::silent(),
+    ) {
+        Ok(samples) => samples,
+        Err(error) => panic!("a {reading:?} render refused: {error}"),
+    }
+}
+
+#[test]
+fn narrowing_what_is_read_does_not_change_one_sample() {
+    let mut rig = Rig::new(4, 1);
+    let tracks: Vec<_> = rig.project.tracks().iter().map(|track| track.id).collect();
+    let first = tracks[0];
+
+    let filtered = rendered(&mut rig, first, bounce::Reading::Audible);
+    // ⚠ **A stem with sound in it**, or the comparison below is two silences
+    // agreeing — the vacuous shape this repository keeps recording.
+    assert!(
+        peak(&filtered) > 0.0,
+        "the fixture rendered silence, so comparing two renders proves nothing"
+    );
+
+    let unfiltered = rendered(&mut rig, first, bounce::Reading::Everything);
+    assert_eq!(
+        filtered.len(),
+        unfiltered.len(),
+        "the narrowed render is a different length"
+    );
+    assert_eq!(
+        filtered, unfiltered,
+        "narrowing what the worker reads changed the audio, which makes it a bug          rather than an optimisation"
+    );
+}
+
+#[test]
+fn the_narrowing_keeps_the_whole_audible_path_not_just_the_soloed_track() {
+    // ⛔⛔ **A GROUP IS AUDIBLE WHEN A TRACK INSIDE IT IS SOLOED.** `Mixer::
+    // audible_with` says so — *"a descendant is soloed, and the drum bus and the
+    // master must both pass it, or the solo is silence"* — so a filter that kept
+    // only the soloed track would be relying on a coincidence rather than on the
+    // rule, and would drop real audio the day a bus carried any.
+    //
+    // ⚠ **This is what makes the sabotage detectable.** Replacing
+    // `audible_tracks` with `solo.into_iter().collect()` passes every other
+    // assertion in this file, because the other fixtures are flat.
+    let mut rig = Rig::new(2, 1);
+    let tracks: Vec<_> = rig.project.tracks().iter().map(|track| track.id).collect();
+    let first = tracks[0];
+
+    let bus = Track::new(TrackKind::Group, "Bus");
+    let bus_id = bus.id;
+    commit(&mut rig.project, ops::add_track(bus), 5);
+    match ops::set_track_parent(&rig.project, first, Some(bus_id)) {
+        Some(gesture) => commit(&mut rig.project, gesture, 6),
+        None => panic!("the project refused to put a track in a group"),
+    }
+    // ⚠ The mixer has to learn the new shape, or `audible_with` walks a tree
+    // that does not have the bus in it.
+    rig.projection.apply(&rig.project, &mut rig.mixer);
+
+    let mut soloed = rig.mixer.clone();
+    soloed.clear_solos();
+    let Some(channel) = rig.projection.channel_of(first) else {
+        panic!("the soloed track has no channel");
+    };
+    soloed.press_solo(channel, wavelyne_audio::mixer::SoloMode::Exclusive);
+
+    let audible = bounce::audible_tracks(&rig.project, &soloed, &rig.projection);
+
+    assert!(
+        audible.contains(&first),
+        "the soloed track must be in its own audible set"
+    );
+    // ⛔⛔ **THE BUS IT SITS IN, TOO.** This is the assertion the whole function
+    // is for: a set that held only the soloed track would fail here.
+    assert!(
+        audible.contains(&bus_id),
+        "the group carrying the soloed track is audible and must be read —          `Mixer::audible_with` says so, and a filter that disagrees with it is          a filter that drops audio in silence"
+    );
+    // ⚠ **And a sibling is NOT**, which is the whole saving. A set that held
+    // every track would be a filter that filtered nothing and a test that
+    // passed over it.
+    assert!(
+        !audible.contains(&tracks[1]),
+        "a track nobody soloed is audible, so the narrowing saves nothing"
     );
 }

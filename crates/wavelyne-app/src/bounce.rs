@@ -165,6 +165,54 @@ pub fn song_frames(project: &Project, sample_rate: u32) -> usize {
     frames
 }
 
+/// ⛔ **Every track whose channel can be heard through this mixer.**
+///
+/// ⛔⛔ **The AUDIBLE set, not "the soloed track".** Soloing a track inside a
+/// group leaves the group audible too — `Mixer::audible_with` says so, and a
+/// group can carry clips of its own. A filter that kept only the soloed track
+/// would drop audio that is genuinely in the mix, in silence.
+#[must_use]
+pub fn audible_tracks(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+) -> std::collections::BTreeSet<TrackId> {
+    // ⚠ Hoisted out of the loop — see `Mixer::audible_with`'s own note.
+    let any_solo = mixer.any_solo();
+    project
+        .tracks()
+        .iter()
+        .map(|track| track.id)
+        .filter(|track| {
+            projection
+                .channel_of(*track)
+                .is_some_and(|channel| mixer.audible_with(channel, any_solo))
+        })
+        .collect()
+}
+
+/// ⛔⛔ **HOW MUCH OF THE DISK ONE RENDER IS ALLOWED TO TOUCH.**
+///
+/// ⛔ **An argument rather than something [`render`] decides for itself**, and
+/// that is the whole reason this type exists. ▶ When `render` chose, the test
+/// that was supposed to prove the narrowing changes no audio could not take the
+/// other branch: both of its renders were narrowed, it compared a filtered
+/// result to a filtered result, and it passed over anything. ⚠ That is trap 17
+/// — an un-failable gate — and the remedy this project already records is to
+/// make the TYPE SYSTEM the gate. A caller must now say which it wants.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// ⛔ **Every track**, whatever the mixer says. ⚠ What the code did before
+    /// the narrowing existed, and what the gate renders a second time so it has
+    /// something to compare against.
+    Everything,
+    /// ✅ **Only the tracks that can be heard.** What every production caller
+    /// wants: an offline render's audibility is fixed for its whole length, so a
+    /// track that is inaudible at the first block is inaudible at the last, and
+    /// reading it decodes a whole file to multiply it by zero.
+    Audible,
+}
+
 /// ⛔⛔ **RENDER THE WHOLE ARRANGEMENT ONCE**, with whatever the mixer says is
 /// audible.
 ///
@@ -173,8 +221,14 @@ pub fn song_frames(project: &Project, sample_rate: u32) -> usize {
 /// does — see this module's header for why tapping a fader instead would be
 /// wrong.
 ///
+/// ⚠ **`report` is called as blocks land**, in parts per thousand of this
+/// render. ⛔ It reaches a producer through the meter snapshot and nothing else
+/// — see [`crate::exporting::Permille`] — and a caller that wants no bar passes
+/// [`crate::exporting::silent`].
+///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
+#[allow(clippy::too_many_arguments)]
 pub fn render(
     project: &Project,
     mixer: &Mixer,
@@ -184,6 +238,8 @@ pub fn render(
     projection: &Projection,
     sample_rate: u32,
     solo: Option<TrackId>,
+    reading: Reading,
+    report: crate::exporting::Permille<'_>,
 ) -> Result<Vec<f32>, BounceError> {
     let frames = song_frames(project, sample_rate);
     if frames == 0 {
@@ -244,6 +300,26 @@ pub fn render(
     // line every stem is silence and every gate that only checks length passes.
     plan.set_rolling(true);
 
+    // ⛔⛔ **READ ONLY WHAT CAN BE HEARD** — the fix for a disk read that grew
+    // as the SQUARE of the track count.
+    //
+    // ▶ `companion::export` calls this once per track, and every call planned
+    // every stream: a 32-track export did 32 x 32 track passes, decoding every
+    // file 32 times to multiply 31 of them by zero. ⚠ Measured as a real cost,
+    // not a theoretical one — it is the whole of a long export's disk time.
+    //
+    // ⛔ **The AUDIBLE set, not "the soloed track".** Soloing a track inside a
+    // group leaves the group audible, and a group can carry clips of its own; a
+    // filter that kept only the soloed track would drop real audio in silence.
+    // `Mixer::audible` is the one answer to that question, and this asks it.
+    //
+    // ⚠ **Set on every call, including to `None`.** A worker handed to one
+    // render and then another must not carry the first one's answer.
+    playback.only_read(match reading {
+        Reading::Everything => None,
+        Reading::Audible => Some(audible_tracks(project, &mixer, projection)),
+    });
+
     // ⚠ From the top, every time. `seek` is what the live path does on a jump,
     // and a bounce is the biggest jump there is.
     playback.rewind(players);
@@ -291,6 +367,11 @@ pub fn render(
         }
         done += chunk.len() / usize::from(CHANNELS);
         rendered.extend_from_slice(&chunk);
+        // ⚠ **Per block, not per sample.** A block at 48 kHz is tens of
+        // milliseconds; a figure per sample would be forty-eight thousand
+        // writes a second to a courier read at sixty.
+        #[allow(clippy::cast_possible_truncation)]
+        report(((done as u64 * 1_000) / frames.max(1) as u64) as u32);
     }
 
     Ok(rendered)
@@ -300,6 +381,40 @@ pub fn render(
 ///
 /// The mix is first, then one stem per track that has anything on it.
 ///
+/// # ⛔⛔ THIS HAS NO PRODUCTION CALLER, AND SAYING SO IS THE POINT
+///
+/// ⚠ **Checked 2026-09-15: only comments and tests name this function.** It is
+/// the input side of MixSir — `wavelyne-link`'s `mixsir`, `pair`, `serve` and
+/// `page` are all built, and so is the `wavelyne-mixsir` sidecar binary — and
+/// the application has no door that spawns it.
+///
+/// ⛔ **It is NOT dead code to delete, and it is NOT wiring to trust.** Deleting
+/// it would throw away the half of a specified feature that is finished;
+/// pretending it is reachable is how this project's most-repeated defect starts.
+/// ▶ So it is named here, in the function's own header, where the next reader
+/// looking for the export path will land.
+///
+/// ## ⚠ What the door needs, and why a session cannot just build it
+///
+/// `build-mixsir-prompts.md` § 5: *"the QR carries a URL **and** a one-session
+/// secret, and the server refuses anything without it"*, and § 0: *"no app
+/// install — the phone opens a browser; the QR carries a URL."* The secret is
+/// 32 bytes (`pair::SECRET_BYTES`), so the URL is ~90 characters and **nobody
+/// types it into a phone**. ⛔ The gesture is a QR code or it is nothing.
+///
+/// ▶ **There is no QR encoder in this tree**, and both ways of getting one are
+/// an owner's decision rather than a session's:
+///
+/// 1. **A dependency** — a licence review, a `cargo deny` pass and a
+///    `THIRD-PARTY-NOTICES.md` regeneration, during a declared feature freeze.
+/// 2. **Hand-written** — Reed-Solomon over GF(256), version and ECC tables,
+///    module placement and masking. ⚠ It is the kind of code that ships subtly
+///    wrong and is only found by a phone that will not scan.
+///
+/// ⚠ `companion::export` is the export a producer actually has, and its header
+/// says why it cannot reuse this: `stems` skips empty tracks and renders a muted
+/// one as silence. **The two are not substitutes.**
+///
 /// ⚠ **The mix is sent even when a producer only wants the stems, and the stems
 /// even when they only want the mix** — the spec's § 7: *"send stems even when
 /// the producer only wants the mix. The mix is then just the stems at unity, and
@@ -307,6 +422,7 @@ pub fn render(
 ///
 /// # Errors
 /// [`BounceError`].
+#[allow(clippy::too_many_arguments)]
 pub fn stems(
     project: &Project,
     mixer: &Mixer,
@@ -315,6 +431,7 @@ pub fn stems(
     notes: &Arc<NoteBank>,
     projection: &Projection,
     sample_rate: u32,
+    report: crate::exporting::Permille<'_>,
 ) -> Result<Vec<Stem>, BounceError> {
     let mut out = Vec::new();
 
@@ -332,6 +449,8 @@ pub fn stems(
             projection,
             sample_rate,
             None,
+            Reading::Audible,
+            report,
         )?,
         sample_rate,
     });
@@ -355,6 +474,8 @@ pub fn stems(
                 projection,
                 sample_rate,
                 Some(track.id),
+                Reading::Audible,
+                report,
             )?,
             sample_rate,
         });

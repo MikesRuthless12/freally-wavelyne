@@ -24,6 +24,7 @@
 import { AppFrame } from './components/layout/AppFrame';
 import { Eula } from './components/eula/Eula';
 import { SessionCard } from './components/share/SessionCard';
+import { Timelapse } from './components/share/Timelapse';
 import { Settings } from './components/settings/Settings';
 import { CutSweep } from './components/motion/Cut';
 import { StatusBar } from './components/status/StatusBar';
@@ -74,6 +75,10 @@ export default function App() {
       {/* ⛔ The session card — TASK-121. Mounted here beside Settings, which is
           what makes the whole feature reachable at all. */}
       <SessionCard />
+      {/* ⛔ The Session Timelapse — TASK-120. Mounted beside the card for the
+          same reason: a dialog nobody renders is a feature nobody can reach,
+          which is this project's signature defect. */}
+      <Timelapse />
 
       <AppFrame />
 

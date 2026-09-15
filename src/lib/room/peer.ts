@@ -168,6 +168,121 @@ export async function gathered(peer: RTCPeerConnection): Promise<boolean> {
   });
 }
 
+/**
+ * ⛔⛔ **WHAT A LINK IS DOING, RIGHT NOW** — the room's dead-peer reporting.
+ *
+ * ▶ **Roadmap, and the owner's instruction:** *"BUILD THE REPORTING — Open /
+ * Wobbling / Down — NOT A RE-DIAL."* The *Freally MIDI Master* session confirmed
+ * that fixing the reporting removes the need for the re-dial, and a re-dial
+ * built first is a mechanism that fights the one that should have existed.
+ *
+ * ⛔⛔ **BEFORE THIS, NOTHING IN `src/` LISTENED TO ANY ICE STATE AT ALL.**
+ * `peer.ts` added exactly one listener — `icegatheringstatechange`, to know when
+ * an offer was finished — and nothing anywhere watched
+ * `iceconnectionstatechange` or `connectionstatechange`. So a producer whose
+ * collaborator's network died went on seeing them in the roster, with a cursor
+ * frozen mid-timeline, for the rest of the session.
+ *
+ * ⚠ **The data channel's `close` event is NOT this.** SCTP's own timeouts are
+ * long: a pulled cable closes the channel minutes later, if at all, while
+ * `connectionState` reaches `disconnected` in seconds. ▶ The `close` handler in
+ * `state/room.ts` removes the peer; this says what is happening *before* that,
+ * which is the whole gap.
+ */
+export type LinkState =
+  /** ✅ Connected and carrying. */
+  | 'open'
+  /**
+   * ⚠ **ICE has lost its path and has not given up.** It may come back on its
+   * own within seconds — a Wi-Fi handover, a phone switching to mobile data.
+   * ⛔ **Nothing is torn down here**, because a room that dropped somebody on
+   * every lift-lobby moment would be unusable.
+   */
+  | 'wobbling'
+  /** ⛔ Failed or closed. It is not coming back without a new connection. */
+  | 'down';
+
+/**
+ * ⛔ **What a connection's own state says, mapped to the three words.**
+ *
+ * ⚠ **`connectionState` when the webview has it, `iceConnectionState` when it
+ * does not**, and that fallback is real rather than defensive: `connectionState`
+ * is the aggregate of every transport and is what WebView2 and WebKit both
+ * report, but a stripped or older engine exposes only the ICE one. ` ` A reader
+ * that trusted only the first would report every link as `wobbling` for ever on
+ * such an engine — a silent, permanent lie about the network.
+ */
+export function linkStateOf(connection: RTCPeerConnection): LinkState {
+  const aggregate: RTCPeerConnectionState | undefined = connection.connectionState;
+  if (aggregate !== undefined) {
+    switch (aggregate) {
+      case 'connected':
+        return 'open';
+      case 'failed':
+      case 'closed':
+        return 'down';
+      // ⚠ `new` and `connecting` are *not yet* rather than *lost*, and they are
+      // the same answer for a roster: something is happening and it is not
+      // carrying audio.
+      default:
+        return 'wobbling';
+    }
+  }
+
+  // ⚠ **`completed` is open, and so is `connected`.** ICE says *completed* once
+  // it has finished checking and settled on a pair — the most-connected state
+  // there is. A reader that matched only `connected` would report a healthy link
+  // as wobbling for the rest of the session.
+  //
+  // ⚠ The note lives above the `switch` rather than between the two labels:
+  // a comment there reads to `no-fallthrough` as a statement, and the lint is
+  // right to be strict about the one construct in the language that falls
+  // through silently.
+  switch (connection.iceConnectionState) {
+    case 'connected':
+    case 'completed':
+      return 'open';
+    case 'failed':
+    case 'closed':
+      return 'down';
+    default:
+      return 'wobbling';
+  }
+}
+
+/**
+ * ⛔ **Watches one link and says when it changes.** Returns the unsubscribe.
+ *
+ * ⚠ **Both events, always.** They do not fire together: on some engines the
+ * ICE state moves and the aggregate does not, and on others the reverse. Reading
+ * [`linkStateOf`] on either edge is what makes the answer the same on all of
+ * them — and it is cheap, because the reader is a `switch`.
+ *
+ * ⚠ **Called once with the state it already has**, so a caller that subscribes
+ * after a connection settled is not left waiting for an edge that has passed.
+ */
+export function watchLink(
+  connection: RTCPeerConnection,
+  onChange: (state: LinkState) => void,
+): () => void {
+  let last: LinkState | null = null;
+  const read = () => {
+    const now = linkStateOf(connection);
+    // ⚠ Only on a real change: both events can fire for one transition, and a
+    // roster that re-rendered twice per edge is a roster that flickers.
+    if (now === last) return;
+    last = now;
+    onChange(now);
+  };
+  connection.addEventListener('connectionstatechange', read);
+  connection.addEventListener('iceconnectionstatechange', read);
+  read();
+  return () => {
+    connection.removeEventListener('connectionstatechange', read);
+    connection.removeEventListener('iceconnectionstatechange', read);
+  };
+}
+
 /** ⛔ Why a connection could not be made — a closed set, so the panel can translate it. */
 export type PeerProblem =
   /** ⛔ ICE did not finish in [`GATHER_TIMEOUT_MS`]. The common real failure. */

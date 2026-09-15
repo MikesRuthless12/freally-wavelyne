@@ -825,18 +825,21 @@
     "formatDescription": "Como uma mixagem é gravada.",
     "normalise": "Normalizar",
     "notBuilt": "não está nesta versão",
+    "overall": "Quanto falta para toda a exportação",
     "sampleRate": "Taxa de amostragem",
     "stemPattern": "Nomes das faixas",
     "stemPatternHint": "{{project}} e {{track}} são substituídos.",
     "tail": "Cauda",
     "tailDescription": "Por quanto tempo deixar o reverb soar após o fim.",
+    "thisFile": "Este arquivo {{percent}}%",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Faixas"
     },
     "writes": "O que gravar",
-    "writesNothing": "Nada selecionado — nenhuma arquivo seria gravado."
+    "writesNothing": "Nada selecionado — nenhuma arquivo seria gravado.",
+    "writing": "Gravando o arquivo {{file}} de {{files}}"
   },
   "folders": {
     "filter": "Filtrar esta pasta",
@@ -1135,6 +1138,7 @@
     "saveAs": "Salvar como…",
     "saveAsDefault": "Salvar como sessão padrão",
     "sessionCard": "Cartão da sessão…",
+    "timelapse": "Exportar timelapse…",
     "undo": "Desfazer {{gesture}}",
     "undoPlain": "Desfazer",
     "unsaved": "alterações não salvas",
@@ -1226,6 +1230,11 @@
     "kumiteStart": "Começar uma batalha",
     "kumiteStop": "Encerrar a batalha",
     "leave": "Sair da sala",
+    "link": {
+      "down": "Desconectado",
+      "open": "Conectado",
+      "wobbling": "Instável"
+    },
     "make": "Criar um código de sala",
     "mediaGap": {
       "insecureContext": "Esta versão instalada não roda em um contexto seguro, então a câmera e o microfone estão fechados para ela. É um problema de empacotamento, não do seu computador.",
@@ -1282,12 +1291,12 @@
     "unverified": "Os nomes são digitados por quem os usa. O Wavelyne não tem como conferir.",
     "voiceBudget": "A voz custa cerca de {{up}} kbps de subida e o mesmo de descida.",
     "voiceProblem": {
-      "refused": "O microfone foi negado ao Wavelyne. Permita e pressione Falar de novo.",
-      "noDevice": "Nenhum microfone foi encontrado neste computador.",
       "inUse": "Outro programa está usando o microfone. Feche-o e tente de novo.",
-      "unsupported": "Nenhum microfone aqui faz o que uma sala precisa.",
+      "noDevice": "Nenhum microfone foi encontrado neste computador.",
+      "refused": "O microfone foi negado ao Wavelyne. Permita e pressione Falar de novo.",
       "unavailable": "Esta versão não consegue acessar nenhum microfone. O problema é do aplicativo instalado, não do seu computador.",
-      "unknown": "Não foi possível abrir o microfone, e o motivo não é um que esta versão reconheça."
+      "unknown": "Não foi possível abrir o microfone, e o motivo não é um que esta versão reconheça.",
+      "unsupported": "Nenhum microfone aqui faz o que uma sala precisa."
     },
     "you": "Você"
   },
@@ -1441,6 +1450,41 @@
     "light": "Claro",
     "system": "Sistema",
     "toggle": "Alternar tema"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Chega o primeiro áudio",
+      "firstDevice": "Entra o primeiro dispositivo",
+      "firstGroupClip": "O primeiro clipe num barramento de grupo",
+      "firstMidiClip": "Chega a primeira parte MIDI",
+      "firstMixerTouch": "A mixagem começa",
+      "roomOpened": "Outra pessoa entra",
+      "sessionStart": "A sessão começa"
+    },
+    "chapters": "Capítulos",
+    "close": "Fechar",
+    "derived": "Nada foi gravado enquanto você trabalhava. Cada quadro é reconstruído a partir do seu histórico de edição na hora de exportar, então isso funciona até para uma sessão que ninguém pensou em gravar.",
+    "export": "Exportar",
+    "frames_many": "{{count}} quadros",
+    "frames_one": "{{count}} quadro",
+    "frames_other": "{{count}} quadros",
+    "includeChapters": "Escrever a lista de capítulos ao lado",
+    "length": "Duração",
+    "noChapters": "Nada nesta sessão marca um capítulo ainda.",
+    "notAVideo": "Isto é um PNG animado, não um vídeo. Ele toca em qualquer navegador e o Discord mostra a prévia, mas não pode ser enviado ao YouTube nem ao TikTok, e o arquivo é grande.",
+    "rate": "Quadros por segundo",
+    "saved": "Salvo.",
+    "savedWithChapters": "Salvo, com a lista de capítulos ao lado.",
+    "seconds_many": "{{count}} segundos",
+    "seconds_one": "{{count}} segundo",
+    "seconds_other": "{{count}} segundos",
+    "size": "Tamanho do quadro",
+    "sizeLarge": "Grande — 1280 × 720",
+    "sizeSmall": "Pequeno — 640 × 360",
+    "title": "Timelapse da sessão",
+    "tooShort": "Esta sessão é curta demais para um timelapse. Faça algumas edições primeiro.",
+    "willWrite": "Será escrito",
+    "working": "Reconstruindo cada quadro a partir das suas edições…"
   },
   "tool": {
     "blade": "Cortar",

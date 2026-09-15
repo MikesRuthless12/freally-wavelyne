@@ -38,6 +38,7 @@ import {
 } from '../../state/project';
 
 import { openSessionCard } from '../../state/sessionCard';
+import { openTimelapse } from '../../state/timelapse';
 import { useModalKeys } from '../motion/useModal';
 
 import { RecentProjectsList } from './RecentProjects';
@@ -255,8 +256,20 @@ export function FileMenu() {
             {t('project.sessionCard')}
           </button>
 
-          <hr className="wavelyne-menu-rule" />
+          {/* ⛔⛔ **THE SESSION TIMELAPSE** — TASK-120, FR-060, § F-25.
+              ⚠ Nothing was recorded while the producer worked: every frame is
+              rebuilt from the operation log when this runs, which is why it
+              works for a session nobody thought to record. */}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={act(openTimelapse)}
+            data-testid="menu-timelapse"
+          >
+            {t('project.timelapse')}
+          </button>
 
+          {/* ⚠ ONE rule. There were two here, drawing as a double separator. */}
           <hr className="wavelyne-menu-rule" />
 
           <button

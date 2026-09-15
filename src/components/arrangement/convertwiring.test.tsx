@@ -23,7 +23,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
 
 import type { MeterSnapshot } from '../../lib/meterBridge';
-import { CONVERT_HEARING, CONVERT_NONE, CONVERT_READING, DROP_NONE } from '../../lib/meterBridge';
+import { CONVERT_HEARING, CONVERT_NONE, CONVERT_READING } from '../../lib/meterBridge';
 import { resetArrangementForTest, setCanvasWidth, useArrangement } from '../../state/arrangement';
 import { absorb, resetConvertForTest, useConvert } from '../../state/convert';
 
@@ -33,6 +33,8 @@ import { Timeline } from './Timeline';
 import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../bindings/ArrangementTrack';
 import type { ArrangementView } from '../../bindings/ArrangementView';
+
+import { idleSignals } from '../../test/snapshot';
 
 const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -119,18 +121,7 @@ function snapshot(signals: Partial<MeterSnapshot['signals']>): MeterSnapshot {
     channels: [],
     overflowed: false,
     transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-    signals: {
-      seam: 0,
-      attention: 0,
-      panels: 0,
-      dropSerial: 0,
-      dropState: DROP_NONE,
-      dropX: 0,
-      dropY: 0,
-      convertState: CONVERT_NONE,
-      convertPermille: 0,
-      ...signals,
-    },
+    signals: idleSignals({ ...signals }),
   };
 }
 

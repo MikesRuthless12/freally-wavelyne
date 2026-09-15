@@ -823,18 +823,21 @@
     "formatDescription": "导出文件的格式。",
     "normalise": "标准化",
     "notBuilt": "此版本未包含",
+    "overall": "整个导出的进度",
     "sampleRate": "采样率",
     "stemPattern": "分轨命名",
     "stemPatternHint": "{{project}} 与 {{track}} 会被替换。",
     "tail": "尾音",
     "tailDescription": "结束后让混响延续多久。",
+    "thisFile": "这个文件 {{percent}}%",
     "write": {
       "master": "主输出",
       "midi": "MIDI",
       "stems": "分轨"
     },
     "writes": "导出内容",
-    "writesNothing": "未选择任何内容，不会写入文件。"
+    "writesNothing": "未选择任何内容，不会写入文件。",
+    "writing": "正在写第 {{file}} 个文件，共 {{files}} 个"
   },
   "folders": {
     "filter": "筛选此文件夹",
@@ -1133,6 +1136,7 @@
     "saveAs": "另存为…",
     "saveAsDefault": "保存为默认会话",
     "sessionCard": "会话卡片…",
+    "timelapse": "导出延时记录…",
     "undo": "撤销{{gesture}}",
     "undoPlain": "撤销",
     "unsaved": "未保存的改动",
@@ -1224,6 +1228,11 @@
     "kumiteStart": "开始对战",
     "kumiteStop": "结束对战",
     "leave": "离开房间",
+    "link": {
+      "down": "已断开",
+      "open": "已连接",
+      "wobbling": "不稳定"
+    },
     "make": "创建房间码",
     "mediaGap": {
       "insecureContext": "此已安装版本未运行在安全上下文中，因此摄像头和麦克风对它关闭。这是打包问题，不是你电脑的问题。",
@@ -1280,12 +1289,12 @@
     "unverified": "名字由使用者自己输入，Wavelyne 无法核实。",
     "voiceBudget": "语音上行约 {{up}} kbps，下行相同。",
     "voiceProblem": {
-      "refused": "Wavelyne 被拒绝使用麦克风。请允许后再次点击讲话。",
-      "noDevice": "在这台电脑上未找到麦克风。",
       "inUse": "另一个程序正在占用麦克风。请关闭后重试。",
-      "unsupported": "这里没有麦克风能满足房间的要求。",
+      "noDevice": "在这台电脑上未找到麦克风。",
+      "refused": "Wavelyne 被拒绝使用麦克风。请允许后再次点击讲话。",
       "unavailable": "此版本完全无法访问麦克风。这是已安装应用的问题，不是你电脑的问题。",
-      "unknown": "无法打开麦克风，且原因不是此版本能识别的。"
+      "unknown": "无法打开麦克风，且原因不是此版本能识别的。",
+      "unsupported": "这里没有麦克风能满足房间的要求。"
     },
     "you": "你"
   },
@@ -1435,6 +1444,37 @@
     "light": "浅色",
     "system": "跟随系统",
     "toggle": "切换主题"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "第一段音频落位",
+      "firstDevice": "装上第一个设备",
+      "firstGroupClip": "编组总线上的第一个片段",
+      "firstMidiClip": "第一段 MIDI 落位",
+      "firstMixerTouch": "开始混音",
+      "roomOpened": "有别人加入",
+      "sessionStart": "会话开始"
+    },
+    "chapters": "章节",
+    "close": "关闭",
+    "derived": "你工作时什么都没有录制。导出时，每一帧都会从编辑历史重新生成，所以对一个谁都没想到要录的会话同样有效。",
+    "export": "导出",
+    "frames_other": "{{count}} 帧",
+    "includeChapters": "在旁边写出章节列表",
+    "length": "时长",
+    "noChapters": "这个会话里还没有任何东西标记出章节。",
+    "notAVideo": "这是动态 PNG，不是视频。它能在任何浏览器里播放，Discord 也会预览，但无法上传到 YouTube 或 TikTok，而且文件很大。",
+    "rate": "每秒帧数",
+    "saved": "已保存。",
+    "savedWithChapters": "已保存，章节列表就在旁边。",
+    "seconds_other": "{{count}} 秒",
+    "size": "画面尺寸",
+    "sizeLarge": "大 — 1280 × 720",
+    "sizeSmall": "小 — 640 × 360",
+    "title": "会话延时记录",
+    "tooShort": "这个会话太短，做不了延时记录。先做几处编辑吧。",
+    "willWrite": "将写出",
+    "working": "正在从你的编辑重新生成每一帧…"
   },
   "tool": {
     "blade": "切割",

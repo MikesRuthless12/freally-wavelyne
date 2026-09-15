@@ -824,18 +824,21 @@
     "formatDescription": "Als was ein Bounce geschrieben wird.",
     "normalise": "Normalisieren",
     "notBuilt": "nicht in diesem Build",
+    "overall": "Wie weit der gesamte Export ist",
     "sampleRate": "Abtastrate",
     "stemPattern": "Stem-Namen",
     "stemPatternHint": "{{project}} und {{track}} werden eingesetzt.",
     "tail": "Ausklang",
     "tailDescription": "Wie lange der Hall über das Ende hinaus klingen darf.",
+    "thisFile": "Diese Datei {{percent}} %",
     "write": {
       "master": "Master",
       "midi": "MIDI",
       "stems": "Stems"
     },
     "writes": "Was geschrieben wird",
-    "writesNothing": "Nichts ausgewählt — ein Bounce würde keine Dateien schreiben."
+    "writesNothing": "Nichts ausgewählt — ein Bounce würde keine Dateien schreiben.",
+    "writing": "Datei {{file}} von {{files}} wird geschrieben"
   },
   "folders": {
     "filter": "Diesen Ordner filtern",
@@ -1134,6 +1137,7 @@
     "saveAs": "Speichern unter…",
     "saveAsDefault": "Als Standardsitzung speichern",
     "sessionCard": "Session-Karte…",
+    "timelapse": "Zeitraffer exportieren…",
     "undo": "{{gesture}} rückgängig",
     "undoPlain": "Rückgängig",
     "unsaved": "ungespeicherte Änderungen",
@@ -1225,6 +1229,11 @@
     "kumiteStart": "Battle starten",
     "kumiteStop": "Battle beenden",
     "leave": "Raum verlassen",
+    "link": {
+      "down": "Getrennt",
+      "open": "Verbunden",
+      "wobbling": "Wackelt"
+    },
     "make": "Raumcode erstellen",
     "mediaGap": {
       "insecureContext": "Diese installierte Version läuft nicht in einem sicheren Kontext, daher sind Kamera und Mikrofon für sie geschlossen. Das ist ein Verpackungsproblem, nicht eines deines Computers.",
@@ -1281,12 +1290,12 @@
     "unverified": "Namen werden von den Nutzenden selbst eingetippt. Wavelyne kann sie nicht prüfen.",
     "voiceBudget": "Sprache kostet etwa {{up}} kbit/s hoch und ebenso viel herunter.",
     "voiceProblem": {
-      "refused": "Wavelyne wurde das Mikrofon verweigert. Erlaube es und drücke erneut auf Sprechen.",
-      "noDevice": "Auf diesem Computer wurde kein Mikrofon gefunden.",
       "inUse": "Ein anderes Programm belegt das Mikrofon. Schließe es und versuche es erneut.",
-      "unsupported": "Kein Mikrofon hier kann, was ein Raum braucht.",
+      "noDevice": "Auf diesem Computer wurde kein Mikrofon gefunden.",
+      "refused": "Wavelyne wurde das Mikrofon verweigert. Erlaube es und drücke erneut auf Sprechen.",
       "unavailable": "Diese Version erreicht überhaupt kein Mikrofon. Das liegt an der installierten Anwendung, nicht an deinem Computer.",
-      "unknown": "Das Mikrofon konnte nicht geöffnet werden, und der Grund war keiner, den diese Version kennt."
+      "unknown": "Das Mikrofon konnte nicht geöffnet werden, und der Grund war keiner, den diese Version kennt.",
+      "unsupported": "Kein Mikrofon hier kann, was ein Raum braucht."
     },
     "you": "Du"
   },
@@ -1438,6 +1447,39 @@
     "light": "Hell",
     "system": "System",
     "toggle": "Erscheinungsbild wechseln"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Das erste Audio landet",
+      "firstDevice": "Das erste Gerät kommt dazu",
+      "firstGroupClip": "Der erste Clip auf einem Gruppenbus",
+      "firstMidiClip": "Der erste MIDI-Part landet",
+      "firstMixerTouch": "Das Mischen beginnt",
+      "roomOpened": "Jemand anderes kommt dazu",
+      "sessionStart": "Die Session beginnt"
+    },
+    "chapters": "Kapitel",
+    "close": "Schließen",
+    "derived": "Während der Arbeit wurde nichts aufgezeichnet. Jedes Bild wird beim Export aus deinem Bearbeitungsverlauf neu aufgebaut — das funktioniert also auch für eine Session, an deren Aufnahme niemand gedacht hat.",
+    "export": "Exportieren",
+    "frames_one": "{{count}} Bild",
+    "frames_other": "{{count}} Bilder",
+    "includeChapters": "Kapitelliste daneben schreiben",
+    "length": "Länge",
+    "noChapters": "In dieser Session markiert noch nichts ein Kapitel.",
+    "notAVideo": "Das ist ein animiertes PNG, kein Video. Es läuft in jedem Browser und wird in Discord als Vorschau angezeigt, lässt sich aber nicht bei YouTube oder TikTok hochladen, und die Datei ist groß.",
+    "rate": "Bilder pro Sekunde",
+    "saved": "Gespeichert.",
+    "savedWithChapters": "Gespeichert, mit der Kapitelliste daneben.",
+    "seconds_one": "{{count}} Sekunde",
+    "seconds_other": "{{count}} Sekunden",
+    "size": "Bildgröße",
+    "sizeLarge": "Groß — 1280 × 720",
+    "sizeSmall": "Klein — 640 × 360",
+    "title": "Zeitraffer der Session",
+    "tooShort": "Diese Session ist zu kurz für einen Zeitraffer. Nimm erst ein paar Änderungen vor.",
+    "willWrite": "Wird geschrieben",
+    "working": "Jedes Bild wird aus deinen Änderungen neu aufgebaut…"
   },
   "tool": {
     "blade": "Schneiden",

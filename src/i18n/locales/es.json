@@ -825,18 +825,21 @@
     "formatDescription": "Cómo se escribe una mezcla.",
     "normalise": "Normalizar",
     "notBuilt": "no está en esta versión",
+    "overall": "Cuánto llevas de toda la exportación",
     "sampleRate": "Frecuencia de muestreo",
     "stemPattern": "Nombres de pistas",
     "stemPatternHint": "{{project}} y {{track}} se sustituyen.",
     "tail": "Cola",
     "tailDescription": "Cuánto tiempo dejar sonar la reverberación tras el final.",
+    "thisFile": "Este archivo {{percent}} %",
     "write": {
       "master": "Máster",
       "midi": "MIDI",
       "stems": "Pistas"
     },
     "writes": "Qué escribir",
-    "writesNothing": "No hay nada seleccionado: no se escribiría ningún archivo."
+    "writesNothing": "No hay nada seleccionado: no se escribiría ningún archivo.",
+    "writing": "Escribiendo el archivo {{file}} de {{files}}"
   },
   "folders": {
     "filter": "Filtrar esta carpeta",
@@ -1135,6 +1138,7 @@
     "saveAs": "Guardar como…",
     "saveAsDefault": "Guardar como sesión predeterminada",
     "sessionCard": "Tarjeta de sesión…",
+    "timelapse": "Exportar timelapse…",
     "undo": "Deshacer {{gesture}}",
     "undoPlain": "Deshacer",
     "unsaved": "cambios sin guardar",
@@ -1226,6 +1230,11 @@
     "kumiteStart": "Empezar una batalla",
     "kumiteStop": "Terminar la batalla",
     "leave": "Salir de la sala",
+    "link": {
+      "down": "Desconectado",
+      "open": "Conectado",
+      "wobbling": "Inestable"
+    },
     "make": "Crear un código de sala",
     "mediaGap": {
       "insecureContext": "Esta versión instalada no se ejecuta en un contexto seguro, así que la cámara y el micrófono le están cerrados. Es un problema de empaquetado, no de tu equipo.",
@@ -1282,12 +1291,12 @@
     "unverified": "Los nombres los escribe quien los usa. Wavelyne no puede comprobarlos.",
     "voiceBudget": "La voz cuesta unos {{up}} kbps de subida y lo mismo de bajada.",
     "voiceProblem": {
-      "refused": "Se le denegó el micrófono a Wavelyne. Permítelo y pulsa Hablar otra vez.",
-      "noDevice": "No se encontró ningún micrófono en este equipo.",
       "inUse": "Otro programa está usando el micrófono. Ciérralo e inténtalo de nuevo.",
-      "unsupported": "Ningún micrófono de aquí puede hacer lo que una sala necesita.",
+      "noDevice": "No se encontró ningún micrófono en este equipo.",
+      "refused": "Se le denegó el micrófono a Wavelyne. Permítelo y pulsa Hablar otra vez.",
       "unavailable": "Esta versión no puede acceder a ningún micrófono. Es un problema de la aplicación instalada, no de tu equipo.",
-      "unknown": "No se pudo abrir el micrófono, y el motivo no es uno que esta versión reconozca."
+      "unknown": "No se pudo abrir el micrófono, y el motivo no es uno que esta versión reconozca.",
+      "unsupported": "Ningún micrófono de aquí puede hacer lo que una sala necesita."
     },
     "you": "Tú"
   },
@@ -1441,6 +1450,41 @@
     "light": "Claro",
     "system": "Sistema",
     "toggle": "Cambiar tema"
+  },
+  "timelapse": {
+    "chapter": {
+      "firstAudioClip": "Llega el primer audio",
+      "firstDevice": "Entra el primer dispositivo",
+      "firstGroupClip": "El primer clip en un bus de grupo",
+      "firstMidiClip": "Llega la primera parte MIDI",
+      "firstMixerTouch": "Empieza la mezcla",
+      "roomOpened": "Se une otra persona",
+      "sessionStart": "Empieza la sesión"
+    },
+    "chapters": "Capítulos",
+    "close": "Cerrar",
+    "derived": "No se grabó nada mientras trabajabas. Cada fotograma se reconstruye a partir de tu historial de edición al exportar, así que esto funciona incluso para una sesión que nadie pensó en grabar.",
+    "export": "Exportar",
+    "frames_many": "{{count}} fotogramas",
+    "frames_one": "{{count}} fotograma",
+    "frames_other": "{{count}} fotogramas",
+    "includeChapters": "Escribir la lista de capítulos al lado",
+    "length": "Duración",
+    "noChapters": "Todavía nada de esta sesión marca un capítulo.",
+    "notAVideo": "Esto es un PNG animado, no un vídeo. Se reproduce en cualquier navegador y Discord lo previsualiza, pero no se puede subir a YouTube ni a TikTok, y el archivo es grande.",
+    "rate": "Fotogramas por segundo",
+    "saved": "Guardado.",
+    "savedWithChapters": "Guardado, con la lista de capítulos al lado.",
+    "seconds_many": "{{count}} segundos",
+    "seconds_one": "{{count}} segundo",
+    "seconds_other": "{{count}} segundos",
+    "size": "Tamaño del fotograma",
+    "sizeLarge": "Grande — 1280 × 720",
+    "sizeSmall": "Pequeño — 640 × 360",
+    "title": "Timelapse de la sesión",
+    "tooShort": "Esta sesión es demasiado corta para hacer un timelapse. Haz unas cuantas ediciones primero.",
+    "willWrite": "Se escribirá",
+    "working": "Reconstruyendo cada fotograma a partir de tus ediciones…"
   },
   "tool": {
     "blade": "Cortar",

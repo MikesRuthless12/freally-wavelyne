@@ -27,20 +27,54 @@ application. That means:
 | **Passphrase** | None. The protection is the secret store, which is how a key used unattended by CI has to work. |
 | **Fingerprint** | The key's own id is in the first line of `packaging/secrets/wavelyne-updater.key.pub` — use it to tell two keys apart, never the filename. |
 
-### ⛔ Three things the owner has to do, once
+### ⛔⛔ OWNER'S DECISION, 2026-09-15: THE KEY STAYS ON THIS MACHINE
+
+**It is NOT going into GitHub as `TAURI_SIGNING_PRIVATE_KEY`.**
+
+▶ **What that buys:** the private half exists in exactly two places — this
+machine and the owner's backup — and nothing on GitHub can be made to print it.
+A repository secret is not readable through the UI, but it *is* readable by any
+workflow that runs, which means by any change to a workflow file.
+
+⛔ **What it costs, and it is a real cost:** a release that carries updater
+artifacts can no longer be built by CI. It is built **here**, with
+`npm run release:local`, and the artifacts are uploaded to the release
+afterwards. ⚠ `release.yml` still reads the secret, so **as written it will fail
+at its first step** until somebody either sets the secret or changes the workflow
+to publish artifacts built elsewhere. That is the honest state of it, and it is
+written here rather than discovered on release day.
+
+⚠ **Verified 2026-09-15 rather than assumed:** the repository has **zero**
+secrets (`gh api …/actions/secrets`), the key is ignored by **two** rules
+(`.gitignore` lines 83 and 86), `git log --all -- packaging/secrets/*` is empty
+so it has **never** been committed, and the public key in
+`src-tauri/tauri.conf.json` is byte-identical to `wavelyne-updater.key.pub`.
+▶ `scripts/secrets-stay-local.test.mjs` is the gate, and it asks **git** rather
+than reading `.gitignore` and reasoning about it.
+
+### ⛔ The one thing the owner still has to do
 
 1. **Back the private key up somewhere that is not this machine.** A password
    manager entry holding the file's contents is enough. ⚠ Do it before the first
    release, not after — the first release is what makes the key irreplaceable.
-2. **Add it to GitHub as the repository secret `TAURI_SIGNING_PRIVATE_KEY`**,
-   with the file's **whole contents** as the value (both lines). The release
-   workflow reads exactly that name.
-   ```
-   gh secret set TAURI_SIGNING_PRIVATE_KEY < packaging/secrets/wavelyne-updater.key
-   ```
-3. **Leave `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` unset**, or set it to an empty
-   string. The key has no passphrase; a workflow that passes a wrong one fails
-   with a signing error that does not say which of the two is wrong.
+
+⚠ **`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is set to an empty string, not left
+unset**, by `scripts/release-local.mjs`. The key has no passphrase, and Tauri
+**prompts interactively** when the variable is absent — which hangs a scripted
+build for ever with no output saying why.
+
+### ✅ Building the signed release, here
+
+```
+npm run release:local
+```
+
+⛔ It refuses before compiling anything if the key is missing, and refuses if
+the public key in `tauri.conf.json` is not the one the private key belongs to —
+a build signed with the wrong key produces artifacts that look perfect and that
+no installed copy will ever accept. ⚠ The key is read into a variable, put in
+the child's environment, and never printed, logged or written anywhere; the child
+inherits stdio so nothing buffers its output.
 
 ### ⚠ Why local builds do not need any of this
 

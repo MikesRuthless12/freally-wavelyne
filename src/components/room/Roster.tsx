@@ -32,7 +32,19 @@ import { displayName, peerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 import { mutePeer, useCapture } from '../../state/capture';
 
+import type { LinkState } from '../../lib/room/peer';
 import type { Member } from '../../state/room';
+
+/**
+ * ⛔ **A record, not a template literal.** A fourth link state must be a
+ * compile error here, not a raw key drawn into somebody's roster — the rule
+ * `SCALE_KEYS` and `CHAPTER_KEYS` both follow, for the same reason.
+ */
+const LINK_KEYS: Record<LinkState, string> = {
+  open: 'room.link.open',
+  wobbling: 'room.link.wobbling',
+  down: 'room.link.down',
+};
 
 export function Roster({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
@@ -73,6 +85,30 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
             <span className="wavelyne-roster-name">{displayName(member)}</span>
             {/* ⚠ Index 0 is always this machine — see `withColours`. */}
             {index === 0 ? <span className="wavelyne-roster-you">{t('room.you')}</span> : null}
+            {/*
+              ⛔⛔ **WHAT THEIR LINK IS DOING** — Open / Wobbling / Down.
+
+              ▶ Owner's instruction: *build the REPORTING, not a re-dial.* Before
+              this, nothing in the product listened to any ICE state at all, so a
+              producer whose collaborator's network died went on seeing them here
+              — with a frozen cursor — for the rest of the session.
+
+              ⛔ **A WORD, not only a colour.** Part D: never colour or shape
+              alone. ⚠ And only for a link that is not open: a row that announced
+              *"Open"* beside every healthy peer would make the one word that
+              matters harder to see, not easier.
+
+              ⚠ Index 0 is this machine, which has no connection to itself.
+            */}
+            {index > 0 && member.link !== 'open' ? (
+              <span
+                className="wavelyne-roster-link"
+                data-link={member.link}
+                data-testid={`room-link-${member.id}`}
+              >
+                {t(LINK_KEYS[member.link])}
+              </span>
+            ) : null}
             {/*
               ⛔⛔ **SILENCE ONE PERSON — TASK-109, and it is a LOCAL act.**
 
