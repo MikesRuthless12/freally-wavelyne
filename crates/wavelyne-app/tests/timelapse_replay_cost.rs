@@ -116,7 +116,10 @@ fn cost(project: &Project, frames: u32) -> std::time::Duration {
     let written = write(project, options, &[], &path);
     let took = started.elapsed();
     let _ = std::fs::remove_file(&path);
-    assert!(written.is_ok(), "the cost run must actually write something");
+    assert!(
+        written.is_ok(),
+        "the cost run must actually write something"
+    );
     took
 }
 
@@ -208,7 +211,10 @@ fn the_derivation_does_not_touch_the_callers_project() {
 
     let _ = plan(project, TimelapseOptions::default());
     let mut path = std::env::temp_dir();
-    path.push(format!("wavelyne-timelapse-view-{}.png", std::process::id()));
+    path.push(format!(
+        "wavelyne-timelapse-view-{}.png",
+        std::process::id()
+    ));
     let _ = write(
         project,
         TimelapseOptions {

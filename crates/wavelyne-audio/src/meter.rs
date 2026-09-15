@@ -209,7 +209,16 @@ pub struct Signals {
     /// *"a bar at 40 % during a 24-stem bounce is ambiguous between 'most of the
     /// way through this stem' and 'most of the way through the job', and those
     /// are twenty minutes apart."* The overall figure is derived from this and
-    /// the two above — by `Bouncing::overall_fraction`, in one place.
+    /// the two above.
+    ///
+    /// ⚠ **There are TWO implementations of that derivation, on purpose, and
+    /// this comment used to claim there was one.** `Bouncing::overall_fraction`
+    /// in Rust and `overallFraction` in `src/state/exporting.ts` — because the
+    /// courier carries numbers and the page has to turn them into a bar without
+    /// a round trip. ⛔ `the two agree` in `exportsection.test.tsx` drives the
+    /// same cases through both so they cannot drift; that test is what makes the
+    /// duplication safe, not the claim that it does not exist. ▶ Found by
+    /// `/code-review`.
     pub export_permille: u32,
 }
 

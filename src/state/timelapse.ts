@@ -66,6 +66,8 @@ export const useTimelapse = create<TimelapseStore>(() => ({
 
 /** Test seam. */
 export function resetTimelapseForTest(): void {
+  // ⚠ The serial too, or a test's stale reply lands in the next one.
+  planSerial = 0;
   useTimelapse.setState({
     open: false,
     plan: null,
@@ -114,8 +116,26 @@ export async function setTimelapseOptions(change: Partial<TimelapseOptions>): Pr
   await readPlan(options);
 }
 
+/**
+ * ⛔ **Which plan request is the current one.**
+ *
+ * ▶ Found by `/code-review`: every option change fires a `timelapse_plan` that
+ * replays the whole operation log, and the replies were applied unconditionally.
+ * On a long session a producer changing Length and then Rate within a second got
+ * the SLOWER first reply landing last — so the dialog's frame count, and the
+ * `exportable` flag the Export button reads, described the **previous** options.
+ *
+ * ⚠ Module state rather than store state: nothing renders it, and a serial in
+ * the store would redraw the dialog on every request.
+ */
+let planSerial = 0;
+
 async function readPlan(options: TimelapseOptions): Promise<void> {
+  planSerial += 1;
+  const mine = planSerial;
   const plan = await callBackend<TimelapsePlan>('timelapse_plan', { options });
+  // ⛔ **A reply that has been overtaken is dropped, not applied.**
+  if (mine !== planSerial) return;
   useTimelapse.setState({ plan: plan ?? null });
 }
 

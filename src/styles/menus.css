@@ -62,7 +62,7 @@
   padding: 0 var(--space-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
@@ -105,7 +105,7 @@
 /* ⚠ Disabled is dimmed **and** loses its pointer, so "why is nothing
  * happening" cannot be the question. */
 .wavelyne-menu-popover > button:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: default;
 }
 
@@ -117,7 +117,7 @@
 
 .wavelyne-menu-heading {
   padding: var(--space-2) var(--space-2) var(--space-1);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -126,7 +126,7 @@
 
 .wavelyne-menu-note {
   padding: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   white-space: normal;
 }
@@ -190,7 +190,7 @@
 .wavelyne-recent-path {
   overflow: hidden;
   max-width: 100%;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   white-space: nowrap;
   /* ⚠ The *start* is what gets clipped, because the end of a path is the part
@@ -201,7 +201,7 @@
 }
 
 .wavelyne-recent-when {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
@@ -222,7 +222,7 @@
  * recent projects and a blank rectangle reads as a bug. */
 .wavelyne-recent-empty {
   padding: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: normal;
 }
@@ -268,7 +268,7 @@
 }
 
 .wavelyne-recovery-note {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 

@@ -91,7 +91,7 @@
  */
 .wavelyne-room-contacted,
 .wavelyne-room-servers {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   margin: 0;
@@ -154,7 +154,7 @@
 }
 
 .wavelyne-roster-count {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
 }
 
@@ -197,7 +197,7 @@
 }
 
 .wavelyne-roster-you {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
@@ -234,7 +234,7 @@
  * a disclosure that appears only sometimes is one nobody learns to trust.
  */
 .wavelyne-roster-unverified {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
@@ -323,7 +323,7 @@
 }
 
 .wavelyne-chat-note {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
@@ -369,7 +369,7 @@
 }
 
 .wavelyne-room-needed-why {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
@@ -416,12 +416,12 @@
 }
 
 .wavelyne-room-needed-near {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
 .wavelyne-room-needed-more {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
 }
@@ -445,7 +445,7 @@
    ⚠ There is one left: the "not derived yet" case went with the `derived` flag,
    which could not vary once the derivation always ran. */
 .wavelyne-split-sheet-empty {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
   max-width: 46ch;
@@ -469,7 +469,7 @@
 }
 
 .wavelyne-split-sheet-parts {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -527,7 +527,7 @@
 /* ⚠ Live and not-live are the same size and position, so the line does not
    jump under a producer's eye while they hold a key. */
 .wavelyne-voice-talking {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
 }
@@ -547,7 +547,7 @@
 }
 
 .wavelyne-voice-budget {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   margin: 0;
 }
@@ -561,7 +561,7 @@
   background: none;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: pointer;
   font-size: var(--text-micro);
   margin-inline-start: auto;
@@ -632,7 +632,7 @@
 /* ⛔ A limit somebody chose, drawn where the control would be — see
    `screenShareIsOut`. */
 .wavelyne-voice-outofreach {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
@@ -685,7 +685,7 @@
 }
 
 .wavelyne-takeover-hint {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
 }
@@ -792,7 +792,7 @@
  */
 .wavelyne-kumite-rule,
 .wavelyne-kumite-hint {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
 }
@@ -839,7 +839,7 @@
 }
 
 .wavelyne-kumite-bars {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-small);
 }
@@ -852,13 +852,13 @@
  * conversation about money.
  */
 .wavelyne-split-sheet-counts {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-small);
 }
 
 .wavelyne-split-sheet-caveat {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
 }

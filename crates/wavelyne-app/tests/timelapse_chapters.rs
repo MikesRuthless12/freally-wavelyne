@@ -15,7 +15,7 @@
 
 use std::collections::BTreeSet;
 
-use wavelyne_app::timelapse::{derive_chapters, ChapterCause};
+use wavelyne_app::timelapse::{derive_chapters, plan, ChapterCause, TimelapseOptions};
 use wavelyne_project::id::AuthorId;
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{Device, DeviceChain, DeviceKind, Domain, Track, TrackKind};
@@ -301,5 +301,103 @@ fn no_two_causes_share_a_label_key() {
         keys.len(),
         ChapterCause::ALL.len(),
         "two causes sharing a key would draw as one chapter twice"
+    );
+}
+
+// ── ⛔ What `/code-review` found, as gates ──────────────────────────────────
+
+#[test]
+fn a_clip_gain_drag_is_not_the_start_of_mixing() {
+    // ⛔⛔ **`ops::set_clip_gain` stamps `OpKind::Mix` too.** ▶ Found by
+    // `/code-review`: the first derivation asked only for the kind, so a
+    // producer dragging a CLIP's gain in the arrangement raised
+    // *"The mixing starts"* without having touched a mixer control — and
+    // `FirstMixerTouch`'s own doc says "a fader, pan, mute, solo, arm or
+    // monitor moved".
+    let mut take = scripted();
+    let clip = take
+        .project
+        .tracks()
+        .into_iter()
+        .find_map(|track| take.project.clips_on(track.id).first().map(|clip| clip.id))
+        .expect("the scripted session has a clip");
+
+    take.commit(ops::set_clip_gain(clip, -3.0));
+    assert!(
+        !take.causes().contains(&ChapterCause::FirstMixerTouch),
+        "a clip's own gain is not the mixer: {:?}",
+        take.causes()
+    );
+
+    // ⚠ And the real thing still does raise it, or the narrowing would have
+    // turned the chapter off entirely — which no other assertion here would see.
+    let track = take.project.tracks()[0].id;
+    take.commit(ops::set_track_gain(track, -6.0));
+    assert!(
+        take.causes().contains(&ChapterCause::FirstMixerTouch),
+        "a fader moved and the chapter did not fire"
+    );
+}
+
+#[test]
+fn a_clock_that_goes_backwards_mid_log_does_not_truncate_the_session() {
+    // ⛔⛔ **The log is ordered by LAMPORT, not by wall clock**, and in a room the
+    // peers' clocks differ — so an operation in the middle can carry a stamp
+    // later than the last one's.
+    //
+    // ▶ Found by `/code-review`. `span_of` took `first` and `last` only, so a
+    // late middle stamp put the span's end BEFORE that operation: the frame
+    // loop never advanced past it, and it and every operation after it were
+    // silently never applied. The export stopped mid-session and the last frame
+    // was not the finished project.
+    let mut take = Take::new();
+    let audio = Track::new(TrackKind::Audio, "Vox");
+    let audio_id = audio.id;
+    take.commit(ops::add_track(audio));
+
+    // ⚠ A peer whose clock is an hour fast, in the MIDDLE of the log.
+    take.now += 3_600_000;
+    let guest = AuthorId::new();
+    take.commit_as(guest, ops::rename_track(audio_id, "Theirs"));
+
+    // ⚠ …and then the local machine carries on at its own, earlier, time.
+    take.now -= 3_600_000;
+    take.commit(ops::add_clip(ops::blank_clip(audio_id, 0, 960, "Line")));
+
+    let operations = take.project.log().operations();
+    let latest = operations
+        .iter()
+        .map(|operation| operation.timestamp)
+        .max()
+        .expect("the log has operations");
+    let last = operations.last().expect("the log has operations").timestamp;
+    assert!(
+        latest > last,
+        "the fixture must really have a late stamp in the middle, or this proves nothing"
+    );
+
+    let earliest = operations
+        .iter()
+        .map(|operation| operation.timestamp)
+        .min()
+        .expect("the log has operations");
+
+    // ⛔⛔ **THE ASSERTION THAT SEPARATES THE TWO IMPLEMENTATIONS.**
+    //
+    // ⚠ The first version of this test checked that every chapter's `through`
+    // was inside 0..=1 — and it **passed against the broken code**, because
+    // `through` is `.clamp(0.0, 1.0)`. A clamp absorbs exactly the error the
+    // test was written to find. ▶ Trap 17, found by running it against the old
+    // implementation.
+    //
+    // ⛔ The span is what the frame loop walks. With `first`/`last` only it is
+    // 2 000 ms here and the fast peer's operation sits an hour past its end — so
+    // `while operations[next].timestamp <= at` stalls on it and never applies it
+    // OR the clip that follows. With every stamp considered it is the real span.
+    let planned = plan(&take.project, TimelapseOptions::default());
+    assert_eq!(
+        planned.session_ms,
+        latest - earliest,
+        "the session's span must cover every operation in it, not just the first and the last"
     );
 }

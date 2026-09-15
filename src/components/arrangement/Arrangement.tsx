@@ -485,10 +485,21 @@ export function Arrangement() {
             const tick = Math.round(atTick());
             const here = view.markers.find((marker) => marker.tick === tick);
             if (here === undefined) {
-              void addMarker(
-                tick,
-                t('arrangement.markerName', { number: view.markers.length + 1 }),
-              );
+              // ⛔ **The highest number in use plus one, not the count.**
+              //
+              // ▶ Found by `/code-review`, and it is the REMOVE half that
+              // exposed it: add Marker 1 and Marker 2, take Marker 1 off, add
+              // another — the count is 1, so the new one was called "Marker 2"
+              // as well, and the timeline carried two markers with one name.
+              //
+              // ⚠ Reads the trailing number out of whatever the marker is
+              // called, so a marker a producer renamed by hand does not reset
+              // the sequence.
+              const highest = view.markers.reduce((top, marker) => {
+                const found = /(\d+)\s*$/u.exec(marker.name);
+                return Math.max(top, found === null ? 0 : Number(found[1]));
+              }, 0);
+              void addMarker(tick, t('arrangement.markerName', { number: highest + 1 }));
             } else {
               void removeMarker(here.tick);
             }

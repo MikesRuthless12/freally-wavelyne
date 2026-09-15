@@ -391,7 +391,29 @@ pub fn derive_chapters(
             note(ChapterCause::RoomOpened, &mut said);
         }
 
-        if operation.kind.coalesces() && operation.kind == wavelyne_project::op::OpKind::Mix {
+        // ⚠ **`OpKind::Mix` is the closest the log gets, and it is not exact.**
+        // ▶ Found by `/code-review`: `ops::set_clip_gain` also stamps `Mix`, so a
+        // producer dragging a CLIP's gain in the arrangement raises this chapter
+        // without having touched a mixer control. ⛔ Narrowed to the targets a
+        // mixer strip actually writes — a track's own fields and the master — so
+        // a clip edit no longer counts. A `ClipField::GainDb` edit is a clip
+        // edit whatever kind it carries.
+        //
+        // ⚠ The redundant `kind.coalesces() &&` that used to be here was always
+        // true when the second half was: `coalesces()` is
+        // `matches!(self, Mix | EditDeviceParam)`.
+        if operation.kind == wavelyne_project::op::OpKind::Mix
+            && operation.edits.iter().any(|edit| {
+                matches!(
+                    edit.target,
+                    Target::TrackField { .. }
+                        | Target::Track { .. }
+                        | Target::ProjectField {
+                            field: ProjectField::MasterChain
+                        }
+                )
+            })
+        {
             note(ChapterCause::FirstMixerTouch, &mut said);
         }
 
@@ -467,14 +489,27 @@ fn touched_chain_devices(project: &Project, operation: &Operation) -> usize {
         .sum()
 }
 
-/// The first and last timestamps in the log.
+/// ⛔ **The earliest and latest timestamps ANYWHERE in the log.**
+///
+/// ⛔⛔ **Every operation, not the first and the last.** ▶ Found by
+/// `/code-review`. The log is ordered by **lamport stamp, not by wall clock**,
+/// and in a room the peers' clocks differ — so an operation in the MIDDLE can
+/// carry a stamp later than the last one's. The first version took
+/// `first.min(last)` and `first.max(last)`, and with such an operation present
+/// the frame loop's `while operations[next].timestamp <= at` never advanced past
+/// it: that operation and **every operation after it** were silently never
+/// applied. The animation stopped mid-session and the final frame was not the
+/// finished project — contradicting the loop's own comment.
+///
+/// ⚠ One pass over stamps that are already in memory. A session long enough for
+/// this to cost anything is one where the replay dominates by orders of
+/// magnitude.
 fn span_of(operations: &[Operation]) -> Option<(i64, i64)> {
-    let first = operations.first()?.timestamp;
-    let last = operations.last()?.timestamp;
-    // ⚠ `min`/`max` rather than assuming order: the stamps are wall clocks and
-    // a wall clock goes backwards twice a year. The log's ORDER is the lamport
-    // stamp and that is not in question; the span is not an ordering.
-    Some((first.min(last), first.max(last)))
+    let mut stamps = operations.iter().map(|operation| operation.timestamp);
+    let first = stamps.next()?;
+    Some(stamps.fold((first, first), |(low, high), at| {
+        (low.min(at), high.max(at))
+    }))
 }
 
 /// ⛔ **What the dialog shows before the producer commits to writing anything.**
@@ -727,7 +762,14 @@ impl Canvas {
         }
 
         for &(id, top, bottom, base) in &self.rows {
-            self.fill(&mut pixels, self.lane_x, top, self.lane_w, bottom - top, base);
+            self.fill(
+                &mut pixels,
+                self.lane_x,
+                top,
+                self.lane_w,
+                bottom - top,
+                base,
+            );
             let Some(track) = project.track(id) else {
                 // ⛔ **A track that does not exist YET still draws its row.**
                 // The geometry is the final project's, so an empty row is the
@@ -789,22 +831,14 @@ impl Canvas {
     /// Which column a tick falls in.
     fn column(&self, tick: u64) -> usize {
         #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-        let at = ((tick.min(self.end_tick) as f64 / self.end_tick as f64) * self.lane_w as f64)
-            as usize;
+        let at =
+            ((tick.min(self.end_tick) as f64 / self.end_tick as f64) * self.lane_w as f64) as usize;
         at.min(self.lane_w)
     }
 
     /// ⚠ Clipped, not asserted. Every caller here is in range by construction,
     /// and a rounding error at the last column must not panic in an export.
-    fn fill(
-        &self,
-        pixels: &mut [u8],
-        x: usize,
-        y: usize,
-        w: usize,
-        h: usize,
-        colour: [u8; 3],
-    ) {
+    fn fill(&self, pixels: &mut [u8], x: usize, y: usize, w: usize, h: usize, colour: [u8; 3]) {
         let x_end = (x + w).min(self.width);
         let y_end = (y + h).min(self.height);
         for row in y..y_end.min(self.height) {

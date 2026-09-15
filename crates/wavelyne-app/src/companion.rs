@@ -301,8 +301,8 @@ pub fn export(
     // any MIDI at all. ⚠ The tempo map and the README are not counted: they are
     // two small text writes and a bar that jumped for them would be noise.
     let midi_count = tracks.iter().filter(|t| t.kind == TrackKind::Midi).count();
-    let files = u32::try_from(tracks.len() + midi_count + usize::from(midi_count > 0))
-        .unwrap_or(u32::MAX);
+    let files =
+        u32::try_from(tracks.len() + midi_count + usize::from(midi_count > 0)).unwrap_or(u32::MAX);
     let at = |file: usize| u32::try_from(file).unwrap_or(u32::MAX);
 
     for (index, track) in tracks.iter().enumerate() {

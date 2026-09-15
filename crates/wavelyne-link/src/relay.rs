@@ -589,7 +589,15 @@ impl Route<'_> {
 ///
 /// # Errors
 /// [`RelayError`], one variant per reason. ⚠ Never a panic: this is the
-/// function a hostile peer reaches, and `relay_hostile` fuzzes it.
+/// function a hostile peer reaches, and `relay_hostile` in this module's own
+/// tests drives it.
+///
+/// ⚠ **That sentence used to name a fuzz target that did not exist.** ▶ Found
+/// by the TASK-141 parser audit: `grep -rn relay_hostile` over the whole tree
+/// returned **this comment and nothing else**. A coverage claim with no subject
+/// is this project's most-recorded defect shape pointed at its own documentation
+/// — and it is exactly what a later audit reads before deciding this parser is
+/// already covered. The test exists now.
 pub fn parse(raw: &str, me: &str) -> Result<Envelope, RelayError> {
     // ⛔ **Length first, before anything is split or allocated.** The same order
     // `code::decode` uses, for the same reason.
@@ -1253,5 +1261,85 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// ⛔⛔ **THE TEST `parse`'S OWN DOC PROMISED AND NOBODY HAD WRITTEN.**
+    ///
+    /// ▶ Found by the TASK-141 parser audit: `grep -rn relay_hostile` over the
+    /// whole tree returned the doc comment and **nothing else**. A claim about
+    /// coverage, with no subject, in the one place a later reader consults
+    /// before deciding this parser is already covered.
+    ///
+    /// ⚠ **Not a fuzzer — an exhaustive walk**, which is what this project can
+    /// run on every commit without a harness. Every prefix of every seed, at
+    /// every character boundary, plus every single-byte substitution from a
+    /// small hostile alphabet. ⛔ The claim is only ever *"it did not panic"*:
+    /// what a refusal SAYS is the business of the tests beside this one.
+    #[test]
+    fn relay_hostile() {
+        // ⚠ The module's own two ids, so every seed below is the real shape.
+        let me = B;
+        let them = A;
+
+        let seeds = [
+            String::new(),
+            "\n".to_owned(),
+            "\n\n\n\n".to_owned(),
+            TAG.to_owned(),
+            format!("{TAG}\n{them}\n{me}\nop\n{{}}"),
+            format!("{TAG}\n{them}\n{me}\nop\n"),
+            format!("{TAG}\n{me}\n{me}\nop\nloop"),
+            format!("{TAG}\n\n\n\n"),
+            format!("{TAG}\nNOTHEX\n{me}\nop\n{{}}"),
+            format!("{TAG}\n{them}\n{me}\n\u{1f600}\n{{}}"),
+            "GET / HTTP/1.1\r\nHost: x\r\n\r\n".to_owned(),
+            format!("{TAG}\n{them}\n{me}\nop\n{}", "\u{fffd}".repeat(64)),
+        ];
+
+        for seed in &seeds {
+            // ⚠ Every prefix, at a character boundary — a truncated message is
+            // the commonest hostile shape there is, and the one a real network
+            // produces by accident.
+            for at in 0..=seed.len() {
+                if !seed.is_char_boundary(at) {
+                    continue;
+                }
+                let _ = parse(&seed[..at], me);
+            }
+
+            // ⚠ And one byte changed, everywhere, from an alphabet of the
+            // characters this format gives meaning to.
+            for at in 0..seed.len() {
+                if !seed.is_char_boundary(at) {
+                    continue;
+                }
+                for swap in ['\n', '\0', ':', '{', '"', '\u{7f}'] {
+                    let mut mutated = String::with_capacity(seed.len() + 1);
+                    mutated.push_str(&seed[..at]);
+                    mutated.push(swap);
+                    let rest = &seed[at..];
+                    let mut chars = rest.chars();
+                    let _ = chars.next();
+                    mutated.push_str(chars.as_str());
+                    let _ = parse(&mutated, me);
+                }
+            }
+        }
+
+        // ⛔ **And the negative control.** Without it this whole test passes on a
+        // `parse` that returned `Err` for everything — trap 15, a gate that
+        // selects nothing looking exactly like one that passed.
+        let good = Envelope {
+            from: A.to_owned(),
+            to: B.to_owned(),
+            kind: Kind::Offer,
+            body: "v=0".to_owned(),
+        }
+        .write()
+        .expect("the control envelope writes");
+        assert!(
+            parse(&good, me).is_ok(),
+            "the hostile walk proves nothing if a good envelope does not parse"
+        );
     }
 }

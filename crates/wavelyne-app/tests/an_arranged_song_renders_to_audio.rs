@@ -360,7 +360,11 @@ fn a_bounce_does_not_leave_the_session_soloed() {
 /// itself, so both of its renders were narrowed and it compared a filtered
 /// result to a filtered one. ▶ `Reading` is an argument now precisely so this
 /// test can take the other branch — the type system made the gate failable.
-fn rendered(rig: &mut Rig, track: wavelyne_project::TrackId, reading: bounce::Reading) -> Vec<f32> {
+fn rendered(
+    rig: &mut Rig,
+    track: wavelyne_project::TrackId,
+    reading: bounce::Reading,
+) -> Vec<f32> {
     match bounce::render(
         &rig.project,
         &rig.mixer,

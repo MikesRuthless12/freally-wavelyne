@@ -170,8 +170,22 @@ export function Settings() {
           ))}
         </nav>
 
+        {/*
+          ⛔⛔ **`tabIndex={0}` BECAUSE THIS SCROLLS** — WCAG 2.1.1, TASK-143.
+
+          ▶ The panel is `overflow-y: auto`. A scrollable region that cannot take
+          focus can be scrolled with a mouse wheel and **not at all** from a
+          keyboard — so Settings ▸ Credits, which is a list hundreds of entries
+          long, was a surface a keyboard-only producer could read the first
+          screenful of and no more.
+
+          ⚠ Found by axe (`scrollable-region-focusable`) in a rendered window.
+          No unit test could see it: it is a fact about the computed overflow of
+          an element, not about the markup.
+        */}
         <div
           role="tabpanel"
+          tabIndex={0}
           aria-label={t(active.labelKey)}
           data-testid={`settings-panel-${section}`}
           className="wavelyne-settings-panel"

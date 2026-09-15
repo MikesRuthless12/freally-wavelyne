@@ -42,7 +42,7 @@
 /* ⛔ **Disabled, not hidden** — § 2 rule 4. It stays in place and stays the same
    size, so the name between the arrows never shifts when an end is reached. */
 .wavelyne-explorer-arrow:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: default;
 }
 
@@ -98,7 +98,7 @@
 
 .wavelyne-browser-pack[data-verdict='probably'],
 .wavelyne-browser-pack[data-verdict='alone'] {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 .wavelyne-browser-pack[data-verdict='differs'] {

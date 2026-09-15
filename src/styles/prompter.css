@@ -86,7 +86,7 @@
 .wavelyne-prompter-line {
   margin: 0;
   overflow: hidden;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: inherit;
   line-height: 1.35;
   text-overflow: ellipsis;

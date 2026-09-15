@@ -15,8 +15,8 @@
 use std::path::Path;
 
 use wavelyne_app::timelapse::{
-    chapter_list_path, plan, write, FrameSize, TimelapseError, TimelapseOptions, MAX_FRAMES,
-    MAX_FPS, MAX_SECONDS,
+    chapter_list_path, plan, write, FrameSize, TimelapseError, TimelapseOptions, MAX_FPS,
+    MAX_FRAMES, MAX_SECONDS,
 };
 use wavelyne_project::id::AuthorId;
 use wavelyne_project::track::{Track, TrackKind};
@@ -72,7 +72,10 @@ struct Scratch(std::path::PathBuf);
 impl Scratch {
     fn new(name: &str) -> Self {
         let mut path = std::env::temp_dir();
-        path.push(format!("wavelyne-timelapse-{}-{name}.png", std::process::id()));
+        path.push(format!(
+            "wavelyne-timelapse-{}-{name}.png",
+            std::process::id()
+        ));
         Self(path)
     }
 
@@ -230,7 +233,10 @@ fn the_chapter_list_is_written_beside_it_with_the_labels_it_was_given() {
             .and_then(|(stamp, _)| stamp.split_once(':'))
             .and_then(|(m, s)| Some((m.parse::<u32>().ok()?, s.parse::<u32>().ok()?)))
             .unwrap_or_else(|| panic!("line {at} has no mm:ss stamp: {line}"));
-        assert!(seconds < 60, "a stamp's seconds field must be a clock: {line}");
+        assert!(
+            seconds < 60,
+            "a stamp's seconds field must be a clock: {line}"
+        );
         assert!(
             minutes * 60 + seconds <= options.seconds,
             "chapter {at} is stamped past the end of a {}-second file: {line}",
@@ -244,12 +250,7 @@ fn a_session_too_short_to_sample_is_refused_rather_than_written() {
     let author = AuthorId::new();
     let project = Project::new(author, "Nothing", 0);
     let scratch = Scratch::new("short");
-    let refused = write(
-        &project,
-        TimelapseOptions::default(),
-        &[],
-        scratch.path(),
-    );
+    let refused = write(&project, TimelapseOptions::default(), &[], scratch.path());
     assert!(
         matches!(refused, Err(TimelapseError::TooShort)),
         "an empty log has no span, and a one-frame animation is a lie about what happened"
@@ -320,7 +321,10 @@ fn the_timelapse_defaults_agree_with_the_front_end() {
         panic!("{} no longer declares DEFAULT_OPTIONS", path.display())
     };
     let Some(block) = block.split("};").next() else {
-        panic!("{} declares an unterminated DEFAULT_OPTIONS", path.display())
+        panic!(
+            "{} declares an unterminated DEFAULT_OPTIONS",
+            path.display()
+        )
     };
 
     let rust = TimelapseOptions::default();

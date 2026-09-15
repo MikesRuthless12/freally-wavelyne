@@ -152,7 +152,12 @@ pub fn open(path: &Path) -> Result<Opened, IoError> {
 /// already-materialised slice — so a four-gigabyte file was entirely in memory
 /// before the two-gigabyte limit was consulted, and the constant enforced
 /// nothing.
-fn read_bounded(path: &Path) -> Result<Vec<u8>, IoError> {
+/// ⛔ **`pub`, because the `.oscillaterack` reader needs the same discipline.**
+/// ▶ Found by the TASK-141 parser audit: `chain_preset_load` did a bare
+/// `fs::read` and the size cap was then consulted on the already-materialised
+/// slice — verbatim the defect this function's own comment says was fixed for
+/// projects. A preset is a file somebody else wrote.
+pub fn read_bounded(path: &Path) -> Result<Vec<u8>, IoError> {
     let length = fs::metadata(path).map_err(disk(path))?.len();
     if length > file::chunk::MAX_FILE_BYTES {
         return Err(IoError::Format(FileError::Container(

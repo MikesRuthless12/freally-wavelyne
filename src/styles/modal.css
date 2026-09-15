@@ -133,11 +133,28 @@
 }
 
 /* ⛔ The selected section differs in background AND in a leading rule, not in
- * colour alone. */
+ * colour alone.
+ *
+ * ⛔⛔ **THE TEXT IS `--color-primary-hot`, NOT `--color-primary`, AND THAT IS A
+ * WCAG AA FIX — 2026-09-15, TASK-143.**
+ *
+ * ▶ `tokens.contrast.test.ts` already records the pair this used to be as a
+ * **recorded limit**: *"dark, --color-primary on --color-surface-2, 4.21:1.
+ * Purple is the focus ring, the selection and the brand on raised surfaces — **a
+ * shape, not a sentence**."* ⚠ This rule put it on a raised surface as a
+ * SENTENCE, which is the one thing that entry forbids.
+ *
+ * ⛔ **The rule was written down and nothing enforced it where it had to hold**,
+ * because the token gate tests TOKENS and this is a PAIRING. Found by axe, in a
+ * rendered window. `tokens.pairs.test.ts` is the gate that closes it.
+ *
+ * ⚠ Measured, not nudged: `--color-primary-hot` is 6.31:1 in dark and 4.81:1 in
+ * light, both over AA's 4.5. The leading rule keeps `--color-primary`, where it
+ * is a shape and 3:1 is the bar. */
 .wavelyne-settings-tab[aria-selected='true'] {
   background: var(--color-surface-2);
   box-shadow: inset 2px 0 0 var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-hot);
 }
 
 .wavelyne-settings-panel {
@@ -453,7 +470,7 @@
 .wavelyne-eula-agree:disabled {
   border-color: var(--color-border);
   background: var(--color-surface-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   opacity: 0.6;
 }
 
@@ -542,7 +559,7 @@
    and long enough to be worth truncating. */
 .wavelyne-card-which {
   overflow: hidden;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;

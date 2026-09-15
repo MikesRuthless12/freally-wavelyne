@@ -386,6 +386,22 @@ impl DeviceChain {
 /// looking at a rack they cannot read.
 pub const MAX_CHAIN_LENGTH: usize = 64;
 
+/// ⛔⛔ **THE LARGEST PLUGIN STATE THAT MAY COME BACK OUT OF A FILE.**
+///
+/// ⚠ **This constant did not exist, and [`Device::state`]'s own doc promised it
+/// did** — *"⛔ Untrusted on the way back in … bounds-checked before it reaches
+/// an allocator."* ▶ Found by the TASK-141 parser audit: a grep for it over
+/// `wavelyne-project`, `wavelyne-app` and `src-tauri` returned **nothing**.
+/// The first enforcement was in `wavelyne-host`'s sandbox, long after a
+/// `.wavelyne` or `.oscillaterack` had already materialised the blob.
+///
+/// ⛔ **The same number as `wavelyne_host::device::MAX_STATE_BYTES`, and there
+/// are two of them because there must be**: this crate is the file format and
+/// must not depend on the host. ⚠ `the_state_bounds_agree` in
+/// `tests/a_preset_cannot_be_a_bomb.rs` holds them equal, so the pair cannot
+/// drift the way `MAX_MESSAGE_BYTES` and `relay::MAX_BODY_BYTES` once did.
+pub const MAX_STATE_BYTES: usize = 64 * 1024 * 1024;
+
 impl DeviceChain {
     /// Whether the chain reads `Note* Instrument? Audio*` **and is a length
     /// this host will build**.

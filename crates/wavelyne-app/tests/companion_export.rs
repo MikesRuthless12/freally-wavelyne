@@ -148,7 +148,10 @@ impl Rig {
     fn export_watching(
         &mut self,
         into: &std::path::Path,
-    ) -> (companion::CompanionReport, Vec<wavelyne_app::exporting::Bouncing>) {
+    ) -> (
+        companion::CompanionReport,
+        Vec<wavelyne_app::exporting::Bouncing>,
+    ) {
         let seen = std::cell::RefCell::new(Vec::new());
         let done = companion::export(
             &self.project,
@@ -495,7 +498,10 @@ fn the_export_reports_progress_and_the_denominator_is_right_from_the_first_frame
     // ⛔ **The denominator is known before the first file.** A bar whose total
     // arrives late reads as a job that keeps getting longer.
     let files = seen[0].files;
-    assert!(files > 0, "the first frame must already know how many files");
+    assert!(
+        files > 0,
+        "the first frame must already know how many files"
+    );
     assert!(
         seen.iter().all(|at| at.files == files),
         "the denominator moved during the export: {seen:?}"

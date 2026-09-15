@@ -93,10 +93,14 @@ function readKey() {
 function publicKeysAgree() {
   const config = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
   const inConfig = String(config?.plugins?.updater?.pubkey ?? '').trim();
-  const onDisk = existsSync(join(root, PUB_PATH))
-    ? readFileSync(join(root, PUB_PATH), 'utf8').trim()
-    : '';
-  return inConfig.length > 0 && inConfig === onDisk;
+  // ⛔ **"The .pub is not here" and "the two disagree" are different answers.**
+  // ▶ Found by `/code-review`: `packaging/secrets/` is gitignored, so on any
+  // clone but the owner's this compared the config against `''` and printed a
+  // mismatch — sending the reader hunting for a key conflict that does not
+  // exist.
+  if (!existsSync(join(root, PUB_PATH))) return 'absent';
+  const onDisk = readFileSync(join(root, PUB_PATH), 'utf8').trim();
+  return inConfig.length > 0 && inConfig === onDisk ? 'agree' : 'differ';
 }
 
 function run(command, args, env) {
@@ -117,7 +121,20 @@ function run(command, args, env) {
 
 const key = readKey();
 
-if (!publicKeysAgree()) {
+const agreement = publicKeysAgree();
+if (agreement === 'absent') {
+  console.error(
+    `\n⛔ ${PUB_PATH} is not here.\n\n` +
+      '   The public half is gitignored along with the private one, so a clone\n' +
+      '   does not carry it. Without it this script cannot check that the key it\n' +
+      '   is about to sign with is the one every installed copy trusts — and\n' +
+      '   signing with the wrong key produces artifacts that look perfect and\n' +
+      '   that nothing will ever accept.\n\n' +
+      '   ⛔ Restore both halves from the backup before building a release.\n',
+  );
+  process.exit(1);
+}
+if (agreement === 'differ') {
   console.error(
     '\n⛔⛔ The public key in src-tauri/tauri.conf.json is NOT the one in\n' +
       `   ${PUB_PATH}.\n\n` +
@@ -142,7 +159,12 @@ const env = {
 // ⛔ The sidecars first — `externalBin` makes Tauri's build script refuse to
 // build `src-tauri` at all without them, and the failure names a resource path
 // rather than a missing build step.
-run('npm', ['run', '--silent', 'hostproc'], env);
+// ⛔⛔ **WITHOUT THE KEY IN ITS ENVIRONMENT.** ▶ Found by `/code-review`: this
+// used the key-bearing `env`, so every `build.rs` in the dependency graph of an
+// unrelated `cargo` build could read the private key. ⚠ `tauri build` genuinely
+// needs it — that is Tauri's env-var signing contract — but `hostproc` does not,
+// and narrowing the surface the file header claims to narrow costs nothing.
+run('npm', ['run', '--silent', 'hostproc'], process.env);
 run(
   'npm',
   ['run', '--silent', 'tauri', '--', 'build', '--config', 'src-tauri/tauri.updater.conf.json'],

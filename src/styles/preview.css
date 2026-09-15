@@ -130,13 +130,13 @@
 }
 
 .wavelyne-browser-count {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro, 0.75rem);
   white-space: nowrap;
 }
 
 .wavelyne-browser-chevron {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 /* ⚠ A folder reads as a folder before you click it. */
@@ -182,12 +182,12 @@
 }
 
 .wavelyne-browser-add-device:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   opacity: 0.5;
 }
 
 .wavelyne-browser-note {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro, 0.75rem);
   margin: 0;
 }
@@ -253,7 +253,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small, 0.8125rem);
 }
 
@@ -380,7 +380,7 @@
 }
 
 .wavelyne-preview-button:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: default;
   opacity: 0.6;
 }
@@ -503,7 +503,7 @@
  * absent from Noto Sans and drew an empty box. ⚠ `flex: 0 0 auto` so it never
  * competes with the name for width in a 280px rail. */
 .wavelyne-browser-pitchmod {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   flex: 0 0 auto;
   height: 0.5rem;
   width: 1rem;
@@ -666,7 +666,7 @@
  * panel wraps the pills under their own label instead of under the other
  * axis's. */
 .wavelyne-tagfilter-label {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small, 0.8125rem);
   /* ⚠ Logical, so it is the leading edge in RTL too. */
   margin-inline-end: var(--space-1, 0.25rem);

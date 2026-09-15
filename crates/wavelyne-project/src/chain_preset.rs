@@ -314,16 +314,44 @@ pub fn load(
 
     let mut devices = Vec::with_capacity(preset.devices.len());
     let mut warnings = Vec::new();
+    // ⚠ How many bytes of plugin state this preset has already handed back.
+    let mut copied = 0_usize;
     let mut sample_paths = Vec::with_capacity(preset.devices.len());
     for saved in preset.devices {
         // ⚠ A chunk index that names nothing is an empty state rather than an
         // error: the manifest and the chunks are two halves of one file and a
         // half-written one should give back what it has.
-        let state = saved
+        // ⛔⛔ **BOUNDED BEFORE IT IS COPIED, AND SUMMED ACROSS THE CHAIN.**
+        //
+        // ▶ Found by the TASK-141 parser audit. Two things were wrong and both
+        // are attacker-chosen: the blob's own length came from the file, and
+        // **nothing required the chunk indices to be distinct** — so 64 devices
+        // all naming one large chunk produced 64 owned copies of it.
+        //
+        // ⚠ A state past the bound is dropped and **said**, not an error: a
+        // preset naming a plugin this machine does not have already loads with a
+        // placeholder, and a producer is better served by the rest of the chain
+        // than by a refusal. See `track::MAX_STATE_BYTES`.
+        let found = saved
             .state_chunk
-            .and_then(|index| chunk_payload(&directory, bytes, index))
-            .map(<[u8]>::to_vec)
-            .unwrap_or_default();
+            .and_then(|index| chunk_payload(&directory, bytes, index));
+        let state = match found {
+            Some(blob)
+                if blob.len() <= crate::track::MAX_STATE_BYTES
+                    && copied.saturating_add(blob.len()) <= crate::track::MAX_STATE_BYTES =>
+            {
+                copied = copied.saturating_add(blob.len());
+                blob.to_vec()
+            }
+            Some(_) => {
+                warnings.push(format!(
+                    "one device's saved settings were larger than Wavelyne will load ({} MB), so it came back with its defaults",
+                    crate::track::MAX_STATE_BYTES / (1024 * 1024)
+                ));
+                Vec::new()
+            }
+            None => Vec::new(),
+        };
 
         if let (Some(identity), Some(saved_version)) =
             (identity_of(&saved.kind), saved.saved_version.as_ref())

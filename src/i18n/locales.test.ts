@@ -1249,7 +1249,13 @@ describe('the registries', () => {
     return english?.get(`${key}_other`) !== undefined;
   }
 
-  it('resolves every literal key used in src/', () => {
+  // ⛔ **15 s, because five is where this one actually lands.** ▶ It walks every
+  // file in `src/` for literal keys and resolves each through i18next, and it
+  // measured **5 089 ms** in a full parallel run — 89 ms past vitest's default,
+  // on a machine with nothing else on it. ⚠ A gate that fails on load rather
+  // than on content is a gate people learn to re-run, and a re-run that passes
+  // teaches them the suite is unreliable rather than that the code is fine.
+  it('resolves every literal key used in src/', { timeout: 15_000 }, () => {
     // ⛔ **A `t()` key that does not exist renders as the key itself.** Nothing
     // throws, nothing warns, and `transport.showTakes` sits in the middle of a
     // toolbar looking like a bug somebody else introduced. This gate did not

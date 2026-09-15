@@ -30,12 +30,22 @@ import { describe, expect, it } from 'vitest';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Whether git itself would ignore this path. */
+/** ⛔ git could not answer at all — no `.git`, or no `git` on PATH. */
+const UNANSWERABLE = 128;
+
 function ignored(path) {
   const done = spawnSync('git', ['check-ignore', '-q', '--', path], { cwd: root });
   // ⚠ 0 is "ignored", 1 is "not ignored", 128 is "git could not answer" — and
   // the third must not read as the second. A tarball with no `.git` would
   // otherwise report every secret as committable and fail the build for a
   // reason that has nothing to do with the secret.
+  //
+  // ⛔ **`status` is `null`, not 128, when git cannot be SPAWNED** — not on
+  // PATH, or a sandbox that blocks it. ▶ Found by `/code-review`: `available`
+  // was `status !== 128`, so `null !== 128` was `true`, the guarded tests ran,
+  // and `expect(null).toBe(0)` failed — which is precisely the case the comment
+  // above says must not read as a failure.
+  if (done.error !== undefined || done.status === null) return UNANSWERABLE;
   return done.status;
 }
 
@@ -60,7 +70,7 @@ const PRIVATE_PATHS = [
 ];
 
 describe('⛔⛔ the updater signing key stays on this machine', () => {
-  const available = ignored('README.md') !== 128;
+  const available = ignored('README.md') !== UNANSWERABLE;
 
   it.runIf(available)('⛔ git itself ignores every private key path', () => {
     for (const path of PRIVATE_PATHS) {

@@ -514,10 +514,20 @@ function listen(peer: PeerId, half: Half): void {
     if (typeof event.data !== 'string') return;
     void session?.room.receive(peer, event.data);
   });
+  // ⛔ **The unsubscribe is KEPT, and `close` calls it.** ▶ Found by
+  // `/code-review`: the first version threw it away, so every dead
+  // `RTCPeerConnection` kept its two listeners for the life of the session —
+  // and worse, a `connectionstatechange` arriving AFTER `close` had emptied the
+  // map put the peer straight back into it and republished a roster entry for
+  // somebody who had left.
+  let stopWatching: (() => void) | null = null;
+
   half.channel.addEventListener('close', () => {
     session?.room.forget(peer);
     forgetMedia(peer);
     links.delete(peer);
+    stopWatching?.();
+    stopWatching = null;
   });
 
   // ⛔⛔ **THE DEAD-PEER REPORTING** — Open / Wobbling / Down.
@@ -531,9 +541,16 @@ function listen(peer: PeerId, half: Half): void {
   // timeouts are minutes; `connectionState` reaches `disconnected` in seconds.
   // A pulled cable is a *wobble* long before it is a close, and it was neither
   // for the whole of Phase 9.
-  watchLink(half.connection, (state) => {
-    // ⚠ Only for a peer still held. A link that changes state while the peer is
-    // being forgotten must not put them back in the map `close` just emptied.
+  stopWatching = watchLink(half.connection, (state) => {
+    // ⛔⛔ **Only for a peer this session still holds.**
+    //
+    // ⚠ **The first version's guard was `links.get(peer) === state`, which is a
+    // DEDUPE and not this check** — its comment claimed to stop a forgotten peer
+    // being re-added and did nothing of the kind, because `undefined` never
+    // equals `'down'`. ▶ A pulled cable closes the channel, `close` empties the
+    // map, and the `failed` edge that follows put the peer back. Found by
+    // `/code-review`.
+    if (session?.halves.has(peer) !== true) return;
     if (links.get(peer) === state) return;
     links.set(peer, state);
     publish();

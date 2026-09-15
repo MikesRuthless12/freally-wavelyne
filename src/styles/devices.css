@@ -262,7 +262,7 @@
 }
 
 .wavelyne-device-preset {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   min-width: 0;
   overflow: hidden;
@@ -277,7 +277,7 @@
 }
 
 .wavelyne-device-guess {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
 }
@@ -291,7 +291,7 @@
    plugin it could not identify, this is what it says about itself. Sharing the
    look is right; sharing the hook would mean neither could ever change alone. */
 .wavelyne-device-no-editor {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
 }
@@ -332,7 +332,7 @@
 /* ⚠ The maker, under the name, quiet. It is what tells two plugins called
    "Compressor" apart. */
 .wavelyne-device-vendor {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   min-width: 0;
   overflow: hidden;
@@ -384,7 +384,7 @@
       transparent 60%
     ),
     var(--color-surface-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: 0.08em;
@@ -508,7 +508,7 @@
 }
 
 .wavelyne-plugin-vendor {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   min-width: 0;
   overflow: hidden;
@@ -569,7 +569,7 @@
 }
 
 .wavelyne-plugin-path-standard {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   margin-inline-start: auto;
 }
@@ -669,7 +669,7 @@
    — the run below it is silent, and one small hollow circle is a thin way to
    say that about five devices. */
 .wavelyne-device-groupbar[data-on='false'] .wavelyne-device-groupname {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   text-decoration: line-through;
 }
 
@@ -765,7 +765,7 @@
 .wavelyne-device-unit {
   font-family: var(--font-mono);
   font-size: var(--text-small);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   /* ⛔ Tabular figures, so a value does not shimmy as it counts — § 3.2. */
   font-variant-numeric: tabular-nums;
 }
@@ -916,7 +916,7 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 /* ⛔ Copy recipe / Paste recipe — TASK-084, § F-18.
@@ -985,7 +985,7 @@
 }
 
 .wavelyne-device-recipe-row button:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: default;
 }
 
@@ -1016,7 +1016,7 @@
 }
 
 .wavelyne-device-recipe-from {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 .wavelyne-device-recipe-to {
@@ -1042,7 +1042,7 @@
 }
 
 .wavelyne-chain-preset button:disabled {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   cursor: default;
 }
 
@@ -1113,7 +1113,7 @@
  * ⚠ Quiet: it is a divider that happens to have a word on it, not a title
  * competing with the device names under it. */
 .wavelyne-device-group {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.04em;

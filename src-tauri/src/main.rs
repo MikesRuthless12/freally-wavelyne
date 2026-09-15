@@ -5509,9 +5509,20 @@ fn publish_exporting(app: &tauri::AppHandle, progress: &wavelyne_app::exporting:
     let Ok(mut signals) = project.signals.lock() else {
         return;
     };
-    signals.export_file = progress.file;
-    signals.export_files = progress.files;
-    signals.export_permille = progress.permille.min(1_000);
+    // ⛔ **Through `Bouncing`'s own predicate, not past it.** ▶ Found by
+    // `/code-review`: this wrote the three words raw, so `Bouncing::running`
+    // had no caller outside its unit tests and the courier could carry a
+    // half-state — a file with no denominator — that the page would then have
+    // to interpret for itself.
+    if progress.running() {
+        signals.export_file = progress.file;
+        signals.export_files = progress.files;
+        signals.export_permille = progress.permille.min(1_000);
+    } else {
+        signals.export_file = 0;
+        signals.export_files = 0;
+        signals.export_permille = 0;
+    }
 }
 
 /// ⛔ **An export is over** — the bar goes away rather than staying full.
@@ -7125,7 +7136,13 @@ fn chain_preset_load(
         // ⚠ Cancelling a dialog is not an error.
         return Ok(None);
     };
-    let bytes = std::fs::read(&chosen)
+    // ⛔⛔ **BOUNDED BY THE FILE'S METADATA, BEFORE THE READ.** ▶ Found by the
+    // TASK-141 parser audit. This was a bare `fs::read`, so a four-gigabyte
+    // `.oscillaterack` was entirely resident before `Directory::parse` consulted
+    // `MAX_FILE_BYTES` — which is, word for word, the defect `io::read_bounded`'s
+    // own header records having fixed for projects. ⚠ A chain preset is a file
+    // somebody else wrote; `chain_preset.rs` says so in its first paragraph.
+    let bytes = wavelyne_project::io::read_bounded(&chosen)
         .map_err(|error| format!("that preset could not be read: {error}"))?;
 
     // ⛔ **What this machine actually has**, by uid — so a version difference can

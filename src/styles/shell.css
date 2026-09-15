@@ -104,7 +104,7 @@
   border-radius: var(--radius-control);
   background: transparent;
   /* OFF — the dim state. */
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
@@ -189,7 +189,30 @@
 .wavelyne-tagline::before {
   content: '·';
   margin-inline-end: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
+}
+
+/*
+ * ⛔⛔ **THE TAGLINE GOES AWAY RATHER THAN BEING CUT IN HALF** — TASK-149.
+ *
+ * ▶ Found by `e2e/scaling.spec.ts` at 150 % OS scaling, which is what a
+ * 1920×1080 laptop hands the webview: **1280 CSS px**. In Russian the strapline
+ * needs 301 px and had 289 — so it rendered as
+ * *"Четыре продюсера. Одна сессия. Без господ…"*, which is the
+ * product's own sentence about itself, truncated mid-word.
+ *
+ * ⛔ **An ellipsis is right for a producer's project name and wrong for a fixed
+ * string.** A name is arbitrary and has to be cut somewhere; a strapline either
+ * reads or it does not, and half of one says less than none.
+ *
+ * ⚠ 1440 px is `DESIGN_WIDTH` — the width the layout is drawn for, and the point
+ * above which `scaleFor` stops shrinking anything. Below it, the titlebar's job
+ * is the menus and the project name.
+ */
+@media (max-width: 1439px) {
+  .wavelyne-tagline {
+    display: none;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -268,7 +291,7 @@
  * the digits change and the whole line shuffles sideways — the same reason the
  * preview player's time readout is specified as mono. */
 .wavelyne-status-number {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
 }

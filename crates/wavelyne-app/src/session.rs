@@ -120,6 +120,17 @@ pub struct RecoveryOffer {
     pub skipped: u32,
 }
 
+/// ⛔⛔ **THE LARGEST PROJECT A ROOM MAY HAND THIS MACHINE.**
+///
+/// ⚠ **The same number as `MAX_SNAPSHOT_CHARS` in `src/lib/room/relay.ts`**, and
+/// both exist on purpose: the page refuses before it spends the bandwidth, and
+/// this refuses before it spends the memory. ▶ `the_snapshot_bound_agrees` in
+/// `tests/a_preset_cannot_be_a_bomb.rs`'s sibling holds them equal.
+///
+/// ⛔ A project this size is already far past what a room is for — a snapshot
+/// crosses as base64 through a data channel, in 64 KiB pieces.
+pub const MAX_SNAPSHOT_BYTES: usize = 64 * 1024 * 1024;
+
 /// Why the session refused.
 ///
 /// ⛔ **A refusal is not "nothing changed", and conflating them was a real
@@ -160,6 +171,21 @@ pub enum SessionError {
     /// goes through.
     #[error(transparent)]
     Snapshot(#[from] wavelyne_project::file::ManifestError),
+    /// ⛔⛔ **A peer sent more project than this build will take in.**
+    ///
+    /// ▶ Found by the TASK-141 parser audit: the only bound on an adopted
+    /// snapshot lived in `src/lib/room/relay.ts`, while both of its siblings —
+    /// an operation and a take — are bounded in the page **and** again in Rust.
+    /// ⚠ A strike, like every other refusal of a peer's bytes.
+    #[error(
+        "that project is larger than Wavelyne will take in from a room ({found} bytes, limit {max})"
+    )]
+    SnapshotTooLarge {
+        /// How big it was.
+        found: usize,
+        /// The bound it passed.
+        max: usize,
+    },
     /// ⛔⛔ **A PEER'S TAKE WAS REFUSED** — TASK-106D.
     ///
     /// ⚠ **A variant rather than a `String`, for the reason [`Self::Sync`] is
@@ -347,6 +373,11 @@ impl SessionError {
             // put in front of this machine's parser, and only the peer who minted
             // the room code sends one at all.
             Self::Snapshot(_) => true,
+            // ⛔ **And so is one that is simply too big.** ⚠ A peer cannot reach
+            // this by accident: `relay.ts` refuses the same size before it spends
+            // the bandwidth, so bytes arriving here past the bound came from
+            // something that is not this build's page.
+            Self::SnapshotTooLarge { .. } => true,
             // ⛔ **A take is a strike**: it carries audio and asserts *"I recorded
             // this"*. ⚠ Except the two that are **this machine's own disk saying
             // no**, which are nobody's fault.
@@ -1049,6 +1080,25 @@ impl Session {
     /// [`SessionError::Snapshot`] when the bytes are not a project this build
     /// can read. ⚠ A **strike** against the peer that sent them.
     pub fn adopt_snapshot(&mut self, bytes: &[u8]) -> Result<Relinkable, SessionError> {
+        // ⛔⛔ **BOUNDED HERE TOO, NOT ONLY ON THE PAGE.**
+        //
+        // ▶ Found by the TASK-141 parser audit. The only length check on an
+        // adopted project was `MAX_SNAPSHOT_CHARS` in `src/lib/room/relay.ts` —
+        // and `manifest::parse` has none of its own, because for a *file* the
+        // ceiling comes from `io::read_bounded`, which this path does not go
+        // through.
+        //
+        // ⚠ **Its two siblings both check twice and this one did not.** An
+        // operation is bounded in the page AND at `sync::MAX_MESSAGE_BYTES`; a
+        // take is bounded in the page AND at `Session::take_in`. The snapshot was
+        // the one with a single point of enforcement — and it is the one that
+        // replaces the producer's whole project.
+        if bytes.len() > MAX_SNAPSHOT_BYTES {
+            return Err(SessionError::SnapshotTooLarge {
+                found: bytes.len(),
+                max: MAX_SNAPSHOT_BYTES,
+            });
+        }
         let opened = wavelyne_project::file::manifest::read(bytes)?;
 
         // ⛔⛔ **STRIPPED ON THE WAY IN TOO, AND THAT WAS MISSING** — found by the

@@ -97,6 +97,62 @@ impl HostHandlers for WavelyneHost {
     type AudioProcessor<'a> = ();
 }
 
+/// ⛔⛔ **A `Write` THAT STOPS AT A BOUND INSTEAD OF GROWING PAST IT.**
+///
+/// ⚠ **For a buffer somebody else's code fills.** A plugin's `save` is handed a
+/// writer and decides how much to put in it; a plain `Vec` says yes to all of
+/// it, and a check afterwards is a check on an allocation that already happened.
+/// ▶ See `ClapDevice::save_state`, and `vst3.rs`'s incremental bound, which is
+/// the same rule applied to the other backend.
+struct Bounded {
+    held: Vec<u8>,
+    max: usize,
+    /// ⚠ Sticky: once past the bound every later write is refused too, so a
+    /// plugin that ignores one failure cannot fill the buffer with the next.
+    over: bool,
+}
+
+impl Bounded {
+    const fn new(max: usize) -> Self {
+        Self {
+            held: Vec::new(),
+            max,
+            over: false,
+        }
+    }
+
+    /// The bytes, or the refusal. ⚠ Named `finish` rather than `into_inner`
+    /// because it can say no.
+    fn finish(self) -> Result<Vec<u8>, DeviceError> {
+        if self.over {
+            return Err(DeviceError::StateTooLarge {
+                got: self.max.saturating_add(1),
+            });
+        }
+        Ok(self.held)
+    }
+}
+
+impl std::io::Write for Bounded {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.over || self.held.len().saturating_add(buf.len()) > self.max {
+            self.over = true;
+            // ⚠ **An error, not a short write.** A short write invites a caller
+            // to loop, and the whole point is that it must not keep going.
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::WriteZero,
+                "the plugin's state is larger than Wavelyne will hold",
+            ));
+        }
+        self.held.extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
 /// One CLAP plugin, loaded, as a [`Device`].
 pub struct ClapDevice {
     // ⛔ Declaration order IS drop order. The processor holds the instance's
@@ -667,14 +723,27 @@ impl Device for ClapDevice {
             // which is what it would have done anyway.
             return Ok(Vec::new());
         };
-        let mut buffer = Vec::new();
+        // ⛔⛔ **BOUNDED WHILE IT IS BEING WRITTEN, NOT AFTERWARDS.**
+        //
+        // ▶ Found by the TASK-141 parser audit. This was a bare `Vec::new()`
+        // handed to a plugin's own `save`, with the cap consulted only once that
+        // call had returned — so a plugin that wrote a hundred gigabytes did so
+        // before anything looked. ⚠ `vst3.rs`'s writer gets the same operation
+        // right: it checks `cursor.saturating_add(wanted)` on every write, before
+        // the `resize`. Two backends, one rule, and one of them was not following
+        // it.
+        //
+        // ⚠ **The sandbox is a mitigation, not the fix.** This runs inside
+        // `wavelyne-hostproc`, so an abort here is the sandbox's and `Sandbox`
+        // reports it as a crash — which is what the sandbox is for. But
+        // `proto.rs` states the rule plainly: a sandbox is *"somebody else's code
+        // in a process Wavelyne started; its output is exactly as untrusted as a
+        // project file"*.
+        let mut buffer = Bounded::new(MAX_STATE_BYTES);
         extension
             .save(&mut self.instance.plugin_handle(), &mut buffer)
             .map_err(|error| DeviceError::Crashed(error.to_string()))?;
-        if buffer.len() > MAX_STATE_BYTES {
-            return Err(DeviceError::StateTooLarge { got: buffer.len() });
-        }
-        Ok(buffer)
+        buffer.finish()
     }
 
     fn load_state(&mut self, state: &[u8]) -> Result<(), DeviceError> {

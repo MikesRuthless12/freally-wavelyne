@@ -405,7 +405,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -450,13 +450,13 @@
   flex-direction: column;
   gap: var(--space-1);
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 /* ⚠ The word 'Input' above the picker, so the control is labelled visibly and
  * not only to a screen reader. */
 .wavelyne-strip-input-label {
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 .wavelyne-strip-input select {
@@ -475,7 +475,7 @@
   padding-right: var(--space-2);
   border-right: 1px solid var(--color-border);
   margin-right: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: nowrap;
 }
@@ -579,7 +579,7 @@
 .wavelyne-transport-armed {
   overflow: hidden;
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -694,7 +694,7 @@
 
 .wavelyne-transport-take {
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   /* ⚠ A long take path must not push the buttons off the strip. */
   overflow-wrap: anywhere;
 }
