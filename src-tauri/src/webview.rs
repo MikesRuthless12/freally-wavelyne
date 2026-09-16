@@ -372,9 +372,12 @@ pub fn install(
     // that image could not build at all (it copied a directory that no longer
     // exists and missed a workspace member). Two broken things hid each other.
     use webkit2gtk::glib::object::Cast;
-    use webkit2gtk::{
-        PermissionRequestExt, UserMediaPermissionRequestExt, WebViewExt, WebViewExtManual,
-    };
+    // ⚠ **`WebViewExtManual` was imported and never used**, and under
+    // `-D warnings` that is a Linux BUILD FAILURE, not a lint. ▶ It could only
+    // ever be seen by a real Linux compile — `ci:linux` found it the first time
+    // it ran against this file. `inner()` comes from Tauri's `PlatformWebview`,
+    // and `settings`/`connect_permission_request` both come from `WebViewExt`.
+    use webkit2gtk::{PermissionRequestExt, UserMediaPermissionRequestExt, WebViewExt};
 
     window
         .with_webview(move |webview| {
