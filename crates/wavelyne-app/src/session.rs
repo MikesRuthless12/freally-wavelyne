@@ -21,6 +21,7 @@
 //! project, the journal and the recent list; an *Open* touches all five.
 
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use wavelyne_project::history::{History, Step};
 use wavelyne_project::id::{AudioSourceId, AuthorId, TrackId};
@@ -118,6 +119,14 @@ pub struct RecoveryOffer {
     pub ended_mid_record: bool,
     /// How many damaged records were skipped.
     pub skipped: u32,
+    /// ⛔⛔ Whether this is an **orphan** — the work of a session that crashed
+    /// before it was ever saved, found by scanning rather than by name.
+    ///
+    /// ⚠ The dialog must say so. An ordinary recovery offers back the project
+    /// the producer already has open; this one offers a project they have not
+    /// opened, and wording the two the same way would make a claim that is not
+    /// true. See `Session::pending_orphan` — OWNER-C2.
+    pub from_unsaved_session: bool,
 }
 
 /// ⛔⛔ **THE LARGEST PROJECT A ROOM MAY HAND THIS MACHINE.**
@@ -1530,6 +1539,10 @@ impl Session {
             replayed: recovery.replayed as u32,
             ended_mid_record: recovery.ended_mid_record,
             skipped: recovery.skipped as u32,
+            // ⚠ An orphan's journal is not the one named for this project.
+            from_unsaved_session: self.journal_dir.as_ref().is_some_and(|dir| {
+                recovery.journal_path != journal::journal_path_in(dir, &self.project)
+            }),
         })
     }
 
@@ -1539,10 +1552,46 @@ impl Session {
         // ⚠ **The journal is read before the project is cloned.** `attach_journal`
         // creates the file on every launch, so the ordinary no-crash path — every
         // launch — used to pay a whole-project deep copy to be told `None`.
-        if !path.is_file() || journal::read(&path).map(|r| r.is_empty()).unwrap_or(true) {
+        if path.is_file() && !journal::read(&path).map(|r| r.is_empty()).unwrap_or(true) {
+            if let Some(recovery) = journal::recover(self.project.clone(), &path).ok().flatten() {
+                return Some(recovery);
+            }
+        }
+        // ⛔⛔ **AND ONLY THEN THE ORPHAN.** This project's own journal always
+        // wins: a producer who opened the file they were working on must be
+        // offered THAT work, never another session's.
+        self.pending_orphan(dir)
+    }
+
+    /// The half of recovery that used to reach nobody — OWNER-C2.
+    ///
+    /// ⛔⛔ **A journal is named `<project id>.oscillatejournal`, and a session
+    /// that was NEVER SAVED has no file to reopen** — so the next launch mints a
+    /// brand-new project with a brand-new id and never looks for it. ▶ The work
+    /// was on the disk the whole time and nothing offered it, and that is
+    /// precisely the producer who has been working since lunch without saving.
+    ///
+    /// ⛔ **Only to a session that has not started work of its own.** The offer
+    /// means *there is work here that is not yours*, and putting that in front of
+    /// somebody halfway through a take would be an interruption rather than a
+    /// rescue. ⚠ `is_fresh` is the test because it asks the FILE rather than a
+    /// flag: nothing has been appended to this launch's journal yet.
+    fn pending_orphan(&self, dir: &Path) -> Option<Recovery> {
+        if self.path.is_some() {
             return None;
         }
-        journal::recover(self.project.clone(), &path).ok().flatten()
+        if !self
+            .journal
+            .as_ref()
+            .is_some_and(wavelyne_project::journal::Journal::is_fresh)
+        {
+            return None;
+        }
+        let keep = journal::journal_path_in(dir, &self.project);
+        let orphan = journal::newest_orphan(dir, &keep, SystemTime::now())?;
+        journal::recover(self.project.clone(), &orphan)
+            .ok()
+            .flatten()
     }
 
     /// Accepts the recovery. ⚠ The `.wavelyne` on disk is untouched until a save.
@@ -1570,13 +1619,18 @@ impl Session {
 
     /// Throws the recovery away. ⛔ Discard means discard.
     pub fn discard_recovery(&mut self) -> bool {
-        let Some(dir) = self.journal_dir.clone() else {
+        // ⛔⛔ **THE PATH THAT WAS OFFERED, NOT THE ONE NAMED FOR THIS PROJECT.**
+        // ▶ An orphan's journal belongs to a different project id, so recomputing
+        // the path here deletes the WRONG file: the orphan survives and is
+        // offered again on the next launch, while this launch's own empty journal
+        // goes instead. ⚠ Discard is the gesture a producer uses to make an offer
+        // stop coming back, so getting this wrong makes it come back for ever.
+        let Some(recovery) = self.pending_recovery() else {
             return false;
         };
-        let path = journal::journal_path_in(dir.as_path(), &self.project).clone();
         // ⚠ The handle first — see `reset_journal`.
         self.journal = None;
-        let gone = journal::discard(&path).is_ok();
+        let gone = journal::discard(&recovery.journal_path).is_ok();
         self.attach_journal();
         gone
     }
@@ -1635,6 +1689,27 @@ impl Session {
     }
 
     fn journal_append(&mut self, operation: &Operation) {
+        // ⛔⛔ **A SNAPSHOT FIRST, FOR A PROJECT THAT HAS NEVER BEEN SAVED.**
+        // ▶ `journal::newest_orphan` only offers a journal carrying its own
+        // snapshot, because an orphan has no saved file to replay onto. This is
+        // what puts one there — once, on the first edit of an unsaved session,
+        // while the project is still a bare template and a snapshot costs almost
+        // nothing.
+        //
+        // ⚠ **Not at attach time**, deliberately: a launch nobody edits must
+        // leave a zero-length journal so `journal::sweep_empty` can clear it.
+        // Snapshotting on attach would leave one un-sweepable file per launch,
+        // for ever — the exact litter that function exists to stop.
+        if self.path.is_none()
+            && self
+                .journal
+                .as_ref()
+                .is_some_and(wavelyne_project::journal::Journal::is_fresh)
+        {
+            if let Some(journal) = &mut self.journal {
+                let _ = journal.snapshot(&self.project);
+            }
+        }
         let due = match &mut self.journal {
             Some(journal) => journal.append(operation).unwrap_or(false),
             None => false,

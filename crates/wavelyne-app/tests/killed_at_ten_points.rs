@@ -42,11 +42,12 @@
 //! now open**. ▶ So a recovery reaches a producer when the next launch opens the
 //! same project, and a save is what makes that possible.
 //!
-//! ⚠ A session that was **never saved** leaves its journal orphaned: the next
-//! launch mints a new project with a new id and never looks for it. That is the
-//! case a producer is in when they most want recovery, and
-//! `an_unsaved_session_that_crashes_is_orphaned` states it out loud rather than
-//! leaving it to be found.
+//! ⚠ A session that was **never saved** used to leave its journal orphaned: the
+//! next launch minted a new project with a new id and never looked for it — the
+//! case a producer is in when they most want recovery. ✅ **Closed 2026-09-15 on
+//! the owner's decision (OWNER-C2)**: an unsaved session snapshots its base on
+//! the first edit, and a launch with nothing of its own is offered the newest
+//! recoverable orphan. The gates for it follow `an_unsaved_session`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -528,14 +529,206 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
         journals.len()
     );
 
-    // ⛔⛔ **AND NO LAUNCH FINDS IT.** A fresh session is a fresh project id.
+    // ⛔⛔ **AND A FRESH LAUNCH IS NOW OFFERED IT.** ▶ This assertion is the
+    // inverse of the one that stood here until 2026-09-15, and the old one asked
+    // in writing to be replaced by "one that checks the offer is the RIGHT one"
+    // if the behaviour ever changed. The owner changed it — OWNER-C2.
     let author = AuthorId::new();
     let template = Template::factory();
     let session = Session::new(author, &template, 0, Some(dir.clone()));
+    let offer = session
+        .recovery_offer()
+        .expect("the work of a never-saved session was on the disk and not offered");
+
+    // ⛔ **And it is the right offer**, which is the whole of what the old gate
+    // asked for: it says where it came from, so the dialog can say so too.
+    assert!(
+        offer.from_unsaved_session,
+        "an orphan was offered as though it were this project's own recovery"
+    );
+    assert!(
+        offer.replayed > 0 || offer.ended_mid_record,
+        "an offer that replays nothing is not a rescue"
+    );
+}
+
+/// ⛔⛔ **THE OFFER IS TAKEN, AND THE WORK COMES BACK.**
+///
+/// ▶ An offer nobody can accept is the shape this project produces more than any
+/// other. ⚠ So this drives the whole gesture: crash unsaved, launch, accept, and
+/// look for the clips the dead child made.
+#[test]
+fn an_orphan_can_be_accepted_and_the_work_comes_back() {
+    let dir = a_directory("orphan-accepted");
+    assert_ne!(
+        kill_at("the_child_that_never_saved", "never-saved", &dir),
+        Some(0),
+        "the child did not die"
+    );
+
+    let author = AuthorId::new();
+    let template = Template::factory();
+    let mut session = Session::new(author, &template, 0, Some(dir.clone()));
+    let before = clip_count(&session);
+    assert!(session.recovery_offer().is_some(), "nothing was offered");
+    assert!(session.accept_recovery(), "the offer could not be accepted");
+
+    let after = clip_count(&session);
+    assert!(
+        after > before,
+        "accepting brought back no work: {before} clips before, {after} after"
+    );
+
+    // ⚠ **And it is not offered a second time.** Accepting consumes the journal;
+    // leaving it would offer the same work on every launch for ever.
     assert!(
         session.recovery_offer().is_none(),
-        "a new session found a recovery belonging to a different project — which \
-         would mean the journal is no longer keyed by project id, and this gate \
-         should be replaced by one that checks the offer is the RIGHT one"
+        "the orphan was still on offer after it had been accepted"
     );
+}
+
+/// ⛔⛔ **DISCARD MUST DELETE THE JOURNAL THAT WAS OFFERED.**
+///
+/// ⛔ `discard_recovery` recomputed the path from the CURRENT project, which for
+/// an orphan names a different file — so it deleted this launch's own empty
+/// journal and left the orphan exactly where it was. ▶ The producer would be
+/// offered the same work again on the next launch, and on every launch after
+/// that, with the one gesture meant to stop it doing nothing.
+#[test]
+fn discarding_an_orphan_actually_gets_rid_of_it() {
+    let dir = a_directory("orphan-discarded");
+    assert_ne!(
+        kill_at("the_child_that_never_saved", "never-saved", &dir),
+        Some(0),
+        "the child did not die"
+    );
+
+    let author = AuthorId::new();
+    let template = Template::factory();
+    let mut session = Session::new(author, &template, 0, Some(dir.clone()));
+    assert!(session.recovery_offer().is_some(), "nothing was offered");
+    assert!(
+        session.discard_recovery(),
+        "the offer could not be discarded"
+    );
+    assert!(
+        session.recovery_offer().is_none(),
+        "the orphan came back after being discarded — the wrong file was deleted"
+    );
+
+    // ⛔ **And it is gone from the DISK**, not merely out of sight: a session
+    // that still has the file would offer it again on the next launch.
+    let left: Vec<PathBuf> = recoverable_journals(&dir);
+    assert!(
+        left.is_empty(),
+        "discard left {} recoverable journal(s) behind: {left:?}",
+        left.len()
+    );
+}
+
+/// ⛔ **A SESSION THAT HAS STARTED WORK IS NOT INTERRUPTED.**
+///
+/// ▶ The offer means *there is work here that is not yours*. ⚠ In front of
+/// somebody halfway through a take that is an interruption, not a rescue — and
+/// accepting it would replace what they are doing.
+#[test]
+fn an_orphan_is_never_offered_to_a_session_already_working() {
+    let dir = a_directory("orphan-not-interrupting");
+    assert_ne!(
+        kill_at("the_child_that_never_saved", "never-saved", &dir),
+        Some(0),
+        "the child did not die"
+    );
+
+    let author = AuthorId::new();
+    let template = Template::factory();
+    let mut session = Session::new(author, &template, 0, Some(dir.clone()));
+    let track = session
+        .project()
+        .tracks()
+        .first()
+        .map(|found| found.id)
+        .expect("the factory template has a track");
+
+    // ⚠ One edit is enough: the producer has started.
+    an_edit(&mut session, track, 0);
+    assert!(
+        session.recovery_offer().is_none(),
+        "a producer who had started work was offered somebody else's session"
+    );
+}
+
+/// ⛔⛔ **A JOURNAL WITHOUT A SNAPSHOT IS NEVER OFFERED, AND THAT IS THE SAFETY
+/// PROPERTY OF THE WHOLE FEATURE.**
+///
+/// ▶ `journal::recover` replays onto the project it is given unless the journal
+/// carries a snapshot. An orphan has no saved file to replay onto, so offering
+/// one without a snapshot would replay somebody's operations onto whatever base
+/// happened to be open and produce **a project that never existed**.
+#[test]
+fn a_journal_with_no_snapshot_of_its_own_is_not_an_orphan_offer() {
+    use wavelyne_project::journal::{self, Journal};
+    use wavelyne_project::Project;
+
+    let dir = a_directory("orphan-no-snapshot");
+    let author = AuthorId::new();
+
+    // ⚠ Built by hand rather than by crashing a child, because what is being
+    // gated is precisely the case the product no longer produces.
+    let mut stranger = Project::new(author, "Someone else", 0);
+    let path = journal::journal_path_in(&dir, &stranger);
+    {
+        let mut journal = Journal::open(&path).expect("a journal opens");
+        let track = wavelyne_project::Track::new(wavelyne_project::TrackKind::Audio, "Drums");
+        let operation = stranger
+            .commit_as(author, ops::add_track(track), 0)
+            .expect("the commit is legal")
+            .expect("the commit produced an operation");
+        journal.append(&operation).expect("the append lands");
+        journal
+            .flush(FlushReason::DialogClosed)
+            .expect("it flushes");
+    }
+
+    assert!(
+        journal::read(&path).is_ok_and(|replay| replay.snapshot.is_none()),
+        "the fixture was supposed to have NO snapshot — this gate proves nothing now"
+    );
+
+    let template = Template::factory();
+    let session = Session::new(AuthorId::new(), &template, 0, Some(dir.clone()));
+    assert!(
+        session.recovery_offer().is_none(),
+        "a journal with no snapshot was offered — it would be replayed onto the \
+         wrong base and produce a project that never existed"
+    );
+}
+
+/// How many clips a session holds, across every track.
+fn clip_count(session: &Session) -> usize {
+    let project = session.project();
+    project
+        .tracks()
+        .iter()
+        .map(|track| project.clips_on(track.id).len())
+        .sum()
+}
+
+/// Every journal in `dir` that `newest_orphan` would consider recoverable.
+fn recoverable_journals(dir: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|ext| ext == "oscillatejournal")
+        })
+        .filter(|path| {
+            wavelyne_project::journal::read(path)
+                .is_ok_and(|replay| replay.snapshot.is_some() || !replay.operations.is_empty())
+        })
+        .collect()
 }

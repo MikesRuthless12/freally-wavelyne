@@ -69,11 +69,23 @@ function Recovery() {
       data-testid="recovery-offer"
     >
       <h2 className="wavelyne-recovery-title">{t('project.recoveryTitle')}</h2>
-      <p className="wavelyne-recovery-body">
-        {t('project.recoveryBody', { name: recovery.name, count: Number(recovery.replayed) })}
+      {/* ⛔⛔ **AN ORPHAN IS A DIFFERENT SENTENCE** — OWNER-C2. ▶ The ordinary
+          offer hands back the project the producer already has open; this one
+          hands back a session that was NEVER SAVED, so there is no file it
+          belongs to. ⚠ The note below is the part that would otherwise lie
+          outright: *"Your saved project has not been changed"* describes a saved
+          project that does not exist. */}
+      <p className="wavelyne-recovery-body" data-testid="recovery-body">
+        {recovery.fromUnsavedSession
+          ? t('project.recoveryBodyUnsaved', { count: Number(recovery.replayed) })
+          : t('project.recoveryBody', { name: recovery.name, count: Number(recovery.replayed) })}
       </p>
       {/* ⚠ Said out loud, because the producer is about to decide. */}
-      <p className="wavelyne-recovery-note">{t('project.recoveryUntouched')}</p>
+      <p className="wavelyne-recovery-note" data-testid="recovery-note">
+        {recovery.fromUnsavedSession
+          ? t('project.recoveryUntouchedUnsaved')
+          : t('project.recoveryUntouched')}
+      </p>
       <div className="wavelyne-recovery-actions">
         <button
           type="button"

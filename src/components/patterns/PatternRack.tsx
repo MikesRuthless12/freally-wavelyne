@@ -91,10 +91,18 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                   defect written into the feature meant to demonstrate the
                   opposite. A producer added a row and it said *"Nothing yet"*
                   for ever. ▶ This is the control. */}
-              <label className="wavelyne-visually-hidden" htmlFor={`pattern-clip-${row.track}`}>
-                {t('patterns.plays', { name: row.name })}
-              </label>
+              {/* ⛔⛔ **`aria-label`, NOT a visually-hidden <label>.** ▶ A
+                  visually-hidden label is a real text node clipped to 1px, and
+                  `scaling.spec.ts` measures every element's `scrollWidth`
+                  against its `clientWidth` — so it reported *"116px of text in
+                  1px"* for the Russian string at 125 % and 150 %, in de, ru, vi
+                  and ar. ⚠ The other uses of that class in the product sit on
+                  surfaces the sweep never opens, so this was the first one it
+                  could see. ▶ `aria-label` carries the same accessible name with
+                  no text node to clip. */}
               <select
+                className="wavelyne-select"
+                aria-label={t('patterns.plays', { name: row.name })}
                 id={`pattern-clip-${row.track}`}
                 data-testid={`pattern-row-clip-${row.track}`}
                 value={row.clip ?? ''}
@@ -177,10 +185,9 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
           only outcome is a refusal. */}
       {spare.length > 0 && (
         <div data-fluid-row className="wavelyne-pattern-add">
-          <label className="wavelyne-visually-hidden" htmlFor="pattern-add-row">
-            {t('patterns.addRow')}
-          </label>
           <select
+            className="wavelyne-select"
+            aria-label={t('patterns.addRow')}
             id="pattern-add-row"
             data-testid="pattern-add-row"
             value=""
@@ -238,10 +245,9 @@ export function PatternRack() {
       )}
 
       <div data-fluid-row className="wavelyne-pattern-bar">
-        <label className="wavelyne-visually-hidden" htmlFor="pattern-open">
-          {t('patterns.open')}
-        </label>
         <select
+          className="wavelyne-select"
+          aria-label={t('patterns.open')}
           id="pattern-open"
           data-testid="pattern-open"
           value={open ?? ''}
@@ -312,10 +318,8 @@ export function PatternRack() {
           a producer can abandon by clicking away is kinder than a modal. */}
       {renaming !== null && current !== null && (
         <div data-fluid-row className="wavelyne-pattern-rename">
-          <label className="wavelyne-visually-hidden" htmlFor="pattern-rename-field">
-            {t('patterns.rename')}
-          </label>
           <input
+            aria-label={t('patterns.rename')}
             id="pattern-rename-field"
             data-testid="pattern-rename-field"
             value={renaming}

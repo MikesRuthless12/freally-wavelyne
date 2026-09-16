@@ -49,6 +49,7 @@
 use std::fs;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use thiserror::Error;
 
@@ -211,6 +212,8 @@ pub struct Journal {
     since_snapshot: usize,
     /// How many operations have gone in since the last `fsync`.
     unsynced: usize,
+    /// Whether this file holds any record at all yet — see [`Self::is_fresh`].
+    holds_records: bool,
 }
 
 impl Journal {
@@ -238,6 +241,9 @@ impl Journal {
             writer: BufWriter::new(file),
             since_snapshot: 0,
             unsynced: 0,
+            // ⚠ A journal that already had bytes belongs to a session that did
+            // not close cleanly, and it already holds what recovery needs.
+            holds_records: !fresh,
         };
 
         if fresh {
@@ -254,6 +260,16 @@ impl Journal {
     #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Whether nothing has been written to this journal yet.
+    ///
+    /// ⚠ True only for a journal opened over an empty file and not yet appended
+    /// to. ▶ `Session` uses it to put a snapshot in FIRST for a project that has
+    /// never been saved — see [`newest_orphan`] for why that matters.
+    #[must_use]
+    pub fn is_fresh(&self) -> bool {
+        !self.holds_records
     }
 
     /// Appends one operation.
@@ -318,6 +334,7 @@ impl Journal {
     /// caller that asked for it.
     fn write_record(&mut self, kind: u8, payload: &[u8]) -> Result<(), JournalError> {
         let length = record_length(payload.len())?;
+        self.holds_records = true;
         self.writer.write_all(&[kind]).map_err(disk(&self.path))?;
         self.writer
             .write_all(&length.to_le_bytes())
@@ -574,6 +591,56 @@ pub fn sweep_empty(dir: &Path, keep: &Path) -> usize {
 #[must_use]
 pub fn journal_path_in(dir: &Path, project: &Project) -> PathBuf {
     dir.join(format!("{}.oscillatejournal", project.id()))
+}
+
+/// How old an orphaned journal may be and still be offered — OWNER-C2.
+///
+/// ⚠ A journal is a crash artefact, and one from a month ago is litter rather
+/// than a rescue. ⛔ Offering stale ones would teach a producer to dismiss this
+/// dialog by reflex, and it is the one dialog in the product that must never be
+/// dismissed by reflex.
+pub const ORPHAN_MAX_AGE: Duration = Duration::from_secs(60 * 60 * 24 * 7);
+
+/// The newest recoverable journal in `dir` that is not `keep` — the work of a
+/// session that crashed **before it was ever saved**. OWNER-C2.
+///
+/// ⛔⛔ **A SNAPSHOT IS REQUIRED, AND THAT IS THE WHOLE SAFETY PROPERTY.**
+/// [`recover`] replays onto the `saved` project it is given *unless* the journal
+/// carries a snapshot of its own. An orphan has no `saved` — the project it
+/// belonged to was never written to disk — so a journal without a snapshot would
+/// be replayed onto whatever base happened to be open and would produce a
+/// project **that never existed**. ▶ Requiring one makes this offer exactly as
+/// trustworthy as an ordinary recovery, and `Session` writes a snapshot on an
+/// unsaved session's first edit so the case this exists for qualifies.
+///
+/// ⚠ Never fails: an unreadable directory means no offer, not an error on the
+/// launch path.
+#[must_use]
+pub fn newest_orphan(dir: &Path, keep: &Path, now: SystemTime) -> Option<PathBuf> {
+    let entries = fs::read_dir(dir).ok()?;
+    let mut best: Option<(SystemTime, PathBuf)> = None;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path == keep || path.extension().is_none_or(|ext| ext != "oscillatejournal") {
+            continue;
+        }
+        let Ok(modified) = entry.metadata().and_then(|meta| meta.modified()) else {
+            continue;
+        };
+        // ⚠ `duration_since` fails when the file is in the FUTURE, which a clock
+        // that moved backwards produces. ▶ Treat that as recent: the failure a
+        // producer cannot forgive is losing work, not being offered it twice.
+        if now.duration_since(modified).unwrap_or_default() > ORPHAN_MAX_AGE {
+            continue;
+        }
+        if !read(&path).is_ok_and(|replay| replay.snapshot.is_some()) {
+            continue;
+        }
+        if best.as_ref().is_none_or(|(seen, _)| modified > *seen) {
+            best = Some((modified, path));
+        }
+    }
+    best.map(|(_, path)| path)
 }
 
 #[cfg(test)]

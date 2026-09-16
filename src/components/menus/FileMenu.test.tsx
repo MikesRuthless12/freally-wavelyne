@@ -176,6 +176,7 @@ describe('the File menu', () => {
         replayed: 12,
         endedMidRecord: true,
         skipped: 0,
+        fromUnsavedSession: false,
       },
     });
     render(<FileMenu />);
@@ -185,6 +186,34 @@ describe('the File menu', () => {
     expect(offer).toHaveTextContent('12');
     // ⛔ The sentence that makes the choice safe to make.
     expect(offer).toHaveTextContent('has not been changed');
+    expect(screen.getByTestId('recovery-accept')).toBeInTheDocument();
+    expect(screen.getByTestId('recovery-discard')).toBeInTheDocument();
+  });
+
+  it('⛔⛔ an ORPHAN says it has no file, instead of a sentence that is false', () => {
+    // ⛔⛔ **OWNER-C2.** ▶ An orphan is the work of a session that was NEVER
+    // SAVED, so there is no saved project — and the ordinary note says *"Your
+    // saved project has not been changed"*, which would be describing a file
+    // that does not exist. ⚠ A reassurance that is not true is worse than none:
+    // the producer is deciding whether to trust this dialog with an afternoon of
+    // work.
+    useProject.setState({
+      summary: summary(),
+      recovery: {
+        name: 'Untitled',
+        path: null,
+        replayed: 12,
+        endedMidRecord: true,
+        skipped: 0,
+        fromUnsavedSession: true,
+      },
+    });
+    render(<FileMenu />);
+
+    expect(screen.getByTestId('recovery-note')).not.toHaveTextContent('has not been changed');
+    expect(screen.getByTestId('recovery-note')).toHaveTextContent('no file yet');
+    expect(screen.getByTestId('recovery-body')).toHaveTextContent('never saved');
+    // ⚠ Both gestures are still there: an offer nobody can act on is not an offer.
     expect(screen.getByTestId('recovery-accept')).toBeInTheDocument();
     expect(screen.getByTestId('recovery-discard')).toBeInTheDocument();
   });

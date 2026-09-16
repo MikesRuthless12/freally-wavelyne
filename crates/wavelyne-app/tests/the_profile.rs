@@ -256,6 +256,16 @@ fn opening_a_room_replays_the_log_once_and_that_is_the_whole_cost() {
 /// Session Timelapse are both derived from. ▶ Trimming it would take all three
 /// out at once, so it is written down here and raised rather than changed
 /// quietly during a release closeout.
+///
+/// ✅ **DECIDED BY THE OWNER, 2026-09-15 — OWNER-C1: leave it, and document the
+/// ceiling.** ▶ The reasoning is the curve above: linear is not a bug, and the
+/// three features that depend on the log are worth more than the bytes. ⚠ So
+/// this test does NOT gate the file size, deliberately — a cap here would be a
+/// product decision smuggled in as an assertion. It gates the **shape**: the
+/// cost per operation must stay flat, because a curve that starts bending is a
+/// regression whatever the ceiling is. ⛔ Anyone tempted to add trimming should
+/// read the paragraph above first: it removes undo-after-reload, Session Rewind
+/// and the Timelapse together.
 const SAVE_PER_OPERATION_US: f64 = 2.0;
 
 #[test]

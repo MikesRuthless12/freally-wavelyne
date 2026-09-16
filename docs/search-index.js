@@ -12,6 +12,16 @@ window.WAVELYNE_SEARCH_INDEX = [
   "text": "The beta's machinery (Phase 11) is at the top, then faces, voices, turns and credits (Phase 9.5), then the room (Phase 9), then the writing tools (Phase 8), Wavelyne's own devices (Phase 7), plugin hosting (Phase 6), the editors (Phase 5) and the arrangement view and the project underneath it (Phases 3 and 4, the whole v0.2.0 rung)."
  },
  {
+  "url": "changelog.html#added-crash-recovery-reaches-a-session-that-was-never-saved",
+  "heading": "Added — crash recovery reaches a session that was never saved",
+  "text": "⛔⛔ A journal is named after the project it belongs to, and a session that was never saved has no project file to reopen — so the next launch minted a new project with a new id and never looked for it. The work was on the disk the whole time and nothing offered it back, which is exactly the producer who has been working since lunch without saving once. ✅ Wavelyne now snapshots an unsaved session's starting point into its journal on the first edit, and a launch that has not yet started work of its own is offered the newest recoverable orphan. ⚠ The dialog says which kind of offer it is: an orphan has no saved file, so the ordinary reassurance — \"your saved project has not been changed\" — would be describing a file that does not exist. ⛔ A journal without a snapshot of its own is never offered , because there is no saved project to replay it onto and the result would be a project that never existed. An offer that has already been accepted or discarded does not come back."
+ },
+ {
+  "url": "changelog.html#known-limit-a-long-session-makes-a-large-project-file",
+  "heading": "Known limit — a long session makes a large project file",
+  "text": "⚠ The operation log lives inside the .wavelyne , on purpose : it is what lets undo survive a save and a reload, and both Session Rewind and the Session Timelapse are derived from it. Nothing trims it, so the file grows with the session — measured at 29 MB after 100,000 operations and 58 MB after 200,000 , roughly an eight-hour session, written in 67 ms. ▶ The growth is linear , not compounding, and the ceiling is documented rather than capped: trimming the log would remove undo-after-reload, Session Rewind and the Timelapse together. ⛔ Owner's decision, 2026-09-15."
+ },
+ {
   "url": "changelog.html#changed-the-browser-narrows-at-the-source",
   "heading": "Changed — the browser narrows at the source",
   "text": "⚠ Opening a shelf in the browser no longer builds the whole roster first. Each of the five shelves — Instruments and the four Factory Expansions — was listed by cloning all 1,648 instruments and then discarding the four fifths that belong to the other shelves, on every listing. It now walks only the shelf asked for: 0.140 ms → 0.001 ms measured in release for Instruments, and at least 1,298 string allocations that no longer happen each time. ⛔ This is the same defect Freally MIDI Master fixed upstream the same day, and its reasoning came across with the import: a list narrowed after the fact is built in full on \"the thread a DAW draws its window from\" ."

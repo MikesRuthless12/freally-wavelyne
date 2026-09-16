@@ -11,14 +11,29 @@
   min-inline-size: 0;
 }
 
-/* ⚠ `data-fluid-row` carries the wrapping; this adds only what the bar needs. */
+/* ⛔⛔ **`data-fluid-row` IS A TEST MARKER, NOT A STYLE.** ▶ There is no
+ * `[data-fluid-row]` rule anywhere in the stylesheets — the comment that used to
+ * sit here said it "carries the wrapping", which was simply untrue, and that is
+ * why these rows looked finished. ⚠ Each row lays itself out, exactly as
+ * `.wavelyne-region-header` and `.wavelyne-statusbar` do.
+ *
+ * ⛔ **`display: flex` is what makes `.wavelyne-region-fill` mean anything.**
+ * Its whole body is `flex: 1`, which does nothing at all in a block container:
+ * the trailing span collapsed to zero width and the row ended 136.77px short of
+ * the region's edge at every one of the eight widths `resize.spec.ts` sweeps.
+ * ▶ The span was there and looked like the fix; the container was the bug. */
 .wavelyne-pattern-bar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
 .wavelyne-pattern-rename {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2);
 }
 
 .wavelyne-pattern-rename input {
@@ -79,5 +94,8 @@
 }
 
 .wavelyne-pattern-add {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2);
 }

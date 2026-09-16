@@ -17,6 +17,36 @@ and credits** (Phase 9.5), then **the room**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — crash recovery reaches a session that was never saved
+
+⛔⛔ **A journal is named after the project it belongs to, and a session that was
+never saved has no project file to reopen** — so the next launch minted a new
+project with a new id and never looked for it. The work was on the disk the
+whole time and nothing offered it back, which is exactly the producer who has
+been working since lunch without saving once.
+
+✅ Wavelyne now snapshots an unsaved session's starting point into its journal
+on the first edit, and a launch that has not yet started work of its own is
+offered the newest recoverable orphan. ⚠ The dialog says which kind of offer it
+is: an orphan has no saved file, so the ordinary reassurance — *"your saved
+project has not been changed"* — would be describing a file that does not exist.
+
+⛔ **A journal without a snapshot of its own is never offered**, because there is
+no saved project to replay it onto and the result would be a project that never
+existed. An offer that has already been accepted or discarded does not come back.
+
+### Known limit — a long session makes a large project file
+
+⚠ **The operation log lives inside the `.wavelyne`, on purpose**: it is what
+lets undo survive a save and a reload, and both Session Rewind and the Session
+Timelapse are derived from it. Nothing trims it, so the file grows with the
+session — measured at **29 MB after 100,000 operations and 58 MB after 200,000**,
+roughly an eight-hour session, written in 67 ms.
+
+▶ The growth is **linear**, not compounding, and the ceiling is documented rather
+than capped: trimming the log would remove undo-after-reload, Session Rewind and
+the Timelapse together. ⛔ Owner's decision, 2026-09-15.
+
 ### Changed — the browser narrows at the source
 
 ⚠ **Opening a shelf in the browser no longer builds the whole roster first.**
