@@ -8608,12 +8608,16 @@ fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
     Some(SPLASH_MS)
 }
 
-/// ⚠ **Held on the main thread, because AppKit lives there.**
-///
-/// ⛔ A `Retained<NSWindow>` is not `Send`, so it cannot go in Tauri's managed
-/// state — and it should not: both the things that touch it (`setup`, and
-/// `hand_over` through `run_on_main_thread` or a synchronous command) already
-/// run on the main thread, which is exactly what a thread-local says out loud.
+// ⚠ **Held on the main thread, because AppKit lives there.**
+//
+// ⛔ A `Retained<NSWindow>` is not `Send`, so it cannot go in Tauri's managed
+// state — and it should not: both the things that touch it (`setup`, and
+// `hand_over` through `run_on_main_thread` or a synchronous command) already
+// run on the main thread, which is exactly what a thread-local says out loud.
+//
+// ⚠ **A plain comment, not a doc comment.** `thread_local!` is a macro
+// invocation and `///` on one is `unused_doc_comments` — which is `-D warnings`,
+// so it failed the macOS build rather than merely warning.
 #[cfg(target_os = "macos")]
 thread_local! {
     static NATIVE_SPLASH: std::cell::RefCell<Option<splash_macos::Splash>> =

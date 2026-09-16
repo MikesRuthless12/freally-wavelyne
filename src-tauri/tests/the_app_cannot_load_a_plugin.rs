@@ -26,6 +26,13 @@
 //! 3. ⛔ **`wavelyne-host` gates the loaders behind the feature at all** — a
 //!    `pub mod clap;` without its `#[cfg]` would put them in every dependant.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
 use std::fs;
 
 // ⛔ Every dependency this test crate links, acknowledged in one place — see

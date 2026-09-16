@@ -20,6 +20,13 @@
 //! ⛔ **Found by a false green.** A sabotage that deleted the seam counter's
 //! write left every test in the workspace passing.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
 use std::path::Path;
 
 // ⛔ Every dependency this test crate links, acknowledged in one place — see

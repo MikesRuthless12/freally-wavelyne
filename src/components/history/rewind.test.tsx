@@ -23,6 +23,9 @@ let moments: Moment[] | undefined = [];
 let hold = false;
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn((name: string, args: Record<string, unknown>) => {

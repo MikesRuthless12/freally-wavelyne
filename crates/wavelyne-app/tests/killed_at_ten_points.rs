@@ -704,6 +704,73 @@ fn a_journal_with_no_snapshot_of_its_own_is_not_an_orphan_offer() {
     );
 }
 
+/// ⛔⛔ **ACCEPTING A RECOVERY MUST NOT LEAVE THE WORK PROTECTED BY NOTHING.**
+///
+/// ▶ `accept_recovery` adopts the recovered project, marks it dirty — it is in
+/// no file — and **deletes the journal that was holding it**. The journal
+/// `attach_journal` then opens is empty, and before this gate nothing wrote to
+/// it until the producer's next edit.
+///
+/// ⛔ **So there was a window in which the work existed only in memory**, and
+/// for an orphan that means it existed nowhere else at all: a crash there loses
+/// the session a second time, immediately after the producer has been told it
+/// was saved. ⚠ That is the moment they are least likely to hit Save.
+///
+/// ▶ This asserts the durable thing rather than the in-memory one: after
+/// accepting, the journal on disk must **on its own** reconstruct what was
+/// recovered — which is the same standard `newest_orphan` holds an orphan to.
+#[test]
+fn accepting_a_recovery_is_immediately_durable() {
+    let dir = a_directory("accept-is-durable");
+    assert_ne!(
+        kill_at("the_child_that_never_saved", "never-saved", &dir),
+        Some(0),
+        "the child did not die"
+    );
+
+    let author = AuthorId::new();
+    let template = Template::factory();
+    let mut session = Session::new(author, &template, 0, Some(dir.clone()));
+    assert!(session.recovery_offer().is_some(), "nothing was offered");
+    assert!(session.accept_recovery(), "the offer could not be accepted");
+
+    let recovered_clips = clip_count(&session);
+    assert!(
+        recovered_clips > 0,
+        "accepting brought back no work to protect"
+    );
+
+    // ⛔ **No edit, no save — exactly the window.** Whatever is on the disk right
+    // now is everything the producer has.
+    let on_disk = recoverable_journals(&dir);
+    assert_eq!(
+        on_disk.len(),
+        1,
+        "expected exactly one journal holding the accepted work, found {}",
+        on_disk.len()
+    );
+
+    // ⚠ **Replayed from the FILE**, not read out of the live session — the
+    // session still holding it in memory is what the defect looked like.
+    let path = on_disk.first().expect("one journal");
+    let blank = wavelyne_project::Project::new(AuthorId::new(), "Nothing", 0);
+    let recovered = wavelyne_project::journal::recover(blank, path)
+        .expect("the journal reads")
+        .expect("the journal holds a recovery");
+
+    let clips: usize = recovered
+        .recovered
+        .tracks()
+        .iter()
+        .map(|track| recovered.recovered.clips_on(track.id).len())
+        .sum();
+    assert_eq!(
+        clips, recovered_clips,
+        "the journal on disk rebuilt {clips} clips but the accepted session has \
+         {recovered_clips} — a crash here would lose the difference"
+    );
+}
+
 /// How many clips a session holds, across every track.
 fn clip_count(session: &Session) -> usize {
     let project = session.project();

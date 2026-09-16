@@ -26,6 +26,9 @@ import { outlineOf } from './waveform';
 import type { BrowseEntry } from '../../bindings/BrowseEntry';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ `Promise.resolve` rather than an `async` arrow: the arrow awaits
   // nothing, and the lint that says so is right.
   callBackend: vi.fn(() => Promise.resolve(undefined)),

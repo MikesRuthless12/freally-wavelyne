@@ -129,6 +129,24 @@ pub struct RecoveryOffer {
     pub from_unsaved_session: bool,
 }
 
+/// Whether a recovery actually has something to give back.
+///
+/// ⛔⛔ **"THE JOURNAL IS NOT EMPTY" IS A DIFFERENT QUESTION.** ▶ Since
+/// `accept_recovery` began writing a snapshot immediately — so accepted work is
+/// durable before the next edit — this project's own journal is non-empty the
+/// instant a recovery is taken. ⚠ Asking only whether it holds bytes made the
+/// session **offer to recover itself**, over work it was already holding.
+///
+/// ▶ `replayed` is how many operations would go ON TOP of what the project has,
+/// which is exactly the question: zero means the journal describes the state in
+/// memory rather than anything beyond it.
+///
+/// ⚠ `ended_mid_record` is deliberately NOT enough on its own — a torn trailing
+/// record whose complete operations were all already applied restores nothing.
+fn worth_offering(recovery: &Recovery) -> bool {
+    recovery.replayed > 0
+}
+
 /// ⛔⛔ **THE LARGEST PROJECT A ROOM MAY HAND THIS MACHINE.**
 ///
 /// ⚠ **The same number as `MAX_SNAPSHOT_CHARS` in `src/lib/room/relay.ts`**, and
@@ -1553,7 +1571,11 @@ impl Session {
         // creates the file on every launch, so the ordinary no-crash path — every
         // launch — used to pay a whole-project deep copy to be told `None`.
         if path.is_file() && !journal::read(&path).map(|r| r.is_empty()).unwrap_or(true) {
-            if let Some(recovery) = journal::recover(self.project.clone(), &path).ok().flatten() {
+            if let Some(recovery) = journal::recover(self.project.clone(), &path)
+                .ok()
+                .flatten()
+                .filter(worth_offering)
+            {
                 return Some(recovery);
             }
         }
@@ -1592,6 +1614,7 @@ impl Session {
         journal::recover(self.project.clone(), &orphan)
             .ok()
             .flatten()
+            .filter(worth_offering)
     }
 
     /// Accepts the recovery. ⚠ The `.wavelyne` on disk is untouched until a save.
@@ -1614,6 +1637,33 @@ impl Session {
         self.journal = None;
         let _ = journal::discard(&recovery.journal_path);
         self.attach_journal();
+
+        // ⛔⛔ **THE WINDOW BETWEEN ACCEPTING AND THE NEXT EDIT, WHICH THIS
+        // METHOD USED TO LEAVE WIDE OPEN.**
+        //
+        // ▶ Accepting adopts the recovered project, marks it dirty — it is in no
+        // file — and **deletes the journal that was holding it**. The fresh
+        // journal `attach_journal` opens is EMPTY, and nothing writes to it until
+        // the producer's next edit. ⛔ A crash in that gap loses the work a
+        // second time, having just destroyed the one copy that survived the
+        // first crash.
+        //
+        // ⛔ **It is worst for an orphan** — OWNER-C2 — because a never-saved
+        // session has no `.wavelyne` to fall back to at all: the loss is total
+        // rather than a fall back to the last save. ⚠ And the producer has just
+        // been told their work is safe, which is when they are least likely to
+        // save immediately.
+        //
+        // ✅ So the recovered state is written down AT ONCE, and flushed: a
+        // snapshot is exactly what makes a journal stand on its own, which is
+        // the same property `newest_orphan` requires of one.
+        if let Some(journal) = &mut self.journal {
+            let _ = journal.snapshot(&self.project);
+            // ⚠ Buffered is not written. `snapshot` goes through the same
+            // `BufWriter` every append does, so without this the bytes sit in
+            // memory — which is the exact thing this block exists to stop.
+            let _ = journal.flush(FlushReason::DialogClosed);
+        }
         true
     }
 

@@ -37,6 +37,9 @@ import { resetBrowserForTest, useBrowser } from '../../state/browser';
 import { resetPreviewForTest } from '../../state/preview';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve(undefined)),
 }));

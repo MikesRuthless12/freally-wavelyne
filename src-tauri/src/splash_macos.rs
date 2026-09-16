@@ -90,7 +90,34 @@ use objc2_app_kit::{
 #[cfg(target_os = "macos")]
 use objc2_foundation::{NSArray, NSData, NSNumber, NSPoint, NSRect, NSSize, NSString};
 #[cfg(target_os = "macos")]
-use objc2_quartz_core::{kCAFillModeBoth, CAKeyframeAnimation, CAMediaTiming};
+use objc2_quartz_core::{kCAFillModeBoth, CAKeyframeAnimation, CALayer, CAMediaTiming};
+
+// ⛔⛔ **WHY `msg_send!` AND NOT THE TYPED WRAPPERS BELOW.**
+//
+// ▶ `ci.yml`'s macOS job is the FIRST real compile this file has ever had, and
+// it failed on four counts: `setBeginTime`, `setDuration` and `layer` were "not
+// found", and `CACurrentMediaTime` was missing from the crate. ⚠ The Cargo
+// features are right (`CAMediaTiming`, `CAAnimation`, `NSView`, `NSControl`,
+// `NSCell` are all enabled) and `CAMediaTiming` is imported — so which typed
+// surface objc2 0.3.2 exposes for a protocol method is not something this
+// machine can determine, and guessing costs a whole macOS run per attempt.
+//
+// ✅ `msg_send!` is the message send those wrappers generate. It resolves at
+// runtime through the Objective-C runtime rather than through Rust trait
+// lookup, so it compiles whatever the binding surface turns out to be.
+#[cfg(target_os = "macos")]
+use objc2::msg_send;
+
+// ⛔ `CACurrentMediaTime` is a C function in QuartzCore, and it was not reachable
+// as `objc2_quartz_core::CACurrentMediaTime` despite the `CABase` feature.
+// ▶ Declared directly against the framework, which cannot depend on a binding's
+// re-export decisions. ⚠ The framework is already linked — this file is full of
+// QuartzCore types.
+#[cfg(target_os = "macos")]
+#[link(name = "QuartzCore", kind = "framework")]
+unsafe extern "C" {
+    fn CACurrentMediaTime() -> f64;
+}
 
 /// How long the figure stands still before it jumps.
 ///
@@ -235,8 +262,13 @@ fn keyframes(
         animation.setKeyTimes(Some(&time_array));
     }
 
-    animation.setBeginTime(objc2_quartz_core::CACurrentMediaTime() + begin);
-    animation.setDuration(duration);
+    // ⚠ `CFTimeInterval` is `f64`. Both are `CAMediaTiming` protocol methods —
+    // see the note beside the imports for why they go through `msg_send!`.
+    unsafe {
+        let start: f64 = CACurrentMediaTime() + begin;
+        let _: () = msg_send![&*animation, setBeginTime: start];
+        let _: () = msg_send![&*animation, setDuration: duration];
+    }
 
     // ⛔ `Both` plus `removedOnCompletion = false` is what makes the figure
     // **stand still before the jump and stay put after it**. Without them Core
@@ -351,7 +383,10 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
     // until it is asked for one.
     view.setWantsLayer(true);
 
-    if let Some(layer) = view.layer() {
+    // ⚠ `-[NSView layer]` returns nil until `setWantsLayer:` has been called,
+    // which the line above does. Same reason for `msg_send!` as the setters.
+    let layer: Option<Retained<CALayer>> = unsafe { msg_send![&*view, layer] };
+    if let Some(layer) = layer {
         #[allow(clippy::cast_precision_loss)]
         let hold = LEAP_HOLD_MS as f64 / 1000.0;
         #[allow(clippy::cast_precision_loss)]

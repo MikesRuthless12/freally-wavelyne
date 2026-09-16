@@ -26,6 +26,13 @@
 //! `THE END-TO-END RELEASE BUILD`'s job, and its step 4 now has one more thing
 //! to look for.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
 // ⛔ Every dependency this test crate links, acknowledged in one place — see
 // `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
 // `use` inside this module satisfies it for the whole binary.

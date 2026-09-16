@@ -37,6 +37,13 @@
 //!   pushing into the ring while the writer drains it, and the take's own tail
 //!   is what it loses.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
 use std::fs;
 use std::path::Path;
 

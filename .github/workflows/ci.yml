@@ -126,6 +126,10 @@ on:
         description: '⛔ macOS — DEFERRED TO v1.0.0. Gates + installer, ~250 billed minutes.'
         type: boolean
         default: false
+      hosted:
+        description: 'Also run the GitHub-HOSTED linux gates + supply chain (the self-hosted runners already cover these)'
+        type: boolean
+        default: false
 
   # ⚠ Nothing is scheduled. A cron that runs an expensive sweep weekly spends
   # the allowance on commits nobody pushed.
@@ -256,6 +260,19 @@ jobs:
   gates-linux:
     name: gates · linux
     runs-on: ubuntu-latest
+    # ⛔⛔ **A DISPATCH DOES NOT MEAN "RUN EVERYTHING" — owner, 2026-09-16:**
+    # *"i thought i was only doing self-hosted windows and linux ci runners, not
+    # github hosted"*.
+    #
+    # ▶ This job had NO `if:`, so every `workflow_dispatch` started it on a
+    # GitHub-hosted runner — including a dispatch asking only for macOS. ⚠ The
+    # owner's model is self-hosted Windows and Linux on their own machine, with
+    # GitHub used for macOS only, and billed minutes spent on a job their own
+    # runners already cover is waste they did not ask for.
+    #
+    # ✅ Still runs unconditionally on a push to `main`, which is the case this
+    # job exists for. On a dispatch it needs `hosted: true`, said out loud.
+    if: github.event_name != 'workflow_dispatch' || inputs.hosted
     # ⛔ **A cost control, not a nicety.** A hung hosted job bills until GitHub's
     # 6-hour default kills it — 360 of the 2,000, from one stuck step.
     timeout-minutes: 45
@@ -321,6 +338,19 @@ jobs:
   supply-chain:
     name: supply chain
     runs-on: ubuntu-latest
+    # ⛔⛔ **A DISPATCH DOES NOT MEAN "RUN EVERYTHING" — owner, 2026-09-16:**
+    # *"i thought i was only doing self-hosted windows and linux ci runners, not
+    # github hosted"*.
+    #
+    # ▶ This job had NO `if:`, so every `workflow_dispatch` started it on a
+    # GitHub-hosted runner — including a dispatch asking only for macOS. ⚠ The
+    # owner's model is self-hosted Windows and Linux on their own machine, with
+    # GitHub used for macOS only, and billed minutes spent on a job their own
+    # runners already cover is waste they did not ask for.
+    #
+    # ✅ Still runs unconditionally on a push to `main`, which is the case this
+    # job exists for. On a dispatch it needs `hosted: true`, said out loud.
+    if: github.event_name != 'workflow_dispatch' || inputs.hosted
     timeout-minutes: 15
 
     steps:
@@ -456,6 +486,78 @@ jobs:
             | while IFS= read -r -d '' file; do shasum -a 256 "$file"; done \
             | tee bundle-sha256-macos.txt
           test -s bundle-sha256-macos.txt || { echo "⛔ no bundles were produced"; exit 1; }
+
+      # ⛔⛔ **THE SPLASH, PHOTOGRAPHED ON REAL macOS — owner, 2026-09-16:**
+      # *"ensure that the macOS's next runner captures the Ronin for the splash
+      # screen actually working on the macOS side ... so that way i can ensure
+      # that it works on all 3 OS's"*.
+      #
+      # ▶ `splash_macos.rs` is NATIVE AppKit + Core Animation, so no browser test
+      # can see it and neither the Windows nor the Linux runner even compiles it.
+      # ⚠ It had never been compiled at all until this job first ran, and it
+      # failed on four counts. A thing that has never been seen is not a thing
+      # that works.
+      #
+      # ⚠ **Frames, not a frame.** The splash lives 2940 ms (`SPLASH_MS`) and the
+      # leap alone is 2200 ms, so one shot can easily catch the window before it
+      # draws or after it has gone. Twelve shots at 250 ms cover the hold, the
+      # descent and the leave.
+      #
+      # ⛔ **A failed capture is not a failed splash.** A TCC-restricted runner
+      # can refuse `screencapture` while the window is perfectly fine, so this
+      # step never fails the job — it collects what it can and says what it got.
+      # `ps` and the app's own stdout are the independent evidence that the
+      # binary actually started.
+      - name: Photograph the splash
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p splash-evidence
+
+          APP=$(find target/release/bundle -maxdepth 3 -name '*.app' -type d | head -1)
+          if [ -z "$APP" ]; then echo "no .app was bundled"; exit 1; fi
+          echo "app: $APP" | tee splash-evidence/what-ran.txt
+
+          BIN="$APP/Contents/MacOS/$(basename "$APP" .app)"
+          if [ ! -x "$BIN" ]; then
+            BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -perm +111 | head -1)
+          fi
+          echo "binary: $BIN" | tee -a splash-evidence/what-ran.txt
+
+          # ⚠ The binary directly, not `open`: `open` returns at once and
+          # detaches, leaving nothing to wait for or to kill.
+          "$BIN" > splash-evidence/app-stdout.txt 2>&1 &
+          APP_PID=$!
+          echo "pid: $APP_PID" | tee -a splash-evidence/what-ran.txt
+
+          # ⚠ Named by elapsed milliseconds, so a filename says where in the
+          # 2940 ms that shot landed.
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            MS=$((i * 250))
+            screencapture -x -t png "splash-evidence/frame-${MS}ms.png" \
+              2>> splash-evidence/capture-errors.txt || true
+            ps -p "$APP_PID" -o pid=,rss=,comm= >> splash-evidence/alive.txt 2>&1 || true
+            sleep 0.25
+          done
+
+          kill "$APP_PID" 2>/dev/null || true
+          wait "$APP_PID" 2>/dev/null || true
+
+          echo "=== was it alive through the splash? ==="
+          cat splash-evidence/alive.txt || true
+          echo "=== frames captured ==="
+          ls -l splash-evidence/*.png 2>/dev/null || echo "(none - see capture-errors.txt)"
+          echo "=== anything the app said ==="
+          head -40 splash-evidence/app-stdout.txt || true
+
+      - name: Upload the splash evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: splash-macos
+          path: splash-evidence/**
+          retention-days: 7
+          if-no-files-found: warn
 
       - name: Upload the installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

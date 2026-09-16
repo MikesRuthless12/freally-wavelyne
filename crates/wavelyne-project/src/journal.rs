@@ -615,6 +615,24 @@ pub const ORPHAN_MAX_AGE: Duration = Duration::from_secs(60 * 60 * 24 * 7);
 ///
 /// ⚠ Never fails: an unreadable directory means no offer, not an error on the
 /// launch path.
+///
+/// # ⚠ What this widens, reviewed rather than assumed
+///
+/// ▶ Launch used to parse exactly ONE file — the journal named for the project
+/// being opened. It now scans the data directory and may parse **any**
+/// `.oscillatejournal` in it, so the surface is worth stating:
+///
+/// - ⛔ **Bounded.** [`read`] refuses anything without the magic, caps each
+///   record at [`MAX_RECORD_BYTES`], and counts damaged records as `skipped`
+///   rather than trusting them.
+/// - ⚠ **Not a new trust boundary.** This directory is Wavelyne's own per-user
+///   data directory. Anyone able to drop a file here can already rewrite the
+///   producer's `.wavelyne` files and preferences outright.
+/// - ▶ **No injection path.** The only attacker-influenced string that reaches
+///   the UI is the recovered project's name, which is interpolated into React
+///   text — escaped, never markup.
+/// - ✅ **Consent is required.** Nothing is applied until the producer accepts,
+///   and the dialog says out loud that this is not their saved project.
 #[must_use]
 pub fn newest_orphan(dir: &Path, keep: &Path, now: SystemTime) -> Option<PathBuf> {
     let entries = fs::read_dir(dir).ok()?;

@@ -3751,7 +3751,7 @@
     {
       "kind": "crate",
       "name": "rustls",
-      "version": "0.23.44",
+      "version": "0.23.45",
       "licence": "Apache-2.0 OR ISC OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
