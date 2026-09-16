@@ -51,6 +51,36 @@ releaseVelocity: number,
  */
 channel: number, 
 /**
+ * ⛔⛔ **HOW OFTEN THIS NOTE ACTUALLY PLAYS**, 0–100 — B5-2.
+ *
+ * ▶ Owner, 2026-09-16: per-note chance, which Ableton has had since 11 and
+ * FL does not have at all. ⚠ 100 is *always*, which is what every note
+ * written before this field existed was.
+ *
+ * ⛔⛔ **`serde(default = "always")`, NOT a bare `serde(default)`.** ▶ A
+ * bare default on a `u8` is **zero**, and zero here means *never plays*.
+ * Every note in every `.wavelyne` saved before today would have opened
+ * silent — a project that loads, draws correctly and makes no sound, which
+ * is the worst shape a format migration can take because nothing reports
+ * it. ⚠ `SCHEMA_VERSION` does not move for this: FR-010 forbids refusing a
+ * file for a field it could not have had, exactly as for `katas` and
+ * `branches`.
+ */
+chance: number, 
+/**
+ * ⛔ **How far this note's velocity may wander**, 0–127 — B5-3.
+ *
+ * ⚠ **A half-width, applied symmetrically**: the played velocity is
+ * `velocity ± deviation`, clamped into 1..=127. ▶ Ableton calls it a
+ * *range* and stores the far end; a half-width is the same feature with
+ * one fewer invariant, because a far end below the near end is a state a
+ * file can hold and a producer cannot mean.
+ *
+ * ⚠ A bare `serde(default)` is right HERE — zero deviation is exactly what
+ * every note written before this field had.
+ */
+velocityDeviation: number, 
+/**
  * Who wrote it.
  */
 author: AuthorId, };

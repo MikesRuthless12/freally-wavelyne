@@ -9,6 +9,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorView } from '../bindings/EditorView';
 import { commandFor } from '../components/editors/gestures';
+import { emptyClip, fixtureNote } from '../test/editor';
+import { useArrangement } from './arrangement';
 import {
   resetEditorForTest,
   runRollCommand,
@@ -38,36 +40,18 @@ vi.mock('../lib/backend', () => ({
 /** One open pattern with two notes. */
 function open(): EditorView {
   const view: EditorView = {
-    clip: 'clip-1',
-    sourceId: 'pattern-1',
-    name: 'Verse',
-    lengthTicks: 3840,
-    ppq: 960,
-    notes: [
-      {
-        id: 'note-1',
-        startTick: 0,
-        lengthTicks: 480,
-        pitch: 60,
-        velocity: 100,
-      },
-      {
-        id: 'note-2',
-        startTick: 960,
-        lengthTicks: 480,
-        pitch: 67,
-        velocity: 100,
-      },
-    ],
-    ccLanes: [],
-    scale: { root: 0, kind: 'chromatic' },
-    truncated: false,
-    track: 'track-1',
-    drumKit: false,
-    drumLanes: [],
-    automation: [],
-    automationMode: 'read',
-    katas: [],
+    ...emptyClip({
+      clip: 'clip-1',
+      sourceId: 'pattern-1',
+      name: 'Verse',
+      lengthTicks: 3840,
+      ppq: 960,
+      notes: [
+        fixtureNote({ id: 'note-1', startTick: 0, lengthTicks: 480, pitch: 60 }),
+        fixtureNote({ id: 'note-2', startTick: 960, lengthTicks: 480, pitch: 67 }),
+      ],
+      track: 'track-1',
+    }),
     windowStartTick: 0,
     windowLengthTicks: 3840,
     looping: false,
@@ -150,9 +134,16 @@ describe('the note transforms', () => {
     }
   });
 
-  it('⚠ inverts about the lowest note in the selection', async () => {
-    // ⚠ The axis a producer can see. Folding about "the middle" gives a
-    // different answer every time the selection changes by one note.
+  it('⛔⛔ sends NO axis, so the model folds each pattern about its own floor', async () => {
+    // ⛔⛔ **THIS PANEL USED TO WORK THE AXIS OUT, AND THAT WAS A DESTRUCTIVE
+    // BUG.** ▶ It sent the lowest note of the OPEN clip — and B5-8 then routed
+    // the same transform at every selected pattern, folding a lead clip about a
+    // bass clip's floor. `transform::invert` clamps to 0..=127, so whole
+    // patterns flattened onto pitch 127, silently.
+    //
+    // ⚠ `null` carries the INTENT — *the lowest note of whichever pattern this
+    // is about to transform* — and `editor::transformed` resolves it per
+    // pattern. The Rust gate is `an_invert_folds_each_pattern_about_its_own_floor`.
     open();
     selectNotes(['note-2']);
     await runTransform('invert');
@@ -161,16 +152,18 @@ describe('the note transforms', () => {
         do: 'transform',
         source: 'pattern-1',
         notes: ['note-2'],
-        transform: { do: 'invert', axis: 67 },
+        transform: { do: 'invert', axis: null },
       },
     ]);
   });
 
-  it('inverts about the lowest note of the whole pattern when nothing is selected', async () => {
+  it('⚠ still passes an axis the caller states outright', async () => {
+    // ⚠ The explicit path is untouched: `null` means *work it out*, and a real
+    // pitch still means that pitch.
     open();
-    await runTransform('invert');
-    const first = sent[0] as { transform: { axis: number } };
-    expect(first.transform.axis).toBe(60);
+    await runTransform('invert', 48);
+    const first = sent[0] as { transform: { axis: number | null } };
+    expect(first.transform.axis).toBe(48);
   });
 
   it('takes the stretch factor it is given', async () => {
@@ -216,5 +209,67 @@ describe('the note transforms', () => {
     // screen — the rule `App.tsx` is written around.
     const command = commandFor('editor.legato');
     expect(command !== undefined && runRollCommand(command)).toBe(false);
+  });
+});
+
+describe('B5-8 — when a transform reaches several clips', () => {
+  beforeEach(() => {
+    sent.length = 0;
+    resetEditorForTest();
+    // ⚠ The arrangement's selection is what decides this, so it is reset too.
+    useArrangement.setState({ selection: [], clips: [] });
+  });
+
+  it('⛔⛔ does NOT, while notes are selected in the roll', async () => {
+    // ⛔⛔ **`transformMany` CARRIES NO PER-CLIP NOTE LIST.** ▶ Taking that path
+    // with three notes selected silently transformed **every** note of every
+    // chosen pattern — while `Delete`, one key away, still honoured the three.
+    // ⚠ Notes selected means *"this clip, these notes"*.
+    open();
+    useArrangement.setState({ selection: ['clip-a', 'clip-b', 'clip-c'] });
+    selectNotes(['note-2']);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      {
+        do: 'transform',
+        source: 'pattern-1',
+        notes: ['note-2'],
+        transform: { do: 'reverse' },
+      },
+    ]);
+  });
+
+  it('⛔ sends the CLIP ids, not source ids worked out from the window', async () => {
+    // ⛔⛔ **A SELECTION IS NOT WINDOWED; THE CLIP LIST IS.** ▶ The page used to
+    // map the selection through `useArrangement.clips` — which holds only the
+    // visible tick window — so scrolling away silently shrank what a transform
+    // reached. The model holds the whole project and is the only place that can
+    // resolve a selection without being wrong about it.
+    open();
+    useArrangement.setState({ selection: ['clip-a', 'clip-b'], clips: [] });
+    selectNotes([]);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      {
+        do: 'transformMany',
+        clips: ['clip-a', 'clip-b'],
+        transform: { do: 'reverse' },
+      },
+    ]);
+  });
+
+  it('⚠ one selected clip is the ordinary single-clip path', async () => {
+    // ⚠ The threshold lives in ONE place. There were three at one point — and
+    // the gap between them let a transform land on a clip that was not open.
+    open();
+    useArrangement.setState({ selection: ['clip-a'] });
+    selectNotes([]);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      { do: 'transform', source: 'pattern-1', notes: [], transform: { do: 'reverse' } },
+    ]);
   });
 });

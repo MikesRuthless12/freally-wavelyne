@@ -6,6 +6,10 @@
     "tagline": "Quatre producteurs. Une seule session. Sans maître."
   },
   "arrangement": {
+    "bounceWhy": "Transforme chaque clip MIDI sélectionné en audio. Annuler ramène les notes — toutes, d'un seul coup.",
+    "bounce_many": "Convertir {{count}} clips",
+    "bounce_one": "Convertir {{count}} clip",
+    "bounce_other": "Convertir {{count}} clips",
     "canvas": "Chronologie",
     "colourNumber": "Couleur {{number}}",
     "colours": "Couleurs de piste",
@@ -667,6 +671,9 @@
     "ungroup": "Dégrouper"
   },
   "editor": {
+    "acrossClips_many": "Sur {{count}} clips",
+    "acrossClips_one": "Sur {{count}} clip",
+    "acrossClips_other": "Sur {{count}} clips",
     "addCcLane": "Ajouter une piste",
     "asPianoRoll": "En piano roll",
     "autoTools": {
@@ -691,8 +698,19 @@
     },
     "ccLane": "Piste de contrôleur {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Probabilité",
     "chokeGroup": "Groupe d'étouffement",
     "chooseTake": "Utiliser cette prise",
+    "chords": {
+      "aug": "Augmenté",
+      "dim": "Diminué",
+      "major": "Majeur",
+      "minor": "Mineur",
+      "minorSeventh": "Septième mineure",
+      "octave": "Octave",
+      "seventh": "Septième de dominante",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Effacer la courbe",
     "clearEnvelope": "Effacer l'enveloppe",
     "clearLane": "Effacer cette piste",
@@ -701,9 +719,16 @@
     "deleteTakeConfirm": "C’est la seule façon de perdre une prise. La supprimer ?",
     "deleteTakeYes": "Supprimer",
     "detachKata": "Détacher",
+    "deviation": "Plage de vélocité",
     "drumKit": "Kit de batterie",
     "fold": "Replier sur la gamme",
     "foldVoices": "Voix utilisées seulement",
+    "ghostClip": "{{clip}} — sur {{track}}",
+    "ghostModes": {
+      "none": "Désactivé",
+      "rack": "Reste du motif"
+    },
+    "ghosts": "Notes fantômes",
     "kata": "Kata",
     "keys": {
       "board": "Clavier virtuel",
@@ -746,6 +771,8 @@
     "saveKata": "Enregistrer comme Kata",
     "scale": "Gamme",
     "scaleKind": "Type de gamme",
+    "scaleLock": "Verrouiller sur la tonalité",
+    "scaleLockWhy": "Chaque note que vous dessinez ou jouez tombe dans la gamme de la session. Les pistes de batterie ne bougent jamais — là, une hauteur est une voix.",
     "shadowSize": "{{megabytes}} Mo conservés",
     "shadowTakes": "{{count}} prises fantômes",
     "silence": "Rendre silencieux",
@@ -769,6 +796,8 @@
       "reverb": "Salle"
     },
     "step": "{{voice}}, pas {{step}}",
+    "strumDown": "Gratter vers le bas",
+    "strumUp": "Gratter vers le haut",
     "tabs": {
       "clip": "Clip",
       "rack": "Rack d’appareils"
@@ -776,10 +805,17 @@
     "takeLane": "Prise {{lane}}",
     "tool": "Outil",
     "tools": {
+      "arpeggiate": "Arpéger",
+      "chop": "Découper",
+      "chord": "Accord",
       "draw": "Dessiner",
       "erase": "Effacer",
+      "flam": "Fla",
+      "glue": "Coller",
+      "glueWhy": "Réunit en une seule les notes qui se touchent sur la même hauteur",
       "pencil": "Crayon",
-      "select": "Sélectionner"
+      "select": "Sélectionner",
+      "strum": "Gratter"
     },
     "transform": "Transformer",
     "transforms": {
@@ -866,10 +902,13 @@
     "arrangementCanvas": "Faites glisser les clips pour les déplacer, leurs bords pour rogner, leurs coins supérieurs pour les fondus. Suppr efface la sélection.",
     "audioEditor": "Glissez pour sélectionner une plage ; Alt-glissez pour dessiner une enveloppe de gain. Les bords rognent, les poignées de fondu façonnent. Rien ici ne touche au fichier.",
     "automation": "Dessinez une courbe sur le clip. Un balayage, une annulation, et la forme dessinée est celle qu’on entend.",
+    "bounce": "Transforme chaque clip MIDI sélectionné en audio. Annuler ramène les notes — toutes, d'un seul coup.",
     "browserBack": "Revient en arrière, et depuis un dossier jusqu'aux catégories.",
     "browserForward": "Avance dans le dernier dossier où tu étais.",
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
+    "chanceLane": "À quelle fréquence chaque note se joue. Baissez une barre et la note se tait parfois — et la même mesure du morceau sonne toujours pareil.",
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
+    "deviationLane": "De combien la vélocité d'une note peut s'écarter de celle que vous avez dessinée. À zéro, rien ne s'écarte.",
     "drumGrid": "Cliquez un pas pour placer un coup ; glissez pour remplir une ligne. Un balayage, une annulation.",
     "editMenu": "Annuler, rétablir et les outils de notes.",
     "fileMenu": "Nouveau, ouvrir, enregistrer, annuler, et les projets sur lesquels tu travailles.",
@@ -1062,6 +1101,25 @@
     "roomHint": "La session que vous partagez avec jusqu'à trois autres producteurs.",
     "settings": "Réglages",
     "tooNarrow": "La fenêtre est trop étroite pour {{region}}"
+  },
+  "patterns": {
+    "add": "Nouveau motif",
+    "addRow": "Ajouter une ligne",
+    "chooseOne": "Choisissez un motif pour voir ses lignes.",
+    "devices": "Appareils",
+    "edit": "Modifier",
+    "moveUp": "Monter {{name}}",
+    "newName": "Motif {{number}}",
+    "noRows": "Pas encore de lignes. Ajoutez-en une pour choisir ce que joue ce motif.",
+    "none": "Pas encore de motifs. Créez-en un pour construire une partie que vous pourrez placer partout.",
+    "open": "Ouvrir le motif",
+    "openRow": "Modifier {{name}}",
+    "plays": "Ce que joue {{name}}",
+    "reading": "Lecture des motifs…",
+    "removeNamed": "Supprimer {{name}}",
+    "removeRow": "Retirer {{name}}",
+    "rename": "Renommer",
+    "rowEmpty": "Rien pour l’instant"
   },
   "places": {
     "audioEffects": "Effets audio",
@@ -1385,10 +1443,14 @@
       "pointer": "Le pointeur"
     },
     "editor": {
+      "chanceLane": "La piste de probabilité",
       "clearSelection": "Annuler la sélection",
       "delete": "Supprimer la sélection",
+      "deviationLane": "La piste de plage de vélocité",
       "duplicateAfter": "Dupliquer après",
       "duplicateInPlace": "Dupliquer sur place",
+      "fold": "Replier sur la gamme",
+      "ghosts": "Notes fantômes",
       "humanize": "Humaniser les notes",
       "legato": "Legato",
       "moveDown": "Descendre d’une piste",
@@ -1401,7 +1463,8 @@
       "quantize": "Quantifier les notes",
       "reverseNotes": "Inverser les notes",
       "selectAll": "Tout sélectionner",
-      "toScale": "Amener les notes sur la gamme"
+      "toScale": "Amener les notes sur la gamme",
+      "velocityLane": "La piste de vélocité"
     },
     "panel": {
       "editor": "Afficher ou masquer l'Éditeur",
@@ -1546,24 +1609,5 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
-  },
-  "patterns": {
-    "add": "Nouveau motif",
-    "addRow": "Ajouter une ligne",
-    "chooseOne": "Choisissez un motif pour voir ses lignes.",
-    "devices": "Appareils",
-    "edit": "Modifier",
-    "moveUp": "Monter {{name}}",
-    "newName": "Motif {{number}}",
-    "noRows": "Pas encore de lignes. Ajoutez-en une pour choisir ce que joue ce motif.",
-    "none": "Pas encore de motifs. Créez-en un pour construire une partie que vous pourrez placer partout.",
-    "open": "Ouvrir le motif",
-    "openRow": "Modifier {{name}}",
-    "plays": "Ce que joue {{name}}",
-    "reading": "Lecture des motifs…",
-    "removeNamed": "Supprimer {{name}}",
-    "removeRow": "Retirer {{name}}",
-    "rename": "Renommer",
-    "rowEmpty": "Rien pour l’instant"
   }
 }

@@ -6,6 +6,10 @@
     "tagline": "Cuatro productores. Una sesión. Sin amo."
   },
   "arrangement": {
+    "bounceWhy": "Convierte cada clip MIDI seleccionado en audio. Deshacer devuelve las notas, todas, de una vez.",
+    "bounce_many": "Renderizar {{count}} clips",
+    "bounce_one": "Renderizar {{count}} clip",
+    "bounce_other": "Renderizar {{count}} clips",
     "canvas": "Línea de tiempo",
     "colourNumber": "Color {{number}}",
     "colours": "Colores de pista",
@@ -667,6 +671,9 @@
     "ungroup": "Desagrupar"
   },
   "editor": {
+    "acrossClips_many": "En {{count}} clips",
+    "acrossClips_one": "En {{count}} clip",
+    "acrossClips_other": "En {{count}} clips",
     "addCcLane": "Añadir carril",
     "asPianoRoll": "Como rollo de pianola",
     "autoTools": {
@@ -691,8 +698,19 @@
     },
     "ccLane": "Carril de controlador {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Probabilidad",
     "chokeGroup": "Grupo de corte",
     "chooseTake": "Usar esta toma",
+    "chords": {
+      "aug": "Aumentado",
+      "dim": "Disminuido",
+      "major": "Mayor",
+      "minor": "Menor",
+      "minorSeventh": "Séptima menor",
+      "octave": "Octava",
+      "seventh": "Séptima dominante",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Borrar la curva",
     "clearEnvelope": "Borrar la envolvente",
     "clearLane": "Borrar este carril",
@@ -701,9 +719,16 @@
     "deleteTakeConfirm": "Esta es la única forma de perder una toma. ¿Eliminarla?",
     "deleteTakeYes": "Eliminar",
     "detachKata": "Desvincular",
+    "deviation": "Rango de velocidad",
     "drumKit": "Batería",
     "fold": "Plegar a la escala",
     "foldVoices": "Solo las voces usadas",
+    "ghostClip": "{{clip}} — en {{track}}",
+    "ghostModes": {
+      "none": "Desactivado",
+      "rack": "Resto del patrón"
+    },
+    "ghosts": "Notas fantasma",
     "kata": "Kata",
     "keys": {
       "board": "Teclado virtual",
@@ -746,6 +771,8 @@
     "saveKata": "Guardar como Kata",
     "scale": "Escala",
     "scaleKind": "Tipo de escala",
+    "scaleLock": "Bloquear a la tonalidad",
+    "scaleLockWhy": "Cada nota que dibujes o toques cae en la escala de la sesión. Las pistas de batería nunca se mueven: allí un tono es una voz.",
     "shadowSize": "{{megabytes}} MB guardados",
     "shadowTakes": "{{count}} tomas en la sombra",
     "silence": "Silenciar",
@@ -769,6 +796,8 @@
       "reverb": "Sala"
     },
     "step": "{{voice}}, paso {{step}}",
+    "strumDown": "Rasgueo hacia abajo",
+    "strumUp": "Rasgueo hacia arriba",
     "tabs": {
       "clip": "Clip",
       "rack": "Rack de dispositivos"
@@ -776,10 +805,17 @@
     "takeLane": "Toma {{lane}}",
     "tool": "Herramienta",
     "tools": {
+      "arpeggiate": "Arpegiar",
+      "chop": "Trocear",
+      "chord": "Acorde",
       "draw": "Dibujar",
       "erase": "Borrar",
+      "flam": "Mordente",
+      "glue": "Unir",
+      "glueWhy": "Une en una sola las notas que se tocan en el mismo tono",
       "pencil": "Lápiz",
-      "select": "Seleccionar"
+      "select": "Seleccionar",
+      "strum": "Rasguear"
     },
     "transform": "Transformar",
     "transforms": {
@@ -866,10 +902,13 @@
     "arrangementCanvas": "Arrastra clips para moverlos, sus bordes para recortar y sus esquinas superiores para fundir. Supr elimina la selección.",
     "audioEditor": "Arrastra para seleccionar un tramo; Alt-arrastra para dibujar una envolvente de ganancia. Los bordes recortan y los tiradores de fundido moldean. Nada de esto toca el archivo.",
     "automation": "Dibuja una curva sobre el clip. Un barrido es un deshacer, y la forma que dibujas es la que oyes.",
+    "bounce": "Convierte cada clip MIDI seleccionado en audio. Deshacer devuelve las notas, todas, de una vez.",
     "browserBack": "Vuelve atrás, y desde una carpeta hasta las categorías.",
     "browserForward": "Avanza a la última carpeta en la que estuviste.",
     "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
+    "chanceLane": "Con qué frecuencia suena cada nota. Baja una barra y esa nota empieza a callar a veces, y el mismo compás de la canción suena siempre igual.",
     "comp": "Arrastra sobre una toma para elegirla en esos compases. Nada se recorta y un deshacer revierte la elección.",
+    "deviationLane": "Cuánto puede alejarse la velocidad de cada nota de la que dibujaste. En cero no se aleja nada.",
     "drumGrid": "Pulsa un paso para colocar un golpe; arrastra para rellenar una fila. Un barrido es un deshacer.",
     "editMenu": "Deshacer, rehacer y las herramientas de notas.",
     "fileMenu": "Nuevo, abrir, guardar, deshacer y los proyectos en los que has estado trabajando.",
@@ -1062,6 +1101,25 @@
     "roomHint": "La sesión que compartes con hasta otros tres productores.",
     "settings": "Ajustes",
     "tooNarrow": "La ventana es demasiado estrecha para {{region}}"
+  },
+  "patterns": {
+    "add": "Nuevo patrón",
+    "addRow": "Añadir fila",
+    "chooseOne": "Elige un patrón para ver sus filas.",
+    "devices": "Dispositivos",
+    "edit": "Editar",
+    "moveUp": "Subir {{name}}",
+    "newName": "Patrón {{number}}",
+    "noRows": "Aún no hay filas. Añade una para elegir qué toca este patrón.",
+    "none": "Aún no hay patrones. Crea uno para construir una parte que puedas colocar donde quieras.",
+    "open": "Abrir patrón",
+    "openRow": "Editar {{name}}",
+    "plays": "Lo que toca {{name}}",
+    "reading": "Leyendo los patrones…",
+    "removeNamed": "Eliminar {{name}}",
+    "removeRow": "Quitar {{name}}",
+    "rename": "Renombrar",
+    "rowEmpty": "Nada aún"
   },
   "places": {
     "audioEffects": "Efectos de audio",
@@ -1385,10 +1443,14 @@
       "pointer": "El puntero"
     },
     "editor": {
+      "chanceLane": "El carril de probabilidad",
       "clearSelection": "Quitar la selección",
       "delete": "Eliminar lo seleccionado",
+      "deviationLane": "El carril de rango de velocidad",
       "duplicateAfter": "Duplicar después",
       "duplicateInPlace": "Duplicar en el sitio",
+      "fold": "Plegar a la escala",
+      "ghosts": "Notas fantasma",
       "humanize": "Humanizar las notas",
       "legato": "Legato",
       "moveDown": "Bajar una pista",
@@ -1401,7 +1463,8 @@
       "quantize": "Cuantizar las notas",
       "reverseNotes": "Invertir el orden de las notas",
       "selectAll": "Seleccionar todo",
-      "toScale": "Llevar las notas a la escala"
+      "toScale": "Llevar las notas a la escala",
+      "velocityLane": "El carril de velocidad"
     },
     "panel": {
       "editor": "Mostrar u ocultar el Editor",
@@ -1546,24 +1609,5 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
-  },
-  "patterns": {
-    "add": "Nuevo patrón",
-    "addRow": "Añadir fila",
-    "chooseOne": "Elige un patrón para ver sus filas.",
-    "devices": "Dispositivos",
-    "edit": "Editar",
-    "moveUp": "Subir {{name}}",
-    "newName": "Patrón {{number}}",
-    "noRows": "Aún no hay filas. Añade una para elegir qué toca este patrón.",
-    "none": "Aún no hay patrones. Crea uno para construir una parte que puedas colocar donde quieras.",
-    "open": "Abrir patrón",
-    "openRow": "Editar {{name}}",
-    "plays": "Lo que toca {{name}}",
-    "reading": "Leyendo los patrones…",
-    "removeNamed": "Eliminar {{name}}",
-    "removeRow": "Quitar {{name}}",
-    "rename": "Renombrar",
-    "rowEmpty": "Nada aún"
   }
 }

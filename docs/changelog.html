@@ -79,6 +79,93 @@
       <p>⚠ <strong>There are no releases yet, and no downloads before <code>v1.0.0</code>.</strong> Rung tags before then exist so the ladder is verifiable; their artifacts are built and verified but not published.</p>
       <h2 id="unreleased">[Unreleased]</h2>
       <p><strong>The beta's machinery</strong> (Phase 11) is at the top, then <strong>faces, voices, turns and credits</strong> (Phase 9.5), then <strong>the room</strong> (Phase 9), then <strong>the writing tools</strong> (Phase 8), <strong>Wavelyne's own devices</strong> (Phase 7), <strong>plugin hosting</strong> (Phase 6), <strong>the editors</strong> (Phase 5) and <strong>the arrangement view and the project underneath it</strong> (Phases 3 and 4, the whole <code>v0.2.0</code> rung).</p>
+      <h3 id="added-nine-things-the-piano-roll-could-not-do">Added — nine things the piano roll could not do</h3>
+      <p>▶ <strong>The gap between Wavelyne's roll and the one a producer already knows.</strong> Nine of them, and none is a setting: each is a gesture that either exists or does not.</p>
+      <ul>
+      <li><strong>Ghost notes.</strong> The other patterns on the timeline, drawn behind the one you are editing, so a bassline can be written against the chords it sits under. ⚠ <strong>Aligned by the TIMELINE</strong>, not tick-zero to tick-zero: a ghost sits where it actually sounds, so dragging its clip moves what you see. They are drawn without note ids and so cannot be clicked, dragged or deleted — you cannot edit the wrong pattern by accident.</li>
+      <li><strong>Per-note chance.</strong> A note with <code>chance: 60</code> plays six times in ten. ⚠ The roll is <strong>deterministic</strong> — the same note at the same place answers the same way every render, so a bounce sounds like the audition — and the answer changes each time round a <strong>loop brace</strong>, which is how you hear it.</li>
+      <li><strong>Per-note velocity deviation.</strong> A half-width around the note's own velocity, so a hat line breathes without being re-drawn. Both fields have their own lane in the roll, beside the velocity lane.</li>
+      <li><strong>Arpeggiate, strum, flam and chop</strong> — four tools that turn one selection into many notes. ⚠ <em>Strum</em> moves each attack and leaves each <strong>end</strong>, so the chord still lands together; <em>arpeggiate</em> moves the whole note.</li>
+      <li><strong>Chord stamp.</strong> Draw one note, get the chord. The root keeps its identity, so undo and re-edit behave; an interval that would land off the keyboard is dropped rather than wrapped into the wrong octave.</li>
+      <li><strong>Glue.</strong> Joins notes of the same pitch that actually meet. Per pitch, never across the selection's outer bounds.</li>
+      <li><strong>Audition on click.</strong> Press a note and hear it — held while you hold, and <strong>silenced the moment you start dragging</strong> it, so moving a note is not a stream of pitches. ⚠ It sounds on the <strong>clip's own track</strong>, not the armed one.</li>
+      <li><strong>Multi-clip editing.</strong> Select several clips in the arrangement and a roll tool reaches all of them. ⛔ <strong>Per pattern, never over their union</strong> — reversing two clips as one span would swap their contents rather than reverse each.</li>
+      <li><strong>Scale lock</strong> <em>(owner's ask)</em>. With it on, nothing lands out of key: drawing, dragging, every transform, and notes played in from a MIDI keyboard. ⚠ <strong>A drum track is exempt</strong>, because a kit's pitches are slots and not notes. Imported <code>.mid</code> files and a peer's edits are deliberately left alone — the lock guards what <em>you</em> play, and does not rewrite what you were given.</li>
+      </ul>
+      <h3 id="added-three-more-the-owner-asked-for-while-these-were-being-built">Added — three more the owner asked for while these were being built</h3>
+      <ul>
+      <li><strong><code>[</code> and <code>]</code> on a clip's edges.</strong> The cursor says which edge you are about to trim before you press, and reverts to the move cursor in the middle.</li>
+      <li><strong>Bounce the selection to audio.</strong> Several MIDI clips become audio files in one press, and <strong>one undo</strong> puts every one of them back as MIDI. ⚠ The render honours chance and velocity deviation, so the audio is what you heard.</li>
+      <li><strong>The shortcuts page and the app agree.</strong> A test now compares the app's bindings against the documentation table in both directions, so a binding added without its row — or a row left behind after a binding moved — fails the build rather than reaching a reader.</li>
+      </ul>
+      <h3 id="changed-the-fourteen-instruments-say-what-they-are">Changed — the fourteen instruments say what they are</h3>
+      <p>▶ <strong>Owner, 2026-09-16:</strong> <em>&quot;change all the names for my audio/midi effects plugins to regular names, just not the same as Ableton/FL Studio, the same with anything else across my app that has to do with 'Kiln' or anything like that.&quot;</em></p>
+      <p>The sixty-one effects were renamed last rung; the instruments were left as forge-themed codenames and the open question was whether those should follow. They have:</p>
+      <table class="ladder"><thead><tr>
+      <th>was</th>
+      <th>is now</th>
+      </tr></thead><tbody>
+      <tr>
+      <td>Crucible</td>
+      <td><code>Modelled Synth</code></td>
+      </tr>
+      <tr>
+      <td>Flint</td>
+      <td><code>One-Shot Sampler</code></td>
+      </tr>
+      <tr>
+      <td>Armory</td>
+      <td><code>Multisampler</code></td>
+      </tr>
+      <tr>
+      <td>Bench</td>
+      <td><code>Pad Grid</code></td>
+      </tr>
+      <tr>
+      <td>Hammer</td>
+      <td><code>Percussion Sampler</code></td>
+      </tr>
+      <tr>
+      <td>Skin</td>
+      <td><code>Modelled Drums</code></td>
+      </tr>
+      <tr>
+      <td>Bronze</td>
+      <td><code>Modelled Cymbals</code></td>
+      </tr>
+      <tr>
+      <td>Sideband</td>
+      <td><code>FM Percussion</code></td>
+      </tr>
+      <tr>
+      <td>Quiver</td>
+      <td><code>Layer Rack</code></td>
+      </tr>
+      <tr>
+      <td>Outpost</td>
+      <td><code>Hardware Instrument</code></td>
+      </tr>
+      <tr>
+      <td>Ember</td>
+      <td><code>Track Replay</code></td>
+      </tr>
+      <tr>
+      <td>Filings</td>
+      <td><code>Granular Player</code></td>
+      </tr>
+      <tr>
+      <td>Muster</td>
+      <td><code>Section Player</code></td>
+      </tr>
+      <tr>
+      <td>Salvage</td>
+      <td><code>Folder Kit</code></td>
+      </tr>
+      </tbody></table>
+      <p>⚠ <strong>Three of those are still greyed and say why</strong>, and they say it under their new names: <code>Hardware Instrument</code> plays external hardware over a MIDI port and Wavelyne has no MIDI port yet; <code>Track Replay</code> needs this track's own recorded output; <code>Folder Kit</code> needs the producer's sample library, which is the File Explorer's job.</p>
+      <p>⚠ <strong>One effect moved too.</strong> <code>Strum</code> is now <strong>Chord Strummer</strong>, because Live 12 ships a MIDI transformation called exactly <em>Strum</em> and the instruction was explicit that no name may be one of theirs.</p>
+      <p>⛔ <strong>Nothing a project file stores changed.</strong> Only the displayed name moved; every <code>type_id</code> — <code>crucible</code>, <code>flint</code>, <code>hammer</code> and the rest — is exactly what it was, because that string is the key a saved <code>.wavelyne</code> carries. A producer opening last week's project finds every device where they left it, with its settings and its automation. ⚠ A codename surviving in a <code>type_id</code> is therefore not an oversight to tidy up later; tidying it up is the defect, and <code>every_device_name_says_what_it_is.rs</code> pins all fifteen of them.</p>
+      <p>⚠ <strong>&quot;Kiln&quot; was deliberately left alone</strong>, and it is worth saying where it is: not a device at all, but <em>&quot;Kiln Gong&quot;</em>, one preset among the 1,648 in the imported factory library. That library is compared byte for byte against Freally MIDI Master's copy, so renaming inside it forks an import and breaks the promise that one <code>PresetId</code> renders the same sound in both products.</p>
       <h3 id="added-crash-recovery-reaches-a-session-that-was-never-saved">Added — crash recovery reaches a session that was never saved</h3>
       <p>⛔⛔ <strong>A journal is named after the project it belongs to, and a session that was never saved has no project file to reopen</strong> — so the next launch minted a new project with a new id and never looked for it. The work was on the disk the whole time and nothing offered it back, which is exactly the producer who has been working since lunch without saving once.</p>
       <p>✅ Wavelyne now snapshots an unsaved session's starting point into its journal on the first edit, and a launch that has not yet started work of its own is offered the newest recoverable orphan. ⚠ The dialog says which kind of offer it is: an orphan has no saved file, so the ordinary reassurance — <em>&quot;your saved project has not been changed&quot;</em> — would be describing a file that does not exist.</p>

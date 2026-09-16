@@ -46,11 +46,26 @@ function classNames(value: string): string[] {
   return value.split(/\s+/).filter((c) => c !== '');
 }
 
-/** Every `.class-name` declared in our own stylesheets. */
+/**
+ * Every `.class-name` declared in our own stylesheets.
+ *
+ * ⛔ **`url(...)` contents are stripped first, and that is not an optimisation.**
+ * ▶ The trim brackets (owner, 2026-09-16) are inline SVG in a `cursor:
+ * url("data:image/svg+xml,…")`, and that SVG carries
+ * `xmlns='http://www.w3.org/2000/svg'` — in which `.w3` matches the selector
+ * pattern below exactly. ⚠ The gate then reported a class called `w3` that no
+ * stylesheet declares and no component uses: a gate matching its own data
+ * rather than the product, which is the failure mode
+ * `[[ronin-gates-that-match-their-own-text]]` records. A URL is not a selector,
+ * so it is removed before anything looks for one.
+ */
 function declaredClasses(): Set<string> {
   const out = new Set<string>();
   for (const file of cssFiles) {
-    const source = stripComments(readFileSync(file, 'utf8'));
+    const source = stripComments(readFileSync(file, 'utf8')).replace(
+      /url\((?:[^()'"]|'[^']*'|"[^"]*")*\)/g,
+      'url()',
+    );
     for (const match of source.matchAll(/\.([a-zA-Z_][\w-]*)\s*(?=[,{:.[>+~\s])/g)) {
       if (match[1] !== undefined) out.add(match[1]);
     }

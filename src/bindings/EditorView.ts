@@ -3,6 +3,8 @@ import type { AutomationLane } from "./AutomationLane";
 import type { AutomationMode } from "./AutomationMode";
 import type { EditorCcLane } from "./EditorCcLane";
 import type { EditorDrumLane } from "./EditorDrumLane";
+import type { EditorGhost } from "./EditorGhost";
+import type { EditorGhostChoice } from "./EditorGhostChoice";
 import type { EditorKata } from "./EditorKata";
 import type { EditorNote } from "./EditorNote";
 import type { Scale } from "./Scale";
@@ -48,6 +50,11 @@ ppq: number,
  */
 scale: Scale, 
 /**
+ * ⛔ **Is the session locked to that scale?** — B5-9. ⚠ The roll draws the
+ * control; the MODEL enforces it. See `Project::in_key`.
+ */
+scaleLock: boolean, 
+/**
  * The notes, in time order.
  */
 notes: Array<EditorNote>, 
@@ -59,6 +66,22 @@ ccLanes: Array<EditorCcLane>,
  * ⛔ Were there more notes than [`MAX_NOTES`]? ⚠ Said, never hidden.
  */
 truncated: boolean, 
+/**
+ * ⛔⛔ **THE NOTES OF SOMEBODY ELSE'S CLIP, BEHIND THESE** — B5-1.
+ *
+ * ⚠ Empty whenever [`GhostSource::None`] was asked for, which is what the
+ * roll opens on. See [`EditorGhost`] for why they carry no identity.
+ */
+ghosts: Array<EditorGhost>, 
+/**
+ * ⛔ **Which clips could be put behind this one** — what the picker offers.
+ *
+ * ⚠ **Answered by the model rather than assembled by the panel.** A list
+ * the front end built from the arrangement would be a second opinion about
+ * which clips hold notes, and it would be wrong for exactly the clips a
+ * producer just made.
+ */
+ghostChoices: Array<EditorGhostChoice>, 
 /**
  * ⛔ **Whether the clip repeats its pattern to fill itself** —
  * `loop_enabled`, the same field the audio editor toggles.

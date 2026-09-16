@@ -23,6 +23,31 @@ metronome: boolean,
  */
 scale: Scale, 
 /**
+ * ⛔⛔ **NOTHING MAY BE WRITTEN OUT OF KEY** — B5-9.
+ *
+ * ▶ **Owner, 2026-09-16:** *"can i have an option to have end users only be
+ * able to play in keys with their midi keyboard or by drawing them in only
+ * within the scale that they are in so that way they never get out of key
+ * or scale?"*
+ *
+ * ⚠ **A PROJECT setting, not a preference**, and that is a decision. ▶ The
+ * scale it locks to is already one, so putting the lock beside it keeps one
+ * answer to *"what key is this session in, and is it enforced"* — and in a
+ * room every peer writes under the same rule, which a per-machine
+ * preference could not promise. A producer who wants it off for their own
+ * part turns it off, and everybody sees that they did.
+ *
+ * ⛔⛔ **IT DOES NOT REACH A DRUM-KIT TRACK**, and that exception is not
+ * optional: on a kit a pitch is a VOICE, so snapping one to the scale moves
+ * the snare to wherever C is. See `editor::in_key`.
+ *
+ * ⚠ `serde(default)` — `false` — so every `.wavelyne` written before this
+ * field opens exactly as it sounded. ▶ A migration that switched this ON
+ * would silently rewrite the accidentals in somebody's finished song the
+ * first time they touched it.
+ */
+scaleLock: boolean, 
+/**
  * ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
  *
  * ▶ **`wavelyne_dsp::device::Context::seed` is documented as *"the project's

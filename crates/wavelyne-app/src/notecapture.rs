@@ -124,6 +124,12 @@ pub fn notes_from(
                     velocity: velocity.max(1),
                     release_velocity: 64,
                     channel: 0,
+                    // ⛔ **A note a producer just PLAYED sounds every time**, at
+                    // the velocity their hands chose. B5-2 and B5-3 are things
+                    // they add to it afterwards, never something a recorder
+                    // invents on their behalf.
+                    chance: wavelyne_project::source::FULL_CHANCE,
+                    velocity_deviation: 0,
                     author,
                 });
             }
@@ -158,6 +164,11 @@ pub fn notes_from(
 #[must_use]
 #[allow(clippy::too_many_arguments)]
 pub fn take_gesture(
+    // ⛔ **A borrow, never a clone.** ▶ The caller used to hand over a whole
+    // `Project` copy — 400 000 clips and every note of every pattern on
+    // FR-013's project — taken under the session lock, so that this could read
+    // three scalars. ⚠ It now runs inside the caller's own `with_session`.
+    project: &wavelyne_project::Project,
     captured: &[CapturedNote],
     from_subtick: u64,
     until_subtick: u64,
@@ -166,7 +177,23 @@ pub fn take_gesture(
     name: &str,
     author: AuthorId,
 ) -> Option<(Gesture, usize)> {
-    let notes = notes_from(captured, from_subtick, until_subtick, author);
+    let mut notes = notes_from(captured, from_subtick, until_subtick, author);
+    // ⛔⛔ **B5-9 REACHES A RECORDING TOO** — owner, 2026-09-16: *"only be able
+    // to play in keys with their midi keyboard"*.
+    //
+    // ⚠ **Here rather than at the live input**, and the difference matters. ▶ A
+    // snap applied where the MIDI arrives would change what a producer HEARS
+    // while they play — so pressing a black key would sound a white one under
+    // their finger, which reads as a broken keyboard rather than as a helpful
+    // rule. Snapping the take instead lets them play what they like, hear what
+    // they played, and keep a part that is in key.
+    //
+    // ⛔ **`Project::in_key` derives it**, so a kit is exempt and the setting is
+    // read from the project rather than passed in.
+    for note in &mut notes {
+        note.pitch = project.in_key(track, note.pitch);
+    }
+    let notes = notes;
     if notes.is_empty() {
         return None;
     }
@@ -394,6 +421,15 @@ mod tests {
         assert_eq!(notes[0].length_ticks, 480);
     }
 
+    /// A project with the lock OFF, so `in_key` is the identity here.
+    ///
+    /// ⚠ **These cases are about the SHAPE of a take**, not about B5-9 — which
+    /// has its own gate. A fixture that locked would make every pitch assertion
+    /// below secretly about the scale.
+    fn unlocked() -> wavelyne_project::Project {
+        wavelyne_project::Project::new(AuthorId::nil(), "Take", 0)
+    }
+
     /// ONE GESTURE, TWO EDITS - the pattern AND the clip.
     ///
     /// Two gestures would be a real defect: undo would remove the clip and leave
@@ -402,6 +438,7 @@ mod tests {
     #[test]
     fn a_take_is_one_undoable_operation() {
         let (gesture, kept) = take_gesture(
+            &unlocked(),
             &[on(0, 60, 100), off(480, 60)],
             0,
             0,
@@ -422,7 +459,17 @@ mod tests {
     /// who armed a track and played nothing has not made an edit.
     #[test]
     fn a_silent_take_is_not_an_edit() {
-        assert!(take_gesture(&[], 0, 0, 0, TrackId::new(), "Take", AuthorId::new()).is_none());
+        assert!(take_gesture(
+            &unlocked(),
+            &[],
+            0,
+            0,
+            0,
+            TrackId::new(),
+            "Take",
+            AuthorId::new()
+        )
+        .is_none());
     }
 
     /// The pattern is at least as long as the notes in it: a shorter one clips
@@ -430,6 +477,7 @@ mod tests {
     #[test]
     fn the_pattern_is_long_enough_for_what_is_in_it() {
         let (gesture, _) = take_gesture(
+            &unlocked(),
             &[on(0, 60, 100), off(1_920, 60)],
             0,
             0,

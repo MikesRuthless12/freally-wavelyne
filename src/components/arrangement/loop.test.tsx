@@ -51,6 +51,7 @@ function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
     settings: {
       snapTicks: FIXTURE_BAR,
       metronome: false,
+      scaleLock: false,
       scale: { root: 0, kind: 'major' },
       seed: 0,
     },

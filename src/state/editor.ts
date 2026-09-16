@@ -15,10 +15,13 @@ import { create } from 'zustand';
 
 import type { EditorEdit } from '../bindings/EditorEdit';
 import type { EditorView } from '../bindings/EditorView';
+import type { GhostSource } from '../bindings/GhostSource';
 import type { NoteTransform } from '../bindings/NoteTransform';
 import { callBackend, callBackendResult } from '../lib/backend';
 import { snapTo } from '../lib/bars';
+import type { RollToggle } from '../lib/shortcuts';
 import { absorb } from './seam';
+import { useArrangement } from './arrangement';
 
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import {
@@ -59,6 +62,23 @@ interface EditorState {
   readonly snap: RollSnap;
   /** ⛔ Is the velocity lane showing? FR-021. */
   readonly velocityLane: boolean;
+  /** ⛔ Is the chance lane showing? — B5-2. ⚠ Off by default: a producer who
+   * has never set a chance has a lane of identical full bars, which is a strip
+   * of screen spent saying nothing. */
+  readonly chanceLane: boolean;
+  /** ⛔ Is the velocity-deviation lane showing? — B5-3. ⚠ Off for the reason
+   * above. */
+  readonly deviationLane: boolean;
+  /**
+   * ⛔⛔ **WHAT IS DRAWN BEHIND THE NOTES** — B5-1.
+   *
+   * ⚠ **A selection, so it lives here and is never committed** — the same rule
+   * the Pattern Rack's open pattern follows. ▶ It is sent with every read of
+   * the view rather than kept as a second list of notes beside it, because a
+   * panel holding its own copy of somebody else's clip is a second opinion
+   * about the music that would go stale the moment they edited it.
+   */
+  readonly ghostOf: GhostSource;
   /**
    * ⛔ Which controller lanes a producer has opened by hand.
    *
@@ -77,7 +97,12 @@ const OPENING = {
   tool: 'select' as RollTool,
   snap: 'sixteenth' as RollSnap,
   velocityLane: true,
+  chanceLane: false,
+  deviationLane: false,
   openCcLanes: [] as readonly number[],
+  // ⚠ **Off when a clip opens.** A roll that opened full of somebody else's
+  // grey notes would be one a producer turns the feature off in, once.
+  ghostOf: { of: 'none' } as GhostSource,
 };
 
 export const useEditor = create<EditorState>(() => ({
@@ -96,7 +121,13 @@ export const useEditor = create<EditorState>(() => ({
  * one that will open it.
  */
 export async function openClip(clip: string): Promise<boolean> {
-  const { value, error } = await callBackendResult<EditorView>('editor_view', { clip });
+  // ⚠ **`OPENING` resets the ghost choice**, so the read that opens a clip is
+  // the one read that always asks for none — sending the store's current value
+  // here would draw the previous clip's ghosts for one frame.
+  const { value, error } = await callBackendResult<EditorView>('editor_view', {
+    clip,
+    ghostOf: OPENING.ghostOf,
+  });
   if (error !== undefined) {
     useEditor.setState({ problem: error });
     return false;
@@ -139,9 +170,12 @@ function openingScrollY(view: EditorView): number {
 
 /** Reloads what is open, after something else changed the project. */
 export async function refreshEditor(): Promise<void> {
-  const open = useEditor.getState().view;
+  const { view: open, ghostOf } = useEditor.getState();
   if (open === undefined) return;
-  const { value } = await callBackendResult<EditorView>('editor_view', { clip: open.clip });
+  const { value } = await callBackendResult<EditorView>('editor_view', {
+    clip: open.clip,
+    ghostOf,
+  });
   if (value !== undefined) {
     useEditor.setState({ view: value });
     // ⚠ **The selection is pruned, not kept.** A note somebody else deleted
@@ -219,7 +253,6 @@ export async function runTransform(
   const state = useEditor.getState();
   const view = state.view;
   if (view === undefined) return false;
-  const notes = [...state.selection];
 
   const transform: NoteTransform | undefined = (() => {
     switch (kind) {
@@ -247,12 +280,14 @@ export async function runTransform(
       case 'toScale':
         return { do: 'toScale' as const };
       case 'invert':
-        // ⚠ About the LOWEST selected note when nothing says otherwise —
-        // a fold about the phrase's own floor, which is what a producer sees.
-        return {
-          do: 'invert' as const,
-          axis: argument ?? lowestPitch(view, state.selection),
-        };
+        // ⛔⛔ **`null`, NOT A PITCH THIS PANEL WORKED OUT.**
+        //
+        // ▶ This used to send the lowest note of the OPEN clip — and B5-8 then
+        // folded every other selected pattern about that same pitch, flattening
+        // whole patterns onto 127. ⚠ `null` means *the lowest note of whichever
+        // pattern is being transformed*, resolved per pattern at the seam. See
+        // `NoteTransform::Invert`.
+        return { do: 'invert' as const, axis: argument ?? null };
       case 'stretch':
         return { do: 'stretch' as const, factor: argument ?? 2 };
       default:
@@ -261,14 +296,104 @@ export async function runTransform(
   })();
   if (transform === undefined) return false;
 
-  return edit({ do: 'transform', source: view.sourceId, notes, transform });
+  // ⛔ **ONE path to the seam for every transform.** ▶ This used to repeat
+  // `runNoteTool`'s body, which is exactly the drift its own comment warns
+  // about: a producer must never find that quantize reaches every selected clip
+  // and reverse does not.
+  return runNoteTool(transform);
 }
 
-/** The lowest pitch in the selection, or in the whole pattern. */
-function lowestPitch(view: EditorView, selection: readonly string[]): number {
-  const looked =
-    selection.length === 0 ? view.notes : view.notes.filter((note) => selection.includes(note.id));
-  return looked.reduce((low, note) => Math.min(low, note.pitch), 127);
+/**
+ * ⛔⛔ **WHICH CLIPS A TRANSFORM SHOULD REACH** — B5-8.
+ *
+ * ▶ Owner, 2026-09-16: Ableton edits several clips at once. ⚠ The *reading* half
+ * of that is B5-1's ghost notes; this is the editing half.
+ *
+ * ⛔⛔ **CLIP IDS, STRAIGHT FROM THE SELECTION — NOT SOURCE IDS.**
+ *
+ * ▶ This used to map the selection through `useArrangement.clips` to get
+ * `sourceId`s. That list holds only the clips inside the **visible tick
+ * window**, and `reloadClips` never prunes the selection — so a producer who
+ * selected eight clips and scrolled away got a transform that reached however
+ * many happened to still be on screen, with the toolbar's count agreeing with
+ * the wrong answer. ⚠ A selection is not windowed; the clip list is. The model
+ * holds the whole project, so it is the only place that can resolve one without
+ * being wrong.
+ *
+ * ⛔ **A NOTE SELECTION MEANS THE OPEN CLIP, AND WINS.** ▶ `transformMany` has
+ * no per-clip note list, so taking it while notes are selected silently
+ * transformed **every** note of every chosen pattern. Two gestures one key apart
+ * — `Delete` and `Ctrl+U` — then disagreed about what "selected" meant.
+ */
+function chosenClips(): string[] {
+  const { selection } = useArrangement.getState();
+  // ⛔ **The "more than one" rule lives HERE and nowhere else.** ▶ There were
+  // three different thresholds at one point — `< 2` here, `> 0` at the caller
+  // and `> 1` on the readout — and the gap between them let a transform land on
+  // a clip that was not even open.
+  return selection.length < 2 ? [] : [...selection];
+}
+
+/**
+ * ⛔ **How many of the selected clips a transform would reach** — for the
+ * toolbar's readout.
+ *
+ * ⚠ **An approximation, and it says so.** It can only count the clips the page
+ * can see, which is the visible window; the MODEL decides what is actually
+ * transformed. ▶ The readout is there to stop a press being a surprise, and
+ * "two or more" is the part that matters.
+ */
+export function selectedMidiClips<T extends { readonly id: string; readonly content: string }>(
+  clips: readonly T[],
+  selection: readonly string[],
+): T[] {
+  if (selection.length < 2) return [];
+  // ⚠ A `Set`, not `Array.includes`: `Ctrl`+`A` selects the whole window.
+  const chosen = new Set(selection);
+  return clips.filter((clip) => chosen.has(clip.id) && clip.content === 'midi');
+}
+
+/**
+ * ⛔⛔ **THE SIX NOTE TOOLS** — B5-4, B5-5 and B5-6.
+ *
+ * ▶ Owner, 2026-09-16: *"ensure that it has any and all other features that
+ * Ableton/FL Studio has for their piano rolls"*. FL has arpeggiate, strum, flam
+ * and chop as piano-roll TOOLS; this product had the first two as devices only,
+ * which is a different thing — a device changes what passes through it and
+ * leaves the written notes alone, so a producer cannot then edit the result.
+ *
+ * ⛔ **Separate from [[runTransform]] because each takes an ARGUMENT.** ▶ The
+ * seven older transforms are one press: quantize, legato, reverse. These six are
+ * *arpeggiate by a sixteenth*, *chop into eighths*, *a minor triad* — and a
+ * shortcut that guessed the argument would be one that did the wrong thing
+ * quickly, which is the reason `stretch` and `invert` are already in the toolbar
+ * rather than on a key.
+ *
+ * ⚠ **The step sizes arrive in TICKS from the caller**, computed from the
+ * clip's own PPQ — never a constant here. A tool that assumed 960 would be
+ * silently wrong in a project at any other resolution.
+ */
+export async function runNoteTool(tool: NoteTransform): Promise<boolean> {
+  const state = useEditor.getState();
+  const view = state.view;
+  if (view === undefined) return false;
+  // ⛔⛔ **B5-8, AND THE NOTE SELECTION COMES FIRST.**
+  //
+  // ⚠ `transformMany` carries no per-clip note list, so a producer with three
+  // notes selected must not take that path — it would transform every note of
+  // every chosen pattern while `Delete` one key away still honoured the three.
+  // ▶ Notes selected means *"this clip, these notes"*; nothing selected in the
+  // roll and several clips selected in the arrangement means *"all of those"*.
+  const many = state.selection.length === 0 ? chosenClips() : [];
+  if (many.length > 0) return edit({ do: 'transformMany', clips: many, transform: tool });
+  // ⚠ **An empty selection means the whole pattern**, decided at the seam so
+  // this and every other caller cannot disagree about it.
+  return edit({
+    do: 'transform',
+    source: view.sourceId,
+    notes: [...state.selection],
+    transform: tool,
+  });
 }
 
 export function runRollCommand(command: EditorCommand): boolean {
@@ -302,17 +427,20 @@ export function runRollCommand(command: EditorCommand): boolean {
         command.kind,
         chosen.map((note) => ({ start: note.startTick, length: note.lengthTicks })),
       );
-      // ⚠ **A copy is a NEW note**, not a moved one — `addNotes`, so the
-      // originals stay exactly where they are.
+      // ⛔⛔ **THE COPY HAPPENS IN RUST, AND THAT IS NOT TIDINESS.**
+      //
+      // ▶ This used to be `addNotes` with a `NewNote` built here out of four
+      // fields. The moment B5-2's `chance` and B5-3's `velocityDeviation`
+      // existed, every duplicated note silently lost both — and nothing would
+      // have failed, because a four-field copy of a seven-field note compiles.
+      // ⚠ `duplicateNotes` names the notes and lets the model copy them with
+      // `..note.clone()`, so a field added to `Note` is carried by
+      // construction. Same lesson as `AudioSource::shared`, from the other end.
       void editNotes((source) => ({
-        do: 'addNotes',
+        do: 'duplicateNotes',
         source,
-        notes: chosen.map((note) => ({
-          startTick: note.startTick + offset,
-          lengthTicks: note.lengthTicks,
-          pitch: note.pitch,
-          velocity: note.velocity,
-        })),
+        notes: chosen.map((note) => note.id),
+        offsetTicks: offset,
       }));
       return true;
     }
@@ -503,6 +631,23 @@ export function setSnap(snap: RollSnap): void {
   useEditor.setState({ snap });
 }
 
+/**
+ * ⛔⛔ **PUTS ANOTHER CLIP'S NOTES BEHIND THIS ONE** — B5-1.
+ *
+ * ⛔ **It re-reads the view, and that is the whole reason this is a function
+ * rather than a `setState` call at the picker.** ▶ The ghosts are computed in
+ * Rust, against the project, and arrive on the view; setting the choice without
+ * asking again would move the control and change nothing on screen — which is
+ * the shape of defect a producer reports as *"the button does nothing"*.
+ *
+ * ⚠ It is `void`-safe to call with nothing open: `refreshEditor` returns
+ * immediately, and the choice is still recorded for the next clip.
+ */
+export async function setGhostOf(ghostOf: GhostSource): Promise<void> {
+  useEditor.setState({ ghostOf });
+  await refreshEditor();
+}
+
 /** Folds the roll to the scale, or unfolds it. */
 export function setFolded(folded: boolean): void {
   useEditor.setState({ folded });
@@ -511,6 +656,54 @@ export function setFolded(folded: boolean): void {
 /** Shows or hides the velocity lane. */
 export function setVelocityLane(velocityLane: boolean): void {
   useEditor.setState({ velocityLane });
+}
+
+/**
+ * ⛔⛔ **THE FIVE ROLL VIEW TOGGLES, FROM ONE PLACE** — bound 2026-09-16.
+ *
+ * ⛔ **An exhaustive `switch` with no `default`**, so a sixth toggle added to
+ * `ROLL_TOGGLES` and forgotten here is a **compile error** rather than a chord
+ * that silently does nothing. ▶ This codebase has found a mechanism with no
+ * caller eighteen times; the type system is the cheapest place to stop the
+ * nineteenth.
+ *
+ * ⚠ **The ghost toggle flips between OFF and the rack**, because those are the
+ * two a producer wants from a key. Picking one named clip is a choice, and a
+ * choice belongs to the control that can show the names.
+ *
+ * ⚠ It answers `false` when nothing is open: a toggle whose effect nobody can
+ * see is one a producer presses twice and then distrusts.
+ */
+export function toggleRollView(which: RollToggle): boolean {
+  const state = useEditor.getState();
+  if (state.view === undefined) return false;
+  switch (which) {
+    case 'editor.fold':
+      setFolded(!state.folded);
+      return true;
+    case 'editor.velocityLane':
+      setVelocityLane(!state.velocityLane);
+      return true;
+    case 'editor.chanceLane':
+      setChanceLane(!state.chanceLane);
+      return true;
+    case 'editor.deviationLane':
+      setDeviationLane(!state.deviationLane);
+      return true;
+    case 'editor.ghosts':
+      void setGhostOf(state.ghostOf.of === 'none' ? { of: 'rack' } : { of: 'none' });
+      return true;
+  }
+}
+
+/** Shows or hides the chance lane — B5-2. */
+export function setChanceLane(chanceLane: boolean): void {
+  useEditor.setState({ chanceLane });
+}
+
+/** Shows or hides the velocity-deviation lane — B5-3. */
+export function setDeviationLane(deviationLane: boolean): void {
+  useEditor.setState({ deviationLane });
 }
 
 /** Scrolls the roll vertically, kept inside its own height. */

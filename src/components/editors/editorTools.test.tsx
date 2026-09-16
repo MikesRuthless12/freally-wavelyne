@@ -16,6 +16,8 @@ import type { EditorView } from '../../bindings/EditorView';
 import { Editor } from './Editor';
 import { resetEditorForTest, useEditor } from '../../state/editor';
 
+import { emptyClip } from '../../test/editor';
+
 const sent: unknown[] = [];
 
 vi.mock('../../lib/backend', () => ({
@@ -32,25 +34,15 @@ const PPQ = 960;
 function open(over: Partial<EditorView> = {}): void {
   useEditor.setState({
     view: {
-      clip: 'clip-1',
-      sourceId: 'pattern-1',
-      name: 'Verse',
-      lengthTicks: PPQ * 4,
-      windowStartTick: 0,
-      windowLengthTicks: PPQ * 4,
-      looping: false,
-      resolved: [],
-      ppq: PPQ,
-      scale: { root: 0, kind: 'major' },
-      notes: [],
-      ccLanes: [],
-      truncated: false,
-      track: 'track-1',
-      drumKit: false,
-      drumLanes: [],
-      automation: [],
-      automationMode: 'read',
-      katas: [],
+      ...emptyClip({
+        clip: 'clip-1',
+        sourceId: 'pattern-1',
+        name: 'Verse',
+        lengthTicks: PPQ * 4,
+        windowLengthTicks: PPQ * 4,
+        ppq: PPQ,
+        track: 'track-1',
+      }),
       ...over,
     },
     selection: [],

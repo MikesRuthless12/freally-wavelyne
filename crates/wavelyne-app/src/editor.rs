@@ -25,7 +25,10 @@ use wavelyne_project::op::{Edit, OpKind};
 use wavelyne_project::project::{Project, Scale, ScaleKind};
 use wavelyne_project::source::Note;
 use wavelyne_project::transform;
-use wavelyne_project::{clip::ClipContent, ops, AuthorId};
+use wavelyne_project::{
+    clip::{Clip, ClipContent},
+    ops, AuthorId,
+};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -39,6 +42,43 @@ use crate::arrangement::EditError;
 /// before anything was drawn. ⚠ `truncated` says so out loud rather than
 /// quietly showing part of a phrase.
 pub const MAX_NOTES: usize = 20_000;
+
+/// ⛔ **The most GHOST notes one view will carry** — B5-1.
+///
+/// ⚠ **A fifth of [`MAX_NOTES`], and deliberately smaller.** A ghost is
+/// context, not material: it is drawn behind what a producer is editing and
+/// cannot be selected, moved or deleted. ▶ So the cost of one has to be lower
+/// than the cost of a real note, and twenty thousand shadows behind a phrase
+/// would be a roll that stutters to show something nobody asked to see.
+pub const MAX_GHOST_NOTES: usize = 4_000;
+
+/// ⛔ **How many clips the ghost picker offers.**
+///
+/// ⚠ A bound because a project may hold thousands, and a `<select>` with three
+/// thousand rows in it is a control nobody can use. ▶ The cap is stated rather
+/// than felt: see `EditorView::ghost_choices`.
+pub const MAX_GHOST_CHOICES: usize = 256;
+
+/// ⛔ **How many patterns one gesture may transform** — B5-8.
+///
+/// ⚠ **A bound because the edits are a `Vec` in one operation.** ▶ A producer
+/// who selects every clip in a 400 000-clip project would otherwise build a
+/// single operation with millions of edits in it — which has to be held in
+/// memory, written into the `.wavelyne`, and sent to every peer. ⛔ The refusal
+/// says the number, so it is a sentence rather than a hang.
+pub const MAX_SOURCES_AT_ONCE: usize = 256;
+
+/// ⛔⛔ **HOW MANY NOTE CHANGES ONE GESTURE MAY MAKE.**
+///
+/// ▶ **[`MAX_SOURCES_AT_ONCE`] bounds the wrong axis on its own.** It counts
+/// patterns — but *chop*, *chord* and *flam* MULTIPLY the notes inside each one,
+/// and nothing bounds a pattern's note count in the model (`MAX_NOTES` truncates
+/// the *view*, not the project). ⚠ 256 patterns of 512 notes chopped into 64
+/// pieces is **8.4 million** edits in a single operation — held in memory,
+/// appended to the log, written into the `.wavelyne` and sent to every peer.
+///
+/// ⛔ The refusal names the number, so a producer can act on it.
+pub const MAX_EDITS_AT_ONCE: usize = 200_000;
 
 /// One note, as the piano roll draws it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -57,6 +97,90 @@ pub struct EditorNote {
     pub pitch: u8,
     /// How hard it was struck, 1–127.
     pub velocity: u8,
+    /// ⛔ **How often it plays**, 0–100 — B5-2. ⚠ 100 is *always*.
+    pub chance: u8,
+    /// ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
+    pub velocity_deviation: u8,
+}
+
+/// ⛔⛔ **ONE NOTE A PRODUCER IS NOT EDITING, DRAWN BEHIND THE ONES THEY ARE** —
+/// B5-1, the first of the eight gaps and the one the owner named first.
+///
+/// ⛔⛔ **IT HAS NO `id`, AND THAT IS THE WHOLE DESIGN.** ▶ Every gesture in the
+/// roll addresses a note by its id — `hitTest`, the marquee, `removeNotes`,
+/// `moveNotes`, `transposeNotes`. A ghost that carried one could be grabbed,
+/// dragged and deleted through a surface that never meant to offer it, and the
+/// edit would land in **somebody else's clip**. ⚠ Leaving the field off makes
+/// that a compile error at every call site rather than a rule a reviewer has to
+/// remember — the type system as the gate, which this codebase prefers to a
+/// test.
+///
+/// ⚠ **`start_tick` is SIGNED**, unlike a real note's. A ghost is aligned by
+/// where it sits on the TIMELINE (see [`ghost_notes`]), so a clip that starts
+/// earlier than the one being edited has notes before this source's tick zero.
+/// ▶ Clamping them to zero would pile a bar of somebody else's part onto the
+/// first beat, which is a drawing that says something false.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorGhost {
+    /// Where it starts, in ticks from the start of the **open clip's** source.
+    /// ⚠ May be negative — see the note on the struct.
+    #[ts(type = "number")]
+    pub start_tick: i64,
+    /// How long it lasts.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// MIDI pitch, 0–127. ⚠ The pitch it SOUNDS at — its clip's transposition
+    /// is already in it, because a ghost drawn at the written pitch of a clip
+    /// transposed a fifth is a picture of something nobody hears.
+    pub pitch: u8,
+    /// How hard it was struck, 1–127.
+    pub velocity: u8,
+}
+
+/// One clip a producer could put behind the one they are editing.
+///
+/// ⚠ Named by its track as well as itself: two rows of a rack are very often
+/// both called *"Pattern 1"*, and a picker offering that twice is one a
+/// producer has to guess at.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorGhostChoice {
+    /// Which clip.
+    pub clip: String,
+    /// What the producer calls it.
+    pub name: String,
+    /// What the producer calls the track it is on.
+    pub track_name: String,
+}
+
+/// ⛔ **What is drawn behind the notes** — B5-1.
+///
+/// ⚠ **A SELECTION, not project content.** It is never committed, never in the
+/// `.wavelyne` and never sent to a peer — `state/across.ts` records the rule
+/// and the Pattern Rack's open pattern already follows it. ▶ So it arrives as an
+/// argument to [`view`] rather than living on the project.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "of")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum GhostSource {
+    /// Nothing behind them.
+    #[default]
+    None,
+    /// ⛔⛔ **EVERY OTHER ROW OF THE PATTERN THIS CLIP IS A ROW OF.**
+    ///
+    /// ▶ **This is the one the Pattern Rack is for**, and the roadmap says so:
+    /// the point of a rack is editing one row against the others. ⚠ A clip that
+    /// is in no pattern gets nothing, which is the honest answer rather than a
+    /// refusal — the picker still offers the clips.
+    Rack,
+    /// One named clip, wherever it is.
+    Clip {
+        /// Which one.
+        clip: String,
+    },
 }
 
 /// One controller lane, as the roll draws it.
@@ -112,12 +236,27 @@ pub struct EditorView {
     pub ppq: u32,
     /// The session's scale, for highlighting and folding.
     pub scale: Scale,
+    /// ⛔ **Is the session locked to that scale?** — B5-9. ⚠ The roll draws the
+    /// control; the MODEL enforces it. See `Project::in_key`.
+    pub scale_lock: bool,
     /// The notes, in time order.
     pub notes: Vec<EditorNote>,
     /// ⛔ **The controller lanes**, in controller order — FR-021's *CC lanes*.
     pub cc_lanes: Vec<EditorCcLane>,
     /// ⛔ Were there more notes than [`MAX_NOTES`]? ⚠ Said, never hidden.
     pub truncated: bool,
+    /// ⛔⛔ **THE NOTES OF SOMEBODY ELSE'S CLIP, BEHIND THESE** — B5-1.
+    ///
+    /// ⚠ Empty whenever [`GhostSource::None`] was asked for, which is what the
+    /// roll opens on. See [`EditorGhost`] for why they carry no identity.
+    pub ghosts: Vec<EditorGhost>,
+    /// ⛔ **Which clips could be put behind this one** — what the picker offers.
+    ///
+    /// ⚠ **Answered by the model rather than assembled by the panel.** A list
+    /// the front end built from the arrangement would be a second opinion about
+    /// which clips hold notes, and it would be wrong for exactly the clips a
+    /// producer just made.
+    pub ghost_choices: Vec<EditorGhostChoice>,
     /// ⛔ **Whether the clip repeats its pattern to fill itself** —
     /// `loop_enabled`, the same field the audio editor toggles.
     pub looping: bool,
@@ -219,6 +358,36 @@ pub enum EditorEdit {
         /// Which notes, or none for all of them.
         notes: Vec<String>,
         /// What to do to them.
+        transform: NoteTransform,
+    },
+    /// ⛔⛔ **ONE TRANSFORM ACROSS SEVERAL CLIPS AT ONCE** — B5-8.
+    ///
+    /// ▶ Owner, 2026-09-16: *"ensure that it has any and all other features that
+    /// Ableton/FL Studio has for their piano rolls"* — Ableton edits several
+    /// clips at once, and this is the editing half. (The *reading* half is
+    /// B5-1's ghost notes, which draw the other clips behind this one.)
+    ///
+    /// ⛔ **Per pattern, not over the union.** ▶ *Reverse*, *stretch*, *legato*
+    /// and *glue* all work across a SPAN — reversing the union of two clips
+    /// would swap their contents, which is not what selecting both of them
+    /// means. Each pattern is transformed inside itself.
+    ///
+    /// ⛔ **De-duplicated**, because a pattern can be placed many times and
+    /// transforming it once per placement is how *reverse* becomes a no-op.
+    TransformMany {
+        /// ⛔⛔ **CLIPS, NOT PATTERNS, AND THAT IS NOT A DETAIL.**
+        ///
+        /// ▶ The page used to map the selection to `sourceId`s itself — reading
+        /// `useArrangement.clips`, which holds only the clips inside the VISIBLE
+        /// tick window. So a producer who selected eight clips and then scrolled
+        /// away got a transform that reached however many happened to still be
+        /// on screen, silently, with the count on the toolbar agreeing with the
+        /// wrong answer. ⚠ A selection is not windowed; the clip list is.
+        ///
+        /// ⛔ The model holds the whole project, so it is the only place that
+        /// can turn a selection into patterns without being wrong about it.
+        clips: Vec<String>,
+        /// What to do to each of them.
         transform: NoteTransform,
     },
     /// ⛔ **Repeat the clip's pattern to fill it**, or stop — `loop_enabled`.
@@ -357,6 +526,44 @@ pub enum EditorEdit {
         /// What each one's velocity is now.
         velocities: Vec<NoteVelocity>,
     },
+    /// ⛔ **How often notes play**, 0–100 — B5-2.
+    ///
+    /// ⚠ One operation for the whole sweep, like [`Self::SetVelocities`]: a
+    /// drag across twelve notes is one press of undo.
+    SetChances {
+        /// Which pattern.
+        source: String,
+        /// What each one's chance is now.
+        chances: Vec<NoteChance>,
+    },
+    /// ⛔ **How far notes' velocities may wander**, 0–127 — B5-3.
+    SetVelocityDeviations {
+        /// Which pattern.
+        source: String,
+        /// What each one's deviation is now.
+        deviations: Vec<NoteDeviation>,
+    },
+    /// ⛔⛔ **COPIES NOTES, HERE RATHER THAN IN THE PANEL** — B5-2's real cost.
+    ///
+    /// ⛔ **Because a copy assembled field by field is a copy that drops the
+    /// field somebody adds next.** ▶ Duplicate used to be
+    /// [`Self::AddNotes`] with a `NewNote` built in TypeScript out of four
+    /// fields — so the moment `chance` and `velocity_deviation` existed, every
+    /// duplicated note silently lost both, and nothing would have failed.
+    /// ⚠ Here the copy is `Note { id: NoteId::new(), ..note.clone() }`, so a
+    /// field added to `Note` is carried **by construction**. It is the same
+    /// argument `AudioSource::shared` makes from the other direction, where
+    /// spelling every field is what makes a new one a compile error.
+    DuplicateNotes {
+        /// Which pattern.
+        source: String,
+        /// Which notes. ⚠ Empty is nothing, never *all of them*: a duplicate is
+        /// aimed at a selection, and "everything" is a gesture nobody made.
+        notes: Vec<String>,
+        /// How far along to put the copies. ⚠ Zero is *in place*.
+        #[ts(type = "number")]
+        offset_ticks: i64,
+    },
     /// ⛔ **Writes one controller lane, whole** — FR-021's *CC lanes*.
     ///
     /// ⚠ The whole lane rather than a point, because the conflict grain is
@@ -369,6 +576,15 @@ pub enum EditorEdit {
         controller: u8,
         /// Its points. ⚠ Empty removes the lane.
         points: Vec<EditorCcPoint>,
+    },
+    /// ⛔⛔ **LOCKS EVERY NOTE TO THE SESSION'S SCALE** — B5-9.
+    ///
+    /// ▶ Owner, 2026-09-16: *"only be able to play in keys with their midi
+    /// keyboard or by drawing them in only within the scale that they are in"*.
+    /// ⚠ A project setting rather than a preference — see `ProjectSettings`.
+    SetScaleLock {
+        /// Whether it is on.
+        on: bool,
     },
     /// ⛔ **Sets the session's scale.** See `Scale` — it lives on the project.
     SetScale {
@@ -428,6 +644,28 @@ pub struct NoteVelocity {
     pub note: String,
     /// Its velocity now.
     pub velocity: u8,
+}
+
+/// What one note's chance becomes — B5-2.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteChance {
+    /// Which note.
+    pub note: String,
+    /// How often it plays now, 0–100.
+    pub chance: u8,
+}
+
+/// What one note's velocity deviation becomes — B5-3.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteDeviation {
+    /// Which note.
+    pub note: String,
+    /// How far its velocity may wander now, 0–127.
+    pub deviation: u8,
 }
 
 /// ⛔ **What one AUDIO clip looks like** — TASK-055A.
@@ -516,8 +754,17 @@ pub struct EditorGainPoint {
 pub enum NoteTransform {
     /// ⛔ Upside down about a pitch. ⚠ A pitch, never "the middle".
     Invert {
-        /// The pitch to fold about.
-        axis: u8,
+        /// ⛔⛔ **`None` MEANS *THE LOWEST NOTE OF THE PATTERN BEING
+        /// TRANSFORMED*, AND IT IS RESOLVED HERE RATHER THAN BY THE PANEL.**
+        ///
+        /// ▶ The roll used to send the lowest note of the **open clip**, and
+        /// `TransformMany` then folded seven other patterns about that pitch —
+        /// so inverting a lead clip about a bass clip's floor flattened whole
+        /// patterns onto pitch 127, silently, from a control that looked like
+        /// it did one thing. ⚠ An intent resolved into a value before the model
+        /// can see how many patterns it applies to is the same mistake
+        /// `Project::in_key` is written against, one layer up.
+        axis: Option<u8>,
     },
     /// ⛔ Backwards, across the notes' own span.
     Reverse,
@@ -551,6 +798,42 @@ pub enum NoteTransform {
     },
     /// ⛔ Every note to the nearest pitch in the project's scale.
     ToScale,
+    /// ⛔⛔ **A chord becomes a line** — B5-4. ⚠ A group of one is left alone.
+    Arpeggiate {
+        /// How far apart the notes land, in ticks.
+        #[ts(type = "number")]
+        step: u64,
+    },
+    /// ⛔ **A chord rolled, keeping its shape** — B5-4.
+    Strum {
+        /// How far apart the attacks are. ⚠ **Negative strums downwards.**
+        #[ts(type = "number")]
+        spread: i64,
+    },
+    /// ⛔ **A grace note before each one** — B5-4. ⚠ It ADDS notes.
+    Flam {
+        /// How far before, in ticks.
+        #[ts(type = "number")]
+        before: u64,
+    },
+    /// ⛔ **One note becomes several** — B5-4. ⚠ It ADDS notes.
+    Chop {
+        /// How long each piece is, in ticks.
+        #[ts(type = "number")]
+        piece: u64,
+    },
+    /// ⛔⛔ **Every note becomes a chord** — B5-5. ⚠ It ADDS notes.
+    Chord {
+        /// The semitones above each note. ⚠ `[0, 4, 7]` is a major triad.
+        intervals: Vec<i8>,
+    },
+    /// ⛔⛔ **Consecutive notes on one pitch become one** — B5-6. ⚠ It REMOVES
+    /// notes, which is the half `write_notes` could not express.
+    Glue {
+        /// How wide a gap still counts as touching, in ticks.
+        #[ts(type = "number")]
+        gap: u64,
+    },
 }
 
 /// ⛔ **Every gesture the audio clip editor makes.**
@@ -1193,12 +1476,436 @@ fn measure_dc(path: &str) -> Option<f32> {
     mean.is_finite().then_some(mean)
 }
 
+/// ⛔⛔ **WHAT IS DRAWN BEHIND THE OPEN CLIP** — B5-1.
+///
+/// # ⛔ ONE ALIGNMENT RULE, AND IT IS THE TIMELINE
+///
+/// ⚠ **Not "source tick zero to source tick zero".** Two rows of one rack
+/// usually start together, so that shortcut would look right for the case this
+/// feature is most for — and then be silently wrong for every clip a producer
+/// dragged. ▶ A ghost's note sits where it sits in TIME, converted into the open
+/// clip's own source frame, so what is drawn behind a phrase is what actually
+/// sounds under it.
+///
+/// ⛔ **Transposed by the ghost's own placement, and DROPPED off the keyboard
+/// rather than clamped** — the same two rules `playback::` follows, because a
+/// ghost is a picture of what a producer will hear. ⚠ A clamp would draw a wall
+/// of notes on pitch 127 that nothing plays.
+fn ghost_notes(project: &Project, open: &Clip, ghost_of: &GhostSource) -> Vec<EditorGhost> {
+    let wanted: Vec<ClipId> = match ghost_of {
+        GhostSource::None => return Vec::new(),
+        GhostSource::Clip { clip } => match ClipId::parse(clip) {
+            // ⚠ A clip that has gone is nothing behind the notes, never a
+            // refusal: the roll must still open.
+            Some(id) if id != open.id => vec![id],
+            _ => return Vec::new(),
+        },
+        // ⛔ **Every OTHER row of every pattern this clip is a row of.** ⚠ One
+        // clip may be a row of several patterns — that is what made the rack
+        // worth building — so the rows are de-duplicated rather than drawn twice
+        // at the same opacity, which would make a shared row look louder.
+        GhostSource::Rack => {
+            let mut seen: Vec<ClipId> = Vec::new();
+            for pattern in project.patterns() {
+                if !pattern.rows.iter().any(|row| row.clip == Some(open.id)) {
+                    continue;
+                }
+                for row in &pattern.rows {
+                    if let Some(id) = row.clip {
+                        if id != open.id && !seen.contains(&id) {
+                            seen.push(id);
+                        }
+                    }
+                }
+            }
+            seen
+        }
+    };
+
+    // ⚠ Where source tick zero of the OPEN clip sits on the timeline. Every
+    // ghost is converted against this one number.
+    // ⚠ **Saturating, like everything else on this path.** A note's
+    // `start_tick` has no timeline ceiling in the model — `check_span` only
+    // refuses `start + length` overflow — so a `.wavelyne` can carry one near
+    // `u64::MAX`, and a raw `-` here panics in a test build and wraps in a
+    // shipped one.
+    let here = i64::try_from(open.start_tick)
+        .unwrap_or(i64::MAX)
+        .saturating_sub(i64::try_from(open.content_offset_ticks).unwrap_or(0));
+
+    // ⚠ How many clips are sharing the budget — see the loop below.
+    let wanted_len = wanted.len();
+    let mut ghosts = Vec::new();
+    for id in wanted {
+        let Some(other) = project.clip(id) else {
+            continue;
+        };
+        let ClipContent::Midi {
+            source_id,
+            transpose_semis,
+        } = other.content
+        else {
+            // ⚠ An audio clip has no notes to ghost. Not a refusal — a producer
+            // may well have picked one, and the answer is that it draws nothing.
+            continue;
+        };
+        let Some(pattern) = project.midi_source(source_id) else {
+            continue;
+        };
+        let there = i64::try_from(other.start_tick)
+            .unwrap_or(i64::MAX)
+            .saturating_sub(i64::try_from(other.content_offset_ticks).unwrap_or(0));
+        let offset = there.saturating_sub(here);
+
+        // ⛔⛔ **A SHARE OF THE BUDGET PER CLIP, NOT FIRST COME FIRST SERVED.**
+        //
+        // ▶ The cap used to `return` from the whole function the moment the
+        // total was reached — so a rack whose FIRST row held a five-thousand
+        // note hat pattern spent the entire budget on it, and rows two to eight
+        // drew **nothing**. Those are the parts a producer opened the rack to
+        // edit against, and there was no flag on the view to say they were
+        // missing. ⚠ Every row now gets its own share.
+        //
+        // ⛔ **And in TIME order.** `values()` walks a `BTreeMap<NoteId, _>`,
+        // which is UUID order — so the 4 000 that survived a cap were an
+        // arbitrary scatter across the pattern rather than a run of it, and
+        // adding one note could swap which ghosts were visible.
+        let share = MAX_GHOST_NOTES / wanted_len.max(1);
+        let mut taken = 0;
+        for note in pattern.notes_in_time_order() {
+            if taken >= share.max(1) {
+                break;
+            }
+            // ⛔ Dropped off the keyboard, never wrapped — see the doc above.
+            let Ok(pitch) =
+                u8::try_from(i32::from(note.pitch).saturating_add(i32::from(transpose_semis)))
+            else {
+                continue;
+            };
+            if pitch > 127 {
+                continue;
+            }
+            let start = i64::try_from(note.start_tick)
+                .unwrap_or(i64::MAX)
+                .saturating_add(offset);
+            // ⚠ A ghost that has already finished before this clip's material
+            // begins is not drawn. It is not "at tick zero"; it is not here.
+            if start.saturating_add(i64::try_from(note.length_ticks).unwrap_or(0)) <= 0 {
+                continue;
+            }
+            ghosts.push(EditorGhost {
+                start_tick: start,
+                length_ticks: note.length_ticks,
+                pitch,
+                velocity: note.velocity,
+            });
+            taken += 1;
+        }
+    }
+    ghosts
+}
+
+/// ⛔ **Which clips the ghost picker offers** — B5-1.
+///
+/// ⚠ **Every MIDI clip in the project except this one**, by track and then in
+/// tick order, capped. ▶ Offering only the rack's own rows would be the smaller
+/// feature: a producer who has never built a pattern still has two clips
+/// sounding together on two tracks, and that is the Ableton case.
+///
+/// ⚠ **A clip is offered whether or not anything of it lands under this one.**
+/// *"Nothing sounds there"* is an answer a producer is allowed to discover by
+/// asking, and pre-filtering the list would hide the clips they most want to
+/// check for.
+fn ghost_choices(project: &Project, open: &Clip) -> Vec<EditorGhostChoice> {
+    let mut choices = Vec::new();
+    // ⛔ **Track by track, through the index** — `Project::clips_on` is O(the
+    // clips on that track) and answers in tick order. ⚠ A walk over every clip
+    // in the project would be O(400 000) on FR-013's project, once per view,
+    // and the view is re-read after every note a producer draws.
+    for track in project.tracks() {
+        for each in project.clips_on(track.id) {
+            if choices.len() >= MAX_GHOST_CHOICES {
+                return choices;
+            }
+            if each.id == open.id || !matches!(each.content, ClipContent::Midi { .. }) {
+                continue;
+            }
+            choices.push(EditorGhostChoice {
+                clip: each.id.to_string(),
+                name: each.name.clone(),
+                track_name: track.name.clone(),
+            });
+        }
+    }
+    choices
+}
+
+/// ⛔ **One note of a clip, as the roll is about to sound it** — B5-7.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Auditioned {
+    /// ⛔ **The pitch it SOUNDS at** — the clip's transposition is already in
+    /// it, the same rule a ghost follows and the same one `playback` applies.
+    pub pitch: u8,
+    /// How hard to strike it. ⚠ The velocity the producer WROTE, never a roll of
+    /// B5-3's deviation: an audition answers *"what did I put here"*, and a
+    /// preview that came back different every press would be unusable for the
+    /// one job it has.
+    pub velocity: u8,
+    /// ⛔ **How long the note lasts, in milliseconds.**
+    ///
+    /// ⚠ Measured through `timeline::seconds_at` at the clip's own position, so
+    /// a tempo map is honoured. ⛔ Capped — see [`MAX_AUDITION_MS`].
+    pub hold_ms: u32,
+}
+
+/// ⛔ **The longest an audition may sound.**
+///
+/// ⚠ **A safety net, not a musical decision.** The roll captures the pointer, so
+/// the release normally arrives — but a window that loses focus mid-press, or an
+/// OS that takes the pointer, can swallow it, and a whole note at 60 bpm in a
+/// slow session is minutes of drone with no obvious way to stop it. ▶ Ten
+/// seconds is longer than any note a producer auditions to hear its character
+/// and far shorter than a stuck note is tolerable.
+pub const MAX_AUDITION_MS: u32 = 10_000;
+
+/// ⛔⛔ **WHAT THE ROLL SHOULD SOUND WHEN A NOTE IS PRESSED** — B5-7.
+///
+/// ▶ Owner, 2026-09-16: *"when you click a 'midi note' in the piano roll that it
+/// plays that clip until you let up or until the end of the note"*.
+///
+/// ⚠ `None` for a clip that is not there, is not MIDI, has lost its pattern, or
+/// does not hold that note — every one of which is a race with the producer's
+/// own editing rather than something to refuse out loud.
+#[must_use]
+pub fn audition(project: &Project, clip: &str, note: &str) -> Option<Auditioned> {
+    let clip_id = ClipId::parse(clip)?;
+    let found = project.clip(clip_id)?;
+    let ClipContent::Midi {
+        source_id,
+        transpose_semis,
+    } = found.content
+    else {
+        return None;
+    };
+    let note = project
+        .midi_source(source_id)?
+        .notes
+        .get(&NoteId::parse(note)?)?;
+
+    // ⛔ Transposed by the placement and DROPPED off the keyboard, never
+    // wrapped — the same two rules `playback` and `ghost_notes` follow.
+    let pitch =
+        u8::try_from(i32::from(note.pitch).saturating_add(i32::from(transpose_semis))).ok()?;
+    if pitch > 127 {
+        return None;
+    }
+
+    // ⚠ **Measured where the note actually SITS on the timeline**, because the
+    // same number of ticks is a different number of seconds in different bars.
+    let at = found
+        .start_tick
+        .saturating_add(note.start_tick.saturating_sub(found.content_offset_ticks));
+    let seconds =
+        project.seconds_at(at.saturating_add(note.length_ticks.max(1))) - project.seconds_at(at);
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    let hold_ms = (seconds.max(0.0) * 1000.0).min(f64::from(MAX_AUDITION_MS)) as u32;
+
+    Some(Auditioned {
+        pitch,
+        velocity: note.velocity.clamp(1, 127),
+        // ⚠ Never zero: a hold of nothing is a note-on and a note-off in the
+        // same frame, which a producer hears as a click rather than as a note.
+        hold_ms: hold_ms.max(1),
+    })
+}
+
+/// ⛔⛔ **ONE PATTERN'S SHARE OF A TRANSFORM** — the body both transform arms
+/// run.
+///
+/// ▶ **Lifted out for B5-8.** `Transform` runs it once and `TransformMany` runs
+/// it per pattern, so a tool cannot behave one way on a single clip and another
+/// across a selection. ⚠ A second copy would have been a third place in this
+/// file that knows how a transform is committed.
+///
+/// ⚠ Answers `(gone, made)`: the note ids the transform did not account for, and
+/// the notes it did. The caller turns those into edits — **one gesture per
+/// press**, however many patterns it touched.
+///
+/// # Errors
+/// Names the pattern, the note or the argument that was not usable.
+fn transformed(
+    project: &Project,
+    author: AuthorId,
+    id: MidiSourceId,
+    notes: &[String],
+    transform: &NoteTransform,
+) -> Result<(Vec<NoteId>, Vec<Note>), EditError> {
+    let pattern = project
+        .midi_source(id)
+        .ok_or_else(|| "there is no such pattern".to_owned())?;
+
+    // ⚠ An EMPTY selection means the whole pattern. A producer who presses
+    // Quantize with nothing selected means "this phrase", and a refusal there is
+    // a refusal for the commonest case.
+    let mut wanted: Vec<Note> = if notes.is_empty() {
+        pattern.notes.values().cloned().collect()
+    } else {
+        let ids = note_ids(notes)?;
+        ids.iter()
+            .map(|each| {
+                pattern
+                    .notes
+                    .get(each)
+                    .cloned()
+                    .ok_or_else(|| "one of those notes is not there".to_owned())
+            })
+            .collect::<Result<Vec<Note>, EditError>>()?
+    };
+    if wanted.is_empty() {
+        return Err("there are no notes to transform".to_owned());
+    }
+    // ⛔ Sorted, so a transform that reads its neighbours — legato, glue — sees
+    // the phrase in the order it is played rather than in whatever order a map
+    // iterated.
+    wanted.sort_by_key(|note| (note.start_tick, note.pitch));
+
+    let made = match transform {
+        NoteTransform::Invert { axis } => {
+            // ⚠ **Per PATTERN.** `wanted` is non-empty — checked above — so the
+            // floor always exists.
+            let about =
+                axis.unwrap_or_else(|| wanted.iter().map(|note| note.pitch).min().unwrap_or(0));
+            transform::invert(&wanted, about)
+        }
+        NoteTransform::Reverse => transform::reverse(&wanted),
+        NoteTransform::Stretch { factor } => {
+            if !factor.is_finite() || *factor <= 0.0 {
+                return Err("a stretch needs a factor above zero".to_owned());
+            }
+            transform::stretch(&wanted, *factor)
+        }
+        NoteTransform::Legato => transform::legato(&wanted),
+        NoteTransform::Quantize {
+            grid,
+            strength,
+            swing,
+        } => {
+            if *grid == 0 {
+                return Err("a quantize needs a grid".to_owned());
+            }
+            if !strength.is_finite() || !swing.is_finite() {
+                return Err("a quantize needs real numbers".to_owned());
+            }
+            transform::quantize(&wanted, *grid, *strength, *swing)
+        }
+        NoteTransform::Humanize {
+            timing,
+            velocity,
+            seed,
+        } => {
+            // ⛔⛔ **THE SEED IS PERTURBED BY THE PATTERN, AND WITHOUT THAT
+            // `TransformMany` HUMANISES NOTHING.**
+            //
+            // ▶ One press sends one seed, and `humanize` builds a fresh RNG from
+            // it per call — so every selected pattern received the *same*
+            // sequence of shifts in note order. ⚠ Humanising the kick, snare,
+            // hat and bass of one bar together moved the first note of each by
+            // the same number of ticks, the second by the same, and so on: the
+            // parts stayed in perfect lockstep and the take sounded exactly as
+            // quantized as before.
+            //
+            // ⚠ Still deterministic and still reproducible — the operation
+            // carries the seed, and the pattern's id is already in the file.
+            let mixed = u64::from(*seed) ^ pattern_seed(id);
+            transform::humanize(&wanted, *timing, *velocity, mixed)
+        }
+        NoteTransform::ToScale => transform::transpose_to_scale(&wanted, &project.settings().scale),
+        // ⛔⛔ **B5-4, B5-5 AND B5-6 — THE TOOLS THAT CHANGE THE NOTE SET.**
+        // ▶ Everything above answers the same notes with different values; these
+        // six may answer MORE notes (flam, chop, chord), FEWER (glue) or the
+        // same ones at different positions (arpeggiate, strum). ⚠ That is why
+        // the caller commits with `replace_notes` rather than `write_notes`.
+        NoteTransform::Arpeggiate { step } => transform::arpeggiate(&wanted, *step),
+        NoteTransform::Strum { spread } => transform::strum(&wanted, *spread),
+        NoteTransform::Flam { before } => transform::flam(&wanted, *before, author),
+        NoteTransform::Chop { piece } => transform::chop(&wanted, *piece, author),
+        NoteTransform::Chord { intervals } => {
+            if intervals.is_empty() {
+                return Err("a chord needs at least one interval".to_owned());
+            }
+            transform::chord(&wanted, intervals, author)
+        }
+        NoteTransform::Glue { gap } => transform::glue(&wanted, *gap),
+    };
+
+    // ⛔⛔ **B5-9 REACHES EVERY TRANSFORM, NOT JUST THE DRAWING.**
+    //
+    // ▶ A lock that caught a drawn note and let *invert* or *chord* write out of
+    // key would be a lock with a hole in it — and the hole would be in the tools
+    // a producer uses to write the parts they most want in key. ⚠ With the lock
+    // off this is the identity, so nothing changes for anybody who has not asked
+    // for it.
+    // ⛔⛔ **ONLY THE PITCHES THE TRANSFORM ITSELF MOVED.**
+    //
+    // ▶ The first draft snapped every note the transform answered — and an empty
+    // selection means the WHOLE pattern, so pressing *Quantize* on a dropped
+    // `.mid` rewrote every accidental in it. `Project::in_key`'s own table says
+    // an imported file is deliberately left alone; a timing transform undid that
+    // exemption, in a gesture whose control says "quantize" and whose readout
+    // says nothing about pitch.
+    //
+    // ⚠ A note whose pitch the tool did not touch is left exactly as it was,
+    // whatever the lock says — the lock is about what a producer WRITES, not a
+    // licence to rewrite what is already there.
+    let track = track_of_source(project, id);
+    let before: std::collections::BTreeMap<NoteId, u8> =
+        wanted.iter().map(|note| (note.id, note.pitch)).collect();
+    let made: Vec<Note> = made
+        .into_iter()
+        .map(|note| match track {
+            // ⚠ A note the transform MADE has no entry, so it is new — and a new
+            // note is exactly what the lock is for.
+            Some(on) if before.get(&note.id) != Some(&note.pitch) => Note {
+                pitch: project.in_key(on, note.pitch),
+                ..note
+            },
+            _ => note,
+        })
+        .collect();
+
+    // ⛔⛔ **WHAT THE TRANSFORM DID NOT ANSWER FOR IS REMOVED.**
+    //
+    // ▶ This is how *glue* deletes the notes it swallowed without a second
+    // gesture. ⚠ **Only notes that were IN the selection** can go: `wanted` is
+    // what was handed to the transform, so a tool can never remove a note the
+    // producer did not have selected — which would be a deletion nobody asked
+    // for, in a pattern that may be playing in thirty other places.
+    let kept: std::collections::BTreeSet<NoteId> = made.iter().map(|note| note.id).collect();
+    let gone: Vec<NoteId> = wanted
+        .iter()
+        .map(|note| note.id)
+        .filter(|id| !kept.contains(id))
+        .collect();
+
+    Ok((gone, made))
+}
+
 /// ⛔ **What one clip's contents look like.**
 ///
 /// # Errors
 /// Names what was not there, in the producer's words — a clip this project does
 /// not have, or one that holds audio rather than notes.
-pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
+pub fn view(
+    project: &Project,
+    clip: &str,
+    ghost_of: &GhostSource,
+) -> Result<EditorView, EditError> {
     let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
     let found = project
         .clip(id)
@@ -1237,6 +1944,13 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
             length_ticks: note.length_ticks,
             pitch: note.pitch,
             velocity: note.velocity,
+            // ⛔ **B5-2 and B5-3, as DECLARED — never as rolled.** ▶ The roll
+            // draws what a producer asked for; what actually sounds is decided
+            // per occurrence by `Note::plays_at` and `Note::struck_at`. A lane
+            // that drew the roll would flicker, and would be asking the model a
+            // question about a playhead position it does not have.
+            chance: note.chance,
+            velocity_deviation: note.velocity_deviation,
         })
         .collect();
 
@@ -1250,6 +1964,7 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
         looping: found.loop_enabled,
         ppq: project.ppq(),
         scale: project.settings().scale,
+        scale_lock: project.settings().scale_lock,
         notes,
         cc_lanes: pattern
             .cc_lanes
@@ -1267,6 +1982,26 @@ pub fn view(project: &Project, clip: &str) -> Result<EditorView, EditError> {
             })
             .collect(),
         truncated,
+        // ⛔ **B5-1.** ⚠ Read from the SAME project this view came from, so a
+        // ghost can never be of a clip that has just been deleted.
+        ghosts: ghost_notes(project, found, ghost_of),
+        // ⛔⛔ **UNCONDITIONAL, AND A CHEAPER-LOOKING GATE WAS TRIED AND
+        // REVERTED.**
+        //
+        // ▶ `/simplify` rightly pointed out that this walks the project's clips
+        // on **every** `editor_view` — which is after every drawn note. The
+        // obvious saving is to skip it while `ghost_of` is `None`. ⛔ That is
+        // wrong, and the way it is wrong is the point: `None` is what the roll
+        // OPENS on, so the picker would be empty exactly when a producer goes to
+        // it, and there would be no way to ever choose a clip. A feature whose
+        // control cannot be reached is the defect this codebase has found
+        // eighteen times.
+        //
+        // ⚠ **The cost is bounded and stated**: one `Vec` per track and at most
+        // `MAX_GHOST_CHOICES` strings, against an in-memory index. It is real on
+        // a project far larger than any that exists, and paying it is the price
+        // of a picker that works.
+        ghost_choices: ghost_choices(project, found),
         track: found.track_id.to_string(),
         drum_kit: track.drum_kit,
         drum_lanes: track
@@ -1313,6 +2048,11 @@ pub fn gesture(
     match edit {
         EditorEdit::AddNotes { source, notes } => {
             let id = pattern_id(source)?;
+            // ⛔ **B5-9.** ⚠ The TRACK, because the lock exempts a drum kit —
+            // see `Project::in_key`. A pattern can be played by clips on
+            // several tracks; the one being edited is the one whose rule
+            // applies, and `track_of_source` is where that is decided.
+            let track = track_of_source(project, id);
             let made = notes
                 .iter()
                 .map(|fresh| {
@@ -1323,7 +2063,10 @@ pub fn gesture(
                         author,
                         fresh.start_tick,
                         fresh.length_ticks.max(1),
-                        fresh.pitch.min(127),
+                        // ⛔ **B5-9 — nothing may be written out of key.**
+                        track.map_or(fresh.pitch.min(127), |on| {
+                            project.in_key(on, fresh.pitch.min(127))
+                        }),
                         fresh.velocity.clamp(1, 127),
                     )
                 })
@@ -1337,70 +2080,104 @@ pub fn gesture(
             transform,
         } => {
             let id = pattern_id(source)?;
-            let pattern = project
-                .midi_source(id)
-                .ok_or_else(|| "there is no such pattern".to_owned())?;
+            let (gone, made) = transformed(project, author, id, notes, transform)?;
+            Ok(ops::replace_notes(id, &gone, made))
+        }
 
-            // ⚠ An EMPTY selection means the whole pattern. A producer who
-            // presses Quantize with nothing selected means "this phrase", and a
-            // refusal there is a refusal for the commonest case.
-            let wanted: Vec<Note> = if notes.is_empty() {
-                pattern.notes.values().cloned().collect()
-            } else {
-                let ids = note_ids(notes)?;
-                ids.iter()
-                    .map(|each| {
-                        pattern
-                            .notes
-                            .get(each)
-                            .cloned()
-                            .ok_or_else(|| "one of those notes is not there".to_owned())
-                    })
-                    .collect::<Result<Vec<Note>, EditError>>()?
-            };
-            if wanted.is_empty() {
+        EditorEdit::TransformMany { clips, transform } => {
+            if clips.is_empty() {
+                return Err("no clips were chosen".to_owned());
+            }
+            if clips.len() > MAX_SOURCES_AT_ONCE {
+                return Err(format!(
+                    "that is {} clips at once, and {MAX_SOURCES_AT_ONCE} is the most",
+                    clips.len(),
+                ));
+            }
+
+            // ⛔⛔ **DE-DUPLICATED, AND THE REASON IS NOT THE OBVIOUS ONE.**
+            //
+            // ⚠ A pattern can be placed thirty times — that is what a
+            // `MidiSource` is for — so a selection of four clips can name one
+            // pattern four times.
+            //
+            // ▶ **It would NOT be transformed four times, and a comment here
+            // used to claim it would.** `transformed` reads the project, which
+            // this loop never mutates, so four passes compute the same answer
+            // from the same notes and the last write wins. ⛔ Proved by
+            // sabotage: removing this check leaves
+            // `several_clips_at_once.rs`'s behaviour assertions green.
+            //
+            // ⛔ **What it actually costs is FOUR TIMES THE EDITS** — in the
+            // operation, in the `.wavelyne`'s log for ever, and on the wire to
+            // every peer. ▶ `[[wavelyne-a-killed-driver-is-not-a-failed-run]]`
+            // records that this project's file already grows linearly with the
+            // log; quadrupling a gesture that a producer may repeat all evening
+            // is a real cost for nothing. ⚠ That is what the gate asserts.
+            let mut unique: Vec<MidiSourceId> = Vec::new();
+            for named in clips {
+                let clip = ClipId::parse(named)
+                    .ok_or_else(|| "that is not a clip identifier".to_owned())?;
+                // ⚠ **A clip that has gone, or that holds audio, is SKIPPED.**
+                // ▶ A marquee over a mixed selection means the MIDI ones;
+                // refusing the gesture would make a producer undo their own
+                // selection to use the control.
+                let Some(source) = project
+                    .clip(clip)
+                    .and_then(|found| found.content.midi_source())
+                else {
+                    continue;
+                };
+                if !unique.contains(&source) {
+                    unique.push(source);
+                }
+            }
+            if unique.is_empty() {
+                return Err("none of those clips hold notes".to_owned());
+            }
+
+            let mut edits: Vec<Edit> = Vec::new();
+            for id in unique {
+                // ⚠ **An empty note list per pattern**, always: a selection of
+                // clips means *"all of these, whole"*. The roll's own note
+                // selection belongs to the one clip it has open — which is why
+                // the page does not take this path while notes are selected.
+                //
+                // ⛔⛔ **A PATTERN THAT CANNOT BE TRANSFORMED IS SKIPPED, NOT A
+                // REFUSAL FOR THE WHOLE GESTURE.** ▶ One empty clip among eight
+                // — a MIDI clip drawn and not yet written into, which is an
+                // ordinary thing to have — used to refuse all eight, with a
+                // message naming neither the clip nor the seven that were fine.
+                let Ok((gone, made)) = transformed(project, author, id, &[], transform) else {
+                    continue;
+                };
+                // ⛔ **The bound is on the EDITS, not on the pattern count.**
+                // ▶ `MAX_SOURCES_AT_ONCE` bounds patterns, and three of the new
+                // tools MULTIPLY notes — 256 patterns of 512 notes chopped into
+                // 64 pieces is 8.4 million edits in one operation, held in
+                // memory, written into the `.wavelyne` and sent to every peer.
+                if edits
+                    .len()
+                    .saturating_add(gone.len())
+                    .saturating_add(made.len())
+                    > MAX_EDITS_AT_ONCE
+                {
+                    return Err(format!(
+                        "that would make more than {MAX_EDITS_AT_ONCE} changes in one step — \
+                         choose fewer clips, or a larger step",
+                    ));
+                }
+                let (_, share) = ops::replace_notes(id, &gone, made);
+                edits.extend(share);
+            }
+            if edits.is_empty() {
                 return Err("there are no notes to transform".to_owned());
             }
-            // ⛔ Sorted, so a transform that reads its neighbours — legato —
-            // sees the phrase in the order it is played rather than in whatever
-            // order a map iterated.
-            let mut wanted = wanted;
-            wanted.sort_by_key(|note| (note.start_tick, note.pitch));
-
-            let made = match transform {
-                NoteTransform::Invert { axis } => transform::invert(&wanted, *axis),
-                NoteTransform::Reverse => transform::reverse(&wanted),
-                NoteTransform::Stretch { factor } => {
-                    if !factor.is_finite() || *factor <= 0.0 {
-                        return Err("a stretch needs a factor above zero".to_owned());
-                    }
-                    transform::stretch(&wanted, *factor)
-                }
-                NoteTransform::Legato => transform::legato(&wanted),
-                NoteTransform::Quantize {
-                    grid,
-                    strength,
-                    swing,
-                } => {
-                    if *grid == 0 {
-                        return Err("a quantize needs a grid".to_owned());
-                    }
-                    if !strength.is_finite() || !swing.is_finite() {
-                        return Err("a quantize needs real numbers".to_owned());
-                    }
-                    transform::quantize(&wanted, *grid, *strength, *swing)
-                }
-                NoteTransform::Humanize {
-                    timing,
-                    velocity,
-                    seed,
-                } => transform::humanize(&wanted, *timing, *velocity, u64::from(*seed)),
-                NoteTransform::ToScale => {
-                    transform::transpose_to_scale(&wanted, &project.settings().scale)
-                }
-            };
-
-            Ok(ops::write_notes(id, made))
+            // ⛔ **ONE operation, however many patterns.** ▶ A producer who
+            // quantizes eight clips presses undo once. Committing per pattern
+            // would make it eight, and the first seven presses would leave the
+            // song in a state that never existed.
+            Ok((OpKind::EditNotes, edits))
         }
 
         EditorEdit::SetAutomation {
@@ -1538,10 +2315,20 @@ pub fn gesture(
         }
 
         EditorEdit::TransposeNotes { source, pitches } => {
+            // ⛔ **B5-9 reaches a DRAG as well as a draw.** ▶ A lock that only
+            // caught newly drawn notes would let a producer drag any note
+            // anywhere, which is the same hole with a different gesture.
             let id = pattern_id(source)?;
+            let locked = track_of_source(project, id);
             let wanted = pitches
                 .iter()
-                .map(|moved| Ok((note_id(&moved.note)?, moved.pitch.min(127))))
+                .map(|moved| {
+                    let pitch = moved.pitch.min(127);
+                    Ok((
+                        note_id(&moved.note)?,
+                        locked.map_or(pitch, |on| project.in_key(on, pitch)),
+                    ))
+                })
                 .collect::<Result<Vec<_>, EditError>>()?;
             Ok(ops::transpose_notes(id, &wanted))
         }
@@ -1553,6 +2340,81 @@ pub fn gesture(
                 .map(|struck| Ok((note_id(&struck.note)?, struck.velocity.clamp(1, 127))))
                 .collect::<Result<Vec<_>, EditError>>()?;
             Ok(ops::set_velocities(id, &wanted))
+        }
+
+        EditorEdit::SetChances { source, chances } => {
+            let id = pattern_id(source)?;
+            // ⚠ **Clamped rather than refused**, like a velocity: a lane
+            // dragged past the top of itself asked for the top, and throwing
+            // away a twelve-note sweep for its last pixel is a gesture the
+            // producer has to make again.
+            let wanted = chances
+                .iter()
+                .map(|each| {
+                    Ok((
+                        note_id(&each.note)?,
+                        each.chance.min(wavelyne_project::source::FULL_CHANCE),
+                    ))
+                })
+                .collect::<Result<Vec<_>, EditError>>()?;
+            Ok(ops::set_chances(id, &wanted))
+        }
+
+        EditorEdit::DuplicateNotes {
+            source,
+            notes,
+            offset_ticks,
+        } => {
+            let id = pattern_id(source)?;
+            let pattern = project
+                .midi_source(id)
+                .ok_or_else(|| "there is no such pattern".to_owned())?;
+            // ⛔ **B5-9 reaches a COPY too.** ▶ The gate's own header named a
+            // duplicated note as one of the doors the lock catches, and this
+            // arm did not ask — a claim asserted in prose and tested nowhere.
+            let locked = track_of_source(project, id);
+            let made = note_ids(notes)?
+                .iter()
+                .map(|each| {
+                    let note = pattern
+                        .notes
+                        .get(each)
+                        .ok_or_else(|| "one of those notes is not there".to_owned())?;
+                    // ⚠ **Saturating, and `offset_ticks` is UNVALIDATED** — it
+                    // arrives straight off the IPC as an `i64`, so a page
+                    // sending `i64::MAX` would otherwise panic a test build and
+                    // silently land the copy at tick 0 in a shipped one.
+                    let start = i64::try_from(note.start_tick)
+                        .unwrap_or(i64::MAX)
+                        .saturating_add(*offset_ticks);
+                    Ok(Note {
+                        // ⛔ **A copy is a NEW note.** Reusing the id would make
+                        // the copy and the original one target, so the next edit
+                        // to either would resolve against the other.
+                        id: NoteId::new(),
+                        // ⚠ Never before the start of the source, which the
+                        // model refuses.
+                        start_tick: u64::try_from(start.max(0)).unwrap_or(0),
+                        pitch: locked.map_or(note.pitch, |on| project.in_key(on, note.pitch)),
+                        // ⛔ **Everything else, by construction.** See the arm's
+                        // documentation for why this is not a field list.
+                        ..note.clone()
+                    })
+                })
+                .collect::<Result<Vec<Note>, EditError>>()?;
+            if made.is_empty() {
+                return Err("there are no notes to duplicate".to_owned());
+            }
+            Ok(ops::add_notes(id, made))
+        }
+
+        EditorEdit::SetVelocityDeviations { source, deviations } => {
+            let id = pattern_id(source)?;
+            let wanted = deviations
+                .iter()
+                .map(|each| Ok((note_id(&each.note)?, each.deviation.min(127))))
+                .collect::<Result<Vec<_>, EditError>>()?;
+            Ok(ops::set_velocity_deviations(id, &wanted))
         }
 
         EditorEdit::SetCcLane {
@@ -1582,6 +2444,17 @@ pub fn gesture(
             ))
         }
 
+        EditorEdit::SetScaleLock { on } => {
+            // ⛔ **A whole-settings write**, like the scale it locks to: the
+            // project header is one entity. See `ProjectField::Settings`.
+            Ok(ops::set_settings(
+                wavelyne_project::project::ProjectSettings {
+                    scale_lock: *on,
+                    ..project.settings().clone()
+                },
+            ))
+        }
+
         EditorEdit::SetScale { root, kind } => {
             // ⛔ **A whole-settings write**, so the scale cannot arrive without
             // the snap grid and the metronome that were already there. The
@@ -1599,6 +2472,62 @@ pub fn gesture(
             Ok(ops::set_settings(settings))
         }
     }
+}
+
+/// ⛔ **Which track's rules apply to an edit of this pattern** — B5-9.
+///
+/// ⚠ **A pattern can be played by clips on several tracks**, which is the whole
+/// point of a shared `MidiSource`. ▶ So *"is this a drum kit"* has no single
+/// answer in general — and the honest rule is the one a producer would expect:
+/// **if ANY clip of this pattern sits on a kit, the lock does not apply**.
+/// Snapping a kick because one other placement happens to be melodic is the
+/// failure that would ruin a session; leaving one melodic placement unlocked is
+/// a note they can still move themselves.
+///
+/// ⚠ `None` when nothing plays the pattern yet — a source with no placement, so
+/// there is no track to ask and nothing to lock against.
+fn track_of_source(project: &Project, source: MidiSourceId) -> Option<wavelyne_project::TrackId> {
+    // ⛔⛔ **NOTHING TO ASK WHEN THE LOCK IS OFF, AND THAT IS ALMOST ALWAYS.**
+    //
+    // ▶ This walks every track and materialises a `Vec<&Clip>` per track. On
+    // FR-013's project — 400 000 clips over 200 tracks — that is two hundred
+    // allocations and four hundred thousand lookups, and it ran **once per
+    // drawn note**, once per drag, and once per pattern inside `TransformMany`
+    // (up to 256 of them in one press).
+    //
+    // ⚠ **And the answer was then thrown away**, because `Project::in_key`
+    // returns the pitch unchanged on its first line when `scale_lock` is false —
+    // the default for every project and every `.wavelyne` ever saved. ⛔ The
+    // early-out is behaviour-identical: `None` means *do not snap*, which is
+    // exactly what the lock being off means.
+    if !project.settings().scale_lock {
+        return None;
+    }
+    let mut found = None;
+    for track in project.tracks() {
+        for clip in project.clips_on(track.id) {
+            if clip.content.midi_source() == Some(source) {
+                // ⛔ A kit wins outright — see the note above.
+                if track.drum_kit {
+                    return Some(track.id);
+                }
+                found = found.or(Some(track.id));
+            }
+        }
+    }
+    found
+}
+
+/// ⛔ **A pattern's own contribution to a seed** — see the `Humanize` arm.
+///
+/// ⚠ **Stable for the life of the pattern**, because it is the id's own bytes:
+/// the same gesture on the same pattern gives the same jitter on every machine
+/// and after every reload.
+fn pattern_seed(id: MidiSourceId) -> u64 {
+    let bytes = id.to_bytes();
+    u64::from_le_bytes([
+        bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+    ])
 }
 
 /// A pattern id, or a sentence.

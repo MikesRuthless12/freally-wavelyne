@@ -225,6 +225,10 @@ fn a_pattern_becomes_a_take_beside_it() {
                 pitch: *pitch,
                 velocity: 100,
                 release_velocity: 64,
+                // ⚠ B5-2/B5-3: a fixture note plays every time, at the
+                // velocity it was written at — see `ops::note`.
+                chance: 100,
+                velocity_deviation: 0,
                 channel: 0,
                 author: project.author(),
             },

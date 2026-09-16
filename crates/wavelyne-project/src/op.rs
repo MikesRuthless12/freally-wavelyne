@@ -322,6 +322,10 @@ pub enum NoteField {
     Velocity,
     /// Its MIDI channel.
     Channel,
+    /// ⛔ **How often it plays**, 0–100 — B5-2.
+    Chance,
+    /// ⛔ **How far its velocity may wander**, 0–127 — B5-3.
+    VelocityDeviation,
 }
 
 /// One scalar field of a pattern.

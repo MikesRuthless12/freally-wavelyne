@@ -21,11 +21,11 @@
 import { openSessionCard } from '../state/sessionCard';
 import { useEffect } from 'react';
 
-import { actionFor, isTyping } from './shortcuts';
+import { actionFor, isTyping, ROLL_TOGGLES, type RollToggle } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
 import { togglePlayback } from '../state/transport';
-import { runRollCommand, togglePencil } from '../state/editor';
+import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, togglePanel, useSettingsOpen } from '../state/layout';
 
@@ -186,6 +186,22 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         if (isTyping(event.target) || event.defaultPrevented) return;
         event.preventDefault();
         togglePencil();
+        return;
+      }
+
+      // ⛔⛔ **THE FIVE ROLL VIEW TOGGLES** — bound 2026-09-16 at the owner's
+      // asking. ⚠ Handled here beside the pencil and for the same reason: the
+      // editor command set is a set of EDITS over what is selected, and *"show
+      // me the chance lane"* is not one. Putting them there would make every
+      // surface that answers editor commands have to say it does not do these.
+      //
+      // ⚠ **`view` is read at the moment of the press**, not closed over, so a
+      // chord pressed with nothing open is a no-op rather than a toggle a
+      // producer cannot see the effect of.
+      if ((ROLL_TOGGLES as readonly string[]).includes(action)) {
+        if (isTyping(event.target) || event.defaultPrevented) return;
+        event.preventDefault();
+        toggleRollView(action as RollToggle);
         return;
       }
 

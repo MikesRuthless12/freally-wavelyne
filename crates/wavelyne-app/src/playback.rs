@@ -221,6 +221,14 @@ pub struct Playback {
     /// the transport and every track's notes are abandoned together. See
     /// `plan_notes`.
     note_cursor: u64,
+    /// ⛔ **Which pass of the transport this is** — B5-2's loop variation.
+    ///
+    /// ⚠ Bumped on every seek, which is the only moment the queued events are
+    /// abandoned — see [`Self::seek_notes`] for why no other moment would be
+    /// safe. ⛔ It is NOT saved and NOT sent: it is a property of this playback,
+    /// so two peers listening to the same loop hear their own passes, exactly as
+    /// they hear their own playhead.
+    note_pass: u64,
     /// ⛔ Scratch for the OTHER take across a comp seam — TASK-059.
     ///
     /// ⚠ Allocated once and shaped like `chunk`. A crossfade needs both takes at
@@ -259,6 +267,7 @@ impl Playback {
             sample_rate: sample_rate.max(1),
             cursor: 0,
             note_cursor: 0,
+            note_pass: 0,
             // ⚠ Sized for the widest source `stream::Source` will hand back.
             interleaved: vec![0.0; CHUNK_FRAMES * 2],
             chunk: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
@@ -416,6 +425,19 @@ impl Playback {
         for stream in &mut self.streams {
             stream.notes_to = position;
         }
+        // ⛔⛔ **EVERY SEEK IS A NEW PASS, AND THAT IS WHAT MAKES B5-2's CHANCE
+        // VARY INSIDE A LOOP BRACE.**
+        //
+        // ▶ `Note::plays_at` is keyed on the timeline subtick, which a loop
+        // rewinds to the same value every time round — so without this a hat at
+        // `chance: 50` was present on every pass or absent on every pass, for as
+        // long as the loop ran.
+        //
+        // ⚠ **Here rather than anywhere else**, because a seek is exactly where
+        // the queued events are abandoned (`bank.seek_all()` below). A pass that
+        // changed at any other moment could put a note's ON in one pass and its
+        // OFF in the next, which is a stuck note.
+        self.note_pass = self.note_pass.wrapping_add(1);
         bank.seek_all();
     }
 
@@ -540,6 +562,17 @@ impl Playback {
                     if pitch > wavelyne_audio::notes::MAX_PITCH {
                         continue;
                     }
+                    // ⛔⛔ **B5-2, AND IT IS ASKED BEFORE EITHER EVENT.** ▶ The
+                    // on and the off are pushed by the two `if`s below, which
+                    // can fall in DIFFERENT PASSES for a note longer than one
+                    // look-ahead. A coin tossed twice would give *note-on, no
+                    // note-off* one time in four — a stuck note on the audio
+                    // thread. ⚠ `Note::plays_at` is a pure function of the note
+                    // and its subtick, so both passes get the same answer; see
+                    // its doc for the whole argument.
+                    if !note.plays_at(on, self.note_pass) {
+                        continue;
+                    }
                     // ⛔ **AN EVENT IS PUSHED WHEN ITS OWN SUBTICK IS IN THE
                     // WINDOW, AND ONLY THEN.** The windows are disjoint and
                     // advance, so each event goes in exactly once — and
@@ -555,7 +588,10 @@ impl Playback {
                     // it until the playhead reached its end. Found by the Phase
                     // Gate 5 review.
                     if (from..to).contains(&on) {
-                        events.push(NoteEvent::on(on, pitch, note.velocity));
+                        // ⛔ **B5-3.** ⚠ `struck_at`, not `velocity`: the
+                        // deviation is decided from the same coordinate, so a
+                        // bounce is reproducible and two peers hear one take.
+                        events.push(NoteEvent::on(on, pitch, note.struck_at(on, self.note_pass)));
                     }
                     if (from..to).contains(&off) {
                         events.push(NoteEvent::off(off, pitch));

@@ -361,6 +361,13 @@ fn pattern_from(
                 velocity: note.velocity.clamp(1, 127),
                 release_velocity: 64,
                 channel: 0,
+                // ⛔ **An imported or recorded note plays every time, at the
+                // velocity it was played at.** B5-2's chance and B5-3's
+                // deviation are things a producer ADDS afterwards; a file
+                // reader that invented either would be rewriting somebody
+                // else's performance.
+                chance: wavelyne_project::source::FULL_CHANCE,
+                velocity_deviation: 0,
                 author: project.author(),
             },
         );

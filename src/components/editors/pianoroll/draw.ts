@@ -10,6 +10,7 @@
  * so a test can paint into a stub context and assert on what was called.
  */
 
+import type { EditorGhost } from '../../../bindings/EditorGhost';
 import type { EditorNote } from '../../../bindings/EditorNote';
 import type { Scale } from '../../../bindings/Scale';
 
@@ -32,6 +33,13 @@ export interface RollFrame {
   readonly width: number;
   readonly height: number;
   readonly notes: readonly EditorNote[];
+  /**
+   * ⛔ **Somebody else's notes, drawn behind these** — B5-1.
+   *
+   * ⚠ Empty whenever the producer has not asked for any, which is what the
+   * roll opens on.
+   */
+  readonly ghosts: readonly EditorGhost[];
   readonly selection: readonly string[];
   readonly scale: Scale;
   /** How long the source is, so past its end can be shaded. */
@@ -47,7 +55,7 @@ export interface RollFrame {
   readonly windowLengthTicks: number;
 }
 
-/** ⛔ Paints one frame. ⚠ Order matters: ground, grid, notes, marquee. */
+/** ⛔ Paints one frame. ⚠ Order matters: ground, grid, ghosts, notes, marquee. */
 export function paintRoll(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
   const { palette, width, height } = frame;
 
@@ -59,6 +67,10 @@ export function paintRoll(ctx: CanvasRenderingContext2D, frame: RollFrame): void
   paintGrid(ctx, frame);
   paintPastEnd(ctx, frame);
   paintWindow(ctx, frame);
+  // ⛔ **Before the notes, and that ordering is the feature.** A ghost painted
+  // after would sit on top of the phrase a producer is writing, which is the
+  // one thing it must never do.
+  paintGhosts(ctx, frame);
   paintNotes(ctx, frame);
   paintGutter(ctx, frame);
   paintMarquee(ctx, frame);
@@ -179,6 +191,66 @@ function paintWindow(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
   for (const x of [from, to]) {
     if (x >= GUTTER_WIDTH && x <= width) ctx.fillRect(Math.round(x), 0, 1, height);
   }
+}
+
+/**
+ * ⛔⛔ **THE GHOSTS** — B5-1, the gap the owner named first.
+ *
+ * ⛔ **An OUTLINE, not a paler fill.** ▶ A dimmed rectangle is what a
+ * low-velocity note already is — `paintNotes` puts velocity into the alpha —
+ * so a ghost drawn the same way would be indistinguishable from a quiet note a
+ * producer wrote themselves, at exactly the moment they are deciding which
+ * notes are theirs. ⚠ The outline reads as *"not yours"* at a glance and at
+ * every zoom, which a shade of grey does not.
+ *
+ * ⛔ **`textMuted`, never `primary` or `signal`.** Those two are what an
+ * editable note and a selected note are; a third meaning on either colour is
+ * how a producer starts trying to drag something that cannot move.
+ *
+ * ⚠ **A ghost's `startTick` may be NEGATIVE** — see the binding. Nothing here
+ * clamps it: the culling below simply finds it off the left of the surface, in
+ * exactly the way a note scrolled out of view is found.
+ */
+function paintGhosts(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
+  const { layout, palette, ghosts, height, width } = frame;
+  if (ghosts.length === 0) return;
+
+  ctx.save();
+  ctx.strokeStyle = palette.textMuted;
+  ctx.lineWidth = 1;
+  for (const ghost of ghosts) {
+    // ⛔ **The SAME geometry as a real note.** ▶ `noteBox` returns `null` when
+    // the roll is FOLDED and this pitch is out of key, and it is where the
+    // minimum-width rule lives. A second copy here would drift the day either
+    // changed, and a ghost a pixel off its note is the *"drawing that says
+    // something false"* this feature exists to avoid.
+    const box = noteBox(ghost, layout);
+    if (box === null) continue;
+    const { y } = box;
+    if (y + layout.rowHeight < 0 || y > height) continue;
+
+    const x = GUTTER_WIDTH + box.x;
+    const w = box.width;
+    if (x + w < GUTTER_WIDTH || x > width) continue;
+
+    // ⚠ Velocity reaches the opacity here too, so the SHAPE of somebody else's
+    // dynamics is readable — but over a narrower range than a real note's, and
+    // never reaching 1.0. A ghost as solid as a note is a note.
+    ctx.globalAlpha = 0.25 + (Math.min(127, Math.max(1, ghost.velocity)) / 127) * 0.3;
+    // ⛔⛔ **DRAWN AT ITS TRUE POSITION, LIKE A REAL NOTE — NOT CLAMPED.**
+    //
+    // ▶ The first draft clamped the left edge to the gutter but kept the full
+    // width, which TRANSLATES the rectangle rather than clipping it: a ghost
+    // starting a bar off-screen appeared flush against the gutter **and ending a
+    // whole bar later than it does**, with its stroked left edge reading as
+    // *"this note starts here"*. That is precisely the drawing that says
+    // something false this feature exists to avoid.
+    //
+    // ⚠ `paintNotes` has always drawn off the left and let `paintGutter` — which
+    // runs last — cover the overhang. Ghosts do the same.
+    ctx.strokeRect(x + 0.5, y + 1.5, Math.max(1, w - 1), Math.max(1, layout.rowHeight - 3));
+  }
+  ctx.restore();
 }
 
 /** The notes. ⚠ Velocity is the fill's opacity, so a quiet note looks quiet. */

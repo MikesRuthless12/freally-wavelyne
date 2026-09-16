@@ -44,7 +44,13 @@ export function emptyView(over: Partial<ArrangementView> = {}): ArrangementView 
     timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
     loopSpan: { start: 0, end: FIXTURE_BAR * 4, enabled: false },
     markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
+    settings: {
+      snapTicks: 0,
+      metronome: false,
+      scale: { root: 0, kind: 'major' },
+      scaleLock: false,
+      seed: 0,
+    },
     lengthSeconds: 80,
     ...over,
   };

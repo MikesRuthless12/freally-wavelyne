@@ -423,6 +423,61 @@
   cursor: cell;
 }
 
+/* ⛔⛔ **THE TRIM BRACKETS** — owner, 2026-09-16: *"if you go to the left side
+   of a midi/audio clip, can you ensure that mouse cursor is this `[` and when
+   you are on the right side of a midi/audio clip that the mouse cursor is this
+   `]` for resizing"*.
+
+   ⛔ **`ew-resize` after the comma is not decoration — it is the whole safety
+   net.** ▶ A custom cursor is ignored outright by a browser that will not load
+   the image, by a platform that refuses the size, and by a high-contrast mode
+   that overrides pointers. Without a fallback the edge would then show the
+   DEFAULT arrow, which says the clip cannot be resized at all — strictly worse
+   than what was there before this feature.
+
+   ⚠ **The hotspot is the bracket's STEM**, 9 px in on `[` and 15 px in on `]`,
+   so the upright sits exactly on the clip edge the drag will move. A cursor
+   whose hotspot is its centre points a producer at a tick they are not about to
+   grab.
+
+   ⛔ **Black halo under white stroke, and NOT a palette colour.** ▶ Every other
+   colour in this product is a token (§ 3.2) and this deliberately is not: a
+   cursor is drawn over whatever happens to be beneath it — a clip, its
+   waveform, the grid, in either theme — so it has to carry its own contrast the
+   way the system I-beam does. A `--color-text` bracket would vanish against a
+   clip of that colour. ⚠ `data:` is permitted by `img-src` in the CSP; see
+   `tauri.conf.json`.
+
+   ⚠ **Set from `Timeline`'s `hoverEdge`, which uses the same `hitTest` the
+   press does.** A second opinion about where an edge is would put the bracket
+   somewhere the drag does not trim. */
+.wavelyne-arr-canvas[data-edge='start'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      9 12,
+    ew-resize;
+}
+
+.wavelyne-arr-canvas[data-edge='end'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      15 12,
+    ew-resize;
+}
+
+/* ⛔ **A tool that is armed outranks the edge it happens to be over.** The
+   blade cuts and the pencil draws wherever they are pressed, including on a
+   clip's edge, so showing a trim bracket there would promise a gesture the
+   press will not make. ⚠ These come after the two rules above on purpose —
+   same specificity, later wins. */
+.wavelyne-arr-canvas[data-tool='blade'][data-edge] {
+  cursor: crosshair;
+}
+
+.wavelyne-arr-canvas[data-tool='draw'][data-edge] {
+  cursor: cell;
+}
+
 .wavelyne-arr-canvas:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;

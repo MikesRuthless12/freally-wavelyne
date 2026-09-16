@@ -62,11 +62,169 @@ pub struct Note {
     pub release_velocity: u8,
     /// MIDI channel, 0–15.
     pub channel: u8,
+    /// ⛔⛔ **HOW OFTEN THIS NOTE ACTUALLY PLAYS**, 0–100 — B5-2.
+    ///
+    /// ▶ Owner, 2026-09-16: per-note chance, which Ableton has had since 11 and
+    /// FL does not have at all. ⚠ 100 is *always*, which is what every note
+    /// written before this field existed was.
+    ///
+    /// ⛔⛔ **`serde(default = "always")`, NOT a bare `serde(default)`.** ▶ A
+    /// bare default on a `u8` is **zero**, and zero here means *never plays*.
+    /// Every note in every `.wavelyne` saved before today would have opened
+    /// silent — a project that loads, draws correctly and makes no sound, which
+    /// is the worst shape a format migration can take because nothing reports
+    /// it. ⚠ `SCHEMA_VERSION` does not move for this: FR-010 forbids refusing a
+    /// file for a field it could not have had, exactly as for `katas` and
+    /// `branches`.
+    #[serde(default = "always")]
+    pub chance: u8,
+    /// ⛔ **How far this note's velocity may wander**, 0–127 — B5-3.
+    ///
+    /// ⚠ **A half-width, applied symmetrically**: the played velocity is
+    /// `velocity ± deviation`, clamped into 1..=127. ▶ Ableton calls it a
+    /// *range* and stores the far end; a half-width is the same feature with
+    /// one fewer invariant, because a far end below the near end is a state a
+    /// file can hold and a producer cannot mean.
+    ///
+    /// ⚠ A bare `serde(default)` is right HERE — zero deviation is exactly what
+    /// every note written before this field had.
+    #[serde(default)]
+    pub velocity_deviation: u8,
     /// Who wrote it.
     pub author: AuthorId,
 }
 
+/// ⛔ **The chance a note written before [`Note::chance`] existed had**: all of
+/// it. See that field for why this function exists rather than `serde(default)`.
+const fn always() -> u8 {
+    FULL_CHANCE
+}
+
+/// ⛔ **Certain.** ⚠ Chance is a PERCENTAGE, not a 0–127 MIDI byte — it is read
+/// by a human off a lane, and "63" meaning "half" is a number nobody can aim.
+pub const FULL_CHANCE: u8 = 100;
+
+/// ⚠ **Two questions, two salts.** The values are arbitrary and only have to
+/// differ.
+///
+/// ⛔ **Correct by construction, and NOT behaviourally observable** — said here
+/// because a reader will look for the gate. ▶ The two answers are taken modulo
+/// different numbers (100, and `2 * deviation + 1`), which already decorrelates
+/// them whatever roll they came from: a build with one shared salt passes every
+/// test in `a_note_may_be_uncertain.rs`, which is how that file's last
+/// assertion came to be replaced. ⚠ They stay because they cost nothing and
+/// because the moduli are not a property anybody promised to keep — a deviation
+/// range that ever became a percentage too would make the two collide.
+const CHANCE_SALT: u64 = 0x0B5C_4E1F_A93D_7710;
+const VELOCITY_SALT: u64 = 0x51D3_87A6_2C4B_E009;
+
 impl Note {
+    /// ⛔⛔ **WHETHER THIS OCCURRENCE OF THIS NOTE PLAYS** — B5-2.
+    ///
+    /// # ⛔⛔ DETERMINISTIC, AND THAT IS A CORRECTNESS REQUIREMENT RATHER THAN A
+    /// # PREFERENCE
+    ///
+    /// ⚠ The obvious implementation — roll a global RNG at the note-on — is
+    /// broken three ways, and the first one is not a matter of taste:
+    ///
+    /// 1. ⛔⛔ **A note's ON and its OFF are scheduled in DIFFERENT PASSES.**
+    ///    `playback` pushes each event only when its own subtick falls in the
+    ///    window, so a note longer than one look-ahead is decided twice. A
+    ///    coin tossed twice gives *note-on, no note-off* one time in four — a
+    ///    **stuck note**, on the audio thread, that a producer clears by
+    ///    restarting the program. ▶ Asking the same question of the same
+    ///    `(note, subtick)` pair always gets the same answer, so the two passes
+    ///    cannot disagree.
+    /// 2. ⛔ **Two peers in a room must hear the same take.** Chance is part of
+    ///    the music, not of the machine.
+    /// 3. ⛔ **A bounce must be reproducible.** Exporting the same project
+    ///    twice and getting two different files is a bug report nobody can act
+    ///    on.
+    ///
+    /// ⚠ **And it still VARIES, which is the point of the feature.**
+    /// `on_subtick` is the position on the TIMELINE, not in the pattern, so the
+    /// thirty-second *placement* of a four-bar pattern asks a different question
+    /// from the first.
+    ///
+    /// ⛔⛔ **AND `pass` IS WHY THE LOOP BRACE VARIES TOO.** ▶ A transport loop
+    /// rewinds the playhead to the **same** subticks every time round, so a
+    /// coordinate of position alone gave the same answer for ever: a hat at
+    /// `chance: 50` was present on every pass or absent on every pass, for as
+    /// long as the loop ran. ⚠ That is the primary way a producer auditions this
+    /// feature, and it is the one case where it looked broken.
+    ///
+    /// ⛔ **The pass changes only at a SEEK**, which is also where the scheduler
+    /// abandons the events it had queued — so the note-on and the note-off of
+    /// one occurrence can never straddle a change and disagree. See
+    /// `playback::Scheduler::seek_notes`.
+    #[must_use]
+    pub fn plays_at(&self, on_subtick: u64, pass: u64) -> bool {
+        if self.chance >= FULL_CHANCE {
+            return true;
+        }
+        // ⚠ `< chance` over 0..99, so `chance: 0` never plays and `chance: 50`
+        // plays half the time. ⛔ `<=` here would make 0 play one time in a
+        // hundred, which is the kind of off-by-one a producer never reports and
+        // never stops being annoyed by.
+        self.roll(on_subtick, pass ^ CHANCE_SALT) % u64::from(FULL_CHANCE) < u64::from(self.chance)
+    }
+
+    /// ⛔ **How hard this occurrence is struck** — B5-3.
+    ///
+    /// ⚠ Symmetric about [`Self::velocity`] and clamped into 1..=127, for the
+    /// reason `transform::humanize` clamps: zero is a note-off, which is a
+    /// deletion rather than a quiet note. ⛔ Deterministic for the same reasons
+    /// [`Self::plays_at`] is, and **salted differently** — see [`CHANCE_SALT`]
+    /// for why that is a belt-and-braces measure rather than a load-bearing
+    /// one.
+    #[must_use]
+    pub fn struck_at(&self, on_subtick: u64, pass: u64) -> u8 {
+        if self.velocity_deviation == 0 {
+            return self.velocity;
+        }
+        // ⚠ **The modulus in `u64`, so nothing can wrap.** ▶ `reach` is a
+        // `u8`, so the span is 1..=511; the first draft went through `i64` and
+        // `unsigned_abs`, which made a reader check for a signedness hazard
+        // that is not there.
+        let reach = u64::from(self.velocity_deviation);
+        #[allow(clippy::cast_possible_wrap)]
+        let offset =
+            (self.roll(on_subtick, pass ^ VELOCITY_SALT) % (reach * 2 + 1)) as i64 - reach as i64;
+        let level = i64::from(self.velocity) + offset;
+        // ⚠ The clamp has already put it in 1..=127, so the conversion cannot
+        // fail — no fallback to explain.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let struck = level.clamp(1, 127) as u8;
+        struck
+    }
+
+    /// ⛔ **One number from a `(note, subtick, question)` coordinate.**
+    ///
+    /// ⚠ **A HASH, not a stream** — which is why `transform::Rng` is not reused
+    /// here despite being the same arithmetic. That one is seeded once and
+    /// walked in order, so the answer for a note depends on how many notes came
+    /// before it; this one has to answer for a single coordinate, in any order,
+    /// in two different scheduling passes, and give the same number both times.
+    ///
+    /// ⚠ SplitMix64's finaliser, which is what it is for: a bijective avalanche
+    /// over 64 bits, no state, no dependency in the licence audit.
+    fn roll(&self, on_subtick: u64, salt: u64) -> u64 {
+        let bytes = self.id.to_bytes();
+        // ⚠ Both halves of the id, so two notes minted in the same millisecond
+        // — which is what a chord is — cannot collide.
+        let mut z = u64::from_le_bytes([
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+        ]) ^ u64::from_le_bytes([
+            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
+        ])
+        .rotate_left(32);
+        z ^= on_subtick.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        z ^= salt;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
     /// The tick one past the end of this note.
     ///
     /// ⚠ Saturating. A length that overflows is refused on apply, but this is
@@ -415,6 +573,8 @@ mod tests {
             velocity: 100,
             release_velocity: 64,
             channel: 0,
+            chance: FULL_CHANCE,
+            velocity_deviation: 0,
             author: AuthorId::new(),
         }
     }

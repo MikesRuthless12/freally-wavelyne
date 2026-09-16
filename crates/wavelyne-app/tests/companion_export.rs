@@ -43,6 +43,10 @@ fn note(start_tick: u64, length_ticks: u64, pitch: u8) -> Note {
         pitch,
         velocity: 100,
         release_velocity: 64,
+        // ⚠ B5-2/B5-3: a fixture note plays every time, at the
+        // velocity it was written at — see `ops::note`.
+        chance: 100,
+        velocity_deviation: 0,
         channel: 0,
         author: AuthorId::nil(),
     }

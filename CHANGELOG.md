@@ -17,6 +17,107 @@ and credits** (Phase 9.5), then **the room**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Added — nine things the piano roll could not do
+
+▶ **The gap between Wavelyne's roll and the one a producer already knows.** Nine
+of them, and none is a setting: each is a gesture that either exists or does not.
+
+- **Ghost notes.** The other patterns on the timeline, drawn behind the one you
+  are editing, so a bassline can be written against the chords it sits under.
+  ⚠ **Aligned by the TIMELINE**, not tick-zero to tick-zero: a ghost sits where
+  it actually sounds, so dragging its clip moves what you see. They are drawn
+  without note ids and so cannot be clicked, dragged or deleted — you cannot
+  edit the wrong pattern by accident.
+- **Per-note chance.** A note with `chance: 60` plays six times in ten. ⚠ The
+  roll is **deterministic** — the same note at the same place answers the same
+  way every render, so a bounce sounds like the audition — and the answer
+  changes each time round a **loop brace**, which is how you hear it.
+- **Per-note velocity deviation.** A half-width around the note's own velocity,
+  so a hat line breathes without being re-drawn. Both fields have their own lane
+  in the roll, beside the velocity lane.
+- **Arpeggiate, strum, flam and chop** — four tools that turn one selection into
+  many notes. ⚠ *Strum* moves each attack and leaves each **end**, so the chord
+  still lands together; *arpeggiate* moves the whole note.
+- **Chord stamp.** Draw one note, get the chord. The root keeps its identity, so
+  undo and re-edit behave; an interval that would land off the keyboard is
+  dropped rather than wrapped into the wrong octave.
+- **Glue.** Joins notes of the same pitch that actually meet. Per pitch, never
+  across the selection's outer bounds.
+- **Audition on click.** Press a note and hear it — held while you hold, and
+  **silenced the moment you start dragging** it, so moving a note is not a
+  stream of pitches. ⚠ It sounds on the **clip's own track**, not the armed one.
+- **Multi-clip editing.** Select several clips in the arrangement and a roll tool
+  reaches all of them. ⛔ **Per pattern, never over their union** — reversing two
+  clips as one span would swap their contents rather than reverse each.
+- **Scale lock** *(owner's ask)*. With it on, nothing lands out of key: drawing,
+  dragging, every transform, and notes played in from a MIDI keyboard. ⚠ **A drum
+  track is exempt**, because a kit's pitches are slots and not notes. Imported
+  `.mid` files and a peer's edits are deliberately left alone — the lock guards
+  what *you* play, and does not rewrite what you were given.
+
+### Added — three more the owner asked for while these were being built
+
+- **`[` and `]` on a clip's edges.** The cursor says which edge you are about to
+  trim before you press, and reverts to the move cursor in the middle.
+- **Bounce the selection to audio.** Several MIDI clips become audio files in one
+  press, and **one undo** puts every one of them back as MIDI. ⚠ The render
+  honours chance and velocity deviation, so the audio is what you heard.
+- **The shortcuts page and the app agree.** A test now compares the app's
+  bindings against the documentation table in both directions, so a binding
+  added without its row — or a row left behind after a binding moved — fails the
+  build rather than reaching a reader.
+
+### Changed — the fourteen instruments say what they are
+
+▶ **Owner, 2026-09-16:** *"change all the names for my audio/midi effects plugins
+to regular names, just not the same as Ableton/FL Studio, the same with anything
+else across my app that has to do with 'Kiln' or anything like that."*
+
+The sixty-one effects were renamed last rung; the instruments were left as
+forge-themed codenames and the open question was whether those should follow.
+They have:
+
+| was | is now |
+|---|---|
+| Crucible | `Modelled Synth` |
+| Flint | `One-Shot Sampler` |
+| Armory | `Multisampler` |
+| Bench | `Pad Grid` |
+| Hammer | `Percussion Sampler` |
+| Skin | `Modelled Drums` |
+| Bronze | `Modelled Cymbals` |
+| Sideband | `FM Percussion` |
+| Quiver | `Layer Rack` |
+| Outpost | `Hardware Instrument` |
+| Ember | `Track Replay` |
+| Filings | `Granular Player` |
+| Muster | `Section Player` |
+| Salvage | `Folder Kit` |
+
+⚠ **Three of those are still greyed and say why**, and they say it under their
+new names: `Hardware Instrument` plays external hardware over a MIDI port and
+Wavelyne has no MIDI port yet; `Track Replay` needs this track's own recorded
+output; `Folder Kit` needs the producer's sample library, which is the File
+Explorer's job.
+
+⚠ **One effect moved too.** `Strum` is now **Chord Strummer**, because Live 12
+ships a MIDI transformation called exactly *Strum* and the instruction was
+explicit that no name may be one of theirs.
+
+⛔ **Nothing a project file stores changed.** Only the displayed name moved; every
+`type_id` — `crucible`, `flint`, `hammer` and the rest — is exactly what it was,
+because that string is the key a saved `.wavelyne` carries. A producer opening
+last week's project finds every device where they left it, with its settings and
+its automation. ⚠ A codename surviving in a `type_id` is therefore not an
+oversight to tidy up later; tidying it up is the defect, and
+`every_device_name_says_what_it_is.rs` pins all fifteen of them.
+
+⚠ **"Kiln" was deliberately left alone**, and it is worth saying where it is: not
+a device at all, but *"Kiln Gong"*, one preset among the 1,648 in the imported
+factory library. That library is compared byte for byte against Freally MIDI
+Master's copy, so renaming inside it forks an import and breaks the promise that
+one `PresetId` renders the same sound in both products.
+
 ### Added — crash recovery reaches a session that was never saved
 
 ⛔⛔ **A journal is named after the project it belongs to, and a session that was

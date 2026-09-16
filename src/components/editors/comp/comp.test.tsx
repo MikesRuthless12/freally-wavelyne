@@ -98,6 +98,7 @@ function open(clips: ArrangementClip[], over: Partial<ArrangementTrack> = {}): v
       settings: {
         snapTicks: 0,
         metronome: false,
+        scaleLock: false,
         scale: { root: 0, kind: 'chromatic' },
         seed: 0,
       },

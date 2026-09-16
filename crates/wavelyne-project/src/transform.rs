@@ -257,14 +257,21 @@ pub fn transpose_to_scale(notes: &[Note], scale: &Scale) -> Vec<Note> {
     notes
         .iter()
         .map(|note| Note {
-            pitch: nearest_in(note.pitch, scale),
+            pitch: nearest_in_scale(note.pitch, scale),
             ..note.clone()
         })
         .collect()
 }
 
-/// The nearest pitch in `scale` to `pitch`.
-fn nearest_in(pitch: u8, scale: &Scale) -> u8 {
+/// ⛔ **The nearest pitch in `scale` to `pitch`** — the one rounding rule.
+///
+/// ⚠ **Public since B5-9**, because scale lock has to round a drawn or played
+/// note exactly as `ToScale` rounds a transformed one. ▶ A second
+/// implementation would put a note a producer drew and the same note after
+/// *Move to scale* on different degrees, which reads as the transform being
+/// broken.
+#[must_use]
+pub fn nearest_in_scale(pitch: u8, scale: &Scale) -> u8 {
     if scale.contains(pitch) {
         return pitch;
     }
@@ -290,6 +297,286 @@ fn nearest_in(pitch: u8, scale: &Scale) -> u8 {
         }
     }
     pitch
+}
+
+/// ⛔ **The most notes one tool may make from one note.**
+///
+/// ⚠ **A bound, because three of these MULTIPLY.** ▶ *Chop* at a one-tick piece
+/// size over a four-bar note is 3 840 notes from one, and *chord* over a marquee
+/// of four hundred is four hundred chords. A producer who mistypes a setting
+/// should get a pattern they can still read, not one they have to undo and a
+/// window that stopped answering while it drew it.
+pub const MAX_MADE_PER_NOTE: usize = 64;
+
+/// ⛔⛔ **A CHORD BECOMES A LINE** — B5-4, *arpeggiate*.
+///
+/// ▶ FL has this as a piano-roll tool; here it was only ever a *device*, which
+/// is a different thing: a device arpeggiates what passes through it and leaves
+/// the written notes alone, so a producer cannot then edit the result.
+///
+/// ⛔ **Notes are grouped by the tick they START on, and each group is spread.**
+/// ▶ That is what makes it an arpeggio rather than a delay: two chords a bar
+/// apart each roll out from their own beat, and a melody line — one note per
+/// tick — is left exactly as it was, because a group of one has nothing to
+/// spread.
+///
+/// ⚠ **Low to high**, and each note takes the step as its length, so the line is
+/// legato rather than a row of clicks. ⛔ Identity is kept: these are the same
+/// notes moved, so velocities, chances and deviations survive.
+#[must_use]
+pub fn arpeggiate(notes: &[Note], step_ticks: u64) -> Vec<Note> {
+    let step = step_ticks.max(1);
+    let mut out = notes.to_vec();
+    // ⚠ By start, then by pitch: the next note of a chord is the next element,
+    // and low comes first.
+    out.sort_by_key(|note| (note.start_tick, note.pitch, note.id));
+
+    let mut at = 0;
+    while at < out.len() {
+        let start = out[at].start_tick;
+        let mut end = at;
+        while end < out.len() && out[end].start_tick == start {
+            end += 1;
+        }
+        // ⚠ A group of one is a melody note, not a chord — left alone.
+        if end - at > 1 {
+            for (index, note) in out[at..end].iter_mut().enumerate() {
+                let offset = step.saturating_mul(index as u64);
+                note.start_tick = start.saturating_add(offset);
+                note.length_ticks = step;
+            }
+        }
+        at = end;
+    }
+    out
+}
+
+/// ⛔ **A CHORD ROLLED, KEEPING ITS SHAPE** — B5-4, *strum*.
+///
+/// ⚠ **Not [`arpeggiate`] with a small step**, and the difference is the whole
+/// point: a strum moves each note's START and leaves its END where it was, so
+/// the chord still lands together and only its attack is spread. ▶ An arpeggio
+/// with a small step would give every note the same short length and turn a held
+/// chord into a row of ticks.
+///
+/// ⛔ **A negative spread strums DOWNWARDS**, high note first — the other half
+/// of the gesture on a real instrument, which would otherwise need a second
+/// tool.
+#[must_use]
+pub fn strum(notes: &[Note], spread_ticks: i64) -> Vec<Note> {
+    let mut out = notes.to_vec();
+    out.sort_by_key(|note| (note.start_tick, note.pitch, note.id));
+    let down = spread_ticks < 0;
+    let spread = spread_ticks.unsigned_abs();
+
+    let mut at = 0;
+    while at < out.len() {
+        let start = out[at].start_tick;
+        let mut end = at;
+        while end < out.len() && out[end].start_tick == start {
+            end += 1;
+        }
+        let size = end - at;
+        if size > 1 {
+            for (index, note) in out[at..end].iter_mut().enumerate() {
+                let place = if down { size - 1 - index } else { index };
+                let offset = spread.saturating_mul(place as u64);
+                let was_end = note.end_tick();
+                note.start_tick = start.saturating_add(offset);
+                // ⛔ **The end stays put**, which is what makes this a strum.
+                // ⚠ Floored at one tick: a note whose start was pushed past its
+                // own end would otherwise be refused by `check`.
+                note.length_ticks = was_end.saturating_sub(note.start_tick).max(1);
+            }
+        }
+        at = end;
+    }
+    out
+}
+
+/// ⛔ **A GRACE NOTE BEFORE EACH ONE** — B5-4, *flam*.
+///
+/// ⚠ **It ADDS notes**, which is why these tools needed `ops::replace_notes`.
+///
+/// ⛔ **The grace note is quieter and shorter**, and never before tick zero. ▶ A
+/// flam at the same velocity is a doubled note, which is the one thing it must
+/// not sound like.
+#[must_use]
+pub fn flam(notes: &[Note], before_ticks: u64, author: crate::AuthorId) -> Vec<Note> {
+    let before = before_ticks.max(1);
+    let mut out = notes.to_vec();
+    for note in notes {
+        // ⚠ **Dropped rather than clamped to zero.** A grace note piled onto
+        // tick zero would land ON its principal, which is a doubled note.
+        let Some(start) = note.start_tick.checked_sub(before) else {
+            continue;
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        let velocity = (u32::from(note.velocity) * 2 / 3).clamp(1, 127) as u8;
+        out.push(Note {
+            id: crate::NoteId::new(),
+            start_tick: start,
+            length_ticks: before,
+            velocity,
+            author,
+            ..note.clone()
+        });
+    }
+    out
+}
+
+/// ⛔ **ONE NOTE BECOMES SEVERAL** — B5-4, *chop*.
+///
+/// ⚠ **Every piece is a real note**, so a producer can then delete, move or
+/// quantize any of them — the difference between a tool and a device.
+///
+/// ⛔ Bounded by [`MAX_MADE_PER_NOTE`]: a one-tick piece size over a four-bar
+/// note is 3 840 notes from one gesture.
+#[must_use]
+pub fn chop(notes: &[Note], piece_ticks: u64, author: crate::AuthorId) -> Vec<Note> {
+    let piece = piece_ticks.max(1);
+    let mut out = Vec::new();
+    for note in notes {
+        // ⚠ A note shorter than one piece is already one piece — left exactly
+        // as it is rather than shortened to the piece size.
+        if note.length_ticks <= piece {
+            out.push(note.clone());
+            continue;
+        }
+        // ⚠ Counted in `u64` and capped there, so there is no fallible
+        // conversion whose fallback the cap would immediately overwrite.
+        // ⚠ Counted in `u64` and capped there, so there is no fallible
+        // conversion whose fallback the cap would immediately overwrite.
+        let pieces = note
+            .length_ticks
+            .div_ceil(piece)
+            .min(MAX_MADE_PER_NOTE as u64);
+        for index in 0..pieces {
+            let offset = piece.saturating_mul(index);
+            let start = note.start_tick.saturating_add(offset);
+            let rest = note.end_tick().saturating_sub(start);
+            // ⛔⛔ **THE LAST PIECE ABSORBS EVERYTHING LEFT, AND THAT IS NOT A
+            // ROUNDING DETAIL — IT IS THE DIFFERENCE BETWEEN A CHOP AND A
+            // DELETION.**
+            //
+            // ▶ The first draft wrote `.min(piece)` on every piece including
+            // the last. Whenever `MAX_MADE_PER_NOTE` capped the count, the loop
+            // stopped at piece 64 and **the rest of the note was simply not
+            // emitted** — and because piece 0 carries the original `note.id`
+            // with a short length, the material was gone rather than merely
+            // unchopped. ⚠ A one-bar note chopped at a 10-tick piece lost
+            // everything past tick 640, silently. At `piece = 1` over four bars
+            // it lost 98% of the note.
+            //
+            // ⚠ So the final piece runs to the note's true end. A producer who
+            // asked for pieces finer than the cap allows gets 63 of them and one
+            // long tail — which is visible, editable and honest — rather than a
+            // note with most of itself missing.
+            let last = index + 1 == pieces;
+            let length = if last {
+                rest.max(1)
+            } else {
+                rest.min(piece).max(1)
+            };
+            out.push(Note {
+                // ⛔ **The FIRST piece keeps the note's identity.** ▶ A chop that
+                // minted a new id for every piece would leave the producer's
+                // original note absent from the pattern, so anything that
+                // referred to it — a peer's edit, an undo — would have nothing
+                // to put back.
+                id: if index == 0 {
+                    note.id
+                } else {
+                    crate::NoteId::new()
+                },
+                start_tick: start,
+                length_ticks: length,
+                author: if index == 0 { note.author } else { author },
+                ..note.clone()
+            });
+        }
+    }
+    out
+}
+
+/// ⛔⛔ **EVERY NOTE BECOMES A CHORD** — B5-5.
+///
+/// ▶ Absent from this product until Phase 13. ⚠ `intervals` is semitones above
+/// the note, so `[0, 4, 7]` is a major triad and `[0]` changes nothing.
+///
+/// ⛔ **A pitch that lands off the keyboard is DROPPED, never wrapped** — the
+/// same rule `playback` and the ghosts follow, and for the same reason.
+///
+/// ⚠ **The root keeps its identity**, so the note a producer clicked is still
+/// theirs, with its velocity, its chance and its deviation.
+#[must_use]
+pub fn chord(notes: &[Note], intervals: &[i8], author: crate::AuthorId) -> Vec<Note> {
+    let mut out = Vec::new();
+    for note in notes {
+        let mut first = true;
+        for interval in intervals.iter().take(MAX_MADE_PER_NOTE) {
+            // ⚠ **Compared as an `i32` against the file's own `MAX_PITCH`**,
+            // rather than converting first and testing a second copy of 127.
+            let sounding = i32::from(note.pitch).saturating_add(i32::from(*interval));
+            if !(0..=MAX_PITCH).contains(&sounding) {
+                continue;
+            }
+            let Ok(pitch) = u8::try_from(sounding) else {
+                continue;
+            };
+            out.push(Note {
+                id: if first { note.id } else { crate::NoteId::new() },
+                pitch,
+                author: if first { note.author } else { author },
+                ..note.clone()
+            });
+            first = false;
+        }
+        // ⚠ Every interval landed off the keyboard — the note is kept rather
+        // than silently deleted.
+        if first {
+            out.push(note.clone());
+        }
+    }
+    out
+}
+
+/// ⛔⛔ **CONSECUTIVE NOTES ON ONE PITCH BECOME ONE** — B5-6.
+///
+/// ▶ *split* has existed since Phase 5; *glue* had **zero** hits until now.
+///
+/// ⛔ **Per PITCH, and only where they actually MEET.** ▶ Gluing across a gap
+/// would invent a note the producer never played, and gluing across pitches
+/// would be a truncation. ⚠ The same argument [`legato`] makes, which is why
+/// the two walk the same ordering.
+///
+/// ⚠ **The first note of a run keeps its identity** and grows to the last one's
+/// end; the rest are absent from the answer, which is how `ops::replace_notes`
+/// learns to remove them.
+#[must_use]
+pub fn glue(notes: &[Note], gap_ticks: u64) -> Vec<Note> {
+    let mut ordered = notes.to_vec();
+    ordered.sort_by_key(|note| (note.pitch, note.start_tick, note.id));
+
+    let mut out: Vec<Note> = Vec::new();
+    for note in ordered {
+        match out.last_mut() {
+            // ⚠ **`<=` on the gap**, so notes that merely touch are glued —
+            // which is what a producer means by two notes being next to each
+            // other. A strict `<` would leave a seam nobody can see.
+            Some(last)
+                if last.pitch == note.pitch
+                    && note.start_tick <= last.end_tick().saturating_add(gap_ticks) =>
+            {
+                let reach = note.end_tick();
+                if reach > last.end_tick() {
+                    last.length_ticks = reach.saturating_sub(last.start_tick);
+                }
+            }
+            _ => out.push(note),
+        }
+    }
+    out
 }
 
 /// The first start and the last end of a set of notes.

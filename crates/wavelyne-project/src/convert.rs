@@ -149,6 +149,12 @@ pub fn audio_to_midi(
                 velocity: note.velocity.clamp(1, 127),
                 release_velocity: 64,
                 channel: 0,
+                // ⚠ A note heard in an audio clip is one a producer played, so
+                // it plays every time and at the velocity it was played at —
+                // B5-2 and B5-3 are things they ADD afterwards, never something
+                // a conversion invents for them.
+                chance: crate::source::FULL_CHANCE,
+                velocity_deviation: 0,
                 author: project.author(),
             },
         );
@@ -214,6 +220,51 @@ pub fn midi_to_audio(
         )
         .1,
     );
+    Ok((OpKind::AddClip, edits))
+}
+
+/// ⛔⛔ **A MIDI CLIP BECOMES AUDIO AND THE MIDI GOES** — OWNER-D3.
+///
+/// ▶ **Owner, 2026-09-16:** *"can i have a button or something to automatically
+/// change all midi clips that are selected into audio files all at once and only
+/// change them back to their original midi clips with 'Undo'"*.
+///
+/// # ⛔ THE DIFFERENCE FROM [`midi_to_audio`], AND WHY BOTH EXIST
+///
+/// ⚠ [`midi_to_audio`] puts the audio **beside** the notes and leaves them
+/// there — which is what the right-click *Convert* has always meant, and what a
+/// producer wants when they are auditioning a render. ▶ This one **replaces**:
+/// the words were *"change them INTO audio files"*, and *"only change them back
+/// with Undo"* says plainly that the MIDI is expected to be gone until then.
+///
+/// ⛔ **Two verbs, two functions, rather than a flag.** A `replace: bool` on one
+/// function is a parameter every future caller has to get right, and the two
+/// gestures land in the undo history under different names.
+///
+/// ⛔ **The audio cannot land on the MIDI track**, so the removal is not a swap
+/// in place: a MIDI track holds MIDI clips. ▶ The audio goes to a track of its
+/// own — which is what Ableton's *Freeze and Flatten* does to the whole track —
+/// and the producer's notes come back on one press of undo, because this is one
+/// gesture.
+///
+/// # Errors
+/// Names the clip that was not there, was not MIDI, or the track that was not
+/// an audio track.
+pub fn midi_to_audio_replacing(
+    project: &Project,
+    clip_id: ClipId,
+    rendered: AudioSource,
+    onto: Beside,
+) -> Result<(OpKind, Vec<Edit>), ConvertRefusal> {
+    let (_, mut edits) = midi_to_audio(project, clip_id, rendered, onto)?;
+    // ⛔ **The removal goes LAST.** ▶ `midi_to_audio` reads the clip to place
+    // the audio where it was; an edit list that took it away first would be
+    // planning against a project that no longer had it. ⚠ `Project::apply`
+    // walks the edits in order, so the order here is the order it happens.
+    edits.extend(ops::remove_clips(&[clip_id]).1);
+    // ⚠ **`AddClip` still**, because that is what a producer sees: audio
+    // appeared. The undo menu naming it *"remove clip"* would describe the
+    // smaller half of what the gesture did.
     Ok((OpKind::AddClip, edits))
 }
 

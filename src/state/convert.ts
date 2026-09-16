@@ -160,7 +160,7 @@ export function dismiss(): void {
  * press of undo. See `wavelyne_project::convert::Beside`.
  */
 export async function clipToMidi(clip: string, onto?: string): Promise<void> {
-  await run('clip_to_midi', 'reading', clip, onto);
+  await run('clip_to_midi', 'reading', { clip, onto: onto ?? null });
 }
 
 /**
@@ -168,16 +168,38 @@ export async function clipToMidi(clip: string, onto?: string): Promise<void> {
  * the track's instrument slot and the audio effects after it.
  */
 export async function clipToAudio(clip: string, onto?: string): Promise<void> {
-  await run('clip_to_audio', 'rendering', clip, onto);
+  await run('clip_to_audio', 'rendering', { clip, onto: onto ?? null });
 }
 
-/** The shared half of both directions. */
-async function run(
-  command: string,
-  opens: Step,
-  clip: string,
-  onto: string | undefined,
-): Promise<void> {
+/**
+ * ⛔⛔ **EVERY SELECTED MIDI CLIP BECOMES AUDIO, IN ONE PRESS** — OWNER-D3.
+ *
+ * ▶ **Owner, 2026-09-16:** *"can i have a button or something to automatically
+ * change all midi clips that are selected into audio files all at once and only
+ * change them back to their original midi clips with 'Undo'"*.
+ *
+ * ⛔ **This REPLACES the notes; `clipToAudio` puts the audio beside them.** ▶
+ * The words were *"change them INTO audio files"*, and *"only change them back
+ * with Undo"* says the MIDI is meant to be gone until then. ⚠ Two verbs, and the
+ * right-click *Convert* keeps the older, gentler one.
+ *
+ * ⛔ **One operation for the whole selection**, so one press of undo brings
+ * every original back — see `clips_to_audio`.
+ */
+export async function bounceToAudio(clips: readonly string[]): Promise<void> {
+  await run('clips_to_audio', 'rendering', { clips: [...clips] });
+}
+
+/**
+ * ⛔⛔ **THE SHARED HALF OF ALL THREE DIRECTIONS.**
+ *
+ * ⚠ **It takes the arguments as an object rather than a `clip` and an `onto`.**
+ * ▶ `bounceToAudio` began as a copy of this function, and the two had **already
+ * drifted** before either shipped: one cleared `result` on a refusal and the
+ * other did not. The arm/disarm protocol below has its own long note about a
+ * real flicker defect, and a protocol worth that note is worth having once.
+ */
+async function run(command: string, opens: Step, args: Record<string, unknown>): Promise<void> {
   // ⚠ **The press is acknowledged by the page; the figure is the engine's.**
   // Build Philosophy § 5 — a readout that predicts is wrong every time the work
   // is slower than the guess, and this one never claims a percentage it was not
@@ -187,10 +209,7 @@ async function run(
   armed = false;
   useConvert.setState({ step: opens, progress: 0, result: null, error: null });
 
-  const { value, error } = await callBackendResult<Converted>(command, {
-    clip,
-    onto: onto ?? null,
-  });
+  const { value, error } = await callBackendResult<Converted>(command, args);
 
   // ⚠ The command has answered, so whatever the snapshot says next is about
   // a conversion that is over.
@@ -200,7 +219,9 @@ async function run(
     // ⚠ **`error` may be undefined outside Tauri**, where there is no backend
     // at all. The bar goes away either way; a bar left running because a
     // refusal arrived without text is the worst of both.
-    useConvert.setState({ step: null, progress: 0, error: error ?? null });
+    // ⚠ `result: null` as well, so a refusal cannot leave the PREVIOUS
+    // conversion's answer on screen beside the new failure.
+    useConvert.setState({ step: null, progress: 0, error: error ?? null, result: null });
     return;
   }
 

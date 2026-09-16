@@ -6,6 +6,9 @@
     "tagline": "Dört prodüktör. Tek oturum. Efendisiz."
   },
   "arrangement": {
+    "bounceWhy": "Seçili her MIDI klibini sese çevirir. Geri al, notaların hepsini tek seferde geri getirir.",
+    "bounce_one": "{{count}} klip bounce et",
+    "bounce_other": "{{count}} klip bounce et",
     "canvas": "Zaman çizelgesi",
     "colourNumber": "Renk {{number}}",
     "colours": "Parça renkleri",
@@ -666,6 +669,8 @@
     "ungroup": "Grubu çöz"
   },
   "editor": {
+    "acrossClips_one": "{{count}} klip üzerinde",
+    "acrossClips_other": "{{count}} klip üzerinde",
     "addCcLane": "Şerit ekle",
     "asPianoRoll": "Piyano rulosu olarak",
     "autoTools": {
@@ -690,8 +695,19 @@
     },
     "ccLane": "Kontrolcü şeridi {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Olasılık",
     "chokeGroup": "Kesme grubu",
     "chooseTake": "Bu çekimi kullan",
+    "chords": {
+      "aug": "Artmış",
+      "dim": "Eksilmiş",
+      "major": "Majör",
+      "minor": "Minör",
+      "minorSeventh": "Minör 7'li",
+      "octave": "Oktav",
+      "seventh": "Dominant 7'li",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Eğriyi sil",
     "clearEnvelope": "Zarfı sil",
     "clearLane": "Bu şeridi sil",
@@ -700,9 +716,16 @@
     "deleteTakeConfirm": "Bir çekimin kaybolmasının tek yolu budur. Silinsin mi?",
     "deleteTakeYes": "Sil",
     "detachKata": "Ayır",
+    "deviation": "Velocity aralığı",
     "drumKit": "Davul seti",
     "fold": "Gama katla",
     "foldVoices": "Yalnızca kullanılan sesler",
+    "ghostClip": "{{track}} üzerindeki {{clip}}",
+    "ghostModes": {
+      "none": "Kapalı",
+      "rack": "Pattern'in geri kalanı"
+    },
+    "ghosts": "Hayalet notalar",
     "kata": "Kata",
     "keys": {
       "board": "Sanal klavye",
@@ -745,6 +768,8 @@
     "saveKata": "Kata olarak kaydet",
     "scale": "Gam",
     "scaleKind": "Gam türü",
+    "scaleLock": "Tona kilitle",
+    "scaleLockWhy": "Çizdiğin veya çaldığın her nota oturumun gamına düşer. Davul kanalları asla taşınmaz — orada perde bir sestir.",
     "shadowSize": "{{megabytes}} MB saklanıyor",
     "shadowTakes": "{{count}} gölge çekim",
     "silence": "Sustur",
@@ -768,6 +793,8 @@
       "reverb": "Oda"
     },
     "step": "{{voice}}, adım {{step}}",
+    "strumDown": "Aşağı tarama",
+    "strumUp": "Yukarı tarama",
     "tabs": {
       "clip": "Klip",
       "rack": "Aygıt rafı"
@@ -775,10 +802,17 @@
     "takeLane": "Çekim {{lane}}",
     "tool": "Araç",
     "tools": {
+      "arpeggiate": "Arpej yap",
+      "chop": "Doğra",
+      "chord": "Akor",
       "draw": "Çiz",
       "erase": "Sil",
+      "flam": "Çarpma",
+      "glue": "Birleştir",
+      "glueWhy": "Aynı perdede birbirine değen notaları tek notaya birleştirir",
       "pencil": "Kalem",
-      "select": "Seç"
+      "select": "Seç",
+      "strum": "Tarama"
     },
     "transform": "Dönüştür",
     "transforms": {
@@ -865,10 +899,13 @@
     "arrangementCanvas": "Klipleri taşımak için sürükleyin, kenarlarını kırpmak, üst köşelerini fade için. Delete seçimi siler.",
     "audioEditor": "Bir aralık seçmek için sürükle; kazanç zarfı çizmek için Alt ile sürükle. Kenarlar kırpar, geçiş tutamakları biçim verir. Burada hiçbir şey dosyaya dokunmaz.",
     "automation": "Klibin üzerine bir eğri çiz. Bir geçiş bir geri almadır ve çizdiğin şekil duyduğun şekildir.",
+    "bounce": "Seçili her MIDI klibini sese çevirir. Geri al, notaların hepsini tek seferde geri getirir.",
     "browserBack": "Geri gider; bir klasörden sonunda kategorilere döner.",
     "browserForward": "En son bulunduğun klasöre ilerler.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
+    "chanceLane": "Her notanın ne sıklıkta çaldığı. Çubuğu aşağı çek, o nota bazen susmaya başlar — ve şarkının aynı ölçüsü her zaman aynı duyulur.",
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
+    "deviationLane": "Her notanın velocity değeri çizdiğinden ne kadar sapabilir. Sıfırda sapmaz.",
     "drumGrid": "Bir vuruş koymak için adıma tıkla; bir satırı doldurmak için sürükle. Bir geçiş bir geri almadır.",
     "editMenu": "Geri al, yinele ve nota araçları.",
     "fileMenu": "Yeni, aç, kaydet, geri al ve üzerinde çalıştığın projeler.",
@@ -1061,6 +1098,25 @@
     "roomHint": "En fazla üç yapımcıyla daha paylaştığınız oturum.",
     "settings": "Ayarlar",
     "tooNarrow": "Pencere {{region}} için fazla dar"
+  },
+  "patterns": {
+    "add": "Yeni pattern",
+    "addRow": "Satır ekle",
+    "chooseOne": "Satırlarını görmek için bir pattern seç.",
+    "devices": "Cihazlar",
+    "edit": "Düzenle",
+    "moveUp": "{{name}} yukarı",
+    "newName": "Pattern {{number}}",
+    "noRows": "Henüz satır yok. Bu pattern’in ne çalacağını seçmek için bir tane ekle.",
+    "none": "Henüz pattern yok. Her yere yerleştirebileceğin bir parça kurmak için bir tane oluştur.",
+    "open": "Pattern aç",
+    "openRow": "{{name}} düzenle",
+    "plays": "{{name}} ne çalıyor",
+    "reading": "Pattern’ler okunuyor…",
+    "removeNamed": "{{name}} sil",
+    "removeRow": "{{name}} kaldır",
+    "rename": "Yeniden adlandır",
+    "rowEmpty": "Henüz bir şey yok"
   },
   "places": {
     "audioEffects": "Ses Efektleri",
@@ -1382,10 +1438,14 @@
       "pointer": "İşaretçi"
     },
     "editor": {
+      "chanceLane": "Olasılık şeridi",
       "clearSelection": "Seçimi kaldır",
       "delete": "Seçileni sil",
+      "deviationLane": "Velocity aralığı şeridi",
       "duplicateAfter": "Ardına çoğalt",
       "duplicateInPlace": "Yerinde çoğalt",
+      "fold": "Gama katla",
+      "ghosts": "Hayalet notalar",
       "humanize": "Notaları insanlaştır",
       "legato": "Legato",
       "moveDown": "Bir kanal aşağı",
@@ -1398,7 +1458,8 @@
       "quantize": "Notaları kuantize et",
       "reverseNotes": "Notaları ters çevir",
       "selectAll": "Tümünü seç",
-      "toScale": "Notaları gama getir"
+      "toScale": "Notaları gama getir",
+      "velocityLane": "Velocity şeridi"
     },
     "panel": {
       "editor": "Düzenleyiciyi göster ya da gizle",
@@ -1541,24 +1602,5 @@
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
-  },
-  "patterns": {
-    "add": "Yeni pattern",
-    "addRow": "Satır ekle",
-    "chooseOne": "Satırlarını görmek için bir pattern seç.",
-    "devices": "Cihazlar",
-    "edit": "Düzenle",
-    "moveUp": "{{name}} yukarı",
-    "newName": "Pattern {{number}}",
-    "noRows": "Henüz satır yok. Bu pattern’in ne çalacağını seçmek için bir tane ekle.",
-    "none": "Henüz pattern yok. Her yere yerleştirebileceğin bir parça kurmak için bir tane oluştur.",
-    "open": "Pattern aç",
-    "openRow": "{{name}} düzenle",
-    "plays": "{{name}} ne çalıyor",
-    "reading": "Pattern’ler okunuyor…",
-    "removeNamed": "{{name}} sil",
-    "removeRow": "{{name}} kaldır",
-    "rename": "Yeniden adlandır",
-    "rowEmpty": "Henüz bir şey yok"
   }
 }

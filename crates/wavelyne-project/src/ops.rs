@@ -2144,6 +2144,40 @@ pub fn write_notes(source: MidiSourceId, notes: Vec<Note>) -> Gesture {
     )
 }
 
+/// ⛔⛔ **SWAPS ONE SET OF NOTES FOR ANOTHER, IN ONE OPERATION** — B5-4 to B5-6.
+///
+/// ▶ **`write_notes` could not express the new tools.** It writes a note per
+/// id, so it can change notes and it can add them — but it cannot **take one
+/// away**, and three of Phase 13's tools have to: *flam* and *chop* end with
+/// more notes than they started with, *glue* ends with fewer, and *arpeggiate*
+/// may end with the same count at entirely different ids.
+///
+/// ⛔ **One gesture, so one press of undo.** ▶ Committing a removal and an
+/// addition separately would make *glue* two undo steps — and the first press
+/// would put the swallowed notes back **on top of** the glued one, which is a
+/// state the producer never had and cannot get out of except by pressing again.
+///
+/// ⚠ **The removals go first.** `Project::apply` walks the edits in order, and
+/// putting them last would let a tool that reuses an id delete what it had just
+/// written.
+#[must_use]
+pub fn replace_notes(source: MidiSourceId, gone: &[NoteId], made: Vec<Note>) -> Gesture {
+    let mut edits: Vec<Edit> = gone
+        .iter()
+        .map(|id| edit(Target::Note { source, id: *id }, Value::Absent))
+        .collect();
+    edits.extend(made.into_iter().map(|note| {
+        edit(
+            Target::Note {
+                source,
+                id: note.id,
+            },
+            Value::Note(Box::new(note)),
+        )
+    }));
+    (OpKind::EditNotes, edits)
+}
+
 /// Takes notes out of a pattern.
 #[must_use]
 pub fn remove_notes(source: MidiSourceId, ids: &[NoteId]) -> Gesture {
@@ -2226,6 +2260,53 @@ pub fn set_velocities(source: MidiSourceId, velocities: &[(NoteId, u8)]) -> Gest
     )
 }
 
+/// ⛔ **How often each of these notes plays**, 0–100 — B5-2.
+///
+/// ⚠ **One operation for the whole sweep**, like [`set_velocities`]: a drag
+/// across twelve notes is one press of undo, which FR-021 asks of every item in
+/// its list. ⛔ The grain is [`NoteField`], so two producers shaping the chance
+/// and the velocity of one note do not contend.
+#[must_use]
+pub fn set_chances(source: MidiSourceId, chances: &[(NoteId, u8)]) -> Gesture {
+    (
+        OpKind::EditNotes,
+        chances
+            .iter()
+            .map(|(id, chance)| {
+                edit(
+                    Target::NoteField {
+                        source,
+                        id: *id,
+                        field: NoteField::Chance,
+                    },
+                    Value::Int(i64::from(*chance)),
+                )
+            })
+            .collect(),
+    )
+}
+
+/// ⛔ **How far each of these notes' velocity may wander**, 0–127 — B5-3.
+#[must_use]
+pub fn set_velocity_deviations(source: MidiSourceId, spreads: &[(NoteId, u8)]) -> Gesture {
+    (
+        OpKind::EditNotes,
+        spreads
+            .iter()
+            .map(|(id, spread)| {
+                edit(
+                    Target::NoteField {
+                        source,
+                        id: *id,
+                        field: NoteField::VelocityDeviation,
+                    },
+                    Value::Int(i64::from(*spread)),
+                )
+            })
+            .collect(),
+    )
+}
+
 /// A note with Wavelyne's defaults, for a caller that only cares about the four
 /// things a producer actually chooses.
 #[must_use]
@@ -2238,6 +2319,13 @@ pub fn note(author: AuthorId, start_tick: u64, length_ticks: u64, pitch: u8, vel
         velocity,
         release_velocity: 64,
         channel: 0,
+        // ⛔ **A drawn note always plays, at the velocity it was drawn at.**
+        // B5-2's chance and B5-3's deviation are what a producer adds to a note
+        // afterwards; a builder that guessed either would be writing music
+        // nobody asked for. ⚠ `set_chances` and `set_velocity_deviations` are
+        // the doors.
+        chance: crate::source::FULL_CHANCE,
+        velocity_deviation: 0,
         author,
     }
 }

@@ -64,6 +64,11 @@ export type ShortcutId =
   | 'editor.octaveDown'
   // ⛔ **Draw mode, the way Ableton has it** — owner instruction, 2026-08-29.
   | 'editor.pencil'
+  | 'editor.fold'
+  | 'editor.ghosts'
+  | 'editor.velocityLane'
+  | 'editor.chanceLane'
+  | 'editor.deviationLane'
   // ⛔⛔ **THE TRANSPORT'S OWN KEY, AND IT ARRIVES AT EXP-04.**
   //
   // ▶ `build-explorer-prompts.md` § 7: *"`Space` belongs to the transport, not
@@ -115,6 +120,25 @@ export interface Shortcut {
  * regions left both files individually correct and the product wrong, with
  * nothing to fail.
  */
+/**
+ * ⛔ **The roll's view toggles**, as one list.
+ *
+ * ⚠ **Here rather than inline in the dispatcher**, so `toggleRollView`'s
+ * exhaustive `switch` is typed against exactly these — a sixth added to this
+ * array and forgotten there is a **compile error** rather than a chord that
+ * silently does nothing.
+ */
+export const ROLL_TOGGLES = [
+  'editor.fold',
+  'editor.ghosts',
+  'editor.velocityLane',
+  'editor.chanceLane',
+  'editor.deviationLane',
+] as const satisfies readonly ShortcutId[];
+
+/** One of the roll's view toggles. */
+export type RollToggle = (typeof ROLL_TOGGLES)[number];
+
 export const SHORTCUTS: readonly Shortcut[] = [
   ...PANEL_IDS.map((id, index): Shortcut => ({
     id: `panel.${id}`,
@@ -210,6 +234,27 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // ⚠ Rebinding it is one line in Settings → Shortcuts for anybody whose hands
   // expect Ableton's; silently moving the blade would not be.
   { id: 'editor.pencil', chord: 'P', group: 'editor' },
+
+  // ⛔⛔ **THE FIVE ROLL TOGGLES, BOUND 2026-09-16.** ▶ Owner: *"have you updated
+  // my keyboard shortcuts for my app and for my docs site lately"*. They had
+  // not been: scale folding and the velocity lane have had toolbar buttons
+  // since Phase 5 with no chord, and B5-1's ghosts and B5-2/B5-3's two lanes
+  // arrived the same day with the same gap.
+  //
+  // ⚠ **All five are view toggles, so all five are bare keys** — the modifier
+  // space is spent on the things that CHANGE the music, which is the
+  // distinction a producer's hands already make.
+  //
+  // ⚠ `F` folds, `G` ghosts. The three lanes share `Shift` and their own
+  // initial: velocity, chance, and range (B5-3's velocity range). ⛔ `Shift+R`
+  // rather than `Shift+D` for deviation, because `Shift+D` has duplicated a
+  // note since TASK-054 and moving it would be silently changing a gesture
+  // somebody's hands already know.
+  { id: 'editor.fold', chord: 'F', group: 'editor' },
+  { id: 'editor.ghosts', chord: 'G', group: 'editor' },
+  { id: 'editor.velocityLane', chord: 'Shift+V', group: 'editor' },
+  { id: 'editor.chanceLane', chord: 'Shift+C', group: 'editor' },
+  { id: 'editor.deviationLane', chord: 'Shift+R', group: 'editor' },
 
   // ⛔⛔ **`Space` IS PLAY/PAUSE, AND EVERY DAW AGREES.**
   //

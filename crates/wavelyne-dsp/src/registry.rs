@@ -8269,7 +8269,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "rake",
-        name: "Strum",
+        name: "Chord Strummer",
         what_it_is: "strum and roll with real hand timing",
         domain: Domain::Note,
         category: Category::NoteEffect,
@@ -8317,7 +8317,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "crucible",
-        name: "Crucible",
+        name: "Modelled Synth",
         what_it_is: "front panel for the modelled synthesis engines",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8337,7 +8337,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "flint",
-        name: "Flint",
+        name: "One-Shot Sampler",
         what_it_is: "fast one-shot and loop sampler for one sample",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8349,7 +8349,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "armory",
-        name: "Armory",
+        name: "Multisampler",
         what_it_is: "multisample instrument with key and velocity zones",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8361,7 +8361,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "bench",
-        name: "Bench",
+        name: "Pad Grid",
         what_it_is: "drum pad grid, one chain per pad",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8373,7 +8373,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "hammer",
-        name: "Hammer",
+        name: "Percussion Sampler",
         what_it_is: "single-pad drum sampler with pitch, drive and envelopes",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8385,7 +8385,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "skin",
-        name: "Skin",
+        name: "Modelled Drums",
         what_it_is: "modelled kick, snare, tom and clap voices",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8405,7 +8405,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "bronze",
-        name: "Bronze",
+        name: "Modelled Cymbals",
         what_it_is: "modelled hi-hat, cymbal and metallic clang voices",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8425,7 +8425,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "sideband",
-        name: "Sideband",
+        name: "FM Percussion",
         what_it_is: "FM percussion voice for bells and metal hits",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8445,7 +8445,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "quiver",
-        name: "Quiver",
+        name: "Layer Rack",
         what_it_is: "layer, split and macro-map instruments in one rack",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8465,7 +8465,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "outpost",
-        name: "Outpost",
+        name: "Hardware Instrument",
         what_it_is: "plays external hardware over MIDI, latency aligned",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8477,7 +8477,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "ember",
-        name: "Ember",
+        name: "Track Replay",
         what_it_is: "plays back what this track just played",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8489,7 +8489,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "filings",
-        name: "Filings",
+        name: "Granular Player",
         what_it_is: "granular player fed by any timeline clip",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8501,7 +8501,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "muster",
-        name: "Muster",
+        name: "Section Player",
         what_it_is: "turns one part into a section of players",
         domain: Domain::Instrument,
         category: Category::Instrument,
@@ -8522,7 +8522,7 @@ pub const ALL: &[DeviceSpec] = &[
     },
     DeviceSpec {
         type_id: "salvage",
-        name: "Salvage",
+        name: "Folder Kit",
         what_it_is: "builds a drum kit from your own folders",
         domain: Domain::Instrument,
         category: Category::Instrument,

@@ -6,6 +6,9 @@
     "tagline": "Vier Produzenten. Eine Session. Kein Meister."
   },
   "arrangement": {
+    "bounceWhy": "Macht aus jedem ausgewählten MIDI-Clip Audio. Rückgängig holt die Noten zurück — alle, mit einem Druck.",
+    "bounce_one": "{{count}} Clip bouncen",
+    "bounce_other": "{{count}} Clips bouncen",
     "canvas": "Zeitleiste",
     "colourNumber": "Farbe {{number}}",
     "colours": "Spurfarben",
@@ -666,6 +669,8 @@
     "ungroup": "Gruppierung aufheben"
   },
   "editor": {
+    "acrossClips_one": "Über {{count}} Clip",
+    "acrossClips_other": "Über {{count}} Clips",
     "addCcLane": "Spur hinzufügen",
     "asPianoRoll": "Als Piano Roll",
     "autoTools": {
@@ -690,8 +695,19 @@
     },
     "ccLane": "Controller-Spur {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Wahrscheinlichkeit",
     "chokeGroup": "Choke-Gruppe",
     "chooseTake": "Diesen Take nehmen",
+    "chords": {
+      "aug": "Übermäßig",
+      "dim": "Vermindert",
+      "major": "Dur",
+      "minor": "Moll",
+      "minorSeventh": "Mollseptakkord",
+      "octave": "Oktave",
+      "seventh": "Dominantseptakkord",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Kurve löschen",
     "clearEnvelope": "Hüllkurve löschen",
     "clearLane": "Diese Spur löschen",
@@ -700,9 +716,16 @@
     "deleteTakeConfirm": "Nur so geht ein Take je verloren. Wirklich löschen?",
     "deleteTakeYes": "Löschen",
     "detachKata": "Ablösen",
+    "deviation": "Anschlagsbereich",
     "drumKit": "Drumkit",
     "fold": "Auf Tonleiter falten",
     "foldVoices": "Nur genutzte Stimmen",
+    "ghostClip": "{{clip}} — auf {{track}}",
+    "ghostModes": {
+      "none": "Aus",
+      "rack": "Restliches Pattern"
+    },
+    "ghosts": "Geisternoten",
     "kata": "Kata",
     "keys": {
       "board": "Virtuelle Tastatur",
@@ -745,6 +768,8 @@
     "saveKata": "Als Kata sichern",
     "scale": "Tonleiter",
     "scaleKind": "Art der Tonleiter",
+    "scaleLock": "Auf die Tonart sperren",
+    "scaleLockWhy": "Jede Note, die du zeichnest oder spielst, landet in der Tonleiter der Session. Schlagzeugspuren werden nie verschoben — dort ist eine Tonhöhe eine Stimme.",
     "shadowSize": "{{megabytes}} MB behalten",
     "shadowTakes": "{{count}} Schatten-Takes",
     "silence": "Stummschalten",
@@ -768,6 +793,8 @@
       "reverb": "Raum"
     },
     "step": "{{voice}}, Schritt {{step}}",
+    "strumDown": "Nach unten anschlagen",
+    "strumUp": "Nach oben anschlagen",
     "tabs": {
       "clip": "Clip",
       "rack": "Geräte-Rack"
@@ -775,10 +802,17 @@
     "takeLane": "Take {{lane}}",
     "tool": "Werkzeug",
     "tools": {
+      "arpeggiate": "Arpeggieren",
+      "chop": "Zerschneiden",
+      "chord": "Akkord",
       "draw": "Zeichnen",
       "erase": "Löschen",
+      "flam": "Vorschlag",
+      "glue": "Verbinden",
+      "glueWhy": "Berührende Noten derselben Tonhöhe zu einer verbinden",
       "pencil": "Stift",
-      "select": "Auswählen"
+      "select": "Auswählen",
+      "strum": "Anschlagen"
     },
     "transform": "Transformieren",
     "transforms": {
@@ -865,10 +899,13 @@
     "arrangementCanvas": "Clips ziehen zum Verschieben, Kanten zum Kürzen, obere Ecken für Fades. Entf löscht die Auswahl.",
     "audioEditor": "Ziehen wählt einen Bereich, Alt-Ziehen zeichnet eine Pegel-Hüllkurve. Die Ränder trimmen, die Fade-Griffe formen. Nichts hier fasst die Datei an.",
     "automation": "Zeichne eine Kurve über den Clip. Ein Zug ist ein Undo, und was du zeichnest, ist was du hörst.",
+    "bounce": "Macht aus jedem ausgewählten MIDI-Clip Audio. Rückgängig holt die Noten zurück — alle, mit einem Druck.",
     "browserBack": "Geht zurück, aus einem Ordner schließlich zu den Kategorien.",
     "browserForward": "Geht vorwärts in den zuletzt geöffneten Ordner.",
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
+    "chanceLane": "Wie oft jede Note klingt. Zieh einen Balken herunter, und die Note schweigt manchmal — derselbe Takt des Songs klingt dabei immer gleich.",
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
+    "deviationLane": "Wie weit die Anschlagstärke einer Note von der gezeichneten abweichen darf. Bei null weicht nichts ab.",
     "drumGrid": "Klicke einen Schritt für einen Schlag; ziehe quer, um eine Reihe zu füllen. Ein Zug ist ein Undo.",
     "editMenu": "Rückgängig, Wiederholen und die Notenwerkzeuge.",
     "fileMenu": "Neu, öffnen, speichern, rückgängig — und woran du zuletzt gearbeitet hast.",
@@ -1061,6 +1098,25 @@
     "roomHint": "Die Session, die Sie mit bis zu drei weiteren Produzenten teilen.",
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
+  },
+  "patterns": {
+    "add": "Neues Pattern",
+    "addRow": "Zeile hinzufügen",
+    "chooseOne": "Wähle ein Pattern, um seine Zeilen zu sehen.",
+    "devices": "Geräte",
+    "edit": "Bearbeiten",
+    "moveUp": "{{name}} nach oben",
+    "newName": "Pattern {{number}}",
+    "noRows": "Noch keine Zeilen. Füge eine hinzu, um zu wählen, was dieses Pattern spielt.",
+    "none": "Noch keine Patterns. Erstelle eines, um einen Part zu bauen, den du überall platzieren kannst.",
+    "open": "Pattern öffnen",
+    "openRow": "{{name}} bearbeiten",
+    "plays": "Was {{name}} spielt",
+    "reading": "Patterns werden gelesen …",
+    "removeNamed": "{{name}} löschen",
+    "removeRow": "{{name}} entfernen",
+    "rename": "Umbenennen",
+    "rowEmpty": "Noch nichts"
   },
   "places": {
     "audioEffects": "Audio-Effekte",
@@ -1382,10 +1438,14 @@
       "pointer": "Der Zeiger"
     },
     "editor": {
+      "chanceLane": "Die Wahrscheinlichkeitsspur",
       "clearSelection": "Auswahl aufheben",
       "delete": "Auswahl löschen",
+      "deviationLane": "Die Anschlagsbereichsspur",
       "duplicateAfter": "Dahinter duplizieren",
       "duplicateInPlace": "An Ort und Stelle duplizieren",
+      "fold": "Auf die Tonleiter falten",
+      "ghosts": "Geisternoten",
       "humanize": "Noten humanisieren",
       "legato": "Legato",
       "moveDown": "Eine Spur nach unten",
@@ -1398,7 +1458,8 @@
       "quantize": "Noten quantisieren",
       "reverseNotes": "Noten umkehren",
       "selectAll": "Alles auswählen",
-      "toScale": "Noten auf die Tonleiter legen"
+      "toScale": "Noten auf die Tonleiter legen",
+      "velocityLane": "Die Anschlagsspur"
     },
     "panel": {
       "editor": "Editor ein- oder ausblenden",
@@ -1541,24 +1602,5 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
-  },
-  "patterns": {
-    "add": "Neues Pattern",
-    "addRow": "Zeile hinzufügen",
-    "chooseOne": "Wähle ein Pattern, um seine Zeilen zu sehen.",
-    "devices": "Geräte",
-    "edit": "Bearbeiten",
-    "moveUp": "{{name}} nach oben",
-    "newName": "Pattern {{number}}",
-    "noRows": "Noch keine Zeilen. Füge eine hinzu, um zu wählen, was dieses Pattern spielt.",
-    "none": "Noch keine Patterns. Erstelle eines, um einen Part zu bauen, den du überall platzieren kannst.",
-    "open": "Pattern öffnen",
-    "openRow": "{{name}} bearbeiten",
-    "plays": "Was {{name}} spielt",
-    "reading": "Patterns werden gelesen …",
-    "removeNamed": "{{name}} löschen",
-    "removeRow": "{{name}} entfernen",
-    "rename": "Umbenennen",
-    "rowEmpty": "Noch nichts"
   }
 }

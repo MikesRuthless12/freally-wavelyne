@@ -504,19 +504,40 @@ pub fn render(
     let notes: Vec<wavelyne_dsp::audition::SequencedNote> = source
         .notes_in_time_order()
         .iter()
-        .map(|note| {
-            let at = project.seconds_at(clip.start_tick.saturating_add(note.start_tick));
-            let end = project.seconds_at(
+        // ⛔⛔ **B5-2's CHANCE DECIDES WHETHER A NOTE IS RENDERED AT ALL.**
+        //
+        // ▶ A render that ignored it put every note in the file at full written
+        // velocity — and `clips_to_audio` then **deletes the MIDI**, so the
+        // producer's chance and deviation settings were gone AND the audio did
+        // not reflect them. ⚠ `Note::plays_at`'s own doc names *"a bounce must
+        // be reproducible"* as a design driver; a bounce that ignored it was
+        // against the stated intent.
+        //
+        // ⚠ **Pass zero, and the note's absolute timeline subtick** — the same
+        // coordinate `playback` uses on its first pass, so the file matches what
+        // a producer hears when they press play from the top.
+        .filter(|note| {
+            note.plays_at(
                 clip.start_tick
                     .saturating_add(note.start_tick)
-                    .saturating_add(note.length_ticks),
-            );
+                    .saturating_mul(wavelyne_audio::transport::SUBTICKS_PER_TICK),
+                0,
+            )
+        })
+        .map(|note| {
+            let on = clip.start_tick.saturating_add(note.start_tick);
+            let at = project.seconds_at(on);
+            let end = project.seconds_at(on.saturating_add(note.length_ticks));
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             wavelyne_dsp::audition::SequencedNote {
                 frame: ((at - start_seconds).max(0.0) * sample_rate).round() as usize,
                 frames: (((end - at).max(0.001)) * sample_rate).round() as usize,
                 note: note.pitch,
-                velocity: note.velocity,
+                // ⛔ **B5-3's deviation too**, from the same coordinate.
+                velocity: note.struck_at(
+                    on.saturating_mul(wavelyne_audio::transport::SUBTICKS_PER_TICK),
+                    0,
+                ),
             }
         })
         .collect();
@@ -734,6 +755,8 @@ mod tests {
                 velocity: 100,
                 release_velocity: 64,
                 channel: 0,
+                chance: wavelyne_project::source::FULL_CHANCE,
+                velocity_deviation: 0,
                 author: project.author(),
             },
         );
@@ -859,6 +882,8 @@ mod tests {
                 velocity: 100,
                 release_velocity: 64,
                 channel: 0,
+                chance: wavelyne_project::source::FULL_CHANCE,
+                velocity_deviation: 0,
                 author: project.author(),
             },
         );

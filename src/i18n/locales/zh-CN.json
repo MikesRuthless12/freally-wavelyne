@@ -6,6 +6,8 @@
     "tagline": "四位制作人，同一个工程，无主。"
   },
   "arrangement": {
+    "bounceWhy": "把选中的每个 MIDI 片段变成音频。撤销会一次性把音符全部带回来。",
+    "bounce_other": "冻结 {{count}} 个片段",
     "canvas": "时间线",
     "colourNumber": "颜色 {{number}}",
     "colours": "轨道颜色",
@@ -665,6 +667,7 @@
     "ungroup": "取消分组"
   },
   "editor": {
+    "acrossClips_other": "应用于 {{count}} 个片段",
     "addCcLane": "添加通道",
     "asPianoRoll": "以钢琴卷帘显示",
     "autoTools": {
@@ -689,8 +692,19 @@
     },
     "ccLane": "控制器通道 {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "概率",
     "chokeGroup": "互斥组",
     "chooseTake": "使用这条录音",
+    "chords": {
+      "aug": "增三和弦",
+      "dim": "减三和弦",
+      "major": "大三和弦",
+      "minor": "小三和弦",
+      "minorSeventh": "小七和弦",
+      "octave": "八度",
+      "seventh": "属七和弦",
+      "sus4": "挂四和弦"
+    },
     "clearAutomation": "擦除曲线",
     "clearEnvelope": "擦除包络",
     "clearLane": "擦除该通道",
@@ -699,9 +713,16 @@
     "deleteTakeConfirm": "这是录音丢失的唯一途径。要删除吗？",
     "deleteTakeYes": "删除",
     "detachKata": "分离",
+    "deviation": "力度范围",
     "drumKit": "鼓组",
     "fold": "折叠到音阶",
     "foldVoices": "仅显示已用音色",
+    "ghostClip": "{{track}} 的 {{clip}}",
+    "ghostModes": {
+      "none": "关闭",
+      "rack": "样式的其余行"
+    },
+    "ghosts": "幽灵音符",
     "kata": "型",
     "keys": {
       "board": "虚拟键盘",
@@ -744,6 +765,8 @@
     "saveKata": "保存为型",
     "scale": "音阶",
     "scaleKind": "音阶类型",
+    "scaleLock": "锁定到调性",
+    "scaleLockWhy": "你画下或弹下的每个音符都会落在乐段的音阶里。鼓轨永远不会被移动——在那里音高是一个音色。",
     "shadowSize": "已保留 {{megabytes}} MB",
     "shadowTakes": "{{count}} 条影子录音",
     "silence": "静音",
@@ -767,6 +790,8 @@
       "reverb": "空间感"
     },
     "step": "{{voice}}，第 {{step}} 步",
+    "strumDown": "向下扫弦",
+    "strumUp": "向上扫弦",
     "tabs": {
       "clip": "片段",
       "rack": "设备架"
@@ -774,10 +799,17 @@
     "takeLane": "第 {{lane}} 条",
     "tool": "工具",
     "tools": {
+      "arpeggiate": "琶音",
+      "chop": "切碎",
+      "chord": "和弦",
       "draw": "绘制",
       "erase": "擦除",
+      "flam": "装饰音",
+      "glue": "粘合",
+      "glueWhy": "把同一音高上相接的音符合并成一个",
       "pencil": "铅笔",
-      "select": "选择"
+      "select": "选择",
+      "strum": "扫弦"
     },
     "transform": "变换",
     "transforms": {
@@ -864,10 +896,13 @@
     "arrangementCanvas": "拖动片段以移动，拖动边缘以修剪，拖动上角以淡入淡出。Delete 删除所选内容。",
     "audioEditor": "拖动可选择一段；按住 Alt 拖动可绘制增益包络。边缘用于裁剪，淡变手柄用于塑形。这里的一切都不会改动文件。",
     "automation": "在片段上绘制曲线。一次划动就是一次撤销，画出的形状就是听到的形状。",
+    "bounce": "把选中的每个 MIDI 片段变成音频。撤销会一次性把音符全部带回来。",
     "browserBack": "后退；从文件夹最终回到分类。",
     "browserForward": "前进到你最后所在的文件夹。",
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
+    "chanceLane": "每个音符演奏的频率。把柱子往下拖，这个音符就会偶尔不响——而歌曲的同一小节始终听起来一样。",
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
+    "deviationLane": "每个音符的力度可以偏离你画出的值多远。为零时不偏离。",
     "drumGrid": "点击步进放置一击；横向拖动可填满整行。一次划动就是一次撤销。",
     "editMenu": "撤销、重做以及音符工具。",
     "fileMenu": "新建、打开、保存、撤销，以及你一直在做的项目。",
@@ -1060,6 +1095,25 @@
     "roomHint": "你与最多三位其他制作人共享的这次会话。",
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
+  },
+  "patterns": {
+    "add": "新建样式",
+    "addRow": "添加行",
+    "chooseOne": "选择一个样式以查看它的行。",
+    "devices": "设备",
+    "edit": "编辑",
+    "moveUp": "上移 {{name}}",
+    "newName": "样式 {{number}}",
+    "noRows": "还没有行。添加一行来选择这个样式演奏什么。",
+    "none": "还没有样式。创建一个，来搭建可以放在任何地方的段落。",
+    "open": "打开样式",
+    "openRow": "编辑 {{name}}",
+    "plays": "{{name}} 演奏什么",
+    "reading": "正在读取样式…",
+    "removeNamed": "删除 {{name}}",
+    "removeRow": "移除 {{name}}",
+    "rename": "重命名",
+    "rowEmpty": "还没有内容"
   },
   "places": {
     "audioEffects": "音频效果",
@@ -1379,10 +1433,14 @@
       "pointer": "指针"
     },
     "editor": {
+      "chanceLane": "概率轨道",
       "clearSelection": "取消选择",
       "delete": "删除所选",
+      "deviationLane": "力度范围轨道",
       "duplicateAfter": "在其后复制",
       "duplicateInPlace": "原位复制",
+      "fold": "折叠到音阶",
+      "ghosts": "幽灵音符",
       "humanize": "人性化音符",
       "legato": "连奏",
       "moveDown": "下移一个轨道",
@@ -1395,7 +1453,8 @@
       "quantize": "量化音符",
       "reverseNotes": "音符倒序",
       "selectAll": "全选",
-      "toScale": "将音符对齐音阶"
+      "toScale": "将音符对齐音阶",
+      "velocityLane": "力度轨道"
     },
     "panel": {
       "editor": "显示或隐藏编辑器",
@@ -1536,24 +1595,5 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
-  },
-  "patterns": {
-    "add": "新建样式",
-    "addRow": "添加行",
-    "chooseOne": "选择一个样式以查看它的行。",
-    "devices": "设备",
-    "edit": "编辑",
-    "moveUp": "上移 {{name}}",
-    "newName": "样式 {{number}}",
-    "noRows": "还没有行。添加一行来选择这个样式演奏什么。",
-    "none": "还没有样式。创建一个，来搭建可以放在任何地方的段落。",
-    "open": "打开样式",
-    "openRow": "编辑 {{name}}",
-    "plays": "{{name}} 演奏什么",
-    "reading": "正在读取样式…",
-    "removeNamed": "删除 {{name}}",
-    "removeRow": "移除 {{name}}",
-    "rename": "重命名",
-    "rowEmpty": "还没有内容"
   }
 }

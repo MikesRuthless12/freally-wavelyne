@@ -14,10 +14,25 @@ export type DeviceSpec = {
 /**
  * What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
  * in every `.wavelyne` file that ever used the device.
+ *
+ * ⛔⛔ **AND THAT IS WHY FOURTEEN OF THEM STILL READ AS CODENAMES.** ▶ The
+ * instruments were renamed on 2026-09-16 at the owner's instruction —
+ * *"change all the names for my audio/midi effects plugins to regular
+ * names"* — and **only [`Self::name`] moved.** `crucible`, `flint`,
+ * `armory`, `hammer`, `skin`, `bronze`, `quiver` and the rest stay exactly
+ * as they were, because this string is the key a saved project stores: a
+ * producer who opened last week's `.wavelyne` after a `type_id` rename
+ * would find every instrument gone, replaced by the missing-device
+ * placeholder, with no way back. ⚠ A codename in here is not an oversight
+ * to tidy up later; tidying it up is the defect.
  */
 typeId: string, 
 /**
  * What it is called on the panel and in the browser.
+ *
+ * ⚠ **This is the only name a producer ever sees**, and it is deliberately
+ * **not translated**: a device name is a product name, the way *EQ Eight*
+ * is in every language Live ships.
  */
 name: string, 
 /**

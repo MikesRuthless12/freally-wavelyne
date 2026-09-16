@@ -6,6 +6,11 @@
     "tagline": "Czterech producentów. Jedna sesja. Bez pana."
   },
   "arrangement": {
+    "bounceWhy": "Zamienia każdy zaznaczony klip MIDI w audio. Cofnięcie przywraca wszystkie nuty za jednym razem.",
+    "bounce_few": "Zbounce'uj {{count}} klipy",
+    "bounce_many": "Zbounce'uj {{count}} klipów",
+    "bounce_one": "Zbounce'uj {{count}} klip",
+    "bounce_other": "Zbounce'uj {{count}} klipy",
     "canvas": "Oś czasu",
     "colourNumber": "Kolor {{number}}",
     "colours": "Kolory ścieżki",
@@ -668,6 +673,10 @@
     "ungroup": "Rozgrupuj"
   },
   "editor": {
+    "acrossClips_few": "Na {{count}} klipy",
+    "acrossClips_many": "Na {{count}} klipów",
+    "acrossClips_one": "Na {{count}} klip",
+    "acrossClips_other": "Na {{count}} klipy",
     "addCcLane": "Dodaj pas",
     "asPianoRoll": "Jako pianola",
     "autoTools": {
@@ -692,8 +701,19 @@
     },
     "ccLane": "Pas kontrolera {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Szansa",
     "chokeGroup": "Grupa wyciszania",
     "chooseTake": "Użyj tego ujęcia",
+    "chords": {
+      "aug": "Zwiększony",
+      "dim": "Zmniejszony",
+      "major": "Durowy",
+      "minor": "Molowy",
+      "minorSeventh": "Septymowy molowy",
+      "octave": "Oktawa",
+      "seventh": "Septymowy dominantowy",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Wymaż krzywą",
     "clearEnvelope": "Wymaż obwiednię",
     "clearLane": "Wymaż ten pas",
@@ -702,9 +722,16 @@
     "deleteTakeConfirm": "To jedyny sposób, w jaki ujęcie ginie. Usunąć je?",
     "deleteTakeYes": "Usuń",
     "detachKata": "Odłącz",
+    "deviation": "Zakres dynamiki",
     "drumKit": "Zestaw perkusyjny",
     "fold": "Zwiń do skali",
     "foldVoices": "Tylko używane głosy",
+    "ghostClip": "{{clip}} — na {{track}}",
+    "ghostModes": {
+      "none": "Wyłączone",
+      "rack": "Reszta patternu"
+    },
+    "ghosts": "Nuty widmo",
     "kata": "Kata",
     "keys": {
       "board": "Klawiatura wirtualna",
@@ -747,6 +774,8 @@
     "saveKata": "Zapisz jako Kata",
     "scale": "Skala",
     "scaleKind": "Rodzaj skali",
+    "scaleLock": "Zablokuj do tonacji",
+    "scaleLockWhy": "Każda nuta, którą narysujesz lub zagrasz, trafia w skalę sesji. Ścieżki perkusyjne nigdy się nie przesuwają — tam wysokość to barwa.",
     "shadowSize": "Zachowano {{megabytes}} MB",
     "shadowTakes": "{{count}} ujęć w cieniu",
     "silence": "Wycisz",
@@ -770,6 +799,8 @@
       "reverb": "Pomieszczenie"
     },
     "step": "{{voice}}, krok {{step}}",
+    "strumDown": "Bicie w dół",
+    "strumUp": "Bicie w górę",
     "tabs": {
       "clip": "Klip",
       "rack": "Regał urządzeń"
@@ -777,10 +808,17 @@
     "takeLane": "Ujęcie {{lane}}",
     "tool": "Narzędzie",
     "tools": {
+      "arpeggiate": "Arpeggio",
+      "chop": "Posiekaj",
+      "chord": "Akord",
       "draw": "Rysuj",
       "erase": "Wymaż",
+      "flam": "Przednutka",
+      "glue": "Sklej",
+      "glueWhy": "Łączy w jedną nuty stykające się na tej samej wysokości",
       "pencil": "Ołówek",
-      "select": "Zaznacz"
+      "select": "Zaznacz",
+      "strum": "Bicie"
     },
     "transform": "Przekształć",
     "transforms": {
@@ -867,10 +905,13 @@
     "arrangementCanvas": "Przeciągnij klipy, aby je przesunąć, ich krawędzie, aby przyciąć, górne rogi, aby wyciszyć. Delete usuwa zaznaczenie.",
     "audioEditor": "Przeciągnij, aby zaznaczyć zakres; Alt-przeciągnij, aby narysować obwiednię wzmocnienia. Krawędzie przycinają, uchwyty przenikania kształtują. Nic tu nie rusza pliku.",
     "automation": "Narysuj krzywą na klipie. Jedno przeciągnięcie to jedno cofnięcie, a narysowany kształt jest tym, co słychać.",
+    "bounce": "Zamienia każdy zaznaczony klip MIDI w audio. Cofnięcie przywraca wszystkie nuty za jednym razem.",
     "browserBack": "Cofa się, a z folderu ostatecznie do kategorii.",
     "browserForward": "Przechodzi do folderu, w którym byłeś ostatnio.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
+    "chanceLane": "Jak często gra każda nuta. Przeciągnij słupek w dół, a nuta zacznie czasem milczeć — i ten sam takt utworu zawsze brzmi tak samo.",
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
+    "deviationLane": "Jak bardzo dynamika nuty może odbiegać od narysowanej. Przy zerze nic nie odbiega.",
     "drumGrid": "Kliknij krok, aby postawić uderzenie; przeciągnij, aby wypełnić wiersz. Jedno przeciągnięcie to jedno cofnięcie.",
     "editMenu": "Cofnij, ponów i narzędzia nut.",
     "fileMenu": "Nowy, otwórz, zapisz, cofnij i projekty, nad którymi pracowałeś.",
@@ -1063,6 +1104,25 @@
     "roomHint": "Sesja, którą dzielisz z maksymalnie trzema innymi producentami.",
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
+  },
+  "patterns": {
+    "add": "Nowy pattern",
+    "addRow": "Dodaj wiersz",
+    "chooseOne": "Wybierz pattern, aby zobaczyć jego wiersze.",
+    "devices": "Urządzenia",
+    "edit": "Edytuj",
+    "moveUp": "Przenieś {{name}} w górę",
+    "newName": "Pattern {{number}}",
+    "noRows": "Jeszcze brak wierszy. Dodaj jeden, aby wybrać, co gra ten pattern.",
+    "none": "Jeszcze brak patternów. Utwórz jeden, aby zbudować partię, którą umieścisz gdziekolwiek.",
+    "open": "Otwórz pattern",
+    "openRow": "Edytuj {{name}}",
+    "plays": "Co gra {{name}}",
+    "reading": "Odczytywanie patternów…",
+    "removeNamed": "Usuń {{name}}",
+    "removeRow": "Usuń {{name}}",
+    "rename": "Zmień nazwę",
+    "rowEmpty": "Jeszcze nic"
   },
   "places": {
     "audioEffects": "Efekty audio",
@@ -1388,10 +1448,14 @@
       "pointer": "Wskaźnik"
     },
     "editor": {
+      "chanceLane": "Ścieżka szansy",
       "clearSelection": "Usuń zaznaczenie",
       "delete": "Usuń zaznaczone",
+      "deviationLane": "Ścieżka zakresu dynamiki",
       "duplicateAfter": "Powiel za",
       "duplicateInPlace": "Powiel w miejscu",
+      "fold": "Zwiń do skali",
+      "ghosts": "Nuty widmo",
       "humanize": "Humanizuj nuty",
       "legato": "Legato",
       "moveDown": "O ścieżkę w dół",
@@ -1404,7 +1468,8 @@
       "quantize": "Kwantyzuj nuty",
       "reverseNotes": "Odwróć nuty",
       "selectAll": "Zaznacz wszystko",
-      "toScale": "Przenieś nuty do skali"
+      "toScale": "Przenieś nuty do skali",
+      "velocityLane": "Ścieżka dynamiki"
     },
     "panel": {
       "editor": "Pokaż lub ukryj Edytor",
@@ -1551,24 +1616,5 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
-  },
-  "patterns": {
-    "add": "Nowy pattern",
-    "addRow": "Dodaj wiersz",
-    "chooseOne": "Wybierz pattern, aby zobaczyć jego wiersze.",
-    "devices": "Urządzenia",
-    "edit": "Edytuj",
-    "moveUp": "Przenieś {{name}} w górę",
-    "newName": "Pattern {{number}}",
-    "noRows": "Jeszcze brak wierszy. Dodaj jeden, aby wybrać, co gra ten pattern.",
-    "none": "Jeszcze brak patternów. Utwórz jeden, aby zbudować partię, którą umieścisz gdziekolwiek.",
-    "open": "Otwórz pattern",
-    "openRow": "Edytuj {{name}}",
-    "plays": "Co gra {{name}}",
-    "reading": "Odczytywanie patternów…",
-    "removeNamed": "Usuń {{name}}",
-    "removeRow": "Usuń {{name}}",
-    "rename": "Zmień nazwę",
-    "rowEmpty": "Jeszcze nic"
   }
 }

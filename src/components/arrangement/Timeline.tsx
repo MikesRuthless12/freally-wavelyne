@@ -560,9 +560,41 @@ export function Timeline() {
     setGesture({ kind, hit, fromTick, deltaTicks: 0, row: hit.row });
   };
 
+  /**
+   * ⛔⛔ **WHICH EDGE THE POINTER IS OVER, AS A CURSOR** — owner, 2026-09-16:
+   * *"if you go to the left side of a midi/audio clip, can you ensure that
+   * mouse cursor is this `[` and when you are on the right side … `]`"*.
+   *
+   * ⛔ **Written straight onto the DOM node, NOT through React state.** ▶ This
+   * runs on every pointer move across the whole arrangement. A `useState` here
+   * would re-render the timeline — and everything under it — sixty times a
+   * second while a producer merely moved the mouse, which is the defect Phase
+   * Gate 4 found in four places at once. ⚠ And it writes only when the answer
+   * CHANGES, so a sweep along one clip's body touches the DOM once.
+   *
+   * ⚠ **The same `hitTest` the press uses.** A second opinion about where an
+   * edge is would put the `[` somewhere the drag does not trim.
+   */
+  const hoverEdge = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const element = event.currentTarget;
+    const { x, y } = local(event);
+    const hit = hitTest(clips, rows, x, y, scrollTicks, scrollY, pixelsPerTick);
+    // ⚠ Only the two TRIM edges. A fade handle is a different gesture with its
+    // own corner, and giving it a resize bracket would promise a trim that
+    // grabbing there does not perform.
+    const edge =
+      hit?.kind === 'trim-start' ? 'start' : hit?.kind === 'trim-end' ? 'end' : undefined;
+    if (element.dataset.edge === edge) return;
+    if (edge === undefined) delete element.dataset.edge;
+    else element.dataset.edge = edge;
+  };
+
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
     const g = gesture.current;
-    if (g.kind === 'none') return;
+    if (g.kind === 'none') {
+      hoverEdge(event);
+      return;
+    }
     const { x, y } = local(event);
 
     if (g.kind === 'marquee') {
@@ -781,6 +813,25 @@ export function Timeline() {
    * and the scrollbar's thumb move the view by the same amount, which is the
    * only way the two can agree.
    */
+  // ⛔⛔ **THE VIEW MOVING UNDER A STILL POINTER MAKES THE BRACKET A LIE.**
+  //
+  // ▶ `hoverEdge` only runs on pointer MOVE. Hover a clip's left edge, then
+  // wheel-scroll, zoom, press `End`, or simply let follow-the-playhead scroll
+  // during playback: the clip slides away and the `[` is still showing. A press
+  // there MOVES the clip instead of trimming it — a promise the product breaks.
+  //
+  // ⚠ **Cleared rather than recomputed**, because there is no pointer position
+  // to recompute from: a wheel event carries one, but `End` and the playhead do
+  // not. The next move re-establishes it, which is one frame away.
+  const forgetEdge = useCallback((): void => {
+    const element = box.current;
+    if (element !== null) delete element.dataset.edge;
+  }, []);
+
+  useEffect(() => {
+    forgetEdge();
+  }, [scrollTicks, scrollY, pixelsPerTick, forgetEdge]);
+
   const onWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
     if (view === undefined) return;
     const { x } = local(event);
@@ -934,6 +985,13 @@ export function Timeline() {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onPointerLeave={(event) => {
+        // ⚠ **Or the bracket outlives the clip it was about.** A pointer that
+        // leaves the surface mid-hover would otherwise leave `data-edge` set,
+        // and the next pointer to arrive over a clip's body would show a trim
+        // cursor for the length of one move event.
+        delete event.currentTarget.dataset.edge;
+      }}
       onWheel={onWheel}
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}

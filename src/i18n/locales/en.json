@@ -6,6 +6,9 @@
     "tagline": "Four producers. One session. No master."
   },
   "arrangement": {
+    "bounceWhy": "Turn every selected MIDI clip into audio. Undo brings the notes back — all of them, in one press.",
+    "bounce_one": "Bounce {{count}} clip",
+    "bounce_other": "Bounce {{count}} clips",
     "canvas": "Timeline",
     "colourNumber": "Colour {{number}}",
     "colours": "Track colours",
@@ -666,6 +669,8 @@
     "ungroup": "Ungroup"
   },
   "editor": {
+    "acrossClips_one": "Across {{count}} clip",
+    "acrossClips_other": "Across {{count}} clips",
     "addCcLane": "Add a lane",
     "asPianoRoll": "As a piano roll",
     "autoTools": {
@@ -690,8 +695,19 @@
     },
     "ccLane": "Controller lane {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Chance",
     "chokeGroup": "Choke group",
     "chooseTake": "Use this take",
+    "chords": {
+      "aug": "Augmented",
+      "dim": "Diminished",
+      "major": "Major",
+      "minor": "Minor",
+      "minorSeventh": "Minor 7th",
+      "octave": "Octave",
+      "seventh": "Dominant 7th",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Erase the curve",
     "clearEnvelope": "Erase the envelope",
     "clearLane": "Erase this lane",
@@ -700,9 +716,16 @@
     "deleteTakeConfirm": "This is the only way a take is ever lost. Delete it?",
     "deleteTakeYes": "Delete it",
     "detachKata": "Detach",
+    "deviation": "Velocity range",
     "drumKit": "Drum kit",
     "fold": "Fold to scale",
     "foldVoices": "Used voices only",
+    "ghostClip": "{{clip}} — on {{track}}",
+    "ghostModes": {
+      "none": "Off",
+      "rack": "Rest of the pattern"
+    },
+    "ghosts": "Ghost notes",
     "kata": "Kata",
     "keys": {
       "board": "Virtual keyboard",
@@ -745,6 +768,8 @@
     "saveKata": "Save as Kata",
     "scale": "Scale",
     "scaleKind": "Kind of scale",
+    "scaleLock": "Lock to key",
+    "scaleLockWhy": "Every note you draw or play lands in the session's scale. Drum tracks are never moved — there a pitch is a voice.",
     "shadowSize": "{{megabytes}} MB kept",
     "shadowTakes": "{{count}} shadow takes",
     "silence": "Silence",
@@ -768,6 +793,8 @@
       "reverb": "Room"
     },
     "step": "{{voice}}, step {{step}}",
+    "strumDown": "Strum down",
+    "strumUp": "Strum up",
     "tabs": {
       "clip": "Clip",
       "rack": "Device rack"
@@ -775,10 +802,17 @@
     "takeLane": "Take {{lane}}",
     "tool": "Tool",
     "tools": {
+      "arpeggiate": "Arpeggiate",
+      "chop": "Chop",
+      "chord": "Chord",
       "draw": "Draw",
       "erase": "Erase",
+      "flam": "Flam",
+      "glue": "Glue",
+      "glueWhy": "Join notes that touch on the same pitch into one",
       "pencil": "Pencil",
-      "select": "Select"
+      "select": "Select",
+      "strum": "Strum"
     },
     "transform": "Transform",
     "transforms": {
@@ -865,10 +899,13 @@
     "arrangementCanvas": "Drag clips to move them, their edges to trim, their top corners to fade. Delete removes the selection.",
     "audioEditor": "Drag to select a span; Alt-drag to draw a gain envelope. The edges trim, the fade handles shape. Nothing here touches the file.",
     "automation": "Draw a curve across the clip. One sweep is one press of undo, and the shape you draw is the shape you hear.",
+    "bounce": "Turn every selected MIDI clip into audio. Undo brings the notes back — all of them, in one press.",
     "browserBack": "Goes back, and from a folder eventually back to the categories.",
     "browserForward": "Goes forward into the folder you were last in.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
+    "chanceLane": "How often each note plays. Drag a bar down and that note starts sometimes staying silent — and the same bar of the song always sounds the same.",
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
+    "deviationLane": "How far each note's velocity may wander from the one you drew. Nothing wanders at zero.",
     "drumGrid": "Click a step to place a hit; drag across to fill a row. One sweep is one press of undo.",
     "editMenu": "Undo, redo, and the note tools.",
     "fileMenu": "New, open, save, undo, and the projects you have been working on.",
@@ -1061,6 +1098,25 @@
     "roomHint": "The session you are sharing with up to three other producers.",
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
+  },
+  "patterns": {
+    "add": "New pattern",
+    "addRow": "Add a row",
+    "chooseOne": "Choose a pattern to see its rows.",
+    "devices": "Devices",
+    "edit": "Edit",
+    "moveUp": "Move {{name}} up",
+    "newName": "Pattern {{number}}",
+    "noRows": "No rows yet. Add one to choose what this pattern plays.",
+    "none": "No patterns yet. Make one to build a part you can place anywhere.",
+    "open": "Open pattern",
+    "openRow": "Edit {{name}}",
+    "plays": "What {{name}} plays",
+    "reading": "Reading the patterns…",
+    "removeNamed": "Delete {{name}}",
+    "removeRow": "Remove {{name}}",
+    "rename": "Rename",
+    "rowEmpty": "Nothing yet"
   },
   "places": {
     "audioEffects": "Audio Effects",
@@ -1382,10 +1438,14 @@
       "pointer": "The pointer"
     },
     "editor": {
+      "chanceLane": "The chance lane",
       "clearSelection": "Clear the selection",
       "delete": "Delete what is selected",
+      "deviationLane": "The velocity-range lane",
       "duplicateAfter": "Duplicate after",
       "duplicateInPlace": "Duplicate in place",
+      "fold": "Fold to the scale",
+      "ghosts": "Ghost notes",
       "humanize": "Humanize the notes",
       "legato": "Legato",
       "moveDown": "Move down a track",
@@ -1398,7 +1458,8 @@
       "quantize": "Quantize the notes",
       "reverseNotes": "Reverse the notes",
       "selectAll": "Select everything",
-      "toScale": "Move the notes to the scale"
+      "toScale": "Move the notes to the scale",
+      "velocityLane": "The velocity lane"
     },
     "panel": {
       "editor": "Show or hide the Editor",
@@ -1541,24 +1602,5 @@
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
-  },
-  "patterns": {
-    "add": "New pattern",
-    "addRow": "Add a row",
-    "chooseOne": "Choose a pattern to see its rows.",
-    "devices": "Devices",
-    "edit": "Edit",
-    "moveUp": "Move {{name}} up",
-    "newName": "Pattern {{number}}",
-    "noRows": "No rows yet. Add one to choose what this pattern plays.",
-    "none": "No patterns yet. Make one to build a part you can place anywhere.",
-    "open": "Open pattern",
-    "openRow": "Edit {{name}}",
-    "plays": "What {{name}} plays",
-    "reading": "Reading the patterns…",
-    "removeNamed": "Delete {{name}}",
-    "removeRow": "Remove {{name}}",
-    "rename": "Rename",
-    "rowEmpty": "Nothing yet"
   }
 }

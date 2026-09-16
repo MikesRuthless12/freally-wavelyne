@@ -131,6 +131,11 @@ impl Template {
                 //  C major, which is what a producer who has not chosen has
                 // asked for: nothing greyed out. See `Scale`.
                 scale: Scale::default(),
+                // ⛔ **OFF.** ▶ B5-9 is a writing aid a producer turns ON when
+                // they want it. A factory project that enforced a key nobody
+                // chose would refuse the first accidental somebody played and
+                // look like a broken keyboard.
+                scale_lock: false,
                 // ⛔ **Zero, and it is a real seed rather than "unset".** Every
                 // factory project starting at the same seed is the correct
                 // default: two producers who have chosen nothing get the same
@@ -461,6 +466,8 @@ mod tests {
                 root: 9,
                 kind: crate::project::ScaleKind::Minor,
             },
+            // ⚠ B5-9's lock ON, so a template that carries one is exercised.
+            scale_lock: true,
             seed: 0xDEAD_BEEF,
         };
         template.master_chain = DeviceChain {

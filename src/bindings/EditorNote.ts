@@ -23,4 +23,12 @@ pitch: number,
 /**
  * How hard it was struck, 1–127.
  */
-velocity: number, };
+velocity: number, 
+/**
+ * ⛔ **How often it plays**, 0–100 — B5-2. ⚠ 100 is *always*.
+ */
+chance: number, 
+/**
+ * ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
+ */
+velocityDeviation: number, };

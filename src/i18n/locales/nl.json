@@ -6,6 +6,9 @@
     "tagline": "Vier producers. Eén sessie. Geen meester."
   },
   "arrangement": {
+    "bounceWhy": "Maakt van elke geselecteerde MIDI-clip audio. Ongedaan maken haalt alle noten in één keer terug.",
+    "bounce_one": "{{count}} clip bouncen",
+    "bounce_other": "{{count}} clips bouncen",
     "canvas": "Tijdlijn",
     "colourNumber": "Kleur {{number}}",
     "colours": "Trackkleuren",
@@ -666,6 +669,8 @@
     "ungroup": "Groep opheffen"
   },
   "editor": {
+    "acrossClips_one": "Over {{count}} clip",
+    "acrossClips_other": "Over {{count}} clips",
     "addCcLane": "Baan toevoegen",
     "asPianoRoll": "Als pianorol",
     "autoTools": {
@@ -690,8 +695,19 @@
     },
     "ccLane": "Controllerbaan {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Kans",
     "chokeGroup": "Choke-groep",
     "chooseTake": "Deze take gebruiken",
+    "chords": {
+      "aug": "Overmatig",
+      "dim": "Verminderd",
+      "major": "Majeur",
+      "minor": "Mineur",
+      "minorSeventh": "Mineurseptiem",
+      "octave": "Octaaf",
+      "seventh": "Dominantseptiem",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Curve wissen",
     "clearEnvelope": "Envelop wissen",
     "clearLane": "Deze baan wissen",
@@ -700,9 +716,16 @@
     "deleteTakeConfirm": "Dit is de enige manier waarop een take verloren gaat. Verwijderen?",
     "deleteTakeYes": "Verwijderen",
     "detachKata": "Losmaken",
+    "deviation": "Aanslagbereik",
     "drumKit": "Drumkit",
     "fold": "Vouwen naar toonladder",
     "foldVoices": "Alleen gebruikte stemmen",
+    "ghostClip": "{{clip}} — op {{track}}",
+    "ghostModes": {
+      "none": "Uit",
+      "rack": "Rest van het patroon"
+    },
+    "ghosts": "Schaduwnoten",
     "kata": "Kata",
     "keys": {
       "board": "Virtueel keyboard",
@@ -745,6 +768,8 @@
     "saveKata": "Opslaan als Kata",
     "scale": "Toonladder",
     "scaleKind": "Soort toonladder",
+    "scaleLock": "Op toonsoort vergrendelen",
+    "scaleLockWhy": "Elke noot die je tekent of speelt komt in de toonladder van de sessie terecht. Drumsporen worden nooit verplaatst — daar is een toonhoogte een stem.",
     "shadowSize": "{{megabytes}} MB bewaard",
     "shadowTakes": "{{count}} schaduw-takes",
     "silence": "Stilte maken",
@@ -768,6 +793,8 @@
       "reverb": "Ruimte"
     },
     "step": "{{voice}}, stap {{step}}",
+    "strumDown": "Naar beneden aanslaan",
+    "strumUp": "Naar boven aanslaan",
     "tabs": {
       "clip": "Clip",
       "rack": "Apparatenrek"
@@ -775,10 +802,17 @@
     "takeLane": "Take {{lane}}",
     "tool": "Gereedschap",
     "tools": {
+      "arpeggiate": "Arpeggiëren",
+      "chop": "Hakken",
+      "chord": "Akkoord",
       "draw": "Tekenen",
       "erase": "Wissen",
+      "flam": "Voorslag",
+      "glue": "Samenvoegen",
+      "glueWhy": "Voegt noten die elkaar raken op dezelfde toonhoogte samen",
       "pencil": "Potlood",
-      "select": "Selecteren"
+      "select": "Selecteren",
+      "strum": "Aanslaan"
     },
     "transform": "Transformeren",
     "transforms": {
@@ -865,10 +899,13 @@
     "arrangementCanvas": "Sleep clips om ze te verplaatsen, hun randen om te trimmen, hun bovenhoeken om te faden. Delete wist de selectie.",
     "audioEditor": "Sleep om een bereik te kiezen; Alt-sleep om een gain-envelop te tekenen. De randen trimmen, de fadegrepen vormen. Niets hier raakt het bestand aan.",
     "automation": "Teken een curve over de clip. Eén veeg is één keer ongedaan maken, en wat je tekent hoor je ook.",
+    "bounce": "Maakt van elke geselecteerde MIDI-clip audio. Ongedaan maken haalt alle noten in één keer terug.",
     "browserBack": "Gaat terug, en vanuit een map uiteindelijk naar de categorieën.",
     "browserForward": "Gaat vooruit naar de map waar je het laatst was.",
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
+    "chanceLane": "Hoe vaak elke noot klinkt. Trek een balk omlaag en die noot zwijgt soms — en dezelfde maat van het nummer klinkt altijd hetzelfde.",
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
+    "deviationLane": "Hoe ver de aanslag van een noot mag afwijken van wat je tekende. Bij nul wijkt er niets af.",
     "drumGrid": "Klik een stap voor een slag; sleep om een rij te vullen. Eén veeg is één keer ongedaan maken.",
     "editMenu": "Ongedaan maken, opnieuw, en de notengereedschappen.",
     "fileMenu": "Nieuw, openen, opslaan, ongedaan maken en de projecten waaraan je hebt gewerkt.",
@@ -1061,6 +1098,25 @@
     "roomHint": "De sessie die je deelt met maximaal drie andere producers.",
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
+  },
+  "patterns": {
+    "add": "Nieuw patroon",
+    "addRow": "Rij toevoegen",
+    "chooseOne": "Kies een patroon om de rijen te zien.",
+    "devices": "Apparaten",
+    "edit": "Bewerken",
+    "moveUp": "{{name}} omhoog",
+    "newName": "Patroon {{number}}",
+    "noRows": "Nog geen rijen. Voeg er een toe om te kiezen wat dit patroon speelt.",
+    "none": "Nog geen patronen. Maak er een om een part te bouwen dat je overal kunt plaatsen.",
+    "open": "Patroon openen",
+    "openRow": "{{name}} bewerken",
+    "plays": "Wat {{name}} speelt",
+    "reading": "Patronen worden gelezen…",
+    "removeNamed": "{{name}} verwijderen",
+    "removeRow": "{{name}} verwijderen",
+    "rename": "Hernoemen",
+    "rowEmpty": "Nog niets"
   },
   "places": {
     "audioEffects": "Audio-effecten",
@@ -1382,10 +1438,14 @@
       "pointer": "De aanwijzer"
     },
     "editor": {
+      "chanceLane": "De kansbaan",
       "clearSelection": "Selectie opheffen",
       "delete": "Selectie verwijderen",
+      "deviationLane": "De aanslagbereikbaan",
       "duplicateAfter": "Erachter dupliceren",
       "duplicateInPlace": "Ter plekke dupliceren",
+      "fold": "Vouwen naar de toonladder",
+      "ghosts": "Schaduwnoten",
       "humanize": "Noten humaniseren",
       "legato": "Legato",
       "moveDown": "Een spoor omlaag",
@@ -1398,7 +1458,8 @@
       "quantize": "Noten kwantiseren",
       "reverseNotes": "Noten omkeren",
       "selectAll": "Alles selecteren",
-      "toScale": "Noten naar de toonladder brengen"
+      "toScale": "Noten naar de toonladder brengen",
+      "velocityLane": "De aanslagbaan"
     },
     "panel": {
       "editor": "Editor tonen of verbergen",
@@ -1541,24 +1602,5 @@
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
-  },
-  "patterns": {
-    "add": "Nieuw patroon",
-    "addRow": "Rij toevoegen",
-    "chooseOne": "Kies een patroon om de rijen te zien.",
-    "devices": "Apparaten",
-    "edit": "Bewerken",
-    "moveUp": "{{name}} omhoog",
-    "newName": "Patroon {{number}}",
-    "noRows": "Nog geen rijen. Voeg er een toe om te kiezen wat dit patroon speelt.",
-    "none": "Nog geen patronen. Maak er een om een part te bouwen dat je overal kunt plaatsen.",
-    "open": "Patroon openen",
-    "openRow": "{{name}} bewerken",
-    "plays": "Wat {{name}} speelt",
-    "reading": "Patronen worden gelezen…",
-    "removeNamed": "{{name}} verwijderen",
-    "removeRow": "{{name}} verwijderen",
-    "rename": "Hernoemen",
-    "rowEmpty": "Nog niets"
   }
 }

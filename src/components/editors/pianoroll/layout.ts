@@ -232,8 +232,19 @@ export interface Box {
   readonly height: number;
 }
 
-/** Where a note is drawn. ⚠ `null` when its pitch is not on screen at all. */
-export function noteBox(note: EditorNote, layout: RollLayout): Box | null {
+/**
+ * Where a note is drawn. ⚠ `null` when its pitch is not on screen at all.
+ *
+ * ⚠ **It takes only the three fields it reads**, so a `EditorGhost` — which has
+ * no `id` and no velocity ceiling — can be laid out by the same function. ▶ The
+ * ghosts began with their own copy of this arithmetic, and a ghost drawn a pixel
+ * off its note is exactly the *"drawing that says something false"* the feature
+ * exists to avoid.
+ */
+export function noteBox(
+  note: Pick<EditorNote, 'startTick' | 'lengthTicks' | 'pitch'>,
+  layout: RollLayout,
+): Box | null {
   const y = pitchToY(note.pitch, layout);
   if (y === null) return null;
   const x = tickToX(note.startTick, layout);

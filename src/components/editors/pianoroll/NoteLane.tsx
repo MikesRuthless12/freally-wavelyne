@@ -1,0 +1,208 @@
+/**
+ * ⛔⛔ **ONE BAR PER NOTE, FOR WHICHEVER OF A NOTE'S NUMBERS IS BEING DRAWN** —
+ * TASK-055, FR-021, and B5-2/B5-3.
+ *
+ * ⛔ **Authored once, for three lanes.** Velocity has had a lane since Phase 5;
+ * B5-2's *chance* and B5-3's *velocity deviation* are the same surface with a
+ * different number in it. ▶ Three copies of this file would be three places to
+ * fix the next time a drag has to become one operation, and this project has
+ * already paid for that lesson under `[[ronin-two-constants-one-name]]`.
+ *
+ * ⛔ **It shares the roll's horizontal geometry and nothing else.** The same
+ * `scrollTicks` and `pixelsPerTick`, so a bar sits under its note — a lane with
+ * its own scroll would drift out of line the first time either was moved, and a
+ * producer would be editing a note they are not looking at.
+ *
+ * ⚠ **A drag is one operation.** Sweeping across twelve notes must be one press
+ * of undo, not twelve — FR-021 again, and it is why nothing is sent until the
+ * pointer comes up.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { EditorNote } from '../../../bindings/EditorNote';
+
+import { prepareCanvas } from '../../arrangement/draw';
+import { useEditor } from '../../../state/editor';
+
+import { readRollPalette, type RollPalette } from './draw';
+import { GUTTER_WIDTH, tickToX, type RollLayout } from './layout';
+
+/** How wide one bar is drawn. */
+const BAR_WIDTH = 4;
+
+/** What one lane draws and edits. */
+export interface NoteLaneProps {
+  /** Which of the note's numbers this lane shows. */
+  readonly read: (note: EditorNote) => number;
+  /**
+   * The smallest value the lane can set.
+   *
+   * ⛔ **One for velocity, zero for the other two**, and the difference is not
+   * cosmetic: a velocity of zero is a note-OFF, which is a deletion rather than
+   * a quiet note, while a chance of zero is a note that never plays and a
+   * deviation of zero is a note that does not wander. ⚠ Passing the wrong floor
+   * here would make one of those three impossible to ask for.
+   */
+  readonly min: number;
+  /** The largest. ⚠ 127 for the two velocities, 100 for a percentage. */
+  readonly max: number;
+  /** Sends the whole sweep as ONE operation. */
+  readonly commit: (changed: readonly (readonly [string, number])[]) => void;
+  /** For the tests, and what tells the three lanes apart on the page. */
+  readonly testId: string;
+  /** What a screen reader calls it. */
+  readonly label: string;
+  /** The hint strip's sentence. */
+  readonly hint: string;
+}
+
+export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLaneProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const palette = useRef<RollPalette | null>(null);
+  /** ⛔ What a drag has changed so far, applied as ONE operation on release. */
+  const pending = useRef(new Map<string, number>());
+  const dragging = useRef(false);
+  const [, redraw] = useState(0);
+
+  const view = useEditor((state) => state.view);
+  const selection = useEditor((state) => state.selection);
+  const scrollTicks = useEditor((state) => state.scrollTicks);
+  const pixelsPerTick = useEditor((state) => state.pixelsPerTick);
+
+  // ⚠ **A `Set`, not `Array.includes` per note per frame.** ▶ This loop runs at
+  // 60 fps over up to `MAX_NOTES` notes, and with all three lanes open that was
+  // three linear scans of the selection per note per frame.
+  const chosen = useMemo(() => new Set(selection), [selection]);
+
+  // ⛔ Memoised for the reason the roll's is — see `PianoRoll`.
+  const layout: RollLayout = useMemo(
+    () => ({ rows: [], rowHeight: 1, scrollY: 0, scrollTicks, pixelsPerTick }),
+    [scrollTicks, pixelsPerTick],
+  );
+
+  const frame = useCallback((): void => {
+    const element = canvas.current;
+    const holder = box.current;
+    if (element === null || holder === null || view === undefined) return;
+    const prepared = prepareCanvas(element, holder);
+    if (prepared === null) return;
+    const { ctx, width, height } = prepared;
+    if (palette.current === null) palette.current = readRollPalette(holder);
+    const colours = palette.current;
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = colours.surface;
+    ctx.fillRect(0, 0, width, height);
+
+    // ⚠ The gutter's width is left blank, so the lane lines up with the roll
+    // above it rather than starting at the window's edge.
+    ctx.fillStyle = colours.border;
+    ctx.fillRect(GUTTER_WIDTH - 1, 0, 1, height);
+
+    for (const note of view.notes) {
+      const value = pending.current.get(note.id) ?? read(note);
+      const x = GUTTER_WIDTH + tickToX(note.startTick, layout);
+      if (x < GUTTER_WIDTH - BAR_WIDTH || x > width) continue;
+      const tall = (Math.min(max, Math.max(min, value)) / max) * (height - 4);
+      ctx.fillStyle = chosen.has(note.id) ? colours.signal : colours.primary;
+      // ⚠ **A zero-valued bar still draws one pixel.** A chance of 0 or a
+      // deviation of 0 is a real setting, and a lane that drew nothing for it
+      // would be indistinguishable from a lane with no note there at all.
+      ctx.fillRect(x, height - Math.max(1, tall) - 2, BAR_WIDTH, Math.max(1, tall));
+    }
+    // ⛔ **`read`, `min` and `max` are NOT dependencies.** ▶ Each lane passes
+    // `read` as an inline arrow, so it is a new identity on every render — and
+    // listing it here rebuilt `frame`, which tore down and re-registered the
+    // animation loop sixty times a second. That is the defect Phase Gate 4
+    // found in four places at once, reintroduced. ⚠ They are constant for the
+    // life of a lane, so a stale closure over them cannot be wrong.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, chosen, layout]);
+
+  useEffect(() => {
+    let handle = 0;
+    const tick = (): void => {
+      frame();
+      handle = requestAnimationFrame(tick);
+    };
+    handle = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(handle);
+    };
+  }, [frame]);
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      palette.current = null;
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  if (view === undefined) return null;
+
+  /** The value a y is worth, in this lane's own range. */
+  const valueAt = (y: number, height: number): number =>
+    Math.min(max, Math.max(min, Math.round(((height - y) / Math.max(1, height)) * max)));
+
+  const paint = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left - GUTTER_WIDTH;
+    const value = valueAt(event.clientY - rect.top, rect.height);
+
+    for (const note of view.notes) {
+      const at = tickToX(note.startTick, layout);
+      if (x >= at - BAR_WIDTH && x <= at + BAR_WIDTH * 2) {
+        pending.current.set(note.id, value);
+      }
+    }
+    redraw((n) => n + 1);
+  };
+
+  const release = (): void => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    const changed = [...pending.current.entries()];
+    pending.current.clear();
+    if (changed.length === 0) return;
+    // ⛔ ONE operation for the whole sweep — FR-021.
+    commit(changed);
+  };
+
+  return (
+    <div
+      ref={box}
+      // ⚠ **One class for all three lanes**, not a prop: they are the same
+      // surface and the stylesheet defines exactly this one. `data-testid` is
+      // what tells them apart.
+      className="wavelyne-roll-velocity"
+      data-testid={testId}
+      role="application"
+      aria-label={label}
+      data-hint={hint}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        dragging.current = true;
+        paint(event);
+      }}
+      onPointerMove={(event) => {
+        if (dragging.current) paint(event);
+      }}
+      onPointerUp={release}
+      onPointerCancel={() => {
+        // ⛔ A cancelled sweep changes nothing.
+        dragging.current = false;
+        pending.current.clear();
+      }}
+    >
+      <canvas ref={canvas} className="wavelyne-roll-surface" />
+    </div>
+  );
+}

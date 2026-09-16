@@ -248,9 +248,9 @@ rather than a shrug. Four of them need to see something a device cannot: what
 another track *sounds like* rather than what it is playing (`Quarry`), audio
 that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
-(`Ember`). One needs the producer's sample library, which is the File Explorer's
-job (`Salvage`). One plays external hardware over a MIDI port, and Wavelyne has no
-MIDI port yet (`Outpost`). The analyser and the gain-reduction trace are not
+(`Track Replay`). One needs the producer's sample library, which is the File
+Explorer's job (`Folder Kit`). One plays external hardware over a MIDI port, and
+Wavelyne has no MIDI port yet (`Hardware Instrument`). The analyser and the gain-reduction trace are not
 live — the curve is real and calibrated, the moving needle is not built. **A
 sampler cannot be rendered to audio yet**, because nothing carries the file you
 chose into the device; converting a pattern on a sampler track is **refused by

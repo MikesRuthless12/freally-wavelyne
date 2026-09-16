@@ -602,6 +602,23 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'snap.quarter': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'snap.eighth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
   'snap.sixteenth': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  // ⛔⛔ **`Sus4` IS A CHORD SYMBOL, NOT A WORD** — B5-5. ▶ It is written
+  // exactly this way on every lead sheet, in every chord chart and in every DAW,
+  // in every one of these languages. ⚠ Translating it into something a musician
+  // does not read would be worse than leaving it, which is the case this list
+  // exists for — the same argument the church modes above make.
+  'editor.chords.sus4': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'vi'],
+  // ⚠ "Augmented" is the word Indonesian music theory uses, spelled as English
+  // spells it — the same story as `editor.kinds.dorian` above.
+  'editor.chords.aug': ['id'],
+  // ⚠ "Flam" is the drum rudiment's name, and Indonesian percussion writing
+  // takes it unchanged — the same story as the church modes.
+  'editor.tools.flam': ['id'],
+  // ⚠ "Minor" is Indonesian's word for it too, exactly as `editor.kinds.minor`
+  // above already records for the scale of the same name.
+  'editor.chords.minor': ['id'],
+  // ⚠ "Octave" is the French word, and French is where English took it from.
+  'editor.chords.octave': ['fr'],
   'status.sampleRate': [
     'de',
     'es',
@@ -793,6 +810,16 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'devices.groups': ['note', 'instrument', 'audio'],
   'editor.tools': ['select', 'draw', 'erase'],
   'editor.snaps': ['bar', 'half', 'quarter', 'eighth', 'sixteenth', 'triplet', 'off'],
+  // ⛔⛔ **WHAT IS DRAWN BEHIND THE NOTES** — B5-1. `Editor.tsx` draws
+  // `` t(`editor.ghostModes.${mode}`) `` for each of `GHOST_MODES`. ⚠ The two
+  // here are that whole array; a third mode added there without a translation
+  // would put the literal key into the toolbar's own picker.
+  'editor.ghostModes': ['none', 'rack'],
+  // ⛔⛔ **THE CHORD STAMP'S SHAPES** — B5-5. `Editor.tsx` draws
+  // `` t(`editor.chords.${shape.key}`) `` for each of `CHORDS`. ⚠ The eight here
+  // are that whole array; a ninth added there without a translation would put
+  // the literal key into the picker.
+  'editor.chords': ['major', 'minor', 'dim', 'aug', 'sus4', 'seventh', 'minorSeventh', 'octave'],
   'editor.kinds': [
     'major',
     'minor',

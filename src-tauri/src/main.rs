@@ -277,6 +277,20 @@ struct Audio {
     /// one tap, so "armed" is a property of the session, not of a strip. The
     /// strip's `armed` flag is this answer projected onto it.
     armed_channel: Mutex<Option<u32>>,
+    /// ⛔⛔ **THE NOTE THE PIANO ROLL IS AUDITIONING RIGHT NOW** — B5-7.
+    ///
+    /// ▶ **Remembered because deriving it twice can fail the second time.**
+    /// `editor_note_off` used to re-derive the channel from the clip — and if
+    /// the clip or its track had gone between press and release (an undo, a
+    /// peer, a second window), it derived `None`, sent nothing, and the voice
+    /// **sounded until the process was restarted**. `note_all_off` could not
+    /// rescue it either: that reaches only the ARMED channel, and an audition
+    /// plays on the clip's own.
+    ///
+    /// ⚠ The re-derivation's stated justification was wrong as well —
+    /// `Projection` is *"stable across rebuilds"*, so reordering tracks does not
+    /// move a channel. Re-deriving bought nothing and cost the deletion case.
+    auditioning: Mutex<Option<(u32, u8)>>,
     /// ⛔ Which take this is, within this run. **Monotonic — unlike a clock.**
     ///
     /// ⚠ The take name needs something that cannot repeat and cannot go
@@ -1216,6 +1230,7 @@ fn start_audio() -> Audio {
         closing: Arc::new(AtomicBool::new(false)),
         take_seq: AtomicU64::new(0),
         armed_channel: Mutex::new(None),
+        auditioning: Mutex::new(None),
         device_thread: Mutex::new(handle.map(|handle| handle.thread().clone())),
     }
 }
@@ -1326,6 +1341,131 @@ fn sync_punch(audio: &tauri::State<'_, Audio>, project: &tauri::State<'_, Projec
     // clip's length is what makes the end, and a zero-length clip is not a
     // thing the model holds. Nothing here can act on a refusal anyway.
     let _ = audio.arm.set_punch(punch);
+}
+
+/// ⛔⛔ **SOUND ONE NOTE OF THE CLIP THAT IS OPEN** — B5-7.
+///
+/// ▶ **Owner, 2026-09-16:** *"when you click a 'midi note' in the piano roll
+/// that it plays that clip until you let up or until the end of the note if you
+/// hold on to it with left click after it has already been drawn in"*, and
+/// *"if you start dragging the note up or down, can you ensure that it doesn't
+/// play the midi note … or stops playing the midi note"*.
+///
+/// # ⛔⛔ IT GOES TO THE CLIP'S OWN TRACK, NOT TO THE ARMED ONE
+///
+/// ⚠ **This is the whole reason it is not [`note_play`].** ▶ A producer editing
+/// a bass line while the drum track is armed — or with nothing armed at all,
+/// which is the ordinary state — would hear the drums, or silence, and conclude
+/// the feature does not work. The channel is derived from the **clip's** track
+/// through the same `Projection::channel_of` the arm uses, so there is one
+/// answer to *"which channel is this track"* rather than two.
+///
+/// ⛔ **Nothing here is remembered.** The matching [`editor_note_off`] derives
+/// the channel again rather than reading back a stored one: a producer who
+/// reordered tracks or deleted one mid-press would otherwise leave a note
+/// sounding on a channel that has moved. Same rule [`note_release`] states.
+///
+/// # ⛔ AND RUST SAYS HOW LONG THE NOTE IS, BECAUSE ONLY RUST CAN
+///
+/// ⚠ *"until the end of the note"* is a length in TICKS, and turning ticks into
+/// milliseconds needs the project's tempo map at the clip's own position. ▶ The
+/// front end has neither, and a page that multiplied by a single BPM would be a
+/// second opinion about where a tick falls — the exact thing Build Philosophy
+/// § 5 is written against. So the answer carries `hold_ms`, measured by
+/// `timeline::seconds_at`, the one function that converts a tick in this
+/// product.
+///
+/// ⚠ Answers `None` when the clip, its note, its track or its channel is not
+/// there. Not an error — the roll simply made no sound, and there is nothing a
+/// producer could do about a race with their own deletion.
+#[tauri::command]
+fn editor_note_on(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+    note: String,
+) -> Option<wavelyne_app::editor::Auditioned> {
+    let channel = editor_channel(&audio, &project, &clip)?;
+    let sounding = with_session(&project, |session| {
+        wavelyne_app::editor::audition(session.project(), &clip, &note)
+    })
+    .ok()
+    .flatten()?;
+    let sent = audio.live.push(
+        channel as usize,
+        wavelyne_audio::midi::Message::NoteOn {
+            note: sounding.pitch,
+            velocity: sounding.velocity,
+        },
+    );
+    if sent {
+        // ⛔ **Remembered, so the release cannot fail to find it.** See
+        // `Audio::auditioning`.
+        if let Ok(mut slot) = audio.auditioning.lock() {
+            *slot = Some((channel, sounding.pitch));
+        }
+    }
+    sent.then_some(sounding)
+}
+
+/// ⛔ **Let that note up again** — B5-7.
+///
+/// ⚠ **The PITCH, not the note id**, and the roll was told which pitch it
+/// started by [`editor_note_on`]'s answer. ▶ Looking the note up again would let
+/// an edit between the press and the release — a transpose, a delete — silence a
+/// different pitch and leave the sounding one hanging.
+///
+/// ⛔⛔ **AND THE CHANNEL IS THE REMEMBERED ONE, NOT A FRESH DERIVATION.**
+///
+/// ▶ Deriving it again from the clip fails when the clip or its track has gone
+/// between press and release — an undo, a peer, a second window — and the note
+/// then **sounds until the program is restarted**, because `note_all_off`
+/// reaches only the armed channel. ⚠ The clip is still taken as an argument and
+/// still preferred when it resolves, so an ordinary release is unchanged; the
+/// remembered channel is what makes the unlucky one survivable.
+#[tauri::command]
+fn editor_note_off(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+    pitch: u8,
+) -> bool {
+    let remembered = audio
+        .auditioning
+        .lock()
+        .ok()
+        .and_then(|mut slot| slot.take())
+        .and_then(|(channel, held)| (held == pitch.min(127)).then_some(channel));
+    let Some(channel) = editor_channel(&audio, &project, &clip).or(remembered) else {
+        return false;
+    };
+    audio.live.push(
+        channel as usize,
+        wavelyne_audio::midi::Message::NoteOff {
+            note: pitch.min(127),
+            velocity: 0,
+        },
+    )
+}
+
+/// Which mixer channel a clip's track is drawn by, if it has one.
+fn editor_channel(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    clip: &str,
+) -> Option<u32> {
+    let id = wavelyne_project::ClipId::parse(clip)?;
+    let track = with_session(project, |session| {
+        session.project().clip(id).map(|found| found.track_id)
+    })
+    .ok()
+    .flatten()?;
+    audio
+        .projection
+        .lock()
+        .ok()
+        .and_then(|projection| projection.channel_of(track))
+        .map(|channel| channel.0)
 }
 
 /// ⛔⛔ **PLAY A NOTE BY HAND** — the virtual keyboard's door, and the one
@@ -2731,15 +2871,42 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                 // note-on is that event, so the final chord of nearly every take
                 // came back one tick long. ⚠ Found by `/code-review`.
                 let until_subtick = audio_state.controls.position().max(from_subtick);
-                if let Some((gesture, kept)) = wavelyne_app::notecapture::take_gesture(
-                    &captured,
-                    from_subtick,
-                    until_subtick,
-                    start_tick,
-                    track_id,
-                    "Take",
-                    author,
-                ) {
+                // ⛔⛔ **PLANNED INSIDE THE LOCK, NEVER OVER A CLONE.**
+                //
+                // ▶ The first draft cloned the whole `Project` so `take_gesture`
+                // could read B5-9's three scalars — on FR-013's project that is
+                // 400 000 clips and every note of every pattern, copied under
+                // the session lock, on every Stop including a silent one.
+                // ⚠ Planning a gesture touches nothing else, so it belongs
+                // inside the closure that already holds the lock; the commit
+                // below takes it again afterwards.
+                //
+                // ⛔ **And a lock this cannot take is a take that is NOT PLACED,
+                // not an early return.** ▶ The `finishing` flag is cleared and
+                // the take's own `RecordStatus` is published *after* this block,
+                // so returning here would leave the recorder saying
+                // *"finishing"* for the rest of the session — over a take whose
+                // samples are safely on the disk.
+                let planned = with_session(&project_state, |session| {
+                    wavelyne_app::notecapture::take_gesture(
+                        session.project(),
+                        &captured,
+                        from_subtick,
+                        until_subtick,
+                        start_tick,
+                        track_id,
+                        "Take",
+                        author,
+                    )
+                });
+                let planned = match planned {
+                    Ok(planned) => planned,
+                    Err(problem) => {
+                        placement_problem = Some(problem);
+                        None
+                    }
+                };
+                if let Some((gesture, kept)) = planned {
                     match commit_and_reproject(&audio_state, &project_state, gesture) {
                         Ok(_) => {
                             let _ = kept;
@@ -3474,9 +3641,15 @@ fn arrangement_edit(
 fn editor_view(
     project: tauri::State<'_, Project>,
     clip: String,
+    // ⛔ **B5-1's ghost choice, and it is OPTIONAL on purpose.** ⚠ It is a
+    // selection the panel owns, so a caller that has not got one — a test, a
+    // probe, an older front end — asks for the roll without shadows rather than
+    // being refused. See `GhostSource`.
+    ghost_of: Option<wavelyne_app::editor::GhostSource>,
 ) -> Result<wavelyne_app::editor::EditorView, String> {
+    let ghost_of = ghost_of.unwrap_or_default();
     with_session(&project, |session| {
-        wavelyne_app::editor::view(session.project(), &clip)
+        wavelyne_app::editor::view(session.project(), &clip, &ghost_of)
     })?
 }
 
@@ -5348,51 +5521,24 @@ fn clip_to_audio_inner(
     // ⚠ **A clone of the project is the cost of it**, and it is the right
     // trade: a `Project` is tracks, clips and note lists, and copying it once is
     // microseconds against a render measured in seconds.
-    let (copy, track_id, from) = with_session(project, |session| {
-        let track_id = clip_track(session.project(), clip_id)?;
-        let from = session
-            .project()
-            .clip(clip_id)
-            .map_or_else(|| "Clip".to_owned(), |clip| clip.name.clone());
-        Ok((session.project().clone(), track_id, from))
-    })?
-    .map_err(|refusal: wavelyne_app::clipconvert::RenderRefusal| refusal.message())?;
+    let copy = with_session(project, |session| session.project().clone())?;
 
-    let made = wavelyne_app::clipconvert::render(&copy, clip_id, track_id, f64::from(rate))
-        .map_err(|refusal| refusal.message())?;
+    // ⛔⛔ **ONE FUNCTION KNOWS HOW TO TURN A MIDI CLIP INTO A FILE.**
+    //
+    // ▶ `bounce_one` was written for the bulk command and this one kept its own
+    // copy of the same thirty-five lines — render, write, scan, the SHA-256 copy
+    // loop and an eleven-field `AudioSource` literal — which is a second place
+    // to edit the day that struct gains a field. ⚠ The two COMMANDS stay
+    // separate (one puts the audio beside the notes, the other replaces them);
+    // only the render half is shared.
+    let (made, audio_source, written, peaks) = bounce_one(&copy, clip_id, rate)?;
     drop(copy);
+    let from = audio_source.name.clone();
 
     progress.finish();
     progress =
         wavelyne_app::clipconvert::Converting::start(wavelyne_app::clipconvert::Step::Writing, 1);
     publish_converting(app, &progress);
-
-    // ⛔ **Written before the gesture is planned**, because the gesture names a
-    // file: a project holding a clip whose source is not on the disk is exactly
-    // the "missing sample" state a producer cannot fix.
-    let written = write_render(&from, &made.samples, rate)?;
-    let peaks = wavelyne_explorer::peaks::scan(&written)
-        .map_err(|_| "the rendered file could not be read back".to_owned())?;
-    let mut sha256 = [0_u8; 32];
-    for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
-        *slot = *byte;
-    }
-    let audio_source = wavelyne_project::AudioSource {
-        id: wavelyne_project::AudioSourceId::new(),
-        name: from.clone(),
-        path: Some(written.to_string_lossy().into_owned()),
-        embedded: false,
-        channels: peaks.channels,
-        sample_rate: peaks.sample_rate,
-        frames: peaks.frames,
-        peaks_chunk: None,
-        sha256,
-        // ⚠ Derived on the way OUT by `AudioSource::shared` — TASK-106B. The
-        // path is true on THIS machine and stays here; what a room sends is the
-        // pack and file names, so the far side can go and get their own copy.
-        need: None,
-        recorded: false,
-    };
 
     // ⛔⛔ **A REFUSED GESTURE TAKES THE FILE WITH IT.**
     //
@@ -5438,6 +5584,301 @@ fn clip_to_audio_inner(
     })
 }
 
+/// ⛔ **How many clips one bounce may render.**
+///
+/// ⚠ **A bound because each one is a real offline render**, seconds of
+/// synthesis through the track's instrument and every effect after it. ▶ A
+/// producer who pressed Ctrl+A and then this would otherwise start a render of
+/// every clip in the project with no way to stop it and no bar that could
+/// meaningfully move. ⛔ The refusal says the number.
+const MAX_BOUNCE_AT_ONCE: usize = 64;
+
+/// ⛔⛔ **EVERY SELECTED MIDI CLIP BECOMES AUDIO, IN ONE PRESS AND ONE UNDO** —
+/// OWNER-D3.
+///
+/// ▶ **Owner, 2026-09-16:** *"can i have a button or something to automatically
+/// change all midi clips that are selected into audio files all at once and only
+/// change them back to their original midi clips with 'Undo'"*.
+///
+/// # ⛔⛔ ONE OPERATION, AND THAT IS THE HARD PART
+///
+/// ⚠ Every clip is rendered and written to its own file first, and only then is
+/// **one** gesture planned and committed. ▶ Committing per clip would make undo
+/// take them back one at a time — and the intermediate states are songs that
+/// never existed, half bounced. The owner's sentence *"only change them back …
+/// with Undo"* is a promise about **one** press.
+///
+/// # ⛔⛔ A REFUSED COMMIT TAKES EVERY FILE WITH IT
+///
+/// ⚠ The renders have to be on the disk before the gesture can name them — a
+/// project holding a clip whose source is missing is the state a producer cannot
+/// fix. ▶ So if anything after that fails, every `.wav` written by this call is
+/// deleted. Without it a failed bounce of sixteen clips leaves sixteen orphans
+/// in `Renders`, referenced by nothing and deleted by nothing, for the life of
+/// the install. ⛔ The single-clip path learned this from `/code-review`; doing
+/// it for a batch is the same rule, sixteen times over.
+///
+/// ⚠ **Audio clips in the selection are skipped, not refused.** A producer who
+/// swept a marquee over a mixed selection meant the MIDI ones; refusing the whole
+/// gesture would make them undo their own selection to use the button.
+#[tauri::command(async)]
+fn clips_to_audio(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clips: Vec<String>,
+) -> Result<wavelyne_app::clipconvert::Converted, String> {
+    let answer = clips_to_audio_inner(&app, &audio, &project, &clips);
+    // ⚠ See [`clip_to_midi`]: the bar is cleared on every path out, refusals
+    // included, or it stays at 40 % for the rest of the session.
+    publish_converted(&app);
+    answer
+}
+
+fn clips_to_audio_inner(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    clips: &[String],
+) -> Result<wavelyne_app::clipconvert::Converted, String> {
+    if clips.is_empty() {
+        return Err("no clips were chosen".to_owned());
+    }
+    if clips.len() > MAX_BOUNCE_AT_ONCE {
+        return Err(format!(
+            "that is {} clips at once, and {MAX_BOUNCE_AT_ONCE} is the most",
+            clips.len(),
+        ));
+    }
+    let rate = session_rate(audio);
+
+    // ⛔ **The MIDI ones, de-duplicated, in the order they were named.** ⚠ A
+    // clip named twice would be rendered twice and removed twice — the second
+    // removal naming a clip the gesture had already taken away.
+    let mut wanted: Vec<wavelyne_project::ClipId> = Vec::new();
+    // ⚠ `mut`, because the destination tracks are added to this snapshot as they
+    // are planned — see the lane loop below.
+    let mut copy = with_session(project, |session| session.project().clone())?;
+    for named in clips {
+        let id = parse_clip(named)?;
+        let Some(found) = copy.clip(id) else {
+            continue;
+        };
+        if !matches!(
+            found.content,
+            wavelyne_project::clip::ClipContent::Midi { .. }
+        ) {
+            continue;
+        }
+        if !wanted.contains(&id) {
+            wanted.push(id);
+        }
+    }
+    if wanted.is_empty() {
+        return Err("none of those clips hold notes".to_owned());
+    }
+
+    let mut progress = wavelyne_app::clipconvert::Converting::start(
+        wavelyne_app::clipconvert::Step::Rendering,
+        u64::try_from(wanted.len()).unwrap_or(u64::MAX),
+    );
+    publish_converting(app, &progress);
+
+    // ⛔ **Rendered against ONE snapshot, outside the session lock**, the way
+    // `clip_to_audio_inner` does it: a render is seconds of synthesis, and
+    // holding the lock would block undo, save and every other command for all of
+    // them at once.
+    let mut written: Vec<(std::path::PathBuf, wavelyne_explorer::peaks::Peaks)> = Vec::new();
+    let mut edits: Vec<wavelyne_project::Edit> = Vec::new();
+
+    // ⛔⛔ **ONE NEW AUDIO TRACK PER SOURCE TRACK, NOT ONE PER CLIP.**
+    //
+    // ▶ The first draft passed `Beside::NewTrack` for every clip, so bouncing
+    // sixteen clips off three tracks produced **sixteen** new audio tracks —
+    // which nobody reading *"change all midi clips that are selected into audio
+    // files"* would expect, and which a producer would then spend a minute
+    // merging by hand. ⚠ Ableton's *Freeze and Flatten*, which this is the
+    // nearest thing to, replaces a track with a track.
+    //
+    // ⛔ **The track is added to the SNAPSHOT as well as to the edit list**, and
+    // that is the part worth understanding: `convert::destination` refuses a
+    // `Beside::Track(id)` the project does not hold, and the project will not
+    // hold it until the gesture is committed. Planning edit N against a snapshot
+    // that does not reflect edits 1..N-1 is a latent bug in any multi-part
+    // gesture; here it is made explicit.
+    let mut lanes: Vec<(wavelyne_project::TrackId, wavelyne_project::TrackId)> = Vec::new();
+    for id in &wanted {
+        let Some(from_track) = copy.clip(*id).map(|clip| clip.track_id) else {
+            continue;
+        };
+        if lanes.iter().any(|(source, _)| *source == from_track) {
+            continue;
+        }
+        // ⚠ Named after the TRACK the notes came from, which is the name a
+        // producer already has for that part.
+        let name = copy
+            .track(from_track)
+            .map_or_else(|| "Bounce".to_owned(), |track| track.name.clone());
+        let track =
+            wavelyne_project::track::Track::new(wavelyne_project::track::TrackKind::Audio, name);
+        let onto = track.id;
+        let gesture = wavelyne_project::ops::add_track(track);
+        edits.extend(gesture.1.clone());
+        // ⚠ A throwaway clone, so its own log does not matter; what matters is
+        // that the next `destination` call can find the track.
+        if copy.commit(gesture, 0).is_err() {
+            return Err("a track for the bounce could not be made".to_owned());
+        }
+        lanes.push((from_track, onto));
+    }
+    let mut voice: Option<wavelyne_app::clipconvert::Voice> = None;
+    // ⚠ **The union across every clip**, de-duplicated: the readout names which
+    // effects were rendered in, and one clip's chain is not the answer for all.
+    let mut effects: Vec<String> = Vec::new();
+
+    for id in &wanted {
+        // ⚠ The lane this clip's track was given above. A clip whose track has
+        // gone between the two loops lands on a track of its own rather than
+        // being dropped.
+        let onto = copy
+            .clip(*id)
+            .and_then(|clip| {
+                lanes
+                    .iter()
+                    .find(|(source, _)| *source == clip.track_id)
+                    .map(|(_, onto)| *onto)
+            })
+            .map_or(
+                wavelyne_project::convert::Beside::NewTrack,
+                wavelyne_project::convert::Beside::Track,
+            );
+        let outcome = bounce_one(&copy, *id, rate).and_then(|(made, source, path, peaks)| {
+            written.push((path, peaks));
+            wavelyne_project::convert::midi_to_audio_replacing(&copy, *id, source, onto)
+                .map_err(|refusal| refusal.message().to_owned())
+                .map(|(_, share)| (made, share))
+        });
+        match outcome {
+            Ok((made, share)) => {
+                for each in made.effects {
+                    if !effects.contains(&each) {
+                        effects.push(each);
+                    }
+                }
+                if voice.is_none() {
+                    voice = Some(made.voice);
+                }
+                edits.extend(share);
+            }
+            Err(why) => {
+                // ⛔ **Every file this call wrote goes**, not just the last one.
+                for (path, _) in &written {
+                    let _ = std::fs::remove_file(path);
+                }
+                return Err(why);
+            }
+        }
+        progress.finish();
+        publish_converting(app, &progress);
+    }
+
+    // ⛔⛔ **ONE COMMIT, AND ITS FAILURE ALSO TAKES THE FILES.**
+    let landed = commit(project, (wavelyne_project::OpKind::AddClip, edits));
+    if let Err(why) = landed {
+        for (path, _) in &written {
+            let _ = std::fs::remove_file(path);
+        }
+        return Err(why);
+    }
+
+    // ⚠ The peaks are held straight away, so every new clip draws its waveform
+    // on the frame it appears — the same thing `arrangement_drop` does.
+    // ⚠ **From the peaks `bounce_one` already computed**, never a second scan.
+    if let Ok(mut cache) = audio.peaks.lock() {
+        for (path, peaks) in written {
+            cache.insert(&path, peaks);
+        }
+    }
+
+    // ⚠ `voice` is always `Some` here — `wanted` is non-empty and every
+    // iteration either returns early or fills it — so there is no `None` arm to
+    // write. A defensive one would also have reported a MISSING voice as *"the
+    // default voice"*, which is the wrong answer.
+    let voice_is_default = matches!(voice, Some(wavelyne_app::clipconvert::Voice::Default(_)));
+    Ok(wavelyne_app::clipconvert::Converted {
+        name: format!("{} clips", wanted.len()),
+        notes: 0,
+        unpitched: 0,
+        voice: voice.as_ref().map(|each| each.type_id().to_owned()),
+        voice_is_default,
+        effects,
+        seam: seam_state(audio, project)?,
+    })
+}
+
+/// Renders one MIDI clip and writes it, answering what it made and where.
+fn bounce_one(
+    copy: &wavelyne_project::Project,
+    id: wavelyne_project::ClipId,
+    rate: u32,
+) -> Result<
+    (
+        wavelyne_app::clipconvert::RenderedClip,
+        wavelyne_project::AudioSource,
+        std::path::PathBuf,
+        // ⛔ **The peaks come back rather than being recomputed.** ▶ `peaks::scan`
+        // reads the whole file and hashes it; the caller needs them for the
+        // waveform cache, and re-scanning 64 bounced `.wav`s is 64 redundant
+        // full-file reads and SHA-256 passes over hundreds of megabytes.
+        wavelyne_explorer::peaks::Peaks,
+    ),
+    String,
+> {
+    let track_id = clip_track(copy, id).map_err(|refusal| refusal.message())?;
+    let from = copy
+        .clip(id)
+        .map_or_else(|| "Clip".to_owned(), |clip| clip.name.clone());
+
+    let made = wavelyne_app::clipconvert::render(copy, id, track_id, f64::from(rate))
+        .map_err(|refusal| refusal.message())?;
+    let path = write_render(&from, &made.samples, rate)?;
+    // ⛔⛔ **A FILE THIS FUNCTION WROTE AND CANNOT DESCRIBE IS DELETED HERE.**
+    //
+    // ▶ The caller cleans up every path in its `written` list — but a scan that
+    // fails returns before the path ever reaches that list, so the `.wav` would
+    // sit in `Renders` referenced by nothing and deleted by nothing, one per
+    // failed attempt, for the life of the install. ⚠ That is the exact failure
+    // `/code-review` closed once at the call site; moving the write and the scan
+    // into one function reopened it, because this function's error carries no
+    // path.
+    let peaks = match wavelyne_explorer::peaks::scan(&path) {
+        Ok(peaks) => peaks,
+        Err(_) => {
+            let _ = std::fs::remove_file(&path);
+            return Err("the rendered file could not be read back".to_owned());
+        }
+    };
+    let mut sha256 = [0_u8; 32];
+    for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
+        *slot = *byte;
+    }
+    let source = wavelyne_project::AudioSource {
+        id: wavelyne_project::AudioSourceId::new(),
+        name: from,
+        path: Some(path.to_string_lossy().into_owned()),
+        embedded: false,
+        channels: peaks.channels,
+        sample_rate: peaks.sample_rate,
+        frames: peaks.frames,
+        peaks_chunk: None,
+        sha256,
+        // ⚠ Derived on the way OUT by `AudioSource::shared` — TASK-106B.
+        need: None,
+        recorded: false,
+    };
+    Ok((made, source, path, peaks))
+}
+
 /// How many frames one pass of the decoder reads.
 ///
 /// ⚠ **A quarter of a second at 48 kHz**, so the progress bar moves at a rate a
@@ -5479,7 +5920,30 @@ fn write_render(name: &str, samples: &[f32], rate: u32) -> Result<std::path::Pat
     } else {
         stem
     };
-    let path = dir.join(format!("{stem} {}.wav", now_ms()));
+    // ⛔⛔ **A NAME AND A MILLISECOND IS NOT UNIQUE ENOUGH FOR A BATCH.**
+    //
+    // ▶ `clips_to_audio` renders up to 64 clips in one loop, and clips very
+    // often share a name — *"Verse 1"* placed three times is one pattern with
+    // three placements. ⚠ Rendering a short clip takes well under a
+    // millisecond, so two of them would land on **one path**: the second
+    // overwrite the first, and both `AudioSource`s would point at the same file,
+    // so two clips in the producer's arrangement would play the same audio with
+    // nothing to explain it.
+    //
+    // ⚠ The single-clip command could not hit this — it writes one file per
+    // call — which is exactly why it went unnoticed until there was a batch.
+    // ⚠ **Every candidate is tested before it is adopted.** ▶ A loop that
+    // assigned its last candidate without checking it would hand an existing
+    // path to the writer — and `TakeWriter::create` uses `create_new`, so the
+    // whole batch would be refused rather than the one name skipped.
+    let stamp = now_ms();
+    let mut path = dir.join(format!("{stem} {stamp}.wav"));
+    for next in 1..=1_000_u32 {
+        if !path.exists() {
+            break;
+        }
+        path = dir.join(format!("{stem} {stamp}-{next}.wav"));
+    }
 
     let mut writer =
         wavelyne_audio::wav::TakeWriter::create(&path, wavelyne_app::bounce::CHANNELS, rate)
@@ -8932,6 +9396,7 @@ fn main() {
             device_set_param,
             clip_to_midi,
             clip_to_audio,
+            clips_to_audio,
             room_code_make,
             room_code_read,
             relay_make,
@@ -9040,6 +9505,8 @@ fn main() {
             arrangement_edit,
             arrangement_outline,
             editor_view,
+            editor_note_on,
+            editor_note_off,
             editor_edit,
             audio_editor_view,
             audio_editor_edit,

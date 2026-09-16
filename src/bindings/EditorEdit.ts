@@ -4,6 +4,8 @@ import type { AutomationPoint } from "./AutomationPoint";
 import type { AutomationTarget } from "./AutomationTarget";
 import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
+import type { NoteChance } from "./NoteChance";
+import type { NoteDeviation } from "./NoteDeviation";
 import type { NoteMove } from "./NoteMove";
 import type { NotePitch } from "./NotePitch";
 import type { NoteTransform } from "./NoteTransform";
@@ -37,6 +39,24 @@ source: string,
 notes: Array<string>, 
 /**
  * What to do to them.
+ */
+transform: NoteTransform, } | { "do": "transformMany", 
+/**
+ * ⛔⛔ **CLIPS, NOT PATTERNS, AND THAT IS NOT A DETAIL.**
+ *
+ * ▶ The page used to map the selection to `sourceId`s itself — reading
+ * `useArrangement.clips`, which holds only the clips inside the VISIBLE
+ * tick window. So a producer who selected eight clips and then scrolled
+ * away got a transform that reached however many happened to still be
+ * on screen, silently, with the count on the toolbar agreeing with the
+ * wrong answer. ⚠ A selection is not windowed; the clip list is.
+ *
+ * ⛔ The model holds the whole project, so it is the only place that
+ * can turn a selection into patterns without being wrong about it.
+ */
+clips: Array<string>, 
+/**
+ * What to do to each of them.
  */
 transform: NoteTransform, } | { "do": "setRepeat", 
 /**
@@ -190,7 +210,36 @@ source: string,
 /**
  * What each one's velocity is now.
  */
-velocities: Array<NoteVelocity>, } | { "do": "setCcLane", 
+velocities: Array<NoteVelocity>, } | { "do": "setChances", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's chance is now.
+ */
+chances: Array<NoteChance>, } | { "do": "setVelocityDeviations", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's deviation is now.
+ */
+deviations: Array<NoteDeviation>, } | { "do": "duplicateNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Which notes. ⚠ Empty is nothing, never *all of them*: a duplicate is
+ * aimed at a selection, and "everything" is a gesture nobody made.
+ */
+notes: Array<string>, 
+/**
+ * How far along to put the copies. ⚠ Zero is *in place*.
+ */
+offsetTicks: number, } | { "do": "setCcLane", 
 /**
  * Which pattern.
  */
@@ -202,7 +251,11 @@ controller: number,
 /**
  * Its points. ⚠ Empty removes the lane.
  */
-points: Array<EditorCcPoint>, } | { "do": "setScale", 
+points: Array<EditorCcPoint>, } | { "do": "setScaleLock", 
+/**
+ * Whether it is on.
+ */
+on: boolean, } | { "do": "setScale", 
 /**
  * The tonic, 0–11.
  */

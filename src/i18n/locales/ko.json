@@ -6,6 +6,8 @@
     "tagline": "네 명의 프로듀서, 하나의 세션, 주인 없음."
   },
   "arrangement": {
+    "bounceWhy": "선택한 모든 MIDI 클립을 오디오로 바꿉니다. 실행 취소하면 노트가 한 번에 모두 돌아옵니다.",
+    "bounce_other": "클립 {{count}}개 바운스",
     "canvas": "타임라인",
     "colourNumber": "색 {{number}}",
     "colours": "트랙 색상",
@@ -665,6 +667,7 @@
     "ungroup": "그룹 해제"
   },
   "editor": {
+    "acrossClips_other": "클립 {{count}}개에 적용",
     "addCcLane": "레인 추가",
     "asPianoRoll": "피아노 롤로 보기",
     "autoTools": {
@@ -689,8 +692,19 @@
     },
     "ccLane": "컨트롤러 레인 {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "확률",
     "chokeGroup": "초크 그룹",
     "chooseTake": "이 테이크 사용",
+    "chords": {
+      "aug": "어그멘티드",
+      "dim": "디미니시드",
+      "major": "메이저",
+      "minor": "마이너",
+      "minorSeventh": "마이너 7th",
+      "octave": "옥타브",
+      "seventh": "도미넌트 7th",
+      "sus4": "서스4"
+    },
     "clearAutomation": "곡선 지우기",
     "clearEnvelope": "엔벨로프 지우기",
     "clearLane": "이 레인 지우기",
@@ -699,9 +713,16 @@
     "deleteTakeConfirm": "테이크가 사라지는 유일한 방법입니다. 삭제할까요?",
     "deleteTakeYes": "삭제",
     "detachKata": "분리",
+    "deviation": "벨로시티 범위",
     "drumKit": "드럼 킷",
     "fold": "음계로 접기",
     "foldVoices": "사용 중인 보이스만",
+    "ghostClip": "{{track}}의 {{clip}}",
+    "ghostModes": {
+      "none": "끔",
+      "rack": "패턴의 나머지"
+    },
+    "ghosts": "고스트 노트",
     "kata": "카타",
     "keys": {
       "board": "가상 건반",
@@ -744,6 +765,8 @@
     "saveKata": "카타로 저장",
     "scale": "음계",
     "scaleKind": "음계 종류",
+    "scaleLock": "키에 고정",
+    "scaleLockWhy": "그리거나 연주하는 모든 노트가 세션의 스케일에 들어옵니다. 드럼 트랙은 절대 옮기지 않습니다 — 거기서 피치는 음색입니다.",
     "shadowSize": "{{megabytes}} MB 보관",
     "shadowTakes": "섀도 테이크 {{count}}개",
     "silence": "무음으로",
@@ -767,6 +790,8 @@
       "reverb": "룸"
     },
     "step": "{{voice}}, 스텝 {{step}}",
+    "strumDown": "아래로 스트럼",
+    "strumUp": "위로 스트럼",
     "tabs": {
       "clip": "클립",
       "rack": "디바이스 랙"
@@ -774,10 +799,17 @@
     "takeLane": "테이크 {{lane}}",
     "tool": "도구",
     "tools": {
+      "arpeggiate": "아르페지오",
+      "chop": "자르기",
+      "chord": "코드",
       "draw": "그리기",
       "erase": "지우기",
+      "flam": "플램",
+      "glue": "합치기",
+      "glueWhy": "같은 음높이에서 맞닿은 노트를 하나로 합칩니다",
       "pencil": "연필",
-      "select": "선택"
+      "select": "선택",
+      "strum": "스트럼"
     },
     "transform": "변형",
     "transforms": {
@@ -864,10 +896,13 @@
     "arrangementCanvas": "클립을 끌어 옮기고, 가장자리로 다듬고, 위 모서리로 페이드합니다. Delete는 선택을 삭제합니다.",
     "audioEditor": "드래그로 구간을 선택하고, Alt 드래그로 게인 엔벨로프를 그립니다. 가장자리는 다듬고 페이드 핸들은 모양을 만듭니다. 파일은 전혀 건드리지 않습니다.",
     "automation": "클립 전체에 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소이며, 그린 모양이 그대로 들립니다.",
+    "bounce": "선택한 모든 MIDI 클립을 오디오로 바꿉니다. 실행 취소하면 노트가 한 번에 모두 돌아옵니다.",
     "browserBack": "뒤로 갑니다. 폴더에서는 결국 카테고리로 돌아갑니다.",
     "browserForward": "마지막에 있던 폴더로 들어갑니다.",
     "ccLane": "프레이즈 전체에 컨트롤러 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
+    "chanceLane": "각 노트가 얼마나 자주 울리는지입니다. 막대를 내리면 그 노트는 가끔 쉬게 되고, 곡의 같은 마디는 언제나 같게 들립니다.",
     "comp": "테이크 위를 드래그하면 그 마디에서 그 테이크가 선택됩니다. 잘리는 것은 없고 실행 취소 한 번이면 되돌아갑니다.",
+    "deviationLane": "각 노트의 벨로시티가 그린 값에서 얼마나 벗어날 수 있는지입니다. 0이면 벗어나지 않습니다.",
     "drumGrid": "스텝을 눌러 히트를 놓고, 가로로 끌어 한 줄을 채웁니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
     "editMenu": "실행 취소, 다시 실행, 노트 도구.",
     "fileMenu": "새로 만들기, 열기, 저장, 실행 취소, 그리고 작업해 온 프로젝트.",
@@ -1060,6 +1095,25 @@
     "roomHint": "최대 세 명의 다른 프로듀서와 공유하는 세션입니다.",
     "settings": "설정",
     "tooNarrow": "창이 {{region}} 을(를) 표시하기에 너무 좁습니다"
+  },
+  "patterns": {
+    "add": "새 패턴",
+    "addRow": "행 추가",
+    "chooseOne": "행을 보려면 패턴을 선택하세요.",
+    "devices": "장치",
+    "edit": "편집",
+    "moveUp": "{{name}} 위로",
+    "newName": "패턴 {{number}}",
+    "noRows": "아직 행이 없습니다. 이 패턴이 무엇을 연주할지 고르려면 행을 추가하세요.",
+    "none": "아직 패턴이 없습니다. 어디에나 배치할 수 있는 파트를 만들려면 하나 만드세요.",
+    "open": "패턴 열기",
+    "openRow": "{{name}} 편집",
+    "plays": "{{name}}가 연주하는 것",
+    "reading": "패턴을 읽는 중…",
+    "removeNamed": "{{name}} 삭제",
+    "removeRow": "{{name}} 제거",
+    "rename": "이름 바꾸기",
+    "rowEmpty": "아직 없음"
   },
   "places": {
     "audioEffects": "오디오 효과",
@@ -1379,10 +1433,14 @@
       "pointer": "포인터"
     },
     "editor": {
+      "chanceLane": "확률 레인",
       "clearSelection": "선택 해제",
       "delete": "선택 항목 삭제",
+      "deviationLane": "벨로시티 범위 레인",
       "duplicateAfter": "뒤에 복제",
       "duplicateInPlace": "제자리에 복제",
+      "fold": "스케일로 접기",
+      "ghosts": "고스트 노트",
       "humanize": "노트 휴머나이즈",
       "legato": "레가토",
       "moveDown": "아래 트랙으로 이동",
@@ -1395,7 +1453,8 @@
       "quantize": "노트 퀀타이즈",
       "reverseNotes": "노트 역순",
       "selectAll": "전체 선택",
-      "toScale": "노트를 스케일에 맞추기"
+      "toScale": "노트를 스케일에 맞추기",
+      "velocityLane": "벨로시티 레인"
     },
     "panel": {
       "editor": "편집기 표시 전환",
@@ -1536,24 +1595,5 @@
     "maximize": "최대화",
     "minimize": "최소화",
     "restore": "이전 크기로 복원"
-  },
-  "patterns": {
-    "add": "새 패턴",
-    "addRow": "행 추가",
-    "chooseOne": "행을 보려면 패턴을 선택하세요.",
-    "devices": "장치",
-    "edit": "편집",
-    "moveUp": "{{name}} 위로",
-    "newName": "패턴 {{number}}",
-    "noRows": "아직 행이 없습니다. 이 패턴이 무엇을 연주할지 고르려면 행을 추가하세요.",
-    "none": "아직 패턴이 없습니다. 어디에나 배치할 수 있는 파트를 만들려면 하나 만드세요.",
-    "open": "패턴 열기",
-    "openRow": "{{name}} 편집",
-    "plays": "{{name}}가 연주하는 것",
-    "reading": "패턴을 읽는 중…",
-    "removeNamed": "{{name}} 삭제",
-    "removeRow": "{{name}} 제거",
-    "rename": "이름 바꾸기",
-    "rowEmpty": "아직 없음"
   }
 }

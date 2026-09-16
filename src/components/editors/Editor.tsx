@@ -20,18 +20,24 @@ import {
   setTool,
   togglePencil,
   openCcLane,
+  setChanceLane,
+  setDeviationLane,
+  setGhostOf,
   setVelocityLane,
   shownCcLanes,
   useEditor,
   type RollSnap,
   type RollTool,
 } from '../../state/editor';
-import { edit as editNote, runTransform } from '../../state/editor';
+import { edit as editNote, runNoteTool, runTransform, selectedMidiClips } from '../../state/editor';
+import { useArrangement } from '../../state/arrangement';
 
 import {
   dismissEditorProblem as dismissAudioProblem,
   useAudioEditor,
 } from '../../state/audioEditor';
+
+import type { EditorGhostChoice } from '../../bindings/EditorGhostChoice';
 
 import { PITCH_NAMES } from '../../lib/notes';
 import { useChords } from '../../lib/shortcuts';
@@ -47,7 +53,26 @@ import { DrumGrid } from './drumgrid/DrumGrid';
 import { CcLane } from './pianoroll/CcLane';
 import { Keyboard } from './keyboard/Keyboard';
 import { PianoRoll } from './pianoroll/PianoRoll';
+import { ChanceLane } from './pianoroll/ChanceLane';
+import { DeviationLane } from './pianoroll/DeviationLane';
 import { VelocityLane } from './pianoroll/VelocityLane';
+
+/**
+ * ⚠ **One frozen empty array, not `[]` at the call site.** A fresh literal in a
+ * zustand selector is a new identity on every store read, which re-renders this
+ * whole toolbar sixty times a second — the defect Phase Gate 4 found in four
+ * places at once.
+ */
+const EMPTY_CHOICES: readonly EditorGhostChoice[] = [];
+
+/**
+ * ⛔ **What the ghost picker's value means** — B5-1.
+ *
+ * ⚠ `none` and `rack` are modes; anything else is a clip id. Kept as one
+ * string because that is what a `<select>` can hold, and turned back into a
+ * `GhostSource` in one place below rather than at each option.
+ */
+const GHOST_MODES = ['none', 'rack'] as const;
 
 /** The tools a pointer can be, in the order they are shown. */
 const TOOLS: readonly RollTool[] = ['select', 'draw', 'erase'];
@@ -80,6 +105,46 @@ const COMMON_CC = [1, 2, 4, 5, 7, 10, 11, 71, 74, 91, 93] as const;
  * would make a one-press transform a three-press one.
  */
 const TRANSFORMS = ['quantize', 'humanize', 'legato', 'reverse', 'toScale', 'invert'] as const;
+
+/**
+ * ⛔⛔ **THE NOTE TOOLS' STEP SIZES, AS FRACTIONS OF A BEAT** — B5-4.
+ *
+ * ⚠ **Fractions, turned into ticks against the clip's own PPQ at the moment of
+ * the press.** ▶ A table of tick counts would be silently wrong in any project
+ * that is not at 960, and the roll already has the right number to multiply.
+ *
+ * ⛔⛔ **NAMED THROUGH `editor.snaps`, NOT A NAMESPACE OF THEIR OWN.** ▶ The
+ * first draft added `editor.steps.quarter` and its three siblings — and the
+ * locale gate refused them, correctly: `editor.snaps.quarter` already says
+ * *Viertel*, *Noire* and *4分音符* in eighteen languages, so a second set would
+ * be the same four musical values with two vocabularies. ⚠ A producer who has
+ * learned what the snap picker calls a sixteenth must not have to learn a second
+ * word for it one control along.
+ */
+const TOOL_STEPS = [
+  { key: 'quarter', beats: 1 },
+  { key: 'eighth', beats: 0.5 },
+  { key: 'sixteenth', beats: 0.25 },
+] as const;
+
+/**
+ * ⛔ **The chords the stamp offers** — B5-5.
+ *
+ * ⚠ **Semitones above the note**, so the note a producer clicked stays put and
+ * becomes the root. ▶ Six shapes rather than a chord library: these are the ones
+ * a producer reaches for without thinking, and anything beyond them is faster to
+ * draw than to find in a list.
+ */
+const CHORDS = [
+  { key: 'major', intervals: [0, 4, 7] },
+  { key: 'minor', intervals: [0, 3, 7] },
+  { key: 'dim', intervals: [0, 3, 6] },
+  { key: 'aug', intervals: [0, 4, 8] },
+  { key: 'sus4', intervals: [0, 5, 7] },
+  { key: 'seventh', intervals: [0, 4, 7, 10] },
+  { key: 'minorSeventh', intervals: [0, 3, 7, 10] },
+  { key: 'octave', intervals: [0, 12] },
+] as const;
 
 /** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
 const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
@@ -137,6 +202,26 @@ export function Editor() {
   const snap = useEditor((state) => state.snap);
   const folded = useEditor((state) => state.folded);
   const velocityLane = useEditor((state) => state.velocityLane);
+  const chanceLane = useEditor((state) => state.chanceLane);
+  // ⛔⛔ **A COUNT, NOT THE CLIP ARRAY.**
+  //
+  // ▶ Subscribing to `state.clips` re-rendered this whole toolbar every time the
+  // arrangement scrolled — `reloadClips` replaces the array on every window
+  // move — so every `<select>`, every `t()` and up to 256 ghost `<option>`s were
+  // rebuilt while a producer merely scrolled a panel they were not looking at.
+  // ⚠ A number changes only when the answer does.
+  // ⚠ **Only shown when NO notes are selected**, because that is the only time
+  // a transform actually reaches the other clips — see `runNoteTool`. A count
+  // shown while notes are selected would promise a gesture the press will not
+  // make.
+  const across = useArrangement((state) => selectedMidiClips(state.clips, state.selection).length);
+  const notesChosen = useEditor((state) => state.selection.length);
+  const deviationLane = useEditor((state) => state.deviationLane);
+  // ⚠ Read as a STRING for the `<select>`: `GhostSource` is a tagged union, and
+  // a control whose `value` was an object would re-render to a new identity
+  // every frame and never look selected.
+  const ghostOf = useEditor((state) => state.ghostOf);
+  const ghostChoices = useEditor((state) => state.view?.ghostChoices ?? EMPTY_CHOICES);
   // ⚠ Subscribed to both, so a lane a note edit created appears without a
   // second gesture.
   const held = useEditor((state) => state.view?.ccLanes);
@@ -390,6 +475,29 @@ export function Editor() {
           ))}
         </select>
 
+        {/* ⛔⛔ **SCALE LOCK** — B5-9, owner 2026-09-16: *"can i have an option
+            to have end users only be able to play in keys with their midi
+            keyboard or by drawing them in only within the scale that they are
+            in so that way they never get out of key or scale?"*
+
+            ⚠ **Beside the scale picker, because it is about that scale.** ⛔ The
+            button only DRAWS the state; every note that enters the model asks
+            `Project::in_key`, which reads the setting itself. A panel that
+            enforced it would be a second opinion, and every other door — a
+            drag, a recording, a peer — would be unguarded. */}
+        <button
+          type="button"
+          className="wavelyne-roll-button"
+          aria-pressed={view.scaleLock}
+          data-testid="roll-scale-lock"
+          title={t('editor.scaleLockWhy')}
+          onClick={() => {
+            void editNote({ do: 'setScaleLock', on: !view.scaleLock });
+          }}
+        >
+          {t('editor.scaleLock')}
+        </button>
+
         {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
         <button
           type="button"
@@ -415,6 +523,40 @@ export function Editor() {
           }}
         >
           {t('editor.velocity')}
+        </button>
+
+        {/* ⛔⛔ **PER-NOTE CHANCE AND PER-NOTE VELOCITY DEVIATION** — B5-2 and
+            B5-3, owner 2026-09-16. Ableton 11 has both; FL has neither.
+
+            ⚠ **Off by default, and both need a way to be turned ON.** A lane
+            of identical full bars is a strip of screen saying nothing — but a
+            feature whose only control is a lane that is hidden is a feature
+            with no caller, which is the defect this codebase has now found
+            eighteen times. These two buttons ARE the callers. */}
+        <button
+          type="button"
+          className="wavelyne-roll-button"
+          aria-pressed={chanceLane}
+          data-testid="roll-chance"
+          title={t('editor.chance')}
+          onClick={() => {
+            setChanceLane(!chanceLane);
+          }}
+        >
+          {t('editor.chance')}
+        </button>
+
+        <button
+          type="button"
+          className="wavelyne-roll-button"
+          aria-pressed={deviationLane}
+          data-testid="roll-deviation"
+          title={t('editor.deviation')}
+          onClick={() => {
+            setDeviationLane(!deviationLane);
+          }}
+        >
+          {t('editor.deviation')}
         </button>
 
         {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
@@ -444,6 +586,51 @@ export function Editor() {
           </select>
         </label>
 
+        {/* ⛔⛔ **GHOST NOTES** — B5-1, the first of Phase 13's eight gaps and
+            the one the owner named first, 2026-09-16.
+
+            ⚠ **One control for both modes.** *Rest of the rack* is what the
+            Pattern Rack is for — editing one row against the others — and a
+            named clip is the Ableton case, for a producer who never built a
+            pattern. Two separate controls would make a producer decide which
+            KIND of ghost they want before they have decided what they want
+            behind their notes.
+
+            ⛔ It calls `setGhostOf`, which RE-READS the view: the ghosts are
+            computed in Rust against the project, so setting the choice without
+            asking again would move the control and change nothing on screen. */}
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.ghosts')}</span>
+          <select
+            className="wavelyne-roll-select"
+            data-testid="roll-ghosts"
+            value={ghostOf.of === 'clip' ? ghostOf.clip : ghostOf.of}
+            onChange={(event) => {
+              const picked = event.target.value;
+              void setGhostOf(
+                picked === 'none'
+                  ? { of: 'none' }
+                  : picked === 'rack'
+                    ? { of: 'rack' }
+                    : { of: 'clip', clip: picked },
+              );
+            }}
+          >
+            {GHOST_MODES.map((mode) => (
+              <option key={mode} value={mode}>
+                {t(`editor.ghostModes.${mode}`)}
+              </option>
+            ))}
+            {ghostChoices.map((choice) => (
+              <option key={choice.clip} value={choice.clip}>
+                {/* ⚠ The track's name as well as the clip's: two rows of a
+                    rack are very often both called "Pattern 1". */}
+                {t('editor.ghostClip', { clip: choice.name, track: choice.trackName })}
+              </option>
+            ))}
+          </select>
+        </label>
+
         {/* ⛔ **The way INTO the drum grid** — TASK-057. The grid can turn the
             kit off; without this nothing could turn it on, and the whole editor
             would be reachable only by editing a project file. ⚠ It writes to
@@ -459,6 +646,20 @@ export function Editor() {
         >
           {t('editor.drumKit')}
         </button>
+
+        {/* ⛔⛔ **B5-8 — WHAT THE TRANSFORMS WILL ACTUALLY TOUCH.**
+
+            ⚠ **A readout, not a control.** ▶ The rule is the selection's: more
+            than one MIDI clip chosen in the arrangement means every transform
+            below reaches all of them. A producer who pressed *Reverse* and
+            silently changed eight clips would have no way to know what they had
+            done until they played it — so it is said, beside the buttons, only
+            when it is true. */}
+        {across > 1 && notesChosen === 0 && (
+          <span className="wavelyne-roll-name" data-testid="roll-across" role="status">
+            {t('editor.acrossClips', { count: across })}
+          </span>
+        )}
 
         {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
             press and ONE press of undo. ⚠ An empty selection means the whole
@@ -504,6 +705,134 @@ export function Editor() {
           </select>
         </label>
 
+        {/* ⛔⛔ **THE NOTE TOOLS** — B5-4, B5-5 and B5-6, owner 2026-09-16.
+
+            ⚠ **Each takes an argument, so each gets a control rather than a
+            key.** A shortcut that guessed *"arpeggiate by how much"* would be
+            one that did the wrong thing quickly — the same reason `stretch` and
+            `invert` are already here and not in `shortcuts.ts`.
+
+            ⛔ The step is computed from **this clip's** `ppq`, never a constant:
+            a table of tick counts would be silently wrong in a project at any
+            other resolution. */}
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.tools.arpeggiate')}</span>
+          <select
+            className="wavelyne-roll-select"
+            value=""
+            data-testid="roll-arpeggiate"
+            onChange={(event) => {
+              const beats = Number(event.target.value);
+              if (!Number.isFinite(beats) || beats <= 0) return;
+              void runNoteTool({
+                do: 'arpeggiate',
+                step: Math.max(1, Math.round(view.ppq * beats)),
+              });
+            }}
+          >
+            <option value="">…</option>
+            {TOOL_STEPS.map((step) => (
+              <option key={step.key} value={String(step.beats)}>
+                {t(`editor.snaps.${step.key}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.tools.strum')}</span>
+          <select
+            className="wavelyne-roll-select"
+            value=""
+            data-testid="roll-strum"
+            onChange={(event) => {
+              const beats = Number(event.target.value);
+              if (!Number.isFinite(beats) || beats === 0) return;
+              // ⚠ **A negative value strums DOWNWARDS**, which is the other half
+              // of the gesture on a real instrument.
+              void runNoteTool({ do: 'strum', spread: Math.round(view.ppq * beats) });
+            }}
+          >
+            <option value="">…</option>
+            <option value="0.0625">{t('editor.strumUp')}</option>
+            <option value="-0.0625">{t('editor.strumDown')}</option>
+          </select>
+        </label>
+
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.tools.chop')}</span>
+          <select
+            className="wavelyne-roll-select"
+            value=""
+            data-testid="roll-chop"
+            onChange={(event) => {
+              const beats = Number(event.target.value);
+              if (!Number.isFinite(beats) || beats <= 0) return;
+              void runNoteTool({ do: 'chop', piece: Math.max(1, Math.round(view.ppq * beats)) });
+            }}
+          >
+            <option value="">…</option>
+            {TOOL_STEPS.map((step) => (
+              <option key={step.key} value={String(step.beats)}>
+                {t(`editor.snaps.${step.key}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* ⛔ **A chord stamp** — B5-5. ⚠ Semitones above the note, so the note
+            a producer clicked stays put and becomes the root. */}
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.tools.chord')}</span>
+          <select
+            className="wavelyne-roll-select"
+            value=""
+            data-testid="roll-chord"
+            onChange={(event) => {
+              const found = CHORDS.find((shape) => shape.key === event.target.value);
+              if (found === undefined) return;
+              void runNoteTool({ do: 'chord', intervals: [...found.intervals] });
+            }}
+          >
+            <option value="">…</option>
+            {CHORDS.map((shape) => (
+              <option key={shape.key} value={shape.key}>
+                {t(`editor.chords.${shape.key}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {/* ⛔ **Flam and glue** — B5-4 and B5-6. ⚠ Buttons rather than pickers:
+            their argument is a *tolerance* rather than a choice, and a producer
+            asked to pick one would be being asked a question they have no way to
+            answer. A thirty-second before, and a gap of nothing. */}
+        <button
+          type="button"
+          className="wavelyne-roll-button"
+          data-testid="roll-flam"
+          title={t('editor.tools.flam')}
+          onClick={() => {
+            void runNoteTool({ do: 'flam', before: Math.max(1, Math.round(view.ppq / 8)) });
+          }}
+        >
+          {t('editor.tools.flam')}
+        </button>
+
+        <button
+          type="button"
+          className="wavelyne-roll-button"
+          data-testid="roll-glue"
+          title={t('editor.tools.glueWhy')}
+          onClick={() => {
+            // ⚠ **A gap of zero** — only notes that actually touch are glued.
+            // Gluing across a gap would invent a note nobody played.
+            void runNoteTool({ do: 'glue', gap: 0 });
+          }}
+        >
+          {t('editor.tools.glue')}
+        </button>
+
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
@@ -530,6 +859,10 @@ export function Editor() {
         <AutomationPanel />
         <CompLanes />
         {velocityLane && <VelocityLane />}
+        {/* ⛔ B5-2 and B5-3. ⚠ Under the velocity lane, in the order a producer
+            reaches for them: how hard, then how varied, then how likely. */}
+        {deviationLane && <DeviationLane />}
+        {chanceLane && <ChanceLane />}
         {lanes.map((controller) => (
           <CcLane key={controller} controller={controller} />
         ))}

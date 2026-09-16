@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { EditorNote } from '../../../bindings/EditorNote';
+import { fixtureNote } from '../../../test/editor';
 import type { Scale } from '../../../bindings/Scale';
 
 import {
@@ -44,16 +44,9 @@ function layout(over: Partial<RollLayout> = {}): RollLayout {
   };
 }
 
-function note(over: Partial<EditorNote> = {}): EditorNote {
-  return {
-    id: 'n1',
-    startTick: 0,
-    lengthTicks: 480,
-    pitch: 60,
-    velocity: 100,
-    ...over,
-  };
-}
+// ⚠ **The shared fixture**, not a sixth copy — `src/test/editor.ts` exists
+// because five of these had to be edited three times in one day.
+const note = fixtureNote;
 
 describe('which pitches the roll draws', () => {
   it('⛔ runs HIGH at the top, like every piano roll there is', () => {

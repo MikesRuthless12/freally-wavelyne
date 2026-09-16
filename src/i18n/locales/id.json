@@ -6,6 +6,8 @@
     "tagline": "Empat produser. Satu sesi. Tanpa tuan."
   },
   "arrangement": {
+    "bounceWhy": "Ubah setiap klip MIDI terpilih menjadi audio. Undo mengembalikan semua not sekaligus.",
+    "bounce_other": "Bounce {{count}} klip",
     "canvas": "Linimasa",
     "colourNumber": "Warna {{number}}",
     "colours": "Warna trek",
@@ -665,6 +667,7 @@
     "ungroup": "Batalkan grup"
   },
   "editor": {
+    "acrossClips_other": "Di {{count}} klip",
     "addCcLane": "Tambah jalur",
     "asPianoRoll": "Sebagai piano roll",
     "autoTools": {
@@ -689,8 +692,19 @@
     },
     "ccLane": "Jalur pengendali {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Peluang",
     "chokeGroup": "Grup choke",
     "chooseTake": "Pakai take ini",
+    "chords": {
+      "aug": "Augmented",
+      "dim": "Diminis",
+      "major": "Mayor",
+      "minor": "Minor",
+      "minorSeventh": "Minor 7",
+      "octave": "Oktaf",
+      "seventh": "Dominan 7",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Hapus kurva",
     "clearEnvelope": "Hapus selubung",
     "clearLane": "Hapus jalur ini",
@@ -699,9 +713,16 @@
     "deleteTakeConfirm": "Hanya ini cara sebuah take bisa hilang. Hapus?",
     "deleteTakeYes": "Hapus",
     "detachKata": "Lepaskan",
+    "deviation": "Rentang velocity",
     "drumKit": "Set drum",
     "fold": "Lipat ke tangga nada",
     "foldVoices": "Hanya suara terpakai",
+    "ghostClip": "{{clip}} — di {{track}}",
+    "ghostModes": {
+      "none": "Mati",
+      "rack": "Sisa pola"
+    },
+    "ghosts": "Not bayangan",
     "kata": "Kata",
     "keys": {
       "board": "Keyboard virtual",
@@ -744,6 +765,8 @@
     "saveKata": "Simpan sebagai Kata",
     "scale": "Tangga nada",
     "scaleKind": "Jenis tangga nada",
+    "scaleLock": "Kunci ke nada dasar",
+    "scaleLockWhy": "Setiap not yang kamu gambar atau mainkan jatuh di tangga nada sesi. Trek drum tidak pernah dipindah — di sana pitch adalah suara.",
     "shadowSize": "{{megabytes}} MB disimpan",
     "shadowTakes": "{{count}} take bayangan",
     "silence": "Senyapkan",
@@ -767,6 +790,8 @@
       "reverb": "Ruang"
     },
     "step": "{{voice}}, langkah {{step}}",
+    "strumDown": "Genjreng turun",
+    "strumUp": "Genjreng naik",
     "tabs": {
       "clip": "Klip",
       "rack": "Rak perangkat"
@@ -774,10 +799,17 @@
     "takeLane": "Take {{lane}}",
     "tool": "Alat",
     "tools": {
+      "arpeggiate": "Arpegio",
+      "chop": "Potong",
+      "chord": "Akor",
       "draw": "Gambar",
       "erase": "Hapus",
+      "flam": "Flam",
+      "glue": "Gabung",
+      "glueWhy": "Gabungkan not yang bersentuhan di pitch sama menjadi satu",
       "pencil": "Pensil",
-      "select": "Pilih"
+      "select": "Pilih",
+      "strum": "Genjreng"
     },
     "transform": "Transformasi",
     "transforms": {
@@ -864,10 +896,13 @@
     "arrangementCanvas": "Seret klip untuk memindahkannya, tepinya untuk memangkas, sudut atasnya untuk fade. Delete menghapus pilihan.",
     "audioEditor": "Seret untuk memilih rentang; Alt-seret untuk menggambar selubung gain. Tepinya memangkas, pegangan fade membentuk. Tak ada yang menyentuh berkasnya.",
     "automation": "Gambar kurva di sepanjang klip. Satu sapuan satu undo, dan bentuk yang digambar itulah yang terdengar.",
+    "bounce": "Ubah setiap klip MIDI terpilih menjadi audio. Undo mengembalikan semua not sekaligus.",
     "browserBack": "Kembali, dan dari folder akhirnya ke kategori.",
     "browserForward": "Maju ke folder terakhir yang kamu buka.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
+    "chanceLane": "Seberapa sering tiap not berbunyi. Tarik batangnya turun dan not itu mulai kadang diam — dan bar lagu yang sama selalu terdengar sama.",
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
+    "deviationLane": "Seberapa jauh velocity tiap not boleh menyimpang dari yang kamu gambar. Nol berarti tidak menyimpang.",
     "drumGrid": "Klik satu langkah untuk menaruh pukulan; seret untuk mengisi satu baris. Satu sapuan satu undo.",
     "editMenu": "Urungkan, ulangi, dan alat not.",
     "fileMenu": "Baru, buka, simpan, batalkan, dan proyek yang sedang kamu kerjakan.",
@@ -1060,6 +1095,25 @@
     "roomHint": "Sesi yang Anda bagikan dengan maksimal tiga produser lain.",
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
+  },
+  "patterns": {
+    "add": "Pola baru",
+    "addRow": "Tambah baris",
+    "chooseOne": "Pilih pola untuk melihat barisnya.",
+    "devices": "Perangkat",
+    "edit": "Sunting",
+    "moveUp": "Naikkan {{name}}",
+    "newName": "Pola {{number}}",
+    "noRows": "Belum ada baris. Tambahkan satu untuk memilih apa yang dimainkan pola ini.",
+    "none": "Belum ada pola. Buat satu untuk menyusun bagian yang bisa kamu tempatkan di mana saja.",
+    "open": "Buka pola",
+    "openRow": "Sunting {{name}}",
+    "plays": "Apa yang dimainkan {{name}}",
+    "reading": "Membaca pola…",
+    "removeNamed": "Hapus {{name}}",
+    "removeRow": "Hapus {{name}}",
+    "rename": "Ganti nama",
+    "rowEmpty": "Belum ada"
   },
   "places": {
     "audioEffects": "Efek Audio",
@@ -1379,10 +1433,14 @@
       "pointer": "Penunjuk"
     },
     "editor": {
+      "chanceLane": "Jalur peluang",
       "clearSelection": "Hapus pilihan",
       "delete": "Hapus yang dipilih",
+      "deviationLane": "Jalur rentang velocity",
       "duplicateAfter": "Gandakan setelahnya",
       "duplicateInPlace": "Gandakan di tempat",
+      "fold": "Lipat ke tangga nada",
+      "ghosts": "Not bayangan",
       "humanize": "Humanisasi not",
       "legato": "Legato",
       "moveDown": "Turun satu trek",
@@ -1395,7 +1453,8 @@
       "quantize": "Kuantisasi not",
       "reverseNotes": "Balik urutan not",
       "selectAll": "Pilih semua",
-      "toScale": "Pindahkan not ke tangga nada"
+      "toScale": "Pindahkan not ke tangga nada",
+      "velocityLane": "Jalur velocity"
     },
     "panel": {
       "editor": "Tampilkan atau sembunyikan Penyunting",
@@ -1536,24 +1595,5 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
-  },
-  "patterns": {
-    "add": "Pola baru",
-    "addRow": "Tambah baris",
-    "chooseOne": "Pilih pola untuk melihat barisnya.",
-    "devices": "Perangkat",
-    "edit": "Sunting",
-    "moveUp": "Naikkan {{name}}",
-    "newName": "Pola {{number}}",
-    "noRows": "Belum ada baris. Tambahkan satu untuk memilih apa yang dimainkan pola ini.",
-    "none": "Belum ada pola. Buat satu untuk menyusun bagian yang bisa kamu tempatkan di mana saja.",
-    "open": "Buka pola",
-    "openRow": "Sunting {{name}}",
-    "plays": "Apa yang dimainkan {{name}}",
-    "reading": "Membaca pola…",
-    "removeNamed": "Hapus {{name}}",
-    "removeRow": "Hapus {{name}}",
-    "rename": "Ganti nama",
-    "rowEmpty": "Belum ada"
   }
 }

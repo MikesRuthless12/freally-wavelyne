@@ -291,6 +291,30 @@ pub struct ProjectSettings {
     /// a refusal.
     #[serde(default)]
     pub scale: Scale,
+    /// ⛔⛔ **NOTHING MAY BE WRITTEN OUT OF KEY** — B5-9.
+    ///
+    /// ▶ **Owner, 2026-09-16:** *"can i have an option to have end users only be
+    /// able to play in keys with their midi keyboard or by drawing them in only
+    /// within the scale that they are in so that way they never get out of key
+    /// or scale?"*
+    ///
+    /// ⚠ **A PROJECT setting, not a preference**, and that is a decision. ▶ The
+    /// scale it locks to is already one, so putting the lock beside it keeps one
+    /// answer to *"what key is this session in, and is it enforced"* — and in a
+    /// room every peer writes under the same rule, which a per-machine
+    /// preference could not promise. A producer who wants it off for their own
+    /// part turns it off, and everybody sees that they did.
+    ///
+    /// ⛔⛔ **IT DOES NOT REACH A DRUM-KIT TRACK**, and that exception is not
+    /// optional: on a kit a pitch is a VOICE, so snapping one to the scale moves
+    /// the snare to wherever C is. See `editor::in_key`.
+    ///
+    /// ⚠ `serde(default)` — `false` — so every `.wavelyne` written before this
+    /// field opens exactly as it sounded. ▶ A migration that switched this ON
+    /// would silently rewrite the accidentals in somebody's finished song the
+    /// first time they touched it.
+    #[serde(default)]
+    pub scale_lock: bool,
     /// ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
     ///
     /// ▶ **`wavelyne_dsp::device::Context::seed` is documented as *"the project's
@@ -756,6 +780,78 @@ impl Project {
     #[must_use]
     pub fn track_count(&self) -> usize {
         self.tracks.len()
+    }
+
+    /// ⛔⛔ **WHERE A PITCH IS ALLOWED TO LAND** — B5-9.
+    ///
+    /// ▶ **Owner, 2026-09-16:** *"can i have an option to have end users only be
+    /// able to play in keys with their midi keyboard or by drawing them in only
+    /// within the scale that they are in so that way they never get out of key
+    /// or scale?"*
+    ///
+    /// # ⛔⛔ DERIVED HERE, NEVER PASSED IN
+    ///
+    /// ⚠ **No caller gets to say whether the lock is on.** ▶ This codebase has
+    /// already paid for the other shape — a consent passed as an argument is one
+    /// somebody gets wrong, and it was wrong in three places from one mistake.
+    /// ⛔ So a caller asks **this**, and this reads the project.
+    ///
+    /// # ⛔⛔ AND HERE IS EXACTLY WHICH DOORS ASK IT, BECAUSE THIS COMMENT USED
+    /// # TO CLAIM MORE THAN IT DELIVERED
+    ///
+    /// ⚠ **The first draft said *"every pitch that enters the model asks this"*
+    /// and named a peer's operation and a dropped `.mid` as the reason for the
+    /// design.** ▶ Neither asked. A doc that names the gaps as its own
+    /// justification and then leaves them open is the *declared number* failure
+    /// applied to a product rule — so the list is now exhaustive and honest:
+    ///
+    /// | asks | does not ask |
+    /// |---|---|
+    /// | a note drawn in the roll | a peer's operation arriving over the room |
+    /// | a note dragged in the roll | a dropped `.mid` file |
+    /// | a note **duplicated** in the roll | an audio clip transcribed to notes |
+    /// | every note transform | |
+    /// | a **recorded** take | |
+    ///
+    /// ⛔ **The three on the right are deliberate, not forgotten.** ▶ Coercing a
+    /// **peer's** operation would silently rewrite what they played and leave
+    /// the two machines holding different music; *refusing* it would make the
+    /// operation fail to apply and the room diverge. Neither is better than
+    /// letting their notes in and letting a producer run *Move to scale* over
+    /// them. ⚠ An **imported or transcribed** file is somebody else's
+    /// performance, and a lock a producer turned on to help them write is not a
+    /// reason to rewrite a file they just opened.
+    ///
+    /// ⚠ **`Project::apply` would be the one true funnel** — `check_note` is
+    /// already there, and the track is derivable from the source. It is not used
+    /// as one because of the peer case above, and that is the whole argument.
+    ///
+    /// # ⛔⛔ AND IT STOPS AT A DRUM KIT
+    ///
+    /// ⚠ **On a kit a pitch is a VOICE, not a note.** Snapping pitch 38 to the
+    /// nearest degree of C major moves the **snare** to wherever C is and
+    /// silences the lane the producer was writing. ▶ There is no key to be out
+    /// of on a drum track, so the lock does not reach one — the one thing about
+    /// this feature that would ruin a session, and the gate watches it.
+    #[must_use]
+    pub fn in_key(&self, track: TrackId, pitch: u8) -> u8 {
+        if !self.settings.scale_lock {
+            return pitch;
+        }
+        // ⛔⛔ **A TRACK THIS PROJECT DOES NOT HAVE FAILS SAFE — IT DOES NOT
+        // SNAP.** ▶ The exemption exists to protect drum lanes, and a track
+        // that cannot be found might be one: it is a race with a delete, a
+        // pattern with no placement yet, or a peer's operation arriving ahead
+        // of the track it names. ⚠ `is_some_and` would have snapped all three,
+        // which is moving somebody's pitch on the strength of not knowing. The
+        // honest failure is to leave it alone.
+        if self.track(track).is_none_or(|found| found.drum_kit) {
+            return pitch;
+        }
+        // ⛔ **The same arithmetic `ToScale` uses.** A second rounding rule
+        // would put a note a producer DREW and the same note after *Move to
+        // scale* on different degrees of one scale.
+        crate::transform::nearest_in_scale(pitch, &self.settings.scale)
     }
 
     /// One clip.
@@ -2996,6 +3092,26 @@ fn check_note(note: &Note) -> Result<(), ApplyError> {
             detail: format!("{}, and there are sixteen", note.channel),
         });
     }
+    // ⛔⛔ **B5-2's ARM, AND `project.rs` ALREADY WARNS WHY THIS MATTERS.** ▶ A
+    // missing validation arm is not a build failure — it compiles cleanly and
+    // refuses every edit at runtime, which was proved this phase by deleting
+    // the pattern arm and watching it happen. ⚠ A chance above 100 is a
+    // percentage that is not one, and it would arrive from a peer or a file.
+    if note.chance > crate::source::FULL_CHANCE {
+        return Err(ApplyError::OutOfRange {
+            what: "a chance".to_owned(),
+            detail: format!("{}, and a percentage stops at 100", note.chance),
+        });
+    }
+    // ⛔ **B5-3's arm.** ⚠ 127 rather than 126: the deviation is applied and
+    // then CLAMPED into 1..=127, so the widest honest window is the whole
+    // range. A tighter bound here would refuse a file that means "anything".
+    if note.velocity_deviation > 127 {
+        return Err(ApplyError::OutOfRange {
+            what: "a velocity deviation".to_owned(),
+            detail: format!("{}, and the range is 0..=127", note.velocity_deviation),
+        });
+    }
     Ok(())
 }
 
@@ -3193,6 +3309,19 @@ fn check_note_field(note: &Note, field: NoteField, value: &Value) -> Result<(), 
                 detail: format!("{channel}, and there are sixteen"),
             })?;
         }
+        (NoteField::Chance, Value::Int(chance)) => {
+            candidate.chance = u8::try_from(*chance).map_err(|_| ApplyError::OutOfRange {
+                what: "a chance".to_owned(),
+                detail: format!("{chance}, and a percentage stops at 100"),
+            })?;
+        }
+        (NoteField::VelocityDeviation, Value::Int(spread)) => {
+            candidate.velocity_deviation =
+                u8::try_from(*spread).map_err(|_| ApplyError::OutOfRange {
+                    what: "a velocity deviation".to_owned(),
+                    detail: format!("{spread}, and the range is 0..=127"),
+                })?;
+        }
         (field, value) => return Err(wrong(&format!("{field:?}"), value)),
     }
     // ⚠ Checked as a whole note rather than field by field, so a length change
@@ -3339,6 +3468,8 @@ fn write_note_field(note: &mut Note, field: NoteField, after: &Value) -> Value {
         NoteField::Pitch => byte(&mut note.pitch, after),
         NoteField::Velocity => byte(&mut note.velocity, after),
         NoteField::Channel => byte(&mut note.channel, after),
+        NoteField::Chance => byte(&mut note.chance, after),
+        NoteField::VelocityDeviation => byte(&mut note.velocity_deviation, after),
     }
 }
 

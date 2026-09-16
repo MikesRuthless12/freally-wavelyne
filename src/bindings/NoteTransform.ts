@@ -9,9 +9,18 @@
  */
 export type NoteTransform = { "do": "invert", 
 /**
- * The pitch to fold about.
+ * ⛔⛔ **`None` MEANS *THE LOWEST NOTE OF THE PATTERN BEING
+ * TRANSFORMED*, AND IT IS RESOLVED HERE RATHER THAN BY THE PANEL.**
+ *
+ * ▶ The roll used to send the lowest note of the **open clip**, and
+ * `TransformMany` then folded seven other patterns about that pitch —
+ * so inverting a lead clip about a bass clip's floor flattened whole
+ * patterns onto pitch 127, silently, from a control that looked like
+ * it did one thing. ⚠ An intent resolved into a value before the model
+ * can see how many patterns it applies to is the same mistake
+ * `Project::in_key` is written against, one layer up.
  */
-axis: number, } | { "do": "reverse" } | { "do": "stretch", 
+axis: number | null, } | { "do": "reverse" } | { "do": "stretch", 
 /**
  * How much. ⚠ Bounded — see `transform::MAX_STRETCH`.
  */
@@ -39,4 +48,28 @@ velocity: number,
 /**
  * ⛔ The seed. ⚠ The SAME seed gives the same notes everywhere.
  */
-seed: number, } | { "do": "toScale" };
+seed: number, } | { "do": "toScale" } | { "do": "arpeggiate", 
+/**
+ * How far apart the notes land, in ticks.
+ */
+step: number, } | { "do": "strum", 
+/**
+ * How far apart the attacks are. ⚠ **Negative strums downwards.**
+ */
+spread: number, } | { "do": "flam", 
+/**
+ * How far before, in ticks.
+ */
+before: number, } | { "do": "chop", 
+/**
+ * How long each piece is, in ticks.
+ */
+piece: number, } | { "do": "chord", 
+/**
+ * The semitones above each note. ⚠ `[0, 4, 7]` is a major triad.
+ */
+intervals: Array<number>, } | { "do": "glue", 
+/**
+ * How wide a gap still counts as touching, in ticks.
+ */
+gap: number, };

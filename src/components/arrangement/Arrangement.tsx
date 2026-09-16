@@ -51,6 +51,7 @@ import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
 import { ConvertBar } from './ConvertBar';
+import { bounceToAudio } from '../../state/convert';
 import { ExportBar } from './ExportBar';
 import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
@@ -105,6 +106,19 @@ export function Arrangement() {
   const tool = useArrangement((state) => state.tool);
   const zoom = useArrangement((state) => state.pixelsPerTick);
   const problem = useArrangement((state) => state.problem);
+  // ⛔⛔ **OWNER-D3 — THE WHOLE SELECTION, NOT A FILTERED ONE.**
+  //
+  // ▶ This used to reuse `selectedMidiClips`, which answers nothing below TWO
+  // clips — a threshold written for B5-8's transform semantics. So selecting a
+  // single MIDI clip made the Bounce button **disappear**, and a producer had to
+  // select a second one to bounce the first.
+  //
+  // ⚠ **And it must not filter by `content` here either**: `state.clips` holds
+  // only the visible window, so a selection scrolled off screen would silently
+  // shrink. ▶ The model already skips clips that hold audio and refuses when
+  // none hold notes — it is the only place that can see all of them.
+  const bounceSelection = useArrangement((state) => state.selection);
+  const bounceable = bounceSelection.length;
   /**
    * ⛔⛔ **IS THE VIEW FOLLOWING RIGHT NOW** — which is not the same question as
    * *did the producer switch following on*.
@@ -263,6 +277,36 @@ export function Arrangement() {
             </button>
           ))}
         </div>
+
+        {/* ⛔⛔ **BOUNCE THE SELECTION TO AUDIO** — OWNER-D3, owner 2026-09-16:
+            *"a button or something to automatically change all midi clips that
+            are selected into audio files all at once and only change them back
+            to their original midi clips with 'Undo'"*.
+
+            ⛔ **It REPLACES the notes**, which is what *"change them into"*
+            says; the right-click *Convert* keeps the older behaviour of putting
+            the audio beside them. ⚠ One operation, so one press of undo brings
+            every original back.
+
+            ⚠ **Hidden until something is selected**, rather than shown
+            disabled: a button that is always there and never works is one a
+            producer stops looking at. The count is on it, so the press is never
+            a surprise. */}
+        {bounceable > 0 && (
+          <button
+            type="button"
+            className="wavelyne-strip-button"
+            data-testid="arrangement-bounce"
+            aria-label={t('arrangement.bounce', { count: bounceable })}
+            title={t('arrangement.bounceWhy')}
+            data-hint={t('hints.bounce')}
+            onClick={() => {
+              void bounceToAudio(bounceSelection);
+            }}
+          >
+            {t('arrangement.bounce', { count: bounceable })}
+          </button>
+        )}
 
         <div className="wavelyne-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
           {/* ⚠ **`title` as well as `aria-label`**, like every other glyph

@@ -206,6 +206,8 @@ fn every_project_builder_reaches_the_project() {
             root: 2,
             kind: wavelyne_project::project::ScaleKind::Dorian,
         },
+        // ⚠ B5-9's lock, carried through the same whole-entity write.
+        scale_lock: true,
         // ⛔ The seed rides in the same whole-entity write, so a re-roll cannot
         // turn snapping off on its way past.
         seed: 0x0BAD_C0DE,

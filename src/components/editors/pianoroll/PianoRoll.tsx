@@ -40,6 +40,8 @@ import {
   zoomTicks,
 } from '../../../state/editor';
 
+import { silence, sound } from '../../../state/audition';
+
 import { paintRoll, readRollPalette, type RollPalette } from './draw';
 import {
   GUTTER_WIDTH,
@@ -118,6 +120,9 @@ export function PianoRoll() {
       width,
       height,
       notes: view.notes,
+      // ⛔ **B5-1.** ⚠ Straight off the view — the roll never assembles its own
+      // list of somebody else's notes. See `EditorView::ghosts`.
+      ghosts: view.ghosts,
       selection,
       scale: view.scale,
       lengthTicks: view.lengthTicks,
@@ -142,6 +147,16 @@ export function PianoRoll() {
       cancelAnimationFrame(handle);
     };
   }, [frame]);
+
+  // ⛔⛔ **B5-7: THE ROLL CLOSING IS THE FOURTH WAY A PRESS ENDS.**
+  //
+  // ▶ A producer can press a note and then have the panel taken out from under
+  // them — closing the clip, switching to the device rack, detaching the region
+  // into another window. No `pointerup` reaches a component that is gone, so
+  // without this the note sounds until its own length runs out. ⚠ It is the
+  // same reason the virtual keyboard sends its all-notes-off on unmount, and it
+  // is one line for the same class of bug.
+  useEffect(() => silence, []);
 
   // ⚠ The theme can change under it, and a canvas cannot read a custom
   // property after the fact — the palette is re-read rather than recomputed.
@@ -191,6 +206,20 @@ export function PianoRoll() {
 
     if (hit !== null) {
       selectNotes(afterClick(hit.note.id, selection, event.shiftKey));
+      // ⛔⛔ **B5-7 — the press sounds the note.** ▶ Owner, 2026-09-16: *"when
+      // you click a 'midi note' in the piano roll that it plays that clip until
+      // you let up or until the end of the note"*.
+      //
+      // ⚠ **The LEFT button only.** A right-click opens a menu and a middle
+      // press pans; a note sounding under either would be one a producer cannot
+      // connect to anything they did.
+      //
+      // ⚠ **Nothing here knows whether a drag is coming**, and it cannot: a
+      // drag is a press plus movement. So it sounds now and `onPointerMove`
+      // cuts it the moment the gesture latches — which is the owner's second
+      // instruction, *"if you start dragging the note up or down … it stops
+      // playing the midi note"*.
+      if (event.button === 0) sound(view.clip, hit.note.id);
     } else if (!event.shiftKey) {
       selectNotes([]);
     }
@@ -210,9 +239,18 @@ export function PianoRoll() {
     if (!gesture.current.active) return;
     const { x, y } = local(event);
     motion.current = gesture.current.move({ x, y });
+    // ⛔ **B5-7: a drag is not an audition.** ▶ Owner, 2026-09-16: *"if you
+    // start dragging the note up or down … it stops playing the midi note"*.
+    // ⚠ `dragging` is LATCHED by `PointerGesture`, so this fires once at the
+    // threshold and then keeps calling a `silence()` that has nothing to do.
+    if (motion.current?.dragging === true) silence();
   };
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    // ⛔ **B5-7 — *"until you let up"*.** ⚠ First thing in the handler, before
+    // any of the branches below can return early: a release that took an
+    // early-out would leave the note sounding for ever.
+    silence();
     const { x, y } = local(event);
     const ended = gesture.current.up({ x, y });
     motion.current = null;
@@ -322,6 +360,10 @@ export function PianoRoll() {
         // ⛔ A cancelled gesture changes nothing — the OS took the pointer.
         gesture.current.cancel();
         motion.current = null;
+        // ⛔ **The OS took the pointer, so no `pointerup` is coming.** Without
+        // this the note sounds until its own length runs out — and on a long
+        // note that is the stuck note B5-7's cap exists to bound.
+        silence();
       }}
       onWheel={onWheel}
     >

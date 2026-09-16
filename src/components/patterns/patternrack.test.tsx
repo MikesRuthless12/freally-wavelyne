@@ -131,7 +131,10 @@ describe('⛔ the pattern rack', () => {
       expect(asks.some((one) => one.name === 'editor_view')).toBe(true);
     });
     const ask = asks.find((one) => one.name === 'editor_view');
-    expect(ask?.args).toEqual({ clip: 'clip-1' });
+    // ⚠ **`ghostOf` rides along from B5-1**, and a clip OPENING always asks for
+    // none: `OPENING` resets the choice, so sending the store's current value
+    // would draw the previous clip's ghosts for one frame.
+    expect(ask?.args).toEqual({ clip: 'clip-1', ghostOf: { of: 'none' } });
   });
 
   it('⚠ a row with nothing in it cannot be opened', async () => {

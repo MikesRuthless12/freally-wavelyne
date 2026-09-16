@@ -6,6 +6,8 @@
     "tagline": "Bốn nhà sản xuất. Một phiên làm việc. Không chủ."
   },
   "arrangement": {
+    "bounceWhy": "Biến mọi clip MIDI đang chọn thành âm thanh. Hoàn tác đưa tất cả nốt trở lại chỉ với một lần.",
+    "bounce_other": "Bounce {{count}} đoạn",
     "canvas": "Dòng thời gian",
     "colourNumber": "Màu {{number}}",
     "colours": "Màu track",
@@ -665,6 +667,7 @@
     "ungroup": "Bỏ nhóm"
   },
   "editor": {
+    "acrossClips_other": "Trên {{count}} đoạn",
     "addCcLane": "Thêm làn",
     "asPianoRoll": "Dạng piano roll",
     "autoTools": {
@@ -689,8 +692,19 @@
     },
     "ccLane": "Làn bộ điều khiển {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "Xác suất",
     "chokeGroup": "Nhóm chặn tiếng",
     "chooseTake": "Dùng bản thu này",
+    "chords": {
+      "aug": "Tăng",
+      "dim": "Giảm",
+      "major": "Trưởng",
+      "minor": "Thứ",
+      "minorSeventh": "Bảy thứ",
+      "octave": "Quãng tám",
+      "seventh": "Bảy át",
+      "sus4": "Sus4"
+    },
     "clearAutomation": "Xoá đường cong",
     "clearEnvelope": "Xoá đường bao",
     "clearLane": "Xoá làn này",
@@ -699,9 +713,16 @@
     "deleteTakeConfirm": "Đây là cách duy nhất một bản thu bị mất. Xoá chứ?",
     "deleteTakeYes": "Xoá",
     "detachKata": "Tách ra",
+    "deviation": "Biên độ velocity",
     "drumKit": "Bộ trống",
     "fold": "Gập theo âm giai",
     "foldVoices": "Chỉ các tiếng đang dùng",
+    "ghostClip": "{{clip}} — trên {{track}}",
+    "ghostModes": {
+      "none": "Tắt",
+      "rack": "Phần còn lại của pattern"
+    },
+    "ghosts": "Nốt bóng mờ",
     "kata": "Kata",
     "keys": {
       "board": "Bàn phím ảo",
@@ -744,6 +765,8 @@
     "saveKata": "Lưu thành Kata",
     "scale": "Âm giai",
     "scaleKind": "Loại âm giai",
+    "scaleLock": "Khoá theo giọng",
+    "scaleLockWhy": "Mọi nốt bạn vẽ hoặc chơi đều rơi vào âm giai của phiên. Track trống không bao giờ bị dời — ở đó cao độ là một tiếng.",
     "shadowSize": "Giữ {{megabytes}} MB",
     "shadowTakes": "{{count}} bản thu ẩn",
     "silence": "Làm im lặng",
@@ -767,6 +790,8 @@
       "reverb": "Phòng"
     },
     "step": "{{voice}}, bước {{step}}",
+    "strumDown": "Quạt xuống",
+    "strumUp": "Quạt lên",
     "tabs": {
       "clip": "Đoạn",
       "rack": "Giá thiết bị"
@@ -774,10 +799,17 @@
     "takeLane": "Bản thu {{lane}}",
     "tool": "Công cụ",
     "tools": {
+      "arpeggiate": "Rải hợp âm",
+      "chop": "Cắt nhỏ",
+      "chord": "Hợp âm",
       "draw": "Vẽ",
       "erase": "Xoá",
+      "flam": "Nốt láy kép",
+      "glue": "Dán",
+      "glueWhy": "Gộp các nốt chạm nhau cùng cao độ thành một",
       "pencil": "Bút chì",
-      "select": "Chọn"
+      "select": "Chọn",
+      "strum": "Quạt chả"
     },
     "transform": "Biến đổi",
     "transforms": {
@@ -864,10 +896,13 @@
     "arrangementCanvas": "Kéo clip để di chuyển, kéo cạnh để cắt, kéo góc trên để fade. Delete xoá phần đang chọn.",
     "audioEditor": "Kéo để chọn một đoạn; Alt-kéo để vẽ đường bao khuếch đại. Các cạnh cắt gọn, tay cầm fade tạo hình. Không gì ở đây động vào tệp.",
     "automation": "Vẽ một đường cong trên clip. Một lượt kéo là một lần hoàn tác, và hình bạn vẽ chính là hình bạn nghe.",
+    "bounce": "Biến mọi clip MIDI đang chọn thành âm thanh. Hoàn tác đưa tất cả nốt trở lại chỉ với một lần.",
     "browserBack": "Lùi lại, và từ một thư mục cuối cùng về danh mục.",
     "browserForward": "Tiến vào thư mục bạn ở gần nhất.",
     "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
+    "chanceLane": "Mỗi nốt vang lên thường xuyên đến mức nào. Kéo cột xuống và nốt đó bắt đầu đôi khi im lặng — cùng một ô nhịp của bài luôn nghe như nhau.",
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
+    "deviationLane": "Velocity của mỗi nốt có thể lệch bao xa so với giá trị bạn vẽ. Bằng không thì không lệch.",
     "drumGrid": "Nhấp một bước để đặt tiếng gõ; kéo ngang để lấp đầy một hàng. Một lượt kéo là một lần hoàn tác.",
     "editMenu": "Hoàn tác, làm lại và các công cụ nốt.",
     "fileMenu": "Tạo mới, mở, lưu, hoàn tác và những dự án bạn đang làm.",
@@ -1060,6 +1095,25 @@
     "roomHint": "Phiên làm việc bạn chia sẻ với tối đa ba nhà sản xuất khác.",
     "settings": "Cài đặt",
     "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
+  },
+  "patterns": {
+    "add": "Pattern mới",
+    "addRow": "Thêm hàng",
+    "chooseOne": "Chọn một pattern để xem các hàng của nó.",
+    "devices": "Thiết bị",
+    "edit": "Sửa",
+    "moveUp": "Đưa {{name}} lên",
+    "newName": "Pattern {{number}}",
+    "noRows": "Chưa có hàng nào. Thêm một hàng để chọn pattern này chơi gì.",
+    "none": "Chưa có pattern nào. Tạo một cái để dựng phần nhạc bạn có thể đặt ở bất cứ đâu.",
+    "open": "Mở pattern",
+    "openRow": "Sửa {{name}}",
+    "plays": "{{name}} chơi gì",
+    "reading": "Đang đọc các pattern…",
+    "removeNamed": "Xoá {{name}}",
+    "removeRow": "Bỏ {{name}}",
+    "rename": "Đổi tên",
+    "rowEmpty": "Chưa có gì"
   },
   "places": {
     "audioEffects": "Hiệu ứng âm thanh",
@@ -1379,10 +1433,14 @@
       "pointer": "Con trỏ"
     },
     "editor": {
+      "chanceLane": "Làn xác suất",
       "clearSelection": "Bỏ chọn",
       "delete": "Xoá phần đã chọn",
+      "deviationLane": "Làn biên độ velocity",
       "duplicateAfter": "Nhân bản phía sau",
       "duplicateInPlace": "Nhân bản tại chỗ",
+      "fold": "Gập theo âm giai",
+      "ghosts": "Nốt bóng mờ",
       "humanize": "Nhân tính hoá các nốt",
       "legato": "Legato",
       "moveDown": "Xuống một track",
@@ -1395,7 +1453,8 @@
       "quantize": "Lượng tử hoá các nốt",
       "reverseNotes": "Đảo ngược các nốt",
       "selectAll": "Chọn tất cả",
-      "toScale": "Đưa các nốt về thang âm"
+      "toScale": "Đưa các nốt về thang âm",
+      "velocityLane": "Làn velocity"
     },
     "panel": {
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
@@ -1536,24 +1595,5 @@
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
-  },
-  "patterns": {
-    "add": "Pattern mới",
-    "addRow": "Thêm hàng",
-    "chooseOne": "Chọn một pattern để xem các hàng của nó.",
-    "devices": "Thiết bị",
-    "edit": "Sửa",
-    "moveUp": "Đưa {{name}} lên",
-    "newName": "Pattern {{number}}",
-    "noRows": "Chưa có hàng nào. Thêm một hàng để chọn pattern này chơi gì.",
-    "none": "Chưa có pattern nào. Tạo một cái để dựng phần nhạc bạn có thể đặt ở bất cứ đâu.",
-    "open": "Mở pattern",
-    "openRow": "Sửa {{name}}",
-    "plays": "{{name}} chơi gì",
-    "reading": "Đang đọc các pattern…",
-    "removeNamed": "Xoá {{name}}",
-    "removeRow": "Bỏ {{name}}",
-    "rename": "Đổi tên",
-    "rowEmpty": "Chưa có gì"
   }
 }

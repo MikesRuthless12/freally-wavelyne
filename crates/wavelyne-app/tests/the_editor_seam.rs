@@ -91,7 +91,8 @@ fn apply(project: &mut Project, edit: &EditorEdit, at: i64) {
 #[test]
 fn the_view_carries_the_notes_and_the_sessions_scale() {
     let (project, source, clip) = session();
-    let view = editor::view(&project, &clip).expect("a MIDI clip opens");
+    let view =
+        editor::view(&project, &clip, &editor::GhostSource::None).expect("a MIDI clip opens");
 
     assert_eq!(view.source_id, source.to_string());
     assert_eq!(view.notes.len(), 2);
@@ -134,7 +135,8 @@ fn an_audio_clip_is_refused_with_a_sentence_naming_the_other_editor() {
         2,
     );
 
-    let refused = editor::view(&project, &clip_of(&op)).expect_err("audio is not notes");
+    let refused = editor::view(&project, &clip_of(&op), &editor::GhostSource::None)
+        .expect_err("audio is not notes");
     assert!(
         refused.contains("audio"),
         "the sentence says what it is: {refused}"
@@ -173,7 +175,7 @@ fn drawing_a_chord_is_one_operation_and_one_undo_press() {
         },
         4,
     );
-    let view = editor::view(&project, &clip).expect("still opens");
+    let view = editor::view(&project, &clip, &editor::GhostSource::None).expect("still opens");
     assert_eq!(view.notes.len(), 5);
 }
 
@@ -196,7 +198,7 @@ fn a_note_drawn_off_the_end_of_the_keyboard_lands_at_the_end_of_it() {
         },
         4,
     );
-    let view = editor::view(&project, &clip).expect("still opens");
+    let view = editor::view(&project, &clip, &editor::GhostSource::None).expect("still opens");
     let fresh = view
         .notes
         .iter()
@@ -215,7 +217,7 @@ fn a_note_drawn_off_the_end_of_the_keyboard_lands_at_the_end_of_it() {
 #[test]
 fn notes_move_transpose_and_change_velocity_through_the_seam() {
     let (mut project, source, clip) = session();
-    let before = editor::view(&project, &clip).expect("opens");
+    let before = editor::view(&project, &clip, &editor::GhostSource::None).expect("opens");
     let first = before.notes[0].id.clone();
 
     apply(
@@ -252,7 +254,7 @@ fn notes_move_transpose_and_change_velocity_through_the_seam() {
         6,
     );
 
-    let after = editor::view(&project, &clip).expect("opens");
+    let after = editor::view(&project, &clip, &editor::GhostSource::None).expect("opens");
     let moved = after
         .notes
         .iter()
@@ -266,7 +268,7 @@ fn notes_move_transpose_and_change_velocity_through_the_seam() {
 #[test]
 fn removing_a_note_takes_it_out_of_the_view() {
     let (mut project, source, clip) = session();
-    let before = editor::view(&project, &clip).expect("opens");
+    let before = editor::view(&project, &clip, &editor::GhostSource::None).expect("opens");
     let doomed = before.notes[0].id.clone();
 
     apply(
@@ -277,7 +279,7 @@ fn removing_a_note_takes_it_out_of_the_view() {
         },
         4,
     );
-    let after = editor::view(&project, &clip).expect("opens");
+    let after = editor::view(&project, &clip, &editor::GhostSource::None).expect("opens");
     assert_eq!(after.notes.len(), 1);
     assert!(after.notes.iter().all(|note| note.id != doomed));
 }
@@ -315,7 +317,13 @@ fn the_scale_picker_writes_through_to_the_project() {
     assert_eq!(project.settings().scale.root, 9);
     assert_eq!(project.settings().scale.kind, ScaleKind::Minor);
     // ⚠ And the view reports it, so the roll draws what the project says.
-    assert_eq!(editor::view(&project, &clip).expect("opens").scale.root, 9);
+    assert_eq!(
+        editor::view(&project, &clip, &editor::GhostSource::None)
+            .expect("opens")
+            .scale
+            .root,
+        9
+    );
     // ⛔ The rest survived: a whole-entity write that dropped the snap grid
     // would be a scale picker that turned snapping off on its way past.
     assert_eq!(project.settings().snap_ticks, 480);
@@ -340,7 +348,8 @@ fn a_root_outside_an_octave_wraps_rather_than_being_refused() {
 #[test]
 fn an_identifier_that_is_not_one_is_refused_with_a_sentence() {
     let (project, _, _) = session();
-    let refused = editor::view(&project, "not-a-clip").expect_err("refused");
+    let refused =
+        editor::view(&project, "not-a-clip", &editor::GhostSource::None).expect_err("refused");
     assert!(refused.contains("identifier"), "{refused}");
 
     let bad = editor::gesture(
@@ -376,7 +385,7 @@ fn a_transform_over_the_whole_pattern_is_one_operation() {
         &EditorEdit::Transform {
             source: source.to_string(),
             notes: Vec::new(),
-            transform: NoteTransform::Invert { axis: 60 },
+            transform: NoteTransform::Invert { axis: Some(60) },
         },
     ) {
         Ok(gesture) => gesture,
@@ -426,7 +435,7 @@ fn a_transform_over_a_selection_leaves_the_rest_alone() {
         &EditorEdit::Transform {
             source: source.to_string(),
             notes: vec![second.to_string()],
-            transform: NoteTransform::Invert { axis: 60 },
+            transform: NoteTransform::Invert { axis: Some(60) },
         },
         4,
     );
@@ -562,7 +571,7 @@ fn a_transform_over_an_empty_pattern_is_refused_rather_than_committing_nothing()
 
 /// The track a clip sits on. ⚠ Read from the view, which is the seam's answer.
 fn track_of(project: &Project, clip: &str) -> String {
-    match editor::view(project, clip) {
+    match editor::view(project, clip, &editor::GhostSource::None) {
         Ok(view) => view.track,
         Err(error) => panic!("the clip did not open: {error}"),
     }
@@ -574,7 +583,7 @@ fn a_track_becomes_a_drum_kit_through_the_editor_and_the_view_says_so() {
     // and this is the only assertion that a producer can turn it on.
     let (mut project, _, clip) = session();
     let track = track_of(&project, &clip);
-    assert!(!editor::view(&project, &clip)
+    assert!(!editor::view(&project, &clip, &editor::GhostSource::None)
         .map(|view| view.drum_kit)
         .unwrap_or(true));
 
@@ -586,7 +595,7 @@ fn a_track_becomes_a_drum_kit_through_the_editor_and_the_view_says_so() {
         },
         4,
     );
-    match editor::view(&project, &clip) {
+    match editor::view(&project, &clip, &editor::GhostSource::None) {
         Ok(view) => assert!(view.drum_kit),
         Err(error) => panic!("{error}"),
     }
@@ -607,7 +616,7 @@ fn a_lane_written_through_the_editor_comes_back_in_the_view() {
         },
         4,
     );
-    let view = match editor::view(&project, &clip) {
+    let view = match editor::view(&project, &clip, &editor::GhostSource::None) {
         Ok(view) => view,
         Err(error) => panic!("{error}"),
     };
@@ -638,7 +647,7 @@ fn removing_a_lane_takes_it_back_out_of_the_view() {
         &EditorEdit::RemoveDrumLane { track, pitch: 42 },
         5,
     );
-    match editor::view(&project, &clip) {
+    match editor::view(&project, &clip, &editor::GhostSource::None) {
         Ok(view) => assert!(view.drum_lanes.is_empty()),
         Err(error) => panic!("{error}"),
     }
@@ -689,10 +698,188 @@ fn the_view_names_the_track_so_a_kit_edit_can_address_it() {
     // track on the view, every kit control would have to look it up itself —
     // which is a second answer to "which track is this".
     let (project, _, clip) = session();
-    let view = match editor::view(&project, &clip) {
+    let view = match editor::view(&project, &clip, &editor::GhostSource::None) {
         Ok(view) => view,
         Err(error) => panic!("{error}"),
     };
     assert!(!view.track.is_empty());
     assert!(wavelyne_project::TrackId::parse(&view.track).is_some());
+}
+
+#[test]
+fn glue_takes_the_swallowed_notes_out_of_the_pattern() {
+    // ⛔⛔ **THE HALF `write_notes` COULD NOT DO, ASSERTED AT THE SEAM** — B5-6.
+    //
+    // ▶ `the_note_tools.rs` proves `transform::glue` answers one note; this
+    // proves the pattern actually ENDS UP with one. ⚠ A gesture built with
+    // `write_notes` would answer the glued note and leave the swallowed ones
+    // exactly where they were — so the producer would see one long note lying
+    // on top of two short ones, all three sounding.
+    let (mut project, source, _) = session();
+    apply(
+        &mut project,
+        &EditorEdit::AddNotes {
+            source: source.to_string(),
+            notes: vec![
+                NewNote {
+                    start_tick: 0,
+                    length_ticks: 480,
+                    pitch: 72,
+                    velocity: 100,
+                },
+                NewNote {
+                    start_tick: 480,
+                    length_ticks: 480,
+                    pitch: 72,
+                    velocity: 100,
+                },
+            ],
+        },
+        10,
+    );
+    let before = match project.midi_source(source) {
+        Some(found) => found.notes.len(),
+        None => panic!("the pattern is gone"),
+    };
+
+    // ⚠ The two notes on pitch 72 only — the fixture's own two notes must be
+    // left alone, which is the second thing this asserts. ⛔ Gathered BEFORE
+    // the call, so the read does not overlap the commit's mutable borrow.
+    let theirs = gathered(&project, source, 72);
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: theirs,
+            transform: NoteTransform::Glue { gap: 0 },
+        },
+        11,
+    );
+
+    let after = match project.midi_source(source) {
+        Some(found) => found,
+        None => panic!("the pattern is gone"),
+    };
+    assert_eq!(
+        after.notes.len(),
+        before - 1,
+        "glue did not remove the note it swallowed",
+    );
+    let glued: Vec<(u64, u64)> = after
+        .notes_in_time_order()
+        .iter()
+        .filter(|note| note.pitch == 72)
+        .map(|note| (note.start_tick, note.length_ticks))
+        .collect();
+    assert_eq!(glued, vec![(0, 960)]);
+}
+
+#[test]
+fn a_tool_can_never_remove_a_note_the_producer_did_not_select() {
+    // ⛔⛔ **THE GUARD ON `replace_notes`, AND IT IS A SAFETY PROPERTY.** ▶ The
+    // seam works out what to remove by comparing the transform's answer against
+    // what it was GIVEN — so the only notes that can disappear are ones that
+    // were in the selection. ⚠ Without that, a tool with a bug could take out
+    // notes elsewhere in a pattern that may be playing in thirty other places.
+    let (mut project, source, _) = session();
+    apply(
+        &mut project,
+        &EditorEdit::AddNotes {
+            source: source.to_string(),
+            notes: vec![
+                NewNote {
+                    start_tick: 0,
+                    length_ticks: 480,
+                    pitch: 72,
+                    velocity: 100,
+                },
+                NewNote {
+                    start_tick: 480,
+                    length_ticks: 480,
+                    pitch: 72,
+                    velocity: 100,
+                },
+            ],
+        },
+        10,
+    );
+    let untouched: Vec<u8> = match project.midi_source(source) {
+        Some(found) => found
+            .notes_in_time_order()
+            .iter()
+            .filter(|note| note.pitch != 72)
+            .map(|note| note.pitch)
+            .collect(),
+        None => panic!("the pattern is gone"),
+    };
+
+    let theirs = gathered(&project, source, 72);
+    apply(
+        &mut project,
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: theirs,
+            transform: NoteTransform::Glue { gap: 0 },
+        },
+        11,
+    );
+
+    let left: Vec<u8> = match project.midi_source(source) {
+        Some(found) => found
+            .notes_in_time_order()
+            .iter()
+            .filter(|note| note.pitch != 72)
+            .map(|note| note.pitch)
+            .collect(),
+        None => panic!("the pattern is gone"),
+    };
+    assert_eq!(
+        left, untouched,
+        "a tool removed notes outside the selection"
+    );
+}
+
+#[test]
+fn a_chord_stamp_is_one_undoable_operation() {
+    // ⛔ **One gesture, however many notes it made.** ▶ A stamp that committed
+    // a note at a time would need three presses of undo to take back one press
+    // of the control, and the producer would watch their chord come apart.
+    let (project, source, _) = session();
+    // ⚠ **The GESTURE is inspected rather than the undo stack**, because "one
+    // operation" is exactly what a gesture is: one `OpKind` and however many
+    // edits. ▶ A stamp that committed a note at a time would need three presses
+    // of undo to take back one press of the control, and the producer would
+    // watch their chord come apart.
+    let (kind, edits) = match editor::gesture(
+        &project,
+        AuthorId::nil(),
+        &EditorEdit::Transform {
+            source: source.to_string(),
+            notes: Vec::new(),
+            transform: NoteTransform::Chord {
+                intervals: vec![0, 4, 7],
+            },
+        },
+    ) {
+        Ok(gesture) => gesture,
+        Err(why) => panic!("the chord stamp was refused: {why}"),
+    };
+    assert_eq!(kind, wavelyne_project::OpKind::EditNotes);
+    // ⚠ The fixture has two notes, and each becomes a triad: six writes, and
+    // nothing removed.
+    assert_eq!(edits.len(), 6);
+}
+
+/// The ids of every note on one pitch. ⚠ A helper, so a case can name the
+/// notes it means without knowing what the fixture called them.
+fn gathered(project: &Project, source: MidiSourceId, pitch: u8) -> Vec<String> {
+    match project.midi_source(source) {
+        Some(found) => found
+            .notes_in_time_order()
+            .iter()
+            .filter(|note| note.pitch == pitch)
+            .map(|note| note.id.to_string())
+            .collect(),
+        None => panic!("the pattern is gone"),
+    }
 }

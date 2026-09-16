@@ -6,6 +6,8 @@
     "tagline": "4人のプロデューサー、ひとつのセッション、主なし。"
   },
   "arrangement": {
+    "bounceWhy": "選択したすべての MIDI クリップをオーディオにします。取り消せばノートが一度に戻ります。",
+    "bounce_other": "{{count}} クリップ をバウンス",
     "canvas": "タイムライン",
     "colourNumber": "色 {{number}}",
     "colours": "トラックの色",
@@ -665,6 +667,7 @@
     "ungroup": "グループ解除"
   },
   "editor": {
+    "acrossClips_other": "{{count}} クリップ に適用",
     "addCcLane": "レーンを追加",
     "asPianoRoll": "ピアノロールで表示",
     "autoTools": {
@@ -689,8 +692,19 @@
     },
     "ccLane": "コントローラーレーン {{controller}}",
     "ccNumbered": "CC {{controller}}",
+    "chance": "確率",
     "chokeGroup": "チョークグループ",
     "chooseTake": "このテイクを使う",
+    "chords": {
+      "aug": "オーギュメント",
+      "dim": "ディミニッシュ",
+      "major": "メジャー",
+      "minor": "マイナー",
+      "minorSeventh": "マイナー7th",
+      "octave": "オクターブ",
+      "seventh": "ドミナント7th",
+      "sus4": "サス4"
+    },
     "clearAutomation": "カーブを消去",
     "clearEnvelope": "エンベロープを消去",
     "clearLane": "このレーンを消去",
@@ -699,9 +713,16 @@
     "deleteTakeConfirm": "テイクが失われるのはこの操作だけです。削除しますか？",
     "deleteTakeYes": "削除する",
     "detachKata": "切り離す",
+    "deviation": "ベロシティ幅",
     "drumKit": "ドラムキット",
     "fold": "スケールに折りたたむ",
     "foldVoices": "使用中の音色のみ",
+    "ghostClip": "{{track}} の {{clip}}",
+    "ghostModes": {
+      "none": "オフ",
+      "rack": "パターンの他の行"
+    },
+    "ghosts": "ゴーストノート",
     "kata": "型",
     "keys": {
       "board": "バーチャルキーボード",
@@ -744,6 +765,8 @@
     "saveKata": "型として保存",
     "scale": "スケール",
     "scaleKind": "スケールの種類",
+    "scaleLock": "キーにロック",
+    "scaleLockWhy": "描いた音も弾いた音もセッションのスケールに収まります。ドラムトラックは決して動きません — そこではピッチは音色です。",
     "shadowSize": "{{megabytes}} MB 保持",
     "shadowTakes": "シャドウテイク {{count}} 件",
     "silence": "無音にする",
@@ -767,6 +790,8 @@
       "reverb": "ルーム"
     },
     "step": "{{voice}}、ステップ {{step}}",
+    "strumDown": "下へストラム",
+    "strumUp": "上へストラム",
     "tabs": {
       "clip": "クリップ",
       "rack": "デバイスラック"
@@ -774,10 +799,17 @@
     "takeLane": "テイク {{lane}}",
     "tool": "ツール",
     "tools": {
+      "arpeggiate": "アルペジオ",
+      "chop": "分割",
+      "chord": "コード",
       "draw": "描画",
       "erase": "消去",
+      "flam": "フラム",
+      "glue": "結合",
+      "glueWhy": "同じ音程で接しているノートをひとつにまとめます",
       "pencil": "ペン",
-      "select": "選択"
+      "select": "選択",
+      "strum": "ストラム"
     },
     "transform": "変形",
     "transforms": {
@@ -864,10 +896,13 @@
     "arrangementCanvas": "クリップをドラッグで移動、端でトリム、上の角でフェード。Delete で選択を削除します。",
     "audioEditor": "ドラッグで範囲を選択、Alt ドラッグでゲインエンベロープを描きます。端はトリム、フェードハンドルは形を作ります。ファイルには一切触れません。",
     "automation": "クリップ全体にカーブを描きます。ひと筆で取り消し一回、描いた形がそのまま聞こえます。",
+    "bounce": "選択したすべての MIDI クリップをオーディオにします。取り消せばノートが一度に戻ります。",
     "browserBack": "戻ります。フォルダーからは最終的にカテゴリーへ。",
     "browserForward": "最後に開いていたフォルダーへ進みます。",
     "ccLane": "フレーズ全体にコントローラーカーブを描きます。ひと筆で取り消し一回です。",
+    "chanceLane": "各ノートが鳴る頻度です。バーを下げるとそのノートは時々鳴らなくなります。曲の同じ小節はいつも同じように鳴ります。",
     "comp": "テイクの上をドラッグすると、その小節でそのテイクが選ばれます。何も切り詰められず、取り消し一回で戻せます。",
+    "deviationLane": "各ノートのベロシティが描いた値からどれだけ振れるかです。ゼロなら振れません。",
     "drumGrid": "ステップをクリックしてヒットを置き、横にドラッグして一列を埋めます。ひと筆で取り消し一回です。",
     "editMenu": "元に戻す、やり直す、ノートのツール。",
     "fileMenu": "新規、開く、保存、元に戻す、そして作業中のプロジェクト。",
@@ -1060,6 +1095,25 @@
     "roomHint": "最大 3 人の他のプロデューサーと共有しているセッションです。",
     "settings": "設定",
     "tooNarrow": "ウィンドウの幅が {{region}} には足りません"
+  },
+  "patterns": {
+    "add": "新しいパターン",
+    "addRow": "行を追加",
+    "chooseOne": "行を見るにはパターンを選んでください。",
+    "devices": "デバイス",
+    "edit": "編集",
+    "moveUp": "{{name}} を上へ",
+    "newName": "パターン {{number}}",
+    "noRows": "まだ行がありません。このパターンが何を鳴らすか選ぶには行を追加してください。",
+    "none": "まだパターンがありません。どこにでも置けるパートを組むために作成してください。",
+    "open": "パターンを開く",
+    "openRow": "{{name}} を編集",
+    "plays": "{{name}} が鳴らすもの",
+    "reading": "パターンを読み込んでいます…",
+    "removeNamed": "{{name}} を削除",
+    "removeRow": "{{name}} を外す",
+    "rename": "名前を変更",
+    "rowEmpty": "まだ何もありません"
   },
   "places": {
     "audioEffects": "オーディオエフェクト",
@@ -1379,10 +1433,14 @@
       "pointer": "ポインター"
     },
     "editor": {
+      "chanceLane": "確率レーン",
       "clearSelection": "選択を解除",
       "delete": "選択したものを削除",
+      "deviationLane": "ベロシティ幅レーン",
       "duplicateAfter": "後ろに複製",
       "duplicateInPlace": "その場に複製",
+      "fold": "スケールに折りたたむ",
+      "ghosts": "ゴーストノート",
       "humanize": "ノートをヒューマナイズ",
       "legato": "レガート",
       "moveDown": "一つ下のトラックへ",
@@ -1395,7 +1453,8 @@
       "quantize": "ノートをクオンタイズ",
       "reverseNotes": "ノートを逆順に",
       "selectAll": "すべてを選択",
-      "toScale": "ノートをスケールに合わせる"
+      "toScale": "ノートをスケールに合わせる",
+      "velocityLane": "ベロシティレーン"
     },
     "panel": {
       "editor": "エディターの表示を切り替え",
@@ -1536,24 +1595,5 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "元のサイズに戻す"
-  },
-  "patterns": {
-    "add": "新しいパターン",
-    "addRow": "行を追加",
-    "chooseOne": "行を見るにはパターンを選んでください。",
-    "devices": "デバイス",
-    "edit": "編集",
-    "moveUp": "{{name}} を上へ",
-    "newName": "パターン {{number}}",
-    "noRows": "まだ行がありません。このパターンが何を鳴らすか選ぶには行を追加してください。",
-    "none": "まだパターンがありません。どこにでも置けるパートを組むために作成してください。",
-    "open": "パターンを開く",
-    "openRow": "{{name}} を編集",
-    "plays": "{{name}} が鳴らすもの",
-    "reading": "パターンを読み込んでいます…",
-    "removeNamed": "{{name}} を削除",
-    "removeRow": "{{name}} を外す",
-    "rename": "名前を変更",
-    "rowEmpty": "まだ何もありません"
   }
 }

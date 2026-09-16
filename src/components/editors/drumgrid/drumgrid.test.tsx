@@ -17,6 +17,8 @@ import { DrumGrid } from './DrumGrid';
 import { GM_NAMES, laneName, noteInCell, rowsOf, stepTick } from './layout';
 import { resetEditorForTest, useEditor } from '../../../state/editor';
 
+import { emptyClip, fixtureNote } from '../../../test/editor';
+
 const sent: unknown[] = [];
 
 vi.mock('../../../lib/backend', () => ({
@@ -39,25 +41,18 @@ const PPQ = 960;
 function open(over: Partial<EditorView> = {}): void {
   useEditor.setState({
     view: {
-      clip: 'clip-1',
-      sourceId: 'pattern-1',
-      name: 'Beat',
-      lengthTicks: PPQ * 4,
-      windowStartTick: 0,
-      windowLengthTicks: PPQ * 4,
-      looping: false,
-      resolved: [],
-      ppq: PPQ,
-      scale: { root: 0, kind: 'chromatic' },
-      notes: [],
-      ccLanes: [],
-      truncated: false,
-      track: 'track-1',
-      drumKit: true,
-      drumLanes: [],
-      automation: [],
-      automationMode: 'read',
-      katas: [],
+      ...emptyClip({
+        clip: 'clip-1',
+        sourceId: 'pattern-1',
+        name: 'Beat',
+        lengthTicks: PPQ * 4,
+        windowLengthTicks: PPQ * 4,
+        ppq: PPQ,
+        notes: [],
+        track: 'track-1',
+        drumKit: true,
+        drumLanes: [],
+      }),
       ...over,
     },
     selection: [],
@@ -67,8 +62,10 @@ function open(over: Partial<EditorView> = {}): void {
   });
 }
 
+// ⚠ **The shared fixture**, given this file's positional shape — see
+// `src/test/editor.ts`.
 function note(id: string, startTick: number, pitch: number, velocity = 100) {
-  return { id, startTick, lengthTicks: 240, pitch, velocity };
+  return fixtureNote({ id, startTick, lengthTicks: 240, pitch, velocity });
 }
 
 describe("the grid's geometry", () => {
