@@ -116,10 +116,14 @@ id_type!(NoteId, "a note inside a `MidiSource`");
 id_type!(AudioSourceId, "a set of samples that clips point at");
 id_type!(
     MidiSourceId,
-    "a pattern — the notes that MIDI clips point at"
+    // ⚠ **Called "a pattern" until OWNER-B3**, which was this codebase using
+    // the word loosely for reusable material. A producer calls this "the notes";
+    // what they call a pattern is `pattern::Pattern` — the rack with rows in it.
+    "the notes that MIDI clips point at — one row of a pattern plays one"
 );
 id_type!(DeviceId, "one device in a chain");
 id_type!(KataId, "a saved automation shape — TASK-062, FR-023");
+id_type!(PatternId, "a named rack of rows — OWNER-B3");
 id_type!(BranchId, "one fork of the session — TASK-063, FR-024");
 id_type!(
     LyricTrackId,

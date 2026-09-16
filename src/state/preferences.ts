@@ -54,7 +54,7 @@ import type { ThemeChoice } from './theme';
 //
 // ⚠ `readFlags` defaults any key it does not know, so a saved preferences
 // file still carrying `generators: true` reads fine and simply drops it.
-export const PANEL_IDS = ['explorer', 'editor', 'mixer', 'room'] as const;
+export const PANEL_IDS = ['explorer', 'patterns', 'editor', 'mixer', 'room'] as const;
 
 /** One of Wavelyne's togglable regions. */
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -464,7 +464,14 @@ export const DEFAULTS: Preferences = {
   // which is what somebody who has never opened Settings expects.
   theme: 'system',
   locale: null,
-  panels: { explorer: true, editor: true, mixer: true, room: true },
+  // ⚠ **Every region opens showing, the rack included.** ▶ It was `false` for
+  // one CI run on a width argument — a fifth region takes room from the
+  // arrangement — and `panel-buttons.spec`'s *"every region opens showing, so
+  // every button opens lit"* is the product's own rule, stated as a gate. ⛔ A
+  // feature the owner asked for by name is not one to hide behind a button they
+  // have to find; `Region` already collapses below the design width, which is
+  // the mechanism that answers the width argument.
+  panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
   // value before the backend has been asked — and `an export default the

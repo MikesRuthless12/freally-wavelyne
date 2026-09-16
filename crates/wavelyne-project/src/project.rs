@@ -407,6 +407,16 @@ pub struct Project {
     /// ⚠ `serde(default)` so a `.wavelyne` written before it opens.
     #[serde(default)]
     katas: Vec<crate::kata::Kata>,
+    /// ⛔⛔ **THE PATTERN RACKS** — OWNER-B3.
+    ///
+    /// ⛔ **On the PROJECT, not on a track.** A pattern names rows across many
+    /// tracks — that is what it is — so it cannot live inside one of them. The
+    /// same argument [`Self::katas`] makes one field above.
+    ///
+    /// ⚠ `serde(default)` so every `.wavelyne` written before this opens, and
+    /// opens with no patterns rather than refusing.
+    #[serde(default)]
+    patterns: Vec<crate::pattern::Pattern>,
     /// ⛔ **The lyric sheets** — TASK-118, FR-025, § F-14.
     ///
     /// ⛔ **On the PROJECT, not on a track**, for the reason the Katas are. A
@@ -622,6 +632,7 @@ impl Project {
             master_chain: DeviceChain::default(),
             scenes: Vec::new(),
             katas: Vec::new(),
+            patterns: Vec::new(),
             lyrics: Vec::new(),
             branches: Vec::new(),
             settings: ProjectSettings::default(),
@@ -943,6 +954,18 @@ impl Project {
     #[must_use]
     pub fn katas(&self) -> &[crate::kata::Kata] {
         &self.katas
+    }
+
+    /// ⛔ **Every pattern, in the order they were made** — OWNER-B3.
+    #[must_use]
+    pub fn patterns(&self) -> &[crate::pattern::Pattern] {
+        &self.patterns
+    }
+
+    /// One pattern, by id.
+    #[must_use]
+    pub fn pattern(&self, id: crate::id::PatternId) -> Option<&crate::pattern::Pattern> {
+        self.patterns.iter().find(|found| found.id == id)
     }
 
     /// ⛔ **How many stamps refer to one Kata** — § F-12's delete guard.
@@ -1565,6 +1588,36 @@ impl Project {
                 previous.map_or(Value::Absent, |branch| Value::Branch(Box::new(branch)))
             }
 
+            // ⛔⛔ **A PATTERN — a whole-object write, like a Kata** — OWNER-B3.
+            //
+            // ▶ `Value::Pattern` writes or replaces it; anything else removes
+            // it. ⚠ The `before` is reconciled from what was actually displaced,
+            // exactly as every other target here, so an undo lands on the rack
+            // that was really there rather than on one a builder guessed.
+            Target::Pattern { id } => {
+                let at = self.patterns.iter().position(|found| found.id == *id);
+                let previous = at.map(|index| self.patterns[index].clone());
+
+                match &edit.after {
+                    Value::Pattern(pattern) => {
+                        let fresh = (**pattern).clone();
+                        match at {
+                            Some(index) => self.patterns[index] = fresh,
+                            // ⚠ Appended rather than sorted: a producer's
+                            // patterns are listed in the order they made them,
+                            // which is the order they remember.
+                            None => self.patterns.push(fresh),
+                        }
+                    }
+                    _ => {
+                        if let Some(index) = at {
+                            self.patterns.remove(index);
+                        }
+                    }
+                }
+
+                previous.map_or(Value::Absent, |was| Value::Pattern(Box::new(was)))
+            }
             Target::Kata { id } => {
                 let at = self.katas.iter().position(|kata| kata.id == *id);
                 let previous = at.map(|index| self.katas[index].clone());
@@ -1915,7 +1968,7 @@ struct Staged<'a> {
     /// clip — trimming one this same operation just added has to measure against
     /// the length it was added with.
     clips: BTreeMap<ClipId, Option<Box<Clip>>>,
-    /// Patterns this operation adds (`true`) or removes (`false`).
+    /// Note material this operation adds (`true`) or removes (`false`).
     midi_sources: BTreeMap<MidiSourceId, bool>,
     /// Sample sets this operation adds (`true`) or removes (`false`).
     audio_sources: BTreeMap<AudioSourceId, bool>,
@@ -2389,6 +2442,41 @@ impl<'a> Staged<'a> {
                 Ok(())
             }
 
+            // ⛔⛔ **AND THIS ARM IS NOT COMPILE-ENFORCED EITHER** — see the
+            // `Target::Lyrics` note below, which is the same warning and was
+            // written after it had already happened once. ▶ Without this arm the
+            // outer match falls through to `WrongValue` and **every pattern edit
+            // is refused at runtime** with the model, the commands and the panel
+            // all correct and all building. ⚠ `pattern_rack.rs` commits through
+            // `Project::commit` for exactly that reason.
+            (Target::Pattern { id }, Value::Pattern(pattern)) => {
+                // ⛔ **The rack's own id must match where it lands**, for the
+                // reason a Kata's must: otherwise a hostile file leaves a pattern
+                // nothing can address, and a producer sees a rack no gesture
+                // reaches.
+                check_identity(*id, pattern.id, "pattern")?;
+                check_name(&pattern.name)?;
+                if !crate::pattern::is_valid(pattern) {
+                    return Err(ApplyError::OutOfRange {
+                        what: "a pattern".to_owned(),
+                        detail: "it has too many rows, or two rows for one track".to_owned(),
+                    });
+                }
+                // ⛔⛔ **EVERY ROW MUST NAME A TRACK THIS PROJECT HAS.** ▶ A
+                // dangling row is a rack that draws a device chain belonging to
+                // nothing, and the clip it points at would play into silence. ⚠
+                // Checked against `Staged`, so a pattern committed in the same
+                // gesture as the track it names is legal — the rule `Staged`
+                // exists for, and the bug it was added to fix.
+                for row in &pattern.rows {
+                    self.require_track(row.track)?;
+                    if let Some(clip) = row.clip {
+                        self.require_clip(clip)?;
+                    }
+                }
+                Ok(())
+            }
+
             (Target::Kata { id }, Value::Kata(kata)) => {
                 // ⛔ **The shape's own id must match where it lands**, for the
                 // reason a track's must: otherwise a hostile file leaves a Kata
@@ -2780,6 +2868,7 @@ fn value_name(value: &Value) -> &'static str {
         Value::Text(_) => "text",
         Value::Ticks(_) => "a tick position",
         Value::Track(_) => "a track",
+        Value::Pattern(_) => "a pattern",
         Value::Clip(_) => "a clip",
         Value::Note(_) => "a note",
         Value::CcLane(_) => "a controller lane",

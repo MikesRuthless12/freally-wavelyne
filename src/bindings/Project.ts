@@ -12,6 +12,7 @@ import type { Marker } from "./Marker";
 import type { MidiSource } from "./MidiSource";
 import type { MidiSourceId } from "./MidiSourceId";
 import type { OperationLog } from "./OperationLog";
+import type { Pattern } from "./Pattern";
 import type { ProjectId } from "./ProjectId";
 import type { ProjectSettings } from "./ProjectSettings";
 import type { Scene } from "./Scene";
@@ -34,6 +35,17 @@ export type Project = { schemaVersion: number, id: ProjectId, name: string, crea
  * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 katas: Array<Kata>, 
+/**
+ * ⛔⛔ **THE PATTERN RACKS** — OWNER-B3.
+ *
+ * ⛔ **On the PROJECT, not on a track.** A pattern names rows across many
+ * tracks — that is what it is — so it cannot live inside one of them. The
+ * same argument [`Self::katas`] makes one field above.
+ *
+ * ⚠ `serde(default)` so every `.wavelyne` written before this opens, and
+ * opens with no patterns rather than refusing.
+ */
+patterns: Array<Pattern>, 
 /**
  * ⛔ **The lyric sheets** — TASK-118, FR-025, § F-14.
  *

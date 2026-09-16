@@ -1054,6 +1054,8 @@
     "group": "Bảng điều khiển",
     "mixer": "Bàn trộn",
     "mixerHint": "Một dải kênh cho mỗi track — fader, pan, send và đồng hồ đo.",
+    "patterns": "Giá pattern",
+    "patternsHint": "Dựng pattern và chọn mỗi hàng chơi gì",
     "room": "Phòng",
     "roomHint": "Phiên làm việc bạn chia sẻ với tối đa ba nhà sản xuất khác.",
     "settings": "Cài đặt",
@@ -1532,5 +1534,24 @@
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
+  },
+  "patterns": {
+    "add": "Pattern mới",
+    "addRow": "Thêm hàng",
+    "chooseOne": "Chọn một pattern để xem các hàng của nó.",
+    "devices": "Thiết bị",
+    "edit": "Sửa",
+    "moveUp": "Đưa {{name}} lên",
+    "newName": "Pattern {{number}}",
+    "noRows": "Chưa có hàng nào. Thêm một hàng để chọn pattern này chơi gì.",
+    "none": "Chưa có pattern nào. Tạo một cái để dựng phần nhạc bạn có thể đặt ở bất cứ đâu.",
+    "open": "Mở pattern",
+    "openRow": "Sửa {{name}}",
+    "plays": "{{name}} chơi gì",
+    "reading": "Đang đọc các pattern…",
+    "removeNamed": "Xoá {{name}}",
+    "removeRow": "Bỏ {{name}}",
+    "rename": "Đổi tên",
+    "rowEmpty": "Chưa có gì"
   }
 }

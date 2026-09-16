@@ -1055,6 +1055,8 @@
     "group": "Bereiche",
     "mixer": "Mischpult",
     "mixerHint": "Ein Kanalzug für jede Spur — Fader, Panorama, Sends und Aussteuerungsanzeige.",
+    "patterns": "Pattern-Rack",
+    "patternsHint": "Patterns bauen und wählen, was jede Zeile spielt",
     "room": "Raum",
     "roomHint": "Die Session, die Sie mit bis zu drei weiteren Produzenten teilen.",
     "settings": "Einstellungen",
@@ -1537,5 +1539,24 @@
     "maximize": "Maximieren",
     "minimize": "Minimieren",
     "restore": "Verkleinern"
+  },
+  "patterns": {
+    "add": "Neues Pattern",
+    "addRow": "Zeile hinzufügen",
+    "chooseOne": "Wähle ein Pattern, um seine Zeilen zu sehen.",
+    "devices": "Geräte",
+    "edit": "Bearbeiten",
+    "moveUp": "{{name}} nach oben",
+    "newName": "Pattern {{number}}",
+    "noRows": "Noch keine Zeilen. Füge eine hinzu, um zu wählen, was dieses Pattern spielt.",
+    "none": "Noch keine Patterns. Erstelle eines, um einen Part zu bauen, den du überall platzieren kannst.",
+    "open": "Pattern öffnen",
+    "openRow": "{{name}} bearbeiten",
+    "plays": "Was {{name}} spielt",
+    "reading": "Patterns werden gelesen …",
+    "removeNamed": "{{name}} löschen",
+    "removeRow": "{{name}} entfernen",
+    "rename": "Umbenennen",
+    "rowEmpty": "Noch nichts"
   }
 }

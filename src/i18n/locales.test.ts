@@ -129,6 +129,17 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // ⚠ Latin-script only, exactly as below. Japanese gets `トランスポート`,
   // Korean `트랜스포트`, Russian `Транспорт`, Chinese `走带` — none of them keeps
   // the Latin text, and none of them is listed here.
+  // ⛔ **`Pattern` IS THE DAW WORD** — OWNER-B3. ⚠ German, Italian, Polish,
+  // Turkish and Vietnamese producers all say *Pattern* for this, and their own
+  // DAWs print it: a `Muster`, a `Modello` or a `Wzór` button would be a word
+  // nobody in a studio uses. ▶ Only the numbered NAME keeps it — the panel
+  // title, the hints and the sentences around it are all translated, which is
+  // the difference between a loanword and a gap.
+  //
+  // ⚠ Latin-script only, exactly as the entries around it: Russian gets
+  // `Паттерн`, Japanese `パターン`, Korean `패턴`, Chinese `样式` — none of them is
+  // listed here.
+  'patterns.newName': ['de', 'it', 'pl', 'tr', 'vi'],
   'menu.transport': ['de', 'fr', 'id', 'nl', 'pl', 'tr', 'vi'],
   // ⚠ `Track` is the same jargon call; Dutch and Vietnamese both use it.
   'menu.track': ['nl', 'vi'],

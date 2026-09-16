@@ -1057,6 +1057,8 @@
     "group": "Panele",
     "mixer": "Mikser",
     "mixerHint": "Kanał dla każdej ścieżki — suwak, panorama, wysyłki i wskaźnik.",
+    "patterns": "Rack patternów",
+    "patternsHint": "Twórz patterny i wybieraj, co gra każdy wiersz",
     "room": "Pokój",
     "roomHint": "Sesja, którą dzielisz z maksymalnie trzema innymi producentami.",
     "settings": "Ustawienia",
@@ -1547,5 +1549,24 @@
     "maximize": "Maksymalizuj",
     "minimize": "Minimalizuj",
     "restore": "Przywróć"
+  },
+  "patterns": {
+    "add": "Nowy pattern",
+    "addRow": "Dodaj wiersz",
+    "chooseOne": "Wybierz pattern, aby zobaczyć jego wiersze.",
+    "devices": "Urządzenia",
+    "edit": "Edytuj",
+    "moveUp": "Przenieś {{name}} w górę",
+    "newName": "Pattern {{number}}",
+    "noRows": "Jeszcze brak wierszy. Dodaj jeden, aby wybrać, co gra ten pattern.",
+    "none": "Jeszcze brak patternów. Utwórz jeden, aby zbudować partię, którą umieścisz gdziekolwiek.",
+    "open": "Otwórz pattern",
+    "openRow": "Edytuj {{name}}",
+    "plays": "Co gra {{name}}",
+    "reading": "Odczytywanie patternów…",
+    "removeNamed": "Usuń {{name}}",
+    "removeRow": "Usuń {{name}}",
+    "rename": "Zmień nazwę",
+    "rowEmpty": "Jeszcze nic"
   }
 }

@@ -1056,6 +1056,8 @@
     "group": "Painéis",
     "mixer": "Mixer",
     "mixerHint": "Um canal para cada faixa — fader, panorâmica, envios e medidor.",
+    "patterns": "Rack de padrões",
+    "patternsHint": "Crie padrões e escolha o que cada linha toca",
     "room": "Sala",
     "roomHint": "A sessão que você compartilha com até outros três produtores.",
     "settings": "Configurações",
@@ -1542,5 +1544,24 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "patterns": {
+    "add": "Novo padrão",
+    "addRow": "Adicionar linha",
+    "chooseOne": "Escolha um padrão para ver suas linhas.",
+    "devices": "Dispositivos",
+    "edit": "Editar",
+    "moveUp": "Mover {{name}} para cima",
+    "newName": "Padrão {{number}}",
+    "noRows": "Ainda sem linhas. Adicione uma para escolher o que este padrão toca.",
+    "none": "Ainda sem padrões. Crie um para montar uma parte que você pode colocar em qualquer lugar.",
+    "open": "Abrir padrão",
+    "openRow": "Editar {{name}}",
+    "plays": "O que {{name}} toca",
+    "reading": "Lendo os padrões…",
+    "removeNamed": "Excluir {{name}}",
+    "removeRow": "Remover {{name}}",
+    "rename": "Renomear",
+    "rowEmpty": "Nada ainda"
   }
 }

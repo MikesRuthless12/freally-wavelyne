@@ -109,6 +109,17 @@ pub enum OpKind {
     /// retypes it has made three decisions and expects three presses of undo to
     /// take them back. See [`Self::coalesces`].
     EditLyrics,
+    /// ⛔ **A pattern was made** — OWNER-B3.
+    AddPattern,
+    /// ⛔ **A pattern was deleted.**
+    RemovePattern,
+    /// ⛔ **A pattern was renamed, or its rows changed.**
+    ///
+    /// ⚠ **One kind for all three**, because a whole-object write cannot tell a
+    /// rename from a row move — and inventing a label from the diff would be a
+    /// second opinion about what the producer just did. ▶ *"Edit pattern"* is
+    /// what the Undo menu says, which is true of all of them.
+    EditPattern,
 }
 
 impl OpKind {
@@ -139,6 +150,9 @@ impl OpKind {
     pub const fn label_key(self) -> &'static str {
         match self {
             Self::EditDeviceParam => "op.editDeviceParam",
+            Self::AddPattern => "op.addPattern",
+            Self::RemovePattern => "op.removePattern",
+            Self::EditPattern => "op.editPattern",
             Self::AddTrack => "op.addTrack",
             Self::RemoveTrack => "op.removeTrack",
             Self::EditTrack => "op.editTrack",
@@ -482,6 +496,20 @@ pub enum Target {
         /// Which shape.
         id: crate::id::KataId,
     },
+    /// ⛔⛔ **One pattern — a named rack of rows** — OWNER-B3.
+    ///
+    /// ⛔ **The grain is the PATTERN, not the row**, which is the same argument
+    /// [`Self::Kata`] and [`Self::Lyrics`] both make: two producers building two
+    /// different patterns must not contend, and a target per ROW would make
+    /// reordering the rack a storm of operations instead of one gesture.
+    ///
+    /// ⚠ A pattern is a name and a handful of rows, so a whole-object write is
+    /// cheap — unlike a track, whose clips are why `Target::Track` is not this
+    /// shape.
+    Pattern {
+        /// Which rack.
+        id: crate::id::PatternId,
+    },
     /// ⛔ **One lyric track — the words for one vocal** — TASK-118, FR-025.
     ///
     /// ⛔ **The grain is the SHEET, not the line.** Two producers writing the
@@ -552,6 +580,8 @@ pub enum Value {
     Comp(Vec<crate::takes::CompRegion>),
     /// One saved automation shape. ⚠ See [`Target::Kata`].
     Kata(Box<crate::kata::Kata>),
+    /// A whole pattern — see [`Target::Pattern`].
+    Pattern(Box<crate::pattern::Pattern>),
     /// One lyric track. ⚠ See [`Target::Lyrics`] for why it is whole.
     Lyrics(Box<crate::lyrics::LyricTrack>),
     /// One branch of the session. ⚠ See [`Target::Branch`].
@@ -666,6 +696,11 @@ impl Value {
             // `Int`. ▶ A hosted plugin's state blob is opaque, routinely
             // megabytes, and for a sampler routinely holds absolute sample paths.
             Self::Chain(chain) => Self::Chain(Box::new(chain.shared())),
+            // ⛔ **A pattern crosses whole** — OWNER-B3. ⚠ It is a name a
+            // producer typed and a list of ids, and every id in it addresses
+            // something the room already has or does not. There is no path in
+            // it and nothing opaque, which is what this match is guarding.
+            Self::Pattern(pattern) => Self::Pattern(pattern.clone()),
             Self::Track(track) => Self::Track(Box::new(track.shared())),
             // ⛔⛔ **LYRICS CROSS WHOLE, AND THAT IS A DECISION** — TASK-118.
             //
@@ -984,7 +1019,16 @@ mod tests {
             let expected = match kind {
                 // The two continuous gestures.
                 OpKind::Mix | OpKind::EditDeviceParam => true,
-                OpKind::AddTrack
+                // ⛔ **A pattern edit does NOT coalesce.** ▶ Renaming a rack
+                // and then moving a row are two things a producer did, and
+                // merging them would put one undo press between the producer and
+                // both. ⚠ A whole-object write would also merge them by keeping
+                // only the newest `after`, which is exactly the shape that makes
+                // a coalesced gesture lose the middle of itself.
+                OpKind::AddPattern
+                | OpKind::RemovePattern
+                | OpKind::EditPattern
+                | OpKind::AddTrack
                 | OpKind::RemoveTrack
                 | OpKind::EditTrack
                 | OpKind::ReorderTracks
@@ -1015,7 +1059,10 @@ mod tests {
     /// ⚠ A missing entry here would weaken the gate silently, so
     /// `every_kind_is_in_every_kind` counts it against the label keys — which
     /// `label_key`'s own exhaustive match already forces to be complete.
-    const EVERY_KIND: [OpKind; 19] = [
+    const EVERY_KIND: [OpKind; 22] = [
+        OpKind::AddPattern,
+        OpKind::RemovePattern,
+        OpKind::EditPattern,
         OpKind::AddTrack,
         OpKind::RemoveTrack,
         OpKind::EditTrack,

@@ -96,6 +96,27 @@ describe('detachable panels', () => {
     }
   });
 
+  it('⛔⛔ the Pattern Rack region has CONTENT, not just a title and a button', () => {
+    // ⛔⛔ **THE EXACT SHAPE OF THE FIFTEENTH.** `RoomPanel` was written, tested
+    // and reachable by nobody: its `Region` reserved the width, drew the title
+    // and the detach button, and passed **no children**. Every unit test stayed
+    // green and the whole of Phase 9 was invisible.
+    //
+    // ⚠ **`detach-patterns` existing proves the REGION exists**, which is what
+    // the case above checks and is not the same claim. ▶ This looks for the
+    // rack's own testid — the thing `contentFor('patterns')` returns — because
+    // a region with no children looks exactly like a region that is switched
+    // off.
+    //
+    // ⚠ With no backend the rack draws its reading state, which is its honest
+    // first answer and is still proof that the content was called.
+    frameAtFullWidth();
+    expect(
+      screen.queryByTestId('pattern-rack') ?? screen.queryByTestId('pattern-rack-reading'),
+      'the Pattern Rack region drew no content — `contentFor` was never called',
+    ).not.toBeNull();
+  });
+
   it('⛔ the arrangement detaches but still cannot be HIDDEN', () => {
     // ⛔⛔ **THE HALF OF THE OLD RULE THAT SURVIVED, AND IT MATTERS.** The two
     // lists are different lengths on purpose: a titlebar button for the
@@ -212,13 +233,15 @@ describe('detachable panels', () => {
     frameAtFullWidth();
 
     act(() => {
-      // ⛔⛔ **BIT 3, NOT BIT 4 — the mask is POSITIONAL.** `DETACHABLE` is
-      // [explorer, editor, mixer, room, arrangement] since `generators` was
-      // removed with the feature (TASK-099); it used to be six long and `room`
-      // used to be bit 4. ⚠ This gate went red on that change, which is the
-      // whole reason it exists — `window.rs` warns that a list which disagreed
-      // would light the wrong region in every window.
-      takePanelMask(0b0000_1000);
+      // ⛔⛔ **BIT 4 NOW, AND IT HAS MOVED TWICE — the mask is POSITIONAL.**
+      // `DETACHABLE` is [explorer, patterns, editor, mixer, room, arrangement,
+      // prompter]. ▶ `generators` left with the feature (TASK-099) and `room`
+      // went from bit 4 to bit 3; the Pattern Rack was inserted second
+      // (OWNER-B3) and put it back at bit 4. ⚠ **This gate went red on BOTH
+      // changes**, which is the whole reason it exists — `window.rs` warns that
+      // a list which disagreed would light the wrong region in every window,
+      // and it is the only check that can see it.
+      takePanelMask(0b0001_0000);
     });
     expect(usePanels.getState().away.room).toBe(true);
     await waitFor(() => {

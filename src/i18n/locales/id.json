@@ -1054,6 +1054,8 @@
     "group": "Panel",
     "mixer": "Pencampur",
     "mixerHint": "Satu jalur kanal untuk tiap trek — fader, pan, send, dan meter.",
+    "patterns": "Rak pola",
+    "patternsHint": "Bangun pola dan pilih apa yang dimainkan tiap baris",
     "room": "Ruang",
     "roomHint": "Sesi yang Anda bagikan dengan maksimal tiga produser lain.",
     "settings": "Pengaturan",
@@ -1532,5 +1534,24 @@
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
+  },
+  "patterns": {
+    "add": "Pola baru",
+    "addRow": "Tambah baris",
+    "chooseOne": "Pilih pola untuk melihat barisnya.",
+    "devices": "Perangkat",
+    "edit": "Sunting",
+    "moveUp": "Naikkan {{name}}",
+    "newName": "Pola {{number}}",
+    "noRows": "Belum ada baris. Tambahkan satu untuk memilih apa yang dimainkan pola ini.",
+    "none": "Belum ada pola. Buat satu untuk menyusun bagian yang bisa kamu tempatkan di mana saja.",
+    "open": "Buka pola",
+    "openRow": "Sunting {{name}}",
+    "plays": "Apa yang dimainkan {{name}}",
+    "reading": "Membaca pola…",
+    "removeNamed": "Hapus {{name}}",
+    "removeRow": "Hapus {{name}}",
+    "rename": "Ganti nama",
+    "rowEmpty": "Belum ada"
   }
 }

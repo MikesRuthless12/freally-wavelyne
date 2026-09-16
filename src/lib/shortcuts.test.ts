@@ -106,13 +106,17 @@ describe('matching a chord', () => {
 
 describe('dispatching', () => {
   it('finds the action a chord belongs to', () => {
-    // ⚠ **Mod+4 is the Room now, not the Mixer.** The panel numbering is
-    // positional and `generators` was removed with the feature (TASK-099), so
-    // the four panels are Explorer, Editor, Mixer, Room — no gap where the
-    // second one used to be.
-    const event = keydown({ key: '4', code: 'Digit4', ...primary(true) });
+    // ⚠ **The numbering is POSITIONAL and it has moved twice.** `generators`
+    // was removed with the feature (TASK-099), and the Pattern Rack was added
+    // beside the File Explorer (OWNER-B3) — so the five panels are Explorer,
+    // Patterns, Editor, Mixer, Room. ▶ This is the gate that says so out loud:
+    // a producer's muscle memory for Mod+4 changed, and it changed on purpose
+    // rather than because a list was appended to without anybody looking.
+    const event = keydown({ key: '5', code: 'Digit5', ...primary(true) });
     expect(actionFor(event)).toBe('panel.room');
-    const third = keydown({ key: '3', code: 'Digit3', ...primary(true) });
+    const second = keydown({ key: '2', code: 'Digit2', ...primary(true) });
+    expect(actionFor(second)).toBe('panel.patterns');
+    const third = keydown({ key: '4', code: 'Digit4', ...primary(true) });
     expect(actionFor(third)).toBe('panel.mixer');
   });
 

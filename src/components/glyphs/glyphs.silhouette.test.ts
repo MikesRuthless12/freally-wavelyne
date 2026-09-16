@@ -219,6 +219,7 @@ describe('the panel glyphs', () => {
       'fileExplorer',
       'generators',
       'devices',
+      'patterns',
       'room',
       'lyrics',
       'automation',

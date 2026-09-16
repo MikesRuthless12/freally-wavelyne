@@ -11,6 +11,7 @@ import type { MidiSourceField } from "./MidiSourceField";
 import type { MidiSourceId } from "./MidiSourceId";
 import type { NoteField } from "./NoteField";
 import type { NoteId } from "./NoteId";
+import type { PatternId } from "./PatternId";
 import type { ProjectField } from "./ProjectField";
 import type { TrackField } from "./TrackField";
 import type { TrackId } from "./TrackId";
@@ -116,7 +117,11 @@ id: BranchId, } | { "at": "kata",
 /**
  * Which shape.
  */
-id: KataId, } | { "at": "lyrics", 
+id: KataId, } | { "at": "pattern", 
+/**
+ * Which rack.
+ */
+id: PatternId, } | { "at": "lyrics", 
 /**
  * Which sheet.
  */

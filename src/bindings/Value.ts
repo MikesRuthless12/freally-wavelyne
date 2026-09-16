@@ -12,6 +12,7 @@ import type { LyricTrack } from "./LyricTrack";
 import type { Marker } from "./Marker";
 import type { MidiSource } from "./MidiSource";
 import type { Note } from "./Note";
+import type { Pattern } from "./Pattern";
 import type { ProjectSettings } from "./ProjectSettings";
 import type { TempoMark } from "./TempoMark";
 import type { TimeSigMark } from "./TimeSigMark";
@@ -26,4 +27,4 @@ import type { TrackId } from "./TrackId";
  * into the journal and onto the wire — an enum as wide as its widest member
  * would make every fader move carry the footprint of a whole track.
  */
-export type Value = { "is": "absent" } | { "is": "bool", "v": boolean } | { "is": "int", "v": number } | { "is": "real", "v": number } | { "is": "text", "v": string } | { "is": "ticks", "v": number } | { "is": "track", "v": Track } | { "is": "clip", "v": Clip } | { "is": "note", "v": Note } | { "is": "ccLane", "v": CcLane } | { "is": "drumLane", "v": DrumLane } | { "is": "comp", "v": Array<CompRegion> } | { "is": "kata", "v": Kata } | { "is": "lyrics", "v": LyricTrack } | { "is": "branch", "v": Branch } | { "is": "automation", "v": AutomationLane } | { "is": "midiSource", "v": MidiSource } | { "is": "audioSource", "v": AudioSource } | { "is": "trackOrder", "v": Array<TrackId> } | { "is": "tempoMap", "v": Array<TempoMark> } | { "is": "timeSigMap", "v": Array<TimeSigMark> } | { "is": "markers", "v": Array<Marker> } | { "is": "settings", "v": ProjectSettings } | { "is": "chain", "v": DeviceChain };
+export type Value = { "is": "absent" } | { "is": "bool", "v": boolean } | { "is": "int", "v": number } | { "is": "real", "v": number } | { "is": "text", "v": string } | { "is": "ticks", "v": number } | { "is": "track", "v": Track } | { "is": "clip", "v": Clip } | { "is": "note", "v": Note } | { "is": "ccLane", "v": CcLane } | { "is": "drumLane", "v": DrumLane } | { "is": "comp", "v": Array<CompRegion> } | { "is": "kata", "v": Kata } | { "is": "pattern", "v": Pattern } | { "is": "lyrics", "v": LyricTrack } | { "is": "branch", "v": Branch } | { "is": "automation", "v": AutomationLane } | { "is": "midiSource", "v": MidiSource } | { "is": "audioSource", "v": AudioSource } | { "is": "trackOrder", "v": Array<TrackId> } | { "is": "tempoMap", "v": Array<TempoMark> } | { "is": "timeSigMap", "v": Array<TimeSigMark> } | { "is": "markers", "v": Array<Marker> } | { "is": "settings", "v": ProjectSettings } | { "is": "chain", "v": DeviceChain };

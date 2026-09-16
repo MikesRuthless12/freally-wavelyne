@@ -1055,6 +1055,8 @@
     "group": "Panels",
     "mixer": "Mixer",
     "mixerHint": "A channel strip for every track — fader, pan, sends and meter.",
+    "patterns": "Pattern Rack",
+    "patternsHint": "Build patterns and choose what each row plays",
     "room": "Room",
     "roomHint": "The session you are sharing with up to three other producers.",
     "settings": "Settings",
@@ -1537,5 +1539,24 @@
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
+  },
+  "patterns": {
+    "add": "New pattern",
+    "addRow": "Add a row",
+    "chooseOne": "Choose a pattern to see its rows.",
+    "devices": "Devices",
+    "edit": "Edit",
+    "moveUp": "Move {{name}} up",
+    "newName": "Pattern {{number}}",
+    "noRows": "No rows yet. Add one to choose what this pattern plays.",
+    "none": "No patterns yet. Make one to build a part you can place anywhere.",
+    "open": "Open pattern",
+    "openRow": "Edit {{name}}",
+    "plays": "What {{name}} plays",
+    "reading": "Reading the patterns…",
+    "removeNamed": "Delete {{name}}",
+    "removeRow": "Remove {{name}}",
+    "rename": "Rename",
+    "rowEmpty": "Nothing yet"
   }
 }

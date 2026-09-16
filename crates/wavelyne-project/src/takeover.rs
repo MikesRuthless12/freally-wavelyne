@@ -392,6 +392,13 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         | Target::AudioSource { .. }
         | Target::Branch { .. }
         | Target::Kata { .. }
+        // ⛔ **A pattern spans tracks and belongs to none.** ▶ A grant is *"this
+        // track is mine"*, and a rack that names six of them cannot be scoped to
+        // one — so a pattern edit is not a track edit and a grant does not gate
+        // it. ⚠ Deliberate: two producers building two patterns over the same
+        // tracks are not in conflict, and making them contend would be the
+        // performance surface's rule leaking into the writing one.
+        | Target::Pattern { .. }
         | Target::Lyrics { .. } => Scope::NotATrack,
     }
 }

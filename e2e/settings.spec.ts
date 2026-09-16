@@ -177,9 +177,11 @@ test.describe('the Settings modal', () => {
     await page.getByTestId('settings-tab-shortcuts').click();
 
     const row = page.getByTestId('shortcut-panel.mixer');
-    // ⚠ Mixer is Ctrl+3 since `generators` was removed — the numbering is
-    // positional and there is no gap where the second panel used to be.
-    await expect(row).toHaveText(/3/);
+    // ⚠ **Mixer is Ctrl+4, and the numbering has moved twice.** It is
+    // positional: `generators` left with the feature (TASK-099) and the Pattern
+    // Rack was added second (OWNER-B3). Explorer 1, Patterns 2, Editor 3,
+    // Mixer 4, Room 5.
+    await expect(row).toHaveText(/4/);
 
     // Remap the mixer to Mod+8…
     await row.click();
@@ -229,7 +231,7 @@ test.describe('the Settings modal', () => {
     await expect(mixer).toHaveAttribute('data-capturing', 'true');
     await page.keyboard.press('Escape');
     // …and nothing changed.
-    await expect(mixer).toHaveText(/3/);
+    await expect(mixer).toHaveText(/4/);
   });
 
   test('puts a remapped shortcut back', async ({ page }) => {
@@ -245,7 +247,7 @@ test.describe('the Settings modal', () => {
     await expect(reset).toBeEnabled();
 
     await reset.click();
-    await expect(page.getByTestId('shortcut-panel.room')).toHaveText(/4/);
+    await expect(page.getByTestId('shortcut-panel.room')).toHaveText(/5/);
     await expect(reset).toBeDisabled();
   });
 

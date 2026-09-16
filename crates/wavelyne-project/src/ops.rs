@@ -1555,6 +1555,58 @@ pub fn remove_branch(id: crate::id::BranchId) -> Gesture {
     )
 }
 
+// ── Patterns — OWNER-B3 ─────────────────────────────────────────────────────
+
+/// ⛔⛔ **Makes a pattern, or writes one whole** — OWNER-B3.
+///
+/// ⚠ **One builder for making, renaming and changing the rows**, because
+/// `Target::Pattern` is a whole-object write and a builder per field would be
+/// three doors to one value. ▶ The caller reads the pattern, changes it, and
+/// hands it back — the same shape `set_kata` uses.
+///
+/// ⛔ **[`OpKind::AddPattern`] is the caller's to choose**, and it matters: it is
+/// what the Undo menu says. Use [`add_pattern`] for a rack that did not exist
+/// and this for one that did.
+#[must_use]
+pub fn set_pattern(pattern: crate::pattern::Pattern) -> Gesture {
+    (
+        OpKind::EditPattern,
+        vec![edit(
+            Target::Pattern { id: pattern.id },
+            Value::Pattern(Box::new(pattern)),
+        )],
+    )
+}
+
+/// ⛔ **Makes a new pattern.** ⚠ Identical to [`set_pattern`] but for the kind,
+/// so *Undo* says *"Add pattern"* rather than *"Edit pattern"*.
+#[must_use]
+pub fn add_pattern(pattern: crate::pattern::Pattern) -> Gesture {
+    (
+        OpKind::AddPattern,
+        vec![edit(
+            Target::Pattern { id: pattern.id },
+            Value::Pattern(Box::new(pattern)),
+        )],
+    )
+}
+
+/// ⛔ **Deletes a pattern.**
+///
+/// ⚠ **The clips it named are NOT deleted**, and that is the decision: a row
+/// points at a clip, and a clip is material that may be a row of another
+/// pattern or a placement on the timeline. ▶ The same rule TASK-037A already
+/// wrote down — *"removing a track takes its clips with it, and the pattern
+/// stays. Clips are placements; a pattern is material, and a producer who
+/// deletes a track has not asked to lose the part they wrote."*
+#[must_use]
+pub fn remove_pattern(id: crate::id::PatternId) -> Gesture {
+    (
+        OpKind::RemovePattern,
+        vec![edit(Target::Pattern { id }, Value::Absent)],
+    )
+}
+
 /// ⛔ **Saves a drawn shape as a named Kata** — TASK-062, FR-023.
 ///
 /// ⛔ **Editing it later reaches every stamp**, because a stamp holds the id

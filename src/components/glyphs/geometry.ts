@@ -204,6 +204,30 @@ export const GLYPHS = {
     { kind: 'circle', cx: 17, cy: 12, r: 1.9 },
   ],
 
+  /**
+   * ⛔ **Three stacked rows with filled cells — a pattern rack.**
+   *
+   * ⚠ Deliberately NOT `drumGrid`'s dense lattice: that glyph is an editor of
+   * one part, and this one is a list of parts. ▶ The rows are wide and few, and
+   * the filled cells sit at different places on each row, which is what a rack
+   * looks like and what a grid does not.
+   */
+  /**
+   * ⛔ **A name column with a bar of material beside each row** — a pattern rack.
+   *
+   * ⚠ **Vertical structure, deliberately.** The first draft was three horizontal
+   * lines with filled cells on them, and `is pairwise distinct at 16 px` scored
+   * it **0.396 against `arrangement`** — at sixteen pixels the rows blur into
+   * the arrangement's single wide bar. ▶ A vertical divider with bars of
+   * different LENGTHS beside it is a rack and cannot be mistaken for a timeline.
+   */
+  patterns: [
+    { kind: 'line', x1: 8.5, y1: 3, x2: 8.5, y2: 21 },
+    { kind: 'rect', x: 11, y: 4, width: 10, height: 3.6, radius: 1, fill: true },
+    { kind: 'rect', x: 11, y: 10.2, width: 5, height: 3.6, radius: 1, fill: true },
+    { kind: 'rect', x: 11, y: 16.4, width: 8, height: 3.6, radius: 1, fill: true },
+  ],
+
   /** Two overlapping camera tiles — two people. */
   room: [
     { kind: 'rect', x: 3, y: 3, width: 12, height: 12, radius: 2.5 },

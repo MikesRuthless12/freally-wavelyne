@@ -51,6 +51,7 @@ pub mod log;
 pub mod lyrics;
 pub mod op;
 pub mod ops;
+pub mod pattern;
 /// ⛔⛔ **WHO SENT AN OPERATION** — TASK-112A. The channel is the only identity
 /// a room has, and the validator could not see it until this existed.
 pub mod peer;

@@ -1056,6 +1056,8 @@
     "group": "Pannelli",
     "mixer": "Mixer",
     "mixerHint": "Un canale per ogni traccia: fader, panorama, mandate e misuratore.",
+    "patterns": "Rack dei pattern",
+    "patternsHint": "Crea pattern e scegli cosa suona ogni riga",
     "room": "Sala",
     "roomHint": "La sessione che condividi con un massimo di altri tre producer.",
     "settings": "Impostazioni",
@@ -1542,5 +1544,24 @@
     "maximize": "Ingrandisci",
     "minimize": "Riduci a icona",
     "restore": "Ripristina"
+  },
+  "patterns": {
+    "add": "Nuovo pattern",
+    "addRow": "Aggiungi riga",
+    "chooseOne": "Scegli un pattern per vederne le righe.",
+    "devices": "Dispositivi",
+    "edit": "Modifica",
+    "moveUp": "Sposta su {{name}}",
+    "newName": "Pattern {{number}}",
+    "noRows": "Ancora nessuna riga. Aggiungine una per scegliere cosa suona questo pattern.",
+    "none": "Ancora nessun pattern. Creane uno per costruire una parte da collocare ovunque.",
+    "open": "Apri pattern",
+    "openRow": "Modifica {{name}}",
+    "plays": "Cosa suona {{name}}",
+    "reading": "Lettura dei pattern…",
+    "removeNamed": "Elimina {{name}}",
+    "removeRow": "Rimuovi {{name}}",
+    "rename": "Rinomina",
+    "rowEmpty": "Ancora niente"
   }
 }

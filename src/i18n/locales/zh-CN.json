@@ -1054,6 +1054,8 @@
     "group": "面板",
     "mixer": "混音台",
     "mixerHint": "每条音轨一路通道条 — 推子、声像、发送和电平表。",
+    "patterns": "樣式机架",
+    "patternsHint": "构建样式并选择每一行演奏什么",
     "room": "房间",
     "roomHint": "你与最多三位其他制作人共享的这次会话。",
     "settings": "设置",
@@ -1532,5 +1534,24 @@
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
+  },
+  "patterns": {
+    "add": "新建样式",
+    "addRow": "添加行",
+    "chooseOne": "选择一个样式以查看它的行。",
+    "devices": "设备",
+    "edit": "编辑",
+    "moveUp": "上移 {{name}}",
+    "newName": "样式 {{number}}",
+    "noRows": "还没有行。添加一行来选择这个样式演奏什么。",
+    "none": "还没有样式。创建一个，来搭建可以放在任何地方的段落。",
+    "open": "打开样式",
+    "openRow": "编辑 {{name}}",
+    "plays": "{{name}} 演奏什么",
+    "reading": "正在读取样式…",
+    "removeNamed": "删除 {{name}}",
+    "removeRow": "移除 {{name}}",
+    "rename": "重命名",
+    "rowEmpty": "还没有内容"
   }
 }

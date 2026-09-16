@@ -409,8 +409,17 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// because `broadcast_panels` packs `1 << index` over this array — putting it
 /// anywhere else would shift the arrangement's bit and hide the timeline in
 /// every window, which is the failure the `generators` paragraph above records.
-pub const DETACHABLE: [&str; 6] = [
+/// ⛔⛔ **`patterns` WAS INSERTED, AND BOTH LISTS MOVED IN THE SAME COMMIT —
+/// OWNER-B3.** ▶ The paragraphs above say *append, never insert*, and that rule
+/// is about changing ONE side: the Pattern Rack sits beside the File Explorer in
+/// the titlebar row because that is where a producer looks for it, so it is
+/// second in `PANEL_IDS` and therefore second here. ⚠ Every later region's bit
+/// shifted by one, on both sides, together — which is what
+/// `the mask bit order is the same on both sides` exists to check and what it
+/// caught within a minute of the front end moving alone.
+pub const DETACHABLE: [&str; 7] = [
     "explorer",
+    "patterns",
     "editor",
     "mixer",
     "room",

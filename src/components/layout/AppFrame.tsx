@@ -108,9 +108,12 @@ export function AppFrame() {
     };
   }, [setWidth]);
 
-  // ⚠ **The left column is the File Explorer alone now.** It used to share
-  // the column with Generators, which was removed — see `PANEL_IDS`.
-  const leftColumn = shown.explorer;
+  // ⚠ **The left column holds the File Explorer and the Pattern Rack.** It
+  // held the explorer alone between the Generators' removal and OWNER-B3 — see
+  // `PANEL_IDS`. ⛔ Either being shown is enough to draw the column; neither
+  // means no column and no splitter, or an empty gutter sits beside the
+  // arrangement for the whole session.
+  const leftColumn = shown.explorer || shown.patterns;
 
   return (
     // ⚠ `<main>`, not a `<div>`: this is the application's main landmark, and
@@ -136,6 +139,25 @@ export function AppFrame() {
                       implementation would be a panel that is the real one in
                       one window and a stale near-copy in the other. */}
                   {contentFor('explorer')}
+                </Region>
+              )}
+              {/* ⛔⛔ **THE PATTERN RACK, AND IT IS RENDERED HERE.**
+
+                  ⚠ **`contentFor('patterns')` is the whole point of this
+                  line.** `RoomPanel` was written, tested and reachable by
+                  nobody because its `Region` passed no children — the
+                  FIFTEENTH recorded instance in this project of a mechanism
+                  that is correct with nothing calling it. ▶ A panel with no
+                  caller looks exactly like a panel that is switched off. */}
+              {shown.patterns && (
+                <Region
+                  glyph="patterns"
+                  title={names.patterns ?? ''}
+                  hint={hints.patterns ?? ''}
+                  testId="region-patterns"
+                  detach="patterns"
+                >
+                  {contentFor('patterns')}
                 </Region>
               )}
             </div>

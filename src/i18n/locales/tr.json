@@ -1055,6 +1055,8 @@
     "group": "Paneller",
     "mixer": "Mikser",
     "mixerHint": "Her parça için bir kanal şeridi — sürgü, denge, gönderiler ve ölçer.",
+    "patterns": "Pattern rafı",
+    "patternsHint": "Pattern oluştur ve her satırın ne çaldığını seç",
     "room": "Oda",
     "roomHint": "En fazla üç yapımcıyla daha paylaştığınız oturum.",
     "settings": "Ayarlar",
@@ -1537,5 +1539,24 @@
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
+  },
+  "patterns": {
+    "add": "Yeni pattern",
+    "addRow": "Satır ekle",
+    "chooseOne": "Satırlarını görmek için bir pattern seç.",
+    "devices": "Cihazlar",
+    "edit": "Düzenle",
+    "moveUp": "{{name}} yukarı",
+    "newName": "Pattern {{number}}",
+    "noRows": "Henüz satır yok. Bu pattern’in ne çalacağını seçmek için bir tane ekle.",
+    "none": "Henüz pattern yok. Her yere yerleştirebileceğin bir parça kurmak için bir tane oluştur.",
+    "open": "Pattern aç",
+    "openRow": "{{name}} düzenle",
+    "plays": "{{name}} ne çalıyor",
+    "reading": "Pattern’ler okunuyor…",
+    "removeNamed": "{{name}} sil",
+    "removeRow": "{{name}} kaldır",
+    "rename": "Yeniden adlandır",
+    "rowEmpty": "Henüz bir şey yok"
   }
 }

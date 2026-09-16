@@ -1056,6 +1056,8 @@
     "group": "Paneles",
     "mixer": "Mezclador",
     "mixerHint": "Un canal para cada pista: fader, panorama, envíos y medidor.",
+    "patterns": "Rack de patrones",
+    "patternsHint": "Crea patrones y elige qué toca cada fila",
     "room": "Sala",
     "roomHint": "La sesión que compartes con hasta otros tres productores.",
     "settings": "Ajustes",
@@ -1542,5 +1544,24 @@
     "maximize": "Maximizar",
     "minimize": "Minimizar",
     "restore": "Restaurar"
+  },
+  "patterns": {
+    "add": "Nuevo patrón",
+    "addRow": "Añadir fila",
+    "chooseOne": "Elige un patrón para ver sus filas.",
+    "devices": "Dispositivos",
+    "edit": "Editar",
+    "moveUp": "Subir {{name}}",
+    "newName": "Patrón {{number}}",
+    "noRows": "Aún no hay filas. Añade una para elegir qué toca este patrón.",
+    "none": "Aún no hay patrones. Crea uno para construir una parte que puedas colocar donde quieras.",
+    "open": "Abrir patrón",
+    "openRow": "Editar {{name}}",
+    "plays": "Lo que toca {{name}}",
+    "reading": "Leyendo los patrones…",
+    "removeNamed": "Eliminar {{name}}",
+    "removeRow": "Quitar {{name}}",
+    "rename": "Renombrar",
+    "rowEmpty": "Nada aún"
   }
 }

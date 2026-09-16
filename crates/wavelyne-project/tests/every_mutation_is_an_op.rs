@@ -244,6 +244,17 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     //  no project state of its own and is replaced wholesale like every other
     //  value here.
     "Need",
+    //  ⛔⛔ OWNER-B3's rack, and a value like every other name on this list. ⚠ It
+    //  is replaced WHOLESALE through `Target::Pattern` — `ops::set_pattern` reads
+    //  one, changes it, and hands it back — so a public field here is a field of
+    //  a value in transit rather than a door into `Project`. ▶ The `patterns`
+    //  field on `Project` itself is private, which is the half that matters, and
+    //  `the_project_has_no_public_field_to_reach_around_apply` asserts it two
+    //  lines below this list is consulted.
+    "Pattern",
+    //  ⛔ One row of the rack above, and a value for the same reason. ⚠ It names
+    //  a track and a clip by ID and owns neither.
+    "PatternRow",
     "Clip",
     "WarpMarker",
     "Fade",

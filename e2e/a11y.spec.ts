@@ -40,6 +40,7 @@ import type { Page } from '@playwright/test';
  */
 
 import { chooseTheme, openApp, openSettings } from './support';
+import { PANEL_IDS } from '../src/state/preferences';
 
 /**
  * The regions the panel row can show. Each is a whole surface.
@@ -49,7 +50,15 @@ import { chooseTheme, openApp, openSettings } from './support';
  * fifth id here made this spec wait thirty seconds for an element that does not
  * exist. Same list as `panel-buttons.spec.ts`.
  */
-const PANELS = ['explorer', 'editor', 'mixer', 'room'] as const;
+/**
+ * ⛔ **The panels, from the product's own list** — not a copy.
+ *
+ * ⚠ It was a hand-written `['explorer', 'editor', 'mixer', 'room']` in three
+ * e2e files until OWNER-B3 added a fifth, and all three were individually
+ * correct and collectively wrong. ▶ `PANEL_IDS` is the one answer; importing it
+ * means the next panel is registered in one place.
+ */
+const PANELS = PANEL_IDS;
 
 /**
  * The Settings sections that draw a panel of their own.

@@ -41,6 +41,7 @@ pub mod masking;
 pub mod mixer;
 pub mod notecapture;
 pub mod panel;
+pub mod patternrack;
 pub mod playback;
 pub mod plugins;
 pub mod prefs;

@@ -1055,6 +1055,8 @@
     "group": "Panelen",
     "mixer": "Mengpaneel",
     "mixerHint": "Een kanaalstrip voor elke track — fader, panorama, sends en meter.",
+    "patterns": "Patroonrek",
+    "patternsHint": "Bouw patronen en kies wat elke rij speelt",
     "room": "Ruimte",
     "roomHint": "De sessie die je deelt met maximaal drie andere producers.",
     "settings": "Instellingen",
@@ -1537,5 +1539,24 @@
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
+  },
+  "patterns": {
+    "add": "Nieuw patroon",
+    "addRow": "Rij toevoegen",
+    "chooseOne": "Kies een patroon om de rijen te zien.",
+    "devices": "Apparaten",
+    "edit": "Bewerken",
+    "moveUp": "{{name}} omhoog",
+    "newName": "Patroon {{number}}",
+    "noRows": "Nog geen rijen. Voeg er een toe om te kiezen wat dit patroon speelt.",
+    "none": "Nog geen patronen. Maak er een om een part te bouwen dat je overal kunt plaatsen.",
+    "open": "Patroon openen",
+    "openRow": "{{name}} bewerken",
+    "plays": "Wat {{name}} speelt",
+    "reading": "Patronen worden gelezen…",
+    "removeNamed": "{{name}} verwijderen",
+    "removeRow": "{{name}} verwijderen",
+    "rename": "Hernoemen",
+    "rowEmpty": "Nog niets"
   }
 }

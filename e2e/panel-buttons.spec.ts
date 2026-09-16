@@ -16,9 +16,18 @@ import type { Page } from '@playwright/test';
  */
 
 // ⚠ `generators` was removed with the feature — see `PANEL_IDS`.
-const PANELS = ['explorer', 'editor', 'mixer', 'room'] as const;
+/**
+ * ⛔ **The panels, from the product's own list** — not a copy.
+ *
+ * ⚠ It was a hand-written `['explorer', 'editor', 'mixer', 'room']` in three
+ * e2e files until OWNER-B3 added a fifth, and all three were individually
+ * correct and collectively wrong. ▶ `PANEL_IDS` is the one answer; importing it
+ * means the next panel is registered in one place.
+ */
+const PANELS = PANEL_IDS;
 
 import { chooseLanguage, openApp } from './support';
+import { PANEL_IDS } from '../src/state/preferences';
 
 const button = (page: Page, id: string) => page.getByTestId(`panel-button-${id}`);
 

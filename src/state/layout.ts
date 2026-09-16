@@ -77,6 +77,16 @@ export const PANELS: readonly PanelDescriptor[] = [
     hintKey: 'panels.explorerHint',
     shortcut: 'panel.explorer',
   },
+  // ⛔⛔ **THE PATTERN RACK** — OWNER-B3. ⚠ Second in the row, beside the
+  // explorer it shares a column with: the two are where a producer goes to
+  // FETCH something, and the editor and the mixer are where they work on it.
+  {
+    id: 'patterns',
+    glyph: 'patterns',
+    labelKey: 'panels.patterns',
+    hintKey: 'panels.patternsHint',
+    shortcut: 'panel.patterns',
+  },
   {
     id: 'editor',
     glyph: 'pianoRoll',

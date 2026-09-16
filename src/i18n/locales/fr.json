@@ -1056,6 +1056,8 @@
     "group": "Panneaux",
     "mixer": "Table de mixage",
     "mixerHint": "Une tranche de console pour chaque piste — fader, panoramique, départs et vumètre.",
+    "patterns": "Rack de motifs",
+    "patternsHint": "Créez des motifs et choisissez ce que joue chaque ligne",
     "room": "Salle",
     "roomHint": "La session que vous partagez avec jusqu'à trois autres producteurs.",
     "settings": "Réglages",
@@ -1542,5 +1544,24 @@
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
+  },
+  "patterns": {
+    "add": "Nouveau motif",
+    "addRow": "Ajouter une ligne",
+    "chooseOne": "Choisissez un motif pour voir ses lignes.",
+    "devices": "Appareils",
+    "edit": "Modifier",
+    "moveUp": "Monter {{name}}",
+    "newName": "Motif {{number}}",
+    "noRows": "Pas encore de lignes. Ajoutez-en une pour choisir ce que joue ce motif.",
+    "none": "Pas encore de motifs. Créez-en un pour construire une partie que vous pourrez placer partout.",
+    "open": "Ouvrir le motif",
+    "openRow": "Modifier {{name}}",
+    "plays": "Ce que joue {{name}}",
+    "reading": "Lecture des motifs…",
+    "removeNamed": "Supprimer {{name}}",
+    "removeRow": "Retirer {{name}}",
+    "rename": "Renommer",
+    "rowEmpty": "Rien pour l’instant"
   }
 }

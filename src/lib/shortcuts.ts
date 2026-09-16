@@ -28,6 +28,7 @@ export const IS_APPLE: boolean =
 /** Everything in Wavelyne that a key can do. ⚠ Phase 1's share; it grows per phase. */
 export type ShortcutId =
   | 'panel.explorer'
+  | 'panel.patterns'
   | 'panel.editor'
   | 'panel.mixer'
   | 'panel.room'

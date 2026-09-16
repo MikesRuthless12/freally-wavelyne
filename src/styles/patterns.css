@@ -1,0 +1,83 @@
+/* ⛔⛔ **THE PATTERN RACK** — OWNER-B3.
+
+   ⚠ **Tokens, never pixels** — Build Philosophy §8. Every space, colour and
+   radius below names one, so the rack follows the theme and the scale factor
+   the way every other region does. */
+
+.wavelyne-pattern-rack {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* ⚠ `data-fluid-row` carries the wrapping; this adds only what the bar needs. */
+.wavelyne-pattern-bar {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-pattern-rename {
+  align-items: center;
+}
+
+.wavelyne-pattern-rename input {
+  inline-size: 100%;
+}
+
+.wavelyne-pattern-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ⛔ **The row: a name, a device count, what it plays, and its two buttons.**
+
+   ⚠ `minmax(0, 1fr)` on the name rather than `auto`, or a long track name
+   pushes the buttons off the end of a narrow panel instead of being truncated —
+   the failure `e2e/scaling.spec.ts` sweeps for at 150 %. */
+.wavelyne-pattern-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⚠ **Designed truncation, and `scaling.spec.ts` knows the difference.** A
+   producer's track name is arbitrary and has to be cut somewhere; the product's
+   own words are on the `MUST_FIT` list instead. */
+.wavelyne-pattern-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⚠ The mono face for the digit, for the reason every readout here uses it: a
+   number that changes must not make the label beside it dance. */
+.wavelyne-pattern-row-devices {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+
+/* ⛔ **An audio row and a MIDI row are told apart by more than colour** — §9
+   forbids colour-only meaning. ▶ The stripe is the second signal, and the row's
+   own label is the first. */
+.wavelyne-pattern-row[data-kind='audio'] {
+  border-inline-start: 3px solid var(--color-signal);
+}
+
+.wavelyne-pattern-row[data-kind='midi'] {
+  border-inline-start: 3px dashed var(--color-primary);
+}
+
+.wavelyne-pattern-add {
+  align-items: center;
+}

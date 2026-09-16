@@ -19,6 +19,7 @@ import { Arrangement } from '../arrangement/Arrangement';
 import { Editor } from '../editors/Editor';
 import { ExplorerPanel } from '../explorer/ExplorerPanel';
 import { MixerRack } from '../mixer/MixerRack';
+import { PatternRack } from '../patterns/PatternRack';
 import { RoomPanel } from '../room/RoomPanel';
 import { SessionRewind } from '../history/SessionRewind';
 import { PrompterView } from '../lyrics/PrompterView';
@@ -51,6 +52,11 @@ export function contentFor(id: DetachableId): React.ReactNode {
       return <Editor />;
     case 'mixer':
       return <MixerRack />;
+    // ⛔⛔ **THE PATTERN RACK** — OWNER-B3. ▶ Here rather than drawn inline by
+    // `AppFrame`, for the reason every other region is: a detached rack must be
+    // THE rack, not a second one that goes stale.
+    case 'patterns':
+      return <PatternRack />;
     // ⛔⛔ **THE FILE EXPLORER PANEL — AND IT IS NOT A TAB.**
     //
     // ▶ This read *"the File Explorer's Plugins tab … the explorer will grow

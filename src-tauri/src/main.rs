@@ -3525,6 +3525,34 @@ fn lyrics_view(
 /// the project directly would be invisible to undo, to the crash journal, to
 /// Session Rewind, to the Split Sheet and to the room — four readings of one
 /// log, broken silently, and only one of them noticed.
+/// ⛔ **Everything the Pattern Rack draws** — OWNER-B3.
+#[tauri::command]
+fn pattern_rack(
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::patternrack::PatternRackView, String> {
+    with_session(&project, |session| {
+        wavelyne_app::patternrack::view(session.project())
+    })
+}
+
+/// ⛔ **Every edit the Pattern Rack can make.** One door, one operation.
+///
+/// ⛔ **Through `commit`**, for the reason `lyrics_edit` states directly below:
+/// a rack that wrote the project directly would be invisible to undo, to the
+/// crash journal, to Session Rewind, to the Split Sheet and to the room.
+#[tauri::command]
+fn pattern_rack_edit(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    edit: wavelyne_app::patternrack::PatternRackEdit,
+) -> Result<wavelyne_app::SeamState, String> {
+    let gesture = with_session(&project, |session| {
+        wavelyne_app::patternrack::gesture(session.project(), &edit)
+    })??;
+    commit(&project, gesture)?;
+    seam_state(&audio, &project)
+}
+
 #[tauri::command]
 fn lyrics_edit(
     audio: tauri::State<'_, Audio>,
@@ -9060,6 +9088,8 @@ fn main() {
             project_flush,
             // ⛔ The Lyric Lane — TASK-118. A `#[tauri::command]` missing from
             // this list is invisible to the page with no error anywhere.
+            pattern_rack,
+            pattern_rack_edit,
             lyrics_view,
             lyrics_edit,
             lyrics_import,
