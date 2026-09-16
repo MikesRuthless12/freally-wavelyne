@@ -626,7 +626,8 @@
     "expand": "Expandir",
     "faces": {
       "gainReduction": "Reducción de ganancia",
-      "stereoField": "Campo estéreo"
+      "stereoField": "Campo estéreo",
+      "transferCurve": "Curva de transferencia"
     },
     "foundByName": "Emparejado por nombre y fabricante, no por identificador.",
     "group": "Agrupar",
@@ -932,6 +933,9 @@
     "branchFromHere": "Ramificar desde aquí",
     "branchName": "Rama en {{lamport}}",
     "moments": "{{count}} momentos",
+    "noEngine": "Wavelyne no está ejecutando su motor de audio, así que no se puede leer la sesión.",
+    "nothingYet": "Todavía no ha pasado nada en esta sesión. Haz una edición y aparecerá aquí.",
+    "reading": "Leyendo la sesión…",
     "returnToNow": "Volver al presente",
     "scrub": "Recorrer la sesión",
     "sessionRewind": "Rebobinado de sesión",

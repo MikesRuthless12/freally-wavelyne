@@ -626,7 +626,8 @@
     "expand": "توسيع",
     "faces": {
       "gainReduction": "خفض الكسب",
-      "stereoField": "المجال الاستريو"
+      "stereoField": "المجال الاستريو",
+      "transferCurve": "منحنى النقل"
     },
     "foundByName": "تمت المطابقة بالاسم والشركة المصنِّعة بدلًا من المعرِّف.",
     "group": "تجميع",
@@ -935,6 +936,9 @@
     "branchFromHere": "تفرّع من هنا",
     "branchName": "تفرّع عند {{lamport}}",
     "moments": "{{count}} لحظات",
+    "noEngine": "‏Wavelyne لا يشغّل محرك الصوت، لذا لا يمكن قراءة الجلسة.",
+    "nothingYet": "لم يحدث شيء في هذه الجلسة بعد. أجرِ تعديلاً وسيظهر هنا.",
+    "reading": "جارٍ قراءة الجلسة…",
     "returnToNow": "العودة إلى الآن",
     "scrub": "تصفح الجلسة",
     "sessionRewind": "إرجاع الجلسة",

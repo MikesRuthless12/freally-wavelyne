@@ -83,6 +83,24 @@ pub struct CurvePoint {
     pub db: f64,
 }
 
+/// ⛔⛔ **ONE POINT OF A MEASURED TRANSFER CURVE** — what goes in against what
+/// comes out.
+///
+/// ▶ **Measured by RUNNING the device, not by asking it** — see
+/// `wavelyne_dsp::analysis::transfer`. ⚠ That is a different shape from
+/// [`CurvePoint`] and deliberately so: an EQ *declares* its response and a gate
+/// checks the declaration against real audio, but a transfer curve has no second
+/// answer to disagree with, because the measurement **is** the audio.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct TransferPoint {
+    /// What went in, −1 to 1.
+    pub input: f64,
+    /// What came out. ⚠ Not clamped — a device that adds gain says so.
+    pub output: f64,
+}
+
 /// One control, as its knob needs it.
 ///
 /// ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
@@ -183,6 +201,12 @@ pub struct DevicePanelView {
     /// ⚠ Sampled on `wavelyne_dsp::fft`'s drawn axis so it lines up with a
     /// spectrum — see [`CurvePoint`].
     pub curve: Vec<CurvePoint>,
+    /// ⛔ **What it does to a signal**, or empty for a device that draws no
+    /// transfer curve.
+    ///
+    /// ⚠ **Measured, not declared** — see [`TransferPoint`]. Eight saturators
+    /// declared this picture and drew nothing until the measurement existed.
+    pub transfer: Vec<TransferPoint>,
     /// ⛔ **How much this device is taking off right now**, in decibels, or
     /// `None` for one that is not a dynamics device.
     ///
@@ -372,7 +396,8 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     //
     // ▶ A device is built here, at this rate, with this producer's settings, and
     // asked what it does at each point of the drawn axis. That is
-    // `StockDevice::curve_db_at` — the same function `curve_matches_audio`
+    // `StockDevice::curve_db_at` — the same function
+    // `every_curve_a_device_draws_is_the_curve_it_applies`
     // measures against actual audio. Redrawing a filter's response in
     // TypeScript from its controls would be a second answer to one question,
     // and the two would part company the first time a Q was read differently.
@@ -387,6 +412,7 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         f64::from(sample_rate)
     };
     let mut curve = Vec::new();
+    let mut transfer = Vec::new();
     let mut reduction_db = None;
     let mut correlation = None;
     let mut moved_notes = None;
@@ -400,6 +426,22 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
                 .filter_map(|index| {
                     let hz = wavelyne_dsp::fft::axis_hz(index);
                     built.curve_db_at(hz).map(|db| CurvePoint { hz, db })
+                })
+                .collect();
+        }
+        // ⛔⛔ **AND WHAT IT DOES TO A SIGNAL, BY SENDING ONE THROUGH IT.**
+        //
+        // ▶ Only for a device that declared the picture — the measurement works
+        // on any device, and running one for a card that will not draw it is
+        // work nobody sees. ⚠ It costs a few milliseconds of processing off the
+        // audio thread, on a gesture rather than per block, exactly as the curve
+        // above does.
+        if spec.face.visual == wavelyne_dsp::face::Visual::TransferCurve {
+            transfer = wavelyne_dsp::analysis::transfer::measure(built.as_mut(), rate)
+                .into_iter()
+                .map(|point| TransferPoint {
+                    input: point.input,
+                    output: point.output,
                 })
                 .collect();
         }
@@ -429,6 +471,7 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         },
         params,
         curve,
+        transfer,
         reduction_db,
         moved_notes,
         voice_overflow,
@@ -462,6 +505,58 @@ mod tests {
             preset_name: None,
             latency_samples: 0,
         }
+    }
+
+    /// ⛔⛔ **THE SEAM, NOT THE MEASUREMENT.**
+    ///
+    /// ▶ `analysis::transfer` has its own gates and the card has its own gates.
+    /// ⚠ **Neither says the two are connected** — and a measurement the panel
+    /// never asks for is exactly the mechanism-with-no-caller this codebase has
+    /// recorded eighteen times. This is the call.
+    #[test]
+    fn a_saturators_panel_carries_the_transfer_curve_it_was_measured_to_apply() {
+        for id in [
+            "shear", "triode", "oxide", "rasp", "fold", "furnace", "wear", "gild",
+        ] {
+            let Some(view) = device_panel_at(&stock(id)) else {
+                panic!("{id} built no panel")
+            };
+            assert_eq!(
+                view.face.visual,
+                wavelyne_dsp::face::Visual::TransferCurve,
+                "{id} no longer declares a transfer curve, so this gate is watching                  the wrong devices"
+            );
+            assert!(
+                !view.transfer.is_empty(),
+                "{id} declares a transfer curve and its panel carried none — the                  card will draw nothing, which is the state this task existed to fix"
+            );
+            // ⚠ And it is a MEASUREMENT rather than a copy of the input: a
+            // straight line through the origin is what a broken alignment
+            // produces, and every other assertion here passes on one.
+            let departed = view
+                .transfer
+                .iter()
+                .any(|point| (point.output - point.input).abs() > 1e-6);
+            assert!(
+                departed,
+                "{id}'s transfer curve is the input unchanged, so it is not a                  measurement of anything"
+            );
+        }
+    }
+
+    /// ⚠ **The negative control.** Without it the gate above passes on a panel
+    /// that attaches a curve to everything, which is the "picture of the panel"
+    /// § 3.5 forbids arriving by a different door.
+    #[test]
+    fn a_device_that_declared_no_transfer_curve_carries_none() {
+        let Some(view) = device_panel_at(&stock("vise")) else {
+            panic!("vise built no panel")
+        };
+        assert_ne!(view.face.visual, wavelyne_dsp::face::Visual::TransferCurve);
+        assert!(
+            view.transfer.is_empty(),
+            "a compressor carried a transfer curve it never declared"
+        );
     }
 
     #[test]

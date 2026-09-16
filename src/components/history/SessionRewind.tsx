@@ -30,10 +30,27 @@ import { hueOf } from './hueOf';
 /** What a release is waiting for a producer to choose. */
 type Choice = 'none' | 'chosen';
 
+/**
+ * ⛔⛔ **WHY THE READ HAS A STATE OF ITS OWN, AND IS NOT JUST `moments.length`.**
+ *
+ * ⚠ **`callBackend` folds every failure into `undefined` on purpose** — see its
+ * own header, which is right for almost everything. ▶ Here it meant that
+ * `setMoments(found ?? [])` rendered *three different situations identically*:
+ * the read still in flight, the read having failed, and a session in which
+ * nothing has happened. All three read **"0 moments"** over an empty strip.
+ *
+ * ⛔ **That is not a cosmetic gap — it is a wrong answer.** A producer whose read
+ * failed was shown a truthful-looking history of a session that had none, on the
+ * one surface whose entire job is to say what happened. Build Philosophy §9 asks
+ * for all four states designed; this had one drawn four times.
+ */
+type Reading = 'asking' | 'settled' | 'noEngine';
+
 export function SessionRewind() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [moments, setMoments] = useState<Moment[]>([]);
+  const [reading, setReading] = useState<Reading>('asking');
   const [at, setAt] = useState<number | null>(null);
   const [choice, setChoice] = useState<Choice>('none');
 
@@ -44,8 +61,13 @@ export function SessionRewind() {
   useEffect(() => {
     let alive = true;
     if (!open) return;
+    setReading('asking');
     void callBackend<Moment[]>('session_moments', {}).then((found) => {
-      if (alive) setMoments(found ?? []);
+      if (!alive) return;
+      setMoments(found ?? []);
+      // ⚠ `undefined` is "no engine, or the read failed" — the two are one
+      // situation for a producer, and neither is "nothing happened".
+      setReading(found === undefined ? 'noEngine' : 'settled');
     });
     return () => {
       alive = false;
@@ -101,7 +123,10 @@ export function SessionRewind() {
         </button>
 
         <span className="wavelyne-rewind-count" data-testid="rewind-count">
-          {t('history.moments', { count: moments.length })}
+          {/* ⛔ The count is only the truth once the read has settled. */}
+          {reading === 'settled'
+            ? t('history.moments', { count: moments.length })
+            : t('history.reading')}
         </span>
 
         {/* ⛔ **The three actions § F-10 names**, and none of them happens on
@@ -154,53 +179,73 @@ export function SessionRewind() {
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
 
-      {/* ⛔ **A track of operations, clustered by time, coloured by author.**
-          § F-10. ⚠ A range input rather than a canvas: it is one dimension, it
-          is keyboard-reachable for free, and the strip beneath it is what
-          carries the colour. */}
-      <input
-        type="range"
-        className="wavelyne-rewind-slider"
-        min={0}
-        max={Math.max(0, moments.length - 1)}
-        value={
-          at === null
-            ? Math.max(0, moments.length - 1)
-            : moments.findIndex((moment) => moment.lamport === at)
-        }
-        aria-label={t('history.scrub')}
-        data-testid="rewind-slider"
-        onChange={(event) => {
-          const moment = moments[Number(event.target.value)];
-          if (moment === undefined) return;
-          // ⛔ **Playback stops while scrubbing** — § F-10. A transport rolling
-          // through a session being rebuilt behind it would play clips that are
-          // about to stop existing.
-          void stop();
-          scrubTo(moment.lamport);
-        }}
-        onPointerUp={() => {
-          if (at !== null) setChoice('chosen');
-        }}
-        onKeyUp={() => {
-          if (at !== null) setChoice('chosen');
-        }}
-      />
-
-      <div className="wavelyne-rewind-strip" data-testid="rewind-strip">
-        {moments.map((moment) => (
-          <span
-            key={moment.id}
-            className="wavelyne-rewind-moment"
-            data-testid={`rewind-moment-${moment.lamport}`}
-            data-here={moment.lamport === at ? 'true' : 'false'}
-            // ⚠ Coloured by author, from the id itself: two peers get two
-            // colours without a table anybody has to keep in step.
-            style={{ '--rewind-hue': hueOf(moment.author) } as React.CSSProperties}
-            title={moment.kind}
+      {/* ⛔⛔ **THE FOUR STATES, EACH DRAWN AS ITSELF** — Build Philosophy §9.
+          ▶ A scrubber over nothing is not a neutral thing to leave on screen:
+          it is a control that answers every gesture with silence, on the one
+          surface a producer opens to find out what happened. */}
+      {reading === 'asking' ? (
+        <p className="wavelyne-region-empty" data-testid="rewind-asking" aria-live="polite">
+          {t('history.reading')}
+        </p>
+      ) : reading === 'noEngine' ? (
+        <p className="wavelyne-region-empty" data-testid="rewind-no-engine" role="alert">
+          {t('history.noEngine')}
+        </p>
+      ) : moments.length === 0 ? (
+        <p className="wavelyne-region-empty" data-testid="rewind-empty">
+          {t('history.nothingYet')}
+        </p>
+      ) : (
+        <>
+          {/* ⛔ **A track of operations, clustered by time, coloured by author.**
+              § F-10. ⚠ A range input rather than a canvas: it is one dimension,
+              it is keyboard-reachable for free, and the strip beneath it is what
+              carries the colour. */}
+          <input
+            type="range"
+            className="wavelyne-rewind-slider"
+            min={0}
+            max={moments.length - 1}
+            value={
+              at === null
+                ? moments.length - 1
+                : moments.findIndex((moment) => moment.lamport === at)
+            }
+            aria-label={t('history.scrub')}
+            data-testid="rewind-slider"
+            onChange={(event) => {
+              const moment = moments[Number(event.target.value)];
+              if (moment === undefined) return;
+              // ⛔ **Playback stops while scrubbing** — § F-10. A transport
+              // rolling through a session being rebuilt behind it would play
+              // clips that are about to stop existing.
+              void stop();
+              scrubTo(moment.lamport);
+            }}
+            onPointerUp={() => {
+              if (at !== null) setChoice('chosen');
+            }}
+            onKeyUp={() => {
+              if (at !== null) setChoice('chosen');
+            }}
           />
-        ))}
-      </div>
+
+          <div className="wavelyne-rewind-strip" data-testid="rewind-strip">
+            {moments.map((moment) => (
+              <span
+                key={moment.id}
+                className="wavelyne-rewind-moment"
+                data-testid={`rewind-moment-${moment.lamport}`}
+                data-here={moment.lamport === at ? 'true' : 'false'}
+                // ⚠ Coloured by author, from the id itself: two peers get two
+                // colours without a table anybody has to keep in step.
+                style={{ '--rewind-hue': hueOf(moment.author) } as React.CSSProperties}
+                title={moment.kind}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

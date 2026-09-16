@@ -1323,7 +1323,8 @@ pub trait StockDevice: Send {
     /// ▶ **This is gate 8 made structural.** *"When two pieces of code can
     /// answer the same question, add a test that they agree"* — so the panel's
     /// EQ curve, the analyser's overlay and the gate's measurement all come
-    /// through here, and `testing::curve_matches_audio` asserts the answer
+    /// through here, and `the_gate_suite`'s
+    /// `every_curve_a_device_draws_is_the_curve_it_applies` asserts the answer
     /// against an actual measurement for every device that gives one.
     fn curve_db_at(&self, _freq_hz: f64) -> Option<f64> {
         None

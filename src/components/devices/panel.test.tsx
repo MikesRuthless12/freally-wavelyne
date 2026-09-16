@@ -64,6 +64,7 @@ function panelOf(params: readonly PanelParam[]): DevicePanelView {
     reductionDb: 0,
     correlation: null,
     // ⚠ A compressor moves no notes — `Yield` is the one device that does.
+    transfer: [],
     movedNotes: null,
     // ⚠ And it refuses none — `Press` is the one that can.
     voiceOverflow: null,

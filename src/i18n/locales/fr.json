@@ -626,7 +626,8 @@
     "expand": "Déplier",
     "faces": {
       "gainReduction": "Réduction de gain",
-      "stereoField": "Champ stéréo"
+      "stereoField": "Champ stéréo",
+      "transferCurve": "Courbe de transfert"
     },
     "foundByName": "Associé par nom et fabricant plutôt que par identifiant.",
     "group": "Grouper",
@@ -932,6 +933,9 @@
     "branchFromHere": "Bifurquer ici",
     "branchName": "Branche à {{lamport}}",
     "moments": "{{count}} moments",
+    "noEngine": "Wavelyne n’exécute pas son moteur audio, la session ne peut donc pas être lue.",
+    "nothingYet": "Rien ne s’est encore passé dans cette session. Faites une modification et elle apparaîtra ici.",
+    "reading": "Lecture de la session…",
     "returnToNow": "Revenir au présent",
     "scrub": "Parcourir la session",
     "sessionRewind": "Retour de session",

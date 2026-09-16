@@ -3,6 +3,7 @@ import type { CurvePoint } from "./CurvePoint";
 import type { DeviceId } from "./DeviceId";
 import type { Face } from "./Face";
 import type { PanelParam } from "./PanelParam";
+import type { TransferPoint } from "./TransferPoint";
 
 /**
  * A stock device's whole panel.
@@ -55,6 +56,14 @@ face: Face,
  * spectrum — see [`CurvePoint`].
  */
 curve: Array<CurvePoint>, 
+/**
+ * ⛔ **What it does to a signal**, or empty for a device that draws no
+ * transfer curve.
+ *
+ * ⚠ **Measured, not declared** — see [`TransferPoint`]. Eight saturators
+ * declared this picture and drew nothing until the measurement existed.
+ */
+transfer: Array<TransferPoint>, 
 /**
  * ⛔ **How much this device is taking off right now**, in decibels, or
  * `None` for one that is not a dynamics device.

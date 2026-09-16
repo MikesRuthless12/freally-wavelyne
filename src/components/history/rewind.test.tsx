@@ -16,14 +16,20 @@ import { hueOf } from './hueOf';
 import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
-let moments: Moment[] = [];
+/** ⚠ `undefined` is what `callBackend` hands back for a failed read — see its
+ *  own header. It is a different situation from `[]` and the panel must say so. */
+let moments: Moment[] | undefined = [];
+/** ⛔ When set, `session_moments` never settles — the "still asking" state. */
+let hold = false;
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn((name: string, args: Record<string, unknown>) => {
     asked.push({ name, args });
-    if (name === 'session_moments') return Promise.resolve(moments);
+    if (name === 'session_moments') {
+      return hold ? new Promise(() => {}) : Promise.resolve(moments);
+    }
     if (name === 'session_rewind') return Promise.resolve(undefined);
     return Promise.resolve(undefined);
   }),
@@ -75,6 +81,7 @@ describe('session rewind', () => {
   beforeEach(() => {
     asked.length = 0;
     moments = [moment(1), moment(2), moment(3)];
+    hold = false;
     resetArrangementForTest();
   });
 
@@ -177,9 +184,89 @@ describe('session rewind', () => {
     expect(Number(hueOf('author-1'))).toBeLessThan(360);
   });
 
-  it('⚠ says zero rather than breaking on a session with no history', async () => {
-    moments = [];
-    await open();
-    expect(screen.getByTestId('rewind-count').textContent).toContain('0');
+  /**
+   * ⛔⛔ **THE FOUR STATES** — Build Philosophy §9, TASK-142.
+   *
+   * ⚠ **The test that used to stand here asserted the defect.** *"says zero
+   * rather than breaking on a session with no history"* passed on a panel that
+   * said *"0 moments"* for a session with no history, for a read still in
+   * flight, AND for a read that had failed — three situations drawn as one, on
+   * the surface whose whole job is to say what happened.
+   */
+  describe('⛔ the four states, each drawn as itself', () => {
+    it('populated — a scrubber and a mark per moment', async () => {
+      await open();
+      expect(screen.getByTestId('rewind-slider')).toBeInTheDocument();
+      expect(screen.getAllByTestId(/^rewind-moment-/)).toHaveLength(3);
+      expect(screen.queryByTestId('rewind-empty')).toBeNull();
+    });
+
+    it('empty — says nothing has happened, and offers no scrubber', async () => {
+      moments = [];
+      render(<SessionRewind />);
+      fireEvent.click(screen.getByTestId('rewind-toggle'));
+      await waitFor(() => {
+        expect(screen.getByTestId('rewind-empty')).toBeInTheDocument();
+      });
+      // ⛔ **A scrubber over nothing is not neutral** — it is a control that
+      // answers every gesture with silence.
+      expect(screen.queryByTestId('rewind-slider')).toBeNull();
+      expect(screen.getByTestId('rewind-count').textContent).toContain('0');
+    });
+
+    it('error — a failed read is NOT a session in which nothing happened', async () => {
+      moments = undefined;
+      render(<SessionRewind />);
+      fireEvent.click(screen.getByTestId('rewind-toggle'));
+      await waitFor(() => {
+        expect(screen.getByTestId('rewind-no-engine')).toBeInTheDocument();
+      });
+      expect(screen.queryByTestId('rewind-slider')).toBeNull();
+      expect(screen.queryByTestId('rewind-empty')).toBeNull();
+      // ⚠ Announced, because it appears without a gesture asking for it.
+      expect(screen.getByTestId('rewind-no-engine')).toHaveAttribute('role', 'alert');
+    });
+
+    it('loading — a read in flight says so, and does not claim zero', async () => {
+      hold = true;
+      render(<SessionRewind />);
+      fireEvent.click(screen.getByTestId('rewind-toggle'));
+      await waitFor(() => {
+        expect(screen.getByTestId('rewind-asking')).toBeInTheDocument();
+      });
+      expect(screen.queryByTestId('rewind-slider')).toBeNull();
+      // ⛔⛔ **THE ASSERTION THAT WOULD HAVE CAUGHT THE ORIGINAL DEFECT.** The
+      // old panel printed "0 moments" here, which is a claim about the session
+      // that nothing had yet established.
+      expect(screen.getByTestId('rewind-count').textContent).not.toContain('0');
+    });
+
+    it('⛔ and the three silent states are TOLD APART, not merely present', async () => {
+      // ⚠ **Trap 15.** Each case above passes on a panel that renders all three
+      // messages at once, or that gives them the same words. ▶ This reads what
+      // a producer would actually see in each state and requires three
+      // different sentences.
+      const seen: string[] = [];
+      for (const [reply, holding, id] of [
+        [[], false, 'rewind-empty'],
+        [undefined, false, 'rewind-no-engine'],
+        [[], true, 'rewind-asking'],
+      ] as const) {
+        moments = reply as Moment[] | undefined;
+        hold = holding;
+        const panel = render(<SessionRewind />);
+        fireEvent.click(screen.getAllByTestId('rewind-toggle')[0]!);
+        await waitFor(() => {
+          expect(panel.getByTestId(id)).toBeInTheDocument();
+        });
+        seen.push(panel.getByTestId(id).textContent ?? '');
+        panel.unmount();
+      }
+      expect(seen.every((words) => words.trim().length > 0)).toBe(true);
+      expect(
+        new Set(seen).size,
+        `three states, ${new Set(seen).size} distinct sentences: ${seen.join(' | ')}`,
+      ).toBe(3);
+    });
   });
 });

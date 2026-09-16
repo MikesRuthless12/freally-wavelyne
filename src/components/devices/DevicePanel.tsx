@@ -32,6 +32,7 @@ import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
 import { DeviceFace } from './DeviceFace';
+import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { travelFromValue, valueFromTravel } from './taper';
@@ -152,6 +153,9 @@ export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: Devic
         curve={panel.curve}
         reductionDb={panel.reductionDb}
         correlation={panel.correlation}
+        transfer={panel.transfer}
+        bands={bandsOf(panel.params)}
+        onParam={onParam}
       />
       {/* ⛔ **Above the controls and below the picture**, because a recipe is
           about the whole device rather than any one knob. */}

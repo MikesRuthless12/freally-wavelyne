@@ -93,12 +93,43 @@ describe('⛔ an instrument you have just loaded', () => {
   it('⛔⛔ shows the virtual keyboard with NO clip open', async () => {
     // ⛔ **The owner's gesture**: put an instrument on a track, and play it.
     // There is no clip — playing it is how you decide whether you want one.
+    //
+    // ⚠ **THE FIXTURE USED TO CONTRADICT THE TITLE.** This file is called *"an
+    // instrument you have just loaded"* and its `beforeEach` answered
+    // `armed_instrument_panel` with `null` — **no instrument loaded at all**. It
+    // passed because the keyboard did not ask. ▶ The owner's 2026-09-15 rule —
+    // *"you shouldn't be able to see the virtual keyboard unless you have an
+    // instrument there for the clip"* — made it fail, which is the gate doing
+    // exactly what it is for: the premise is now set up.
+    backend.mockImplementation((command: string) =>
+      Promise.resolve({ value: command === 'armed_instrument_panel' ? PITCHABLE : null }),
+    );
     render(<Editor />);
 
     expect(await screen.findByTestId('editor-empty')).toBeTruthy();
     await waitFor(() => {
       expect(screen.getByTestId('virtual-keyboard')).toBeTruthy();
     });
+  });
+
+  it('⛔⛔ and shows NO keyboard on a track with no instrument', async () => {
+    // ⛔ **Owner, 2026-09-15**, and the other half of the rule above. ▶ On an
+    // audio track a key press reaches nothing, and a keyboard that sounds
+    // nothing is a control that answers every gesture with silence.
+    //
+    // ⚠ **This is the negative control the case above needs.** Without it, that
+    // one passes on a keyboard that is always drawn — which is precisely the
+    // state this file was in before today.
+    backend.mockResolvedValue({ value: null });
+    render(<Editor />);
+
+    expect(await screen.findByTestId('editor-empty')).toBeTruthy();
+    await waitFor(() => {
+      const ask = backend.mock.calls.find(([command]) => command === 'armed_instrument_panel');
+      expect(ask, 'the shell never asked what was on the track').toBeDefined();
+    });
+    expect(screen.queryByTestId('virtual-keyboard')).toBeNull();
+    expect(screen.queryByTestId('keys-toggle')).toBeNull();
   });
 
   it('⛔ asks for the SELECTED track, not only the armed one', async () => {

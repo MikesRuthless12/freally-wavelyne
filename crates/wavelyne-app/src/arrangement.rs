@@ -753,7 +753,9 @@ fn landings(moves: &[ClipLanding]) -> Result<Vec<(ClipId, TrackId, u64)>, EditEr
 }
 
 /// ⛔ Garbage is an error, never a nil id — see `wavelyne_project::id`.
-fn clip_id(text: &str) -> Result<ClipId, EditError> {
+/// ⚠ `pub(crate)` for the reason [`track_id`] is: `patternrack.rs` needs the
+/// same parser and the same message, and two would drift.
+pub(crate) fn clip_id(text: &str) -> Result<ClipId, EditError> {
     ClipId::parse(text).ok_or_else(|| "that is not a clip id".to_owned())
 }
 

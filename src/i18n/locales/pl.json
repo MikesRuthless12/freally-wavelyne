@@ -626,7 +626,8 @@
     "expand": "Rozwiń",
     "faces": {
       "gainReduction": "Redukcja wzmocnienia",
-      "stereoField": "Pole stereo"
+      "stereoField": "Pole stereo",
+      "transferCurve": "Charakterystyka przejściowa"
     },
     "foundByName": "Dopasowano po nazwie i producencie, nie po identyfikatorze.",
     "group": "Grupuj",
@@ -933,6 +934,9 @@
     "branchFromHere": "Rozgałęź stąd",
     "branchName": "Gałąź przy {{lamport}}",
     "moments": "{{count}} chwil",
+    "noEngine": "Wavelyne nie uruchomił silnika audio, więc nie można odczytać sesji.",
+    "nothingYet": "W tej sesji nic się jeszcze nie wydarzyło. Wprowadź zmianę, a pojawi się tutaj.",
+    "reading": "Odczytywanie sesji…",
     "returnToNow": "Wróć do teraz",
     "scrub": "Przewiń sesję",
     "sessionRewind": "Przewijanie sesji",

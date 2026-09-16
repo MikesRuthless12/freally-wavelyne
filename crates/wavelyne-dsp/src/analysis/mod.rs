@@ -12,6 +12,7 @@
 
 pub mod loudness;
 pub mod masking;
+pub mod transfer;
 
 /// ⛔ **The ISO third-octave band centres, 20 Hz to 20 kHz.**
 ///

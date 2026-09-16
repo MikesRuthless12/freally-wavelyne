@@ -626,7 +626,8 @@
     "expand": "Genişlet",
     "faces": {
       "gainReduction": "Kazanç azaltma",
-      "stereoField": "Stereo alan"
+      "stereoField": "Stereo alan",
+      "transferCurve": "Transfer eğrisi"
     },
     "foundByName": "Kimlik yerine ad ve üreticiye göre eşleştirildi.",
     "group": "Grupla",
@@ -931,6 +932,9 @@
     "branchFromHere": "Buradan dallan",
     "branchName": "{{lamport}} noktasında dal",
     "moments": "{{count}} an",
+    "noEngine": "Wavelyne ses motorunu çalıştırmıyor, bu yüzden oturum okunamıyor.",
+    "nothingYet": "Bu oturumda henüz bir şey olmadı. Bir düzenleme yap, burada görünecek.",
+    "reading": "Oturum okunuyor…",
     "returnToNow": "Şimdiye dön",
     "scrub": "Oturumu tara",
     "sessionRewind": "Oturumu geri sar",

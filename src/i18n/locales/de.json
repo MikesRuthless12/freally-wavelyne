@@ -626,7 +626,8 @@
     "expand": "Ausklappen",
     "faces": {
       "gainReduction": "Pegelreduktion",
-      "stereoField": "Stereobild"
+      "stereoField": "Stereobild",
+      "transferCurve": "Kennlinie"
     },
     "foundByName": "Über Name und Hersteller zugeordnet, nicht über die Kennung.",
     "group": "Gruppieren",
@@ -931,6 +932,9 @@
     "branchFromHere": "Von hier verzweigen",
     "branchName": "Verzweigung bei {{lamport}}",
     "moments": "{{count}} Momente",
+    "noEngine": "Wavelyne führt seine Audio-Engine nicht aus, daher kann die Sitzung nicht gelesen werden.",
+    "nothingYet": "In dieser Sitzung ist noch nichts geschehen. Nimm eine Änderung vor, und sie erscheint hier.",
+    "reading": "Sitzung wird gelesen …",
     "returnToNow": "Zurück zur Gegenwart",
     "scrub": "Durch die Session scrubben",
     "sessionRewind": "Session-Rücklauf",

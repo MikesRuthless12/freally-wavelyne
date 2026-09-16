@@ -626,7 +626,8 @@
     "expand": "展开",
     "faces": {
       "gainReduction": "增益衰减",
-      "stereoField": "立体声场"
+      "stereoField": "立体声场",
+      "transferCurve": "传输曲线"
     },
     "foundByName": "按名称和厂商匹配，而不是按标识符。",
     "group": "分组",
@@ -930,6 +931,9 @@
     "branchFromHere": "从此处分支",
     "branchName": "在 {{lamport}} 处分支",
     "moments": "{{count}} 个时刻",
+    "noEngine": "Wavelyne 未运行音频引擎，因此无法读取会话。",
+    "nothingYet": "此会话中还没有发生任何事情。做一次编辑，它就会出现在这里。",
+    "reading": "正在读取会话…",
     "returnToNow": "回到当前",
     "scrub": "拖动浏览会话",
     "sessionRewind": "会话回溯",

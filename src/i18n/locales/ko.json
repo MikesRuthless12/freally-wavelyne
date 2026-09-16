@@ -626,7 +626,8 @@
     "expand": "펼치기",
     "faces": {
       "gainReduction": "게인 리덕션",
-      "stereoField": "스테레오 필드"
+      "stereoField": "스테레오 필드",
+      "transferCurve": "전달 곡선"
     },
     "foundByName": "ID가 아니라 이름과 제조사로 찾았습니다.",
     "group": "그룹화",
@@ -930,6 +931,9 @@
     "branchFromHere": "여기서 분기",
     "branchName": "{{lamport}}에서 분기",
     "moments": "{{count}}개의 순간",
+    "noEngine": "Wavelyne가 오디오 엔진을 실행하고 있지 않아 세션을 읽을 수 없습니다.",
+    "nothingYet": "이 세션에서는 아직 아무 일도 일어나지 않았습니다. 편집하면 여기에 표시됩니다.",
+    "reading": "세션을 읽는 중…",
     "returnToNow": "현재로 돌아가기",
     "scrub": "세션 스크럽",
     "sessionRewind": "세션 되감기",

@@ -223,6 +223,7 @@ function panelOf(): DevicePanelView {
     curve: [],
     reductionDb: null,
     correlation: null,
+    transfer: [],
     movedNotes: null,
     voiceOverflow: null,
   };

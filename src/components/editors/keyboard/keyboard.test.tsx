@@ -19,7 +19,7 @@
  * describes, and it is why the default is asserted rather than assumed.
  */
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,6 +32,14 @@ import { Keyboard } from './Keyboard';
 import { MacroRow } from './MacroRow';
 import { noteName } from './keys';
 
+/**
+ * ⛔⛔ **WHAT THE BACKEND SAYS IS ON THE TRACK**, which every test below sets.
+ *
+ * ⚠ **Hoisted, because `vi.mock`'s factory runs before the file body.** A holder
+ * rather than a value, so a test can change the answer without re-mocking.
+ */
+const onTrack = vi.hoisted((): { current: unknown } => ({ current: null }));
+
 vi.mock('../../../lib/backend', () => ({
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   // ⚠ **`{}`, not `undefined`.** `callBackendResult` answers
@@ -40,7 +48,9 @@ vi.mock('../../../lib/backend', () => ({
   // `undefined` makes `answer.value` throw, and the first draft of this file
   // did that: eight green tests beside five unhandled `TypeError`s that were
   // the mock's fault and not the component's.
-  callBackendResult: vi.fn(() => Promise.resolve({})),
+  callBackendResult: vi.fn((name: string) =>
+    Promise.resolve(name === 'armed_instrument_panel' ? { value: onTrack.current } : {}),
+  ),
   // ⛔⛔ **`hasBackend` TOO, AND LEAVING IT OUT FAILED CI WHILE EVERY TEST
   // PASSED.** Writing a preference schedules a **debounced** write, and that
   // timer fires after this file's environment is torn down. `write()` calls
@@ -100,6 +110,7 @@ function armed(pitchMod = true): ArmedPanel {
       curve: [],
       reductionDb: null,
       correlation: null,
+      transfer: [],
       movedNotes: null,
       voiceOverflow: null,
     },
@@ -107,6 +118,9 @@ function armed(pitchMod = true): ArmedPanel {
 }
 
 beforeEach(() => {
+  // ⚠ An instrument on the track unless a test says otherwise — which is the
+  // state every one of these was implicitly assuming before the shell asked.
+  onTrack.current = armed();
   usePreferences.setState({ ...DEFAULTS, loaded: true, update: usePreferences.getState().update });
 });
 
@@ -117,13 +131,30 @@ afterEach(() => {
   resetPreferencesForTest();
 });
 
+/**
+ * ⛔ **Renders the board and waits for the instrument read to settle.**
+ *
+ * ⚠ Every case below needs this now: the shell asks `armed_instrument_panel`
+ * before it draws anything, so a synchronous `render` sees an empty document.
+ */
+async function board(): Promise<void> {
+  render(<Keyboard />);
+  await waitFor(() => {
+    expect(screen.getByTestId('keys-toggle')).toBeInTheDocument();
+  });
+}
+
 describe('the virtual keyboard', () => {
-  it('is open by default', () => {
+  it('is open by default', async () => {
     // ⛔ **The default that matters.** A board that defaults to hidden is a
     // feature most producers never find, and nothing about it looks broken.
     expect(DEFAULTS.keyboardOpen).toBe(true);
     render(<Keyboard />);
-    expect(screen.getByTestId('virtual-keyboard')).toBeInTheDocument();
+    // ⚠ **Awaited now**: the shell asks the backend what is on the track before
+    // it draws anything at all — see its gate.
+    await waitFor(() => {
+      expect(screen.getByTestId('virtual-keyboard')).toBeInTheDocument();
+    });
     expect(screen.getByTestId('keys-toggle')).toHaveAttribute('aria-expanded', 'true');
   });
 
@@ -132,7 +163,7 @@ describe('the virtual keyboard', () => {
     // closed keyboard with no way back — a persisted "off" that has become a
     // feature the producer lost rather than one they put away.
     const user = userEvent.setup();
-    render(<Keyboard />);
+    await board();
     await user.click(screen.getByTestId('keys-toggle'));
 
     expect(screen.queryByTestId('virtual-keyboard')).not.toBeInTheDocument();
@@ -148,12 +179,12 @@ describe('the virtual keyboard', () => {
     // in this test and be gone on the next launch, which is the whole of what
     // "persisted" asks for.
     const user = userEvent.setup();
-    render(<Keyboard />);
+    await board();
     await user.click(screen.getByTestId('keys-toggle'));
     expect(usePreferences.getState().keyboardOpen).toBe(false);
   });
 
-  it('labels every C, and names them the way a DAW does', () => {
+  it('labels every C, and names them the way a DAW does', async () => {
     // ⛔ Owner: *"they need to have labels on those keys as well"*. ⚠ The C is
     // the landmark a player navigates by — `C4` on its own says where you are on
     // a board of any width, which is why the CSS always draws it and only shows
@@ -162,13 +193,68 @@ describe('the virtual keyboard', () => {
     expect(noteName(61)).toBe('C#4');
     expect(noteName(36)).toBe('C2');
 
-    render(<Keyboard />);
+    await board();
     // The board opens at C2 across five octaves, so every C from C2 to C6 is on
     // it — and each is marked as the landmark.
     for (const name of ['C2', 'C3', 'C4', 'C5', 'C6']) {
       const label = screen.getByText(name);
       expect(label).toHaveAttribute('data-landmark', 'true');
     }
+  });
+});
+
+/**
+ * ⛔⛔ **THE BOARD ONLY EXISTS WHERE IT WOULD SOUND** — owner instruction,
+ * 2026-09-15: *"you shouldn't be able to see the virtual keyboard unless you
+ * have an instrument there for the clip, and you shouldn't be able to pitch bend
+ * without having a pitch modulation enabled instrument there in the clip."*
+ *
+ * ⚠ **Two different absences, and they are separate tests** because they have
+ * separate causes: no instrument removes the whole shell, and an instrument that
+ * cannot be pitch-modulated removes only the rack.
+ */
+describe('⛔ the board is absent where it would sound nothing', () => {
+  it('no instrument on the track — NOTHING, not even the toggle', async () => {
+    // ⛔ **Not a disabled board and not an empty one.** ▶ The toggle exists so a
+    // producer who closed the board can reopen it; on an audio track there is
+    // nothing to open, and a control that reveals an empty thing is worse than
+    // no control at all.
+    onTrack.current = null;
+    render(<Keyboard />);
+    // ⚠ Waited on rather than asserted at once, or this passes on the instant
+    // before the read has come back — which is every render, instrument or not.
+    await waitFor(() => {
+      expect(usePreferences.getState().loaded).toBe(true);
+    });
+    expect(screen.queryByTestId('keyboard-shell')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('keys-toggle')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('virtual-keyboard')).not.toBeInTheDocument();
+  });
+
+  it('⚠ the negative control — an instrument IS on the track, and it draws', async () => {
+    // ⛔ Without this the case above passes on a keyboard that never draws for
+    // anybody, which is trap 15: an absence that cannot tell the two apart looks
+    // exactly like the rule being kept.
+    onTrack.current = armed();
+    await board();
+    expect(screen.getByTestId('virtual-keyboard')).toBeInTheDocument();
+  });
+
+  it('⛔ no pitch bend without an instrument that can be pitch-modulated', async () => {
+    // ⛔⛔ **The second half of the 2026-09-15 instruction.** `macro_pitch` is the
+    // only path from a gesture to a bend in this product — there is no separate
+    // wheel — so removing the rack removes the bend. ▶ The board itself stays,
+    // because the instrument is real and its keys still sound.
+    onTrack.current = armed(false);
+    await board();
+    expect(screen.getByTestId('virtual-keyboard')).toBeInTheDocument();
+    expect(screen.queryByTestId('macro-row')).not.toBeInTheDocument();
+  });
+
+  it('⚠ the negative control — a pitch-modulatable instrument DOES get the bend', async () => {
+    onTrack.current = armed(true);
+    await board();
+    expect(screen.getByTestId('macro-row')).toBeInTheDocument();
   });
 });
 

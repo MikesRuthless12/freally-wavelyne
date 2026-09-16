@@ -626,7 +626,8 @@
     "expand": "Uitklappen",
     "faces": {
       "gainReduction": "Gainreductie",
-      "stereoField": "Stereobeeld"
+      "stereoField": "Stereobeeld",
+      "transferCurve": "Overdrachtskromme"
     },
     "foundByName": "Gekoppeld op naam en maker in plaats van op id.",
     "group": "Groeperen",
@@ -931,6 +932,9 @@
     "branchFromHere": "Vanaf hier vertakken",
     "branchName": "Vertakking bij {{lamport}}",
     "moments": "{{count}} momenten",
+    "noEngine": "Wavelyne draait zijn audio-engine niet, dus de sessie kan niet worden gelezen.",
+    "nothingYet": "Er is in deze sessie nog niets gebeurd. Maak een bewerking en die verschijnt hier.",
+    "reading": "Sessie wordt gelezen…",
     "returnToNow": "Terug naar nu",
     "scrub": "Door de sessie scrubben",
     "sessionRewind": "Sessie terugspoelen",

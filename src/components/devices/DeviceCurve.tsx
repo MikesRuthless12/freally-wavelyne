@@ -26,6 +26,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../bindings/CurvePoint';
+import type { Band } from './bands';
 
 /** The bottom of the drawn frequency axis. ⚠ `wavelyne_dsp::fft::AXIS_LOW_HZ`. */
 const LOW_HZ = 20;
@@ -52,6 +53,18 @@ const WIDTH = 480;
 /** How tall. */
 const HEIGHT = 160;
 
+/** ⛔ The inverse of [`xOf`] — a position across the box, back to a frequency. */
+function hzAt(x: number): number {
+  const travel = Math.min(1, Math.max(0, x / WIDTH));
+  return LOW_HZ * (HIGH_HZ / LOW_HZ) ** travel;
+}
+
+/** ⛔ The inverse of [`yOf`] — a position down the box, back to a level. */
+function dbAt(y: number): number {
+  const travel = Math.min(1, Math.max(0, y / HEIGHT));
+  return RANGE_DB - travel * RANGE_DB * 2;
+}
+
 /** Where a frequency sits across the box. */
 function xOf(hz: number): number {
   const travel = Math.log(hz / LOW_HZ) / Math.log(HIGH_HZ / LOW_HZ);
@@ -74,6 +87,21 @@ export interface DeviceCurveProps {
   readonly curve: readonly CurvePoint[];
   /** What the device is called, for the accessible name. */
   readonly name: string;
+  /**
+   * ⛔ **The bands a producer can grab**, or empty for a device with none.
+   *
+   * ⚠ Derived in one place — see `bandsOf`. A caller that worked out its own
+   * bands would be the second opinion this file's header is already about.
+   */
+  readonly bands?: readonly Band[] | undefined;
+  /**
+   * ⛔ **Moves one control, in its own units**, exactly as a knob does.
+   *
+   * ⚠ **The same door as the knobs** — `DevicePanel`'s `onParam`. A handle that
+   * wrote through a path of its own would be a second way to change a value, and
+   * the two would disagree about coalescing, about undo, or about both.
+   */
+  readonly onParam?: ((index: number, value: number) => void) | undefined;
 }
 
 /**
@@ -84,11 +112,41 @@ export interface DeviceCurveProps {
  * and a compressor drawn as a flat equaliser is the second one told about the
  * first.
  */
-export function DeviceCurve({ curve, name }: DeviceCurveProps) {
+export function DeviceCurve({ curve, name, bands = [], onParam }: DeviceCurveProps) {
   const { t } = useTranslation();
   if (curve.length === 0) {
     return null;
   }
+
+  const draggable = onParam !== undefined && bands.length > 0;
+
+  /**
+   * ⛔ **A pointer position, in the box's own coordinates.**
+   *
+   * ⚠ The SVG is drawn with `preserveAspectRatio="none"`, so it stretches — a
+   * handle placed from client pixels without this scaling lands where the
+   * producer did not put it, and further away the wider the panel.
+   */
+  const inBox = (event: React.PointerEvent<SVGElement>) => {
+    const svg = event.currentTarget.ownerSVGElement ?? (event.currentTarget as SVGSVGElement);
+    const box = svg.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0) return null;
+    return {
+      x: ((event.clientX - box.left) / box.width) * WIDTH,
+      y: ((event.clientY - box.top) / box.height) * HEIGHT,
+    };
+  };
+
+  /** ⚠ Clamped to the control's OWN range, not to the box's. */
+  const within = (value: number, low: number, high: number) =>
+    Math.min(Math.max(value, Math.min(low, high)), Math.max(low, high));
+
+  const moveBand = (band: Band, event: React.PointerEvent<SVGElement>) => {
+    const at = inBox(event);
+    if (at === null || onParam === undefined) return;
+    onParam(band.freqIndex, within(hzAt(at.x), band.freq.min, band.freq.max));
+    onParam(band.gainIndex, within(dbAt(at.y), band.gain.min, band.gain.max));
+  };
 
   const path = curve
     .map((point, index) => {
@@ -123,6 +181,46 @@ export function DeviceCurve({ curve, name }: DeviceCurveProps) {
           ))}
         </g>
         <path className="wavelyne-device-curve-line" d={path} />
+        {/* ⛔⛔ **THE HANDLES** — owner, 2026-09-15, from the EQ Eight screenshot.
+            ▶ One grab moves frequency AND gain, which is the gesture; reaching
+            for two knobs to move one band is what the picture replaces.
+
+            ⚠ **Not drawn at all without `onParam`.** A handle that looks
+            draggable and is not is worse than no handle — `DeviceCurve` is also
+            rendered where nothing can be written, and this is what keeps the
+            two apart. */}
+        {draggable &&
+          bands.map((band) => (
+            <g
+              key={band.number}
+              className="wavelyne-device-curve-band"
+              data-testid={`curve-band-${band.number}`}
+              transform={`translate(${xOf(band.hz).toFixed(2)} ${yOf(band.db).toFixed(2)})`}
+            >
+              <circle
+                r={9}
+                onPointerDown={(event) => {
+                  // ⚠ **Capture**, or a drag that leaves the small circle stops
+                  // following the pointer — which reads as the handle sticking.
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  event.stopPropagation();
+                }}
+                onPointerMove={(event) => {
+                  if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  moveBand(band, event);
+                }}
+                onPointerUp={(event) => {
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+              />
+              {/* ⚠ **The number, as EQ Eight draws it.** It is how a producer
+                  tells which handle belongs to which row of knobs, and § 9
+                  forbids meaning that lives only in a position. */}
+              <text textAnchor="middle" dy="0.35em">
+                {band.number}
+              </text>
+            </g>
+          ))}
       </svg>
       {/* ⚠ **The labels are real text, not painted into the SVG.** A screen
           reader gets them, a producer can select them, and they scale with the

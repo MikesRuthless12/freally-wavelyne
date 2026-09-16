@@ -626,7 +626,8 @@
     "expand": "Expand",
     "faces": {
       "gainReduction": "Gain reduction",
-      "stereoField": "Stereo field"
+      "stereoField": "Stereo field",
+      "transferCurve": "Transfer curve"
     },
     "foundByName": "Matched by name and maker rather than by id.",
     "group": "Group",
@@ -931,6 +932,9 @@
     "branchFromHere": "Branch from here",
     "branchName": "Branch at {{lamport}}",
     "moments": "{{count}} moments",
+    "noEngine": "Wavelyne is not running its audio engine, so the session cannot be read.",
+    "nothingYet": "Nothing has happened in this session yet. Make an edit and it will appear here.",
+    "reading": "Reading the session…",
     "returnToNow": "Return to now",
     "scrub": "Scrub the session",
     "sessionRewind": "Session Rewind",

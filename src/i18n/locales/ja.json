@@ -626,7 +626,8 @@
     "expand": "展開",
     "faces": {
       "gainReduction": "ゲインリダクション",
-      "stereoField": "ステレオフィールド"
+      "stereoField": "ステレオフィールド",
+      "transferCurve": "伝達カーブ"
     },
     "foundByName": "ID ではなく名前とメーカーで照合しました。",
     "group": "グループ化",
@@ -930,6 +931,9 @@
     "branchFromHere": "ここから分岐",
     "branchName": "{{lamport}} での分岐",
     "moments": "{{count}} 件の変更",
+    "noEngine": "Wavelyne がオーディオエンジンを実行していないため、セッションを読み取れません。",
+    "nothingYet": "このセッションではまだ何も起きていません。編集すると、ここに表示されます。",
+    "reading": "セッションを読み込んでいます…",
     "returnToNow": "現在に戻る",
     "scrub": "セッションをスクラブ",
     "sessionRewind": "セッション巻き戻し",

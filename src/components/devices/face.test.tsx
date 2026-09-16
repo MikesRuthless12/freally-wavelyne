@@ -33,6 +33,7 @@ const EQ: Face = { visual: 'eqCurve', width: 'wide', headline: 4 };
 const LIMITER: Face = { visual: 'gainReduction', width: 'normal', headline: 3 };
 const NOTE: Face = { visual: 'none', width: 'compact', headline: 3 };
 const IMAGER: Face = { visual: 'stereoField', width: 'normal', headline: 3 };
+const SATURATOR: Face = { visual: 'transferCurve', width: 'normal', headline: 3 };
 
 function param(id: string): PanelParam {
   return {
@@ -67,6 +68,7 @@ function panelFor(face: Face, curve: { hz: number; db: number }[] = []) {
     curve,
     reductionDb: -4.25,
     correlation: 0.5,
+    transfer: [],
     movedNotes: null,
     voiceOverflow: null,
   };
@@ -84,6 +86,7 @@ describe('the face a device declared', () => {
         ]}
         reductionDb={-4}
         correlation={null}
+        transfer={[]}
       />,
     );
     // ⚠ The curve renderer is `DeviceCurve`, which draws on a calibrated axis
@@ -93,7 +96,14 @@ describe('the face a device declared', () => {
     unmount();
 
     render(
-      <DeviceFace face={LIMITER} name="Ceiling" curve={[]} reductionDb={-4} correlation={null} />,
+      <DeviceFace
+        face={LIMITER}
+        name="Ceiling"
+        curve={[]}
+        reductionDb={-4}
+        correlation={null}
+        transfer={[]}
+      />,
     );
     expect(screen.queryByTestId('face-gain-reduction')).not.toBeNull();
     expect(screen.queryByRole('img', { name: /Ceiling curve|response/ })).toBeNull();
@@ -110,6 +120,7 @@ describe('the face a device declared', () => {
         curve={[]}
         reductionDb={-4.25}
         correlation={null}
+        transfer={[]}
       />,
     );
     expect(screen.getByTestId('face-reduction-readout').textContent).toBe('4.3 dB');
@@ -120,21 +131,42 @@ describe('the face a device declared', () => {
     // not reported a reduction yet must not draw a resting meter — it looks
     // like it is working.
     const { container } = render(
-      <DeviceFace face={LIMITER} name="Ceiling" curve={[]} reductionDb={null} correlation={null} />,
+      <DeviceFace
+        face={LIMITER}
+        name="Ceiling"
+        curve={[]}
+        reductionDb={null}
+        correlation={null}
+        transfer={[]}
+      />,
     );
     expect(container.firstChild).toBeNull();
   });
 
   it('a note effect declares no picture and draws none', () => {
     const { container } = render(
-      <DeviceFace face={NOTE} name="Runner" curve={[]} reductionDb={-4} correlation={0.2} />,
+      <DeviceFace
+        face={NOTE}
+        name="Runner"
+        curve={[]}
+        reductionDb={-4}
+        correlation={0.2}
+        transfer={[]}
+      />,
     );
     expect(container.firstChild).toBeNull();
   });
 
   it('an imager draws where the sound sits, with its number', () => {
     render(
-      <DeviceFace face={IMAGER} name="Shoal" curve={[]} reductionDb={null} correlation={-0.5} />,
+      <DeviceFace
+        face={IMAGER}
+        name="Shoal"
+        curve={[]}
+        reductionDb={null}
+        correlation={-0.5}
+        transfer={[]}
+      />,
     );
     expect(screen.getByTestId('face-stereo-readout').textContent).toBe('-0.50');
     // ⚠ −1 is hard left of the scale and +1 hard right, so −0.5 sits a quarter
@@ -161,5 +193,109 @@ describe('⛔⛔ the panel honours the declaration', () => {
 
     render(<DevicePanel panel={panelFor(NOTE)} enabled onBypass={() => {}} onParam={() => {}} />);
     expect(screen.getByTestId('device-panel-whetstone').dataset.width).toBe('compact');
+  });
+});
+
+describe('⛔⛔ the transfer curve — what the device does to a signal', () => {
+  /** A measured curve with a knee in it, as `transfer::measure` answers one. */
+  const MEASURED = [
+    { input: -1, output: -0.7 },
+    { input: -0.5, output: -0.45 },
+    { input: 0, output: 0 },
+    { input: 0.5, output: 0.45 },
+    { input: 1, output: 0.7 },
+  ];
+
+  it('draws the curve a saturator was measured to apply', () => {
+    // ⛔ **Eight cards declared this picture and drew NOTHING** until
+    // `wavelyne_dsp::analysis::transfer` existed — which is what the owner was
+    // looking at when they said "not just knobs and that is it".
+    render(
+      <DeviceFace
+        face={SATURATOR}
+        name="Fold"
+        curve={[]}
+        reductionDb={null}
+        correlation={null}
+        transfer={MEASURED}
+      />,
+    );
+    expect(screen.queryByTestId('face-transfer-curve')).not.toBeNull();
+    const path = screen.getByTestId('face-transfer-path').getAttribute('d') ?? '';
+    // ⚠ **Asserted as a path with as many points as were measured**, not as an
+    // exact string: the arithmetic is the renderer's and pinning it would make
+    // every layout change a test change.
+    expect(path.split(/[ML]/).filter(Boolean)).toHaveLength(MEASURED.length);
+  });
+
+  it('⛔ draws UNITY behind it, because a curve alone is a shape', () => {
+    // ▶ *No change* is `out = in`, and how far the curve leaves that line IS the
+    // distortion. Without the diagonal a producer cannot tell a gentle saturator
+    // from a violent one — the reading has no reference.
+    render(
+      <DeviceFace
+        face={SATURATOR}
+        name="Fold"
+        curve={[]}
+        reductionDb={null}
+        correlation={null}
+        transfer={MEASURED}
+      />,
+    );
+    expect(screen.queryByTestId('face-transfer-unity')).not.toBeNull();
+  });
+
+  it('⛔ says how far it departs, as a NUMBER', () => {
+    // § 9 forbids meaning that lives only in a shape — the same rule that puts
+    // "4.2 dB" beside the gain-reduction bar.
+    render(
+      <DeviceFace
+        face={SATURATOR}
+        name="Fold"
+        curve={[]}
+        reductionDb={null}
+        correlation={null}
+        transfer={MEASURED}
+      />,
+    );
+    // The worst departure above is 0.30 at the ends.
+    expect(screen.getByTestId('face-transfer-readout').textContent).toBe('0.30');
+  });
+
+  it('⛔⛔ draws NOTHING when the measurement is empty', () => {
+    // ⚠ **The rule this whole file follows** — a face whose data has not arrived
+    // draws nothing at all rather than an empty box, because a picture of
+    // nothing looks like it is working. ▶ An empty measurement is also what a
+    // device that changed the signal by nothing answers, and a straight line
+    // along the diagonal is not information.
+    render(
+      <DeviceFace
+        face={SATURATOR}
+        name="Fold"
+        curve={[]}
+        reductionDb={null}
+        correlation={null}
+        transfer={[]}
+      />,
+    );
+    expect(screen.queryByTestId('face-transfer-curve')).toBeNull();
+  });
+
+  it('⚠ and a device that declared a DIFFERENT picture does not get one', () => {
+    // ⛔ The rule the whole renderer is built on: the picture a device declared
+    // and nothing else. Without this, handing a transfer measurement to any card
+    // would draw a curve on it.
+    render(
+      <DeviceFace
+        face={LIMITER}
+        name="Ceiling"
+        curve={[]}
+        reductionDb={-4}
+        correlation={null}
+        transfer={MEASURED}
+      />,
+    );
+    expect(screen.queryByTestId('face-transfer-curve')).toBeNull();
+    expect(screen.queryByTestId('face-gain-reduction')).not.toBeNull();
   });
 });

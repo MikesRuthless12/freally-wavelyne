@@ -864,6 +864,72 @@
   transform: translateX(-1px);
 }
 
+/* ⛔⛔ **THE BAND HANDLES** — owner 2026-09-15, from the EQ Eight screenshot.
+   ⚠ One grab moves frequency AND gain; the number is how a producer tells which
+   handle belongs to which row of knobs. */
+.wavelyne-device-curve-band circle {
+  fill: var(--color-primary);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+  /* ⚠ `vector-effect`, because the plot is drawn `preserveAspectRatio="none"`
+     and the ring would otherwise go oval as the panel widens. */
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.wavelyne-device-curve-band:active circle {
+  cursor: grabbing;
+}
+
+/* ⚠ **The number does not scale with the box.** The SVG stretches; text that
+   stretched with it would be unreadable on a wide panel. */
+.wavelyne-device-curve-band text {
+  fill: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* ⛔⛔ **THE TRANSFER CURVE** — what the device does to a signal, measured by
+   sending one through it. ⚠ Square, because both axes are the same quantity and
+   a stretched box makes a gentle curve look violent. */
+.wavelyne-face-transfer {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+.wavelyne-face-transfer-plot {
+  inline-size: 100%;
+  block-size: 6rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⛔ **Unity — what the device would do if it did nothing.** ⚠ Dashed and dim:
+   it is the reference the curve is read against, not a second reading. Without
+   it a curve is a shape rather than a measurement. */
+.wavelyne-face-transfer-unity {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ `non-scaling-stroke`, because the plot is drawn with
+   `preserveAspectRatio="none"` — without it the line thins horizontally and
+   thickens vertically as the card is resized, which reads as a rendering fault. */
+.wavelyne-face-transfer-path {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 /* ⛔ **The width a device asked for** — `Face::width`. ⚠ A device that named
    its own width in pixels would break the rack the first time a token moved. */
 .wavelyne-device[data-width='compact'] {

@@ -626,7 +626,8 @@
     "expand": "Mở rộng",
     "faces": {
       "gainReduction": "Giảm gain",
-      "stereoField": "Trường stereo"
+      "stereoField": "Trường stereo",
+      "transferCurve": "Đường cong truyền đạt"
     },
     "foundByName": "Khớp theo tên và nhà sản xuất thay vì theo mã định danh.",
     "group": "Nhóm",
@@ -930,6 +931,9 @@
     "branchFromHere": "Rẽ nhánh từ đây",
     "branchName": "Nhánh tại {{lamport}}",
     "moments": "{{count}} thời điểm",
+    "noEngine": "Wavelyne không chạy engine âm thanh, nên không thể đọc phiên làm việc.",
+    "nothingYet": "Chưa có gì diễn ra trong phiên này. Hãy chỉnh sửa một lần và nó sẽ xuất hiện ở đây.",
+    "reading": "Đang đọc phiên làm việc…",
     "returnToNow": "Trở về hiện tại",
     "scrub": "Rà soát phiên",
     "sessionRewind": "Tua lại phiên",

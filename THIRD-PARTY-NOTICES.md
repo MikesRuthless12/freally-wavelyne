@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**603 components ship inside Freally Wavelyne.** A further 358 are build
+**603 components ship inside Freally Wavelyne.** A further 360 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 961 in total.
+application. 963 in total.
 
-0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 2 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
+0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 2 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
 
 ## Plug-in SDKs (3)
 
@@ -629,12 +629,13 @@ application. 961 in total.
 |---|---|---|
 | lucide-react | 1.34.0 | ISC |
 
-## npm packages (371)
+## npm packages (373)
 
 | Component | Version | Licence |
 |---|---|---|
 | @adobe/css-tools *(build only)* | 4.5.0 | MIT |
 | @asamuzakjp/css-color *(build only)* | 3.2.0 | MIT |
+| @axe-core/playwright *(build only)* | 4.13.0 | MPL-2.0 |
 | @babel/code-frame *(build only)* | 7.29.7 | MIT |
 | @babel/compat-data *(build only)* | 7.29.7 | MIT |
 | @babel/core *(build only)* | 7.29.7 | MIT |
@@ -811,6 +812,7 @@ application. 961 in total.
 | argparse *(build only)* | 2.0.1 | Python-2.0 |
 | aria-query *(build only)* | 5.3.0 | Apache-2.0 |
 | assertion-error *(build only)* | 2.0.1 | MIT |
+| axe-core *(build only)* | 4.13.0 | MPL-2.0 |
 | balanced-match *(build only)* | 4.0.4 | MIT |
 | balanced-match *(build only)* | 1.0.2 | MIT |
 | baseline-browser-mapping *(build only)* | 2.11.19 | Apache-2.0 |

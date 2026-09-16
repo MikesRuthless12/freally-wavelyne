@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 961,
+    "total": 963,
     "byLicence": {
       "MIT": 722,
       "Apache-2.0": 112,
@@ -10,7 +10,7 @@
       "Unlicense": 12,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 19,
-      "MPL-2.0": 17,
+      "MPL-2.0": 19,
       "Apache-2.0 AND MIT": 1,
       "CC0-1.0": 1,
       "Unicode-3.0": 18,
@@ -6467,6 +6467,16 @@
     },
     {
       "kind": "npm",
+      "name": "@axe-core/playwright",
+      "version": "4.13.0",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.13.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@babel/code-frame",
       "version": "7.29.7",
       "licence": "MIT",
@@ -8221,6 +8231,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "axe-core",
+      "version": "4.13.0",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/axe-core/-/axe-core-4.13.0.tgz",
       "dev": true
     },
     {

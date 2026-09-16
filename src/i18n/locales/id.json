@@ -626,7 +626,8 @@
     "expand": "Bentangkan",
     "faces": {
       "gainReduction": "Reduksi gain",
-      "stereoField": "Bidang stereo"
+      "stereoField": "Bidang stereo",
+      "transferCurve": "Kurva transfer"
     },
     "foundByName": "Dicocokkan berdasarkan nama dan pembuat, bukan berdasarkan id.",
     "group": "Kelompokkan",
@@ -930,6 +931,9 @@
     "branchFromHere": "Cabangkan dari sini",
     "branchName": "Cabang di {{lamport}}",
     "moments": "{{count}} momen",
+    "noEngine": "Wavelyne tidak menjalankan mesin audionya, jadi sesi tidak dapat dibaca.",
+    "nothingYet": "Belum ada yang terjadi di sesi ini. Buat satu suntingan dan akan muncul di sini.",
+    "reading": "Membaca sesi…",
     "returnToNow": "Kembali ke sekarang",
     "scrub": "Telusuri sesi",
     "sessionRewind": "Putar balik sesi",

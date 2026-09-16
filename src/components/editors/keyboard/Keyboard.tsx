@@ -118,6 +118,56 @@ export function Keyboard() {
   const open = usePreferences((state) => state.keyboardOpen);
   const update = usePreferences((state) => state.update);
 
+  /**
+   * ⛔⛔ **THE INSTRUMENT THIS BOARD WOULD PLAY, AND THE WHOLE SHELL DEPENDS ON
+   * IT** — owner instruction, 2026-09-15: *"ensure that the virtual keyboard
+   * doesn't show unless there is an instrument being used for the clip."*
+   *
+   * ⚠ **`armed_instrument_panel` already answers exactly that question** and it
+   * is the right one to ask: its own header records that "armed" was the wrong
+   * question and the honest answer is *the armed track if there is one and the
+   * selected track otherwise*. ▶ `null` means neither carries an instrument, so
+   * a key press would reach nothing — and a keyboard that sounds nothing is a
+   * control that answers every gesture with silence.
+   *
+   * ⛔ **Read HERE and passed down, not read in both places.** `Board` needs the
+   * same panel for its macro row, and two components asking the same command
+   * would be two answers to "is there an instrument" that can disagree — the
+   * shape this project has recorded as trap 30.
+   *
+   * ⚠ **This does NOT undo the empty-state fix above it.** A producer who has
+   * just put an instrument on a track and has no clip yet still gets a board:
+   * the condition is the instrument, not the clip. What goes away is a keyboard
+   * over an audio track, which is the case the owner is naming.
+   */
+  const [armed, setArmed] = useState<ArmedPanel | null>(null);
+
+  // ⚠ **Read at call time, not subscribed to** — the same rule `laneOfSelection`
+  // follows: a store read inside a fetch is not a re-render dependency, and the
+  // effect below is what re-reads when the selection moves.
+  const refresh = useCallback(() => {
+    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
+      selected: useMixer.getState().selected,
+    }).then((answer) => {
+      setArmed(answer.value ?? null);
+    });
+  }, []);
+
+  // ⚠ **Re-read when the selection changes**, or the board would keep showing
+  // the instrument of whichever track happened to be selected on mount.
+  const selected = useMixer((store) => store.selected);
+  useEffect(refresh, [refresh, selected]);
+
+  // ⛔ **Nothing at all — not a disabled board, not an empty one, and not the
+  // toggle either.** ▶ The toggle exists so a producer who closed the board can
+  // reopen it; on a track with no instrument there is nothing to open, and a
+  // control that reveals an empty thing is worse than no control.
+  //
+  // ⚠ **Also `null` while the first read is in flight**, deliberately: a board
+  // that appeared and then vanished would be worse than one that arrived a beat
+  // late, and the arrival is one IPC round trip.
+  if (armed === null) return null;
+
   return (
     <div className="wavelyne-keys-shell" data-testid="keyboard-shell">
       {/* ⛔ **The toggle stays whether the board is open or not.** A control
@@ -145,6 +195,8 @@ export function Keyboard() {
           key={`${start}:${octaves}`}
           start={start}
           octaves={octaves}
+          armed={armed}
+          onRefresh={refresh}
           onStart={setStart}
           onOctaves={setOctaves}
         />
@@ -156,21 +208,20 @@ export function Keyboard() {
 interface BoardProps {
   readonly start: number;
   readonly octaves: OctaveRange;
+  /**
+   * ⛔ **The instrument being played, from the shell.** ⚠ Never `null` here:
+   * the shell renders no board at all without one — see its gate.
+   */
+  readonly armed: ArmedPanel;
+  /** Re-reads the instrument after a macro move, so the knob and the DSP agree. */
+  readonly onRefresh: () => void;
   readonly onStart: (start: number) => void;
   readonly onOctaves: (octaves: OctaveRange) => void;
 }
 
-function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
+function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardProps) {
   const { t } = useTranslation();
   const surface = useRef<HTMLDivElement>(null);
-  /**
-   * ⛔ **The armed track's instrument, for the macro row above the board.**
-   *
-   * ⚠ Fetched rather than derived from the rack: the rack shows whichever
-   * device was last clicked, and the row is about the instrument being PLAYED.
-   * See `armed_instrument_panel`.
-   */
-  const [armed, setArmed] = useState<ArmedPanel | null>(null);
   /** Which notes are down, so a key lights and releases exactly once. */
   const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   /** Which note each pointer is on, so a drag across the board re-triggers. */
@@ -202,36 +253,6 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
   // complete mechanism: unmounting for a moved range, a closed board or a
   // closed roll all arrive here.
   useEffect(() => panic, []);
-
-  /**
-   * ⛔ **Re-read the armed instrument.**
-   *
-   * ⚠ Called on mount and after every macro move, because a control's readout
-   * is made by the backend — reading it back is what keeps the knob's label and
-   * the DSP's value from becoming two opinions.
-   */
-  //
-  // ⛔⛔ **AND THE SELECTED TRACK GOES WITH THE ASK** — fix #17, owner report
-  // 2026-09-06: *"neither do the pitch modulation keys when i load one."* The
-  // command answered `None` unless a track was **record-armed**, so a producer
-  // who had just loaded an instrument and wanted to play it got no knobs.
-  // Arming means *"record onto this"*; the row is about what is being *played*.
-  //
-  // ⚠ **Read at call time, not subscribed to** — the same rule
-  // `laneOfSelection` follows: a store read inside a fetch is not a re-render
-  // dependency, and the effect below is what re-reads when the selection moves.
-  const refresh = useCallback(() => {
-    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
-      selected: useMixer.getState().selected,
-    }).then((answer) => {
-      setArmed(answer.value ?? null);
-    });
-  }, []);
-
-  // ⚠ **Re-read when the selection changes**, or the knobs would keep showing
-  // the instrument of whichever track happened to be selected on mount.
-  const selected = useMixer((store) => store.selected);
-  useEffect(refresh, [refresh, selected]);
 
   // ⛔ **The typing bed.** ⚠ On the WINDOW, because a producer typing notes is
   // not going to keep the board focused — and guarded on `repeat`, or holding a
@@ -329,7 +350,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
             device: armed.device,
             index,
             value,
-          }).then(refresh);
+          }).then(onRefresh);
         }}
       />
 
