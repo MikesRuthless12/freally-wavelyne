@@ -29,6 +29,29 @@
  * environment into a log this script had captured is exactly how a key that is
  * "only local" stops being local.
  *
+ * ## ⛔⛔ THE OVERLAY ALSO DROPS MSI, AND THAT IS NOT ARBITRARY
+ *
+ * ⚠ **`1.0.0-rc` cannot produce an MSI at all.** Tauri refuses it outright:
+ * *"optional pre-release identifier in app version must be numeric-only and
+ * cannot be greater than 65535 for msi target"*. `rc` is not numeric.
+ *
+ * ⛔ **And `msi` is FIRST in `bundle.targets`, so the whole bundling step
+ * aborts before `nsis` is even attempted** — a release build of a pre-release
+ * version produced *no installer whatsoever*, after a full four-minute compile
+ * that had already succeeded. Found 2026-09-19, the first time anyone asked this
+ * repository for an installer at a version carrying a suffix: every MSI on disk
+ * is `0.1.0`, `0.3.0`, `0.4.0` or `0.5.5`.
+ *
+ * ▶ So the overlay pins `targets` to `["nsis"]`. Owner's decision, 2026-09-19,
+ * taken over renumbering the version: the scheme (`v1.0.0RC`, and `v2.0.0b` for
+ * betas) is deliberate and documented, and **MSI returns by itself at `1.0.0`
+ * final** when the suffix goes away. ⚠ **Do not "restore" MSI here** — it will
+ * not fail visibly, it will delete the NSIS build along with itself.
+ *
+ * ⚠ **What that costs:** the MSI is the only artifact that carries both
+ * sidecars **by name** — the NSIS payload is compressed, so a name search finds
+ * nothing in it at all. That verification path is unavailable until final.
+ *
  * ⚠ **And `--config` rather than editing the committed file.** A script that
  * flipped `createUpdaterArtifacts` in `tauri.conf.json` and flipped it back
  * would leave it `true` on any failure, and the next contributor's build would

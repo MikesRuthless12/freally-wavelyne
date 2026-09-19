@@ -1477,7 +1477,7 @@ such rather than given a fake key.
 
 ⛔ **And the clips very nearly shipped unreachable.** Declaring them as
 `../assets/oneshots` put a literal **`_up_`** directory in the installed tree —
-`Freally Wavelyne\_up_ssets\oneshots\` — while the application resolved
+`Freally Wavelyne\_up_\assets\oneshots\` — while the application resolved
 `assets/oneshots`. Every dev run worked, because a workspace fallback answered;
 the *installed* build would have found nothing and played silence for all 197.
 ⚠ **Found by extracting the MSI and running the extracted layout with the source
