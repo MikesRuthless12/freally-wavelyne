@@ -65,10 +65,12 @@ beforeEach(() => {
   usePreview.setState({
     state: state(),
     shape: shape(),
-    listing: { path: '', parent: null, entries: [], hasRoot: false },
+    // ⚠ `listing` and `auditionable` were seeded here too, and both were
+    // fields of `usePreview` that **no component read**: `state/browser.ts`
+    // owns the folder listing and `DeviceRow.needsSample` owns the second
+    // answer. Deleted with them on 2026-09-17.
     loaded: { label: 'Crucible', kind: 'device' },
     refusal: null,
-    auditionable: { plays: ['crucible'], needsSample: ['flint'] },
   });
 });
 

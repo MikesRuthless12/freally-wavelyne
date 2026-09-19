@@ -1,388 +1,125 @@
 /*
- * The splash window — § F-21, as amended by the owner on 2026-08-25.
+ * ⛔⛔ THE SPLASH WINDOW — a transparent window with a logo in the middle of it.
  *
- * ⛔ **Nothing is painted but the figure.** No ground, no scrim, no colour of
- * any kind: the window itself is transparent and what surrounds the cut-out is
- * whatever happens to be on the desktop. Every rule in this file that sets a
- * background sets it to `transparent`, and that is deliberate rather than
- * accidental — `splash.window.test.ts` fails the build if one appears.
+ * ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*,
+ * *"have it center screen"*, *"nothing else around it, no form, no exit button,
+ * nothing"*.
  *
- * ⚠ This file uses no design tokens. It is a separate document in a separate
- * window that never shows a single piece of interface, so pulling in the token
- * system would put the whole palette on the cold-start path to style one image.
+ * ⛔ **This file used to be 388 lines and most of them were a jump.** Twenty-one
+ * hand-authored keyframes carried a figure along `arc(u) = 51 − 17u − 78·sin(πu)`
+ * while a second animation scaled it by `0.1333 × 15^u`, on two elements so the
+ * two would not multiply, with a `t^1.3137` time remap to put the apex at 59 %.
+ * ⚠ And `src-tauri/src/splash_macos.rs` held the same two curves again, in Core
+ * Animation, with a test sampling both to prove they had not drifted apart.
+ *
+ * ▶ **A GIF animates itself**, so all of it is deleted rather than ported. The
+ * schedule is the only thing the three files still share, and it is still
+ * pinned: `splash.window.test.ts` reads these numbers and `Splash.tsx`'s.
  */
 
 :root {
   /* ⚠ Plain values, not tokens: this document deliberately does not load the
    * design system. The Rust side owns the schedule and passes the same numbers
    * to its own timer, so `splash.window.test.ts` checks the two agree. */
-  --leap-duration: 2200ms;
-  --leave-duration: 420ms;
 
-  /*
-   * ⛔ **The Wavelyne stands still for this long before it jumps.**
-   *
-   * Owner's report, 2026-08-25: *"the very beginning of it the Wavelyne kind of
-   * jitters from left to right before jumping"*. It was two faults stacked, and
-   * the hold is the answer to the second:
-   *
-   *   1. Before `data-playing` the figure had **no transform at all** — so it
-   *      painted at its full layout size with its top-left corner on the window
-   *      centre, hanging off the bottom-right, and snapped to tiny-and-centred
-   *      the moment the animation attached. On a warm start that is a frame or
-   *      two of the figure in the wrong place; on a cold one it is however long
-   *      `decode()` takes. Fixed by giving both layers the 0 % pose as their
-   *      static base, below, so there is nothing to snap from.
-   *   2. The curve starts at full speed — the figure is already climbing at
-   *      t = 0 — so there was never a moment of stillness to land on. This is
-   *      that moment.
-   *
-   * ⚠ **It is an `animation-delay`, not a pair of flat keyframes at the front.**
-   * Flattening the front of the curve would have meant recomputing all twenty
-   * samples of both tracks and would have changed the climb-to-fall ratio the
-   * owner tuned. A delay with `fill: backwards` holds the 0 % keyframe for
-   * exactly this long and then plays the jump unchanged, at its tuned speed.
-   *
-   * ⛔ It is part of the schedule the other two files copy: `LEAP_MS` in
-   * `Leap.tsx` is hold + duration, and `splash.window.test.ts` adds them up.
-   */
-  --leap-hold: 320ms;
+  /* ⛔ **Two whole loops of the logo.** The GIF is 39 frames totalling 1.95 s
+   * and loops forever, so 3.9 s is two clean passes — inside the "3.5-4
+   * seconds" asked for, and never a cut in the middle of one. */
+  --play-duration: 3900ms;
+  --leave-duration: 420ms;
 }
 
 html,
 body {
   /* ⛔ Transparent all the way down. A background on either of these paints a
    * rectangle over the desktop, which is the one thing this window must not
-   * do — and `body` is the easy one to forget, because the window being
-   * transparent makes `html` look like it is enough. */
-  height: 100%;
+   * do — it has no frame, no chrome and no surface of its own. */
   margin: 0;
-  padding: 0;
-  overflow: hidden;
+  height: 100%;
   background: transparent;
+  overflow: hidden;
+  /* ⚠ Nothing here is interactive, and the window sits over whatever the
+   * producer was looking at. Letting a stray click land on it would eat a press
+   * meant for the desktop. */
+  pointer-events: none;
+  user-select: none;
 }
 
 #splash-root {
-  position: relative;
-  width: 100%;
   height: 100%;
   background: transparent;
 }
 
-/* The layer the fade is applied to — see the exit rule at the foot of this
- * file for why it is not the figure itself. */
-.wavelyne-leap-stage {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-}
-
 /*
- * ⛔ **The jump — and it is TWO animations on TWO elements, deliberately.**
+ * ⛔ **CENTRED, and by grid rather than by absolute offsets.**
  *
- * Owner's description: *"coming in as it's jumping up and moving closer, and
- * coming down as it's moving closer from the jump"*. So the figure closes on
- * you the whole way — through the rise and the fall alike — and the scale never
- * pauses or reverses.
- *
- * ⛔ **Why the arc and the scale are on separate elements.** They were on one,
- * as `scale(S) translateY(P)`, which multiplies them: the figure's real position
- * is S×P. CSS interpolates S and P *independently* between keyframes, and the
- * product of two straight lines is a curve — so between every pair of samples
- * the figure drifted off the intended path and snapped back at the next one.
- * That is a wobble that grows with the scale, which is exactly where it was
- * seen: the descent, coming toward you. Splitting them removes the
- * multiplication, and each value now interpolates along its own smooth curve.
- *
- * ⛔ **And the figure is laid out at its FINAL size, then scaled DOWN.** The
- * scale runs 0.13 → 2.0 rather than 0.26 → 3.9 for the same on-screen sizes.
- * Scaling a raster far past 1 makes the compositor re-rasterise the layer as it
- * grows, and each re-raster is a visible snap. Staying near and below 1 means it
- * is rasterised big once and only ever sampled down.
- *
- * The two curves, sampled every 5 %:
- *
- *     u        = t^1.3137                 — the time remap, see below
- *     arc(u)   = 51 − 17u − 78·sin(πu)      — % of the window, + is down
- *     scale(u) = 0.1333 × 15^u             — a steady approach
- *
- * ⛔ **The remap is what makes the descent quicker than the climb.** Owner's
- * note: the rise was right, the fall toward the camera needed to be faster. A
- * shorter duration would have sped up both, so time is bent instead — `t^1.3137`
- * puts the apex at 59 % of the timeline rather than 50 %, which over 2200 ms
- * leaves the climb at 1298 ms (it was 1300) and cuts the fall from 1300 ms to
- * 902 ms. The exponent is `ln½ / ln 0.59`, so the apex lands exactly there.
- *
- * ⚠ A **single smooth** remap, not two linear halves. Splitting the timeline at
- * the apex and running each side at its own rate would step the growth rate by
- * 44 % in one frame, at the moment the figure is already changing direction — a
- * new discontinuity in the middle of the thing being smoothed out.
- *
- * ⚠ `linear` throughout. Per-keyframe easing was the first thing that made this
- * choppy: every `cubic-bezier` segment starts and ends at zero velocity, so the
- * figure hesitated at each join.
+ * ⚠ The old figure was positioned with `inset-*-start: 50%` and pulled back by
+ * `translate(-50%, -50%)`, which centres the element's CORNER on the window
+ * centre and then corrects it — a two-step that painted the artwork off to one
+ * side for as long as the decode took. `place-items: center` has no such
+ * intermediate state, so the logo is in the middle of the window from the first
+ * frame it exists.
  */
-.wavelyne-leap-arc {
-  position: absolute;
-  inset: 0;
+.wavelyne-splash-stage {
+  display: grid;
+  place-items: center;
+  height: 100%;
   background: transparent;
-  /* ⛔ **The 0 % keyframe, as the static base.** See `--leap-hold` above: the
-   * figure is on screen before the animation is attached, and a base pose that
-   * differs from the first keyframe is a visible snap at the moment it starts. */
-  transform: translateY(51%);
-  animation: none;
-  will-change: transform;
+  /* ⛔ **Hidden until the artwork has decoded.** `Splash.tsx` sets
+   * `data-playing` from `decode()`; without this the browser paints the image's
+   * intrinsic box as an empty rectangle first, which on a transparent window is
+   * a flash of nothing in the middle of the desktop. */
+  opacity: 0;
+  transition: opacity var(--leave-duration) ease-out;
 }
 
-.wavelyne-leap-stage[data-playing='true'] .wavelyne-leap-arc {
-  animation: wavelyne-leap-arc var(--leap-duration) linear var(--leap-hold) both;
-}
-
-.wavelyne-leap {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  /* ⚠ The size at the END of the jump. See the note above: everything scales
-   * down from here rather than up from small. */
-  height: 117%;
-  width: auto;
-  background: transparent;
-
-  /* ⛔ No animation until `data-playing` — see `Leap.tsx`. A CSS animation
-   * starts at the document's first frame, and the first frame waits on this
-   * image; attaching it here unconditionally meant the clock the component uses
-   * to close the window and the clock the animation runs on disagreed by about
-   * a second and a half, and the jump was cut off part-way. */
-  /* ⛔ **The 0 % keyframe again, and this is the half that was actually
-   * visible.** With no `transform` here the browser lays the image out at
-   * `height: 117%` with its top-left corner on the window centre — because
-   * `inset-*-start: 50%` positions the *corner*, and it is the `translate(-50%,
-   * -50%)` inside the keyframes that centres it. So the figure painted huge and
-   * off to one side for as long as the decode took, then jumped to its real
-   * start. Stating the start pose here means the animation begins from where
-   * the figure already is. */
-  transform: translate(-50%, -50%) scale(0.1333);
-  animation: none;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-.wavelyne-leap[data-playing='true'] {
-  animation: wavelyne-leap var(--leap-duration) linear var(--leap-hold) both;
-}
-
-@keyframes wavelyne-leap-arc {
-  0% {
-    transform: translateY(51%);
-  }
-
-  5% {
-    transform: translateY(45.88%);
-  }
-
-  10% {
-    transform: translateY(38.32%);
-  }
-
-  15% {
-    transform: translateY(29.55%);
-  }
-
-  20% {
-    transform: translateY(20.07%);
-  }
-
-  25% {
-    transform: translateY(10.28%);
-  }
-
-  30% {
-    transform: translateY(0.55%);
-  }
-
-  35% {
-    transform: translateY(-8.74%);
-  }
-
-  40% {
-    transform: translateY(-17.22%);
-  }
-
-  45% {
-    transform: translateY(-24.49%);
-  }
-
-  50% {
-    transform: translateY(-30.19%);
-  }
-
-  55% {
-    transform: translateY(-34.01%);
-  }
-
-  60% {
-    transform: translateY(-35.64%);
-  }
-
-  65% {
-    transform: translateY(-34.89%);
-  }
-
-  70% {
-    transform: translateY(-31.62%);
-  }
-
-  75% {
-    transform: translateY(-25.8%);
-  }
-
-  80% {
-    transform: translateY(-17.54%);
-  }
-
-  85% {
-    transform: translateY(-7.03%);
-  }
-
-  90% {
-    transform: translateY(5.39%);
-  }
-
-  95% {
-    transform: translateY(19.25%);
-  }
-
-  100% {
-    transform: translateY(34%);
-  }
-}
-
-@keyframes wavelyne-leap {
-  0% {
-    transform: translate(-50%, -50%) scale(0.1333);
-  }
-
-  5% {
-    transform: translate(-50%, -50%) scale(0.1405);
-  }
-
-  10% {
-    transform: translate(-50%, -50%) scale(0.152);
-  }
-
-  15% {
-    transform: translate(-50%, -50%) scale(0.1668);
-  }
-
-  20% {
-    transform: translate(-50%, -50%) scale(0.1848);
-  }
-
-  25% {
-    transform: translate(-50%, -50%) scale(0.2066);
-  }
-
-  30% {
-    transform: translate(-50%, -50%) scale(0.2326);
-  }
-
-  35% {
-    transform: translate(-50%, -50%) scale(0.2636);
-  }
-
-  40% {
-    transform: translate(-50%, -50%) scale(0.3004);
-  }
-
-  45% {
-    transform: translate(-50%, -50%) scale(0.3442);
-  }
-
-  50% {
-    transform: translate(-50%, -50%) scale(0.3962);
-  }
-
-  55% {
-    transform: translate(-50%, -50%) scale(0.4582);
-  }
-
-  60% {
-    transform: translate(-50%, -50%) scale(0.5321);
-  }
-
-  65% {
-    transform: translate(-50%, -50%) scale(0.6204);
-  }
-
-  70% {
-    transform: translate(-50%, -50%) scale(0.726);
-  }
-
-  75% {
-    transform: translate(-50%, -50%) scale(0.8527);
-  }
-
-  80% {
-    transform: translate(-50%, -50%) scale(1.0048);
-  }
-
-  85% {
-    transform: translate(-50%, -50%) scale(1.188);
-  }
-
-  90% {
-    transform: translate(-50%, -50%) scale(1.409);
-  }
-
-  95% {
-    transform: translate(-50%, -50%) scale(1.676);
-  }
-
-  100% {
-    transform: translate(-50%, -50%) scale(1.9995);
-  }
-}
-
-/*
- * ⛔ **A different path, not a faster one.** Under `prefers-reduced-motion`
- * there is no arc and no scaling at all: the figure is simply there, at the
- * size it would have ended at, and the window closes on the same schedule.
- */
-.wavelyne-leap[data-reduced='true'] {
-  height: 84%;
-  transform: translate(-50%, -50%);
-  animation: none;
+.wavelyne-splash-stage[data-playing='true'] {
   opacity: 1;
 }
 
-.wavelyne-leap-stage[data-reduced='true'] .wavelyne-leap-arc {
-  /* ⚠ Overrides the 0 % base pose above, not just the animation. Under reduced
-   * motion the figure is simply *there*, at the size it would have ended at —
-   * so neither the arc's offset nor the jump's opening scale applies. */
-  transform: none;
-  animation: none;
+/*
+ * ⛔ **The fade out, and it is on the STAGE.** The GIF is playing; an opacity
+ * animation on the image itself would composite against its own frames rather
+ * than against the desktop behind the window.
+ */
+.wavelyne-splash-stage[data-leaving='true'] {
+  opacity: 0;
 }
 
 /*
- * The exit.
+ * ⛔ **The logo, at its own size.**
  *
- * ⚠ **Opacity only, and on the PARENT.** Two reasons, and the second one is
- * the one that bites: this window has nothing behind it to wipe against, so the
- * application's diagonal cut would be a blade travelling across the desktop —
- * and putting a second animation on the figure itself would replace the jump's,
- * snapping it out of its final pose to an untransformed one for the length of
- * the fade. The parent is not animated, so it can simply fade.
+ * ⚠ **Not scaled up.** The artwork is 300 × 300; drawing it larger than that
+ * resamples a raster the producer supplied and softens the edges the mark is
+ * made of. The window is sized from the monitor, so there is room for it at 1:1
+ * on anything this application runs on.
+ *
+ * ⚠ `image-rendering` is left alone deliberately — `auto` is the smooth
+ * downscale a high-DPI display wants, and `pixelated` would harden the mark's
+ * anti-aliased curves into stair-steps at 2×.
  */
-.wavelyne-leap-stage[data-leaving='true'] {
-  animation: wavelyne-leap-out var(--leave-duration) ease-in both;
+.wavelyne-splash-logo {
+  display: block;
+  width: 300px;
+  height: 300px;
+  background: transparent;
 }
 
-@keyframes wavelyne-leap-out {
-  from {
-    opacity: 1;
+/*
+ * ⛔⛔ **REDUCED MOTION GETS A STILL FRAME, AND CSS CANNOT PAUSE A GIF.**
+ *
+ * ▶ A looping animation is precisely what `prefers-reduced-motion` exists for,
+ * and `animation-play-state` does not reach a GIF's own timeline — the image
+ * decodes and plays regardless of any rule here. ⚠ So the moving image is
+ * replaced outright by the still poster that is already in the bundle, and
+ * `Splash.tsx` shortens the hold to match.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-splash-logo {
+    content: url('../assets/splash/splash-still.png');
   }
 
-  to {
-    opacity: 0;
+  .wavelyne-splash-stage {
+    transition: none;
   }
 }

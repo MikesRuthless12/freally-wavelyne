@@ -55,7 +55,10 @@
    the failure `e2e/scaling.spec.ts` sweeps for at 150 %. */
 .wavelyne-pattern-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto auto auto;
+  /* ⚠ Seven columns since 2026-09-16: the strip was inserted after the name.
+   * A six-column template with seven children puts the last one on a second
+   * row, which reads as a broken layout rather than a missing rule. */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) auto minmax(0, 1.2fr) auto auto auto;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
@@ -98,4 +101,70 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* ⛔⛔ **THE ROW'S STRIP** -- owner, 2026-09-16: the rack should read like
+ * Ableton's or FL Studio's, and what makes those readable is that a row shows
+ * its part rather than only its name.
+ *
+ * ⚠ **`position: relative` is load-bearing.** Every note inside is absolutely
+ * placed by percentage; without a positioned ancestor they would resolve
+ * against the region and pile up in its corner. */
+.wavelyne-pattern-strip {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  /* ⚠ A fixed height rather than a stretch: the row is a grid whose other
+   * cells are controls, and a strip that grew with them would make every row a
+   * different height as tracks were renamed. */
+  height: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+/* ⚠ An empty row reads as empty rather than as broken: no fill, and its label
+ * in the muted tier. */
+.wavelyne-pattern-strip[data-empty='true'] {
+  background: transparent;
+  border-style: dashed;
+}
+
+/* ⛔ The label is what AUDIO and empty rows show. It is centred and clipped --
+ * a take name is arbitrary and has to be cut somewhere. */
+.wavelyne-pattern-strip-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-inline: var(--space-2);
+  color: var(--color-text-3);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ⛔⛔ **ONE NOTE.** ⚠ `translateY(-50%)` so the box is CENTRED on its pitch
+ * rather than hanging below it -- without it the highest note is drawn entirely
+ * outside the strip's top edge and disappears. */
+.wavelyne-pattern-strip-note {
+  position: absolute;
+  height: 3px;
+  min-width: 2px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background: var(--color-primary);
+}
+
+/* ⚠ An audio row's block, so the strip is not an empty box beside a MIDI row
+ * that is full of notes. */
+.wavelyne-pattern-strip[data-kind='audio'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 22%, transparent),
+    color-mix(in srgb, var(--color-primary) 8%, transparent)
+  );
 }

@@ -24,7 +24,23 @@ clip: string,
 /**
  * Whether it is normalised.
  */
-on: boolean, } | { "do": "moveStart", 
+on: boolean, } | { "do": "stretch", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * `off`, `repitch` or `stretch`.
+ */
+mode: string, } | { "do": "warpBars", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * How many bars the source material lasts.
+ */
+bars: number, } | { "do": "moveStart", 
 /**
  * Which clip.
  */

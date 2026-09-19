@@ -27,6 +27,7 @@ import {
   gapRefusal,
   locateDevice,
   moveDevice,
+  closeDeviceEditor,
   openDeviceEditor,
   openDevicePanel,
   previewDeviceRecipe,
@@ -34,6 +35,7 @@ import {
   refreshRack,
   reloadDevice,
   removeDevice,
+  renameGroup,
   saveChainPreset,
   setDeviceEnabled,
   groupDevices,
@@ -44,6 +46,7 @@ import {
   ungroupDevices,
   useRack,
 } from '../../state/plugins';
+import { MAX_TRACK_NAME_LEN } from '../../state/mixer';
 import { useMixer } from '../../state/seam';
 
 import { ChainDropTarget } from './ChainDropTarget';
@@ -85,7 +88,11 @@ export function DeviceRack() {
       current = false;
     };
   }, [track, panelFor, panel]);
+  const openEditors = useRack((store) => store.openEditors);
   const [dragging, setDragging] = useState<string | null>(null);
+  // ⚠ Which group's header is being renamed, or `null`. One at a time: two
+  // open fields would be two places a producer could be typing a name.
+  const [renamingGroup, setRenamingGroup] = useState<number | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
   useEffect(() => {
@@ -288,12 +295,60 @@ export function DeviceRack() {
                       >
                         {group.collapsed ? '\u203a' : '\u2039'}
                       </button>
-                      <span
-                        className="wavelyne-device-groupname"
-                        data-testid={`group-name-${group.id}`}
-                      >
-                        {group.name}
-                      </span>
+                      {/* ⛔⛔ **A GROUP COULD NEVER BE RENAMED, AND IT WAS
+                          CREATED WITH A LITERAL TRANSLATION KEY'S VALUE.**
+
+                          ▶ Wiring review, 2026-09-17. `renameGroup` exists in
+                          `state/plugins.ts`, reaches `device_group_rename`,
+                          which is registered and handled — and **nothing called
+                          it**. `DeviceRack` imported `groupDevices`,
+                          `ungroupDevices`, `setGroupEnabled` and
+                          `setGroupCollapsed`, and not this one. So every group
+                          a producer made was called *New group* for ever, and a
+                          rack with three of them had three identical headers.
+
+                          ⚠ **Double-click to a field, commit on blur or
+                          Enter, Escape puts it back** — the same idiom
+                          `TrackHeader` uses for a track name, because a producer
+                          who learns it once should not have to learn it twice.
+                          ⚠ `stopPropagation` on the keys, or the shortcut
+                          dispatcher takes `B` and `Space` out of the name. */}
+                      {renamingGroup === group.id ? (
+                        <input
+                          className="wavelyne-device-groupname-field"
+                          autoFocus
+                          defaultValue={group.name}
+                          maxLength={MAX_TRACK_NAME_LEN}
+                          aria-label={t('devices.renameGroup')}
+                          data-testid={`group-rename-${group.id}`}
+                          onBlur={(event) => {
+                            setRenamingGroup(null);
+                            const wanted = event.target.value.trim();
+                            if (wanted !== '' && wanted !== group.name) {
+                              void renameGroup(track, group.id, wanted);
+                            }
+                          }}
+                          onKeyDown={(event) => {
+                            event.stopPropagation();
+                            if (event.key === 'Enter') event.currentTarget.blur();
+                            if (event.key === 'Escape') {
+                              event.currentTarget.value = group.name;
+                              event.currentTarget.blur();
+                            }
+                          }}
+                        />
+                      ) : (
+                        <span
+                          className="wavelyne-device-groupname"
+                          data-testid={`group-name-${group.id}`}
+                          title={t('devices.renameGroup')}
+                          onDoubleClick={() => {
+                            setRenamingGroup(group.id);
+                          }}
+                        >
+                          {group.name}
+                        </span>
+                      )}
                       <button
                         type="button"
                         className="wavelyne-device-groupundo"
@@ -357,6 +412,16 @@ export function DeviceRack() {
                       } else {
                         void openDevicePanel(track, id);
                       }
+                    } else if (openEditors.includes(id)) {
+                      // ⛔⛔ **AND IT CLOSES AGAIN**, which it could not.
+                      // ▶ `device_close_editor` was registered and called by
+                      // nothing, so a vendor's window could be opened from here
+                      // and only ever closed from the vendor's own chrome — and
+                      // closing the rack does not take it with it, because the
+                      // window belongs to the sandbox process. See
+                      // `RackStore.openEditors` for what the flag can and cannot
+                      // know.
+                      void closeDeviceEditor(id);
                     } else {
                       void openDeviceEditor(track, id);
                     }

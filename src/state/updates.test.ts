@@ -98,7 +98,7 @@ describe('the updater, from the page', () => {
 
     await checkForUpdates();
 
-    expect(useUpdates.getState().phase).toEqual({ kind: 'found', offer: OFFER });
+    expect(useUpdates.getState().phase).toEqual({ kind: 'found', offer: OFFER, reason: 'pressed' });
     expect(stamp()).not.toBeNull();
   });
 
@@ -157,7 +157,7 @@ describe('the updater, from the page', () => {
     });
 
     const running = installUpdate();
-    expect(useUpdates.getState().phase).toEqual({ kind: 'installing' });
+    expect(useUpdates.getState().phase).toMatchObject({ kind: 'installing' });
 
     release?.();
     await running;

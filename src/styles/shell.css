@@ -154,67 +154,6 @@
   gap: var(--space-2);
 }
 
-/* ⚠ `--color-text`, not `--color-text-2`. This is the product's name and it is
- * the brightest thing on the bar; the tagline beside it is the secondary tier,
- * and the difference between them is what makes the pair read as one line with
- * an emphasis rather than as two labels. */
-.wavelyne-app-name {
-  flex: none;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-small);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/*
- * ⚠ **The separator is a pseudo-element, not a character in the markup.** A
- * `·` typed between two spans is text: it can be selected, it is read aloud by
- * a screen reader as "middle dot", and it survives into the string the locale
- * sweep compares. As `::before` it is decoration, which is what it is.
- *
- * ⛔ `flex: 0 1 auto` with `min-width: 0` — the one child allowed to give up
- * space. Everything else on the titlebar has a job that needs its width.
- */
-.wavelyne-tagline {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-2);
-  font-size: var(--text-small);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.wavelyne-tagline::before {
-  content: '·';
-  margin-inline-end: var(--space-2);
-  color: var(--color-text-2);
-}
-
-/*
- * ⛔⛔ **THE TAGLINE GOES AWAY RATHER THAN BEING CUT IN HALF** — TASK-149.
- *
- * ▶ Found by `e2e/scaling.spec.ts` at 150 % OS scaling, which is what a
- * 1920×1080 laptop hands the webview: **1280 CSS px**. In Russian the strapline
- * needs 301 px and had 289 — so it rendered as
- * *"Четыре продюсера. Одна сессия. Без господ…"*, which is the
- * product's own sentence about itself, truncated mid-word.
- *
- * ⛔ **An ellipsis is right for a producer's project name and wrong for a fixed
- * string.** A name is arbitrary and has to be cut somewhere; a strapline either
- * reads or it does not, and half of one says less than none.
- *
- * ⚠ 1440 px is `DESIGN_WIDTH` — the width the layout is drawn for, and the point
- * above which `scaleFor` stops shrinking anything. Below it, the titlebar's job
- * is the menus and the project name.
- */
-@media (max-width: 1439px) {
-  .wavelyne-tagline {
-    display: none;
-  }
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
  * THE STATUS BAR — one thin strip, edge to edge, across the bottom.
  *
@@ -294,6 +233,20 @@
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
+  /* ⛔⛔ **IT IS A BUTTON NOW, AND IT MUST NOT LOOK LIKE ONE.**
+
+     ▶ The dropout count became pressable on 2026-09-17, because
+     `audio_clear_xruns` was registered and called by nothing — the readout
+     showed a number a producer could not reset. ⚠ What it must NOT do is grow
+     a border and a background in a 22 px strip: it is a readout that happens to
+     answer a press, not a control competing with the transport for attention.
+     The hint line and the tooltip are what say it can be pressed. */
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  line-height: inherit;
+  cursor: pointer;
 }
 
 /* ⚠ A non-zero xrun count is the warning tone AND it is still a number, so it
@@ -317,4 +270,175 @@
 
 .wavelyne-status-resume:hover {
   background: var(--color-surface-2);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ THE TURNING WORDMARK — owner's request, 2026-09-16
+ *
+ * ▶ *"the name 'Freally Wavelyne' flipping on it's Y-Axis in the green color
+ * and in 3d so that when it turns around that it looks like it is doing a
+ * circle in the same spot"*, *"at the top center of the app"*, *"no more
+ * flames, just the flip"*, *"it needs to have the same exact code as 'Freally
+ * MIDI Master''s with the same exact letters that actually look 3d"*, and
+ * *"mimic 'Freally MIDI Master''s with the smaller text for the version"*.
+ *
+ * ⛔ **This is Freally MIDI Master's `.wordmark`, ported.** Its
+ * `src/components/layout/layout.css` is the original. Carried across: the
+ * extrusion, the per-depth colouring, the front-two glow, the version set
+ * smaller inside every layer, and the turn. Deliberately NOT carried across:
+ * the three flame plumes, the two smoke drifts and the climbing heat gradient.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-wordmark {
+  /* ⛔ **The perspective lives on the PARENT of the rotating element.** On the
+   * element itself it applies to that element's children instead, and the word
+   * turns flat — an orthographic spin with no near edge and no far edge, which
+   * is the one thing this was asked not to be.
+   *
+   * ⚠ **A short focal length, because the drama IS the feature.** Further out
+   * it turns politely and reads as a screensaver. This close, the near end of
+   * the word swells toward the viewer as it comes round and the far end falls
+   * away, which is what makes it look carved rather than printed. */
+  perspective: 380px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* ⚠ Not `hidden`. The extrusion swings outside the text box as it turns and
+   * the titlebar is only 32px tall. */
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wavelyne-wordmark__spin {
+  /* ⛔ Without `preserve-3d` the children are flattened into this element's own
+   * plane and every `translateZ` below is silently discarded — ten copies at
+   * the same depth, which is one copy with extra steps.
+   *
+   * ⛔⛔ **AND NOTHING IN THIS SUBTREE MAY TAKE A `filter`.** A filter creates a
+   * containing block and forces the subtree flat, which silently undoes the
+   * whole effect. ▶ That is exactly how the first attempt here failed: it put
+   * `filter: drop-shadow()` on the rotating element. The glow below is a
+   * `text-shadow` for that reason, not a `drop-shadow`. */
+  transform-style: preserve-3d;
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: wavelyne-wordmark-turn var(--duration-wordmark) cubic-bezier(0.62, 0, 0.38, 1)
+    infinite;
+}
+
+.wavelyne-wordmark__layer {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* ⚠ **Visible on purpose** — *"flips backwards"* means the back of the letters
+   * is part of what was asked for. Hidden, half of every revolution is blank. */
+  backface-visibility: visible;
+  user-select: none;
+}
+
+/* ⚠ **Smaller and set back from the name**, so the mark still reads as the
+ * product name with a build stamp rather than as one long string. It inherits
+ * its layer's colour, which is what keeps it part of the same extrusion. */
+.wavelyne-wordmark__version {
+  margin-inline-start: 0.7em;
+  font-size: 0.82em;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+
+/* ⛔ **The glow, on the face and the shoulder only.** Putting it on all ten
+ * layers stacks ten glows into a green fog that swallows the letterforms; on the
+ * front two it reads as the light the extrusion is lit by — which is the icon's
+ * own look, a bright green edge on glossy black. */
+.wavelyne-wordmark__layer[data-depth='0'] {
+  text-shadow:
+    0 0 4px color-mix(in srgb, var(--color-primary) 60%, transparent),
+    0 0 12px color-mix(in srgb, var(--color-primary) 34%, transparent);
+}
+
+.wavelyne-wordmark__layer[data-depth='1'] {
+  text-shadow: 0 0 7px color-mix(in srgb, var(--color-primary-hot) 50%, transparent);
+}
+
+/* ⛔⛔ **IT HOLDS, THEN IT GOES.** A constant `linear` 360° is a spinning GIF;
+ * the holds are what make it read as a deliberate object presenting itself,
+ * turning away, showing its back, and coming round again. The easing does the
+ * rest — slow through each face, quick through each edge, which is also exactly
+ * when the extrusion is most worth seeing. */
+@keyframes wavelyne-wordmark-turn {
+  0%,
+  14% {
+    transform: rotateY(0deg);
+  }
+
+  50%,
+  64% {
+    transform: rotateY(180deg);
+  }
+
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+/* ⛔⛔ **PERPETUAL MOTION IS EXACTLY WHAT THIS QUERY IS FOR.** A turning mark
+ * runs for as long as the application is open, and for somebody with a
+ * vestibular disorder that is not decoration, it is a reason to close the
+ * window. ▶ The mark is held at an angle rather than squared up, so the
+ * extrusion survives as a still image — what is removed is the motion, not the
+ * design.
+ *
+ * ⚠ `tokens.css`' floor would stop the animation anyway; this states the
+ * resting pose, which the floor cannot choose. */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-wordmark__spin {
+    animation: none;
+    transform: rotateY(-22deg);
+  }
+}
+
+/*
+ * ⛔⛔ **THE MARK IN THE STATUS STRIP.**
+ *
+ * ▶ Owner, 2026-09-17: bottom left, replaying for the whole session, and
+ * *"not at full size, make the gif a smaller size"*.
+ *
+ * ⚠ **16 px in a 22 px strip.** The artwork is 300 x 300; this draws it at
+ * about a twentieth, which is what "smaller in length and width" means here.
+ * The strip is fixed-height chrome and a taller logo would push it open.
+ *
+ * ⛔ **`flex: none`.** The status line beside it truncates at narrow widths;
+ * a logo that shrank with it would be a smear rather than a mark.
+ */
+.wavelyne-status-logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  /* ⚠ The GIF is square and already matted, so nothing is cropped. `contain`
+   * rather than `cover` so a future non-square artwork letterboxes instead of
+   * being cut. */
+  object-fit: contain;
+  /* ⚠ Chrome, not content -- it must never take a click meant for the strip
+   * or start a drag of its own. */
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * ⛔⛔ **A PERPETUAL ANIMATION, AND THE ONE QUERY THAT MUST STOP IT.**
+ *
+ * ⚠ CSS cannot pause a GIF: `animation-play-state` does not reach an image's
+ * own timeline. ▶ So the only honest answer under reduced motion is to not
+ * show the moving image at all -- the strip keeps its layout and loses a
+ * decoration, which is exactly the trade `prefers-reduced-motion` asks for.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-status-logo {
+    display: none;
+  }
 }

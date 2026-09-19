@@ -82,6 +82,10 @@ function open(over: Partial<AudioEditorView> = {}): void {
       normalized: false,
       gainPoints: [],
       dcOffset: 0,
+      // ⚠ Unwarped and repitchable, which is what a dropped clip is.
+      stretch: 'off',
+      warpBars: 0,
+      canRepitch: true,
       ...over,
     },
     problem: undefined,
@@ -307,5 +311,60 @@ describe('the audio clip editor', () => {
         curve: 'linear',
       },
     ]);
+  });
+  it('⛔⛔ fitting to tempo sends a real edit, not a field nobody reads', () => {
+    // ▶ **`StretchMode` was dead until 2026-09-17.** `playback.rs` built a
+    // per-clip piece with no rate and every read was 1:1, so the mode changed
+    // the project file and NOT the sound. `playback::rate_of` reads it now, and
+    // this is the control that sets it.
+    open();
+    render(<AudioClipEditor />);
+    fireEvent.change(screen.getByTestId('audio-stretch'), { target: { value: 'repitch' } });
+    expect(sent.at(-1)).toEqual({ do: 'stretch', clip: 'clip-1', mode: 'repitch' });
+  });
+
+  it('⛔⛔ says how many bars the material is, so a ratio exists at all', () => {
+    // ▶ "Follow the tempo" is only a number once the source's own length is
+    // tied to a span of grid. The MARKS are computed in Rust, where the tempo
+    // and time-signature maps are.
+    open();
+    render(<AudioClipEditor />);
+    fireEvent.change(screen.getByTestId('audio-warp-bars'), { target: { value: '4' } });
+    expect(sent.at(-1)).toEqual({ do: 'warpBars', clip: 'clip-1', bars: 4 });
+  });
+
+  it('⚠ a half-typed number does not clear the warp', () => {
+    // ⚠ An empty field parses as NaN. Sending it would clear the mapping on
+    // the way to a two-digit number, which reads as the control fighting back.
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    fireEvent.change(screen.getByTestId('audio-warp-bars'), { target: { value: '' } });
+    expect(sent).toHaveLength(0);
+  });
+
+  it('⛔⛔ a reversed clip cannot follow the tempo, and the control SAYS so', () => {
+    // ⛔ § F-34: a disabled control carries the reason. Reverse chooses which
+    // frames to read; combining that with a fractional cursor is a second
+    // mapping that is not built, and letting a producer set it and hear nothing
+    // change is the worse answer.
+    open({ canRepitch: false });
+    render(<AudioClipEditor />);
+    const select = screen.getByTestId('audio-stretch');
+    expect(select).toBeDisabled();
+    expect(select.getAttribute('title')).toMatch(/cannot follow the tempo/i);
+  });
+
+  it('⚠ pitch-preserving stretch is offered and DISABLED, not hidden', () => {
+    // ▶ It is in the model and in the file format. A producer opening a
+    // project that carries it should see what it is set to rather than have the
+    // panel pretend the mode does not exist — but it is not built, so it
+    // cannot be chosen.
+    open();
+    render(<AudioClipEditor />);
+    const option = screen
+      .getByTestId('audio-stretch')
+      .querySelector('option[value="stretch"]') as HTMLOptionElement;
+    expect(option.disabled).toBe(true);
   });
 });

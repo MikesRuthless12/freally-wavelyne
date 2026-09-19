@@ -27,7 +27,7 @@ import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/
 import { togglePlayback } from '../state/transport';
 import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
-import { PANELS, togglePanel, useSettingsOpen } from '../state/layout';
+import { PANELS, toggleCentreView, togglePanel, useSettingsOpen } from '../state/layout';
 
 /**
  * The chords that reach the project, and what each one runs.
@@ -250,6 +250,19 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // default for a chord nothing handles takes it away from the webview and
       // from the operating system for no reason.
       event.preventDefault();
+
+      // ⛔⛔ **THE RACK IS A VIEW NOW, NOT A REGION YOU HIDE.**
+      //
+      // ▶ It stays in `PANEL_IDS` because `DETACHABLE_IDS` is positional and
+      // `window.rs` builds its bitmask from that order — so its chord is still
+      // derived here with the other four. ⛔ But `togglePanel('patterns')`
+      // flips a preference the frame stopped reading on 2026-09-16: the key was
+      // listed in Settings, printed in the Patterns button's own tooltip, and
+      // **did nothing a producer could see**. See `toggleCentreView`.
+      if (panel.id === 'patterns') {
+        toggleCentreView();
+        return;
+      }
       togglePanel(panel.id);
     };
     window.addEventListener('keydown', onKeyDown);

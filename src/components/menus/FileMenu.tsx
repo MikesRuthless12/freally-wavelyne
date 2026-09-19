@@ -16,7 +16,7 @@
  * waiting to be accepted.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -40,6 +40,7 @@ import {
 import { openSessionCard } from '../../state/sessionCard';
 import { openTimelapse } from '../../state/timelapse';
 import { useModalKeys } from '../motion/useModal';
+import { closeMenus, hoverMenu, toggleMenu, useOpenMenu } from './openMenu';
 
 import { RecentProjectsList } from './RecentProjects';
 
@@ -149,7 +150,16 @@ function Problem() {
 export function FileMenu() {
   const { t } = useTranslation();
   const summary = useProject((state) => state.summary);
-  const [open, setOpen] = useState(false);
+  // ⛔⛔ **THE BAR'S STATE, SHARED WITH EVERY OTHER MENU.** ▶ This held its
+  // own `useState`, so moving the pointer between File and Edit did nothing:
+  // neither could see that the other was open. Owner, 2026-09-17 — *"move the
+  // mouse to the left or right to the next menu and it opens it up"*. See
+  // `openMenu.ts`.
+  //
+  // ⚠ **Only the open state is shared.** This component keeps its own popover
+  // because it also owns the crash-recovery offer and the open-problem notice,
+  // which are not menu concerns and must render whether or not the menu is open.
+  const open = useOpenMenu((state) => state.id) === 'file';
 
   // ⛔ **The shared keyboard contract, not a hand-rolled `Esc` handler.**
   // `useModal.ts` exists because the agreement and the crash report each
@@ -157,7 +167,7 @@ export function FileMenu() {
   // return — a keyboard user could tab out of a surface still covering the
   // window and have nothing to tab back to. ⚠ This popover was about to be the
   // fourth surface and the third to make the same mistake.
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => closeMenus(), []);
   const keys = useModalKeys<HTMLDivElement>(open, close);
 
   // ⛔ Read once on mount, and the recovery offer with it. A producer whose
@@ -198,7 +208,9 @@ export function FileMenu() {
         className="wavelyne-menu-button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
+        onClick={() => toggleMenu('file')}
+        // ⚠ Hover switches only while a menu is already open — see `hoverMenu`.
+        onPointerEnter={() => hoverMenu('file')}
         data-hint={t('hints.fileMenu')}
         data-testid="file-menu-button"
       >

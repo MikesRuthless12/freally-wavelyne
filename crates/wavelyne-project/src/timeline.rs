@@ -18,7 +18,7 @@
 //! second while it draws, so it lives on the front end (`src/lib/bars.ts`), and
 //! it is not a second copy of anything in this file. See that module's header.
 
-use crate::project::{TempoCurve, TempoMark, MAX_TEMPO, MIN_TEMPO};
+use crate::project::{TempoCurve, TempoMark, TimeSigMark, MAX_TEMPO, MIN_TEMPO};
 
 /// Seconds per minute, named so the conversions below read as arithmetic
 /// rather than as a magic 60.
@@ -242,6 +242,46 @@ fn clamp_bpm(bpm: f64) -> f64 {
     }
 }
 
+/// ⛔⛔ **THE SIGNATURE IN FORCE AT A TICK.**
+///
+/// ⚠ **`src/lib/bars.ts` carries the twin of this and of
+/// [`ticks_per_bar`]**, because the ruler draws bars in the page and the page
+/// has the map. ▶ They are kept identical deliberately: same fallback of 4/4
+/// when a project carries no map, same guards against a zero numerator or
+/// denominator, same rounding. `timeline.bars.test.rs` pins the pair that
+/// matters. A third copy is what the header of `scripts/lib/files.mjs` is about.
+#[must_use]
+pub fn signature_at(tick: u64, map: &[TimeSigMark]) -> TimeSigMark {
+    let mut found = map.first().copied();
+    for mark in map {
+        if mark.tick > tick {
+            break;
+        }
+        found = Some(*mark);
+    }
+    found.unwrap_or(FOUR_FOUR)
+}
+
+/// ⛔⛔ **HOW MANY TICKS ONE BAR OF A SIGNATURE LASTS.**
+///
+/// ⚠ Guarded against a zero numerator or denominator, both of which a project
+/// FILE can carry: a bar of zero ticks is a loop that never advances, and a
+/// ruler drawn from it hangs the window rather than drawing wrongly. The same
+/// guard, for the same reason, as the TypeScript twin.
+#[must_use]
+pub fn ticks_per_bar(signature: TimeSigMark, ppq: u32) -> u64 {
+    let numerator = u64::from(signature.numerator.max(1));
+    let denominator = u64::from(signature.denominator.max(1));
+    (u64::from(ppq) * 4 * numerator / denominator).max(1)
+}
+
+/// What a time signature is worth when a project carries none at all.
+const FOUR_FOUR: TimeSigMark = TimeSigMark {
+    tick: 0,
+    numerator: 4,
+    denominator: 4,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -352,5 +392,78 @@ mod tests {
         let ramp_map = [instant(0, 120.0), ramp(end, 240.0)];
         let halfway = tempo_at(end / 2, &ramp_map);
         assert!((halfway - 180.0).abs() < 1e-6, "{halfway}");
+    }
+    /// ⛔⛔ **THE BAR MATHS AGREES WITH `src/lib/bars.ts`.**
+    ///
+    /// ▶ The page draws the ruler from its own copy and Rust warps a clip
+    /// from this one. ⚠ These are the values the TypeScript produces for the
+    /// same inputs -- `ppq * 4 * numerator / denominator`, floored at 1, with
+    /// 4/4 when the map is empty. A change here that is not made there puts the
+    /// grid a producer SEES out of step with the grid a clip is warped to.
+    #[test]
+    fn a_bar_is_the_same_length_here_as_it_is_in_the_page() {
+        let four_four = TimeSigMark {
+            tick: 0,
+            numerator: 4,
+            denominator: 4,
+        };
+        assert_eq!(ticks_per_bar(four_four, PPQ), u64::from(PPQ) * 4);
+
+        let three_four = TimeSigMark {
+            tick: 0,
+            numerator: 3,
+            denominator: 4,
+        };
+        assert_eq!(ticks_per_bar(three_four, PPQ), u64::from(PPQ) * 3);
+
+        let six_eight = TimeSigMark {
+            tick: 0,
+            numerator: 6,
+            denominator: 8,
+        };
+        assert_eq!(ticks_per_bar(six_eight, PPQ), u64::from(PPQ) * 3);
+    }
+
+    /// ⚠ **A project file can carry a zero.** A bar of zero ticks is a loop
+    /// that never advances; the page guards it for the ruler and this guards it
+    /// for the warp.
+    #[test]
+    fn a_zero_in_the_signature_is_a_bar_of_one_tick_not_of_none() {
+        let broken = TimeSigMark {
+            tick: 0,
+            numerator: 0,
+            denominator: 0,
+        };
+        assert!(ticks_per_bar(broken, PPQ) >= 1);
+    }
+
+    /// ⛔ **An empty map is 4/4**, the same fallback the page uses. A project
+    /// with no time-signature map is ordinary, not broken.
+    #[test]
+    fn no_map_at_all_is_four_four() {
+        let found = signature_at(0, &[]);
+        assert_eq!(found.numerator, 4);
+        assert_eq!(found.denominator, 4);
+    }
+
+    /// ⚠ The mark in force is the LAST one at or before the tick, not the
+    /// first one after it.
+    #[test]
+    fn the_signature_in_force_is_the_last_one_that_started() {
+        let map = [
+            TimeSigMark {
+                tick: 0,
+                numerator: 4,
+                denominator: 4,
+            },
+            TimeSigMark {
+                tick: 1_000,
+                numerator: 3,
+                denominator: 4,
+            },
+        ];
+        assert_eq!(signature_at(999, &map).numerator, 4);
+        assert_eq!(signature_at(1_000, &map).numerator, 3);
+        assert_eq!(signature_at(5_000, &map).numerator, 3);
     }
 }

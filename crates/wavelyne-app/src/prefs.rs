@@ -43,6 +43,34 @@ pub fn merge_flag(document: Option<&str>, key: &str, value: bool) -> Option<Stri
     serde_json::to_string_pretty(&root).ok()
 }
 
+/// ⛔⛔ **THE EXPORT SETTINGS OUT OF THE PREFERENCES DOCUMENT.**
+///
+/// ▶ Settings ▸ Export writes an `export` object here — format, depth,
+/// dither, rate, writes, stem pattern, folder, normalise, tail — and until
+/// 2026-09-17 **nothing read it back**. The only export in the product took no
+/// settings at all and hard-coded 24-bit WAV, so ten controls changed a file on
+/// disk and nothing else.
+///
+/// ⛔ **Defaults for anything missing, and `sanitised` over the result.** The
+/// document is untrusted: it is hand-editable, it is copied between machines,
+/// and it is written by a *newer* version of this application as often as by
+/// this one. A rate of zero is a division and a format token nothing knows is a
+/// picker with nothing selected — `ExportSettings::sanitised` owns both rules
+/// and this is the one door that applies them.
+///
+/// ⚠ A document that will not parse, or has no `export` key, is the defaults.
+/// A producer who has never opened Settings has neither, and their export must
+/// work.
+#[must_use]
+pub fn export_settings_in(document: Option<&str>) -> crate::exporting::ExportSettings {
+    document
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .and_then(|root| root.get("export").cloned())
+        .and_then(|found| serde_json::from_value::<crate::exporting::ExportSettings>(found).ok())
+        .unwrap_or_default()
+        .sanitised()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

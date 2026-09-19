@@ -170,13 +170,20 @@ jobs:
   # executes whatever a fork's pull request tells it to, on the machine it is
   # installed on. This repository is private; if it is ever made public again,
   # **remove the runner first**.
-  # ⛔⛔ **THE `wavelyne` LABEL IS NEW AND THE MACHINE STILL ANSWERS TO THE OLD
-  # ONE.** The product was renamed from Freally Ronin on 2026-09-10 and this line
-  # was renamed with it — but a runner's labels live on the **runner**, not in
-  # this file. ⚠ Until the self-hosted Windows runner is re-registered with
-  # `wavelyne` (or the label added alongside `ronin`), every job below **queues
-  # for ever** rather than failing, because a `runs-on` nobody matches is not an
-  # error. ▶ `.github/runner/entrypoint.sh` is where the label is set.
+  # ⛔ **THE `wavelyne` LABEL WAS PUT ON THE RUNNER BY HAND, NOT BY THIS FILE.**
+  # The product was renamed from Freally Ronin on 2026-09-10 and this line was
+  # renamed with it; the machine went on answering to `ronin` until 2026-09-16,
+  # when runner 21's custom labels were replaced through
+  # `PUT /repos/:owner/:repo/actions/runners/21/labels`. ⚠ A registered runner's
+  # labels are held by GitHub, not re-sent on connect, so that survives the
+  # service restarting — but **NOT** a re-run of `config.cmd`, which registers
+  # afresh with whatever `--labels` it is handed. ▶ `.github/runner/entrypoint.sh`
+  # defaults to `wavelyne`; keep it that way.
+  #
+  # ⚠ **The runner was OFFLINE when the label was fixed (2026-09-16).** An
+  # unmatched `runs-on` is not an error, so every job below **queues for ever**
+  # rather than failing. ▶ A queued `gates · windows` now means the machine is
+  # not connected; it no longer means the label is wrong.
   gates-windows:
     name: gates · windows
     runs-on: [self-hosted, windows, wavelyne]
@@ -395,7 +402,16 @@ jobs:
         # same screen with different fonts — so the picture comparison is
         # bounded to the machine that captured them (see the manifest's
         # `renderedOn`). It runs in `ci:local`, where it is free and meaningful.
-        run: node scripts/ci-local.mjs --only=names,commands,denylist,licences,docs-site,npm-audit,cargo-deny,parity
+        #
+        # ⛔⛔ **`relay-kinds` AND `licence` JOINED ON 2026-09-17, HAVING NEVER
+        # RUN ON CI AT ALL.** ▶ This file's own header says *"every job below
+        # runs `scripts/ci-local.mjs`, selecting its share with `--only=`"*, and
+        # these two were in no job's share and in no documented exclusion — they
+        # were simply left out of a hand-typed list. A Rust relay kind added
+        # without its TypeScript twin, or a re-wrapped `LICENSE` shipping as
+        # mojibake inside the installer, went green. ⚠ `ci-local.mjs`'s
+        # `NOT_ON_CI` and `ciCoversEveryGate.test.mjs` are what stop the next one.
+        run: node scripts/ci-local.mjs --only=names,commands,relay-kinds,denylist,licences,licence,docs-site,npm-audit,cargo-deny,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ⛔⛔ **DEFERRED TO v1.0.0 BY THE OWNER, 2026-09-02, AND THIS JOB IS THE DEBT.**

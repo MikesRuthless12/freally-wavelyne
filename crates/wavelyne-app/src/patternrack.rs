@@ -34,13 +34,48 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use wavelyne_project::clip::{Clip, ClipContent};
 use wavelyne_project::id::PatternId;
 use wavelyne_project::op::{Edit, OpKind};
 use wavelyne_project::ops;
 use wavelyne_project::pattern::{Pattern, PatternRow, MAX_PATTERNS, MAX_ROWS};
+use wavelyne_project::source::Note;
 use wavelyne_project::Project;
 
 use crate::arrangement::{track_id, EditError};
+
+/// ⛔⛔ **ONE NOTE OF A ROW'S SKETCH, NORMALISED.**
+///
+/// ▶ Owner, 2026-09-16: the rack should read like Ableton's or FL Studio's.
+/// What makes those racks readable is that a row SHOWS its part -- a name and a
+/// dropdown say what a row is called, not what it sounds like.
+///
+/// ⛔ **Normalised here rather than in the page**, because the page does not
+/// know the clip's length or its pitch span and would have to ask for both to
+/// draw a box. Everything is 0..1, so the strip is pure layout at any width.
+///
+/// ⚠ **This is a SKETCH and not the clip.** The piano roll is the editor and
+/// this is a thumbnail; sending every field of every note so a 200px strip can
+/// ignore them would put the whole project on the wire twice.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PatternRowNote {
+    /// Where it starts, as a fraction of the clip's length.
+    pub at: f32,
+    /// How long it lasts, as a fraction of the clip's length. ⚠ Never zero --
+    /// a zero-width box draws nothing, and a note that exists should be visible.
+    pub len: f32,
+    /// Its pitch, as a fraction of the clip's own pitch span, 0 at the lowest.
+    pub pitch: f32,
+}
+
+/// ⛔⛔ **HOW MANY NOTES A SKETCH CARRIES AT MOST.**
+///
+/// ⚠ A strip is around 200px wide and a bar of hi-hats is already more notes
+/// than it has pixels. ▶ The cap is what stops a 100 000-note import putting
+/// 100 000 objects through the IPC for a thumbnail nobody can count.
+const MAX_SKETCH_NOTES: usize = 128;
 
 /// One piece of material a row could play.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
@@ -72,6 +107,33 @@ pub struct PatternRackRow {
     pub clip: Option<String>,
     /// What that clip is called, for the row's label.
     pub clip_name: Option<String>,
+    /// ⛔⛔ **WHAT KIND OF MATERIAL THE ROW'S CLIP IS** — `audio`, `midi` or
+    /// `blank`, or `None` for a row with nothing in it.
+    ///
+    /// ▶ Owner, 2026-09-16: *"go right into the pattern's piano roll for that
+    /// particular row"*, and *"the per-track individual editors"*. Which editor
+    /// that is belongs to `components/editors/routing.ts` and to nowhere else —
+    /// so the rack has to hand it the same three facts the arrangement does
+    /// rather than deciding for itself.
+    ///
+    /// ⚠ **`blank` is its own word and it matters here.** A blank clip is a span
+    /// waiting for a take: opening a waveform on it shows a file that does not
+    /// exist, and opening a piano roll shows notes that cannot be there. The
+    /// router answers `none` for it, which is why the word travels rather than
+    /// an empty source id.
+    pub clip_content: Option<String>,
+    /// ⛔⛔ **A SKETCH OF WHAT THIS ROW PLAYS** -- see [`PatternRowNote`].
+    ///
+    /// ⚠ Empty for an audio row and for an empty one. Audio has no notes to
+    /// sketch, and the strip draws it as a block with its name instead; the
+    /// waveform belongs to the audio editor, which is one double-click away.
+    pub sketch: Vec<PatternRowNote>,
+    /// ⛔ **Whether the row's TRACK is a drum kit** — TASK-057.
+    ///
+    /// ⚠ The kit is a property of the track, not of the clip, so every clip on a
+    /// drum track opens the grid rather than the roll. That is what a producer
+    /// means by *"my drum track"*, and it is the third answer `editorFor` gives.
+    pub drum_kit: bool,
     /// ⛔⛔ **What this row COULD play** — the clips on its track.
     ///
     /// ⚠ **Without this a row can never be filled.** ▶ `SetRowClip` existed with
@@ -84,6 +146,19 @@ pub struct PatternRackRow {
     /// chooses which of that instrument's parts it plays, which is the gesture
     /// FL's rack has.
     pub choices: Vec<PatternRackClip>,
+    /// ⛔⛔ **THE NOTES THIS ROW PLAYS**, so the rack can put them on the
+    /// timeline — `None` for an empty row or an audio one.
+    ///
+    /// ▶ Until 2026-09-19 a producer could build a pattern here and had **no
+    /// way at all** to place it: `ArrangementEdit::PlacePattern` always made a
+    /// brand new empty source. ⚠ This is the `MidiSourceId`, not the clip's
+    /// id, because what gets placed is a **live reference to the notes** —
+    /// place it twice, edit it once, and both placements change.
+    pub source: Option<String>,
+    /// ⚠ **How long the row's clip is**, so a placement of it is the same
+    /// length rather than a guessed bar. `None` when there is nothing to place.
+    #[ts(type = "number | null")]
+    pub length_ticks: Option<u64>,
 }
 
 /// One pattern, as the rack draws it.
@@ -258,6 +333,18 @@ pub fn view(project: &Project) -> PatternRackView {
                         devices: u32::try_from(track.chain.devices.len()).unwrap_or(u32::MAX),
                         clip: row.clip.map(|id| id.to_string()),
                         clip_name: clip.map(|found| found.name.clone()),
+                        // ⚠ The same three words `arrangement.rs` puts on the wire,
+                        // because the router reads one vocabulary.
+                        clip_content: clip.map(|found| {
+                            match found.content {
+                                wavelyne_project::ClipContent::Audio { .. } => "audio",
+                                wavelyne_project::ClipContent::Midi { .. } => "midi",
+                                wavelyne_project::ClipContent::Blank => "blank",
+                            }
+                            .to_owned()
+                        }),
+                        sketch: sketch_of(project, clip),
+                        drum_kit: track.drum_kit,
                         choices: project
                             .clips_on(row.track)
                             .iter()
@@ -266,6 +353,12 @@ pub fn view(project: &Project) -> PatternRackView {
                                 name: found.name.clone(),
                             })
                             .collect(),
+                        // ⚠ Both read off the row's own clip, so they cannot
+                        // disagree with what the strip above them draws.
+                        source: clip
+                            .and_then(|found| found.content.midi_source())
+                            .map(|id| id.to_string()),
+                        length_ticks: clip.map(|found| found.length_ticks),
                     })
                 })
                 .collect(),
@@ -287,6 +380,68 @@ pub fn view(project: &Project) -> PatternRackView {
         max_rows: u32::try_from(MAX_ROWS).unwrap_or(u32::MAX),
         max_patterns: u32::try_from(MAX_PATTERNS).unwrap_or(u32::MAX),
     }
+}
+
+/// ⛔⛔ **THE ROW'S THUMBNAIL: ITS NOTES, NORMALISED INTO 0..1.**
+///
+/// ▶ Only what a strip can draw. Audio and blank clips answer an empty sketch;
+/// the strip draws those as a block, because a waveform at 200px that is not the
+/// audio editor's waveform would be a second, worse answer to the same question.
+///
+/// ⚠ **The pitch span is the CLIP'S own, not 0..127.** A bassline normalised
+/// against the whole MIDI range is a flat line at the bottom of the strip; the
+/// thing a producer recognises is the SHAPE, which only appears when the span is
+/// the notes that are actually there. ⚠ A clip whose notes are all one pitch
+/// has no span at all, so it sits at the middle rather than dividing by zero.
+fn sketch_of(project: &Project, clip: Option<&Clip>) -> Vec<PatternRowNote> {
+    let Some(clip) = clip else { return Vec::new() };
+    let ClipContent::Midi { source_id, .. } = clip.content else {
+        return Vec::new();
+    };
+    let Some(source) = project.midi_source(source_id) else {
+        return Vec::new();
+    };
+
+    // ⚠ The clip's length, not the source's: the strip is the width of what
+    // this row PLAYS, and a clip can be a window onto a longer part.
+    let span = clip.length_ticks.max(1) as f32;
+    let from = clip.content_offset_ticks;
+    let to = from.saturating_add(clip.length_ticks);
+
+    // ⛔ Only the notes inside the window. A source ten bars long behind a one
+    // bar clip would otherwise draw nine bars of notes nobody hears.
+    let mut inside: Vec<&Note> = source
+        .notes
+        .values()
+        .filter(|note| {
+            note.start_tick < to && note.start_tick.saturating_add(note.length_ticks) > from
+        })
+        .collect();
+    inside.sort_by_key(|note| (note.start_tick, note.pitch));
+    inside.truncate(MAX_SKETCH_NOTES);
+
+    let lowest = inside.iter().map(|note| note.pitch).min().unwrap_or(0);
+    let highest = inside.iter().map(|note| note.pitch).max().unwrap_or(0);
+    let range = f32::from(highest.saturating_sub(lowest));
+
+    inside
+        .into_iter()
+        .map(|note| {
+            let at = (note.start_tick.saturating_sub(from)) as f32 / span;
+            let len = note.length_ticks as f32 / span;
+            PatternRowNote {
+                at: at.clamp(0.0, 1.0),
+                // ⚠ A floor rather than the raw fraction: a sixteenth inside a
+                // sixteen bar clip rounds to zero pixels and vanishes.
+                len: len.clamp(0.004, 1.0),
+                pitch: if range == 0.0 {
+                    0.5
+                } else {
+                    f32::from(note.pitch.saturating_sub(lowest)) / range
+                },
+            }
+        })
+        .collect()
 }
 
 /// ⛔⛔ **Turns one rack gesture into one operation.**

@@ -589,9 +589,13 @@
     "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}"
   },
   "convert": {
+    "clearComp": "Effacer le comp sous ce clip",
+    "clipMute": "Rendre ce clip muet",
+    "clipUnmute": "Réactiver ce clip",
     "effects": "Effets : {{effects}}",
     "heard": "{{count}} notes trouvées",
     "hearing": "Recherche des notes…",
+    "makeUnique": "Rendre unique ({{count}} placements)",
     "menu": "Actions du clip",
     "percent": "{{percent}} %",
     "reading": "Lecture du clip…",
@@ -622,6 +626,7 @@
     "chainRecall": "Charger une chaîne",
     "chainSave": "Enregistrer la chaîne",
     "chainSaveConfirm": "Enregistrer",
+    "closeEditor": "Fermer la fenêtre de ce plugin",
     "collapse": "Replier",
     "curveFor": "Courbe de {{name}}",
     "curveRange": "±{{range}} dB",
@@ -666,6 +671,7 @@
     "reloadWhy": "Relance le module en conservant tous vos réglages.",
     "remove": "Retirer",
     "removeWhy": "Retire l’appareil de la piste. Une annulation le ramène avec tous vos réglages.",
+    "renameGroup": "Renommer ce groupe",
     "switchOff": "Éteindre",
     "switchOn": "Allumer",
     "ungroup": "Dégrouper"
@@ -697,6 +703,7 @@
       "modWheel": "Molette de modulation"
     },
     "ccLane": "Piste de contrôleur {{controller}}",
+    "ccNotPlayed": "Pas encore joué — dessiné et enregistré, et aucun instrument ne le lit",
     "ccNumbered": "CC {{controller}}",
     "chance": "Probabilité",
     "chokeGroup": "Groupe d'étouffement",
@@ -714,6 +721,7 @@
     "clearAutomation": "Effacer la courbe",
     "clearEnvelope": "Effacer l'enveloppe",
     "clearLane": "Effacer cette piste",
+    "clipGain": "Gain du clip",
     "compNoTrack": "Sélectionnez une piste pour voir ses prises.",
     "deleteTake": "Supprimer la prise",
     "deleteTakeConfirm": "C’est la seule façon de perdre une prise. La supprimer ?",
@@ -721,6 +729,10 @@
     "detachKata": "Détacher",
     "deviation": "Plage de vélocité",
     "drumKit": "Kit de batterie",
+    "fitOff": "Désactivé",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (pas encore réalisé)",
+    "fitTempo": "Caler sur le tempo",
     "fold": "Replier sur la gamme",
     "foldVoices": "Voix utilisées seulement",
     "ghostClip": "{{clip}} — sur {{track}}",
@@ -755,6 +767,7 @@
       "phrygian": "Phrygien"
     },
     "muteVoice": "Couper cette voix",
+    "noRepitch": "Un clip inversé ou répété ne peut pas encore suivre le tempo.",
     "normalize": "Normaliser",
     "nothingOpen": "Double-cliquez sur un clip de l’arrangement pour modifier son contenu.",
     "parameter": "Paramètre",
@@ -776,6 +789,8 @@
     "shadowSize": "{{megabytes}} Mo conservés",
     "shadowTakes": "{{count}} prises fantômes",
     "silence": "Rendre silencieux",
+    "slip": "Le matériau commence à",
+    "slipHint": "Fait glisser l’audio dans le clip sans déplacer le clip",
     "snap": "Aimantation",
     "snaps": {
       "bar": "Mesure",
@@ -830,6 +845,8 @@
     "transients": "Trouver les frappes",
     "truncated": "Ce motif contient plus de notes que l’éditeur n’en dessine. Tout est là et tout se joue.",
     "velocity": "Vélocité",
+    "warpBars": "Le matériau dure ce nombre de mesures",
+    "warpNone": "Non défini",
     "waveform": "Forme d’onde de {{name}}"
   },
   "eula": {
@@ -906,6 +923,7 @@
     "browserBack": "Revient en arrière, et depuis un dossier jusqu'aux catégories.",
     "browserForward": "Avance dans le dernier dossier où tu étais.",
     "ccLane": "Dessinez une courbe de contrôleur sur la phrase. Un balayage, une annulation.",
+    "centre": "Remplir le centre avec {{region}}. {{chord}}",
     "chanceLane": "À quelle fréquence chaque note se joue. Baissez une barre et la note se tait parfois — et la même mesure du morceau sonne toujours pareil.",
     "comp": "Glissez sur une prise pour la choisir sur ces mesures. Rien n’est rogné et une annulation revient en arrière.",
     "deviationLane": "De combien la vélocité d'une note peut s'écarter de celle que vous avez dessinée. À zéro, rien ne s'écarte.",
@@ -1066,11 +1084,13 @@
   "op": {
     "addClip": "Ajouter un clip",
     "addNotes": "Ajouter des notes",
+    "addPattern": "Ajouter un motif",
     "addTrack": "Ajouter une piste",
     "editClip": "Modifier le clip",
     "editDeviceParam": "Réglage d’un appareil",
     "editLyrics": "Modification des paroles",
     "editNotes": "Modifier des notes",
+    "editPattern": "Modifier le motif",
     "editProject": "Changement de projet",
     "editSource": "Modifier le motif",
     "editTrack": "Modifier la piste",
@@ -1080,6 +1100,7 @@
     "moveNotes": "Déplacer des notes",
     "removeClip": "Supprimer le clip",
     "removeNotes": "Supprimer des notes",
+    "removePattern": "Supprimer le motif",
     "removeTrack": "Supprimer la piste",
     "reorderTracks": "Réordonner les pistes",
     "trimClip": "Rogner le clip"
@@ -1114,6 +1135,8 @@
     "none": "Pas encore de motifs. Créez-en un pour construire une partie que vous pourrez placer partout.",
     "open": "Ouvrir le motif",
     "openRow": "Modifier {{name}}",
+    "place": "Placer",
+    "placeRow": "Placer {{name}} à la tête de lecture",
     "plays": "Ce que joue {{name}}",
     "reading": "Lecture des motifs…",
     "removeNamed": "Supprimer {{name}}",
@@ -1470,6 +1493,7 @@
       "editor": "Afficher ou masquer l'Éditeur",
       "explorer": "Afficher ou masquer l'Explorateur de fichiers",
       "mixer": "Afficher ou masquer la Table de mixage",
+      "patterns": "Basculer le centre entre l’Arrangement et le Rack de motifs",
       "room": "Afficher ou masquer la Salle"
     },
     "project": {
@@ -1502,6 +1526,7 @@
     "resize": "Redimensionner {{region}}"
   },
   "status": {
+    "clearXruns": "Réinitialiser le compte de coupures",
     "deviceStopped": "{{device}} s’est arrêté.",
     "idle": "Prêt. Pointez n'importe quel élément pour savoir ce qu'il fait.",
     "label": "Barre d'état",
@@ -1585,8 +1610,12 @@
     "writing": "Enregistrement — {{dropped}} échantillons perdus"
   },
   "updates": {
+    "askBody": "Wavelyne demanderait un petit fichier à une adresse à chaque ouverture, et n’enverrait rien sur vous, cette machine ou vos projets. Tant que vous n’avez pas répondu, il ne contacte rien. Vous pourrez changer cela plus tard dans les Réglages.",
+    "askNo": "Non, je vérifierai moi-même",
+    "askTitle": "Rechercher des mises à jour au démarrage d’Wavelyne ?",
+    "askYes": "Oui, vérifier au démarrage",
     "atLaunch": "Vérifier au démarrage d'Wavelyne",
-    "atLaunchHint": "Désactivé. Si vous l'activez, une requête est faite à chaque ouverture d'Wavelyne. Rien d'autre ne change.",
+    "atLaunchHint": "Si vous l'activez, une requête est faite à chaque ouverture d'Wavelyne. Rien d'autre ne change.",
     "check": "Rechercher des mises à jour",
     "checking": "Vérification…",
     "current": "C'est la version la plus récente.",

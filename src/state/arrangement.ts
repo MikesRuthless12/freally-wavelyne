@@ -696,9 +696,30 @@ export function scrollTracksBy(delta: number, max: number): void {
   }));
 }
 
-/** Chooses the snap grid. */
+/**
+ * ⛔⛔ **CHOOSES THE SNAP GRID, AND THE PROJECT REMEMBERS IT.**
+ *
+ * ▶ Wiring review, 2026-09-17. This wrote the local zustand field and nothing
+ * else: `ProjectSettings::snap_ticks` had **zero readers anywhere in the
+ * product**, and `ArrangementEdit::SetSnap` was handled by Rust and sent by no
+ * one. So the choice worked for the session, reverted to *Adaptive* on every
+ * restart, and differed between the main window and each detached one — which
+ * each hold their own store.
+ *
+ * ⚠ **The local field is set FIRST, before the round trip.** A grid that
+ * waited for the backend would lag a keystroke behind the picker, and the
+ * picker is a control a producer changes mid-drag. ⛔ `absorb` then reads the
+ * project's own answer back over it, so the two cannot drift: if the edit is
+ * refused, the next absorb puts the picker back to what the project says.
+ *
+ * ⚠ **A mode, not a tick count.** `adaptive` is a rule about zoom and
+ * `triplet`/`bar` follow the time signature in force — see
+ * `ProjectSettings::snap`, which used to be a `u64` for exactly one of the eight
+ * modes this offers.
+ */
 export function setSnap(snap: SnapMode): void {
   useArrangement.setState({ snap });
+  void edit({ do: 'setSnap', mode: snap });
 }
 
 /** Chooses the tool the pointer performs. */

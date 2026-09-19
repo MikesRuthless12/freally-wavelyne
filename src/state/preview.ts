@@ -16,9 +16,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
-import type { Auditionable } from '../bindings/Auditionable';
 import type { BrowseEntry } from '../bindings/BrowseEntry';
-import type { BrowseListing } from '../bindings/BrowseListing';
 import type { PreviewShape } from '../bindings/PreviewShape';
 import type { PreviewState } from '../bindings/PreviewState';
 import type { Axes } from '../bindings/Axes';
@@ -37,14 +35,12 @@ interface PreviewStore {
   readonly state: PreviewState;
   /** The drawn shape of what is loaded. */
   readonly shape: PreviewShape;
-  /** The folder listing, or the empty one before a root is chosen. */
-  readonly listing: BrowseListing;
   /**
    * ⛔ **What is loaded**, so the panel can name it above the waveform.
    *
-   * ⚠ Held here rather than derived from the listing: an instrument is not in
-   * the listing at all, and the panel must say *"Crucible"* the same way it
-   * says *"kick_01.wav"*.
+   * ⚠ Held here rather than derived from a folder listing: an instrument is
+   * not in one at all, and the panel must say *"Crucible"* the same way it says
+   * *"kick_01.wav"*.
    */
   readonly loaded: {
     readonly label: string;
@@ -68,14 +64,6 @@ interface PreviewStore {
    * a failure — they cannot sound until a file is in them.
    */
   readonly refusal: 'needsSample' | 'noVoice' | 'unreadable' | null;
-  /**
-   * ⛔ **Which devices can be previewed, and which need a file first.**
-   *
-   * ⚠ Read from the roster rather than guessed from the row: an effect, a
-   * sampler with nothing in it and a synth are three different answers, and the
-   * panel used to give all of them the sampler's.
-   */
-  readonly auditionable: Auditionable;
   /**
    * ⛔ **What the producer has typed to narrow the folder.**
    *
@@ -139,20 +127,11 @@ const EMPTY_STATE: PreviewState = {
 
 const EMPTY_SHAPE: PreviewShape = { low: [], high: [], seconds: 0 };
 
-const EMPTY_LISTING: BrowseListing = {
-  path: '',
-  parent: null,
-  entries: [],
-  hasRoot: false,
-};
-
 export const usePreview = create<PreviewStore>(() => ({
   state: EMPTY_STATE,
   shape: EMPTY_SHAPE,
-  listing: EMPTY_LISTING,
   loaded: null,
   refusal: null,
-  auditionable: { plays: [], needsSample: [] },
   filter: '',
   pitchMod: null,
   families: [],
@@ -327,20 +306,6 @@ export async function previewEntry(entry: BrowseEntry): Promise<boolean> {
 }
 
 /**
- * ⛔ **Which devices to offer a preview on**, read once when the panel opens.
- *
- * ⚠ Without it the browser drew a play button on all seventy-five, sixty-four
- * of which have no voice at all — and clicking `Whetstone`, a compressor,
- * answered *"this instrument is silent until you load a sample into it"*.
- */
-export async function previewRefreshAuditionable(): Promise<void> {
-  const answer = await callBackend<Auditionable>('preview_auditionable', {});
-  usePreview.setState({
-    auditionable: answer ?? { plays: [], needsSample: [] },
-  });
-}
-
-/**
  * ⛔ **Fetch the axes once**, when the panel opens.
  *
  * ⚠ Not per keystroke and not per navigation: the taxonomy is compiled in and
@@ -505,18 +470,6 @@ export async function previewSetReverse(reverse: boolean): Promise<void> {
   await callBackend('preview_play', {});
 }
 
-/** ⛔ **Choose a folder to browse, in a native dialog.** */
-export async function previewPickRoot(): Promise<void> {
-  const listing = await callBackend<BrowseListing>('preview_pick_root', {});
-  usePreview.setState({ listing: listing ?? EMPTY_LISTING });
-}
-
-/** Open a folder that is already inside a chosen root. */
-export async function previewBrowse(path: string): Promise<void> {
-  const listing = await callBackend<BrowseListing>('preview_browse', { path });
-  usePreview.setState({ listing: listing ?? EMPTY_LISTING });
-}
-
 /** ⛔ **Narrow the folder to what matches.** */
 export function setPreviewFilter(filter: string): void {
   usePreview.setState({ filter });
@@ -547,12 +500,6 @@ export function matching(entries: readonly BrowseEntry[], filter: string): Brows
   const needle = filter.trim().toLowerCase();
   if (needle === '') return [...entries];
   return entries.filter((entry) => entry.name.toLowerCase().includes(needle));
-}
-
-/** ⚠ The folders already chosen, read once when the panel opens. */
-export async function previewRefreshRoots(): Promise<void> {
-  const listing = await callBackend<BrowseListing>('preview_roots', {});
-  usePreview.setState({ listing: listing ?? EMPTY_LISTING });
 }
 
 /**

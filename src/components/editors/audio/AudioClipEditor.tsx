@@ -45,6 +45,7 @@ import {
 
 import { playheadNow } from '../../../state/meters';
 
+import { NumberField } from '../../controls/NumberField';
 import { paintWave } from './draw';
 import { clampFade, gripAt, spanBetween, xToTick, type WaveGrip } from './layout';
 
@@ -267,6 +268,133 @@ export function AudioClipEditor() {
         >
           {t('editor.repeat')}
         </button>
+
+        {/* ⛔⛔ **FIT TO TEMPO** -- `StretchMode`, and until 2026-09-17 it was a
+            field NOTHING read: the playback piece had no rate and every read was
+            1:1, so a control here would have changed the project file and not
+            the sound. `playback::rate_of` is what reads it now.
+
+            ⚠ **`Stretch` is offered and DISABLED, rather than hidden.** It is
+            in the model and in the file format; a producer who opens a project
+            that carries it should see what it is set to rather than have the
+            panel pretend the mode does not exist. Pitch-preserving stretching
+            needs a time-stretcher, which is not built.
+
+            ⛔ **The whole control is disabled for a reversed or repeating
+            clip**, with the reason in its tooltip -- § F-34. Both of those
+            choose WHICH frames to read, and combining either with a fractional
+            cursor is a second mapping that is not built; letting a producer set
+            it and hear nothing change is the worse answer. */}
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.fitTempo')}</span>
+          <select
+            className="wavelyne-roll-select"
+            data-testid="audio-stretch"
+            disabled={!view.canRepitch}
+            title={view.canRepitch ? t('editor.fitTempo') : t('editor.noRepitch')}
+            value={view.stretch}
+            onChange={(event) => {
+              void audioEdit({ do: 'stretch', clip: view.clip, mode: event.target.value });
+            }}
+          >
+            <option value="off">{t('editor.fitOff')}</option>
+            <option value="repitch">{t('editor.fitRepitch')}</option>
+            {/* ⚠ Disabled, not absent. See above. */}
+            <option value="stretch" disabled>
+              {t('editor.fitStretch')}
+            </option>
+          </select>
+        </label>
+
+        {/* ⛔⛔ **HOW MANY BARS THE MATERIAL IS.**
+
+            ▶ This is what makes "follow the tempo" a number: the source's own
+            length tied to a span of grid. The marks themselves are worked out in
+            RUST, where the tempo and time-signature maps are -- a page that
+            computed a tick would be a second answer to "where in the file is
+            this tick", which is what `clip_frames` already records.
+
+            ⚠ Zero clears the warp, which is how a producer says "I guessed
+            wrong" without deleting the clip. */}
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.warpBars')}</span>
+          <input
+            className="wavelyne-strip-input"
+            type="number"
+            min={0}
+            max={512}
+            step={1}
+            data-testid="audio-warp-bars"
+            disabled={!view.canRepitch}
+            title={view.canRepitch ? t('editor.warpBars') : t('editor.noRepitch')}
+            value={view.warpBars}
+            onChange={(event) => {
+              const bars = Number.parseInt(event.target.value, 10);
+              // ⚠ A field a producer is mid-way through typing is empty, which
+              // parses as NaN. Sending that would clear the warp on the way to a
+              // two-digit number.
+              if (!Number.isFinite(bars) || bars < 0) return;
+              void audioEdit({ do: 'warpBars', clip: view.clip, bars });
+            }}
+          />
+        </label>
+
+        {/* ⛔⛔ **CLIP GAIN, AND THE ENGINE HAS HONOURED IT ALL ALONG.**
+
+            ▶ Wiring review, 2026-09-17. `ArrangementEdit::SetClipGain` is
+            declared, validated, handled, bound into TypeScript, and
+            `playback.rs` multiplies every piece by `db_to_linear(clip.gain_db)`
+            — and **no control in the product could set it**. The only per-clip
+            level a producer could reach was the envelope, which is a curve; the
+            clip's own trim was unreachable.
+
+            ⚠ **Here rather than in the clip menu**, which is a `role="menu"`
+            and the wrong container for a number. This toolbar already holds
+            every other clip-level number.
+
+            ⚠ ±24 dB: the same range the fader's trim covers. Wider would be
+            a number a producer reaches by accident and cannot undo by eye. */}
+        <NumberField
+          label={t('editor.clipGain')}
+          value={view.gainDb}
+          min={-24}
+          max={24}
+          step={0.1}
+          unit="dB"
+          testId="audio-clip-gain"
+          onChange={(gainDb) => {
+            void arrangementEdit({ do: 'setClipGain', clip: view.clip, gainDb });
+          }}
+        />
+
+        {/* ⛔⛔ **THE SLIP EDIT — THE COMMONEST AUDIO EDIT THERE IS.**
+
+            ▶ `AudioEditorEdit::MoveStart` is declared, handled, and reaches
+            `ClipContent::Audio::source_start_frame`, which `playback.rs` reads
+            as the clip's read head. ⛔ Nothing sent it. A producer could
+            normalise, reverse, repeat, fit to tempo, warp, remove DC and draw an
+            envelope — and could not slide the audio inside its own clip.
+
+            ⚠ **A typed frame rather than a drag on the waveform.** The surface
+            is already a drag: fades from the corners, the envelope, a selection.
+            A fourth meaning for a press there would be a gesture a producer
+            triggers by accident. ▶ A drag is the better answer later; a
+            control that WORKS is the better answer now.
+
+            ⚠ Bounded by the source's own length: a start past the end of the
+            file is a clip that plays nothing. */}
+        <NumberField
+          label={t('editor.slip')}
+          description={t('editor.slipHint')}
+          value={view.sourceStartFrame}
+          min={0}
+          max={Math.max(0, view.sourceFrames - 1)}
+          step={1}
+          testId="audio-slip"
+          onChange={(frame) => {
+            void audioEdit({ do: 'moveStart', clip: view.clip, frame });
+          }}
+        />
 
         {/* ⛔ **A MEASURED number, not a flag.** Pressing this reads the file
             once and stores the mean it found, so the audio thread subtracts a

@@ -31,7 +31,7 @@
 //!
 //! Two implementations of one screen is a real cost and it is only worth paying
 //! where the private API is. ⛔ **`splash.window.test.ts` holds the schedule for
-//! all three platforms** — [`LEAP_HOLD_MS`] and [`LEAP_DURATION_MS`] here are
+//! all three platforms** — [`PLAY_MS`] and [`LEAVE_MS`] here are
 //! pinned to `window.css`'s `--leap-hold` and `--leap-duration` by that gate, so
 //! the two implementations cannot drift into two different lengths of splash.
 //!
@@ -123,11 +123,16 @@ unsafe extern "C" {
 ///
 /// ⛔ **Pinned to `window.css`'s `--leap-hold` by `splash.window.test.ts`.** One
 /// schedule, three files; a splash that is 320 ms shorter on macOS than
-/// everywhere else is the drift that gate exists to make impossible.
-pub const LEAP_HOLD_MS: u64 = 320;
-
-/// How long the leap itself takes. ⛔ Pinned to `--leap-duration`, as above.
-pub const LEAP_DURATION_MS: u64 = 2200;
+/// ⛔⛔ **HOW LONG THE LOGO PLAYS, IN MILLISECONDS.**
+///
+/// ▶ Two whole loops of `splash.gif`, which is 39 frames totalling 1.95 s.
+/// ⚠ It must equal `PLAY_MS` in `src/splash/Splash.tsx` and `--play-duration`
+/// in `window.css`; `splash.window.test.ts` fails the build if they part.
+///
+/// ⚠ **It replaced `LEAP_HOLD_MS` and `LEAP_DURATION_MS`** on 2026-09-17. The
+/// splash used to stand still for 320 ms and then jump for 2200; a GIF has no
+/// hold and no jump, so there is one number instead of two.
+pub const PLAY_MS: u64 = 3900;
 
 /// How long the figure takes to fade once it has landed.
 ///
@@ -137,89 +142,37 @@ pub const LEAP_DURATION_MS: u64 = 2200;
 /// missing fade is 420 ms the application window appears too early into.
 pub const LEAVE_MS: u64 = 420;
 
-/// ⛔⛔ **THE ARC, AS `window.css` ACTUALLY DEFINES IT.**
-///
-/// ▶ The stylesheet states the law it samples: `arc(u) = 51 − 17u − 78·sin(πu)`,
-/// a percentage of the **window's** height where **+ is down**. These three
-/// numbers are that law's three terms.
-///
-/// ⚠ **What was here before was a symmetric parabola between 51 % and −35.64 %,
-/// and it was a different animation.** It landed back at 51 % where the
-/// stylesheet lands at 34 %, it put the apex at the midpoint where the
-/// stylesheet puts it at 59 %, and a quarter of the way in it had the figure
-/// 14 % *above* centre where the stylesheet still has it 10 % *below*. The two
-/// platforms were playing two different jumps. `the_arc_is_the_stylesheets_arc`
-/// now compares against the stylesheet's own key frames so that cannot recur.
-const ARC_FROM: f64 = 51.0;
-const ARC_DRIFT: f64 = 17.0;
-const ARC_RISE: f64 = 78.0;
+// ⛔⛔ **THE ARC'S THREE TERMS AND THE APEX EXPONENT WERE HERE, AND THEY ARE
+// GONE.** ▶ `arc(u) = 51 − 17u − 78·sin(πu)` and its time remap were this
+// file's copy of `window.css`'s hand-authored leap, sampled by a gate that
+// compared the two. A GIF has no curve to port, so both constants and the gate
+// went with the artwork on 2026-09-17. ⚠ Their doc comments did NOT — three
+// `///` blocks stayed behind attached to nothing, which is `empty_line_after_doc_comments`
+// and a `-D warnings` build failure on macOS. This comment is what is left of
+// them, deliberately a `//` so it documents the absence rather than the next item.
 
-/// ⛔ **The approach: `scale(u) = 0.1333 × 15^u`**, again the stylesheet's own
-/// law — laid out at the size it *ends* at and scaled down, never up past 2.
-/// ⚠ Missing entirely before this, so the macOS figure never came toward you —
-/// which is the one thing the owner's description of the splash is about.
-const SCALE_FROM: f64 = 0.1333;
-const SCALE_GROWTH: f64 = 15.0;
-
-/// Where the apex sits on the timeline, and therefore the time remap's exponent.
+/// ⛔⛔ **THE LOGO'S SIZE ON SCREEN, IN POINTS.**
 ///
-/// ⛔ `t^(ln½ / ln 0.59)` — the stylesheet's note: the climb was right and the
-/// fall toward the camera needed to be faster, so time is bent rather than
-/// shortened.
-const APEX_AT: f64 = 0.59;
-
-/// The figure's laid-out height, as a fraction of the window's.
+/// ▶ `.wavelyne-splash-logo` in `window.css` draws it at 300 x 300 and this
+/// is the same number for the same reason: the artwork IS 300 x 300, and
+/// drawing it larger resamples a raster the owner supplied.
 ///
-/// ⚠ `height: 117%` in `window.css`, and the scale runs from there — so at the
-/// end the figure stands 234 % of the screen's height and is cropped by the
-/// screen's edge. ⛔ That crop is the reason the window below is the **whole
-/// display**: `main.rs` says it out loud — a smaller window crops against its
-/// own edge, which is a hard straight line across the desktop with nothing to
-/// explain it.
-const FIGURE_HEIGHT: f64 = 1.17;
+/// ⚠ **It was `1.17`, a FRACTION of the window's height** — the figure was laid
+/// out at 117 % and scaled up from 0.13 by the jump, ending at 234 % and
+/// cropped by the screen's edge. A GIF is not scaled at all, so a fraction here
+/// would have drawn a 300 px logo across the whole display.
+const LOGO_POINTS: f64 = 300.0;
 
-/// ⚠ **Twenty-one samples, which is exactly what the stylesheet uses** — every
-/// 5 % of the timeline. ⛔ Matching its key frame count is what lets
-/// `the_arc_is_the_stylesheets_arc` compare the two with no interpolation
-/// between them: every sample here lands on a key frame there.
+/// ⚠ **Twenty-one samples across the fade.** ▶ It was matched to the
+/// stylesheet's key frame count so a gate could compare the two curves sample
+/// for sample; that gate and those curves are gone, and what is left is a
+/// linear opacity ramp, for which twenty-one points is simply smooth.
 const STEPS: usize = 20;
 
 /// The splash window, alive until it is [`closed`](Splash::close).
 #[cfg(target_os = "macos")]
 pub struct Splash {
     window: Retained<NSWindow>,
-}
-
-/// The timeline, bent so the descent is quicker than the climb.
-///
-/// ⚠ Not a constant because `ln` is not a `const fn`. It is two logarithms of
-/// two literals; the optimiser folds it and it is called 42 times per launch.
-fn remap(t: f64) -> f64 {
-    t.powf(0.5_f64.ln() / APEX_AT.ln())
-}
-
-/// The leap's offset at `t` in `0.0..=1.0`, as a percentage of the **window's**
-/// height, **positive downward** — the stylesheet's sign, not Core Animation's.
-///
-/// ⛔ The caller negates it. See [`show`]: CSS's `translateY` grows downward and
-/// a `CALayer` on a non-flipped `NSView` grows upward, and getting that wrong
-/// turns the leap into a dip.
-///
-/// ⚠ **Evaluated, rather than twenty-one numbers copied out of the stylesheet.**
-/// Two hand-copied lists are two lists that part the first time somebody adjusts
-/// the jump — and `the_arc_is_the_stylesheets_arc` proves this one has not.
-fn arc_at(t: f64) -> f64 {
-    let u = remap(t);
-    ARC_FROM - ARC_DRIFT * u - ARC_RISE * (std::f64::consts::PI * u).sin()
-}
-
-/// How large the figure is at `t`, as a multiple of its laid-out size.
-///
-/// ⚠ Monotonic by construction — `SCALE_GROWTH > 1` — which is the owner's
-/// requirement that the figure closes on you through the rise *and* the fall
-/// without ever pausing or reversing.
-fn scale_at(t: f64) -> f64 {
-    SCALE_FROM * SCALE_GROWTH.powf(remap(t))
 }
 
 /// ⛔ **One sampled key-frame animation, built from a curve.**
@@ -271,7 +224,7 @@ fn keyframes(
     }
 
     // ⛔ `Both` plus `removedOnCompletion = false` is what makes the figure
-    // **stand still before the jump and stay put after it**. Without them Core
+    // **stay put before the fade and after it**. Without them Core
     // Animation snaps the layer back to its model position the instant the
     // animation ends, so the figure would appear at the bottom, jump, and
     // teleport back — which is the shape of the bug § F-21's amendment was
@@ -286,11 +239,15 @@ fn keyframes(
     Some(animation)
 }
 
-/// ⛔ **Opens the transparent splash window and starts the leap.**
+/// ⛔ **Opens the transparent splash window and plays the logo.**
 ///
-/// `figure` is the splash artwork as PNG bytes — `src/assets/splash/` holds
-/// them, downscaled at build time by `scripts/make-splash-assets.mjs`, because
-/// § F-21 forbids decoding the 2 MB source on the startup path.
+/// `figure` is the splash artwork as **GIF** bytes — `src/assets/splash/splash.gif`,
+/// which is the same file the webview loads on every other platform, copied
+/// there at build time by `scripts/make-splash-assets.mjs`.
+///
+/// ⚠ **It said PNG, and it was true until 2026-09-17.** The still-frame PNGs
+/// this used to take are gone; `setAnimates` below is what plays the frames,
+/// and it does nothing at all to a single-frame image.
 ///
 /// ⚠ Returns `None` rather than panicking on every failure it can meet: not on
 /// the main thread, no screen, artwork that will not decode. A splash that does
@@ -353,9 +310,9 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
 
     let image = NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(figure))?;
 
-    // ⛔ **Laid out at the size the jump ENDS at, then scaled down** — the
-    // stylesheet's note: "Scaling a raster far past 1 makes the compositor
-    // re-rasterise the layer as it grows, and each re-raster is a visible snap."
+    // ⛔ **Laid out at the size it is drawn at.** ▶ Nothing scales it any
+    // more: the jump that grew a raster from 0.13 to 2.0 is gone, so there is no
+    // re-rasterisation to avoid and no end-size to lay out for.
     //
     // ⚠ The aspect ratio comes from the artwork rather than being assumed
     // square. `None` on a zero-height image: an asset that decoded to nothing is
@@ -364,11 +321,18 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
     if intrinsic.height <= 0.0 {
         return None;
     }
-    let height = frame.size.height * FIGURE_HEIGHT;
+    // ⚠ The aspect ratio comes from the artwork rather than being assumed
+    // square, so a logo that is not 1:1 is letterboxed rather than stretched.
+    let height = LOGO_POINTS;
     let width = height * intrinsic.width / intrinsic.height;
 
     let view = NSImageView::imageViewWithImage(&image, mtm);
     view.setImageScaling(NSImageScaling::ScaleProportionallyUpOrDown);
+    // [X2] **THIS IS WHAT PLAYS THE LOGO.** [!] An `NSImageView` holding an
+    // animated GIF shows its FIRST FRAME and nothing else until `animates` is
+    // set -- so without this line the Mac splash is a still picture for 3.9
+    // seconds and nobody on Windows or Linux can see that it is.
+    view.setAnimates(true);
     // ⚠ Centred in the window, because the scale below is about the layer's own
     // centre (`anchorPoint` is 0.5, 0.5) — which is what CSS's
     // `translate(-50%, -50%) scale(…)` means.
@@ -388,44 +352,28 @@ pub fn show(figure: &[u8]) -> Option<Splash> {
     let layer: Option<Retained<CALayer>> = unsafe { msg_send![&*view, layer] };
     if let Some(layer) = layer {
         #[allow(clippy::cast_precision_loss)]
-        let hold = LEAP_HOLD_MS as f64 / 1000.0;
-        #[allow(clippy::cast_precision_loss)]
-        let duration = LEAP_DURATION_MS as f64 / 1000.0;
+        let play = PLAY_MS as f64 / 1000.0;
         #[allow(clippy::cast_precision_loss)]
         let leave = LEAVE_MS as f64 / 1000.0;
 
-        // ⛔⛔ **THE ARC AND THE SCALE ARE TWO KEY PATHS ON ONE LAYER, AND THAT
-        // IS SOUND HERE EVEN THOUGH IT WAS NOT IN CSS.**
+        // ⛔⛔ **NOTHING ANIMATES THE LOGO HERE. THE GIF DOES THAT ITSELF.**
         //
-        // ▶ `window.css` had to split them across two elements: written as one
-        // `scale(S) translateY(P)` the browser interpolates S and P
-        // independently and then *multiplies* them, and the product of two
-        // straight lines is a curve — a wobble that grows through the descent.
+        // ▶ This block used to attach two `CAKeyframeAnimation`s sampled from
+        // `arc(u) = 51 - 17u - 78*sin(pi*u)` and `scale(u) = 0.1333 * 15^u` --
+        // the stylesheet's curves, reimplemented in Core Animation because
+        // macOS draws this window natively. A test sampled both sides to prove
+        // they had not drifted apart.
         //
-        // ⚠ A `CATransform3D` assembled from components does not multiply them.
-        // `transform.translation.y` writes the matrix's translation row and
-        // `transform.scale` writes its diagonal, so a point lands at
-        // `y·scale + translation`: the offset stays in window units whatever the
-        // scale is doing. That is precisely the semantics splitting the elements
-        // bought in CSS, so one layer is enough — and the arc percentages below
-        // are of the **window**, exactly as the stylesheet means them.
-        //
-        // ⛔ The negation is the platform difference: CSS's `translateY` grows
-        // *downward*, a `CALayer` on a non-flipped `NSView` grows *upward*.
-        // Feeding the stylesheet's numbers in unchanged made the leap a dip.
-        let arc = keyframes("transform.translation.y", hold, duration, |t| {
-            -arc_at(t) / 100.0 * frame.size.height
-        })?;
-        let approach = keyframes("transform.scale", hold, duration, scale_at)?;
+        // ⚠ Owner, 2026-09-17: the splash is now `splash.gif`, played twice.
+        // `NSImageView` animates a GIF from its own frame delays, so both curve
+        // implementations and the gate over them are DELETED rather than
+        // ported. What is left is the fade, which the GIF does not do.
 
         // ⚠ **The exit, on the layer's opacity.** `SPLASH_MS` in `main.rs` is
-        // `hold + duration + LEAVE_MS`, and on macOS that timer is the only
-        // thing that closes this window — so without a fade the figure stood at
-        // full strength and then ceased to exist.
-        let leaving = keyframes("opacity", hold + duration, leave, |t| 1.0 - t)?;
-
-        layer.addAnimation_forKey(&arc, Some(&NSString::from_str("leap")));
-        layer.addAnimation_forKey(&approach, Some(&NSString::from_str("approach")));
+        // play + fade, and on macOS that timer is the only thing that closes
+        // this window -- so without this the logo stands at full strength and
+        // then ceases to exist.
+        let leaving = keyframes("opacity", play, leave, |t| 1.0 - t)?;
         layer.addAnimation_forKey(&leaving, Some(&NSString::from_str("leaving")));
     }
 
@@ -451,222 +399,51 @@ impl Splash {
 mod tests {
     use super::*;
 
-    /// `window.css`, read at compile time.
+    /// ⛔⛔ **WHAT THIS MODULE USED TO HOLD, AND WHY IT IS SEVEN TESTS SHORTER.**
     ///
-    /// ⛔ **The stylesheet is the specification, and this is how that stops
-    /// being a claim.** The module header says the two implementations "cannot
-    /// drift into two different lengths of splash" because a gate pins their
-    /// durations — but nothing pinned their *shapes*, and they had silently
-    /// become two different animations: a symmetric parabola here against
-    /// `51 − 17u − 78·sin(πu)` there, with no scaling at all on this side.
-    const CSS: &str = include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../src/splash/window.css"
-    ));
-
-    /// The body of one `@keyframes` rule, panicking loudly if it is not there.
-    fn keyframe_block(name: &str) -> &'static str {
-        // ⚠ The opening brace is part of the needle: without it `wavelyne-leap`
-        // also matches `wavelyne-leap-arc`, which is the longer name and comes
-        // first in the file.
-        let header = format!("@keyframes {name} {{");
-        let start = CSS
-            .find(&header)
-            .unwrap_or_else(|| panic!("⛔ window.css has no `{header}` — did the splash move?"));
-        let rest = &CSS[start..];
-        let end = rest
-            .find("\n}\n")
-            .unwrap_or_else(|| panic!("⛔ `{header}` is never closed at column 0"));
-        &rest[..end]
-    }
-
-    /// Every `(percentage of the timeline, value)` pair in a key-frame block.
-    fn samples(block: &str, needle: &str) -> Vec<(f64, f64)> {
-        let mut out = Vec::new();
-        let mut at: Option<f64> = None;
-        for line in block.lines() {
-            let line = line.trim();
-            if let Some(head) = line.strip_suffix("% {") {
-                at = head.parse::<f64>().ok();
-                continue;
-            }
-            let Some(from) = line.find(needle).map(|index| &line[index + needle.len()..]) else {
-                continue;
-            };
-            let end = from
-                .find(|c: char| !matches!(c, '0'..='9' | '.' | '-'))
-                .unwrap_or(from.len());
-            if let (Some(time), Ok(value)) = (at, from[..end].parse::<f64>()) {
-                out.push((time, value));
-            }
-        }
-        out
-    }
-
+    /// ▶ macOS draws this splash natively, so until 2026-09-17 it carried a
+    /// second implementation of the stylesheet's two curves -- `arc(u) = 51 -
+    /// 17u - 78*sin(pi*u)` and `scale(u) = 0.1333 * 15^u` -- and seven tests
+    /// that sampled `window.css`'s twenty-one keyframes to prove the two had
+    /// not drifted apart. They were a good gate: they caught the divergence the
+    /// moment the web splash changed.
+    ///
+    /// ⚠ The splash is now a GIF that `NSImageView` plays from its own frame
+    /// delays. There are no curves on either side to compare, so the gate is
+    /// deleted rather than weakened -- and what IS still shared, the schedule,
+    /// is pinned by `src/splash/splash.window.test.ts`, which reads this file.
+    ///
+    /// ⛔ **The schedule this file publishes is the one the page plans.**
+    ///
+    /// ⚠ `splash.window.test.ts` asserts the same equality from the other
+    /// side, reading `PLAY_MS` out of this source. This one is here so a Rust
+    /// change that breaks it fails a Rust test too, rather than only failing a
+    /// front-end suite a Rust author may not run.
     #[test]
-    fn the_arc_is_the_stylesheets_arc() {
-        let arc = samples(keyframe_block("wavelyne-leap-arc"), "translateY(");
-
-        // ⛔ **Anti-vacuity.** A parser that found nothing would agree with
-        // anything. `STEPS + 1` is not a coincidence — `STEPS` is 20 *because*
-        // the stylesheet samples every 5 %, so every sample this file takes
-        // lands on a key frame over there and there is no interpolation in
-        // between to excuse a difference.
+    fn the_logo_plays_for_two_whole_loops_of_the_artwork() {
+        // ⚠ The GIF is 39 frames of 50 ms -- 1.95 s -- and loops forever.
+        const LOOP_MS: u64 = 1_950;
         assert_eq!(
-            arc.len(),
-            STEPS + 1,
-            "⛔ read {} key frames out of window.css's arc, expected {}. Either the stylesheet \
-             changed its sampling — in which case STEPS must change with it — or this parser has \
-             stopped reading it.",
-            arc.len(),
-            STEPS + 1
-        );
-
-        for (percent, expected) in arc {
-            let here = arc_at(percent / 100.0);
-            assert!(
-                (here - expected).abs() < 0.01,
-                "⛔⛔ THE TWO SPLASHES ARE PLAYING DIFFERENT JUMPS. At {percent} % of the \
-                 timeline window.css puts the figure at {expected} % and this file puts it at \
-                 {here:.2} %. One of the two was edited alone."
-            );
-        }
-    }
-
-    #[test]
-    fn the_approach_is_the_stylesheets_approach() {
-        let scale = samples(keyframe_block("wavelyne-leap"), "scale(");
-        assert_eq!(
-            scale.len(),
-            STEPS + 1,
-            "⛔ read {} scale key frames out of window.css, expected {}",
-            scale.len(),
-            STEPS + 1
-        );
-
-        for (percent, expected) in scale {
-            let here = scale_at(percent / 100.0);
-            assert!(
-                (here - expected).abs() < 0.001,
-                "⛔⛔ At {percent} % window.css scales the figure to {expected} and this file \
-                 scales it to {here:.4}."
-            );
-        }
-    }
-
-    #[test]
-    fn the_figure_starts_below_centre_and_lands_nearer_the_middle() {
-        // ⚠ Both ends are *positive*, which in the stylesheet's sign means below
-        // the middle — the figure rises out of the lower half and comes back
-        // down past where it started. ⛔ The version this replaced landed back
-        // at its exact starting height, which is a bounce, not a landing.
-        assert!((arc_at(0.0) - ARC_FROM).abs() < 0.01, "the start moved");
-        assert!((arc_at(1.0) - 34.0).abs() < 0.01, "the landing moved");
-        assert!(
-            arc_at(1.0) < arc_at(0.0),
-            "the figure must land nearer the middle than it started"
-        );
-    }
-
-    #[test]
-    fn the_timeline_is_bent_so_the_descent_is_quicker() {
-        // ⛔ **The remap's design point.** `APEX_AT` is defined by `t^(ln½/ln
-        // 0.59)` mapping 0.59 to exactly one half, which is what moves the
-        // sine's peak off the midpoint. Owner's note: the climb was right and
-        // the fall toward the camera needed to be faster, so time is bent rather
-        // than shortened. A remap that had been lost or garbled fails here.
-        assert!(
-            (remap(APEX_AT) - 0.5).abs() < 1e-9,
-            "⛔ remap({APEX_AT}) is {:.6}, not one half — the exponent is wrong",
-            remap(APEX_AT)
-        );
-        assert!(remap(0.5) < 0.5, "the timeline must be bent, not linear");
-    }
-
-    #[test]
-    fn the_apex_is_where_the_stylesheet_puts_it() {
-        // ⚠ **The visual apex is NOT the remap's design point, and 0.59 is the
-        // wrong number to assert.** `−17u` tilts the whole arc, which carries the
-        // minimum of `51 − 17u − 78·sin(πu)` past where the sine alone peaks: it
-        // lands at u = 0.522, i.e. t = 0.610. The stylesheet's note calls it
-        // "59 %" because that is the remap's construction, not the turning point.
-        //
-        // ⛔ So this asserts against the stylesheet's **own key frames** rather
-        // than against its prose. Sampling every 5 % cannot resolve 61 %, so the
-        // lowest key frame over there is 60 % — and agreeing with it to within
-        // half a sampling step is the strongest claim the two files can make to
-        // each other.
-        let arc = samples(keyframe_block("wavelyne-leap-arc"), "translateY(");
-        let (lowest, _) = arc
-            .iter()
-            .copied()
-            .reduce(|best, here| if here.1 < best.1 { here } else { best })
-            .expect("⛔ no key frames were read — see the anti-vacuity note above");
-
-        let mut apex = 0.0_f64;
-        for step in 0..=1000 {
-            let t = f64::from(step) / 1000.0;
-            // ⚠ A lower percentage is higher on screen.
-            if arc_at(t) < arc_at(apex) {
-                apex = t;
-            }
-        }
-
-        assert!(
-            (apex * 100.0 - lowest).abs() <= 2.5,
-            "⛔ this file's figure is highest at {:.1} % of the timeline and window.css's lowest \
-             key frame is at {lowest} %. More than half a sampling step apart means the two arcs \
-             turn at different moments.",
-            apex * 100.0
+            PLAY_MS % LOOP_MS,
+            0,
+            "PLAY_MS is {PLAY_MS} ms and one loop is {LOOP_MS} ms, so the splash              fades out part way through the logo drawing itself"
         );
         assert!(
-            apex > 0.5,
-            "⛔ the apex is at {apex:.3}; past the midpoint is what makes the descent quicker \
-             than the climb"
+            (3_500..=4_000).contains(&PLAY_MS),
+            "PLAY_MS is {PLAY_MS} ms, outside the 3.5-4 s the owner asked for"
         );
     }
 
+    /// ⛔ **The fade is real.** ⚠ On macOS the watchdog in `main.rs` is the
+    /// only thing that closes this window, so a zero-length fade means the logo
+    /// stands at full strength and then ceases to exist.
+    ///
+    /// ⚠ A `const` block, because `LEAVE_MS` is a constant and clippy is
+    /// right that a runtime `assert!` over one proves nothing at run time. In a
+    /// `const` block it is checked while the file COMPILES, which is strictly
+    /// stronger — the build fails rather than a test.
     #[test]
-    fn the_figure_only_ever_rises_then_falls() {
-        // ⚠ Monotonic up to the apex and monotonic down after it. A wobble here
-        // would be a figure that stutters mid-jump, which nobody would describe
-        // as a bug — they would describe it as "it looks cheap".
-        let mut previous = arc_at(0.0);
-        let mut rising = true;
-        for step in 1..=1000 {
-            let here = arc_at(f64::from(step) / 1000.0);
-            if rising && here > previous {
-                // ⚠ The turn, and it may happen only once.
-                rising = false;
-            } else if rising {
-                assert!(here < previous, "the rise reversed at {step}");
-            } else {
-                assert!(here > previous, "the descent reversed at {step}");
-            }
-            previous = here;
-        }
-        assert!(!rising, "the figure never came down");
-    }
-
-    #[test]
-    fn the_approach_never_pauses_or_reverses() {
-        // ⛔ Owner's description: the figure closes on you through the rise
-        // *and* the fall. A scale that flattened anywhere would read as the
-        // figure stopping in mid-air.
-        let mut previous = scale_at(0.0);
-        assert!(previous > 0.0, "the figure starts at no size at all");
-        for step in 1..=1000 {
-            let here = scale_at(f64::from(step) / 1000.0);
-            assert!(here > previous, "the approach stalled at {step}");
-            previous = here;
-        }
-        // ⚠ And it ends near 2, never far past it — the stylesheet's reason is
-        // that scaling a raster well past 1 makes the compositor re-rasterise
-        // the layer as it grows, and every re-raster is a visible snap.
-        assert!(
-            (previous - SCALE_FROM * SCALE_GROWTH).abs() < 0.001,
-            "the approach ends at {previous:.4}, not {:.4}",
-            SCALE_FROM * SCALE_GROWTH
-        );
+    fn there_is_a_fade_to_close_on() {
+        const { assert!(LEAVE_MS > 0, "the splash has no fade out") }
     }
 }

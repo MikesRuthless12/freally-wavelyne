@@ -91,4 +91,30 @@ gainPoints: Array<EditorGainPoint>,
 /**
  * ⛔ The DC offset being subtracted. ⚠ Zero is no removal.
  */
-dcOffset: number, };
+dcOffset: number, 
+/**
+ * ⛔⛔ **HOW THIS CLIP IS FITTED TO THE TEMPO MAP** -- `off`, `repitch` or
+ * `stretch`.
+ *
+ * ▶ A field nothing read until 2026-09-16: the playback piece had no rate
+ * and every read was 1:1, so the mode changed the project file and not the
+ * sound. `playback::rate_of` is what reads it now.
+ */
+stretch: string, 
+/**
+ * ⛔⛔ **HOW MANY BARS THE MATERIAL IS SAID TO BE**, or 0 for unwarped.
+ *
+ * ⚠ Derived from the warp marks rather than stored twice: the marks ARE
+ * the mapping, and a second number beside them is one that can disagree.
+ * ▶ Zero means no marks, which is what a clip is dropped in with.
+ */
+warpBars: number, 
+/**
+ * ⛔⛔ **WHETHER REPITCH CAN BE USED ON THIS CLIP AT ALL.**
+ *
+ * ⚠ False for a reversed or a looping clip: both of those choose WHICH
+ * frames to read, and combining either with a fractional cursor is a second
+ * mapping that is not built. ▶ The panel disables the control and says
+ * why -- § F-34 -- rather than letting a producer set it and hear nothing.
+ */
+canRepitch: boolean, };

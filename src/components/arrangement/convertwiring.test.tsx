@@ -184,7 +184,12 @@ describe('right-clicking a clip', () => {
     expect(screen.getByTestId('clip-menu')).toBeTruthy();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('menuitem'));
+      // ⚠ **By testid, not by role.** The menu was a ONE-ITEM menu when this
+      // was written, so `getByRole('menuitem')` was unambiguous. It grew
+      // three more entries in the wiring review — mute, make unique, clear
+      // the comp — and an ambiguous query is a test that breaks on a
+      // feature rather than on a defect.
+      fireEvent.click(screen.getByTestId('clip-menu-convert'));
       // ⚠ **The microtask queue is flushed inside the act.** A click whose
       // promise settles afterwards is a test asserting about a command that has
       // not been called — the exact reason `tagfilter.test.tsx` passed while
@@ -204,7 +209,12 @@ describe('right-clicking a clip', () => {
     // Row two is the MIDI track: 0…100 is row one, 100…200 is row two.
     rightClickAt(10, 150);
     await act(async () => {
-      fireEvent.click(screen.getByRole('menuitem'));
+      // ⚠ **By testid, not by role.** The menu was a ONE-ITEM menu when this
+      // was written, so `getByRole('menuitem')` was unambiguous. It grew
+      // three more entries in the wiring review — mute, make unique, clear
+      // the comp — and an ambiguous query is a test that breaks on a
+      // feature rather than on a defect.
+      fireEvent.click(screen.getByTestId('clip-menu-convert'));
       // ⚠ **The microtask queue is flushed inside the act.** A click whose
       // promise settles afterwards is a test asserting about a command that has
       // not been called — the exact reason `tagfilter.test.tsx` passed while
@@ -418,5 +428,159 @@ describe('the conversion bar', () => {
       fireEvent.click(screen.getByRole('button'));
     });
     expect(screen.queryByTestId('convert-error')).toBeNull();
+  });
+});
+
+// ── THE THREE OPERATIONS THE MENU COULD NOT REACH ────────────────────────────
+
+/**
+ * ⛔⛔ **MUTE ONE TAKE WITHOUT MUTING ITS TRACK.**
+ *
+ * ▶ Wiring review, 2026-09-17. `ArrangementEdit::SetClipMuted` is declared,
+ * validated and handled; `playback.rs` honours `Clip::muted` in three places and
+ * `a_muted_clip_plays_silence` gates it. ⛔ **No control in the product could set
+ * it.** The only mute a producer could reach was the track's, which silences
+ * every take on it.
+ */
+describe('the clip menu reaches the operations the backend already had', () => {
+  it('⛔⛔ mutes one clip, and names the state it is going to', async () => {
+    surface();
+    rightClickAt(10, 50);
+    expect(screen.getByTestId('clip-menu-mute').textContent ?? '').toMatch(/mute/i);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-mute'));
+      await Promise.resolve();
+    });
+
+    expect(asked('arrangement_edit')).toEqual({
+      edit: { do: 'setClipMuted', clip: 'clip-audio', muted: true },
+    });
+  });
+
+  /**
+   * ⚠ **And the other way round.** A toggle that could only mute would leave a
+   * producer with a silent take and no way back, which is worse than no entry.
+   */
+  it('⚠ unmutes a clip that is already muted', async () => {
+    act(() => {
+      useArrangement.setState({
+        clips: [
+          { ...clip('clip-audio', 'audio-a', 'audio'), muted: true },
+          clip('clip-midi', 'midi-b', 'midi'),
+        ],
+      });
+    });
+    surface();
+    rightClickAt(10, 50);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-mute'));
+      await Promise.resolve();
+    });
+
+    expect(asked('arrangement_edit')).toEqual({
+      edit: { do: 'setClipMuted', clip: 'clip-audio', muted: false },
+    });
+  });
+
+  /**
+   * ⛔ **Make unique is offered only above one placement.**
+   *
+   * ⚠ A clip that is the only placement of its pattern has nothing to be made
+   * unique FROM, and an entry that always did nothing is the decorative control
+   * § F-34 forbids.
+   */
+  it('⛔ hides Make unique for a clip that is the only placement', () => {
+    surface();
+    rightClickAt(10, 50);
+    expect(screen.queryByTestId('clip-menu-unique')).toBeNull();
+  });
+
+  it('⛔⛔ offers it, and sends it, above one placement', async () => {
+    act(() => {
+      useArrangement.setState({
+        clips: [
+          { ...clip('clip-audio', 'audio-a', 'audio'), placements: 4 },
+          clip('clip-midi', 'midi-b', 'midi'),
+        ],
+      });
+    });
+    surface();
+    rightClickAt(10, 50);
+
+    // ⚠ The count is IN the label, because "make unique" on its own does not
+    // say that thirty-two other placements are about to stop following this one.
+    expect(screen.getByTestId('clip-menu-unique').textContent ?? '').toContain('4');
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-unique'));
+      await Promise.resolve();
+    });
+
+    expect(asked('arrangement_edit')).toEqual({
+      edit: { do: 'makeClipUnique', clip: 'clip-audio' },
+    });
+  });
+
+  /**
+   * ⛔⛔ **CLEAR THE COMP UNDER THIS CLIP — A SPAN, NOT A TRACK.**
+   *
+   * ▶ `CompClear`'s own documentation: *"takes ONE SPAN back out of the comp,
+   * leaving it unchosen."* ⚠ So the entry sends the clip's own bounds. An entry
+   * that sent the whole track would clear comp decisions the producer made
+   * somewhere else entirely, which is a far larger thing than the label promises.
+   */
+  it("⛔⛔ clears the comp over the clip's own span", async () => {
+    surface();
+    rightClickAt(10, 50);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-clear-comp'));
+      await Promise.resolve();
+    });
+
+    expect(asked('arrangement_edit')).toEqual({
+      edit: {
+        do: 'compClear',
+        track: 'audio-a',
+        fromTick: 0,
+        toTick: FIXTURE_BAR,
+      },
+    });
+  });
+
+  /**
+   * ⛔⛔ **A BLANK CLIP GETS A MENU NOW, WITHOUT A CONVERT ENTRY.**
+   *
+   * ▶ It used to close the menu outright: the only entry was *convert*, and a
+   * blank clip holds neither notes nor samples. ⛔ The menu has three more
+   * entries and every one of them applies to a blank clip as much as to any
+   * other — so a producer could not mute a recording span, and nothing said why.
+   */
+  it('⛔⛔ opens on a blank clip, minus the entry that would refuse', () => {
+    act(() => {
+      useArrangement.setState({
+        clips: [clip('clip-blank', 'audio-a', 'blank'), clip('clip-midi', 'midi-b', 'midi')],
+      });
+    });
+    surface();
+    rightClickAt(10, 50);
+
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    expect(
+      screen.queryByTestId('clip-menu-convert'),
+      'a blank clip was offered a conversion it has nothing to convert',
+    ).toBeNull();
+    expect(screen.getByTestId('clip-menu-mute')).toBeTruthy();
+    expect(screen.getByTestId('clip-menu-clear-comp')).toBeTruthy();
+  });
+
+  /** ⚠ And empty ground still closes it, rather than opening a menu about nothing. */
+  it('⚠ opens nothing on empty ground', () => {
+    surface();
+    // ⚠ Far to the right of the one-bar clips, on the same row.
+    rightClickAt(700, 50);
+    expect(screen.queryByTestId('clip-menu')).toBeNull();
   });
 });

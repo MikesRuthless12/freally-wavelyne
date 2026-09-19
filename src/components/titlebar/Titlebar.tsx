@@ -29,77 +29,8 @@ import { useBuild } from '../../state/build';
 import { MenuBar } from '../menus/MenuBar';
 
 import { PanelButtons } from './PanelButtons';
+import { SpinningWordmark } from './SpinningWordmark';
 import { WindowControls } from './WindowControls';
-
-/**
- * Wavelyne's mark: a dark ground with one blade of light through it.
- *
- * ⛔ Drawn here, from the tokens, like `scripts/generate-icon.mjs` draws the
- * application icon from the same idea. Nothing traced, nothing borrowed
- * (Build Philosophy §12).
- */
-/**
- * The wordmark's glyph — the same mark as the application icon.
- *
- * ⛔ **It is the icon, drawn again in SVG, and that is deliberate.** What was
- * here before was a different design entirely: a filled tile with a straight
- * stroke and a dot on it, left over from before the icon existed. Two marks for
- * one product is how a product ends up with no mark at all — and the old one
- * also drew its own tile, which in the light theme put a pale box inside a pale
- * titlebar with a broken-looking ring on it.
- *
- * ⚠ **No tile here, unlike the icon.** The icon needs a ground because it sits
- * on a taskbar next to other icons; this sits on the titlebar's own surface and
- * a second surface behind it is just a smudge at 16 px. The `12 panel glyphs`
- * are drawn the same way, and for the same reason.
- *
- * ⚠ **Every colour is a token**, so it follows the theme. The blade takes
- * `--color-text` rather than `--blade`: on the titlebar's surface that is the
- * one value guaranteed to be legible in both themes, which is exactly what a
- * hard-coded near-white was not.
- */
-function Mark() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {/* The ring — the session — in two arcs, severed where the sword crosses.
-          ⚠ Two arcs rather than one circle with a dash pattern: a dashed stroke
-          puts its gaps wherever the renderer starts the path, which is not
-          reliably where the blade is. */}
-      <path
-        d="M 12.79 8.33 A 4.8 4.8 0 0 1 4.79 11.57"
-        stroke="var(--color-primary)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 3.21 7.67 A 4.8 4.8 0 0 1 11.21 4.43"
-        stroke="var(--color-primary)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      {/* The guard, and the blade on the app's shared −22° axis. */}
-      <path
-        d="M 5.97 6.99 L 7.25 10.14"
-        stroke="var(--color-primary)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 2.34 10.29 L 13.93 5.60"
-        stroke="var(--color-text)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 export function Titlebar() {
   const { t } = useTranslation();
@@ -140,47 +71,27 @@ export function Titlebar() {
       data-hint={t('hints.titlebar')}
       className="wavelyne-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ps-[var(--space-3)]"
     >
-      {/* ⛔ **The application's identity, and the only place it appears.** It
-          was in the footer until 2026-08-25, as an extruded wordmark with a
-          hover gleam, beside a tagline, a build string and two controls. A
-          window's name belongs on its titlebar — that is where every other
-          desktop application puts it and where a user looks for it — and moving
-          it here is what let the bottom of the window become a status strip
-          instead of a second banner. */}
-      <span className="wavelyne-identity" data-testid="app-identity">
-        <Mark />
-        {/* ⚠ **The `v` is not a translated string, deliberately.** It is the
-            universal marker in front of a version number, like `Hz` in front of
-            a sample rate — prose around it is translated, this is notation. A
-            catalogue key for it would be seventeen copies of the letter `v` and
-            a locale gate that had to be told to ignore them. */}
-        <span className="wavelyne-app-name" data-testid="app-name">
-          {`${t('app.name')} v${version}`}
-        </span>
-        {/* ⚠ **It shrinks and ellipses rather than pushing the bar wider.** The
-            tagline is the one piece of prose in the chrome, it is longest in
-            German, and the window's floor is 1280 px — so the failure it must
-            not have is a horizontal scrollbar, which is exactly what the locale
-            sweep looks for. */}
-        <span className="wavelyne-tagline" data-testid="app-tagline">
-          {t('app.tagline')}
-        </span>
-      </span>
+      {/* ⛔⛔ **THE MENUS ARE HARD LEFT AND THE IDENTITY IS THE CENTRE.**
+          ▶ Owner, 2026-09-16: *"remove the tag line and the 'Freally Wavelyne
+          v0.5.5' from the left side and move the menus all the way to the left
+          and just have the version number with the title spinning"*.
 
-      {/* ⛔ **TWO stretches now, so the menu bar sits in the MIDDLE.**
-          ▶ Owner, 2026-09-09: *"can you center the menus, along with the
-          session's name, in the center of the app in between the 'No master.'
-          and the right side with the hide/show icon buttons?"*
+          ⚠ **The name is not gone, it moved.** It is the turning wordmark in
+          the centre, which is why the left-hand copy became a second statement
+          of the same fact rather than the identity. The tagline went with it:
+          it was the one piece of prose in the chrome and the thing the locale
+          sweep had to keep out of a horizontal scrollbar at 1280px in German.
 
-          ⚠ A pair of equal `flex-1` gaps centres the bar **between its
-          neighbours**, which is what was asked for and is not the same as
-          centring it in the window — the identity block on the left is much
-          wider than the buttons on the right. Absolute-positioning it at 50 %
-          would centre it in the window and let it slide under the identity in
-          German at 1280 px, which is the width the locale sweep runs at. */}
+          ⛔ **`app-identity` now names the CENTRE group**, because that is where
+          the identity is. `scripts/live-to-do.mjs:177` frames its window figure
+          on that selector and would otherwise silently shoot an empty strip. */}
+      <MenuBar />
+
       <span className="flex-1" aria-hidden="true" />
 
-      <MenuBar />
+      <span className="wavelyne-identity" data-testid="app-identity">
+        <SpinningWordmark version={version} />
+      </span>
 
       <span className="flex-1" aria-hidden="true" />
 

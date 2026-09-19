@@ -47,7 +47,7 @@ function view(markers: ArrangementView['markers']): ArrangementView {
   return emptyView({
     markers: markers,
     settings: {
-      snapTicks: FIXTURE_BAR,
+      snap: 'bar',
       metronome: false,
       scaleLock: false,
       scale: { root: 0, kind: 'major' },

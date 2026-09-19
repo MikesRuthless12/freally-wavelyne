@@ -9,6 +9,15 @@ export type CompanionReport = {
  */
 folder: string, 
 /**
+ * ⛔⛔ **Whether the summed mix was written** — `Writes::master`.
+ *
+ * ▶ It could not be, before 2026-09-17: the companion export wrote stems
+ * and MIDI and never a mix, while `Writes::master` defaulted to true. The
+ * panel reports it so *"I asked for the mix"* and *"the mix is there"* are
+ * the same sentence.
+ */
+master: boolean, 
+/**
  * How many audio stems were written.
  */
 stems: number, 

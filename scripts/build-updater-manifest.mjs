@@ -17,7 +17,7 @@
  * ```
  * node scripts/build-updater-manifest.mjs --build \
  *   --dir dist/release --version 1.0.0b --tag v1.0.0b \
- *   --notes-file NOTES.md --out latest.json
+ *   --notes-file NOTES.md --out latest.json \n *   --platforms windows-x86_64
  *
  * node scripts/build-updater-manifest.mjs --verify \
  *   --manifest latest.json --assets assets.txt
@@ -31,7 +31,7 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { buildManifest, verifyManifest } from './lib/updater-manifest.mjs';
+import { REQUIRED_PLATFORMS, buildManifest, verifyManifest } from './lib/updater-manifest.mjs';
 import { walk } from './lib/files.mjs';
 
 /** The repository the release lives on. ⚠ One place, and the app agrees with it. */
@@ -106,6 +106,41 @@ function build() {
     );
   }
 
+  // ⛔⛔ **WHICH PLATFORMS THIS RELEASE COVERS, STATED BY A HUMAN.**
+  //
+  // ▶ It defaults to all four, so nothing that was already correct changes.
+  // ⛔ It exists because the release stopped being built on three runners:
+  // the owner signs locally on Windows and uploads a draft, so `.app.tar.gz`
+  // and `.AppImage.tar.gz` cannot exist and the manifest step exited 1 on
+  // **every run** — the draft could never be finished at all.
+  //
+  // ⚠ **A flag, not a scan of the folder.** `REQUIRED_PLATFORMS` records why:
+  // a release that silently lost a platform would otherwise publish a valid
+  // manifest that leaves everybody on it un-updatable, with a green tick.
+  // Narrowing has to be somebody's decision, once, per release.
+  const platformList = argument('platforms');
+  const platforms =
+    platformList === undefined
+      ? undefined
+      : platformList
+          .split(',')
+          .map((name) => name.trim())
+          .filter((name) => name !== '');
+
+  if (platforms !== undefined) {
+    const dropped = REQUIRED_PLATFORMS.filter((name) => !platforms.includes(name));
+    if (dropped.length > 0) {
+      // ⛔ Loud, and on stderr, because this is the state that cannot be
+      // detected afterwards: the manifest is valid and the platform is simply
+      // absent, which Tauri reads as "there is no update", for ever.
+      process.stderr.write(
+        `⚠⚠ THIS RELEASE COVERS ${platforms.join(', ')} AND NOTHING ELSE.\n` +
+          `   No update will ever be offered to: ${dropped.join(', ')}.\n` +
+          '   That is correct only if no build for those platforms exists.\n',
+      );
+    }
+  }
+
   let files;
   try {
     files = listFiles(directory);
@@ -128,6 +163,7 @@ function build() {
       if (found === undefined) return undefined;
       return readFileSync(found.path, 'utf8');
     },
+    platforms,
   });
 
   if (problems.length > 0) fail(problems);
@@ -176,7 +212,19 @@ function verify() {
     }
   }
 
-  const problems = verifyManifest(manifest, published);
+  // ⚠ The same declaration the build used — see `--platforms` in `build`.
+  // A release that covers one platform has to be verified against the one it
+  // covers, or every narrow release fails for the three it never claimed.
+  const expectList = argument('platforms');
+  const expected =
+    expectList === undefined
+      ? undefined
+      : expectList
+          .split(',')
+          .map((name) => name.trim())
+          .filter((name) => name !== '');
+
+  const problems = verifyManifest(manifest, published, expected ?? REQUIRED_PLATFORMS);
   if (problems.length > 0) fail(problems);
 
   const described = Object.keys(manifest.platforms ?? {});

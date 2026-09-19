@@ -598,7 +598,20 @@ mod feint {
 const FEINT_BARS: f64 = 4.0;
 
 /// The slice lengths it offers, in beats.
-const FEINT_SLICES: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 6.0, 1.0 / 12.0];
+///
+/// ⛔⛔ **THE LAST TWO WERE WRONG BY A FACTOR OF TWO** until 2026-09-17.
+///
+/// ▶ `registry.rs` labels these `["1/4", "1/8", "1/16", "1/32", "1/8T",
+/// "1/16T"]` — byte for byte the same list `Tread` uses — and this table said
+/// `1/6` and `1/12` where `TREAD_GRIDS` says `1/3` and `1/6`. An eighth triplet
+/// is three to a quarter, so a third of a beat; Feint stuttered at a SIXTEENTH
+/// triplet and called it an eighth.
+///
+/// ⚠ Silent: the panel agreed with itself, the sound agreed with nothing, and
+/// a producer setting Feint and Tread to the same labelled division got two
+/// different rhythms. `the_division_labels_name_the_beats_the_dsp_uses` in
+/// `note.rs` held the right answer all along and could not see this table.
+const FEINT_SLICES: [f64; 6] = [1.0, 0.5, 0.25, 0.125, 1.0 / 3.0, 1.0 / 6.0];
 
 /// `Feint` — the stutter that re-rolls identically.
 pub(crate) struct Feint {
@@ -1204,6 +1217,58 @@ mod tests {
         }
         for type_id in ["feint", "skywave"] {
             assert_eq!(device(type_id).latency_samples(), 0, "{type_id}");
+        }
+    }
+    /// ⛔⛔ **FEINT'S SLICES ARE THE BEATS ITS LABELS NAME.**
+    ///
+    /// ▶ `FEINT_SLICES`' last two entries were `1/6` and `1/12` against labels
+    /// reading `1/8T` and `1/16T` — half the length they claimed, shipped, with
+    /// every layer agreeing with itself. `note.rs` has held the correct mapping
+    /// in `the_division_labels_name_the_beats_the_dsp_uses` since the arpeggiator
+    /// was written; it simply could not see this table.
+    ///
+    /// ⚠ **Asserted against the labels `registry.rs` actually publishes**, not
+    /// against a list retyped here — a second copy of the labels would drift the
+    /// same way the beats did.
+    #[test]
+    fn feints_slices_are_the_beats_its_labels_name() {
+        use crate::registry;
+
+        let spec = registry::find("feint").expect("feint is in the roster");
+        let slice = spec
+            .params
+            .iter()
+            .find(|param| param.id == "slice")
+            .expect("feint has a slice control");
+
+        // ⚠ The beats each label names, from the same table `note.rs` pins.
+        let named = |label: &str| -> f64 {
+            match label {
+                "1/4" => 1.0,
+                "1/8" => 0.5,
+                "1/16" => 0.25,
+                "1/32" => 0.125,
+                "1/8T" => 1.0 / 3.0,
+                "1/16T" => 1.0 / 6.0,
+                other => panic!("no beat is written down for the label {other}"),
+            }
+        };
+
+        assert_eq!(
+            slice.choices.len(),
+            FEINT_SLICES.len(),
+            "the panel offers {} slices and the DSP has {}",
+            slice.choices.len(),
+            FEINT_SLICES.len()
+        );
+
+        for (at, label) in slice.choices.iter().enumerate() {
+            let want = named(label);
+            let have = FEINT_SLICES[at];
+            assert!(
+                (have - want).abs() < 1e-9,
+                "the panel says {label} and the DSP stutters at {have} beats, not {want}"
+            );
         }
     }
 }

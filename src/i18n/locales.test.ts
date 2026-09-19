@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
+import { SHORTCUTS } from '../lib/shortcuts';
 import { isTestFile, walk } from '../test/files';
 
 import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, PICKER_ORDER } from './locales';
@@ -140,6 +141,15 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // `Паттерн`, Japanese `パターン`, Korean `패턴`, Chinese `样式` — none of them is
   // listed here.
   'patterns.newName': ['de', 'it', 'pl', 'tr', 'vi'],
+  // ⛔ **`Repitch` IS THE DAW WORD** — the tape-machine behaviour, where pitch
+  // follows speed. ⚠ Ableton prints *Repitch* in its German, French, Spanish,
+  // Italian, Dutch and Polish interfaces, and a `Neu tonhöhen` or a `Ponowna
+  // wysokość` button would be a phrase nobody in a studio says.
+  //
+  // ⚠ Latin-script only, exactly as the entries around it: Russian gets
+  // `Репитч`, Ukrainian `Репітч`, and Japanese, Korean and Chinese are all
+  // translated — none of them is listed here.
+  'editor.fitRepitch': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'menu.transport': ['de', 'fr', 'id', 'nl', 'pl', 'tr', 'vi'],
   // ⚠ `Track` is the same jargon call; Dutch and Vietnamese both use it.
   'menu.track': ['nl', 'vi'],
@@ -776,9 +786,8 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // button would do next.
   theme: ['dark', 'light', 'system'],
   // Settings → Shortcuts builds `shortcuts.<id>` for every row in the registry.
-  // ⛔ Every id is listed, not just the prefix: a prefix on its own cannot prove
-  // each member resolves, and a missing one renders as its own key in a table
-  // the user is reading to learn the bindings.
+  // ⛔ Every id, and it is **read from the registry** rather than listed here
+  // — see the `shortcuts:` entry below for why.
   // The mixer's *Add track* picker builds `mixer.kind.<kind>` from the three
   // kinds a producer can create. ⛔ All three listed: a missing one renders as
   // its own key inside the picker that decides what a new track IS.
@@ -858,33 +867,25 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // Settings → Recording's count-in picker. ⛔ The list IS the owner's
   // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
   countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
-  // ⚠ **Every id, and six of them were missing.** The comment above has
-  // always said "every id is listed"; the six `project.*` bindings never were,
-  // so the one gate that proves a shortcut's label resolves in eighteen
-  // languages was not looking at half the table. Found while adding the
-  // arrangement's two.
-  shortcuts: [
-    'arrangement.blade',
-    'arrangement.pointer',
-    'editor.quantize',
-    'editor.humanize',
-    'editor.legato',
-    'editor.reverseNotes',
-    'editor.toScale',
-    'panel.explorer',
-    'panel.editor',
-    'panel.mixer',
-    'panel.room',
-    'app.settings',
-    'project.new',
-    'project.open',
-    'project.save',
-    'project.saveAs',
-    'project.undo',
-    'project.redo',
-    'arrangement.home',
-    'arrangement.end',
-  ],
+  // ⛔⛔ **READ FROM `SHORTCUTS`, NOT RETYPED FROM IT.**
+  //
+  // ⛔ This was a hand-maintained list, and the comment above it has always
+  // claimed *"every id is listed"*. It has been wrong twice. The first time,
+  // six `project.*` bindings were missing — found by accident while adding the
+  // arrangement's two. The second time it was **eighteen**: `panel.patterns`,
+  // `project.sessionCard`, `transport.playPause`, the pencil, the five roll
+  // toggles and all nine of TASK-054's gesture bindings.
+  //
+  // ▶ So `shortcuts.panel.patterns` was absent from all eighteen catalogues,
+  // and Settings ▸ Shortcuts drew the literal string `shortcuts.panel.patterns`
+  // as that row's action name — in the one table a producer opens *to learn the
+  // bindings*, and in the `aria-label` of its rebind button.
+  //
+  // ⚠ A list that has to be kept in step by hand is a second place that knows
+  // the shape. Mapping the registry makes a new binding's missing translation a
+  // **failure of this gate on the commit that adds it**, which is the whole
+  // point of having the gate.
+  shortcuts: SHORTCUTS.map((shortcut) => shortcut.id),
 };
 
 /** Flattens a nested catalog to `a.b.c` → value. */

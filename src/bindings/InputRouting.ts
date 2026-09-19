@@ -10,10 +10,6 @@ export type InputRouting = {
  */
 deviceInput: number | null, 
 /**
- * Which MIDI channel to accept, or all of them.
- */
-midiChannel: number | null, 
-/**
  * ⛔⛔ **TAKE THIS TRACK'S NOTES FROM ANOTHER TRACK'S PLUGIN OUTPUT** —
  * TASK-088C. Live spells it **"MIDI From → track → Plug-in Output"**.
  *

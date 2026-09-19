@@ -176,8 +176,17 @@ impl Rig {
         }
     }
 
-    /// The mix.
+    /// The mix. ⚠ With no tail — see [`Self::mix_with_tail`].
     fn mix(&mut self) -> Result<Vec<f32>, BounceError> {
+        self.mix_with_tail(0)
+    }
+
+    /// ⛔⛔ **The mix, kept processing for `tail` frames past the last clip.**
+    ///
+    /// ▶ `ExportSettings::tail_seconds` — *"how much reverb to let ring past
+    /// the end"* — had no reader, so every export ended on the song's last
+    /// frame and cut every reverb and delay tail off mid-ring.
+    fn mix_with_tail(&mut self, tail: usize) -> Result<Vec<f32>, BounceError> {
         bounce::render(
             &self.project,
             &self.mixer,
@@ -188,6 +197,7 @@ impl Rig {
             RATE,
             None,
             bounce::Reading::Audible,
+            tail,
             wavelyne_app::exporting::silent(),
         )
     }
@@ -379,6 +389,9 @@ fn rendered(
         RATE,
         Some(track),
         reading,
+        // ⚠ No tail: this compares two readings of the same render, and a
+        // tail would only add identical silence to both.
+        0,
         wavelyne_app::exporting::silent(),
     ) {
         Ok(samples) => samples,

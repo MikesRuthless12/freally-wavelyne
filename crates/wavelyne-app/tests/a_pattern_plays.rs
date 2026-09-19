@@ -438,3 +438,167 @@ fn a_stopped_transport_delivers_nothing() {
     );
     assert_eq!(notes.sounding(slot as usize), 0);
 }
+
+// ── THE KIT'S LANES, WHICH THE ENGINE NEVER READ ─────────────────────────────
+
+/// Gives a track one drum lane, exactly as the grid's own controls do.
+fn lane(project: &mut Project, track: TrackId, pitch: u8, muted: bool, choke: Option<u8>, at: i64) {
+    commit(
+        project,
+        ops::set_drum_lane(
+            track,
+            wavelyne_project::track::DrumLane {
+                pitch,
+                name: String::new(),
+                muted,
+                choke_group: choke,
+            },
+        ),
+        at,
+    );
+}
+
+/// ⛔⛔ **A MUTED LANE IS SILENT, AND IT WAS NOT.**
+///
+/// ▶ Wiring review, 2026-09-17. `DrumGrid`'s **M** button writes
+/// `Track::drum_lanes[].muted` through `ops::set_drum_lane`, and the only reader
+/// outside `wavelyne-project` was the view projection that draws the grid.
+/// ⛔ `plan_notes` filtered on `clip.muted` and nothing else — so the button
+/// latched, survived a save and a reload, and **the hat still sounded**.
+///
+/// ⚠ A lane mute, not a track mute: the rest of the kit has to keep playing,
+/// which is the whole point of muting one voice and is the second half of this.
+#[test]
+fn a_muted_lane_is_silent_and_the_rest_of_the_kit_is_not() {
+    let (mut project, track, _) = session(
+        vec![
+            note(0, u64::from(PPQ) / 4, 36),
+            note(0, u64::from(PPQ) / 4, 42),
+        ],
+        0,
+    );
+    lane(&mut project, track, 42, true, None, 10);
+
+    let (bank, slot) = deliver(&project, track, 0, u64::from(PPQ) * SUBTICKS_PER_TICK / 8);
+    let Some(ring) = bank.ring(slot) else {
+        panic!("the track has no note ring");
+    };
+    assert!(
+        !ring.is_down(42),
+        "the muted lane sounded anyway - the M button reaches nothing"
+    );
+    assert!(ring.is_down(36), "muting the hat silenced the kick as well");
+}
+
+/// ⚠ **The negative control.** Without it the case above passes against a
+/// scheduler that had stopped delivering anything at all.
+#[test]
+fn an_unmuted_lane_still_sounds() {
+    let (mut project, track, _) = session(vec![note(0, u64::from(PPQ) / 4, 42)], 0);
+    lane(&mut project, track, 42, false, None, 10);
+
+    let (bank, slot) = deliver(&project, track, 0, u64::from(PPQ) * SUBTICKS_PER_TICK / 8);
+    assert!(bank.ring(slot).is_some_and(|ring| ring.is_down(42)));
+}
+
+/// ⛔⛔ **A CLOSED HAT CUTS OFF AN OPEN ONE — THE CHOKE GROUP.**
+///
+/// ▶ `DrumLane::choke_group`'s own documentation: *"a voice in a group silences
+/// every other voice in that group. It is what makes a closed hat cut off an
+/// open one, and it is the one thing a drum kit needs that a piano roll has no
+/// idea about."* ⛔ Nothing read it. The picker set a number, the number was
+/// saved, and two hats in group 1 rang together.
+///
+/// ⚠ **The open hat is a LONG note and the closed one lands inside it**, which
+/// is the only arrangement where a choke is observable: if the first had already
+/// ended there would be nothing to cut off, and a test that used two short notes
+/// would pass without a choke.
+#[test]
+fn a_voice_in_a_choke_group_silences_the_others() {
+    // ⚠ Open hat at 46, ringing for a whole beat; closed hat at 42, struck a
+    // sixteenth in and ALSO long. ⛔ Both have to outlast the span the callback
+    // drains, or `is_down` reports them released rather than choked — which is a
+    // green test for the wrong reason and a red one for no reason.
+    let (mut project, track, _) = session(
+        vec![
+            note(0, u64::from(PPQ), 46),
+            note(u64::from(PPQ) / 4, u64::from(PPQ), 42),
+        ],
+        0,
+    );
+    lane(&mut project, track, 46, false, Some(1), 10);
+    lane(&mut project, track, 42, false, Some(1), 11);
+
+    // ⚠ A span reaching past the closed hat's strike, so both events are drained.
+    let span = u64::from(PPQ) * SUBTICKS_PER_TICK / 2;
+    let (bank, slot) = deliver(&project, track, 0, span);
+    let Some(ring) = bank.ring(slot) else {
+        panic!("the track has no note ring");
+    };
+
+    assert!(
+        ring.is_down(42),
+        "the closed hat never sounded, so there was nothing to choke with"
+    );
+    assert!(
+        !ring.is_down(46),
+        "the open hat is still ringing a beat into its own length - the choke group reaches nothing"
+    );
+}
+
+/// ⚠ **And a lane in NO group does not choke anything.**
+///
+/// ⛔ The other direction, and it matters: a choke that fired for every strike
+/// would make a kit monophonic, which is a far worse defect than one that never
+/// fires and is the shape a careless implementation produces.
+#[test]
+fn a_lane_outside_a_group_chokes_nothing() {
+    let (mut project, track, _) = session(
+        vec![
+            note(0, u64::from(PPQ), 46),
+            note(u64::from(PPQ) / 4, u64::from(PPQ), 42),
+        ],
+        0,
+    );
+    lane(&mut project, track, 46, false, None, 10);
+    lane(&mut project, track, 42, false, None, 11);
+
+    let span = u64::from(PPQ) * SUBTICKS_PER_TICK / 2;
+    let (bank, slot) = deliver(&project, track, 0, span);
+    let Some(ring) = bank.ring(slot) else {
+        panic!("the track has no note ring");
+    };
+    assert!(ring.is_down(42));
+    assert!(
+        ring.is_down(46),
+        "an ungrouped strike silenced another voice - every kit would be monophonic"
+    );
+}
+
+/// ⚠ **Two different groups do not reach across.**
+///
+/// ⛔ A hat group and a tom group are two decisions, and an implementation that
+/// choked on "has a group" rather than "has THIS group" would make them one.
+#[test]
+fn two_choke_groups_are_independent() {
+    let (mut project, track, _) = session(
+        vec![
+            note(0, u64::from(PPQ), 46),
+            note(u64::from(PPQ) / 4, u64::from(PPQ), 45),
+        ],
+        0,
+    );
+    lane(&mut project, track, 46, false, Some(1), 10);
+    lane(&mut project, track, 45, false, Some(2), 11);
+
+    let span = u64::from(PPQ) * SUBTICKS_PER_TICK / 2;
+    let (bank, slot) = deliver(&project, track, 0, span);
+    let Some(ring) = bank.ring(slot) else {
+        panic!("the track has no note ring");
+    };
+    assert!(ring.is_down(45));
+    assert!(
+        ring.is_down(46),
+        "a strike in group 2 silenced a voice in group 1"
+    );
+}

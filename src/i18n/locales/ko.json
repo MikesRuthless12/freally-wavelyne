@@ -587,9 +587,13 @@
     "clearClip": "{{channel}} 의 클립 표시 지우기"
   },
   "convert": {
+    "clearComp": "이 클립 구간의 컴핑 지우기",
+    "clipMute": "이 클립 음소거",
+    "clipUnmute": "이 클립 음소거 해제",
     "effects": "이펙트: {{effects}}",
     "heard": "음 {{count}}개를 찾았습니다",
     "hearing": "음을 찾는 중…",
+    "makeUnique": "고유하게 만들기 ({{count}}곳)",
     "menu": "클립 작업",
     "percent": "{{percent}}%",
     "reading": "클립을 읽는 중…",
@@ -620,6 +624,7 @@
     "chainRecall": "체인 불러오기",
     "chainSave": "체인 저장",
     "chainSaveConfirm": "저장",
+    "closeEditor": "이 플러그인 창 닫기",
     "collapse": "접기",
     "curveFor": "{{name}} 곡선",
     "curveRange": "±{{range}} dB",
@@ -662,6 +667,7 @@
     "reloadWhy": "설정을 그대로 둔 채 플러그인을 다시 시작합니다.",
     "remove": "제거",
     "removeWhy": "트랙에서 디바이스를 뺍니다. 한 번 실행 취소하면 설정까지 그대로 돌아옵니다.",
+    "renameGroup": "이 그룹 이름 바꾸기",
     "switchOff": "끄기",
     "switchOn": "켜기",
     "ungroup": "그룹 해제"
@@ -691,6 +697,7 @@
       "modWheel": "모듈레이션 휠"
     },
     "ccLane": "컨트롤러 레인 {{controller}}",
+    "ccNotPlayed": "아직 소리나지 않음 — 그리고 저장되지만 읽는 악기가 없습니다",
     "ccNumbered": "CC {{controller}}",
     "chance": "확률",
     "chokeGroup": "초크 그룹",
@@ -708,6 +715,7 @@
     "clearAutomation": "곡선 지우기",
     "clearEnvelope": "엔벨로프 지우기",
     "clearLane": "이 레인 지우기",
+    "clipGain": "클립 게인",
     "compNoTrack": "트랙을 선택하면 테이크가 보입니다.",
     "deleteTake": "테이크 삭제",
     "deleteTakeConfirm": "테이크가 사라지는 유일한 방법입니다. 삭제할까요?",
@@ -715,6 +723,10 @@
     "detachKata": "분리",
     "deviation": "벨로시티 범위",
     "drumKit": "드럼 킷",
+    "fitOff": "끔",
+    "fitRepitch": "리피치",
+    "fitStretch": "스트레치(아직 미구현)",
+    "fitTempo": "템포에 맞추기",
     "fold": "음계로 접기",
     "foldVoices": "사용 중인 보이스만",
     "ghostClip": "{{track}}의 {{clip}}",
@@ -749,6 +761,7 @@
       "phrygian": "프리지안"
     },
     "muteVoice": "이 보이스 음소거",
+    "noRepitch": "거꾸로 재생하거나 반복하는 클립은 아직 템포를 따라갈 수 없습니다.",
     "normalize": "노멀라이즈",
     "nothingOpen": "편곡 화면의 클립을 두 번 클릭하면 그 안을 편집할 수 있습니다.",
     "parameter": "파라미터",
@@ -770,6 +783,8 @@
     "shadowSize": "{{megabytes}} MB 보관",
     "shadowTakes": "섀도 테이크 {{count}}개",
     "silence": "무음으로",
+    "slip": "소재 시작 지점",
+    "slipHint": "클립은 그대로 두고 안의 오디오를 밀어줍니다",
     "snap": "스냅",
     "snaps": {
       "bar": "마디",
@@ -824,6 +839,8 @@
     "transients": "타점 찾기",
     "truncated": "이 패턴에는 편집기가 그리는 것보다 많은 노트가 있습니다. 모두 그대로 있고 재생됩니다.",
     "velocity": "세기",
+    "warpBars": "소재 길이(마디)",
+    "warpNone": "설정 안 됨",
     "waveform": "{{name}}의 파형"
   },
   "eula": {
@@ -900,6 +917,7 @@
     "browserBack": "뒤로 갑니다. 폴더에서는 결국 카테고리로 돌아갑니다.",
     "browserForward": "마지막에 있던 폴더로 들어갑니다.",
     "ccLane": "프레이즈 전체에 컨트롤러 곡선을 그립니다. 한 번의 스윕이 한 번의 실행 취소입니다.",
+    "centre": "가운데에 {{region}} 표시. {{chord}}",
     "chanceLane": "각 노트가 얼마나 자주 울리는지입니다. 막대를 내리면 그 노트는 가끔 쉬게 되고, 곡의 같은 마디는 언제나 같게 들립니다.",
     "comp": "테이크 위를 드래그하면 그 마디에서 그 테이크가 선택됩니다. 잘리는 것은 없고 실행 취소 한 번이면 되돌아갑니다.",
     "deviationLane": "각 노트의 벨로시티가 그린 값에서 얼마나 벗어날 수 있는지입니다. 0이면 벗어나지 않습니다.",
@@ -1060,11 +1078,13 @@
   "op": {
     "addClip": "클립 추가",
     "addNotes": "노트 추가",
+    "addPattern": "패턴 추가",
     "addTrack": "트랙 추가",
     "editClip": "클립 편집",
     "editDeviceParam": "장치 컨트롤",
     "editLyrics": "가사 변경",
     "editNotes": "노트 편집",
+    "editPattern": "패턴 편집",
     "editProject": "프로젝트 변경",
     "editSource": "패턴 편집",
     "editTrack": "트랙 편집",
@@ -1074,6 +1094,7 @@
     "moveNotes": "노트 이동",
     "removeClip": "클립 삭제",
     "removeNotes": "노트 삭제",
+    "removePattern": "패턴 삭제",
     "removeTrack": "트랙 삭제",
     "reorderTracks": "트랙 순서 변경",
     "trimClip": "클립 다듬기"
@@ -1108,6 +1129,8 @@
     "none": "아직 패턴이 없습니다. 어디에나 배치할 수 있는 파트를 만들려면 하나 만드세요.",
     "open": "패턴 열기",
     "openRow": "{{name}} 편집",
+    "place": "배치",
+    "placeRow": "재생 헤드에 {{name}} 배치",
     "plays": "{{name}}가 연주하는 것",
     "reading": "패턴을 읽는 중…",
     "removeNamed": "{{name}} 삭제",
@@ -1460,6 +1483,7 @@
       "editor": "편집기 표시 전환",
       "explorer": "파일 탐색기 표시 전환",
       "mixer": "믹서 표시 전환",
+      "patterns": "가운데를 어레인지와 패턴 랙 사이로 전환",
       "room": "룸 표시 전환"
     },
     "project": {
@@ -1492,6 +1516,7 @@
     "resize": "{{region}} 크기 조절"
   },
   "status": {
+    "clearXruns": "끊김 횟수 초기화",
     "deviceStopped": "{{device}}이(가) 중지되었습니다.",
     "idle": "준비됨. 무엇이든 가리키면 그것이 하는 일이 표시됩니다.",
     "label": "상태 표시줄",
@@ -1571,8 +1596,12 @@
     "writing": "녹음 중 — {{dropped}}개 샘플 손실"
   },
   "updates": {
+    "askBody": "Wavelyne는 열릴 때마다 한 주소에 작은 파일 하나를 요청하며, 사용자·이 컴퓨터·프로젝트에 대한 정보는 전혀 보내지 않습니다. 답하기 전까지는 아무것도 연결하지 않습니다. 나중에 설정에서 바꿀 수 있습니다.",
+    "askNo": "아니요, 직접 확인하겠습니다",
+    "askTitle": "Wavelyne를 시작할 때 업데이트를 확인할까요?",
+    "askYes": "예, 시작할 때 확인",
     "atLaunch": "Wavelyne 시작 시 확인",
-    "atLaunchHint": "꺼짐. 켜면 Wavelyne를 열 때마다 요청이 한 번 이루어집니다. 그 밖에는 아무것도 달라지지 않습니다.",
+    "atLaunchHint": "켜면 Wavelyne를 열 때마다 요청이 한 번 이루어집니다. 그 밖에는 아무것도 달라지지 않습니다.",
     "check": "업데이트 확인",
     "checking": "확인 중…",
     "current": "가장 최신 빌드입니다.",

@@ -189,19 +189,31 @@ impl ArrangementIndex {
     /// at the far edge.
     ///
     /// ⚠ Allocation-free, and bounded by the change points inside the window
-    /// rather than by the track's length.
+    /// rather than by the track's length — see the `partition_point` below, which
+    /// is what makes that true rather than merely stated.
     pub fn fill_window(&self, from: u64, to: u64, into: &mut [PitchSet]) {
         for (slot, track) in into.iter_mut().zip(self.tracks.iter()) {
             let mut set = sounding_at(&track.occupancy, from);
-            // ⚠ From the first change point strictly after `from` up to and
-            // including `to`: what is in force AT `from` is already in `set`.
-            for (tick, pitches) in track.occupancy.iter() {
+            // ⛔⛔ **FOUND, NOT WALKED TO.**
+            //
+            // ▶ This used to iterate from index 0 and skip everything at or
+            // before `from` with an `if`, breaking only once past `to`. So it
+            // walked every change point from tick 0 up to the window — on the
+            // AUDIO THREAD, twice per block, once per track — and the cost grew
+            // as the playhead advanced. The doc comment above claimed it was
+            // *"bounded by the change points inside the window rather than by
+            // the track's length"*, which was the opposite of what it did.
+            //
+            // ⚠ `occupancy` is sorted — `sounding_at` binary-searches it — and
+            // `fill_pulse`, twenty lines below, already did exactly this. Same
+            // output, bit for bit: the entries this skips are the ones the old
+            // `if *tick > from` discarded.
+            let start = track.occupancy.partition_point(|(tick, _)| *tick <= from);
+            for (tick, pitches) in &track.occupancy[start..] {
                 if *tick > to {
                     break;
                 }
-                if *tick > from {
-                    set = set.union(*pitches);
-                }
+                set = set.union(*pitches);
             }
             *slot = set;
         }

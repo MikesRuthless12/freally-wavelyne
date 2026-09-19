@@ -156,6 +156,24 @@ impl Rig {
         companion::CompanionReport,
         Vec<wavelyne_app::exporting::Bouncing>,
     ) {
+        self.export_with(into, &wavelyne_app::exporting::ExportSettings::default())
+    }
+
+    /// ⛔⛔ **The same export, told what the producer chose in Settings.**
+    ///
+    /// ▶ `ExportSettings` existed, was sanitised, had `chosen_format`,
+    /// `dither_applies` and `stem_name` — and **nothing in the product ever
+    /// constructed one**. The only export hard-coded 24-bit WAV and its own
+    /// numbering. ⚠ The default settings ARE 24-bit WAV, which is why every
+    /// case written before this one still passes unchanged.
+    fn export_with(
+        &mut self,
+        into: &std::path::Path,
+        settings: &wavelyne_app::exporting::ExportSettings,
+    ) -> (
+        companion::CompanionReport,
+        Vec<wavelyne_app::exporting::Bouncing>,
+    ) {
         let seen = std::cell::RefCell::new(Vec::new());
         let done = companion::export(
             &self.project,
@@ -166,6 +184,7 @@ impl Rig {
             &self.projection,
             RATE,
             into,
+            settings,
             &|progress| seen.borrow_mut().push(progress),
         );
         match done {
@@ -571,4 +590,304 @@ fn a_frame_names_the_file_it_is_actually_writing() {
     );
 
     let _ = std::fs::remove_dir_all(&folder);
+}
+
+// ── SETTINGS ▸ EXPORT, WHICH REACHED NOTHING ─────────────────────────────────
+
+/// The settings a producer would have after choosing everything in the panel.
+fn chosen() -> wavelyne_app::exporting::ExportSettings {
+    wavelyne_app::exporting::ExportSettings {
+        format: "flac".to_owned(),
+        depth: 16,
+        dither: true,
+        writes: wavelyne_app::exporting::Writes {
+            master: true,
+            stems: true,
+            midi: true,
+        },
+        stem_pattern: "{project} _ {track}".to_owned(),
+        normalise: true,
+        tail_seconds: 2.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    }
+}
+
+/// ⛔⛔ **THE FORMAT AND THE DEPTH REACH THE FILE.**
+///
+/// ▶ Wiring review, 2026-09-17: ten controls in Settings ▸ Export wrote into
+/// `preferences.json` and **nothing read them back**. `ExportSettings` had
+/// `sanitised`, `chosen_format`, `dither_applies` and `stem_name`, and the
+/// product never constructed one. ⛔ `companion::export` took no settings at all
+/// and `write_wav` hard-coded `Format::Wav` / `Depth::Int24` — so a producer who
+/// chose FLAC got WAV, every time, with nothing saying so.
+///
+/// ⚠ The extension is the visible half; the bytes are the real claim, and a
+/// FLAC file says `fLaC` in its first four.
+#[test]
+fn the_chosen_format_is_what_is_actually_written() {
+    let into = temp("format");
+    let mut rig = Rig::new(2);
+    let (report, _) = rig.export_with(&into, &chosen());
+
+    let stems = files_in(&into.join("stems"));
+    assert_eq!(stems.len(), 2, "expected a stem per track, found {stems:?}");
+    for name in &stems {
+        assert!(
+            name.ends_with(".flac"),
+            "a stem is not the chosen format: {name}"
+        );
+    }
+
+    let first = into.join("stems").join(&stems[0]);
+    let Ok(bytes) = std::fs::read(&first) else {
+        panic!("the stem could not be read back: {}", first.display());
+    };
+    assert_eq!(
+        &bytes[0..4],
+        b"fLaC",
+        "the file is named .flac and is not one"
+    );
+    assert!(report.stems > 0);
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔⛔ **THE MIX — `Writes::master`, WHICH NOTHING COULD PRODUCE.**
+///
+/// ▶ `Writes` has meant *master, stems, MIDI* since TASK-097A and `master`
+/// defaults to **true**. ⛔ The companion export wrote stems and MIDI and never
+/// a mix: the one output the default asks for was the one the product could not
+/// make.
+#[test]
+fn the_mix_itself_is_written_when_it_is_asked_for() {
+    let into = temp("master");
+    let mut rig = Rig::new(2);
+    let (report, _) = rig.export_with(&into, &chosen());
+
+    assert!(report.master, "the report does not claim a mix");
+    let root = files_in(&into);
+    assert!(
+        root.iter().any(|name| name.ends_with(".flac")),
+        "no mix in the folder's root: {root:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔ **And it is NOT written when it is not asked for.**
+///
+/// ⚠ The negative control. Without it the case above passes against an export
+/// that always writes a mix, which is a different defect with the same symptom.
+#[test]
+fn the_mix_is_absent_when_the_producer_unticked_it() {
+    let into = temp("no-master");
+    let mut rig = Rig::new(2);
+    let settings = wavelyne_app::exporting::ExportSettings {
+        writes: wavelyne_app::exporting::Writes {
+            master: false,
+            stems: true,
+            midi: true,
+        },
+        ..chosen()
+    };
+    let (report, _) = rig.export_with(&into, &settings);
+
+    assert!(!report.master);
+    let root = files_in(&into);
+    assert!(
+        !root.iter().any(|name| name.ends_with(".flac")),
+        "a mix was written for an export that did not ask for one: {root:?}"
+    );
+    // ⚠ And the stems still are — unticking one box must not empty the folder.
+    assert_eq!(files_in(&into.join("stems")).len(), 2);
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔⛔ **EACH *WRITES* CHECKBOX DECIDES WHETHER ITS HALF RUNS.**
+///
+/// ▶ All three were ignored: every export wrote every track's stem and every
+/// MIDI part, whatever the panel said.
+#[test]
+fn the_writes_checkboxes_decide_what_is_written() {
+    let into = temp("writes");
+    let mut rig = Rig::new(2);
+    let settings = wavelyne_app::exporting::ExportSettings {
+        writes: wavelyne_app::exporting::Writes {
+            master: true,
+            stems: false,
+            midi: false,
+        },
+        ..chosen()
+    };
+    let (report, seen) = rig.export_with(&into, &settings);
+
+    assert!(report.master, "the mix was asked for and not written");
+    assert_eq!(
+        report.stems, 0,
+        "stems were written for a master-only export"
+    );
+    assert_eq!(report.midi, 0, "MIDI was written for a master-only export");
+    assert!(
+        files_in(&into).iter().all(|name| name != "stems"),
+        "an empty stems folder was made for an export that writes none"
+    );
+
+    // ⛔⛔ **AND THE BAR REACHES THE END.** ⚠ A denominator that counted what an
+    // export CAN write rather than what THIS one will leaves the bar stuck below
+    // 100 % for the whole job, which reads as a job that never finished.
+    let last = seen.last();
+    assert!(
+        last.is_some_and(|at| at.file == at.files),
+        "the last progress frame was {last:?} - the bar never reached its own total"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔⛔ **THE STEM PATTERN NAMES THE FILE.**
+///
+/// ▶ `ExportSettings::stem_name` existed, handled `{project}` and `{track}`,
+/// stripped the separator from each part — and had **no caller**. The export
+/// used its own `NN-track` and the pattern changed nothing.
+#[test]
+fn the_stem_pattern_names_the_file() {
+    let into = temp("pattern");
+    let mut rig = Rig::new(2);
+    let (_, _) = rig.export_with(&into, &chosen());
+
+    let stems = files_in(&into.join("stems"));
+    assert!(
+        stems.iter().all(|name| name.contains('_')),
+        "the stem pattern did not reach the filename: {stems:?}"
+    );
+    // ⚠ Still numbered. The number is what keeps a folder in the session's
+    // order, and two tracks may legitimately share a name.
+    assert!(
+        stems[0].starts_with("01-"),
+        "the numbering was lost with the pattern: {stems:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔⛔ **THE TAIL KEEPS THE RENDER RUNNING PAST THE LAST CLIP.**
+///
+/// ▶ `tail_seconds` — *"how much reverb to let ring past the end"* — had no
+/// reader, so every export ended on the song's last frame and cut every reverb
+/// and delay tail off mid-ring.
+///
+/// ⚠ Asserted as a LENGTH, in bytes of a fixed-rate WAV, because that is the
+/// thing the setting controls. Whether a reverb is audible in those frames
+/// depends on the device chain, which is not what this is about.
+#[test]
+fn the_tail_lengthens_what_is_rendered() {
+    let short = temp("tail-none");
+    let long = temp("tail-two");
+    let mut rig = Rig::new(1);
+
+    let plain = wavelyne_app::exporting::ExportSettings {
+        tail_seconds: 0.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    let tailed = wavelyne_app::exporting::ExportSettings {
+        tail_seconds: 2.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    rig.export_with(&short, &plain);
+    rig.export_with(&long, &tailed);
+
+    let bytes = |folder: &std::path::Path| -> u64 {
+        let stems = files_in(&folder.join("stems"));
+        let Some(first) = stems.first() else {
+            panic!("no stem in {}", folder.display());
+        };
+        match std::fs::metadata(folder.join("stems").join(first)) {
+            Ok(meta) => meta.len(),
+            Err(error) => panic!("the stem could not be measured: {error}"),
+        }
+    };
+
+    let plain_size = bytes(&short);
+    let tailed_size = bytes(&long);
+    assert!(
+        tailed_size > plain_size,
+        "a two-second tail produced {tailed_size} B against {plain_size} B - the render did not run past the last clip"
+    );
+
+    let _ = std::fs::remove_dir_all(&short);
+    let _ = std::fs::remove_dir_all(&long);
+}
+
+/// ⛔⛔ **NORMALISE CHANGES THE SAMPLES.**
+///
+/// ▶ The switch is *"whether to bring the result to a target peak"* and had no
+/// reader: a producer ticked it and got a byte-identical file.
+///
+/// ⚠ Asserted on the BYTES of two exports of the same project, because the claim
+/// is that the switch changes the audio. A test that only checked the switch was
+/// read would pass against a reader that ignored the answer.
+#[test]
+fn normalise_changes_what_is_written() {
+    let plain_dir = temp("norm-off");
+    let loud_dir = temp("norm-on");
+    let mut rig = Rig::new(1);
+
+    let off = wavelyne_app::exporting::ExportSettings::default();
+    let on = wavelyne_app::exporting::ExportSettings {
+        normalise: true,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    rig.export_with(&plain_dir, &off);
+    rig.export_with(&loud_dir, &on);
+
+    let read = |folder: &std::path::Path| -> Vec<u8> {
+        let stems = files_in(&folder.join("stems"));
+        let Some(first) = stems.first() else {
+            panic!("no stem in {}", folder.display());
+        };
+        match std::fs::read(folder.join("stems").join(first)) {
+            Ok(bytes) => bytes,
+            Err(error) => panic!("the stem could not be read: {error}"),
+        }
+    };
+
+    let quiet = read(&plain_dir);
+    let loud = read(&loud_dir);
+    assert_eq!(quiet.len(), loud.len(), "normalising changed the LENGTH");
+    assert_ne!(
+        quiet, loud,
+        "normalise produced a byte-identical file - the switch reaches nothing"
+    );
+
+    let _ = std::fs::remove_dir_all(&plain_dir);
+    let _ = std::fs::remove_dir_all(&loud_dir);
+}
+
+/// ⚠ **And the gain itself is the arithmetic it claims**, which the file-level
+/// case above cannot see.
+#[test]
+fn the_normalise_gain_reaches_the_target_and_no_further() {
+    let on = wavelyne_app::exporting::ExportSettings {
+        normalise: true,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    let off = wavelyne_app::exporting::ExportSettings::default();
+
+    // ⛔ Off is always unity, whatever the peak.
+    assert!((off.normalise_gain(0.1) - 1.0).abs() < f32::EPSILON);
+
+    // ⛔ A quiet render is brought UP to the target, which is what normalising
+    // means.
+    let quiet = on.normalise_gain(0.1);
+    assert!((0.1 * quiet - wavelyne_app::exporting::TARGET_PEAK).abs() < 1e-5);
+
+    // ⛔ A hot one is brought DOWN to it, rather than left to clip.
+    let hot = on.normalise_gain(1.0);
+    assert!((1.0 * hot - wavelyne_app::exporting::TARGET_PEAK).abs() < 1e-5);
+
+    // ⚠ Silence is left alone: a factor over a zero peak is a division, and
+    // scaling silence by anything is still silence.
+    assert!((on.normalise_gain(0.0) - 1.0).abs() < f32::EPSILON);
+    assert!((on.normalise_gain(f32::NAN) - 1.0).abs() < f32::EPSILON);
 }

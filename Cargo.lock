@@ -1349,7 +1349,7 @@ dependencies = [
 
 [[package]]
 name = "freally-wavelyne"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "minisign-verify",
  "objc2",
@@ -2932,7 +2932,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-app"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-audio",
  "wavelyne-dsp",
@@ -2949,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-audio"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "cpal",
  "flacenc",
@@ -2965,7 +2965,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-factory",
  "wavelyne-synth",
@@ -2977,7 +2977,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-explorer"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "serde",
  "sha2",
@@ -2986,7 +2986,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-factory"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-synth",
  "serde",
@@ -2994,7 +2994,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-host"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "clack-extensions",
  "clack-host",
@@ -3010,14 +3010,14 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-hostproc"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-host",
 ]
 
 [[package]]
 name = "wavelyne-ledger"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-project",
  "serde",
@@ -3026,7 +3026,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-link"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "miniz_oxide",
  "opus-pure",
@@ -3037,11 +3037,11 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-midiex"
-version = "0.5.5"
+version = "1.0.0-rc"
 
 [[package]]
 name = "wavelyne-project"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "serde",
  "serde_json",
@@ -3053,7 +3053,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-synth"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "serde",
  "serde_json",

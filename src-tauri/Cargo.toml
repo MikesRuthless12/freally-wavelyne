@@ -44,7 +44,7 @@ tauri-build = { version = "2", features = [] }
 # Standing decision 0: the App Store sandbox forbids loading arbitrary
 # third-party dynamic libraries from user locations, which is exactly what VST3
 # and CLAP hosting is.
-tauri = "2"
+tauri = { version = "2", features = [] }
 wavelyne-app.workspace = true
 
 # ⚠ The engine, for the meter protocol and the transport commands.

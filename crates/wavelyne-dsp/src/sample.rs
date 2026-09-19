@@ -204,7 +204,12 @@ impl SampleData {
 /// written against and the same one [`crate::delay::sinc_read`] uses. `Hammer`
 /// is specified at sixteen points; it gets thirty-two, because a second kernel
 /// would be a second thing to be wrong and the taps are not the cost.
-const HALF_TAPS: i64 = 16;
+/// ⚠ **Public because a streaming caller has to size its read window.**
+/// ▶ `wavelyne_app::playback` reads a span of a file and then walks it at a
+/// rate; it needs this reach as a lead-in, and a second 16 written there
+/// would be the same decision in two places with nothing holding them
+/// together.
+pub const HALF_TAPS: i64 = 16;
 
 /// The Kaiser β both windowed-sinc heads in this crate are built on.
 ///

@@ -125,7 +125,7 @@
  * name in it; what a producer expects is a device panel with a titled head, a
  * face of real controls, and a footprint they can recognise across the room.
  *
- * ⚠ **Every colour is a token.** The purple is `--color-primary` (#a855f7) and
+ * ⚠ **Every colour is a token.** The green is `--color-primary` (#91f029) and
  * every surface has a `--light-*` twin, so this is the same panel in the dark
  * theme and the light one rather than two designs that drift.
  */
@@ -681,6 +681,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ⛔⛔ **THE GROUP NAME BEING TYPED**, which nothing could do until
+   2026-09-17: `renameGroup` existed, reached a registered command, and had no
+   caller, so every group a producer made stayed called *New group* for ever.
+
+   ⚠ **The same shape as `.wavelyne-track-name-field`**, because renaming a
+   group and renaming a track are one gesture as far as a producer's hands are
+   concerned. It is written out rather than shared: the two live in different
+   stylesheets for different surfaces, and a shared rule would tie a rack's
+   layout to the arrangement's. */
+.wavelyne-device-groupname-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--hit-target-min);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-small);
 }
 
 .wavelyne-device-groupfold,

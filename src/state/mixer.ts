@@ -25,6 +25,7 @@
 import { readAttention, shareAttention } from './across';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
+import { sendLatest } from '../lib/sendLatest';
 
 import { absorb, useMixer } from './seam';
 
@@ -113,14 +114,26 @@ export function dismissMixerProblem(): void {
  * ⚠ `track` is `null` for the master, which is a project **field** rather than
  * a `Track` — it is the one channel nobody adds, removes, arms or folds into a
  * group. See `wavelyne_project::op::ProjectField::MasterGainDb`.
+ *
+ * ⛔⛔ **THROUGH `sendLatest`, AND THAT IS NOT AN OPTIMISATION.** `ChannelStrip`
+ * calls this out of the fader's `onpointermove` without awaiting it, and
+ * `mixer_set_gain` is `#[tauri::command(async)]` — so a drag put sixty to a
+ * hundred and twenty independent tasks a second into a commit that is not
+ * atomic, and the order they landed in was the operating system's business.
+ * ⛔ A drag that changed direction could commit its values **backwards**; the
+ * fader draws from `strip.gainDb` and holds no position of its own, so it
+ * simply jumped back and stayed there. See `sendLatest` for the whole of it.
  */
-export async function setGain(track: string | null, gainDb: number): Promise<void> {
-  await change('mixer_set_gain', { track, gainDb });
+export function setGain(track: string | null, gainDb: number): Promise<void> {
+  // ⚠ **Keyed by the control, not the command.** Two faders dragged at once
+  // are two independent numbers and must not wait for each other; `null` is the
+  // master, which is a channel like any other as far as this is concerned.
+  return sendLatest(`gain:${track ?? 'master'}`, () => change('mixer_set_gain', { track, gainDb }));
 }
 
-/** Moves a pan control. ⚠ See [[setGain]] for the master. */
-export async function setPan(track: string | null, pan: number): Promise<void> {
-  await change('mixer_set_pan', { track, pan });
+/** Moves a pan control. ⚠ See [[setGain]] for the master and for `sendLatest`. */
+export function setPan(track: string | null, pan: number): Promise<void> {
+  return sendLatest(`pan:${track ?? 'master'}`, () => change('mixer_set_pan', { track, pan }));
 }
 
 /** Presses mute. */

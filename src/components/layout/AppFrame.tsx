@@ -35,7 +35,13 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { observeScale } from '../../lib/uiScale';
-import { PANELS, usePanelSize, useShownPanels, useViewport } from '../../state/layout';
+import {
+  PANELS,
+  useCentreView,
+  usePanelSize,
+  useShownPanels,
+  useViewport,
+} from '../../state/layout';
 
 import { Arrangement } from '../arrangement/Arrangement';
 import { SessionRewind } from '../history/SessionRewind';
@@ -68,6 +74,9 @@ function useRegionHints(): Record<string, string> {
 export function AppFrame() {
   const { t } = useTranslation();
   const shown = useShownPanels();
+  // ⚠ Which of the two views the centre can actually draw — see
+  // `useCentreView`, which is `centreView` with a detached rack folded in.
+  const centreView = useCentreView();
   const names = useRegionNames();
   const hints = useRegionHints();
   const frame = useRef<HTMLElement>(null);
@@ -108,12 +117,17 @@ export function AppFrame() {
     };
   }, [setWidth]);
 
-  // ⚠ **The left column holds the File Explorer and the Pattern Rack.** It
-  // held the explorer alone between the Generators' removal and OWNER-B3 — see
-  // `PANEL_IDS`. ⛔ Either being shown is enough to draw the column; neither
-  // means no column and no splitter, or an empty gutter sits beside the
-  // arrangement for the whole session.
-  const leftColumn = shown.explorer || shown.patterns;
+  // ⛔⛔ **THE LEFT COLUMN IS THE FILE EXPLORER, AND NOTHING ELSE.**
+  //
+  // ⚠ It held the Pattern Rack too, from OWNER-B3 until the rack moved to the
+  // centre on 2026-09-16. ⛔ This line still said `shown.explorer || shown.patterns`
+  // afterwards, and `panels.patterns` defaults to **true** — so the column drew
+  // itself with no child in it. Below 980 CSS px, where the explorer collapses,
+  // or for anybody who simply hid the explorer, that is a **280 px empty gutter
+  // beside the arrangement and a splitter that resizes nothing**, for the rest
+  // of the session. Which is word for word what the comment that used to be
+  // here warned against.
+  const leftColumn = shown.explorer;
 
   return (
     // ⚠ `<main>`, not a `<div>`: this is the application's main landmark, and
@@ -139,25 +153,6 @@ export function AppFrame() {
                       implementation would be a panel that is the real one in
                       one window and a stale near-copy in the other. */}
                   {contentFor('explorer')}
-                </Region>
-              )}
-              {/* ⛔⛔ **THE PATTERN RACK, AND IT IS RENDERED HERE.**
-
-                  ⚠ **`contentFor('patterns')` is the whole point of this
-                  line.** `RoomPanel` was written, tested and reachable by
-                  nobody because its `Region` passed no children — the
-                  FIFTEENTH recorded instance in this project of a mechanism
-                  that is correct with nothing calling it. ▶ A panel with no
-                  caller looks exactly like a panel that is switched off. */}
-              {shown.patterns && (
-                <Region
-                  glyph="patterns"
-                  title={names.patterns ?? ''}
-                  hint={hints.patterns ?? ''}
-                  testId="region-patterns"
-                  detach="patterns"
-                >
-                  {contentFor('patterns')}
                 </Region>
               )}
             </div>
@@ -186,19 +181,50 @@ export function AppFrame() {
               detach from the app"* (owner, 2026-09-02) is about moving it to
               another display, which is what a producer with two screens wants
               for the timeline before anything else. See `ARRANGEMENT_REGION`. */}
-          <Region
-            glyph="arrangement"
-            title={t('regions.arrangement')}
-            hint={t('regions.arrangementHint')}
-            testId="region-arrangement"
-            detach="arrangement"
-          >
-            <Arrangement />
-            {/* ⛔ **A second timeline — of the SESSION, not the song.** It sits
-                under the arrangement it rebuilds, collapsed until it is asked
-                for — TASK-063, FR-024, § F-10. */}
-            <SessionRewind />
-          </Region>
+          {/* ⛔⛔ **ONE CENTRE, TWO VIEWS, AND EXACTLY ONE OF THEM AT A TIME.**
+
+              ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement
+              view replace each other"*. The rack used to live under the File
+              Explorer in the left column, in a strip too short to read a
+              pattern in; the timeline is the surface it belongs beside, not
+              beneath.
+
+              ⚠ **The arrangement still has no HIDE button**, and the comment above
+              still holds. `centreView` is a switch: pressing *Patterns* puts
+              the rack here and pressing *Arrangement* puts the timeline back.
+              Neither press can leave a producer with nowhere to put a clip,
+              which is the thing that rule protects. */}
+          {centreView === 'arrangement' ? (
+            <Region
+              glyph="arrangement"
+              title={t('regions.arrangement')}
+              hint={t('regions.arrangementHint')}
+              testId="region-arrangement"
+              detach="arrangement"
+            >
+              <Arrangement />
+              {/* ⛔ **A second timeline — of the SESSION, not the song.** It sits
+                  under the arrangement it rebuilds, collapsed until it is asked
+                  for — TASK-063, FR-024, § F-10. */}
+              <SessionRewind />
+            </Region>
+          ) : (
+            <Region
+              glyph="patterns"
+              title={names.patterns ?? ''}
+              hint={hints.patterns ?? ''}
+              testId="region-patterns"
+              detach="patterns"
+            >
+              {/* ⚠ **`contentFor('patterns')` is the whole point of this line.**
+                  `RoomPanel` was written, tested and reachable by nobody because
+                  its `Region` passed no children — the FIFTEENTH recorded
+                  instance in this project of a mechanism that is correct with
+                  nothing calling it. ▶ A panel with no caller looks exactly
+                  like a panel that is switched off. */}
+              {contentFor('patterns')}
+            </Region>
+          )}
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
               6 px line fading is not a gesture anybody reads, and animating it
               would leave a hairline floating over the space its panel used to

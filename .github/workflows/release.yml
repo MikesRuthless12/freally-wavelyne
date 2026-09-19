@@ -7,78 +7,121 @@
 # already GitHub's own.
 #
 # ══════════════════════════════════════════════════════════════════════════════
-# ⛔⛔ WHAT MAKES THIS DIFFERENT FROM `ci.yml`'s `release` JOB
+# ⛔⛔ THIS WORKFLOW DOES NOT BUILD, AND IT CANNOT — THE KEY IS NOT HERE
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# `ci.yml` builds installers and **retains** them — charter rule 5, no downloads
-# before v1.0.0. This file **publishes** them, and it is the first thing in the
-# project that ever has. It is therefore:
+# ▶ **Owner's decision, 2026-09-15: the updater signing key stays on one
+# machine.** `packaging/README.md` records it beside the key. It is NOT a
+# repository secret, because a secret is unreadable in the UI but perfectly
+# readable by any workflow that runs — which means by any change to any workflow
+# file, by anyone who can open a pull request.
 #
-#   · **tag-driven only** — `v*`, or a deliberate dispatch naming a tag;
-#   · **a PRE-RELEASE** (`--prerelease`) until TASK-154 says otherwise, so it
-#     does not become "latest" on the repository's front page;
-#   · **the only workflow with `contents: write`**, and only in the one job that
-#     needs it.
+# ⛔⛔ **That is not merely a preference about where signing happens. It removes
+# CI's ability to build a releasable artifact at all.** `createUpdaterArtifacts`
+# is what produces the `.nsis.zip` / `.app.tar.gz` / `.AppImage.tar.gz` bundles
+# the updater consumes, and Tauri **fails the bundling step** when it is `true`
+# and no key is in the environment. ▶ There is no "build unsigned now, sign
+# later" path through `tauri build`: no key means no updater bundle, not an
+# unsigned one.
 #
-# ⛔⛔ **AND IT IS THE ONLY PLACE `latest.json` IS EVER WRITTEN.** § F-32: if
-# either that file or any `.sig` is missing, the updater does **nothing at all**
-# and a producer reads that as "there is no update" — so
+# ▶ So the shape of a release here is:
+#
+#   1. **On the key-holding machine:** `npm run release:local` builds and signs,
+#      then `npm run release:upload` collects the bundle, refuses anything with
+#      a missing `.sig`, and pushes it all to a **draft** release for the tag.
+#   2. **Here:** this workflow checks the tag against the manifests, reads those
+#      assets back off the draft, builds `latest.json`, hashes everything, and
+#      uploads both. It proves the release can update somebody.
+#   3. **A human presses publish.** See the last step's comment for why that is
+#      deliberately not automated.
+#
+# ⚠ **What this costs, stated plainly:** the three-platform build matrix is gone
+# from this file. Only the key-holding machine can produce a signed updater
+# bundle, so only the platforms that machine can build for get one. `ci.yml`'s
+# `release` job still compiles all three on every tag — it just cannot sign, so
+# what it produces is installable by hand and invisible to the updater.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+# ⛔⛔ **AND IT IS STILL THE ONLY PLACE `latest.json` IS EVER WRITTEN.** § F-32:
+# if either that file or any `.sig` is missing, the updater does **nothing at
+# all** and a producer reads that as "there is no update" — so
 # `scripts/build-updater-manifest.mjs` refuses to write a partial manifest and
 # this workflow fails rather than publishing one.
-#
 # ══════════════════════════════════════════════════════════════════════════════
+#
 # ⛔ WHAT THE OWNER HAS TO HAVE DONE BEFORE THIS CAN SUCCEED
-# ══════════════════════════════════════════════════════════════════════════════
 #
-#   1. `TAURI_SIGNING_PRIVATE_KEY` exists as a repository secret.
-#   2. The private key is backed up somewhere that is not the build machine.
-#   3. GitHub Actions is enabled (it is `disabled_manually` as of 2026-09-11).
-#   4. The self-hosted Windows runner answers to the `wavelyne` label.
+#   1. The private key is backed up somewhere that is not the build machine.
+#      ⚠ The first release is what makes it irreplaceable.
+#   2. `npm run release:local` then `npm run release:upload` have run, so a
+#      draft release for this tag exists and carries the signed artifacts.
 #
-# `packaging/README.md` is the full version of 1 and 2, including what happens
-# if the key is lost. ⚠ Read it before the first release, not after: the first
-# release is what makes the key irreplaceable.
+# ▶ `packaging/README.md` is the full version of 1, including what happens if
+# the key is lost. Read it before the first release, not after.
 
 name: Release
 
+# ⛔⛔ **DISPATCH ONLY, AND THAT IS A CONSEQUENCE RATHER THAN A TASTE.**
+#
+# This workflow reads artifacts that a human built on another machine minutes
+# earlier. ⚠ A `push: tags` trigger would fire the instant the tag was pushed —
+# which is necessarily *before* the local build has been uploaded — and every
+# release would begin with a red run that means nothing. ▶ The tag is named
+# here, by hand, once the artifacts are actually sitting on the draft.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: 'The tag to build and publish, e.g. v1.0.0b'
+        # ⛔⛔ **THE EXAMPLE IS THE OWNER'S SCHEME, AND IT DID NOT USED TO BE.**
+        # ▶ It said `v1.0.0-rc.1`, which `scripts/lib/version.mjs` REFUSES —
+        # the scheme is `v1.0.0RC`, `v2.0.0b`, `v2.5.0`. An example that fails
+        # the very gate the next job runs is worse than no example: it is the
+        # first thing somebody copies.
+        description: 'The tag whose draft release is ready to finish, e.g. v1.0.0RC'
         type: string
         required: true
+      platforms:
+        # ⛔⛔ **WHICH PLATFORMS THIS RELEASE ACTUALLY COVERS.**
+        #
+        # ▶ This workflow no longer builds anything: the owner signs locally
+        # on Windows and uploads a draft, so a `.app.tar.gz` and an
+        # `.AppImage.tar.gz` cannot exist. ⛔ `build-updater-manifest.mjs`
+        # required all four platforms and exited 1 on **every run** — the draft
+        # could never be finished at all.
+        #
+        # ⚠ **Declared rather than inferred.** `REQUIRED_PLATFORMS` records
+        # why: a release that silently lost a platform would publish a valid
+        # manifest that leaves everybody on it un-updatable, with a green tick.
+        # Narrowing is a decision somebody makes, once, per release — and the
+        # script prints in capitals what the chosen list leaves out.
+        description: 'Comma-separated, e.g. windows-x86_64,darwin-aarch64,darwin-x86_64,linux-x86_64'
+        type: string
+        required: false
+        default: 'windows-x86_64'
 
 # ⛔ Read-only by default; the publish job raises it for itself alone.
 permissions:
   contents: read
 
 # ⛔ Never two releases of the same tag at once. `cancel-in-progress` is
-# deliberately **false**: cancelling a half-published release leaves a release
+# deliberately **false**: cancelling a half-finished release leaves a release
 # page with some assets on it, which is the exact state `verify-downloads`
 # exists to catch and not a state worth creating on purpose.
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref }}
+  group: release-${{ github.event.inputs.tag }}
   cancel-in-progress: false
-
-env:
-  CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: 0
-  RUST_BACKTRACE: 1
 
 jobs:
   # ── the tag and the version have to agree ──────────────────────────────────
   #
   # ⛔⛔ **THE QUIETEST POSSIBLE RELEASE BUG, CAUGHT IN TEN SECONDS.**
   #
-  # The updater compares `latest.json`'s `version` against the running build's
-  # own version, which comes from `Cargo.toml` at compile time. If the tag says
-  # `v1.0.0b` and the workspace still says `0.5.5`, the release publishes
-  # perfectly, the manifest is valid, every signature verifies — and **no
-  # installation is ever offered the update**, because 1.0.0b is not newer than
-  # the 1.0.0b it already reports. Nothing anywhere reports a fault.
+  # ▶ The comparison itself is `scripts/lib/version.mjs`, unit tested in
+  # `scripts/version.test.mjs`. It used to be shell right here, where the only
+  # way to exercise it was to push a tag that was wrong on purpose — so it never
+  # was exercised. ⚠ It also now has to do real work: the owner's tag scheme
+  # (`v2.0.0b`, `v2.0.0RC`) is NOT semver, and Cargo refuses those strings
+  # outright, so the tag is translated rather than just stripped of its `v`.
   version:
     name: the tag matches the version
     runs-on: ubuntu-latest
@@ -89,201 +132,34 @@ jobs:
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
-
-      - id: read
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="${{ github.event.inputs.tag || github.ref_name }}"
-          version="${tag#v}"
-
-          cargo_version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
-          npm_version=$(node -p "require('./package.json').version")
-
-          echo "tag=$tag"            >> "$GITHUB_OUTPUT"
-          echo "version=$version"    >> "$GITHUB_OUTPUT"
-
-          fail=0
-          if [ "$version" != "$cargo_version" ]; then
-            echo "⛔⛔ the tag says $version and Cargo.toml says $cargo_version."
-            fail=1
-          fi
-          if [ "$version" != "$npm_version" ]; then
-            echo "⛔⛔ the tag says $version and package.json says $npm_version."
-            fail=1
-          fi
-          if [ "$fail" = 1 ]; then
-            echo
-            echo "A release whose manifest version is not the built version publishes"
-            echo "cleanly and updates NOBODY — the updater compares them and never sees"
-            echo "a newer build. Bump the version, re-tag, and run again."
-            exit 1
-          fi
-          echo "✅ tag $tag, version $version, and both manifests agree"
-
-  # ── build, on all three ────────────────────────────────────────────────────
-  build:
-    name: build · ${{ matrix.os }}
-    needs: version
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
-    strategy:
-      # ⛔ Do NOT fail fast. "It broke on Windows" and "it broke everywhere" are
-      # different diagnoses and cancelling the others hides which.
-      fail-fast: false
-      matrix:
-        include:
-          - os: linux
-            runner: ubuntu-latest
-            args: ''
-          - os: windows
-            runner: [self-hosted, windows, wavelyne]
-            args: ''
-          # ⛔⛔ **UNIVERSAL, AND IT IS NOT A PREFERENCE.** A `.app.tar.gz`
-          # carries no architecture in its name, so `latest.json` serves both
-          # `darwin-aarch64` and `darwin-x86_64` from this one file. An
-          # Apple-silicon-only build handed to an Intel Mac downloads, verifies,
-          # installs and will not launch — with the update reported as having
-          # succeeded. `scripts/lib/updater-manifest.mjs` holds the other half
-          # of this decision.
-          - os: macos
-            runner: macos-latest
-            args: '--target universal-apple-darwin'
-
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-        with:
-          ref: ${{ needs.version.outputs.tag }}
-
-      - name: Install the Linux webview and audio libraries
-        if: matrix.os == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
-            libasound2-dev libgtk-3-dev
+          ref: ${{ github.event.inputs.tag }}
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: '.nvmrc'
 
-      - name: The macOS universal target
-        if: matrix.os == 'macos'
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
-      # ⚠ Hosted runners only — the self-hosted one keeps a warmer `target/`
-      # than any cache could restore.
-      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
-        if: matrix.os != 'windows'
-        with:
-          workspaces: '. -> target'
-          key: release-${{ matrix.os }}
-
-      - run: npm ci --prefer-offline --no-audit --fund=false
-
-      # ⛔ A build input, reproduced rather than cached — `assets/oneshots/` is
-      # gitignored and `tauri.conf.json` declares it under `bundle.resources`.
-      - name: Bake the instrument one-shots
-        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
-
-      # ⛔⛔ **THE OVERLAY IS WHAT TURNS SIGNING ON.**
-      #
-      # `bundle.createUpdaterArtifacts` is `false` in the committed config so
-      # that building from source needs no private key — the only way anybody
-      # outside this project can run Wavelyne before v1.0.0. This is the one
-      # place it is `true`, and `src-tauri/tests/updater_signature.rs` fails if
-      # that ever stops being so.
-      #
-      # ⚠ **An empty `TAURI_SIGNING_PRIVATE_KEY` does not fail here.** It fails
-      # later and confusingly, so it is checked first.
-      - name: The signing key is present
+      - id: read
         shell: bash
         env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAG: ${{ github.event.inputs.tag }}
         run: |
           set -euo pipefail
-          if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
-            echo "⛔⛔ the repository secret TAURI_SIGNING_PRIVATE_KEY is not set."
-            echo
-            echo "Without it every artifact is unsigned, latest.json cannot be built,"
-            echo "and any release that did get published could never be installed by"
-            echo "the updater. See packaging/README.md."
-            exit 1
-          fi
-          echo "✅ a signing key is present"
+          # ⚠ The script prints the version on stdout and its reasoning on
+          # stderr, so this reads one and the log shows the other.
+          version=$(node scripts/check-version.mjs --tag "$TAG")
+          echo "tag=$TAG"         >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Build the installers and the updater artifacts
-        shell: bash
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          # ⚠ Empty on purpose: the key has no passphrase. A wrong one fails
-          # with an error that does not say which of the two is wrong.
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
-        run: npm run tauri build -- --config src-tauri/tauri.updater.conf.json ${{ matrix.args }}
-
-      # ⛔ Flattened into one directory, because a GitHub release has no folders
-      # and `latest.json`'s URLs are built from bare names.
-      - name: Collect what was built
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p collected
-          find target -type f \
-            \( -name '*.msi'      -o -name '*.msi.zip' \
-            -o -name '*-setup.exe' -o -name '*.nsis.zip' \
-            -o -name '*.dmg'      -o -name '*.app.tar.gz' \
-            -o -name '*.AppImage' -o -name '*.deb' \
-            -o -name '*.sig' \) \
-            -exec cp {} collected/ \;
-          ls -la collected
-          test "$(ls -A collected | wc -l)" -gt 0 || {
-            echo "⛔ nothing was built"; exit 1;
-          }
-
-      # ⛔⛔ **EVERY UPDATABLE ARTIFACT HAS A SIGNATURE BESIDE IT, CHECKED ON THE
-      # MACHINE THAT MADE IT.** Finding this out in the publish job means three
-      # builds have already been paid for.
-      - name: Every updater artifact is signed
-        shell: bash
-        run: |
-          set -euo pipefail
-          missing=0
-          for file in collected/*.nsis.zip collected/*.msi.zip collected/*.app.tar.gz collected/*.AppImage; do
-            [ -e "$file" ] || continue
-            if [ ! -e "$file.sig" ]; then
-              echo "⛔⛔ $file has no signature beside it"
-              missing=1
-            fi
-          done
-          if [ "$missing" = 1 ]; then
-            echo
-            echo "An unsigned artifact is refused by the updater AFTER the producer has"
-            echo "already downloaded it. See § F-32."
-            exit 1
-          fi
-          echo "✅ every updater artifact on this runner is signed"
-
-      - name: Upload
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: release-${{ matrix.os }}
-          path: collected/**
-          retention-days: 7
-          if-no-files-found: error
-
-  # ── publish ────────────────────────────────────────────────────────────────
+  # ── finish the draft ───────────────────────────────────────────────────────
   publish:
-    name: publish the pre-release and the manifest
-    needs: [version, build]
+    name: the manifest, and what the draft can actually do
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       # ⛔ The only `write` in this repository's workflows, in the only job that
-      # needs it, and it is what creates the release.
+      # needs it, and it is what uploads the manifest.
       contents: write
-      # ⚠ `gh run download` reads this run's own artifacts.
-      actions: read
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
@@ -293,26 +169,86 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
-      # ⚠ `gh` rather than `actions/download-artifact`, so this file adds no
-      # third-party action to pin. It is preinstalled on hosted runners.
-      - name: Gather all three builds
+      # ⛔⛔ **THE DRAFT HAS TO ALREADY EXIST, AND SAYING SO IS THE WHOLE POINT
+      # OF THIS STEP.** ⚠ `gh release download` on a missing release fails with
+      # "release not found", which reads like a permissions problem and sends
+      # the reader to the token. It is almost always step 1 not having been run.
+      - name: The draft release is there
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
-          mkdir -p gathered release
-          gh run download "${{ github.run_id }}" --dir gathered
-          find gathered -type f -exec cp {} release/ \;
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "⛔⛔ there is no release for $TAG to finish."
+            echo
+            echo "This workflow does not build — the signing key is not here and"
+            echo "cannot be (see this file's header). It finishes a draft that the"
+            echo "key-holding machine has already uploaded to:"
+            echo
+            echo "    npm run release:local     # build and sign, on that machine"
+            echo "    npm run release:upload    # create the draft, push the artifacts"
+            echo
+            echo "Then dispatch this workflow again with the same tag."
+            exit 1
+          fi
+          echo "✅ a release for $TAG exists"
+
+      - name: Read the artifacts back off the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          # ⚠ `--clobber` so a re-run over a half-finished draft is not an error.
+          gh release download "$TAG" --dir release --clobber
           ls -la release
+          test "$(ls -A release | wc -l)" -gt 0 || {
+            echo "⛔⛔ the release for $TAG carries no assets at all."
+            echo "Run npm run release:upload on the key-holding machine first."
+            exit 1
+          }
+
+      # ⛔⛔ **THERE IS NO SIGNATURE CHECK HERE, AND THAT IS THE CORRECTION.**
+      #
+      # ▶ This step used to re-implement "every updater artifact has a `.sig`"
+      # in shell. `scripts/lib/updater-manifest.mjs` already decides it — per
+      # platform, against the suffix list the manifest actually selects by, and
+      # reporting **every** problem at once rather than the first.
+      #
+      # ⚠ The two had already drifted: the shell copy asked about
+      # `.AppImage.tar.gz` and not bare `.AppImage`, so it would have failed a
+      # release the library would have built a perfectly good manifest for.
+      # ▶ `scripts/lib/files.mjs`' header is about exactly this — four copies of
+      # one decision that had already disagreed.
+      #
+      # ⛔ The old copy had a reason this design no longer has. It ran on the
+      # BUILD runner, so it caught a missing signature before three release
+      # builds were paid for. There is no build job here: the download and the
+      # manifest are seconds apart in one job, so an early check buys nothing
+      # and costs a second opinion.
+      #
+      # ▶ `Build latest.json` below is the check. It fails the run.
 
       # ⛔ The changelog a producer reads **before** agreeing to install. § F-32
       # requires it to be shown; an empty one is legal and is nearly always
       # somebody forgetting, so the manifest script says so out loud.
+      # ⛔⛔ **THROUGH `env:`, LIKE EVERY OTHER STEP HERE.**
+      # ▶ A `${{ }}` inside a `run:` block is substituted into the script
+      # BEFORE bash sees it, so its safety rests on validation that happens in
+      # another job. That validation is real — `check-version.mjs` refuses
+      # anything that is not semver and does not match both manifests, under
+      # `set -euo pipefail` — but a step should not need a reader to go and find
+      # it two jobs away. ⚠ Raised by the security review, 2026-09-17, as a note
+      # rather than a finding; taken because it costs nothing.
       - name: The release notes
         shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          version="${{ needs.version.outputs.version }}"
+          version="$VERSION"
           # ⚠ The section for this version out of CHANGELOG.md, from its heading
           # to the next one. A changelog that has no section for the version
           # being released produces an empty file rather than the whole file.
@@ -327,48 +263,79 @@ jobs:
           cat notes.md
 
       - name: Build latest.json
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PLATFORMS: ${{ github.event.inputs.platforms }}
         run: |
-          node scripts/build-updater-manifest.mjs --build \
-            --dir release \
-            --version "${{ needs.version.outputs.version }}" \
-            --tag "${{ needs.version.outputs.tag }}" \
-            --notes-file notes.md \
-            --out release/latest.json
+          node scripts/build-updater-manifest.mjs --build             --dir release             --version "$VERSION"             --tag "$TAG"             --notes-file notes.md             --platforms "$PLATFORMS"             --out release/latest.json
 
+      # ⚠ Over the downloaded artifacts only — `latest.json` and the sums file
+      # are themselves excluded, because a checksum of the checksum file is
+      # either meaningless or wrong depending on the order they are written in.
       - name: Hash everything
         shell: bash
         run: |
           set -euo pipefail
-          ( cd release && sha256sum -- * > SHA256SUMS.txt )
-          cat release/SHA256SUMS.txt
+          cd release
+          find . -maxdepth 1 -type f \
+            ! -name 'latest.json' ! -name 'SHA256SUMS.txt' \
+            -printf '%P\n' | sort | xargs -r sha256sum -- > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-      # ⛔⛔ **A PRE-RELEASE.** Charter rule 5 and the owner's standing
-      # instruction: the beta reaches testers through a link, and the docs site
-      # links nothing until TASK-154.
-      - name: Publish the pre-release
+      - name: Put the manifest and the sums on the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           set -euo pipefail
-          gh release create "${{ needs.version.outputs.tag }}" \
-            --title "Freally Wavelyne ${{ needs.version.outputs.version }}" \
-            --notes-file notes.md \
-            --prerelease \
-            release/*
+          gh release upload "$TAG" \
+            release/latest.json release/SHA256SUMS.txt --clobber
 
       # ⛔⛔ **AND THEN READ IT BACK OFF THE RELEASE PAGE.**
       #
-      # ⚠ **Not the same question as building it.** Publishing is a separate
-      # step that can partly fail: a manifest that uploaded and an installer
-      # that did not is a release that looks complete and updates nobody. This
-      # asks what is actually *there*.
-      - name: The published release can actually update somebody
+      # ⚠ **Not the same question as building it.** Uploading is a separate step
+      # that can partly fail: a manifest that uploaded and an installer that did
+      # not is a release that looks complete and updates nobody. This asks what
+      # is actually *there*.
+      - name: The release can actually update somebody
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PLATFORMS: ${{ github.event.inputs.platforms }}
         run: |
           set -euo pipefail
-          gh release view "${{ needs.version.outputs.tag }}" \
-            --json assets --jq '.assets[].name' > assets.txt
+          gh release view "$TAG" --json assets --jq '.assets[].name' > assets.txt
           cat assets.txt
+          # ⚠ The same declaration the build step used. Verifying a
+          # deliberately narrow release against all four platforms would fail it
+          # for the three it never claimed to carry.
           node scripts/build-updater-manifest.mjs --verify \
-            --manifest release/latest.json --assets assets.txt
+            --manifest release/latest.json --assets assets.txt \
+            --platforms "$PLATFORMS"
+
+      # ⛔⛔ **THE DRAFT IS LEFT AS A DRAFT, ON PURPOSE.**
+      #
+      # ▶ Charter rule 5: nothing this project builds is published before
+      # TASK-154 says so, and the thing that flips that is a person, not a
+      # workflow. ⚠ Making this step `gh release edit --draft=false` would mean
+      # a mistyped dispatch input publishes downloads to the world, and a
+      # published release cannot be recalled — anything that fetched
+      # `latest.json` in the meantime has already acted on it.
+      #
+      # ▶ When it IS time, that is one deliberate command:
+      #     gh release edit <tag> --draft=false --prerelease
+      - name: What is left for a human
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          echo "✅ $TAG is complete, verified, and still a DRAFT."
+          echo
+          echo "Nothing is downloadable by anybody yet. To release it:"
+          echo
+          echo "    gh release edit $TAG --draft=false --prerelease"
+          echo
+          echo "⛔ Read charter rule 5 before dropping --prerelease."
+          gh release view "$TAG" --json url --jq '.url'

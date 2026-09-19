@@ -126,7 +126,12 @@ impl Template {
             // at one tempo's worth of five minutes.
             length_ticks: 0,
             settings: ProjectSettings {
-                snap_ticks: 240,
+                // ⚠ **A MODE, not a tick count** — see `ProjectSettings::snap`.
+                // It was `snap_ticks: 240`, which is a sixteenth at 960 PPQ in
+                // 4/4 and nothing at all in 7/8; the factory default is the
+                // adaptive grid, which is what a producer who has not chosen
+                // has asked for.
+                snap: "adaptive".to_owned(),
                 metronome: false,
                 //  C major, which is what a producer who has not chosen has
                 // asked for: nothing greyed out. See `Scale`.
@@ -438,7 +443,7 @@ mod tests {
         // ⛔ **The bug this test exists for.** `ProjectField` covered five
         // scalars and nothing else, so no operation could change the tempo map,
         // the metre, the settings or the master chain — and `open` silently
-        // dropped all four. `Template::factory()`s own `snap_ticks: 240` never
+        // dropped all four. `Template::factory()`s own snap grid never
         // reached a new project, and the round-trip test passed anyway because
         // it only ever compared the template with itself.
         let mut template = Template::factory();
@@ -460,7 +465,7 @@ mod tests {
             denominator: 8,
         }];
         template.settings = ProjectSettings {
-            snap_ticks: 480,
+            snap: "sixteenth".to_owned(),
             metronome: true,
             scale: Scale {
                 root: 9,
@@ -501,7 +506,7 @@ mod tests {
     fn the_factory_defaults_own_snap_grid_reaches_a_new_project() {
         // ⚠ The concrete symptom, named so a regression is obvious.
         let project = Template::factory().open(AuthorId::new(), 0);
-        assert_eq!(project.settings().snap_ticks, 240);
+        assert_eq!(project.settings().snap, "adaptive");
     }
 
     #[test]

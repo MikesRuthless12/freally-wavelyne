@@ -278,9 +278,35 @@ impl Scale {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct ProjectSettings {
-    /// The grid the arrangement snaps to, in ticks. Zero is off.
-    #[ts(type = "number")]
-    pub snap_ticks: u64,
+    /// ⛔⛔ **THE GRID THE ARRANGEMENT SNAPS TO, AS A MODE RATHER THAN A TICK
+    /// COUNT.**
+    ///
+    /// ▶ Wiring review, 2026-09-17. This was `snap_ticks: u64` and had **zero
+    /// readers anywhere** — the `<select>` in `Arrangement.tsx` wrote a local
+    /// zustand field and nothing else, so a producer's grid choice reverted to
+    /// *Adaptive* on every restart and differed between the main window and each
+    /// detached one, which each hold their own store.
+    ///
+    /// ⛔ **And a tick count could not have held the answer anyway.** The modes
+    /// a producer picks from are `adaptive`, `bar`, `half`, `quarter`, `eighth`,
+    /// `sixteenth`, `triplet` and `off` — see `src/lib/bars.ts`'s `SNAP_MODES`.
+    /// *Adaptive* is a rule about zoom and has no fixed tick count; *triplet* and
+    /// *bar* depend on the time signature in force, which changes down the
+    /// timeline. Storing ticks would have frozen one answer to a question whose
+    /// answer moves.
+    ///
+    /// ⚠ **A token, for the reason `Format` has one**: a vocabulary crossing
+    /// the seam is a string, and a typo in one is a picker that silently never
+    /// matches. An unknown token reads as `adaptive`, which is the default and
+    /// is never wrong, only unasked for.
+    ///
+    /// ⚠ `serde(default)` so a `.wavelyne` written before this opens — and
+    /// the field it replaces was read by nothing, so no project loses anything
+    /// it had. ⛔ An absent field defaults to the **empty string**, which is
+    /// not a mode either; the reader treats anything it does not know as
+    /// `adaptive`, so one rule covers the empty case and the typo case at once.
+    #[serde(default)]
+    pub snap: String,
     /// Whether the metronome is on.
     pub metronome: bool,
     /// ⛔ **The session's scale** — FR-021. See [`Scale`].

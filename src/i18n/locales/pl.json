@@ -590,9 +590,13 @@
     "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
   },
   "convert": {
+    "clearComp": "Wyczyść comp pod tym klipem",
+    "clipMute": "Wycisz ten klip",
+    "clipUnmute": "Włącz ten klip",
     "effects": "Efekty: {{effects}}",
     "heard": "Znaleziono {{count}} nut",
     "hearing": "Szukanie nut…",
+    "makeUnique": "Uczyń unikalnym ({{count}} umieszczeń)",
     "menu": "Działania na klipie",
     "percent": "{{percent}}%",
     "reading": "Odczytywanie klipu…",
@@ -623,6 +627,7 @@
     "chainRecall": "Wczytaj łańcuch",
     "chainSave": "Zapisz łańcuch",
     "chainSaveConfirm": "Zapisz",
+    "closeEditor": "Zamknij okno tej wtyczki",
     "collapse": "Zwiń",
     "curveFor": "Krzywa {{name}}",
     "curveRange": "±{{range}} dB",
@@ -668,6 +673,7 @@
     "reloadWhy": "Uruchamia wtyczkę od nowa, zachowując wszystkie ustawienia.",
     "remove": "Usuń",
     "removeWhy": "Zdejmuje urządzenie ze ścieżki. Jedno cofnięcie przywraca je ze wszystkimi ustawieniami.",
+    "renameGroup": "Zmień nazwę tej grupy",
     "switchOff": "Wyłącz",
     "switchOn": "Włącz",
     "ungroup": "Rozgrupuj"
@@ -700,6 +706,7 @@
       "modWheel": "Koło modulacji"
     },
     "ccLane": "Pas kontrolera {{controller}}",
+    "ccNotPlayed": "Jeszcze nie brzmi — rysowane i zapisywane, ale żaden instrument tego nie czyta",
     "ccNumbered": "CC {{controller}}",
     "chance": "Szansa",
     "chokeGroup": "Grupa wyciszania",
@@ -717,6 +724,7 @@
     "clearAutomation": "Wymaż krzywą",
     "clearEnvelope": "Wymaż obwiednię",
     "clearLane": "Wymaż ten pas",
+    "clipGain": "Wzmocnienie klipu",
     "compNoTrack": "Wybierz ścieżkę, aby zobaczyć jej ujęcia.",
     "deleteTake": "Usuń ujęcie",
     "deleteTakeConfirm": "To jedyny sposób, w jaki ujęcie ginie. Usunąć je?",
@@ -724,6 +732,10 @@
     "detachKata": "Odłącz",
     "deviation": "Zakres dynamiki",
     "drumKit": "Zestaw perkusyjny",
+    "fitOff": "Wyłączone",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (jeszcze nie zbudowane)",
+    "fitTempo": "Dopasuj do tempa",
     "fold": "Zwiń do skali",
     "foldVoices": "Tylko używane głosy",
     "ghostClip": "{{clip}} — na {{track}}",
@@ -758,6 +770,7 @@
       "phrygian": "Frygijska"
     },
     "muteVoice": "Wycisz ten głos",
+    "noRepitch": "Odwrócony lub powtarzany klip nie może jeszcze podążać za tempem.",
     "normalize": "Normalizuj",
     "nothingOpen": "Kliknij dwukrotnie klip w aranżacji, aby edytować jego zawartość.",
     "parameter": "Parametr",
@@ -779,6 +792,8 @@
     "shadowSize": "Zachowano {{megabytes}} MB",
     "shadowTakes": "{{count}} ujęć w cieniu",
     "silence": "Wycisz",
+    "slip": "Materiał zaczyna się od",
+    "slipHint": "Przesuwa dźwięk wewnątrz klipu, nie ruszając klipu",
     "snap": "Przyciąganie",
     "snaps": {
       "bar": "Takt",
@@ -833,6 +848,8 @@
     "transients": "Znajdź uderzenia",
     "truncated": "Ten wzorzec ma więcej nut, niż rysuje edytor. Wszystkie tam są i nadal grają.",
     "velocity": "Dynamika",
+    "warpBars": "Materiał trwa tyle taktów",
+    "warpNone": "Nie ustawiono",
     "waveform": "Przebieg {{name}}"
   },
   "eula": {
@@ -909,6 +926,7 @@
     "browserBack": "Cofa się, a z folderu ostatecznie do kategorii.",
     "browserForward": "Przechodzi do folderu, w którym byłeś ostatnio.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
+    "centre": "Wypełnij środek: {{region}}. {{chord}}",
     "chanceLane": "Jak często gra każda nuta. Przeciągnij słupek w dół, a nuta zacznie czasem milczeć — i ten sam takt utworu zawsze brzmi tak samo.",
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "deviationLane": "Jak bardzo dynamika nuty może odbiegać od narysowanej. Przy zerze nic nie odbiega.",
@@ -1069,11 +1087,13 @@
   "op": {
     "addClip": "Dodaj klip",
     "addNotes": "Dodaj nuty",
+    "addPattern": "Dodaj pattern",
     "addTrack": "Dodaj ścieżkę",
     "editClip": "Edytuj klip",
     "editDeviceParam": "Pokrętło urządzenia",
     "editLyrics": "Zmiana tekstu",
     "editNotes": "Edytuj nuty",
+    "editPattern": "Edytuj pattern",
     "editProject": "Zmiana projektu",
     "editSource": "Edytuj wzorzec",
     "editTrack": "Edytuj ścieżkę",
@@ -1083,6 +1103,7 @@
     "moveNotes": "Przesuń nuty",
     "removeClip": "Usuń klip",
     "removeNotes": "Usuń nuty",
+    "removePattern": "Usuń pattern",
     "removeTrack": "Usuń ścieżkę",
     "reorderTracks": "Zmień kolejność ścieżek",
     "trimClip": "Przytnij klip"
@@ -1117,6 +1138,8 @@
     "none": "Jeszcze brak patternów. Utwórz jeden, aby zbudować partię, którą umieścisz gdziekolwiek.",
     "open": "Otwórz pattern",
     "openRow": "Edytuj {{name}}",
+    "place": "Umieść",
+    "placeRow": "Umieść {{name}} w miejscu głowicy",
     "plays": "Co gra {{name}}",
     "reading": "Odczytywanie patternów…",
     "removeNamed": "Usuń {{name}}",
@@ -1475,6 +1498,7 @@
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",
       "mixer": "Pokaż lub ukryj Mikser",
+      "patterns": "Przełącz środek między Aranżacją a Rackiem patternów",
       "room": "Pokaż lub ukryj Pokój"
     },
     "project": {
@@ -1507,6 +1531,7 @@
     "resize": "Zmień rozmiar: {{region}}"
   },
   "status": {
+    "clearXruns": "Wyzeruj licznik przerw",
     "deviceStopped": "{{device}} zatrzymało się.",
     "idle": "Gotowe. Wskaż dowolny element, aby zobaczyć, co robi.",
     "label": "Pasek stanu",
@@ -1592,8 +1617,12 @@
     "writing": "Nagrywanie — utracono {{dropped}} próbek"
   },
   "updates": {
+    "askBody": "Wavelyne przy każdym uruchomieniu poprosi jeden adres o jeden mały plik i nie wyśle niczego o Tobie, tym komputerze ani Twoich projektach. Dopóki nie odpowiesz, z niczym się nie łączy. Możesz to później zmienić w Ustawieniach.",
+    "askNo": "Nie, sprawdzę sam",
+    "askTitle": "Sprawdzać aktualizacje przy uruchamianiu Wavelyne?",
+    "askYes": "Tak, sprawdzaj przy starcie",
     "atLaunch": "Sprawdzaj przy starcie Wavelyne",
-    "atLaunchHint": "Wyłączone. Włączone oznacza jedno zapytanie przy każdym uruchomieniu Wavelyne. Nic więcej się nie zmienia.",
+    "atLaunchHint": "Włączone oznacza jedno zapytanie przy każdym uruchomieniu Wavelyne. Nic więcej się nie zmienia.",
     "check": "Sprawdź aktualizacje",
     "checking": "Sprawdzanie…",
     "current": "To najnowsza wersja.",

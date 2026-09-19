@@ -153,14 +153,23 @@ describe('what to write', () => {
   it('offers master, stems and MIDI, and they are independent', () => {
     // ⚠ *"Master, stems, MIDI, or a COMBINATION"* — a producer delivering a mix
     // and its stems in one pass is the ordinary case.
+    //
+    // ⛔⛔ **Independence, stated without leaning on what the defaults are.**
+    // ▶ This asserted that stems went from off to ON, which was true only
+    // while `Writes::default()` was master-only — and that default changed on
+    // 2026-09-17 to all three, because the companion folder is the only export
+    // this product has and stems are its whole point. ⚠ A test that fails when
+    // a default changes is testing the default, not the claim; the claim is that
+    // one box does not move another.
     render(<ExportSection />);
 
-    expect(screen.getByTestId('export-write-master')).toBeChecked();
+    const before = usePreferences.getState().export.writes;
     fireEvent.click(screen.getByTestId('export-write-stems'));
 
     const writes = usePreferences.getState().export.writes;
-    expect(writes.master).toBe(true);
-    expect(writes.stems).toBe(true);
+    expect(writes.stems, 'the box did not answer the press').toBe(!before.stems);
+    expect(writes.master, 'pressing Stems moved Master').toBe(before.master);
+    expect(writes.midi, 'pressing Stems moved MIDI').toBe(before.midi);
   });
 
   it('⛔ says so when nothing at all is selected', () => {

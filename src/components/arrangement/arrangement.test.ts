@@ -433,7 +433,7 @@ const PALETTE: Palette = {
   gridBeat: '#444444',
   text: '#eeeeee',
   textMuted: '#888888',
-  primary: '#a855f7',
+  primary: '#91f029',
   signal: '#22d3ee',
   trackAudio: '#22d3ee',
   trackMidi: '#a855f7',

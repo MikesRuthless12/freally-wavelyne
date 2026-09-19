@@ -16,13 +16,15 @@
 //! and one undo press — not forty calls to a single-note mover.
 
 use crate::automation::{AutomationLane, AutomationMode, AutomationPoint, AutomationTarget};
-use crate::clip::{Clip, ClipContent, Fade, FadeCurve, GainPoint, StretchMode};
+use crate::clip::{Clip, ClipContent, Fade, FadeCurve, GainPoint, StretchMode, WarpMarker};
 use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
 };
+use crate::project::PPQ;
 use crate::project::{Marker, Project, ProjectSettings, TempoMark, TimeSigMark};
 use crate::source::{AudioSource, CcLane, CcPoint, MidiSource, Note};
+use crate::timeline::{signature_at, ticks_per_bar};
 use crate::track::{DeviceChain, DrumLane, Track, TrackKind};
 
 /// One edit, with the `before` left for [`crate::Project::apply`] to fill in.
@@ -807,6 +809,18 @@ fn head_of(clip: &Clip, at_tick: u64) -> Clip {
 /// exactly as much as the start did, or the tail replays the clip's opening —
 /// the single thing that makes a split a split rather than two truncations.
 ///
+/// ⛔⛔ **AND IT IS THE ONLY FIELD THIS TOUCHES, INCLUDING FOR AUDIO.** An
+/// audio clip also carries `source_start_frame`, in the file's own frames, and
+/// this deliberately leaves it alone: converting ticks to frames here would need
+/// the tempo map *and* the source's sample rate at the moment the edit is built,
+/// and would leave two fields to keep in step for ever.
+///
+/// ⚠ `wavelyne_app::clipwindow::source_start_of` is what adds the two up, and
+/// it is the ONE place that does. ▶ Until 2026-09-17 nothing did: the engine
+/// read `source_start_frame` alone, so the sentence above was a description of
+/// what was supposed to happen rather than of what did. See
+/// `a_split_take_plays_its_own_half.rs`.
+///
 /// ⚠ `id` is the caller's: `split_clip` mints a new one for the right half,
 /// and `clear_span` reuses the original when the head is being thrown away.
 fn tail_of(clip: &Clip, at_tick: u64, id: ClipId) -> Clip {
@@ -919,6 +933,73 @@ pub fn edit_audio_clip(project: &Project, id: ClipId, change: AudioClipEdit) -> 
             }
             fresh.dc_offset = offset;
         }
+        AudioClipEdit::Stretch(mode) => {
+            let ClipContent::Audio {
+                ref mut stretch, ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            *stretch = mode;
+        }
+        AudioClipEdit::WarpMarkers(markers) => {
+            let ClipContent::Audio {
+                ref mut warp_markers,
+                ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            // ⚠ Sorted by source position, and deduplicated on it. The mapping
+            // below reads consecutive pairs, so two marks on one frame would be
+            // a zero-wide span and a division by zero in the rate.
+            let mut markers = markers;
+            markers.sort_by_key(|mark| mark.source_frame);
+            markers.dedup_by_key(|mark| mark.source_frame);
+            *warp_markers = markers;
+        }
+        AudioClipEdit::WarpBars(bars) => {
+            let ClipContent::Audio {
+                source_id,
+                source_start_frame,
+                ref mut warp_markers,
+                ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            // ⛔ **Zero clears the warp**, which is how a producer says "I was
+            // wrong about the length" without deleting the clip.
+            if bars == 0 {
+                warp_markers.clear();
+            } else {
+                let source = project.audio_source(source_id)?;
+                // ⚠ The material the CLIP plays, not the whole file: a clip
+                // trimmed from the left warps the part it uses.
+                let frames = source.frames.saturating_sub(source_start_frame);
+                if frames == 0 {
+                    return None;
+                }
+                // ⛔⛔ **THE GRID SIDE IS COMPUTED HERE, WHERE THE MAPS ARE.**
+                // ▶ `AudioEditorView::clip_frames` already records the rule:
+                // a panel that worked a tick out from the tempo would be a
+                // second answer to "where in the file is this tick". The same
+                // applies to bars, which need the time-signature map as well.
+                let signature = signature_at(clip.start_tick, project.time_sig_map());
+                let per_bar = ticks_per_bar(signature, PPQ);
+                let span = per_bar.saturating_mul(u64::from(bars));
+                *warp_markers = vec![
+                    WarpMarker {
+                        source_frame: source_start_frame,
+                        tick: clip.start_tick,
+                    },
+                    WarpMarker {
+                        source_frame: source_start_frame.saturating_add(frames),
+                        tick: clip.start_tick.saturating_add(span),
+                    },
+                ];
+            }
+        }
         AudioClipEdit::GainPoints(points) => {
             // ⚠ Sorted here rather than by a caller remembering to: a drawing
             // gesture produces them in whatever order the pointer moved, and an
@@ -948,6 +1029,29 @@ pub enum AudioClipEdit {
     GainPoints(Vec<GainPoint>),
     /// ⛔ Subtract this constant on playback. ⚠ Zero is no removal.
     DcOffset(f32),
+    /// ⛔⛔ **How this clip is fitted to the tempo map** -- see [`StretchMode`].
+    ///
+    /// ⚠ `Repitch` needs at least two warp markers to define a ratio; with
+    /// fewer it plays at its own rate, which is what `Off` does. The engine
+    /// decides that, not this: an op that silently refused would leave the
+    /// control lit and the sound unchanged.
+    Stretch(StretchMode),
+    /// ⛔⛔ **The marks tying the samples to the grid.**
+    ///
+    /// ▶ Two of them define a linear mapping -- which frame of the source
+    /// lands on which tick -- and that is what makes "follow the tempo" a
+    /// number rather than a wish. ⚠ Replaced whole, like `GainPoints`, so a
+    /// gesture that moved several cannot land half-applied.
+    WarpMarkers(Vec<WarpMarker>),
+    /// ⛔⛔ **SAY HOW MANY BARS THE MATERIAL IS, AND LET RUST WORK OUT THE MARKS.**
+    ///
+    /// ▶ This is what "follow the tempo" needs to be a number: the source's
+    /// own length tied to a span of grid. Two marks come out of it, and the
+    /// engine's ratio is one divided by the other.
+    ///
+    /// ⚠ **Zero clears the warp.** A producer who guessed the length wrongly
+    /// needs a way back to no mapping that is not deleting the clip.
+    WarpBars(u32),
 }
 
 /// ⛔ **A take lands and what it covers is CLEARED** — the destructive landing.

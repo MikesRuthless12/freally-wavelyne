@@ -587,9 +587,13 @@
     "clearClip": "清除 {{channel}} 的削波指示"
   },
   "convert": {
+    "clearComp": "清除此片段下的拼接",
+    "clipMute": "静音此片段",
+    "clipUnmute": "取消静音",
     "effects": "效果器：{{effects}}",
     "heard": "找到 {{count}} 个音符",
     "hearing": "正在寻找音符…",
+    "makeUnique": "独立化（{{count}} 处放置）",
     "menu": "片段操作",
     "percent": "{{percent}}%",
     "reading": "正在读取片段…",
@@ -620,6 +624,7 @@
     "chainRecall": "调用链",
     "chainSave": "保存链",
     "chainSaveConfirm": "保存",
+    "closeEditor": "关闭此插件窗口",
     "collapse": "折叠",
     "curveFor": "{{name}} 的曲线",
     "curveRange": "±{{range}} dB",
@@ -662,6 +667,7 @@
     "reloadWhy": "重新启动插件，保留你所有的设置。",
     "remove": "移除",
     "removeWhy": "把设备从轨道上取下。一次撤销会连同你的所有设置一起还原。",
+    "renameGroup": "重命名此组",
     "switchOff": "关闭",
     "switchOn": "开启",
     "ungroup": "取消分组"
@@ -691,6 +697,7 @@
       "modWheel": "调制轮"
     },
     "ccLane": "控制器通道 {{controller}}",
+    "ccNotPlayed": "尚未发声 — 可以绘制并保存，但没有乐器读取",
     "ccNumbered": "CC {{controller}}",
     "chance": "概率",
     "chokeGroup": "互斥组",
@@ -708,6 +715,7 @@
     "clearAutomation": "擦除曲线",
     "clearEnvelope": "擦除包络",
     "clearLane": "擦除该通道",
+    "clipGain": "片段增益",
     "compNoTrack": "选择一个音轨以查看它的录音条。",
     "deleteTake": "删除录音",
     "deleteTakeConfirm": "这是录音丢失的唯一途径。要删除吗？",
@@ -715,6 +723,10 @@
     "detachKata": "分离",
     "deviation": "力度范围",
     "drumKit": "鼓组",
+    "fitOff": "关闭",
+    "fitRepitch": "变调",
+    "fitStretch": "伸缩（尚未实现）",
+    "fitTempo": "匹配速度",
     "fold": "折叠到音阶",
     "foldVoices": "仅显示已用音色",
     "ghostClip": "{{track}} 的 {{clip}}",
@@ -749,6 +761,7 @@
       "phrygian": "弗里几亚"
     },
     "muteVoice": "静音该音色",
+    "noRepitch": "反向或循环的片段暂时无法跟随速度。",
     "normalize": "标准化",
     "nothingOpen": "双击编排视图中的片段即可编辑其内容。",
     "parameter": "参数",
@@ -770,6 +783,8 @@
     "shadowSize": "已保留 {{megabytes}} MB",
     "shadowTakes": "{{count}} 条影子录音",
     "silence": "静音",
+    "slip": "素材起始位置",
+    "slipHint": "在不移动片段的前提下滑动其中的音频",
     "snap": "吸附",
     "snaps": {
       "bar": "小节",
@@ -824,6 +839,8 @@
     "transients": "查找击点",
     "truncated": "该乐句的音符多于编辑器所绘制的数量。它们都还在，也照常播放。",
     "velocity": "力度",
+    "warpBars": "素材长度（小节）",
+    "warpNone": "未设置",
     "waveform": "{{name}} 的波形"
   },
   "eula": {
@@ -900,6 +917,7 @@
     "browserBack": "后退；从文件夹最终回到分类。",
     "browserForward": "前进到你最后所在的文件夹。",
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
+    "centre": "在中间区显示{{region}}。{{chord}}",
     "chanceLane": "每个音符演奏的频率。把柱子往下拖，这个音符就会偶尔不响——而歌曲的同一小节始终听起来一样。",
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
     "deviationLane": "每个音符的力度可以偏离你画出的值多远。为零时不偏离。",
@@ -1060,11 +1078,13 @@
   "op": {
     "addClip": "添加片段",
     "addNotes": "添加音符",
+    "addPattern": "添加样式",
     "addTrack": "添加轨道",
     "editClip": "编辑片段",
     "editDeviceParam": "设备控件",
     "editLyrics": "歌词改动",
     "editNotes": "编辑音符",
+    "editPattern": "编辑样式",
     "editProject": "项目改动",
     "editSource": "编辑样式",
     "editTrack": "编辑轨道",
@@ -1074,6 +1094,7 @@
     "moveNotes": "移动音符",
     "removeClip": "删除片段",
     "removeNotes": "删除音符",
+    "removePattern": "删除样式",
     "removeTrack": "删除轨道",
     "reorderTracks": "重排轨道",
     "trimClip": "修剪片段"
@@ -1108,6 +1129,8 @@
     "none": "还没有样式。创建一个，来搭建可以放在任何地方的段落。",
     "open": "打开样式",
     "openRow": "编辑 {{name}}",
+    "place": "放置",
+    "placeRow": "将 {{name}} 放置在播放头处",
     "plays": "{{name}} 演奏什么",
     "reading": "正在读取样式…",
     "removeNamed": "删除 {{name}}",
@@ -1460,6 +1483,7 @@
       "editor": "显示或隐藏编辑器",
       "explorer": "显示或隐藏文件浏览器",
       "mixer": "显示或隐藏混音台",
+      "patterns": "在编曲与样式机架之间切换中间区",
       "room": "显示或隐藏房间"
     },
     "project": {
@@ -1492,6 +1516,7 @@
     "resize": "调整 {{region}} 大小"
   },
   "status": {
+    "clearXruns": "重置掉帧计数",
     "deviceStopped": "{{device}} 已停止。",
     "idle": "就绪。把指针移到任意位置，即可看到它的用途。",
     "label": "状态栏",
@@ -1571,8 +1596,12 @@
     "writing": "正在录音 — 丢失 {{dropped}} 个采样"
   },
   "updates": {
+    "askBody": "Wavelyne 每次打开时会向一个地址请求一个小文件，不会发送任何关于你、这台电脑或你的项目的信息。在你回答之前，它不会联系任何地方。你可以稍后在设置中更改。",
+    "askNo": "不用，我自己检查",
+    "askTitle": "在 Wavelyne 启动时检查更新吗？",
+    "askYes": "是，启动时检查",
     "atLaunch": "Wavelyne 启动时检查",
-    "atLaunchHint": "已关闭。打开后，每次启动 Wavelyne 会发出一次请求。其他一切都不会改变。",
+    "atLaunchHint": "打开后，每次启动 Wavelyne 会发出一次请求。其他一切都不会改变。",
     "check": "检查更新",
     "checking": "正在检查…",
     "current": "这已经是最新版本。",

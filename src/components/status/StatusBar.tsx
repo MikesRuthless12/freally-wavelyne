@@ -36,7 +36,9 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
+import logo from '../../assets/status/logo.gif';
+
+import { clearXruns, reopenDevice, useAudioStatus, watchAudio } from '../../state/audio';
 import { useStatusHint, useStatusRegion } from '../../state/status';
 
 export function StatusBar() {
@@ -65,6 +67,28 @@ export function StatusBar() {
       className="wavelyne-statusbar"
       data-fluid-row
     >
+      {/* ⛔⛔ **THE MARK, BOTTOM LEFT, TURNING FOR THE WHOLE SESSION.**
+
+          ▶ Owner, 2026-09-17: *"put it somewhere for my app like the bottom left
+          where the status bar is ... just have it replaying over and over"*, and
+          *"not at full size, make the gif a smaller size"*.
+
+          ⚠ **Decorative, so `aria-hidden`.** The application is already named in
+          the titlebar and in this footer's own `aria-label`; a screen reader
+          announcing a logo a third time is noise.
+
+          ⛔ **It is the first thing in the strip and it is `flex: none`** — the
+          status line beside it truncates, and a logo that shrank with it would
+          be a smear at narrow widths. */}
+      <img
+        src={logo}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="wavelyne-status-logo"
+        data-testid="status-logo"
+      />
+
       {/* ⚠ The region is its own element rather than being pasted into the
           sentence, so it can be styled apart and so a test can read either
           half without parsing a separator out of a translated string. */}
@@ -99,14 +123,35 @@ export function StatusBar() {
               {/* ⛔ Reported, never smoothed and never hidden at zero. A
                   producer needs to know an xrun count is 0 as much as they need
                   to know it is 40 — a readout that only appears when something
-                  is wrong is one nobody trusts when it is absent. */}
-              <span
+                  is wrong is one nobody trusts when it is absent.
+
+                  ⛔⛔ **AND IT CAN BE PUT BACK TO ZERO, WHICH IT COULD NOT.**
+
+                  ▶ Wiring review, 2026-09-17: `audio_clear_xruns` was
+                  declared, registered and handled, and nothing called it.
+                  ⛔ Which made this readout worth less the longer a session
+                  ran — a producer who changes the buffer size to fix dropouts
+                  needs to know whether the NEW setting drops anything, and a
+                  count accumulating since launch cannot tell them.
+
+                  ⚠ **A button, not a separate control beside it.** The number
+                  IS the affordance: there is nothing else a producer would want
+                  to do to a dropout count, and a second element in a status bar
+                  costs width every window has to find. */}
+              <button
+                type="button"
                 className="wavelyne-status-number"
                 data-hot={status.xruns > 0}
                 data-testid="status-xruns"
+                title={t('status.clearXruns')}
+                aria-label={t('status.clearXruns')}
+                data-hint={t('status.clearXruns')}
+                onClick={() => {
+                  void clearXruns();
+                }}
               >
                 {t('status.xruns', { count: status.xruns })}
-              </span>
+              </button>
             </>
           ) : (
             <>

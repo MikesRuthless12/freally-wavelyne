@@ -226,6 +226,22 @@ pub enum Reading {
 /// — see [`crate::exporting::Permille`] — and a caller that wants no bar passes
 /// [`crate::exporting::silent`].
 ///
+/// ⛔⛔ **`tail_frames` KEEPS PROCESSING AFTER THE LAST CLIP HAS ENDED.**
+///
+/// ▶ `ExportSettings::tail_seconds` — *"how much reverb to let ring past the
+/// end"* — was a field with no reader, so every export ended on the song's last
+/// frame and **cut every reverb and delay tail off mid-ring**. A producer hears
+/// that as the mix stopping dead, and it is the commonest complaint about an
+/// export in any DAW.
+///
+/// ⚠ The players have nothing left to give past the end, so these blocks are
+/// silence going INTO the device chains and whatever those chains are still
+/// ringing coming out. That is exactly what a tail is.
+///
+/// ⚠ Added BEFORE the length bound, so a mistyped tail cannot walk past
+/// [`MAX_SONG_FRAMES`] — `sanitised` already clamps it to
+/// [`crate::exporting::MAX_TAIL_SECONDS`], and this is the second lock.
+///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
 #[allow(clippy::too_many_arguments)]
@@ -239,12 +255,17 @@ pub fn render(
     sample_rate: u32,
     solo: Option<TrackId>,
     reading: Reading,
+    tail_frames: usize,
     report: crate::exporting::Permille<'_>,
 ) -> Result<Vec<f32>, BounceError> {
+    // ⚠ The song's own length decides `Empty`, not the length plus a tail: a
+    // project with no clips and a four-second tail is still an empty project,
+    // and four seconds of silence is not an export worth writing.
     let frames = song_frames(project, sample_rate);
     if frames == 0 {
         return Err(BounceError::Empty);
     }
+    let frames = frames.saturating_add(tail_frames);
     if frames > MAX_SONG_FRAMES {
         return Err(BounceError::TooLong {
             frames,
@@ -450,6 +471,12 @@ pub fn stems(
             sample_rate,
             None,
             Reading::Audible,
+            // ⚠ **No tail here.** `stems` is the session card's render — a
+            // shareable preview, not a delivery — and a card that ran on past
+            // the song would be padding every one of its stems with silence.
+            // The companion export is where `ExportSettings::tail_seconds`
+            // applies.
+            0,
             report,
         )?,
         sample_rate,
@@ -475,6 +502,8 @@ pub fn stems(
                 sample_rate,
                 Some(track.id),
                 Reading::Audible,
+                // ⚠ No tail, for the reason the mix above has none.
+                0,
                 report,
             )?,
             sample_rate,

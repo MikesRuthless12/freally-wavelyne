@@ -52,6 +52,45 @@ impl Biquad {
         self.set(alpha, 0.0, -alpha, 1.0 + alpha, -2.0 * cos, 1.0 - alpha);
     }
 
+    /// Low shelf — lifts or ducks everything below `freq` (TASK-202).
+    ///
+    /// ⚠ **RBJ's cookbook coefficients, the same source as [`Self::peaking`]
+    /// above.** A shelf and a peak that came from two derivations would not sum
+    /// to a flat response at 0 dB, and "every band at zero changes nothing" is
+    /// the one thing a producer will check first.
+    pub fn low_shelf(&mut self, freq: f32, gain_db: f32, sample_rate: f32) {
+        let a = (10.0f32).powf(gain_db / 40.0);
+        let w0 = 2.0 * PI * freq.clamp(10.0, sample_rate * 0.49) / sample_rate;
+        let (sin, cos) = (w0.sin(), w0.cos());
+        // ⚠ S = 1: the gentlest shelf that does not overshoot. A steeper slope
+        // rings, and a tone control that rings is one a producer fights.
+        let beta = a.sqrt() * sin;
+        self.set(
+            a * ((a + 1.0) - (a - 1.0) * cos + beta),
+            2.0 * a * ((a - 1.0) - (a + 1.0) * cos),
+            a * ((a + 1.0) - (a - 1.0) * cos - beta),
+            (a + 1.0) + (a - 1.0) * cos + beta,
+            -2.0 * ((a - 1.0) + (a + 1.0) * cos),
+            (a + 1.0) + (a - 1.0) * cos - beta,
+        );
+    }
+
+    /// High shelf — lifts or ducks everything above `freq` (TASK-202).
+    pub fn high_shelf(&mut self, freq: f32, gain_db: f32, sample_rate: f32) {
+        let a = (10.0f32).powf(gain_db / 40.0);
+        let w0 = 2.0 * PI * freq.clamp(10.0, sample_rate * 0.49) / sample_rate;
+        let (sin, cos) = (w0.sin(), w0.cos());
+        let beta = a.sqrt() * sin;
+        self.set(
+            a * ((a + 1.0) + (a - 1.0) * cos + beta),
+            -2.0 * a * ((a - 1.0) + (a + 1.0) * cos),
+            a * ((a + 1.0) + (a - 1.0) * cos - beta),
+            (a + 1.0) - (a - 1.0) * cos + beta,
+            2.0 * ((a - 1.0) - (a + 1.0) * cos),
+            (a + 1.0) - (a - 1.0) * cos - beta,
+        );
+    }
+
     /// Peaking EQ — used to place body resonances on top of a signal.
     pub fn peaking(&mut self, freq: f32, q: f32, gain_db: f32, sample_rate: f32) {
         let a = (10.0f32).powf(gain_db / 40.0);

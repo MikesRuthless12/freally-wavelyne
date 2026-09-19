@@ -193,11 +193,103 @@ for (const name of roster) {
   seen.add(name);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ THE THIRD DIRECTION: REGISTERED, AND CALLED BY NOTHING
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * ⛔⛔ **A COMMAND THE PAGE NEVER CALLS IS THE SAME DEFECT FROM THE OTHER END.**
+ *
+ * ▶ Wiring review, 2026-09-17. The two checks above catch a command that is
+ * *declared and not registered* and one that is *registered and not declared*.
+ * ⛔ Neither can see the third case, which is the one the review actually found
+ * **seven times**: a command that is declared, registered, handled, tested —
+ * and that **no line in `src/` ever invokes**.
+ *
+ * ▶ Three of the seven were a second recording path (`record_start`,
+ * `record_stop`, `transport_record`) duplicating ordering logic that
+ * `transport_toggle_record` now owns; two were missing CONTROLS rather than dead
+ * code (`audio_clear_xruns` showed an xrun count with no way to reset it;
+ * `device_close_editor` meant a hosted plugin's window could be opened and never
+ * closed); and two were superseded by the meter snapshot.
+ *
+ * ⚠ **This is the defect this project has recorded more than any other**, and
+ * until now the gate could only see half of it.
+ *
+ * # ⛔ WHY IT IS A LIST WITH REASONS AND NOT AN ALLOWANCE
+ *
+ * A command may legitimately have no caller in `src/`: it can be invoked from
+ * another Rust command, from a sidecar, or from a window that does not exist
+ * yet. ▶ Every one of those is a DECISION, and a decision belongs in writing
+ * beside the thing it is about. An empty exemption list would make this gate
+ * unusable; an undocumented one would make it meaningless.
+ */
+const CALLED_ONLY_BY_RUST = {
+  // ⚠ Answered by the page rather than asked of it — Tauri's own lifecycle.
+  splash_finished: 'the splash window calls it from its own bundle, not from src/',
+};
+
+/**
+ * Every command name the page actually invokes.
+ *
+ * ⚠ **The string, not the identifier.** `callBackend('mixer_state')` and
+ * `callBackendResult('mixer_state')` are the two doors, and both take the name
+ * as a literal — so a quoted-string scan over `src/` is exactly the set the page
+ * can reach. ⛔ Scanning for the bare identifier would match a comment and a
+ * doc-string, which is the failure `[[ronin-gates-that-match-their-own-text]]`
+ * records.
+ */
+function invokedFromThePage() {
+  const found = new Set();
+  for (const file of walk(join(ROOT, 'src'), { match: /\.(ts|tsx)$/ })) {
+    // ⚠ Tests are excluded deliberately: a mock that names a command is not a
+    // caller, and a command kept alive only by its own test is exactly the
+    // dead mechanism this is looking for.
+    if (/\.(test|spec)\.tsx?$/.test(file)) continue;
+    const text = readFileSync(file, 'utf8');
+    for (const match of text.matchAll(
+      /callBackend(?:Result)?\s*(?:<[^>]*>)?\s*\(\s*'([a-z0-9_]+)'/g,
+    )) {
+      found.add(match[1]);
+    }
+    // ⚠ A handful of call sites pass the name through a variable or a template.
+    // Those are matched as plain quoted snake_case tokens, which over-collects
+    // slightly — and over-collecting is the safe direction here: it can only
+    // hide a dead command, never invent one, and the alternative is a gate that
+    // fails on a legitimate call it could not see.
+    for (const match of text.matchAll(/'([a-z][a-z0-9]*(?:_[a-z0-9]+)+)'/g)) {
+      found.add(match[1]);
+    }
+  }
+  return found;
+}
+
+const invoked = invokedFromThePage();
+if (invoked.size < 40) {
+  process.stderr.write(
+    `⛔ ONLY ${invoked.size} COMMAND NAMES WERE FOUND IN src/, EXPECTED FAR MORE.\n` +
+      '   The scan has broken, and a gate that found nothing must not report a clean sweep.\n',
+  );
+  process.exit(1);
+}
+
+for (const name of roster) {
+  if (invoked.has(name)) continue;
+  if (Object.hasOwn(CALLED_ONLY_BY_RUST, name)) continue;
+  problems.push({
+    category: 'uncalled',
+    detail:
+      `${name} — registered, and no line in src/ invokes it. Either give it the control ` +
+      'it is missing, delete it, or add it to CALLED_ONLY_BY_RUST with the reason.',
+  });
+}
+
 const TITLES = {
   unregistered:
     '⛔⛔ DECLARED BUT NEVER REGISTERED — invisible to the page, with no error anywhere',
   phantom: '⛔ IN THE ROSTER BUT NEVER DECLARED — a name that outlived its function',
   duplicate: '⚠ LISTED TWICE',
+  uncalled: '⛔⛔ REGISTERED BUT CALLED BY NOTHING — a feature the page cannot reach',
 };
 
 if (problems.length === 0) {

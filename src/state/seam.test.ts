@@ -84,7 +84,7 @@ function view(name: string): ArrangementView {
     loopSpan: { start: 0, end: 0, enabled: false },
     markers: [],
     settings: {
-      snapTicks: 240,
+      snap: 'sixteenth',
       metronome: false,
       scale: { root: 0, kind: 'major' },
       scaleLock: false,

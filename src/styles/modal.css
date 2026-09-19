@@ -510,6 +510,22 @@
  * ⚠ It is a `<p>` and React escapes it. There is deliberately no markdown
  * renderer anywhere near this string.
  * ────────────────────────────────────────────────────────────────── */
+/*
+ * ⛔ **THE LAUNCH UPDATE DIALOG.**
+ *
+ * ⚠ `.wavelyne-modal`'s 900x620 is right for Settings and far too big for a
+ * question with two buttons -- it would open a near-full-screen panel over the
+ * arrangement to say one version number. ▶ `height: auto` so it is as tall as
+ * what it holds, and the notes keep their own `max-height` and scroll.
+ */
+.wavelyne-update-prompt {
+  width: min(520px, 100%);
+  height: auto;
+  max-height: min(620px, 100%);
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
 .wavelyne-update-notes {
   margin: 0;
   max-height: 12rem;

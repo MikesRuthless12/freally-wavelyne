@@ -167,3 +167,110 @@ describe('a producer-defined group in the rack', () => {
     expect(screen.queryByTestId('device-groupbar-1')).toBeNull();
   });
 });
+
+// ── RENAMING A GROUP, WHICH NOTHING COULD DO ─────────────────────────────────
+
+/**
+ * ⛔⛔ **EVERY GROUP WAS CALLED *NEW GROUP*, FOR EVER.**
+ *
+ * ▶ Wiring review, 2026-09-17. `renameGroup` exists in `state/plugins.ts` and
+ * reaches `device_group_rename`, which is registered in `invoke_handler!` and
+ * handled. ⛔ **Nothing called it.** `DeviceRack` imported `groupDevices`,
+ * `ungroupDevices`, `setGroupEnabled` and `setGroupCollapsed`, and not this one
+ * — so a producer with three groups on a track had three identical headers and
+ * no way to tell them apart.
+ *
+ * ⚠ **Double-click to a field, Enter or blur commits, Escape puts it back** —
+ * the same idiom `TrackHeader` uses for a track name, because a producer who
+ * learns it once should not have to learn it twice.
+ */
+describe('renaming a group', () => {
+  it('⛔⛔ commits the new name to the seam', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.doubleClick(screen.getByTestId('group-name-1'));
+    const field = screen.getByTestId('group-rename-1');
+    fireEvent.change(field, { target: { value: 'Drum bus' } });
+    fireEvent.blur(field);
+
+    const asked = vi
+      .mocked(callBackend)
+      .mock.calls.find(([command]) => command === 'device_group_rename')?.[1];
+    expect(asked, 'renaming a group reached no backend at all').toBeDefined();
+    expect(asked?.group).toBe(1);
+    expect(asked?.name).toBe('Drum bus');
+  });
+
+  it('⚠ opens no field until it is double-clicked', () => {
+    // ⚠ A rack of forty devices with an editable field in every group header is
+    // forty tab stops a producer did not ask for.
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+    expect(screen.queryByTestId('group-rename-1')).toBeNull();
+    expect(screen.getByTestId('group-name-1')).toBeTruthy();
+  });
+
+  it('⛔ Escape puts the old name back and sends nothing', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.doubleClick(screen.getByTestId('group-name-1'));
+    const field = screen.getByTestId('group-rename-1');
+    fireEvent.change(field, { target: { value: 'Half typed' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    fireEvent.blur(field);
+
+    expect(
+      vi.mocked(callBackend).mock.calls.find(([command]) => command === 'device_group_rename'),
+      'Escape sent the half-typed name anyway',
+    ).toBeUndefined();
+  });
+
+  /**
+   * ⚠ **An empty name is refused, and so is the one it already had.**
+   *
+   * ⛔ A group called nothing is a header with no label; a rename to the same
+   * string is a round trip and an undo step for no change.
+   */
+  it('⚠ sends nothing for an empty name or an unchanged one', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.doubleClick(screen.getByTestId('group-name-1'));
+    fireEvent.change(screen.getByTestId('group-rename-1'), { target: { value: '   ' } });
+    fireEvent.blur(screen.getByTestId('group-rename-1'));
+
+    fireEvent.doubleClick(screen.getByTestId('group-name-1'));
+    fireEvent.change(screen.getByTestId('group-rename-1'), { target: { value: 'Group 1' } });
+    fireEvent.blur(screen.getByTestId('group-rename-1'));
+
+    expect(
+      vi.mocked(callBackend).mock.calls.filter(([command]) => command === 'device_group_rename'),
+    ).toEqual([]);
+  });
+
+  /**
+   * ⚠ **A key pressed in the field does not reach the shortcut dispatcher.**
+   *
+   * ⛔ `useShortcuts` binds bare keys — `B` for the blade, `Space` for the
+   * transport, `P` for the pencil. Without `stopPropagation` a producer typing
+   * *Bass bus* starts the transport and switches tool twice on the way.
+   */
+  it('⛔ keeps the typed keys out of the shortcut dispatcher', () => {
+    rack([group(1)], [card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+
+    fireEvent.doubleClick(screen.getByTestId('group-name-1'));
+    const field = screen.getByTestId('group-rename-1');
+    let reached = 0;
+    const listener = () => {
+      reached += 1;
+    };
+    window.addEventListener('keydown', listener);
+    fireEvent.keyDown(field, { key: 'B' });
+    window.removeEventListener('keydown', listener);
+
+    expect(reached, 'a key typed into the name reached the window').toBe(0);
+  });
+});

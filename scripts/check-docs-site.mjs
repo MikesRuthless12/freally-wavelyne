@@ -498,6 +498,63 @@ if (wouldPublish.length === 0) {
   }
 }
 
+// ── 8. nothing on this site is downloadable yet ─────────────────────────────
+
+/**
+ * ⛔⛔ **CHARTER RULE 5, MADE INTO A CHECK RATHER THAN A PROMISE.**
+ *
+ * ▶ TASK-154 is the one rung that flips this, and the owner's standing
+ * instruction (2026-09-16) is that they publish the downloads themselves, by
+ * hand, after their own testing -- not a workflow and not a build script.
+ *
+ * ⚠ **`download.html` already says so in words** -- *"There is nothing to
+ * download yet, and that is on purpose"* -- and words are exactly what drifts.
+ * A single `<a href>` added to a per-platform card is all it takes for the page
+ * to contradict its own first paragraph, and the site is published from `main`
+ * by GitHub Pages, so that mistake is public the moment it is pushed.
+ *
+ * ⛔ **`href`, deliberately, where section 1 checks `src`.** Here a link IS the
+ * thing being forbidden. ⚠ Which is why this reads attribute values and not
+ * page text: `changelog.html` discusses `wavelyne-hostproc.exe` in prose, and
+ * that is a sentence about a bug rather than an offer to download anything.
+ *
+ * ▶ **To lift it:** set `DOWNLOADS_ARE_LIVE` to `true`, in the same commit
+ * that adds the links. That is TASK-154, and it is one edit in one place rather
+ * than the absence of a check nobody notices.
+ */
+const DOWNLOADS_ARE_LIVE = false;
+
+/** ⚠ Compound extensions first -- `.tar.gz` must not be read as `.gz`. */
+const INSTALLER =
+  /\.(msi\.zip|nsis\.zip|app\.tar\.gz|tar\.gz|AppImage|msi|exe|dmg|deb|rpm)(\?|#|$)/i;
+
+if (!DOWNLOADS_ARE_LIVE) {
+  for (const [name, source] of Object.entries(html)) {
+    for (const match of source.matchAll(/\bhref\s*=\s*"([^"]+)"/g)) {
+      const href = match[1];
+
+      // ⛔ A release asset, however it is spelt -- `/releases/download/...`,
+      // `/releases/latest/download/...`, or the updater manifest itself.
+      if (/\/releases\/(latest\/)?download\//i.test(href) || /\blatest\.json(\?|#|$)/i.test(href)) {
+        fail(
+          `⛔⛔ ${name} links to a release asset: ${href}. Charter rule 5 -- nothing on ` +
+            'this site is downloadable before TASK-154. Flip DOWNLOADS_ARE_LIVE in ' +
+            'scripts/check-docs-site.mjs in the same commit that publishes them.',
+        );
+        continue;
+      }
+
+      if (INSTALLER.test(href)) {
+        fail(
+          `⛔⛔ ${name} links to an installer: ${href}. Charter rule 5 -- nothing on ` +
+            'this site is downloadable before TASK-154. Flip DOWNLOADS_ARE_LIVE in ' +
+            'scripts/check-docs-site.mjs in the same commit that publishes them.',
+        );
+      }
+    }
+  }
+}
+
 // ── report ──────────────────────────────────────────────────────────────────
 
 if (problems.length === 0) {

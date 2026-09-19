@@ -82,6 +82,26 @@ export async function reopenDevice(): Promise<void> {
 }
 
 /** ⚠ Tests only. */
+/**
+ * ⛔⛔ **PUT THE DROPOUT COUNT BACK TO ZERO.**
+ *
+ * ▶ Wiring review, 2026-09-17. `audio_clear_xruns` was declared, registered
+ * and handled, and **nothing called it**: the status bar showed the count — and
+ * shows it *"never smoothed and never hidden at zero"*, deliberately — with no
+ * way to reset it.
+ *
+ * ⛔ **Which made the readout worth less the longer a session ran.** A producer
+ * who changes a buffer size to fix dropouts needs to know whether the NEW
+ * setting drops anything, and a count that has been accumulating since the
+ * application opened cannot tell them. Zeroing it is the whole gesture.
+ *
+ * ⚠ It does not pretend nothing happened: the engine keeps its own history and
+ * this only moves the mark the readout counts from.
+ */
+export async function clearXruns(): Promise<void> {
+  await callBackend('audio_clear_xruns');
+}
+
 export function resetAudioForTest(): void {
   useAudioStatus.setState({ status: null });
   if (timer !== undefined) clearInterval(timer);

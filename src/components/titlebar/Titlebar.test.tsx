@@ -106,28 +106,48 @@ describe('the titlebar', () => {
     expect(commands()).toEqual([]);
   });
 
-  it('names the product AND the build, in the bar', () => {
+  it('names the product AND the build, on the turning mark', () => {
     render(<Titlebar />);
-    // ⛔ **The version is part of the identity now**, and the assertion is a
-    // shape rather than a literal: hard-coding `0.0.1` here makes the release
-    // that bumps the version fail a titlebar test, and the obvious fix is to
-    // edit the number — which teaches nobody anything and finds nothing.
-    expect(screen.getByTestId('app-name')).toHaveTextContent(/^Freally Wavelyne v\d+\.\d+\.\d+/);
+    // ⛔ **The version is part of the identity**, and the assertion is a shape
+    // rather than a literal: hard-coding a number here makes the release that
+    // bumps the version fail a titlebar test, and the obvious fix is to edit
+    // the number — which teaches nobody anything and finds nothing.
+    //
+    // ▶ Read off the mark's `aria-label`, because the visible text is eleven
+    // stacked copies of it and `toHaveTextContent` would match all eleven.
+    expect(screen.getByTestId('spinning-wordmark')).toHaveAttribute(
+      'aria-label',
+      expect.stringMatching(/^Freally Wavelyne v\d+\.\d+\.\d+/),
+    );
+  });
+
+  it('⛔⛔ spins the version WITH the name, as one object', () => {
+    // ▶ Owner, 2026-09-16: *"the v1.0.0RC needs to be spinning with it"*. A
+    // version parked beside the mark would satisfy a text assertion and be the
+    // wrong thing on screen, so this asserts it is INSIDE the turning element.
+    render(<Titlebar />);
+    const mark = screen.getByTestId('spinning-wordmark');
+    // ⚠ The name and the version are ADJACENT elements, so `textContent`
+    // runs them together with no space — asserting a space here passes only
+    // by accident of whitespace in the JSX.
+    expect(mark.textContent).toContain('Freally Wavelyne');
+    expect(mark.querySelector('.wavelyne-wordmark__version')?.textContent).toMatch(
+      /^v\d+\.\d+\.\d+/,
+    );
+    // ⛔ And nowhere else in the bar. The left-hand copy was removed on the
+    // same instruction; a second one would be two statements of one fact.
+    expect(screen.queryByTestId('app-name')).toBeNull();
+    expect(screen.queryByTestId('app-tagline')).toBeNull();
   });
 
   it('⛔ shows a real version with no backend behind it', () => {
     // ⛔ `hasBackend` is stubbed `false` in this file, which is the browser and
     // the Playwright case. Without the build-time fallback the bar reads
-    // "Freally Wavelyne vundefined" in `vite dev` and in every e2e screenshot —
-    // two of the three places this application is ever looked at.
+    // "vundefined" in `vite dev` and in every e2e screenshot — two of the three
+    // places this application is ever looked at.
     render(<Titlebar />);
-    expect(screen.getByTestId('app-name')).not.toHaveTextContent('undefined');
-  });
-
-  it('carries the tagline beside it', () => {
-    render(<Titlebar />);
-    expect(screen.getByTestId('app-tagline')).toHaveTextContent(
-      'Four producers. One session. No master.',
+    expect(screen.getByTestId('spinning-wordmark').getAttribute('aria-label')).not.toContain(
+      'undefined',
     );
   });
 

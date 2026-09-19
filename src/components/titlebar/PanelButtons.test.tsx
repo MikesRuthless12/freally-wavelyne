@@ -26,7 +26,9 @@ import {
 
 import { PanelButtons } from './PanelButtons';
 
-const pressedOf = (id: PanelId): string | null =>
+// ⚠ `arrangement` is a button in this row without being a `PanelId`: it is a
+// centre VIEW, not a hideable region. See `CENTRE_VIEWS`.
+const pressedOf = (id: PanelId | 'arrangement'): string | null =>
   screen.getByTestId(`panel-button-${id}`).getAttribute('aria-pressed');
 
 beforeEach(async () => {
@@ -38,15 +40,24 @@ describe('the panel button row', () => {
   it('draws one button per region, in the shortcut order', () => {
     render(<PanelButtons />);
     const buttons = screen.getAllByRole('button');
-    // ⚠ The five regions **plus Settings**, which is a modal rather than a
-    // region and shares the row because it is the sixth thing a user reaches
-    // for. Its `aria-pressed` means "the modal is open".
-    expect(buttons).toHaveLength(PANELS.length + 1);
-    // ⚠ The row's order and `Mod+1…5` are the same sequence, and that is the
-    // whole reason the numbers are learnable. A reorder that breaks it should
-    // be a decision, not a diff nobody noticed.
+    // ⛔⛔ **THE ROW IS THE CENTRE'S TWO VIEWS, THEN THE HIDEABLE REGIONS,
+    // THEN SETTINGS.** ▶ Owner, 2026-09-16: the rack stopped being a region
+    // you hide and became one of two views that replace each other in the
+    // centre, so it is drawn by the pair at the front rather than by `PANELS`.
+    //
+    // ⚠ Settings is a modal rather than a region and shares the row because
+    // it is the last thing a user reaches for. Its `aria-pressed` means "the
+    // modal is open".
+    //
+    // ⚠ The remaining regions keep their order, and `Mod+1…5` with it — that
+    // is the whole reason the numbers are learnable, so a reorder should be a
+    // decision rather than a diff nobody noticed.
+    const hideable = PANELS.filter((panel) => panel.id !== 'patterns');
+    expect(buttons).toHaveLength(hideable.length + 3);
     expect(buttons.map((button) => button.getAttribute('data-testid'))).toEqual([
-      ...PANELS.map((panel) => `panel-button-${panel.id}`),
+      'panel-button-arrangement',
+      'panel-button-patterns',
+      ...hideable.map((panel) => `panel-button-${panel.id}`),
       'panel-button-settings',
     ]);
   });
@@ -66,9 +77,13 @@ describe('the panel button row', () => {
 
   it('reports each region’s real visibility through aria-pressed', () => {
     render(<PanelButtons />);
-    for (const panel of PANELS) {
+    for (const panel of PANELS.filter((one) => one.id !== 'patterns')) {
       expect(pressedOf(panel.id), panel.id).toBe(String(DEFAULTS.panels[panel.id]));
     }
+    // ⛔ **The two view buttons report the CENTRE, not a panel flag.** Exactly
+    // one is lit, always — there is no state in which the centre is empty.
+    expect(pressedOf('arrangement')).toBe(String(DEFAULTS.centreView === 'arrangement'));
+    expect(pressedOf('patterns')).toBe(String(DEFAULTS.centreView === 'patterns'));
   });
 
   it('follows the region when something else changes it', () => {

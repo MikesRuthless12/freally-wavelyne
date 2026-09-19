@@ -588,9 +588,13 @@
     "clearClip": "Übersteuerungsanzeige von {{channel}} zurücksetzen"
   },
   "convert": {
+    "clearComp": "Comp unter diesem Clip löschen",
+    "clipMute": "Diesen Clip stummschalten",
+    "clipUnmute": "Stummschaltung aufheben",
     "effects": "Effekte: {{effects}}",
     "heard": "{{count}} Noten gefunden",
     "hearing": "Noten werden gesucht…",
+    "makeUnique": "Eigenständig machen ({{count}} Platzierungen)",
     "menu": "Clip-Aktionen",
     "percent": "{{percent}} %",
     "reading": "Clip wird gelesen…",
@@ -621,6 +625,7 @@
     "chainRecall": "Kette laden",
     "chainSave": "Kette speichern",
     "chainSaveConfirm": "Speichern",
+    "closeEditor": "Fenster dieses Plugins schließen",
     "collapse": "Einklappen",
     "curveFor": "Kurve von {{name}}",
     "curveRange": "±{{range}} dB",
@@ -664,6 +669,7 @@
     "reloadWhy": "Startet das Plug-in neu und behält alle Einstellungen.",
     "remove": "Entfernen",
     "removeWhy": "Nimmt das Gerät von der Spur. Ein Rückgängig holt es mit allen Einstellungen zurück.",
+    "renameGroup": "Diese Gruppe umbenennen",
     "switchOff": "Ausschalten",
     "switchOn": "Einschalten",
     "ungroup": "Gruppierung aufheben"
@@ -694,6 +700,7 @@
       "modWheel": "Modulationsrad"
     },
     "ccLane": "Controller-Spur {{controller}}",
+    "ccNotPlayed": "Noch nicht hörbar — wird gezeichnet und gespeichert, aber von keinem Instrument gelesen",
     "ccNumbered": "CC {{controller}}",
     "chance": "Wahrscheinlichkeit",
     "chokeGroup": "Choke-Gruppe",
@@ -711,6 +718,7 @@
     "clearAutomation": "Kurve löschen",
     "clearEnvelope": "Hüllkurve löschen",
     "clearLane": "Diese Spur löschen",
+    "clipGain": "Clip-Pegel",
     "compNoTrack": "Wähle eine Spur, um ihre Takes zu sehen.",
     "deleteTake": "Take löschen",
     "deleteTakeConfirm": "Nur so geht ein Take je verloren. Wirklich löschen?",
@@ -718,6 +726,10 @@
     "detachKata": "Ablösen",
     "deviation": "Anschlagsbereich",
     "drumKit": "Drumkit",
+    "fitOff": "Aus",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (noch nicht gebaut)",
+    "fitTempo": "An Tempo anpassen",
     "fold": "Auf Tonleiter falten",
     "foldVoices": "Nur genutzte Stimmen",
     "ghostClip": "{{clip}} — auf {{track}}",
@@ -752,6 +764,7 @@
       "phrygian": "Phrygisch"
     },
     "muteVoice": "Diese Stimme stummschalten",
+    "noRepitch": "Ein umgekehrter oder wiederholter Clip kann dem Tempo noch nicht folgen.",
     "normalize": "Normalisieren",
     "nothingOpen": "Doppelklicke im Arrangement auf einen Clip, um seinen Inhalt zu bearbeiten.",
     "parameter": "Parameter",
@@ -773,6 +786,8 @@
     "shadowSize": "{{megabytes}} MB behalten",
     "shadowTakes": "{{count}} Schatten-Takes",
     "silence": "Stummschalten",
+    "slip": "Material beginnt bei",
+    "slipHint": "Verschiebt das Audio im Clip, ohne den Clip zu bewegen",
     "snap": "Raster",
     "snaps": {
       "bar": "Takt",
@@ -827,6 +842,8 @@
     "transients": "Schläge finden",
     "truncated": "Dieses Pattern hat mehr Noten, als der Editor zeichnet. Es ist alles da und klingt weiterhin.",
     "velocity": "Anschlagstärke",
+    "warpBars": "Material ist so viele Takte lang",
+    "warpNone": "Nicht gesetzt",
     "waveform": "Wellenform von {{name}}"
   },
   "eula": {
@@ -903,6 +920,7 @@
     "browserBack": "Geht zurück, aus einem Ordner schließlich zu den Kategorien.",
     "browserForward": "Geht vorwärts in den zuletzt geöffneten Ordner.",
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
+    "centre": "Die Mitte mit {{region}} füllen. {{chord}}",
     "chanceLane": "Wie oft jede Note klingt. Zieh einen Balken herunter, und die Note schweigt manchmal — derselbe Takt des Songs klingt dabei immer gleich.",
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "deviationLane": "Wie weit die Anschlagstärke einer Note von der gezeichneten abweichen darf. Bei null weicht nichts ab.",
@@ -1063,11 +1081,13 @@
   "op": {
     "addClip": "Clip hinzufügen",
     "addNotes": "Noten hinzufügen",
+    "addPattern": "Pattern hinzufügen",
     "addTrack": "Spur hinzufügen",
     "editClip": "Clip ändern",
     "editDeviceParam": "Änderung am Regler",
     "editLyrics": "Textänderung",
     "editNotes": "Noten ändern",
+    "editPattern": "Pattern ändern",
     "editProject": "Projekt ändern",
     "editSource": "Pattern ändern",
     "editTrack": "Spur ändern",
@@ -1077,6 +1097,7 @@
     "moveNotes": "Noten verschieben",
     "removeClip": "Clip entfernen",
     "removeNotes": "Noten entfernen",
+    "removePattern": "Pattern entfernen",
     "removeTrack": "Spur entfernen",
     "reorderTracks": "Spuren umsortieren",
     "trimClip": "Clip kürzen"
@@ -1111,6 +1132,8 @@
     "none": "Noch keine Patterns. Erstelle eines, um einen Part zu bauen, den du überall platzieren kannst.",
     "open": "Pattern öffnen",
     "openRow": "{{name}} bearbeiten",
+    "place": "Platzieren",
+    "placeRow": "{{name}} am Abspielkopf platzieren",
     "plays": "Was {{name}} spielt",
     "reading": "Patterns werden gelesen …",
     "removeNamed": "{{name}} löschen",
@@ -1465,6 +1488,7 @@
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",
       "mixer": "Mischpult ein- oder ausblenden",
+      "patterns": "Mitte zwischen Arrangement und Pattern-Rack umschalten",
       "room": "Raum ein- oder ausblenden"
     },
     "project": {
@@ -1497,6 +1521,7 @@
     "resize": "{{region}} in der Größe ändern"
   },
   "status": {
+    "clearXruns": "Aussetzer-Zähler zurücksetzen",
     "deviceStopped": "{{device}} hat gestoppt.",
     "idle": "Bereit. Zeigen Sie auf etwas, um zu sehen, was es tut.",
     "label": "Statusleiste",
@@ -1578,8 +1603,12 @@
     "writing": "Aufnahme läuft — {{dropped}} Samples verloren"
   },
   "updates": {
+    "askBody": "Wavelyne würde bei jedem Start eine Adresse nach einer kleinen Datei fragen und nichts über dich, diesen Rechner oder deine Projekte senden. Bis du antwortest, wird nichts kontaktiert. Du kannst das später in den Einstellungen ändern.",
+    "askNo": "Nein, ich sehe selbst nach",
+    "askTitle": "Beim Start von Wavelyne nach Updates suchen?",
+    "askYes": "Ja, beim Start suchen",
     "atLaunch": "Beim Start von Wavelyne prüfen",
-    "atLaunchHint": "Aus. Ist dies an, wird bei jedem Start von Wavelyne eine Anfrage gestellt. Sonst ändert sich nichts.",
+    "atLaunchHint": "Ist dies an, wird bei jedem Start von Wavelyne eine Anfrage gestellt. Sonst ändert sich nichts.",
     "check": "Nach Updates suchen",
     "checking": "Wird geprüft …",
     "current": "Dies ist die neueste Version.",

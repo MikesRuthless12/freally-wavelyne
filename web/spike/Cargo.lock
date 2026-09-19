@@ -22,7 +22,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-factory",
  "wavelyne-synth",
@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-factory"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "wavelyne-synth",
  "serde",
@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-synth"
-version = "0.5.5"
+version = "1.0.0-rc"
 dependencies = [
  "serde",
  "serde_json",

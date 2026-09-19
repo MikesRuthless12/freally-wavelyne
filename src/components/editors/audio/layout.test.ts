@@ -44,6 +44,10 @@ function clip(over: Partial<AudioEditorView> = {}): AudioEditorView {
     normalized: false,
     gainPoints: [],
     dcOffset: 0,
+    // ⚠ Unwarped and repitchable, which is what a dropped clip is.
+    stretch: 'off',
+    warpBars: 0,
+    canRepitch: true,
     ...over,
   };
 }

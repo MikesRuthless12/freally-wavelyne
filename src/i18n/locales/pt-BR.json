@@ -589,9 +589,13 @@
     "clearClip": "Limpar o indicador de clipe de {{channel}}"
   },
   "convert": {
+    "clearComp": "Limpar o comp sob este clipe",
+    "clipMute": "Silenciar este clipe",
+    "clipUnmute": "Reativar este clipe",
     "effects": "Efeitos: {{effects}}",
     "heard": "{{count}} notas encontradas",
     "hearing": "Procurando as notas…",
+    "makeUnique": "Tornar único ({{count}} colocações)",
     "menu": "Ações do clipe",
     "percent": "{{percent}}%",
     "reading": "Lendo o clipe…",
@@ -622,6 +626,7 @@
     "chainRecall": "Carregar cadeia",
     "chainSave": "Salvar cadeia",
     "chainSaveConfirm": "Salvar",
+    "closeEditor": "Fechar a janela deste plugin",
     "collapse": "Recolher",
     "curveFor": "Curva de {{name}}",
     "curveRange": "±{{range}} dB",
@@ -666,6 +671,7 @@
     "reloadWhy": "Inicia o plug-in de novo, mantendo tudo o que você ajustou.",
     "remove": "Remover",
     "removeWhy": "Tira o dispositivo da faixa. Um desfazer traz tudo de volta como você havia ajustado.",
+    "renameGroup": "Renomear este grupo",
     "switchOff": "Desligar",
     "switchOn": "Ligar",
     "ungroup": "Desagrupar"
@@ -697,6 +703,7 @@
       "modWheel": "Roda de modulação"
     },
     "ccLane": "Faixa de controlador {{controller}}",
+    "ccNotPlayed": "Ainda não soa — é desenhado e salvo, e nenhum instrumento o lê",
     "ccNumbered": "CC {{controller}}",
     "chance": "Probabilidade",
     "chokeGroup": "Grupo de corte",
@@ -714,6 +721,7 @@
     "clearAutomation": "Apagar a curva",
     "clearEnvelope": "Apagar o envelope",
     "clearLane": "Apagar esta faixa",
+    "clipGain": "Ganho do clipe",
     "compNoTrack": "Selecione uma faixa para ver seus takes.",
     "deleteTake": "Excluir take",
     "deleteTakeConfirm": "Esta é a única forma de perder um take. Excluir?",
@@ -721,6 +729,10 @@
     "detachKata": "Desvincular",
     "deviation": "Faixa de velocity",
     "drumKit": "Bateria",
+    "fitOff": "Desligado",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (ainda não implementado)",
+    "fitTempo": "Ajustar ao andamento",
     "fold": "Dobrar na escala",
     "foldVoices": "Apenas as vozes usadas",
     "ghostClip": "{{clip}} — em {{track}}",
@@ -755,6 +767,7 @@
       "phrygian": "Frígia"
     },
     "muteVoice": "Silenciar esta voz",
+    "noRepitch": "Um clipe invertido ou repetido ainda não pode seguir o andamento.",
     "normalize": "Normalizar",
     "nothingOpen": "Clique duas vezes em um clipe do arranjo para editar o conteúdo dele.",
     "parameter": "Parâmetro",
@@ -776,6 +789,8 @@
     "shadowSize": "{{megabytes}} MB guardados",
     "shadowTakes": "{{count}} takes na sombra",
     "silence": "Silenciar",
+    "slip": "O material começa em",
+    "slipHint": "Desliza o áudio dentro do clipe sem mover o clipe",
     "snap": "Encaixe",
     "snaps": {
       "bar": "Compasso",
@@ -830,6 +845,8 @@
     "transients": "Encontrar batidas",
     "truncated": "Este padrão tem mais notas do que o editor desenha. Tudo continua lá e continua tocando.",
     "velocity": "Velocidade",
+    "warpBars": "O material dura estes compassos",
+    "warpNone": "Não definido",
     "waveform": "Forma de onda de {{name}}"
   },
   "eula": {
@@ -906,6 +923,7 @@
     "browserBack": "Volta atrás, e de uma pasta até as categorias.",
     "browserForward": "Avança para a última pasta em que você esteve.",
     "ccLane": "Desenhe uma curva de controlador sobre a frase. Uma passada é um desfazer.",
+    "centre": "Preencher o centro com {{region}}. {{chord}}",
     "chanceLane": "Com que frequência cada nota toca. Puxe uma barra para baixo e a nota passa a calar às vezes — e o mesmo compasso da música soa sempre igual.",
     "comp": "Arraste sobre um take para escolhê-lo nesses compassos. Nada é aparado e um desfazer reverte a escolha.",
     "deviationLane": "O quanto a velocity de cada nota pode se afastar da que você desenhou. Em zero não se afasta.",
@@ -1066,11 +1084,13 @@
   "op": {
     "addClip": "Adicionar clipe",
     "addNotes": "Adicionar notas",
+    "addPattern": "Adicionar padrão",
     "addTrack": "Adicionar faixa",
     "editClip": "Editar clipe",
     "editDeviceParam": "Controle de dispositivo",
     "editLyrics": "Mudança de letra",
     "editNotes": "Editar notas",
+    "editPattern": "Editar padrão",
     "editProject": "Mudança de projeto",
     "editSource": "Editar padrão",
     "editTrack": "Editar faixa",
@@ -1080,6 +1100,7 @@
     "moveNotes": "Mover notas",
     "removeClip": "Remover clipe",
     "removeNotes": "Remover notas",
+    "removePattern": "Remover padrão",
     "removeTrack": "Remover faixa",
     "reorderTracks": "Reordenar faixas",
     "trimClip": "Aparar clipe"
@@ -1114,6 +1135,8 @@
     "none": "Ainda sem padrões. Crie um para montar uma parte que você pode colocar em qualquer lugar.",
     "open": "Abrir padrão",
     "openRow": "Editar {{name}}",
+    "place": "Colocar",
+    "placeRow": "Colocar {{name}} no cursor de reprodução",
     "plays": "O que {{name}} toca",
     "reading": "Lendo os padrões…",
     "removeNamed": "Excluir {{name}}",
@@ -1470,6 +1493,7 @@
       "editor": "Mostrar ou ocultar o Editor",
       "explorer": "Mostrar ou ocultar o Explorador de arquivos",
       "mixer": "Mostrar ou ocultar o Mixer",
+      "patterns": "Alternar o centro entre o Arranjo e o Rack de padrões",
       "room": "Mostrar ou ocultar a Sala"
     },
     "project": {
@@ -1502,6 +1526,7 @@
     "resize": "Redimensionar {{region}}"
   },
   "status": {
+    "clearXruns": "Zerar a contagem de falhas",
     "deviceStopped": "{{device}} parou.",
     "idle": "Pronto. Aponte para qualquer coisa para ver o que ela faz.",
     "label": "Barra de status",
@@ -1585,8 +1610,12 @@
     "writing": "Gravando — {{dropped}} amostras perdidas"
   },
   "updates": {
+    "askBody": "O Wavelyne pediria um arquivo pequeno a um endereço sempre que abrisse, e não enviaria nada sobre você, esta máquina ou seus projetos. Até você responder, ele não contata nada. Você pode mudar isso depois nas Configurações.",
+    "askNo": "Não, eu mesmo verifico",
+    "askTitle": "Procurar atualizações ao iniciar o Wavelyne?",
+    "askYes": "Sim, verificar ao iniciar",
     "atLaunch": "Verificar ao iniciar o Wavelyne",
-    "atLaunchHint": "Desligado. Com isso ligado, uma requisição é feita cada vez que o Wavelyne abre. Nada mais muda.",
+    "atLaunchHint": "Com isso ligado, uma requisição é feita cada vez que o Wavelyne abre. Nada mais muda.",
     "check": "Procurar atualizações",
     "checking": "Verificando…",
     "current": "Esta é a versão mais recente.",

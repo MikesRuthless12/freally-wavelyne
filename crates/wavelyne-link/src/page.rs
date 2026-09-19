@@ -77,8 +77,8 @@ const PAGE: &str = r##"<!doctype html>
   --line: #2a2e37;
   --text: #e8eaed;
   --text-2: #a8adb8;
-  --accent: #a855f7;
-  --accent-hot: #c084fc;
+  --accent: #91f029;
+  --accent-hot: #adf531;
   --on-accent: #0b0c10;
   --touch: 44px;
   --radius: 10px;
@@ -116,8 +116,8 @@ const PAGE: &str = r##"<!doctype html>
   --line: #2a2e37;
   --text: #e8eaed;
   --text-2: #a8adb8;
-  --accent: #a855f7;
-  --accent-hot: #c084fc;
+  --accent: #91f029;
+  --accent-hot: #adf531;
   --on-accent: #0b0c10;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

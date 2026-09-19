@@ -79,7 +79,40 @@ export async function watchSplashThrough(page: Page): Promise<void> {
 export async function enterApp(page: Page): Promise<void> {
   await dismissSplash(page);
   await acceptAgreement(page);
+  await answerUpdateConsent(page);
   await expect(page.getByTestId('app-frame')).toBeVisible();
+}
+
+/**
+ * ⛔⛔ **THE THIRD GATE, AND IT ARRIVED ON 2026-09-17.**
+ *
+ * ▶ `UpdateConsent` asks once, on a first run, whether Wavelyne may check for
+ * updates when it starts — the one thing in this product that opens a socket
+ * without being asked to. ⚠ **Playwright gives every test a fresh context, so
+ * every test is a first run**, exactly as the note on the agreement says.
+ *
+ * ⛔ It went in without this helper, and its scrim is `wavelyne-modal-scrim`:
+ * it intercepts every pointer event in the window. Three cases in
+ * `patterns.spec.ts` sat retrying a click for two and a half minutes against a
+ * dialog nothing was answering. ⚠ And because Playwright no longer runs in
+ * GitHub CI, the only place that could say so was the owner's own `ci:local`.
+ *
+ * ⛔ **Answered, not seeded.** The dialog is the § F-27-shaped gate on a real
+ * capability; a helper that planted `updateCheckAsked` would be testing a build
+ * no first-time user ever runs, which is the thing least worth faking. ⚠ *No*
+ * is the answer, so a spec can never reach the network.
+ */
+export async function answerUpdateConsent(page: Page): Promise<void> {
+  const gate = page.getByTestId('update-consent');
+  // ⚠ Bounded, and the catch is for the specs that seed `updateCheckAsked`
+  // themselves — see `updateconsent.test.tsx` for what the setting means.
+  await gate.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+  if ((await gate.count()) === 0) return;
+
+  await page.getByTestId('update-consent-no').click();
+  // ⚠ The **scrim**, not just the dialog: the scrim is what intercepts
+  // clicks, and it outlives the dialog by the length of the cut.
+  await expect(page.getByTestId('update-consent-scrim')).toHaveCount(0);
 }
 
 /**

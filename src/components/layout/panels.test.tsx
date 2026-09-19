@@ -91,8 +91,22 @@ describe('detachable panels', () => {
     // to another display rather than taking it away, which is the first thing a
     // producer with two screens wants.
     frameAtFullWidth();
-    for (const id of DETACHABLE_IDS) {
-      expect(screen.getByTestId(`detach-${id}`)).toBeInTheDocument();
+    // ⛔⛔ **THE CENTRE HOLDS ONE OF TWO VIEWS, SO THIS CHECKS BOTH OF THEM.**
+    // ▶ Since 2026-09-16 the rack and the timeline replace each other, so
+    // `detach-patterns` and `detach-arrangement` are never in the document at
+    // the same moment. ⚠ Iterating once would have silently stopped covering
+    // whichever view was not showing — so the sweep runs under each.
+    for (const view of ['arrangement', 'patterns'] as const) {
+      act(() => {
+        usePreferences.getState().update({ centreView: view });
+      });
+      for (const id of DETACHABLE_IDS) {
+        // ⚠ The other centre view is not mounted right now, and that is the
+        // point of the switch rather than a gap in it.
+        if (view === 'arrangement' && id === 'patterns') continue;
+        if (view === 'patterns' && id === 'arrangement') continue;
+        expect(screen.getByTestId(`detach-${id}`), `${id} under ${view}`).toBeInTheDocument();
+      }
     }
   });
 
@@ -111,6 +125,11 @@ describe('detachable panels', () => {
     // ⚠ With no backend the rack draws its reading state, which is its honest
     // first answer and is still proof that the content was called.
     frameAtFullWidth();
+    // ⚠ The rack is a CENTRE VIEW since 2026-09-16, not a region in the left
+    // column, so it has to be the view showing before it can have content.
+    act(() => {
+      usePreferences.getState().update({ centreView: 'patterns' });
+    });
     expect(
       screen.queryByTestId('pattern-rack') ?? screen.queryByTestId('pattern-rack-reading'),
       'the Pattern Rack region drew no content — `contentFor` was never called',
@@ -254,5 +273,77 @@ describe('detachable panels', () => {
     });
     expect(usePanels.getState().away.room).toBe(false);
     expect(screen.getByTestId('region-room')).toBeInTheDocument();
+  });
+
+  /**
+   * ⛔⛔ **AN EMPTY LEFT COLUMN IS A GUTTER, AND IT LASTS ALL SESSION.**
+   *
+   * ▶ The rack moved to the centre on 2026-09-16 and this line did not move
+   * with it: `leftColumn = shown.explorer || shown.patterns`. ⛔ `panels.patterns`
+   * **defaults to `true`** and nothing clears it, so the column drew itself
+   * with no child inside — 280 CSS px of nothing beside the arrangement, plus a
+   * splitter that resized it. A producer met that by hiding the File Explorer,
+   * or simply by using a window narrower than 980 px, where the explorer
+   * collapses on its own.
+   *
+   * ⚠ The column has no testid of its own, so this asks the question the
+   * producer asks: *is there a splitter there?* A splitter with nothing on its
+   * start side is the visible half of the defect.
+   */
+  it('⛔⛔ draws no left column, and no splitter, once the File Explorer is hidden', () => {
+    frameAtFullWidth();
+    expect(screen.getByTestId('region-explorer')).toBeInTheDocument();
+    expect(document.querySelector('.wavelyne-column')).not.toBeNull();
+
+    act(() => {
+      const { panels, update } = usePreferences.getState();
+      update({ panels: { ...panels, explorer: false } });
+    });
+
+    expect(screen.queryByTestId('region-explorer')).toBeNull();
+    // ⛔ The column itself, not just its child. It went on being drawn.
+    expect(
+      document.querySelector('.wavelyne-column'),
+      'the left column is still drawn with nothing in it — an empty gutter beside the arrangement',
+    ).toBeNull();
+    expect(
+      document.querySelector('[data-testid="splitter-explorer"]'),
+      'a splitter is still drawn for a column that is not there',
+    ).toBeNull();
+  });
+
+  /**
+   * ⛔⛔ **A DETACHED RACK IS NOT ALSO IN THE CENTRE.**
+   *
+   * ⚠ This is the case above — *"a region that is OUT is not also drawn
+   * inside the application"* — asked of the rack, which stopped being covered
+   * by it the moment it became a centre view. ⛔ `useShownPanels` folds `away`
+   * in for every region in `PANEL_IDS`; `centreView` knew nothing about it, so
+   * detaching the rack left one copy on the second display and one in the
+   * middle of the window, and the titlebar toggle that used to reach the second
+   * copy had already been filtered out of `PanelButtons`.
+   *
+   * ▶ The centre falls back to the arrangement, which is the only fallback
+   * that cannot leave a producer with nowhere to put a clip. See `useCentreView`.
+   */
+  it('⛔⛔ falls the centre back to the arrangement when the rack is detached', async () => {
+    frameAtFullWidth();
+    act(() => {
+      usePreferences.getState().update({ centreView: 'patterns' });
+    });
+    expect(screen.getByTestId('region-patterns')).toBeInTheDocument();
+
+    act(() => {
+      usePanels.setState({ away: { ...usePanels.getState().away, patterns: true } });
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('region-patterns'),
+        'the rack is out in its own window AND still drawn in the centre',
+      ).toBeNull();
+    });
+    // ⛔ And the centre is not empty, which is the rule the fallback protects.
+    expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
   });
 });

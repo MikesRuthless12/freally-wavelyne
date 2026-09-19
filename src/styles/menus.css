@@ -76,7 +76,19 @@
   inset-block-start: calc(100% + var(--space-1));
   inset-inline-start: 0;
   display: flex;
-  width: min(28rem, calc(100vw - var(--space-4) * 2));
+  /* ⛔⛔ **AS WIDE AS ITS WIDEST ITEM, NOT 28rem REGARDLESS.**
+   *
+   * ▶ Owner, 2026-09-17: *"i want the menus to be text width, not way
+   * wide"*. This was a flat `min(28rem, ...)`, so a menu of four short
+   * entries opened a 448px panel with most of it empty.
+   *
+   * ⚠ **`max-content` needs both bounds to stay safe.** Without the min a
+   * one-word menu is a sliver that is hard to aim at; without the max, the
+   * longest gesture label in German runs off the side of the window — which
+   * is the width the locale sweep measures. */
+  width: max-content;
+  min-width: 11rem;
+  max-width: min(28rem, calc(100vw - var(--space-4) * 2));
   max-height: min(32rem, calc(100vh - var(--titlebar-height) - var(--space-4)));
   flex-direction: column;
   overflow-y: auto;

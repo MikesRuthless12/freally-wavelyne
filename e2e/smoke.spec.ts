@@ -25,13 +25,20 @@ test.describe('the window', () => {
     // A literal `0.0.1` here makes the release that bumps the version fail a
     // smoke test, and the obvious fix is to edit the number — which finds
     // nothing and teaches nobody anything.
-    await expect(page.getByTestId('app-name')).toHaveText(/^Freally Wavelyne v\d+\.\d+\.\d+$/);
+    // ▶ Read off the mark's `aria-label`. The visible text is ten stacked
+    // copies of it, one per extrusion layer, so a text assertion would match
+    // all ten; the label is the single announced identity.
+    await expect(page.getByTestId('spinning-wordmark')).toHaveAttribute(
+      'aria-label',
+      /^Freally Wavelyne v\d+\.\d+\.\d+/,
+    );
     // ⛔ And it is a real version. Outside Tauri there is no `build_info` to
     // ask, so this is the one assertion that proves the build-time fallback
     // exists at all — without it the bar reads "vundefined" in the browser.
-    await expect(page.getByTestId('app-name')).not.toContainText('undefined');
-
-    await expect(page.getByTestId('app-tagline')).toHaveText(/\S/);
+    await expect(page.getByTestId('spinning-wordmark')).not.toHaveAttribute(
+      'aria-label',
+      /undefined/,
+    );
   });
 
   test('⛔ still says there are no downloads before 1.0.0', async ({ page }) => {
@@ -230,11 +237,16 @@ test.describe('the language picker', () => {
 
   test('changes the interface language, and the document with it', async ({ page }) => {
     await openApp(page);
-    const tagline = page.getByTestId('app-tagline');
-    const english = await tagline.textContent();
+    // ⛔⛔ **THE TAGLINE WAS THE PROBE HERE AND IT IS GONE** — removed from the
+    // titlebar on the owner's instruction, 2026-09-16. This needs some piece of
+    // translated prose that is always on screen, and the arrangement's empty
+    // state is one. ⚠ Deliberately NOT the wordmark: it is a brand and is not
+    // translated, so it would pass this test in every language by standing still.
+    const prose = page.getByTestId('arrangement-empty');
+    const english = await prose.textContent();
 
     await chooseLanguage(page, 'ja');
-    await expect(tagline).not.toHaveText(english ?? '');
+    await expect(prose).not.toHaveText(english ?? '');
 
     // ⚠ RTL is real. Arabic must flip the document's direction, not merely its
     // words — `lang` without `dir` is how an Arabic UI renders left to right.

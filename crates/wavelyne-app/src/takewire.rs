@@ -166,28 +166,19 @@ pub const MAX_TAKE_NAME_CHARS: usize = 48;
 /// dropped by default.
 #[must_use]
 pub fn file_name(name: &str, id: wavelyne_project::AudioSourceId) -> String {
-    let kept: String = name
-        .chars()
-        .map(|character| {
-            if character.is_ascii_alphanumeric() || matches!(character, ' ' | '-' | '_') {
-                character
-            } else {
-                // ⚠ Replaced rather than removed, so `a/b` cannot become `ab`
-                // and read as a name the producer never gave anything.
-                ' '
-            }
-        })
-        .take(MAX_TAKE_NAME_CHARS)
-        .collect();
-    // ⚠ Trailing dots and spaces come off *after* the scrub, because the scrub
-    // can produce them: `take.` becomes `take ` here before this runs.
-    let stem = kept.trim().trim_end_matches(['.', ' ']).trim();
-    let stem = if stem.is_empty() || is_device_name(stem) {
-        "take"
-    } else {
-        stem
-    };
-    format!("{stem}-{id}.wav")
+    // ⛔⛔ **THROUGH `safe_stem`, WHICH IS FIFTY LINES BELOW THIS ONE.**
+    //
+    // ▶ This used to open-code the whole map/cap/trim/device-name pipeline,
+    // and `safe_stem`'s own doc names it as one of the three copies it was
+    // written to replace. `main.rs` was converted; this one was not.
+    //
+    // ⛔ **And it carried the bug `safe_stem` exists to have fixed.** The test
+    // here was `is_ascii_alphanumeric`, so every character of a Japanese,
+    // Cyrillic or Greek take name was replaced with a space and the whole stem
+    // came out empty -- landing the file as `take-<uuid>.wav`. In a product that
+    // ships eighteen locales. `safe_stem` uses `is_alphanumeric`, which is the
+    // same rule for every script.
+    format!("{}-{id}.wav", safe_stem(name, MAX_TAKE_NAME_CHARS, "take"))
 }
 
 /// ⛔⛔ **THE FILENAME SCRUB — ONE FUNCTION, NOT THREE.**
@@ -439,5 +430,30 @@ mod tests {
             "⛔ a padded group in the middle was accepted, so two takes spliced \
              together would decode as one"
         );
+    }
+    /// ⛔⛔ **A TAKE NAMED IN ANY SCRIPT KEEPS ITS NAME.**
+    ///
+    /// ▶ `file_name` tested `is_ascii_alphanumeric`, so every character of a
+    /// Japanese, Cyrillic or Greek name was replaced with a space, the stem came
+    /// out empty, and the file landed as `take-<uuid>.wav`. Shipped, in a product
+    /// with eighteen locales, while `safe_stem` fifty lines away had the right
+    /// rule and its own doc listed `file_name` as one of the copies it replaced.
+    #[test]
+    fn a_take_named_in_another_script_is_not_erased() {
+        let id = wavelyne_project::AudioSourceId::new();
+        for name in ["テイク", "Дубль", "Λήψη"] {
+            let landed = file_name(name, id);
+            assert!(
+                landed.starts_with(name),
+                "a take called {name} landed as {landed} -- its name was scrubbed away"
+            );
+        }
+    }
+
+    /// ⚠ And the ASCII path is unchanged, which is the other half of the claim.
+    #[test]
+    fn an_ordinary_name_is_untouched() {
+        let id = wavelyne_project::AudioSourceId::new();
+        assert!(file_name("Vocal 3", id).starts_with("Vocal 3-"));
     }
 }

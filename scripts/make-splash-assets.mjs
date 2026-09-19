@@ -1,94 +1,86 @@
 #!/usr/bin/env node
 /**
- * Writes the splash screen's artwork — § F-21 and `docs/splash-spec.md`.
+ * The one still the splash falls back to, from the brand mark.
  *
- * ⛔ **The 2 MB source PNG is never decoded on the startup path.** § F-21:
- * *"never decode the 2 MB source PNG on the startup path — it is downscaled at
- * build time to the sizes actually drawn."* Decode cost is a function of
- * **pixels**, not bytes: 1024 × 1536 is 1.6 million of them, and doing that
- * work before the first frame is a visible chunk of the 3-second cold-start
- * budget, on the one screen whose whole job is to appear immediately.
+ * ⛔⛔ **THE SPLASH IS A GIF NOW, AND THIS SCRIPT ALMOST WENT WITH IT.**
  *
- * ## What it writes
+ * ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*. The
+ * animation is `images/freally-logo-gif.gif`, copied into the bundle as-is —
+ * there is nothing to downscale, because the artwork is already the size it is
+ * drawn at.
  *
- * | File | Size | Drawn when |
- * |---|---|---|
- * | `splash-1x.png` | 768 px tall | Every display below 2× |
- * | `splash-2x.png` | 1531 px tall — the source's full height | 2× and above |
- * | `splash-blur.png` | 48 px tall | Immediately, behind the real one |
+ * ⚠ **One asset still has to be generated, and it is the reason this file
+ * survives.** `prefers-reduced-motion` cannot pause a GIF: `animation-play-state`
+ * does not reach an image's own timeline, so the stylesheet swaps the moving
+ * image for a still. That still has to exist, and a hand-exported PNG beside a
+ * script that could make it is the drift this project writes gates against.
  *
- * ⚠ **There is no `@3x`, deliberately.** The source *is* 1024 × 1536, so a 3×
- * asset would be an upscale — bytes with no pixels in them. § F-21 asks for
- * "the sizes actually drawn"; a blurrier, larger file is not one of them.
- *
- * ⚠ **PNG rather than WebP.** WebP would be perhaps 40 % smaller, and encoding
- * it needs either a native module or a hand-written encoder. This repository's
- * asset pipeline is deliberately dependency-free (`scripts/lib/png.mjs`) for the
- * same reason `generate-icon.mjs` is: a pipeline that needs a prebuilt binary
- * for somebody's platform is a pipeline that breaks on the day it is needed.
- * ⚠ Worth revisiting at Phase 12's optimisation pass, where the cold-start
- * budget is measured rather than estimated.
- *
- * Run: `node scripts/make-splash-assets.mjs`
+ * ⛔ **What it replaced.** Three assets — `splash-1x`, `splash-2x` and a 48 px
+ * blurred placeholder — cut out of a 1024×1536 figure with a matte, sized for an
+ * animation that scaled a raster from 0.13 to 2.0. None of that applies to a
+ * 300×300 logo drawn at 1:1.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { extractFigure } from './lib/figure.mjs';
 import { decodePng, encodePng, resize } from './lib/png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = join(ROOT, 'images', 'FreallyWavelyneSplashScreenLogo.png');
+const SOURCE = join(ROOT, 'images', 'icon-main.png');
 const OUT = join(ROOT, 'src', 'assets', 'splash');
 
 /**
- * The **height** the figure is drawn at on an ordinary display.
+ * ⛔⛔ **THE TWO ANIMATIONS, COPIED HERE RATHER THAN BY HAND.**
  *
- * ⚠ Height, not width: the artwork is a standing figure and the splash sizes it
- * against the window's height. Generating by width produced an asset a third
- * larger than anything ever drawn from it — bytes on the cold-start path buying
- * nothing.
+ * ▶ The owner supplied both GIFs and they were dragged into `src/assets/` on
+ * 2026-09-17. ⛔ A hand copy is the drift this project writes gates against,
+ * and it had already produced one: a **third** copy, `src/assets/splash/status-logo.gif`,
+ * byte-identical to `src/assets/status/logo.gif` and imported by nothing —
+ * 1.4 MB of bundle for a file the product did not know existed.
+ *
+ * ⚠ **Copied, not transformed.** Both play at the size the owner drew them,
+ * and there is no GIF downscaler in this repository. See
+ * `cold_start_budget.rs`, which bounds what the copy is allowed to cost.
  */
-const BASE_HEIGHT = 768;
+const ANIMATIONS = [
+  { from: join(ROOT, 'images', 'freally-logo-gif.gif'), to: join(OUT, 'splash.gif') },
+  {
+    from: join(ROOT, 'images', 'freally-logo-gif-2.gif'),
+    to: join(ROOT, 'src', 'assets', 'status', 'logo.gif'),
+  },
+];
 
 /**
- * The placeholder's height.
- *
- * ⚠ Small enough that it costs nothing, and blurred by CSS rather than by this
- * script — a 32 px image scaled up *is* the blur. § F-21: the splash's whole job
- * is to appear immediately.
+ * ⛔ **The GIF's own size**, so the still and the animation occupy exactly the
+ * same box. A different size here is a jump at the moment the query applies.
  */
-const BLUR_HEIGHT = 48;
+const SIDE = 300;
 
 const source = decodePng(readFileSync(SOURCE));
-const figure = extractFigure(source);
-
 mkdirSync(OUT, { recursive: true });
 
-const written = [];
-for (const [name, height] of [
-  ['splash-1x.png', BASE_HEIGHT],
-  ['splash-2x.png', BASE_HEIGHT * 2],
-  ['splash-blur.png', BLUR_HEIGHT],
-]) {
-  // ⚠ The aspect ratio comes from the **cropped figure**, not from the source
-  // frame. Cropping first means the artwork's own empty margins are not paid
-  // for in every asset, and the component positions the figure rather than
-  // relying on where it happened to sit in the original canvas.
-  const capped = Math.min(height, figure.height);
-  const width = Math.round((capped / figure.height) * figure.width);
-  const scaled = resize(figure, width, capped);
-  const bytes = encodePng(scaled);
-  writeFileSync(join(OUT, name), bytes);
-  written.push(
-    `  ${name.padEnd(16)} ${scaled.width}x${scaled.height}  ${(bytes.length / 1024).toFixed(0)} kB`,
-  );
+const still = resize(source, SIDE, SIDE);
+const bytes = encodePng(still);
+writeFileSync(join(OUT, 'splash-still.png'), bytes);
+
+let copied = '';
+for (const { from, to } of ANIMATIONS) {
+  mkdirSync(dirname(to), { recursive: true });
+  const gif = readFileSync(from);
+  writeFileSync(to, gif);
+  copied +=
+    `   ${to.replace(ROOT, '.')}  ${(gif.length / 1024).toFixed(0)} kB` +
+    `  <- ${from.replace(ROOT, '.')}
+`;
 }
 
 process.stdout.write(
-  `splash artwork, cut from its own matte (${(figure.transparentShare * 100).toFixed(1)} % was already transparent)\n` +
-    `  cropped to ${figure.width}x${figure.height}\n` +
-    `${written.join('\n')}\n`,
+  `✔ splash still from ${SOURCE.replace(ROOT, '.')}
+` +
+    `   splash-still.png  ${SIDE}x${SIDE}  ${(bytes.length / 1024).toFixed(0)} kB
+` +
+    `✔ animations copied in unchanged
+${copied}`,
 );

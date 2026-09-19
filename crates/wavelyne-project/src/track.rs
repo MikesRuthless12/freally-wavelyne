@@ -457,8 +457,24 @@ impl DeviceChain {
 pub struct InputRouting {
     /// Which device input, when one is chosen.
     pub device_input: Option<u16>,
-    /// Which MIDI channel to accept, or all of them.
-    pub midi_channel: Option<u8>,
+    //
+    // ⛔⛔ **`midi_channel: Option<u8>` WAS HERE, AND IT WAS NEVER SET AND NEVER
+    // READ.**
+    //
+    // ▶ Wiring review, 2026-09-17: a repository-wide grep found exactly two
+    // hits — this declaration and its generated TypeScript. Nothing wrote it
+    // (`main.rs` sets `device_input` alone) and nothing read it: every MIDI
+    // event reaching a track goes through `wavelyne_audio::live` and
+    // `NoteBank`, neither of which filters by channel.
+    //
+    // ⛔ **A field in the FILE FORMAT implies a feature exists.** *"This track
+    // listens to channel 10"* is a real thing a producer with two controllers on
+    // one interface wants, and carrying the field without the filter or the
+    // picker is the product claiming to have it. ⚠ Deleted rather than kept as
+    // a to-do: nothing ever wrote a value, so no `.wavelyne` loses anything, and
+    // `serde` ignores the key if an older file somehow carries one. When the
+    // feature is built it arrives with its filter in `live.rs` and its picker in
+    // `ChannelStrip`, together.
     /// ⛔⛔ **TAKE THIS TRACK'S NOTES FROM ANOTHER TRACK'S PLUGIN OUTPUT** —
     /// TASK-088C. Live spells it **"MIDI From → track → Plug-in Output"**.
     ///

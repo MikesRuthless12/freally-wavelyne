@@ -29,7 +29,7 @@ export const FIXTURE_BAR = FIXTURE_PPQ * 4;
 /**
  * An empty forty-bar session.
  *
- * ⚠ `snapTicks: 0` — *no snap* — because a fixture that snapped would quietly
+ * ⚠ `snap: 'off'` — because a fixture that snapped would quietly
  * round the ticks a test asserts on, and the failure would read as arithmetic.
  */
 export function emptyView(over: Partial<ArrangementView> = {}): ArrangementView {
@@ -45,7 +45,7 @@ export function emptyView(over: Partial<ArrangementView> = {}): ArrangementView 
     loopSpan: { start: 0, end: FIXTURE_BAR * 4, enabled: false },
     markers: [],
     settings: {
-      snapTicks: 0,
+      snap: 'off',
       metronome: false,
       scale: { root: 0, kind: 'major' },
       scaleLock: false,

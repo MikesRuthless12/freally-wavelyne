@@ -291,12 +291,12 @@ fn the_scale_picker_writes_through_to_the_project() {
     // moment a second editor opened.
     let (mut project, _, clip) = session();
 
-    // ⛔ **Something to lose first.** A new project opens with snap at zero and
+    // ⛔ **Something to lose first.** A new project opens with an empty snap and
     // the metronome off, which is exactly what `Default` gives — so asserting
     // those after the write proves nothing at all. Found by sabotaging the
     // `..project.settings()` spread and watching this stay green.
     let settings = wavelyne_project::project::ProjectSettings {
-        snap_ticks: 480,
+        snap: "sixteenth".to_owned(),
         metronome: true,
         ..project.settings().clone()
     };
@@ -326,7 +326,7 @@ fn the_scale_picker_writes_through_to_the_project() {
     );
     // ⛔ The rest survived: a whole-entity write that dropped the snap grid
     // would be a scale picker that turned snapping off on its way past.
-    assert_eq!(project.settings().snap_ticks, 480);
+    assert_eq!(project.settings().snap, "sixteenth");
     assert!(project.settings().metronome);
 }
 

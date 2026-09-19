@@ -5,10 +5,29 @@
  * that contains an instrument within the arrangement view when the audio/midi
  * clip is right clicked."*
  *
- * ⛔ **One entry, and which one depends on what the clip holds.** An audio clip
- * offers *Convert to MIDI*; a pattern offers *Render to audio*. Showing both
- * with one greyed out would put a permanently dead control in front of every
- * producer who ever right-clicks a clip.
+ * ⛔ **The convert entry depends on what the clip holds.** An audio clip offers
+ * *Convert to MIDI*; a pattern offers *Render to audio*; a blank clip offers
+ * neither, because there is nothing in it to convert. Showing both with one
+ * greyed out would put a permanently dead control in front of every producer who
+ * ever right-clicks a clip.
+ *
+ * ## ⛔⛔ AND IT WAS A ONE-ITEM MENU OVER A BACKEND THAT COULD DO SEVEN THINGS
+ *
+ * ▶ Wiring review, 2026-09-17. `ArrangementEdit` has carried `SetClipMuted`,
+ * `MakeClipUnique` and `CompClear` since Phase 5 — declared, validated, handled,
+ * bound into TypeScript, and **reachable by nothing**.
+ *
+ * ⛔ `SetClipMuted` is the sharper one: `playback.rs` honours `Clip::muted` in
+ * three places and there is a gate called `a_muted_clip_plays_silence`, so the
+ * engine could silence one take without silencing its track and the product had
+ * no way to ask. The only mute a producer could reach was the whole track's,
+ * which silences every take on it.
+ *
+ * ⚠ **Three entries added, not seven.** `RenameClip` and `SetClipColor` want a
+ * text field and a colour picker, which a `role="menu"` is the wrong container
+ * for; `SetClipGain` belongs beside the other clip-level numbers in the audio
+ * editor. They are named here so the next reader knows the difference between
+ * *not done* and *not thought about*.
  *
  * ⚠ **It closes on Escape, on a click elsewhere, and on choosing** — a popup
  * that can only be dismissed by choosing something is a trap, and this one sits
@@ -18,14 +37,43 @@
 import { useEffect, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
+import { edit } from '../../state/arrangement';
 import { clipToAudio, clipToMidi } from '../../state/convert';
 
 /** Which clip was clicked, and where the pointer was. */
 export interface ClipMenuTarget {
   /** The clip's id. */
   readonly clip: string;
-  /** ⛔ What it holds — the menu offers the other kind. */
-  readonly kind: 'audio' | 'midi';
+  /**
+   * ⛔ What it holds — the menu offers the other kind.
+   *
+   * ⚠ `null` for a BLANK clip, which holds neither notes nor samples. It used
+   * to close the menu outright; it now opens one without a convert entry,
+   * because muting a blank clip and making it unique are both things a producer
+   * can reasonably want.
+   */
+  readonly kind: 'audio' | 'midi' | null;
+  /** ⛔ The track it sits on — a comp belongs to a track, not to a clip. */
+  readonly track: string;
+  /**
+   * ⛔ **The span this clip occupies**, which is what *Clear the comp* clears.
+   *
+   * ⚠ `CompClear` takes a span rather than a track — *"takes ONE SPAN back
+   * out of the comp, leaving it unchosen"*. So the entry is honest about what
+   * it does: the comp under this clip, not the whole track's.
+   */
+  readonly fromTick: number;
+  readonly toTick: number;
+  /** Whether it is muted right now, so the entry names the other state. */
+  readonly muted: boolean;
+  /**
+   * ⛔ How many clips point at this source — `ArrangementClip::placements`.
+   *
+   * ⚠ *Make unique* is offered only above one. A clip that is already the only
+   * placement of its pattern has nothing to be made unique FROM, and an entry
+   * that always did nothing is the decorative control § F-34 forbids.
+   */
+  readonly placements: number;
   /** Where to draw it, in client pixels. */
   readonly x: number;
   readonly y: number;
@@ -82,6 +130,16 @@ export function ClipMenu({ target, onClose }: Props) {
     onClose();
   };
 
+  /**
+   * ⚠ **Every entry closes the menu**, whatever it did. A popup that stayed open
+   * over the surface the producer had just changed would hide the result of
+   * their own press.
+   */
+  const choose = (change: Parameters<typeof edit>[0]): void => {
+    void edit(change);
+    onClose();
+  };
+
   return (
     <div
       ref={box}
@@ -102,8 +160,61 @@ export function ClipMenu({ target, onClose }: Props) {
       // property. ▶ Found by `/code-review`.
       style={{ left: `${target.x}px`, top: `${target.y}px` }}
     >
-      <button type="button" role="menuitem" onClick={convert}>
-        {target.kind === 'audio' ? t('convert.toMidi') : t('convert.toAudio')}
+      {/* ⚠ Absent for a blank clip, which holds nothing to convert. */}
+      {target.kind !== null && (
+        <button type="button" role="menuitem" data-testid="clip-menu-convert" onClick={convert}>
+          {target.kind === 'audio' ? t('convert.toMidi') : t('convert.toAudio')}
+        </button>
+      )}
+
+      {/* ⛔⛔ **MUTE ONE TAKE WITHOUT MUTING ITS TRACK.**
+          ▶ `playback.rs` has honoured `Clip::muted` in three places since Phase 5
+          and `a_muted_clip_plays_silence` gates it — and no control in the
+          product could set it. */}
+      <button
+        type="button"
+        role="menuitem"
+        data-testid="clip-menu-mute"
+        onClick={() => {
+          choose({ do: 'setClipMuted', clip: target.clip, muted: !target.muted });
+        }}
+      >
+        {target.muted ? t('convert.clipUnmute') : t('convert.clipMute')}
+      </button>
+
+      {/* ⛔ **Only above one placement** — see `ClipMenuTarget.placements`. */}
+      {target.placements > 1 && (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="clip-menu-unique"
+          onClick={() => {
+            choose({ do: 'makeClipUnique', clip: target.clip });
+          }}
+        >
+          {t('convert.makeUnique', { count: target.placements })}
+        </button>
+      )}
+
+      {/* ⛔ **The comp under THIS CLIP, not the whole track's.** `CompClear`
+          takes a span — *"takes one span back out of the comp, leaving it
+          unchosen"* — and the clip's own bounds are the span a producer means
+          when they right-click it. ⚠ The label says so, because *"clear this
+          track's comp"* would promise something far larger than it does. */}
+      <button
+        type="button"
+        role="menuitem"
+        data-testid="clip-menu-clear-comp"
+        onClick={() => {
+          choose({
+            do: 'compClear',
+            track: target.track,
+            fromTick: target.fromTick,
+            toTick: target.toTick,
+          });
+        }}
+      >
+        {t('convert.clearComp')}
       </button>
     </div>
   );

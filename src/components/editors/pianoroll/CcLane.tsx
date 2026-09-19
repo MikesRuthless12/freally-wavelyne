@@ -170,6 +170,28 @@ export function CcLane({ controller }: Props) {
             table of 128 controller names would be 128 strings in eighteen
             catalogues for a list most of which nobody reads. */}
         <span className="wavelyne-roll-cc-name">{ccName(t, controller)}</span>
+        {/* ⛔⛔ **IT IS NOT PLAYED, AND THE LANE SAYS SO.**
+
+            ▶ Wiring review, 2026-09-17: a producer draws a mod-wheel curve
+            here, it is committed through `setCcLane`, it is saved into the
+            `.wavelyne`, it is projected back when the clip reopens — and **not
+            one sample of audio changes**. `graph.rs` drops `Message::Control`
+            outright, with its own note saying why: *"nothing downstream could
+            act on one"*. `NoteMessage` has no variant for it and no device has
+            a control to map it onto.
+
+            ⛔ **Said rather than deleted.** Deleting the lane would destroy
+            curves producers have already drawn, and this product already has
+            the honest shape for a control whose half is unbuilt — the audio
+            editor's *Stretch (not built yet)*, offered and disabled with a
+            reason. The lane still edits, still saves, still reloads. What it
+            does not do is pretend to be heard. */}
+        <span
+          className="wavelyne-field-description"
+          data-testid={`roll-cc-unplayed-${controller}`}
+        >
+          {t('editor.ccNotPlayed')}
+        </span>
         <button
           type="button"
           className="wavelyne-roll-button"

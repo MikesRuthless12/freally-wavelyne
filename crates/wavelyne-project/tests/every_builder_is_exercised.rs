@@ -198,7 +198,7 @@ fn every_project_builder_reaches_the_project() {
     assert_eq!(f.project.markers(), markers.as_slice());
 
     let settings = ProjectSettings {
-        snap_ticks: 480,
+        snap: "sixteenth".to_owned(),
         metronome: true,
         //  The scale rides in the settings — one whole-entity write, so the
         // picker cannot turn snapping off on its way past.

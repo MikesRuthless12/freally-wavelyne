@@ -588,9 +588,13 @@
     "clearClip": "Clear the clip indicator on {{channel}}"
   },
   "convert": {
+    "clearComp": "Clear the comp under this clip",
+    "clipMute": "Mute this clip",
+    "clipUnmute": "Unmute this clip",
     "effects": "Effects: {{effects}}",
     "heard": "{{count}} notes found",
     "hearing": "Finding the notes…",
+    "makeUnique": "Make unique ({{count}} placements)",
     "menu": "Clip actions",
     "percent": "{{percent}}%",
     "reading": "Reading the clip…",
@@ -621,6 +625,7 @@
     "chainRecall": "Recall chain",
     "chainSave": "Save chain",
     "chainSaveConfirm": "Save",
+    "closeEditor": "Close this plugin's window",
     "collapse": "Collapse",
     "curveFor": "The curve {{name}} applies",
     "curveRange": "±{{range}} dB",
@@ -664,6 +669,7 @@
     "reloadWhy": "Start the plugin again, keeping everything you had set.",
     "remove": "Remove",
     "removeWhy": "Take the device off the track. One undo brings it back with everything you had set.",
+    "renameGroup": "Rename this group",
     "switchOff": "Switch off",
     "switchOn": "Switch on",
     "ungroup": "Ungroup"
@@ -694,6 +700,7 @@
       "modWheel": "Mod wheel"
     },
     "ccLane": "Controller lane {{controller}}",
+    "ccNotPlayed": "Not played yet — drawn and saved, and no instrument reads it",
     "ccNumbered": "CC {{controller}}",
     "chance": "Chance",
     "chokeGroup": "Choke group",
@@ -711,6 +718,7 @@
     "clearAutomation": "Erase the curve",
     "clearEnvelope": "Erase the envelope",
     "clearLane": "Erase this lane",
+    "clipGain": "Clip gain",
     "compNoTrack": "Select a track to see its takes.",
     "deleteTake": "Delete take",
     "deleteTakeConfirm": "This is the only way a take is ever lost. Delete it?",
@@ -718,6 +726,10 @@
     "detachKata": "Detach",
     "deviation": "Velocity range",
     "drumKit": "Drum kit",
+    "fitOff": "Off",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (not built yet)",
+    "fitTempo": "Fit to tempo",
     "fold": "Fold to scale",
     "foldVoices": "Used voices only",
     "ghostClip": "{{clip}} — on {{track}}",
@@ -752,6 +764,7 @@
       "phrygian": "Phrygian"
     },
     "muteVoice": "Mute this voice",
+    "noRepitch": "A reversed or repeating clip cannot follow the tempo yet.",
     "normalize": "Normalise",
     "nothingOpen": "Double-click a clip in the arrangement to edit what is inside it.",
     "parameter": "Parameter",
@@ -773,6 +786,8 @@
     "shadowSize": "{{megabytes}} MB kept",
     "shadowTakes": "{{count}} shadow takes",
     "silence": "Silence",
+    "slip": "Material starts at",
+    "slipHint": "Slides the audio inside the clip without moving the clip",
     "snap": "Snap",
     "snaps": {
       "bar": "Bar",
@@ -827,6 +842,8 @@
     "transients": "Find hits",
     "truncated": "This pattern has more notes than the editor draws. Everything is still there and still plays.",
     "velocity": "Velocity",
+    "warpBars": "Material is this many bars",
+    "warpNone": "Not set",
     "waveform": "Waveform of {{name}}"
   },
   "eula": {
@@ -903,6 +920,7 @@
     "browserBack": "Goes back, and from a folder eventually back to the categories.",
     "browserForward": "Goes forward into the folder you were last in.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
+    "centre": "Fill the centre with the {{region}}. {{chord}}",
     "chanceLane": "How often each note plays. Drag a bar down and that note starts sometimes staying silent — and the same bar of the song always sounds the same.",
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
     "deviationLane": "How far each note's velocity may wander from the one you drew. Nothing wanders at zero.",
@@ -1063,11 +1081,13 @@
   "op": {
     "addClip": "Add clip",
     "addNotes": "Add notes",
+    "addPattern": "Add pattern",
     "addTrack": "Add track",
     "editClip": "Edit clip",
     "editDeviceParam": "Device control",
     "editLyrics": "Lyrics change",
     "editNotes": "Edit notes",
+    "editPattern": "Edit pattern",
     "editProject": "Project change",
     "editSource": "Edit pattern",
     "editTrack": "Edit track",
@@ -1077,6 +1097,7 @@
     "moveNotes": "Move notes",
     "removeClip": "Remove clip",
     "removeNotes": "Remove notes",
+    "removePattern": "Remove pattern",
     "removeTrack": "Remove track",
     "reorderTracks": "Reorder tracks",
     "trimClip": "Trim clip"
@@ -1111,6 +1132,8 @@
     "none": "No patterns yet. Make one to build a part you can place anywhere.",
     "open": "Open pattern",
     "openRow": "Edit {{name}}",
+    "place": "Place",
+    "placeRow": "Place {{name}} at the playhead",
     "plays": "What {{name}} plays",
     "reading": "Reading the patterns…",
     "removeNamed": "Delete {{name}}",
@@ -1465,6 +1488,7 @@
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
       "mixer": "Show or hide the Mixer",
+      "patterns": "Switch the centre between the Arrangement and the Pattern Rack",
       "room": "Show or hide the Room"
     },
     "project": {
@@ -1497,6 +1521,7 @@
     "resize": "Resize {{region}}"
   },
   "status": {
+    "clearXruns": "Reset the dropout count",
     "deviceStopped": "{{device}} stopped.",
     "idle": "Ready. Point at anything to find out what it does.",
     "label": "Status bar",
@@ -1578,8 +1603,12 @@
     "writing": "Recording — {{dropped}} samples dropped"
   },
   "updates": {
+    "askBody": "Wavelyne would ask one address for one small file each time it opens, and send nothing about you, this machine or your projects. Until you answer, it contacts nothing. You can change this later in Settings.",
+    "askNo": "No, I'll check myself",
+    "askTitle": "Check for updates when Wavelyne starts?",
+    "askYes": "Yes, check at startup",
     "atLaunch": "Check when Wavelyne starts",
-    "atLaunchHint": "Off. With this on, one request is made each time Wavelyne opens. Nothing else changes.",
+    "atLaunchHint": "With this on, one request is made each time Wavelyne opens. Nothing else changes.",
     "check": "Check for updates",
     "checking": "Checking…",
     "current": "This is the newest build.",

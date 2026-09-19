@@ -10,10 +10,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
+import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { Moment } from '../../bindings/Moment';
 import { SessionRewind } from './SessionRewind';
 import { hueOf } from './hueOf';
 import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
+import { emptyView } from '../../test/arrangement';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 /** ⚠ `undefined` is what `callBackend` hands back for a failed read — see its
@@ -21,6 +23,16 @@ const asked: { name: string; args: Record<string, unknown> }[] = [];
 let moments: Moment[] | undefined = [];
 /** ⛔ When set, `session_moments` never settles — the "still asking" state. */
 let hold = false;
+/**
+ * ⛔⛔ **EVERY SCRUB STILL IN FLIGHT, SO A TEST CAN ANSWER THEM OUT OF ORDER.**
+ *
+ * ▶ `session_rewind` replays the log into a shadow project, so a scrub further
+ * back costs more. Dragging backwards issues progressively cheaper requests, and
+ * the real engine can absolutely answer a later one first. ⚠ Nothing else in
+ * this file needs it, so it is off unless a case turns it on.
+ */
+const scrubs: { lamport: number; settle: (view: ArrangementView | undefined) => void }[] = [];
+let holdScrubs = false;
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ The real module exports this; a mock that omits it throws
@@ -33,7 +45,12 @@ vi.mock('../../lib/backend', () => ({
     if (name === 'session_moments') {
       return hold ? new Promise(() => {}) : Promise.resolve(moments);
     }
-    if (name === 'session_rewind') return Promise.resolve(undefined);
+    if (name === 'session_rewind') {
+      if (!holdScrubs) return Promise.resolve(undefined);
+      return new Promise<ArrangementView | undefined>((settle) => {
+        scrubs.push({ lamport: Number(args.lamport), settle });
+      });
+    }
     return Promise.resolve(undefined);
   }),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown>) => {
@@ -85,6 +102,8 @@ describe('session rewind', () => {
     asked.length = 0;
     moments = [moment(1), moment(2), moment(3)];
     hold = false;
+    scrubs.length = 0;
+    holdScrubs = false;
     resetArrangementForTest();
   });
 
@@ -271,5 +290,98 @@ describe('session rewind', () => {
         `three states, ${new Set(seen).size} distinct sentences: ${seen.join(' | ')}`,
       ).toBe(3);
     });
+  });
+
+  /**
+   * ⛔⛔ **A SLOW SCRUB THAT ANSWERS LATE DOES NOT OVERWRITE A FAST ONE.**
+   *
+   * ▶ `session_rewind` replays the log into a shadow project, so the further
+   * back the handle goes the longer the answer takes. Dragging **backwards**
+   * therefore issues requests that get progressively cheaper — and the cheap
+   * later one can land first.
+   *
+   * ⛔ There was no guard at all. The stale answer arrived last and won, so
+   * the arrangement showed a moment the handle was not on, and stayed that way
+   * until the producer moved it again. On the one surface whose whole job is to
+   * say what the session looked like at a moment.
+   *
+   * ⚠ `state/audition.ts` and `state/preview.ts` both hold a ticket counter
+   * for exactly this; the strip now does too.
+   */
+  it('⛔⛔ drops a scrub answer that a newer scrub has overtaken', async () => {
+    await open();
+    holdScrubs = true;
+
+    const slider = screen.getByTestId('rewind-slider');
+    // ⚠ **Backwards, and starting from index 1.** The handle already sits at
+    // the newest moment (index 2) with `at === null`, and `fireEvent.change` to
+    // the value an input already holds fires nothing — React's value tracker
+    // sees no change. ⛔ A first scrub that silently never happened would make
+    // this whole case a tautology.
+    fireEvent.change(slider, { target: { value: '1' } });
+    fireEvent.change(slider, { target: { value: '0' } });
+    await waitFor(() => {
+      expect(scrubs.length).toBe(2);
+    });
+
+    const stale = scrubs[0];
+    const newest = scrubs[1];
+    expect(stale, 'the first scrub never reached the backend').toBeDefined();
+    expect(newest, 'the second scrub never reached the backend').toBeDefined();
+
+    // ⛔ The NEWEST answers first, because it had less log to replay — then
+    // the older, slower one lands on top of it.
+    const wanted = emptyView({ lengthSeconds: 11 });
+    const overtaken = emptyView({ lengthSeconds: 99 });
+    newest?.settle(wanted);
+    await waitFor(() => {
+      expect(useArrangement.getState().view?.lengthSeconds).toBe(11);
+    });
+
+    stale?.settle(overtaken);
+    // ⚠ Given a turn to land, so this is not just testing that promises are
+    // asynchronous.
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(
+      useArrangement.getState().view?.lengthSeconds,
+      'a scrub the producer has already dragged past wrote itself over the one they are on',
+    ).toBe(11);
+  });
+
+  /**
+   * ⛔ **And *Return to now* cannot be lost the same way.** ⚠ It is the way
+   * out of a scrub; a rebuild still in flight landing after it would put the
+   * producer back in the past they had just left, with the handle saying
+   * otherwise.
+   */
+  it('⛔ drops a scrub that lands after Return to now', async () => {
+    await open();
+    holdScrubs = true;
+
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '0' } });
+    await waitFor(() => {
+      expect(scrubs.length).toBe(1);
+    });
+
+    // ⚠ The three actions only appear once the handle is RELEASED — § F-10's
+    // *"release offers three actions"*, which is why this is not a click alone.
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-return')).toBeInTheDocument();
+    });
+
+    useArrangement.setState({ view: emptyView({ lengthSeconds: 7 }) });
+    fireEvent.click(screen.getByTestId('rewind-return'));
+
+    scrubs[0]?.settle(emptyView({ lengthSeconds: 99 }));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(
+      useArrangement.getState().view?.lengthSeconds,
+      'the scrub still in flight overwrote the arrangement after Return to now',
+    ).not.toBe(99);
   });
 });

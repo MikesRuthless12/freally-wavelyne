@@ -39,7 +39,7 @@ import type { Admitted } from '../bindings/Admitted';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackendResult } from '../lib/backend';
 import { pumpOutbox, whenPeerEdits, whenProjectArrives } from './room';
-import type { SnapMode } from '../lib/bars';
+import { SNAP_MODES, type SnapMode } from '../lib/bars';
 
 // ── The project ─────────────────────────────────────────────────────────────
 
@@ -267,7 +267,46 @@ export function absorb(state: SeamState | undefined, local = true): void {
   newest = state.serial;
   useProject.setState({ summary: state.summary });
   useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
-  useArrangement.setState({ view: state.arrangement, problem: undefined });
+  useArrangement.setState({
+    view: state.arrangement,
+    problem: undefined,
+    // ⛔⛔ **THE SNAP GRID COMES FROM THE PROJECT, NOT FROM THIS STORE'S
+    // DEFAULT.**
+    //
+    // ▶ Wiring review, 2026-09-17. The `<select>` in `Arrangement.tsx` wrote
+    // `useArrangement.snap` and **nothing else**: `ProjectSettings::snap_ticks`
+    // had zero readers anywhere, so a producer's grid choice reverted to
+    // *Adaptive* on every restart and differed between the main window and each
+    // detached one, which each hold their own store.
+    //
+    // ⚠ **Read on every absorb**, which is what makes it survive a peer's
+    // edit and a session rewind as well as a restart — the project is the one
+    // answer and this store follows it.
+    //
+    // ⛔ **Read through `unknown`, not off a typed field.** `isSeamState`
+    // checks the top three keys and no deeper, so an answer that satisfied it
+    // with an arrangement carrying no `settings` is reachable — from a Rust
+    // build older or newer than this page, or from the shape
+    // `across.test.ts` deliberately feeds it. ⚠ Reading `.settings.snap`
+    // directly threw a `TypeError` **inside an un-awaited promise**, which is
+    // the exact Phase Gate 4 defect the note above this function records: the
+    // press does nothing and nothing says why.
+    snap: snapModeOf((state.arrangement as { settings?: { snap?: unknown } }).settings?.snap),
+  });
+}
+
+/**
+ * ⛔ **A stored snap token, as a mode this product knows.**
+ *
+ * ⚠ Anything unrecognised is `adaptive`: an empty string from a project
+ * written before the field existed, a token from a newer version, a hand-edited
+ * `.wavelyne`. ⛔ Adaptive is never *wrong* — only unasked-for — which is the
+ * right failure for a grid, and a picker with nothing selected is not.
+ */
+function snapModeOf(token: unknown): SnapMode {
+  return typeof token === 'string' && (SNAP_MODES as readonly string[]).includes(token)
+    ? (token as SnapMode)
+    : 'adaptive';
 }
 
 /**

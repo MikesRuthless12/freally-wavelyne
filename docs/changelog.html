@@ -79,6 +79,105 @@
       <p>⚠ <strong>There are no releases yet, and no downloads before <code>v1.0.0</code>.</strong> Rung tags before then exist so the ladder is verifiable; their artifacts are built and verified but not published.</p>
       <h2 id="unreleased">[Unreleased]</h2>
       <p><strong>The beta's machinery</strong> (Phase 11) is at the top, then <strong>faces, voices, turns and credits</strong> (Phase 9.5), then <strong>the room</strong> (Phase 9), then <strong>the writing tools</strong> (Phase 8), <strong>Wavelyne's own devices</strong> (Phase 7), <strong>plugin hosting</strong> (Phase 6), <strong>the editors</strong> (Phase 5) and <strong>the arrangement view and the project underneath it</strong> (Phases 3 and 4, the whole <code>v0.2.0</code> rung).</p>
+      <h3 id="added-a-pattern-can-finally-reach-the-timeline">Added — a pattern can finally reach the timeline</h3>
+      <p>⛔⛔ **<code>ClipContent::Midi</code> has been a live reference since TASK-037A — <em>&quot;editing the source changes every placement of it, which is what a pattern is&quot;</em> — and nothing on the page could make a second placement of anything.** <code>ArrangementEdit::PlacePattern</code> carried no source and its handler called <code>MidiSource::empty</code> unconditionally, so every placement was a brand new empty pattern. A producer could build a pattern in the rack and had no way at all to put it in the song. The model could do it; a producer could not, which is the distinction this project has already paid for once at the operation log.</p>
+      <ul>
+      <li><strong><code>PlacePattern</code> takes an optional <code>source</code>.</strong> One variant, not two: a sibling <code>PlaceExistingPattern</code> would be the two-doors-onto-one-field defect that <code>ArrangementEdit::SetClipLoop</code> was deleted for on 2026-09-17. <code>None</code> is the old behaviour exactly, and the double-click on bare timeline now says so.</li>
+      <li><strong>The rack places a row's pattern at the playhead</strong>, taking the clip's own length rather than a guessed bar, and the clip is named after the pattern so two placements of <em>Verse</em> read as <em>Verse</em> twice rather than as two strangers.</li>
+      <li>⚠ <strong>A button, not a drag.</strong> Tauri's WebView2 hands every HTML5 drag to the OS file-drop handler before the page sees it, so <code>draggable</code> + <code>onDragStart</code> is green under Playwright — Chromium has no Tauri layer beneath it — and dead in the shipped app. A button is also what a keyboard and a screen reader get for free.</li>
+      <li>⛔ <strong>Placing reveals the arrangement.</strong> The rack and the timeline are the same centre slot, so from inside the rack a successful placement changed nothing on screen — the same &quot;it looks like it does nothing&quot; this release also fixes in <em>New pattern</em>, and a placement a producer cannot see is one they press again.</li>
+      <li>⛔⛔ <strong>The gate is the live reference itself</strong>: place one pattern twice, edit the notes once, and assert <strong>both</strong> placements changed — then <em>Make unique</em> on one and assert the other did not. ⚠ Anything less passes on a copy-on-place implementation, which looks identical on screen the day it ships and cannot be unpicked afterwards. Proven by writing that implementation and watching this test, and only this test, go red.</li>
+      </ul>
+      <h3 id="fixed-new-pattern-looked-like-it-did-nothing">Fixed — <em>New pattern</em> looked like it did nothing</h3>
+      <p>⛔ <strong>Owner, 2026-09-19.</strong> The edit landed every time. <code>refreshPatternRack</code> keeps the open pattern <em>when it still exists</em>, and after an add the previous one always does — so the selection never moved, the body of the panel never changed, and the only evidence of success was one more entry in a closed dropdown.</p>
+      <ul>
+      <li><strong>The new pattern is now the open one</strong>, found by set difference rather than by position: <code>patterns.at(-1)</code> would be an unstated second claim about the order the model returns patterns in, true today and silent when it stops being.</li>
+      <li><strong>A new pattern no longer takes a name that is already taken.</strong> The number came from the count, so over <em>Pattern 1 / 2 / 3</em> with <em>Pattern 2</em> deleted the next one was a second <em>Pattern 3</em> — while the comment beside it claimed that shape was what prevented exactly this. The chooser lists patterns by name, so two that share one are indistinguishable in the only place a producer picks between them.</li>
+      <li>⚠ **The test that existed asserted the edit was <em>sent</em>.** It was. Every gate was green over a button the owner reported as dead — trap 8 almost word for word: the tests covered the pieces and never the seam. The new one asks what the producer is looking at afterwards.</li>
+      </ul>
+      <h3 id="changed-the-synth-crate-caught-up-with-its-upstream">Changed — the synth crate caught up with its upstream</h3>
+      <p>▶ <strong><code>synth/</code> is imported from <code>Freally MIDI Master</code>, never edited here</strong> (TASK-077), and <code>tests/the_synth_is_not_forked.rs</code> compares the two byte for byte on any machine that has both checked out. It had gone red: this copy was one commit behind.</p>
+      <ul>
+      <li><strong>Re-imported at <code>ff99972c</code></strong>, a pushed revision rather than a working tree, so what was copied could not move underneath the copy. The whole <code>src</code> was taken rather than the three files that differed, which is also what proves nothing else had drifted — <code>git</code> reports exactly those three, plus the header.</li>
+      <li><strong>What came with it is one feature</strong>: a three-band tone control on each part's output, after the drive stage. Flat by default, and <code>is_flat()</code> skips the whole stage rather than running three biquads at unity.</li>
+      <li>⚠ <strong>No factory sound moved, and that is measured rather than argued.</strong> All <strong>1,648</strong> baked one-shots were fingerprinted before the import and re-baked after it: every one is byte-identical. The bypass is exact.</li>
+      <li>⛔ <strong>The crate's own header had been claiming for four commits that it was &quot;identical apart from rustfmt line-wrapping&quot; to the original import.</strong> That stopped being true in <code>b6149993</code> and stayed on the page until <code>0e36a6ab</code>. It now names the four commits that moved it. This product's gate anchored an assertion to the retired sentence, so the gate moved to the one that replaced it — a header that no longer says the crate is imported is still a failure, and on a machine with no sibling checkout it is the <em>only</em> thing checking.</li>
+      </ul>
+      <p><strong>Thirteen gates the upstream did not have.</strong> The tone control shipped with no test in either product, and <em>&quot;every field at its default is exactly bypass&quot;</em> is load-bearing for 372,600 sounds there and 1,648 here — it was resting on a comment. Each was proven to fail on the defect it names. The ones that earn their place:</p>
+      <ul>
+      <li><strong>A default patch renders bit-identically to one with absurd band frequencies and every gain at zero</strong> — so a flat EQ cannot leak its centre frequencies into the output.</li>
+      <li><strong>A band that is moved is audible.</strong> ⚠ Without this, the bypass test above would pass just as happily on an EQ wired to nothing at all, which is this project's most-recorded defect.</li>
+      <li><strong>Each band does what its name says, measured as a magnitude response in dB.</strong> ⛔ A test asserting only that the output <em>changed</em> passes on an EQ wired up backwards. A low shelf lifts 50 Hz by 12 dB and moves 12 kHz by under half of one; the mid peak moves its own centre and leaves both ends; Q really decides the width. And every band at 0 dB is unity — <code>resonator.rs</code> warns in its own words that a shelf and a peak from two derivations would not sum flat, and the engine's bypass is what would hide it.</li>
+      <li><strong>A patch carrying <code>NaN</code> and infinite fields still renders finite audio.</strong> ⛔ The gains are non-zero on purpose, so the flat-bypass cannot rescue it and the clamp has to do the work. Deleting the clamp really does put non-finite samples into the output bus — a patch arrives from a project file, a preset or a session blob, so those numbers come off disk.</li>
+      <li><strong>A patch saved before the field existed still loads, and loads flat</strong>, which is every project file a producer already has. ⚠ It asserts the <code>eq</code> key was found before deleting it, so a rename cannot leave the test quietly loading a modern document and reporting success.</li>
+      <li><strong><code>reset</code> clears the tone control's memory</strong>, which is the path all 1,648 baked one-shots take, back to back, through one engine.</li>
+      <li><strong>The coefficients follow a sample rate change</strong> — see below.</li>
+      </ul>
+      <p>⚠ <strong>The tone control is not reachable from Wavelyne</strong>, and that is the honest state rather than an oversight. Nothing here writes <code>patch.fx.eq</code> and the instrument device exposes no control for it — it is <code>Freally MIDI Master</code>'s front-panel feature, which arrived because the crate arrives whole. So it is flat for ever here, which is to say bypassed for ever. The gates above exist so that the day Wavelyne <em>does</em> expose it, the promise it was imported on is already being held.</p>
+      <p>⛔ <strong>And two defects found by writing them, both fixed upstream and imported back.</strong> <code>SynthEngine::set_sample_rate</code> rebuilt the voices, the delay and the reverb but not the tone control — the rebuild was guarded on the <em>parameters</em> changing and a sample rate is not one of them, so a host moving 48 kHz → 96 kHz kept coefficients built for 48 kHz and put every band an octave low, a 6 kHz shelf acting at 3 kHz. ▶ <strong>Live in the other product, not theoretical</strong>: its plugin calls <code>set_sample_rate</code> on initialize, so a project opened at another rate would have shipped exactly that.</p>
+      <p>⚠ Looking at the guard for that fix turned up a second one: it recorded the <strong>clamped</strong> parameters and compared them against the <strong>unclamped</strong> patch, so any patch carrying one out-of-range number never matched and rebuilt every block — three transcendentals per band per channel, on the audio thread, for the life of the note. That is the cost the guard exists to avoid, paid in full.</p>
+      <p>▶ Both are fixed in <code>ff99972c</code> and this crate carries the fix. ⛔ <strong>Neither was patched here</strong> — TASK-077 is exactly that rule, and a defect in an imported crate is reported to its upstream and comes back through a re-import.</p>
+      <p>⚠ <strong>Wavelyne could not reach either</strong>: <code>prepare</code> reconstructs the engine rather than mutating its rate, nothing here calls <code>set_sample_rate</code> on a synth at all, and nothing writes <code>patch.fx.eq</code>, so the stage is skipped outright. The test is kept anyway — the day this product exposes the control, nobody will remember that the crate once got this wrong.</p>
+      <h3 id="fixed-a-gate-that-measured-the-machine">Fixed — a gate that measured the machine</h3>
+      <ul>
+      <li><strong><code>the_profile</code>'s saving-cost gate flaked, and its own numbers disproved its message.</strong> It read 1.007 µs/operation at 1 000 entries, <strong>4.399</strong> at 10 000 and 2.030 at 40 000, then failed saying <em>&quot;the cost per operation is climbing with the log&quot;</em>. ⛔ A cost that climbs does not come back down — the largest sample was less than half the one that failed. The middle reading was a stall, taken while <code>cargo-test-parallel</code> had this binary sharing the machine with a 265 s and a 198 s neighbour.</li>
+      <li>⚠ <strong>Three measurements now, keeping the smallest, and the bound is untouched.</strong> Scheduler noise, a page fault and an allocator growing its arena can only ever <em>add</em> time, so the minimum is the closest reading of the real cost. ▶ The proof that this is a better measurement rather than a looser one: it returns <strong>0.484 µs/operation</strong>, which is the <em>&quot;about half a microsecond&quot;</em> the test's own comment has documented since it was written. The 2.0 bound keeps the 4× headroom it was given.</li>
+      <li>⚠ <strong>It matters most where it is not free</strong> — the same binary runs on the macOS job at a 10× billing multiplier, where a flake costs money and a re-run is a human deciding to spend it.</li>
+      </ul>
+      <h3 id="fixed-the-two-reviews-and-the-thirty-defects-they-found">Fixed — the two reviews, and the thirty defects they found</h3>
+      <p>▶ <strong><code>/code-review</code> and <code>/security-review</code> over the whole tree, then a wiring review of every control.</strong> The security review found nothing exploitable. The other two found thirty, and the pattern in them is one thing said three ways: a mechanism that works, and nothing calling it.</p>
+      <p><strong>Audio</strong></p>
+      <ul>
+      <li><strong>Splitting an audio clip made both halves play the same bars.</strong> <code>tail_of</code> advanced <code>content_offset_ticks</code> and the engine read <code>source_start_frame</code>, so cutting an eight-bar take at bar five replayed bars one to four over five to eight and made the take's real ending unreachable. ⚠ The same path is <em>cut</em>, recording over a take, and dragging a clip's left edge. <code>clipwindow.rs</code> is the one place that adds the two together now.</li>
+      <li><strong>Repitch plus Reverse walked off the end of the file into silence</strong>, and Repitch plus Repeat was a silent no-op. The editor has always disabled the mode for both; the engine never checked.</li>
+      <li><strong>A click about 85 ms into every repitched clip</strong> that started at the beginning of its file — the resampler assumed a kernel lead-in it had not been given, then jumped backwards by it at the next chunk boundary.</li>
+      <li><strong>A drum lane's M button and its choke group were saved and never played.</strong> A muted hat still sounded; two hats in group 1 still rang together. Both are the scheduler's now, so a closed hat cuts an open one off.</li>
+      </ul>
+      <p><strong>Controls that reached nothing</strong></p>
+      <ul>
+      <li><strong>All ten of Settings ▸ Export.</strong> Format, depth, dither, rate, the three <em>Writes</em> boxes, the stem pattern, the folder, normalise and the tail were written to <code>preferences.json</code> and read by <strong>nothing</strong>: the one export in the product hard-coded 24-bit WAV and asked for a folder every time. A producer who chose FLAC got WAV, and nothing said so. ⚠ <em>Normalise</em> and the reverb <strong>tail</strong> are newly implemented rather than merely connected, and <em>Writes → master</em> can now produce the mix it always defaulted to asking for.</li>
+      <li><strong>The clip menu was one item over a backend that could do seven things.</strong> <em>Mute this clip</em> — the engine has honoured <code>Clip::muted</code> since Phase 5 and no control could set it, so the only mute was the whole track's. <em>Make unique</em>, <em>Clear the comp</em>. It opens on a blank clip now too.</li>
+      <li><strong>Clip gain and the slip edit</strong>, both in the audio editor. The slip is the commonest audio edit there is and the product had no way to do it.</li>
+      <li><strong>A device group could never be renamed</strong>, so every group was called <em>New group</em> for ever. Double-click its name.</li>
+      <li><strong>The snap grid never persisted.</strong> It reverted to <em>Adaptive</em> on every restart and differed between the main window and each detached one. ⚠ It is a project setting now, stored as a <strong>mode</strong> rather than a tick count — <em>adaptive</em> is a rule about zoom and <em>bar</em> and <em>triplet</em> follow the time signature, so a number could never have held the answer.</li>
+      <li><strong>The dropout count can be reset</strong> — press it. A count accumulating since launch cannot tell a producer whether the buffer size they just changed helped.</li>
+      <li><strong>A hosted plugin's window can be closed</strong>, not only opened.</li>
+      <li><strong><code>Ctrl</code>+<code>2</code> did nothing.</strong> It was listed in Settings, printed in the Patterns button's tooltip, and flipped a preference the frame had stopped reading.</li>
+      <li><strong>Settings ▸ Shortcuts drew a raw translation key</strong> as the Pattern Rack row's action name, in all eighteen languages.</li>
+      </ul>
+      <p><strong>Things that would have failed on somebody else's machine</strong></p>
+      <ul>
+      <li><strong>Every macOS build was broken.</strong> <code>include_bytes!</code> pointed at a splash PNG deleted with the animation it belonged to — a hard compile error on the one platform a Windows machine never compiles.</li>
+      <li><strong>The release workflow could never finish a draft.</strong> It stopped building on three runners and the updater manifest still demanded all four platforms, so the step exited 1 on every run. A release now declares which platforms it covers, and says in capitals what it leaves un-updatable.</li>
+      <li><strong>Two CI gates ran nowhere</strong> — the relay-kind check and the installer licence check — while the workflow's own header claimed every gate ran.</li>
+      </ul>
+      <p><strong>Honest about what is not built</strong></p>
+      <ul>
+      <li><strong>A CC lane says it is not played.</strong> The curve is drawn, committed, saved and read back, and no instrument reads it: <code>NoteMessage</code> has no variant for a controller and no device has a control to map one onto. The lane keeps working as an editor and no longer implies it is heard.</li>
+      </ul>
+      <h3 id="changed">Changed</h3>
+      <ul>
+      <li><strong>The first-run update question blocks the keyboard as well as the mouse.</strong> Its scrim stopped clicks and nothing else, so <code>Space</code> started the transport and <code>B</code> chose the blade behind a dialog that was meant to be blocking the window.</li>
+      <li><strong>Fader and knob drags send one write at a time.</strong> Each was its own task at 60 to 120 a second against a commit that is not atomic, so a drag that changed direction could apply its values <strong>backwards</strong> and leave the fader showing a value the hand had passed through.</li>
+      <li><strong><code>Writes</code>' default is all three.</strong> It was master-only — written for a bounce dialog that was never built — while the only export this product has is the companion folder, whose whole specification is stems and MIDI.</li>
+      </ul>
+      <h3 id="removed">Removed</h3>
+      <ul>
+      <li><code>ArrangementEdit::SetClipLoop</code>, a second seam door onto the field the audio editor's <em>Repeat</em> already owned. Two doors onto one field can drift.</li>
+      <li>Five registered commands nothing could reach, including a whole second recording path duplicating ordering that <code>transport_toggle_record</code> owns.</li>
+      <li><code>InputRouting::midi_channel</code> — neither written nor read anywhere, and a field in the file format implies a feature exists.</li>
+      <li>A dead second copy of the file browser's navigation, and a 1.4 MB duplicate of the status-bar logo that nothing imported.</li>
+      </ul>
+      <h3 id="added-five-gates-each-proven-to-fail-on-the-defect-it-was-written-for">Added — five gates, each proven to fail on the defect it was written for</h3>
+      <p>▶ <strong>The reviews found the defects; these are what find the next ones.</strong></p>
+      <ul>
+      <li><strong>Every <code>#[tauri::command]</code> that is registered is called by something.</strong> The existing gate checked declared↔registered both ways and could not see the case the review actually found seven times.</li>
+      <li><strong>Every <code>include_bytes!</code> path in the Rust tree resolves</strong> — read as text, so it sees the lines a Windows build never compiles.</li>
+      <li><strong>Every gate <code>ci:local</code> defines runs on CI, or says why not.</strong></li>
+      <li><strong>Every path <code>tauri.conf.json</code> names exists</strong>, and the installer artwork is really a bitmap.</li>
+      <li><strong>The export defaults are the same number in Rust and TypeScript.</strong> <code>preferences.ts</code> claimed a gate kept them in step. No such test existed, and the two had already drifted.</li>
+      <li>The shortcut translations are now <strong>derived from the binding table</strong> rather than listed by hand. The hand-written list was eighteen ids out of date.</li>
+      </ul>
       <h3 id="added-nine-things-the-piano-roll-could-not-do">Added — nine things the piano roll could not do</h3>
       <p>▶ <strong>The gap between Wavelyne's roll and the one a producer already knows.</strong> Nine of them, and none is a setting: each is a gesture that either exists or does not.</p>
       <ul>
@@ -1056,7 +1155,7 @@
       <td>The public beta, the auto-updater, the docs site and the illustrated manual</td>
       </tr>
       <tr>
-      <td><code>v1.0.0-rc.N</code></td>
+      <td><code>v1.0.0RC</code></td>
       <td>Hardening, optimisation and the full review sweep, aimed by the beta</td>
       </tr>
       <tr>

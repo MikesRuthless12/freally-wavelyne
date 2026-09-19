@@ -15,7 +15,7 @@
  * gesture in the product.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
@@ -74,10 +74,32 @@ export function SessionRewind() {
     };
   }, [open, view]);
 
+  /**
+   * ⛔⛔ **WHICH REBUILD IS THE CURRENT ONE.**
+   *
+   * ▶ `session_rewind` replays the log into a shadow project, so its cost
+   * grows with how far back the handle is. ⛔ Dragging BACKWARDS therefore
+   * issues requests that get progressively **cheaper**, and a cheap later one
+   * can answer before an expensive earlier one — leaving the arrangement
+   * showing a moment the handle is not on, for as long as the producer looks at
+   * it. Nothing recovers from that except moving the handle again.
+   *
+   * ⚠ The same shape `state/audition.ts` and `state/preview.ts` already use,
+   * and for the same reason: each scrub takes a ticket, and an answer that is
+   * not the newest is dropped. ⚠ A `ref` rather than a `useState` because
+   * nothing on screen depends on the ticket — rendering on it would be a
+   * re-render per pointer move.
+   */
+  const ticket = useRef(0);
+
   /** ⛔ Rebuilds the arrangement behind the handle. A VIEW, not an edit. */
   const scrubTo = (lamport: number): void => {
     setAt(lamport);
+    const mine = ++ticket.current;
     void callBackend<ArrangementView>('session_rewind', { lamport }).then((rebuilt) => {
+      // ⛔ A newer scrub has been asked for, so this answer is about a moment
+      // the handle has already left.
+      if (mine !== ticket.current) return;
       if (rebuilt !== undefined) useArrangement.setState({ view: rebuilt });
     });
   };
@@ -85,6 +107,11 @@ export function SessionRewind() {
   const returnToNow = (): void => {
     setAt(null);
     setChoice('none');
+    // ⛔ **And it takes a ticket too.** *Return to now* is losable the same
+    // way: a scrub still in flight would land after it and put the producer
+    // back in the past they just left. ⚠ Claiming the ticket without using it
+    // is what invalidates every outstanding scrub.
+    ticket.current += 1;
     void refreshArrangement();
   };
 

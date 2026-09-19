@@ -78,7 +78,7 @@
       "summary": "The public beta, the auto-updater, this site and the illustrated manual. No downloads on this page."
     },
     {
-      "version": "v1.0.0-rc.N",
+      "version": "v1.0.0RC",
       "state": "planned",
       "summary": "Hardening, optimisation and the full review sweep — aimed by what the beta finds."
     },

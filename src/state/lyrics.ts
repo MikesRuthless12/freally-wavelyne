@@ -80,6 +80,14 @@ export async function editLyrics(track: string, edit: LyricEdit): Promise<boolea
     return false;
   }
   if (value === undefined) return false;
+  // ⛔⛔ **THE REFUSAL IS CLEARED ON SUCCESS, AND IT WAS NOT.**
+  //
+  // ▶ Every sibling store does this and this one did not, so a refused lyric
+  // edit stayed on screen through every later edit that worked — a sentence
+  // about something that is no longer true, sitting under a lane that has since
+  // changed. ⚠ `mixer` and `arrangement` escape the same omission only because
+  // `seam.ts` happens to clear those two specific stores; nothing clears this one.
+  useLyrics.setState({ problem: undefined });
   absorb(value);
   await refreshLyrics(track);
   return true;

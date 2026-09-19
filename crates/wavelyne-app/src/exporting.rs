@@ -103,12 +103,25 @@ pub struct Writes {
 
 impl Default for Writes {
     fn default() -> Self {
-        // ⚠ The master alone: the thing a producer means by *"export"* when
-        // they have not said otherwise.
+        // ⛔⛔ **ALL THREE, BECAUSE THE ONLY EXPORT THIS PRODUCT HAS IS THE
+        // COMPANION FOLDER.**
+        //
+        // ▶ This was `master` alone — *"the thing a producer means by export
+        // when they have not said otherwise"* — written for a bounce dialog that
+        // was never built. ⛔ The export that DOES exist is § F-29's companion
+        // folder, whose whole specification is *"a collaborator without Wavelyne
+        // must never be stuck"*: stems, MIDI, a tempo map and a README. A
+        // companion folder holding one mixed file is precisely the stuck the
+        // feature exists to prevent.
+        //
+        // ⚠ Found by wiring these checkboxes up: seven existing gates went red
+        // at once because the default they had always run under turned every
+        // stem off. A default that no shipped feature agrees with is a default
+        // that was describing something else.
         Self {
             master: true,
-            stems: false,
-            midi: false,
+            stems: true,
+            midi: true,
         }
     }
 }
@@ -139,6 +152,14 @@ pub const DEFAULT_TAIL_SECONDS: f64 = 2.0;
 /// reverb tail and short enough that a corrupt settings file cannot turn a
 /// three-minute bounce into an hour of silence.
 pub const MAX_TAIL_SECONDS: f64 = 30.0;
+
+/// ⛔ **What *Normalise* brings a render up to**, as a linear sample value.
+///
+/// ⚠ −1 dBFS, not 0. The true peak between two samples can be higher than
+/// either of them, so a file mastered to exactly full scale clips in the
+/// converter of whatever plays it — audible, and invisible to a sample meter.
+/// One decibel is the headroom every mastering guide asks for and costs nothing.
+pub const TARGET_PEAK: f32 = 0.891_250_9;
 
 /// ⛔ **The defaults a bounce starts from.**
 ///
@@ -243,6 +264,53 @@ impl ExportSettings {
             .iter()
             .find(|d| d.bits() == self.depth)
             .is_some_and(|d| d.takes_dither())
+    }
+
+    /// ⛔⛔ **THE GAIN THAT BRINGS A RENDER TO THE TARGET PEAK** — `normalise`.
+    ///
+    /// ▶ The switch is *"whether to bring the result to a target peak"* and it
+    /// had **no reader**: a producer ticked Normalise and got exactly the same
+    /// file. Answers `1.0` when the switch is off, when the render is silent,
+    /// and when it already peaks at the target.
+    ///
+    /// ⛔ **It never turns anything UP past the target and never pushes a
+    /// quiet mix to full scale by surprise** — the factor is applied as given,
+    /// so a mix peaking at −20 dBFS does reach −1, which is what normalising
+    /// means. ⚠ What it will not do is exceed the target: the factor is
+    /// computed FROM the peak, so the result is the target by construction.
+    ///
+    /// ⚠ `TARGET_PEAK` is −1 dBFS rather than 0. True peak between samples can
+    /// exceed the sample peak, and a file mastered to exactly 0 clips in the
+    /// converter of whatever plays it back — which a producer hears and a meter
+    /// does not show.
+    #[must_use]
+    pub fn normalise_gain(&self, peak: f32) -> f32 {
+        if !self.normalise || !peak.is_finite() || peak <= f32::EPSILON {
+            return 1.0;
+        }
+        TARGET_PEAK / peak
+    }
+
+    /// ⛔⛔ **THE TAIL, IN FRAMES OF THIS SESSION.**
+    ///
+    /// ▶ `tail_seconds` is *"how much reverb to let ring past the end"* and
+    /// had **no reader** — so every export ended on the song's last frame and
+    /// cut every reverb and delay tail off mid-ring. `bounce::render` takes this
+    /// and keeps processing that many frames after the last clip.
+    ///
+    /// ⚠ Clamped by `sanitised` to [`MAX_TAIL_SECONDS`] before it ever gets
+    /// here; the saturating conversion is the second lock on a hand-edited
+    /// document carrying an hour.
+    #[must_use]
+    pub fn tail_frames(&self, sample_rate: u32) -> usize {
+        let seconds = self.tail_seconds.clamp(0.0, MAX_TAIL_SECONDS);
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let frames = (seconds * f64::from(sample_rate)) as usize;
+        frames
     }
 
     /// ⛔ **What one stem is called**, with the pattern filled in.

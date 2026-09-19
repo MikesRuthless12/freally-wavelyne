@@ -37,8 +37,17 @@
   --light-surface: #ffffff;
   --light-surface-2: #f1f2f6;
   --light-border: #d8dbe3;
-  --light-primary: #7e22ce;
-  --light-primary-hot: #9333ea;
+  /* ⛔⛔ **THE SAME GREEN CANNOT BE USED HERE AND IT IS NOT A PREFERENCE.**
+   * ⚠ #91f029 on white is 1.4:1 -- it is a near-invisible accent, not a dim
+   * one. These are the icon's hue carried down until it clears 4.5:1 on the
+   * lightest ground: #4a7a15 measures 4.59:1 on #ffffff and #3e6712 measures
+   * 5.95:1.
+   * ⛔ **And "hot" is DARKER here where it is brighter in the dark theme.**
+   * ▶ Not an oversight: there is no lighter green that still clears the bar on
+   * white, so emphasis has to run the other way. `tokens.contrast.test.ts` is
+   * what would catch a lightening of either. */
+  --light-primary: #4a7a15;
+  --light-primary-hot: #3e6712;
   --light-signal: #0e7490;
   --light-text: #14161c;
   --light-text-2: #4b5361;
@@ -87,8 +96,16 @@
   --color-surface: #14161c; /* Panels, track headers, modals */
   --color-surface-2: #1b1e26; /* Raised surfaces, inputs, clip bodies */
   --color-border: #262b36; /* Dividers, grid lines, control outlines */
-  --color-primary: #a855f7; /* Selection, active state, focus ring, brand */
-  --color-primary-hot: #c084fc; /* Hover / pressed on primary */
+  /* ⛔⛔ **THE BRAND GREEN, TAKEN OFF THE ICON RATHER THAN CHOSEN.**
+   * ▶ Owner's decision, 2026-09-16: the accent is the green on the Freally
+   * Wavelyne icon, not purple. ⚠ Measured out of `src-tauri/icons/128x128@2x.png`
+   * by clustering its pixels -- #91f029 is the densest green in it, the one the
+   * "F" and the border are drawn in, and #adf531 is the brighter cluster beside
+   * it, which is why it is the hover value rather than a lightened guess.
+   * ⛔ `--track-midi` and `--peer-1` stay purple deliberately -- see their own
+   * notes. They are identity colours, not brand. */
+  --color-primary: #91f029; /* Selection, active state, focus ring, brand */
+  --color-primary-hot: #adf531; /* Hover / pressed on primary */
   --color-signal: #22d3ee; /* ⛔ Playhead and generation FX ONLY */
   --color-text: #e8eaf0; /* Body copy */
   --color-text-2: #9aa3b2; /* Secondary copy */
@@ -136,6 +153,11 @@
    * a fixed palette drawn from these so a recoloured project still passes
    * contrast in both themes. */
   --track-audio: #22d3ee;
+  /* ⛔ **STILL PURPLE, AND THAT IS THE DECISION RATHER THAN AN OVERSIGHT.**
+   * ▶ 2026-09-16, when the brand went green: this is a CATEGORY, not the
+   * brand. Its whole job is to not be `--track-audio` at a glance, and audio is
+   * cyan. ⚠ Turning it the brand green would also make every MIDI track the
+   * colour of selection and focus. */
   --track-midi: #a855f7;
   --track-group: #9aa3b2;
 
@@ -190,6 +212,12 @@
   /* ⛔ A peer's colour is the same in every surface, always — cursor, camera
    * tile ring, Split Sheet row, Kumite turn indicator. Four peers, and the
    * limit is said out loud rather than discovered. */
+  /* ⛔⛔ **PEER 1 STAYS PURPLE BECAUSE PEER 4 IS ALREADY GREEN.**
+   * ⚠ These four exist to tell four people apart in a live room, so they are
+   * spaced around the wheel rather than chosen for looks. ▶ Moving peer 1 to
+   * the brand green when `--peer-4` is `#4ade80` would put two collaborators in
+   * the same colour -- and the person who could not tell whose cursor was whose
+   * would have no way to say what was wrong. */
   --peer-1: #a855f7;
   --peer-2: #22d3ee;
   --peer-3: #fbbf24;
@@ -354,6 +382,14 @@
    * the splash and every modal at the same time. */
   --duration-panel: 110ms;
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
+
+  /* ⛔⛔ **THE ONLY PERPETUAL ANIMATION IN THE PRODUCT.**
+   * ▶ Owner's request, 2026-09-16: the wordmark turns on its Y axis for as
+   * long as the app is open. ⚠ It holds face-on for roughly half of this and
+   * whips round in the rest -- a constant spin is a fidget, a hold-then-turn is
+   * a sign. ⛔ Because it never ends, the reduced-motion floor below matters
+   * more here than anywhere else in the file: there is no end to wait for. */
+  --duration-wordmark: 7000ms;
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
@@ -581,6 +617,7 @@
     --duration-cut: 0ms;
     --duration-panel: 0ms;
     --duration-splash: 0ms;
+    --duration-wordmark: 0ms;
   }
 
   *,

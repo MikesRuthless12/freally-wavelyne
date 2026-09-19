@@ -47,6 +47,28 @@ interface PatternRackStore {
 export const usePatternRack = create<PatternRackStore>(() => ({ view: null, open: null }));
 
 /**
+ * ⛔⛔ **THE MODEL'S OWN BOUNDS, FOR THE ONE CASE NOTHING CAN BE ASKED.**
+ *
+ * ▶ `refreshPatternRack` below fills a view when there is no backend. It used
+ * to report `maxPatterns: 0` and `maxRows: 0` — and the panel disables *New
+ * pattern* on `patterns.length >= maxPatterns`, so `0 >= 0` left the button
+ * **permanently disabled**. A producer pressing it saw nothing happen, with
+ * nothing anywhere reporting a fault.
+ *
+ * ⚠ Confirmed in the browser, 2026-09-16: `pattern-add` reported
+ * `disabled: true`. That is the two places this application is most often looked
+ * at — `vite dev` and every Playwright screenshot — which is exactly what the
+ * fallback below was written to keep honest.
+ *
+ * ⛔ **`patternrack.bounds.test.ts` reads these out of
+ * `crates/wavelyne-project/src/pattern.rs`**, so the two cannot drift.
+ */
+export const MAX_PATTERNS = 512;
+
+/** The model's row bound. See {@link MAX_PATTERNS}. */
+export const MAX_ROWS = 512;
+
+/**
  * ⛔ **Reads the rack back from the model.**
  *
  * ⚠ **The open pattern is kept if it still exists and dropped if it does not.**
@@ -63,7 +85,7 @@ export async function refreshPatternRack(): Promise<void> {
   // run to run because whether that text had painted yet was a RACE.
   if (!hasBackend()) {
     usePatternRack.setState({
-      view: { patterns: [], tracks: [], maxRows: 0, maxPatterns: 0 },
+      view: { patterns: [], tracks: [], maxRows: MAX_ROWS, maxPatterns: MAX_PATTERNS },
       open: null,
     });
     return;
@@ -97,9 +119,43 @@ export async function editPatternRack(edit: PatternRackEdit): Promise<boolean> {
     usePatternRack.setState({ problem: error });
     return false;
   }
+  // ⛔⛔ **NO BACKEND IS NOT A SUCCESS.** ▶ Without this the function
+  // cleared `problem`, absorbed `undefined` and answered **`true`** — telling a
+  // caller an edit landed when nothing left the page. Every sibling store carries
+  // this line; this was the one that did not. Found by `/simplify`, 2026-09-16.
+  if (value === undefined) return false;
   usePatternRack.setState({ problem: undefined });
   absorb(value);
   await refreshPatternRack();
+  return true;
+}
+
+/**
+ * ⛔⛔ **MAKES A PATTERN AND OPENS IT**, which is the whole gesture.
+ *
+ * ▶ Owner, 2026-09-19: *New pattern* **"looks like it does nothing"**. It did
+ * not. `addPattern` commits, and then {@link refreshPatternRack} keeps the
+ * pattern that was already open — because it still exists, which is exactly
+ * the condition that rule tests for. So the body of the panel did not change
+ * and the only evidence a producer got was one more entry in a closed
+ * dropdown. ⚠ The edit was never the broken half; the **selection** was.
+ *
+ * ⛔ **The new pattern is found by difference, not by position.** ▶ Taking
+ * `patterns.at(-1)` would be a second, unstated claim about the order the
+ * model returns patterns in — true today, uncommitted to anywhere, and silent
+ * when it stops being true. The set difference asks the only question that
+ * matters: which one is here now that was not here before.
+ *
+ * ⚠ **A refusal opens nothing.** The bound is real — `MAX_PATTERNS` — and a
+ * producer who has hit it gets the model's sentence, not a moved selection.
+ */
+export async function addPattern(name: string): Promise<boolean> {
+  const before = new Set((usePatternRack.getState().view?.patterns ?? []).map((one) => one.id));
+  if (!(await editPatternRack({ kind: 'addPattern', name }))) return false;
+  const made = (usePatternRack.getState().view?.patterns ?? []).find((one) => !before.has(one.id));
+  // ⚠ `undefined` cannot happen against a model that took the edit, and it is
+  // not worth a throw: the pattern exists either way and the chooser lists it.
+  if (made !== undefined) openPattern(made.id);
   return true;
 }
 

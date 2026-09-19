@@ -24,7 +24,22 @@ import type { Page } from '@playwright/test';
  * correct and collectively wrong. ▶ `PANEL_IDS` is the one answer; importing it
  * means the next panel is registered in one place.
  */
-const PANELS = PANEL_IDS;
+/**
+ * ⛔⛔ **AND `patterns` IS NOT ONE OF THEM ANY MORE.**
+ *
+ * ▶ The rack moved into the centre on 2026-09-16 — owner: *"ensure that the
+ * patterns and the arrangement view replace each other"*. Its button is one of a
+ * RADIO PAIR with the arrangement's, not a show/hide toggle: it opens **unlit**,
+ * because the centre starts on the timeline, and pressing the lit one does
+ * nothing because there is no state in which the centre is empty.
+ *
+ * ⛔ So every claim in this file — *"every region opens showing, so every
+ * button opens lit"*, *"toggles the region it names"* — is false of it. ⚠ It
+ * stays in `PANEL_IDS` because `DETACHABLE_IDS` is positional and `window.rs`
+ * builds its bitmask from that order, so it has to be filtered out HERE rather
+ * than removed there. `patterns.spec.ts` is where the pair is tested.
+ */
+const PANELS = PANEL_IDS.filter((id) => id !== 'patterns');
 
 import { chooseLanguage, openApp } from './support';
 import { PANEL_IDS } from '../src/state/preferences';
@@ -51,7 +66,8 @@ test.describe('the panel button row', () => {
     await open(page);
     for (const id of PANELS) {
       await expect(button(page, id)).toBeVisible();
-      // Every region opens showing, so every button opens lit.
+      // Every region opens showing, so every button opens lit. ⚠ The rack is
+      // excluded above — it is a view, and the centre starts on the timeline.
       await expect(button(page, id)).toHaveAttribute('aria-pressed', 'true');
       const label = await button(page, id).getAttribute('aria-label');
       expect(label?.trim(), `${id} has no accessible name`).toBeTruthy();

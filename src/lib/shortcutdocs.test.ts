@@ -51,7 +51,7 @@ function shortcutTable(): string {
  * one is not.
  */
 const GROUPED: Readonly<Record<string, string>> = {
-  // ⚠ `Ctrl`+`1`…`5` — one row for the five panels.
+  // ⚠ `Ctrl`+`3`…`5` — one row for the three regions that show and hide.
   //
   // ⛔ **`panel.patterns` was MISSING from the page entirely** until this gate
   // was written: the Pattern Rack took `Ctrl`+`2` when it arrived, pushing the
@@ -59,11 +59,17 @@ const GROUPED: Readonly<Record<string, string>> = {
   // said `1`…`4`. ▶ Three chords the page named were the wrong panels and a
   // fourth was not named at all — exactly the drift this file exists for, found
   // the first time it ran.
-  'panel.explorer': 'Ctrl</kbd>+<kbd>1',
-  'panel.patterns': 'Ctrl</kbd>+<kbd>1',
-  'panel.editor': 'Ctrl</kbd>+<kbd>1',
-  'panel.mixer': 'Ctrl</kbd>+<kbd>1',
-  'panel.room': 'Ctrl</kbd>+<kbd>1',
+  //
+  // ⛔⛔ **AND THEN `Ctrl`+`2` STOPPED BEING A PANEL TOGGLE AT ALL.** The rack
+  // moved into the centre on 2026-09-16, so that chord now SWITCHES THE VIEW
+  // rather than showing or hiding a region — see `toggleCentreView`. ⚠ A
+  // single `1`…`5` row could only describe it as *"show or hide a panel"*,
+  // which was a sentence about something the product had stopped doing. So the
+  // two chords whose answer is not *"show or hide"* get their own rows, and
+  // only the three that still are stay grouped.
+  'panel.editor': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
+  'panel.mixer': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
+  'panel.room': 'Ctrl</kbd>+<kbd>3</kbd>…<kbd>5',
   // ⚠ `B` / `V` — the blade and the pointer share a row, because choosing
   // between them is one decision.
   'arrangement.blade': 'B</kbd> / <kbd>V',

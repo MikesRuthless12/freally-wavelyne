@@ -31,6 +31,7 @@ import type { ParamChanged } from '../bindings/ParamChanged';
 import type { RackView } from '../bindings/RackView';
 import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
+import { sendLatest } from '../lib/sendLatest';
 
 import { revealDeviceRack } from './layout';
 import { absorb } from './seam';
@@ -74,6 +75,22 @@ interface RackStore {
   readonly panel: DevicePanelView | undefined;
   /** Which device the open panel belongs to. */
   readonly panelFor: string | undefined;
+  /**
+   * ⛔⛔ **WHICH HOSTED PLUGINS THIS SIDE HAS ASKED TO SHOW THEIR WINDOW.**
+   *
+   * ▶ Wiring review, 2026-09-17: `device_close_editor` was declared,
+   * registered and handled, and nothing called it — there was an
+   * `openDeviceEditor` with no counterpart, so a producer could open a VST's
+   * window and had no way to shut it from Wavelyne.
+   *
+   * ⚠ **What this side ASKED FOR, not what is on screen.** The window belongs
+   * to the sandbox process; a vendor's own close button does not tell us. So the
+   * flag can be stale — and the stale case costs one press: *Close* on a window
+   * that is already gone is a no-op in Rust (`if let Some(sandbox)`), the flag
+   * clears, and the next press opens it again. ⛔ A guess that self-corrects in
+   * one press is honest; a guess that needs the producer to work out why is not.
+   */
+  readonly openEditors: readonly string[];
 }
 
 const EMPTY_RACK: RackView = {
@@ -93,6 +110,7 @@ export const useRack = create<RackStore>(() => ({
   collapsed: false,
   panel: undefined,
   panelFor: undefined,
+  openEditors: [],
 }));
 
 /** Take an answer from the plugins seam. */
@@ -390,6 +408,34 @@ export async function setDeviceEnabled(
 /** Show a hosted plugin's own window. */
 export async function openDeviceEditor(track: string, device: string): Promise<void> {
   const answer = await callBackendResult<null>('device_open_editor', { track, device });
+  if (answer.error !== undefined) {
+    useRack.setState({ refusal: answer.error });
+    return;
+  }
+  const open = useRack.getState().openEditors;
+  if (!open.includes(device)) useRack.setState({ openEditors: [...open, device] });
+}
+
+/**
+ * ⛔⛔ **CLOSE A HOSTED PLUGIN'S OWN WINDOW.**
+ *
+ * ▶ Wiring review, 2026-09-17. `device_close_editor` was declared, registered
+ * and handled, and **nothing called it** — there was an `openDeviceEditor` with
+ * no counterpart. So a producer could open a VST's window and had no way to shut
+ * it from Wavelyne: the window belongs to the sandbox process, not to this one,
+ * and closing the rack does not take it with it.
+ *
+ * ⚠ The refusal is kept the same way the open's is, because the sandbox can
+ * refuse: the plugin may have crashed, or the window may already be gone.
+ */
+export async function closeDeviceEditor(device: string): Promise<void> {
+  // ⚠ **The flag clears whatever the sandbox says.** Rust's handler is
+  // `if let Some(sandbox)` — a window that is already gone is a silent no-op —
+  // so a refusal here means the plugin is in trouble, not that the window is
+  // still up. Either way this side has stopped asking for it.
+  const open = useRack.getState().openEditors.filter((id) => id !== device);
+  useRack.setState({ openEditors: open });
+  const answer = await callBackendResult<null>('device_close_editor', { device });
   if (answer.error !== undefined) useRack.setState({ refusal: answer.error });
 }
 
@@ -437,26 +483,36 @@ export function closeDevicePanel(): void {
  * a knob can only be turned on the panel that is showing, and pinning it here
  * means a reply that arrives after the producer closed the panel cannot reopen
  * it.
+ *
+ * ⛔⛔ **AND ONE KNOB TURN AT A TIME, THROUGH `sendLatest`.** ▶ `device_set_param`
+ * is `#[tauri::command(async)]` for the same freeze this note records, which
+ * means every unawaited pointermove is its own task racing every other one for
+ * the same lock. ⛔ A knob drag that changed direction could apply its values
+ * out of order and leave the DSP on a value the hand had already passed — the
+ * fader had exactly this and the knob is the same shape. ⚠ Keyed per
+ * parameter, so two knobs on one panel do not wait for each other.
  */
-export async function setDeviceParam(
+export function setDeviceParam(
   track: string,
   device: string,
   index: number,
   value: number,
 ): Promise<void> {
-  const answer = await callBackend<ParamChanged>('device_set_param', {
-    track,
-    device,
-    index,
-    value,
+  return sendLatest(`param:${device}:${index}`, async () => {
+    const answer = await callBackend<ParamChanged>('device_set_param', {
+      track,
+      device,
+      index,
+      value,
+    });
+    if (answer === undefined) return;
+    absorb(answer.seam);
+    // ⚠ Only while that device's panel is the one on screen. A reply for a panel
+    // the producer has since closed must not put it back.
+    if (useRack.getState().panelFor === device) {
+      useRack.setState({ panel: answer.panel ?? undefined });
+    }
   });
-  if (answer === undefined) return;
-  absorb(answer.seam);
-  // ⚠ Only while that device's panel is the one on screen. A reply for a panel
-  // the producer has since closed must not put it back.
-  if (useRack.getState().panelFor === device) {
-    useRack.setState({ panel: answer.panel ?? undefined });
-  }
 }
 
 /**

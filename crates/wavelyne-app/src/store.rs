@@ -114,26 +114,35 @@ pub fn write_document(name: &str, contents: &str) -> io::Result<()> {
     write_atomic(&dir.join(name), contents)
 }
 
-/// Writes `contents` to `path` so a reader never sees a partial file.
+/// ⛔⛔ **DELEGATED. THERE IS ONE ATOMIC WRITER AND THIS IS NOT IT.**
 ///
-/// ⚠ The temporary file is a **sibling**, not one in the system temp
-/// directory: `rename` is only atomic within a filesystem, and a temp directory
-/// on another volume turns this into a copy that can be interrupted — which is
-/// the failure it exists to prevent.
+/// ▶ This file used to carry its own `write_atomic`, and it was weaker than
+/// `wavelyne_project::io::write_atomic` in three ways that matter on a path
+/// every theme change and every panel toggle takes:
+///
+/// * the temporary was `path.with_extension("tmp")` — **fully predictable**;
+/// * it was written with `fs::write`, i.e. `O_CREAT|O_WRONLY|O_TRUNC`, which
+///   **follows a symlink**; and
+/// * there was no `sync_all`, so a power loss between the write and the rename
+///   could leave the renamed file empty.
+///
+/// ⛔ **That is the exact attack `io.rs` documents having already fixed once**:
+/// a pre-created `<name>.tmp` pointing at something else means the next settings
+/// write truncates and writes the link target, then renames the *link* into
+/// place. `io.rs` uses `create_new` (`O_CREAT|O_EXCL`), which refuses an
+/// existing node rather than following it, and a uuid nonce so a stale
+/// temporary cannot make the next write fail.
+///
+/// ⚠ `io.rs`' own header says *"One implementation, one answer: the rule this
+/// carries is stated in `SECURITY.md`, and a second writer that did not follow
+/// it would make that statement false without touching it."* This was that
+/// second writer. Found by `/simplify`, 2026-09-16.
 fn write_atomic(path: &Path, contents: &str) -> io::Result<()> {
-    let temporary = path.with_extension("tmp");
-    fs::write(&temporary, contents)?;
-    // ⚠ `fs::rename` replaces an existing destination on all three operating
-    // systems — std passes `MOVEFILE_REPLACE_EXISTING` on Windows, where the
-    // raw API would otherwise fail.
-    match fs::rename(&temporary, path) {
-        Ok(()) => Ok(()),
-        Err(error) => {
-            // Do not leave the sibling behind for the next reader to wonder about.
-            let _ = fs::remove_file(&temporary);
-            Err(error)
-        }
-    }
+    // ⚠ The error is flattened to `io::Error` because that is what this
+    // module's callers already handle; the message keeps the path `IoError`
+    // names, which is the part a person reads.
+    wavelyne_project::io::write_atomic(contents.as_bytes(), path)
+        .map_err(|error| io::Error::other(error.to_string()))
 }
 
 #[cfg(test)]

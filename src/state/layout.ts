@@ -27,6 +27,7 @@ import {
   SPLIT_MAX,
   SPLIT_MIN,
   usePreferences,
+  type CentreView,
   type DetachableId,
   type PanelId,
   type SplitId,
@@ -231,6 +232,69 @@ export function togglePanel(id: PanelId): void {
   // ⚠ **What the producer SEES, not what the preference holds** — see
   // `panelIsShown`. Pressing an unlit button lights it, always.
   setPanelShown(id, !panelIsShown(id));
+}
+
+/**
+ * ⛔⛔ **WHICH VIEW THE CENTRE IS REALLY SHOWING.**
+ *
+ * ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement view
+ * replace each other"*. `centreView` is what the producer CHOSE; this is what
+ * the frame can actually draw, which is not always the same thing.
+ *
+ * ⛔ **A detached rack is not in the centre.** `DETACHABLE_IDS` includes
+ * `patterns`, so the rack can be sent to a second display — and the centre
+ * went on drawing it anyway, because `centreView` knows nothing about `away`.
+ * ⚠ That left **two racks**: the one on the other display and the one the
+ * frame never stopped painting. It is the exact defect `useShownPanels`
+ * documents for every other region, reintroduced the moment the rack stopped
+ * being one of them.
+ *
+ * ⚠ **The arrangement is the fallback, and it is always safe.** `ARRANGEMENT_REGION`
+ * records why the timeline has no hide button — *"hiding it would leave a DAW
+ * with nowhere to put a clip"* — so falling back to it is the one answer that
+ * cannot leave the centre empty.
+ */
+export function useCentreView(): CentreView {
+  const chosen = usePreferences((state) => state.centreView);
+  const rackIsAway = usePanels((state) => state.away.patterns);
+  return chosen === 'patterns' && rackIsAway ? 'arrangement' : chosen;
+}
+
+/**
+ * ⛔ **The one writer of the centre view**, so the raise-a-detached-window
+ * rule lives beside the write rather than in each of the three callers.
+ *
+ * ⚠ Asking for the rack while it is out in its own window **raises that
+ * window**, exactly as `showPanel` does for every other region. Setting the
+ * preference instead would put a second rack inside the application and leave
+ * the producer looking at the one their gesture did not reach.
+ */
+export function setCentreView(view: CentreView): void {
+  if (view === 'patterns' && usePanels.getState().away.patterns) {
+    void detachPanel('patterns');
+    return;
+  }
+  const { centreView, update } = usePreferences.getState();
+  if (centreView !== view) update({ centreView: view });
+}
+
+/**
+ * ⛔⛔ **THE CHORD FLIPS THE CENTRE; THE BUTTONS SET IT.**
+ *
+ * ▶ The two titlebar buttons behave like radio — each names the view it
+ * selects, and the lit one says where you are. ⛔ **A chord has no lit state**,
+ * and there is no second chord for the arrangement: `Mod+1…5` is derived from
+ * `PANEL_IDS`, and the arrangement is deliberately not in it. So a `Mod+2` that
+ * only ever SET the rack would be a one-way door — a producer who pressed it
+ * would have to reach for the mouse to get the timeline back.
+ *
+ * ⚠ It was worse than that until 2026-09-17: `Mod+2` ran `togglePanel('patterns')`,
+ * which flips a preference **nothing reads any more**. The chord was advertised
+ * in the Patterns button's own tooltip and did nothing at all — this project's
+ * signature defect, from the other end.
+ */
+export function toggleCentreView(): void {
+  setCentreView(usePreferences.getState().centreView === 'patterns' ? 'arrangement' : 'patterns');
 }
 
 /**

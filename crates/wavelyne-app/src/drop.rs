@@ -573,24 +573,20 @@ fn take_in(path: &std::path::Path) -> Result<std::path::PathBuf, String> {
         .file_stem()
         .map(|stem| stem.to_string_lossy().into_owned())
         .unwrap_or_else(|| "import".to_owned());
-    let sanitised: String = stem
-        .chars()
-        .map(|c| {
-            if c.is_alphanumeric() || c == ' ' || c == '-' || c == '_' {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    // ⚠ A name that sanitises to nothing still needs one.
-    let mut sanitised = sanitised.trim().to_owned();
-    if sanitised.is_empty() {
-        sanitised = "import".to_owned();
-    }
-    // ⚠ **Bounded**, because a 4,000-character name from a drag is a path the
-    // filesystem refuses and an error the producer cannot act on.
-    sanitised.truncate(80);
+    // ⛔⛔ **THROUGH `safe_stem` — THIS WAS A FOURTH COPY OF THE SCRUB.**
+    //
+    // ▶ `takewire::safe_stem`'s own doc lists the copies it replaced and says
+    // they *"had already drifted"*. This one drifted three more ways: it
+    // replaced with `_` where the shared one uses a space, it capped at a
+    // hard-coded 80 against `MAX_TAKE_NAME_CHARS`, and it never trimmed the
+    // trailing dots and spaces the scrub itself can produce.
+    //
+    // ⛔ **And it did not call `is_device_name`.** A dropped `NUL.wav` or
+    // `COM1.wav` therefore landed at that literal path — on Windows those open
+    // the device rather than a file, `create_new` succeeds, the bytes go
+    // nowhere, and the producer gets a clip that draws and is silent.
+    let sanitised =
+        crate::takewire::safe_stem(&stem, crate::takewire::MAX_TAKE_NAME_CHARS, "import");
 
     let extension = match kind_of(&path.to_string_lossy()) {
         DropKind::Audio => "wav",

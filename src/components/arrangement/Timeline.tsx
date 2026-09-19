@@ -878,18 +878,27 @@ export function Timeline() {
       scrollY,
       pixelsPerTick,
     );
-    // ⚠ **Empty ground closes the menu rather than opening an empty one**, and
-    // so does a BLANK clip: it holds neither notes nor samples, so there is
-    // nothing to convert it into and an entry that always refused would be
-    // worse than no entry.
+    // ⚠ **Empty ground closes the menu rather than opening an empty one.**
+    //
+    // ⛔⛔ **A BLANK CLIP NOW OPENS ONE.** ▶ It used to close the menu too,
+    // because the only entry was *convert* and a blank clip holds neither notes
+    // nor samples. The menu has three more entries since the wiring review —
+    // mute, make unique, clear the comp — and every one of them applies to a
+    // blank clip as much as to any other. `kind: null` is what drops the
+    // convert entry alone.
     const kind =
       hit?.clip.content === 'midi' ? 'midi' : hit?.clip.content === 'audio' ? 'audio' : null;
     setClipMenu(
-      hit === null || kind === null
+      hit === null
         ? null
         : {
             clip: hit.clip.id,
             kind,
+            track: hit.clip.trackId,
+            fromTick: hit.clip.startTick,
+            toTick: hit.clip.startTick + hit.clip.lengthTicks,
+            muted: hit.clip.muted,
+            placements: hit.clip.placements,
             // ⚠ Client pixels: the menu's layer is fixed to the viewport, so
             // there is no scroll arithmetic between the press and the popup.
             x: event.clientX,
@@ -930,6 +939,11 @@ export function Timeline() {
       track: row.track.id,
       startTick: start,
       lengthTicks: Math.max(grid, ticksPerBeat(signatureAt(start, view.timeSigMap), view.ppq) * 4),
+      // ⚠ **Deliberately empty.** Double-clicking bare timeline means *give me
+      // somewhere to start drawing*, not *put that pattern here* — the rack is
+      // where an existing pattern is chosen, because that is where a producer
+      // can see which one they are choosing.
+      source: null,
     });
   };
 

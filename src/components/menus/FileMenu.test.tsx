@@ -24,6 +24,7 @@ import { useProject } from '../../state/project';
 
 import { FileMenu } from './FileMenu';
 import { MenuBar } from './MenuBar';
+import { resetMenusForTest } from './openMenu';
 
 const { callBackend, callBackendResult, hasBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -67,6 +68,11 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  // ⛔⛔ **Which menu is open is now the BAR's state, not each menu's.**
+  // ⚠ It is module-level, so without this a test that left the Edit menu
+  // open makes the next one's File menu closed — and the failure reads as a
+  // missing item rather than as leaked state. See `openMenu.ts`.
+  resetMenusForTest();
   callBackend.mockClear();
   callBackendResult.mockClear();
   useProject.setState({
@@ -354,5 +360,55 @@ describe('the File menu', () => {
     expect(useSessionCard.getState().open, 'the menu item did not open the card').toBe(true);
     const asked = callBackend.mock.calls.map((call) => String(call[0]));
     expect(asked, 'the card was opened but read no facts').toContain('session_card_facts');
+  });
+});
+
+describe('the menu bar opens on hover once it is open', () => {
+  /**
+   * ⛔⛔ **THE WHOLE ASK, AND IT WAS IMPOSSIBLE BEFORE.**
+   *
+   * ▶ Owner, 2026-09-17: *"move the mouse to the left or right to the next menu
+   * and it opens it up and the next one and the next one"*. Every menu held its
+   * OWN open state, so none could see that another was open — and "open on hover,
+   * but only if one already is" is a question about the bar.
+   */
+  it('⛔⛔ moving along the row opens the next menu, and the one after that', () => {
+    render(<MenuBar />);
+
+    // Nothing is open, so crossing the bar must do nothing at all.
+    fireEvent.pointerEnter(screen.getByTestId('edit-menu-button'));
+    expect(screen.queryByTestId('edit-menu')).toBeNull();
+
+    // A press opens the first one.
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('file-menu')).toBeInTheDocument();
+
+    // ⚠ And from here the pointer alone carries it along the row.
+    fireEvent.pointerEnter(screen.getByTestId('edit-menu-button'));
+    expect(screen.getByTestId('edit-menu')).toBeInTheDocument();
+    expect(screen.queryByTestId('file-menu'), 'two menus were open at once').toBeNull();
+
+    // ⚠ "and the next one and the next one" — it keeps following.
+    fireEvent.pointerEnter(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('file-menu')).toBeInTheDocument();
+    expect(screen.queryByTestId('edit-menu')).toBeNull();
+  });
+
+  /**
+   * ⛔ **The first of the two dismissals the owner named**: *"until i click off
+   * the menus or click the menu's name at the top"*.
+   */
+  it('⛔ pressing the open menu’s own title closes the bar', () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.getByTestId('file-menu')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('file-menu-button'));
+    expect(screen.queryByTestId('file-menu')).toBeNull();
+
+    // ⚠ And hovering afterwards does NOT reopen it — the bar is closed, so the
+    // pointer is back to meaning nothing.
+    fireEvent.pointerEnter(screen.getByTestId('edit-menu-button'));
+    expect(screen.queryByTestId('edit-menu')).toBeNull();
   });
 });

@@ -53,8 +53,35 @@ export type UpdatePhase =
   | { readonly kind: 'checking' }
   /** ⛔ Asked, answered, and there is nothing newer. Never shown for a refusal. */
   | { readonly kind: 'upToDate' }
-  | { readonly kind: 'found'; readonly offer: UpdateOffer }
-  | { readonly kind: 'installing' }
+  /**
+   * ⛔⛔ **`reason` IS WHAT DECIDES WHETHER A MODAL APPEARS OVER THE APP.**
+   *
+   * ▶ A launch check that finds something is drawn by `UpdatePrompt` -- a
+   * dialog, over everything, because nothing else on screen asked a question.
+   * A *pressed* check is drawn inline in Settings, where the producer is
+   * already looking and a modal would be an interruption they just requested
+   * the answer to.
+   *
+   * ⚠ **Carried on the phase rather than kept beside it.** The offer and the
+   * reason it exists arrive in the same instant and are meaningless apart; two
+   * pieces of store state would be two things to keep in step, and the one that
+   * went stale would put a dialog over a producer who pressed a button.
+   */
+  | { readonly kind: 'found'; readonly offer: UpdateOffer; readonly reason: CheckReason }
+  /**
+   * ⛔⛔ **AND `installing` CARRIES THE REASON TOO, FOR THE SAME REASON.**
+   *
+   * ⛔ It did not, and the consequence was the exact interruption the note
+   * above forbids: `UpdatePrompt` drew its full-screen scrim for **any**
+   * `installing`, so pressing *Install* on an inline check in Settings threw a
+   * modal over the application — on top of `UpdatesSection`'s own busy line,
+   * which was rendering at the same moment.
+   *
+   * ⚠ Carried rather than remembered: `installUpdate` takes it off the offer
+   * it is installing, so neither caller has to pass it and neither can pass the
+   * wrong one.
+   */
+  | { readonly kind: 'installing'; readonly reason: CheckReason }
   /** ⚠ The reason is shown. A failed check with no reason reads as a broken button. */
   | { readonly kind: 'failed'; readonly reason: string };
 
@@ -100,7 +127,10 @@ export function loadUpdateEndpoint(): Promise<void> {
  * still be a lie, and it would still open the socket; what stops that is that
  * this function has two callers and both are named in the module header.
  */
-async function check(reason: 'pressed' | 'launch'): Promise<void> {
+/** Why a check happened -- and, for a `found`, how its offer is drawn. */
+export type CheckReason = 'pressed' | 'launch';
+
+async function check(reason: CheckReason): Promise<void> {
   useUpdates.setState({ phase: { kind: 'checking' } });
   const { value, error } = await callBackendResult<UpdateCheck>('update_check', { reason });
 
@@ -145,7 +175,8 @@ async function check(reason: 'pressed' | 'launch'): Promise<void> {
   usePreferences.getState().update({ updateLastChecked: new Date().toISOString() });
 
   useUpdates.setState({
-    phase: value.kind === 'found' ? { kind: 'found', offer: value.offer } : { kind: 'upToDate' },
+    phase:
+      value.kind === 'found' ? { kind: 'found', offer: value.offer, reason } : { kind: 'upToDate' },
   });
 }
 
@@ -174,7 +205,14 @@ export function checkAtLaunch(): Promise<void> {
  * on screen would be a button that looks unpressed.
  */
 export async function installUpdate(): Promise<void> {
-  useUpdates.setState({ phase: { kind: 'installing' } });
+  // ⛔ **The reason travels with the offer being installed.** Whether this
+  // becomes a modal or an inline line was decided when the check was made, not
+  // when *Install* was pressed. ⚠ `'pressed'` for anything else is the
+  // conservative half: it draws inline, and an inline line over a producer who
+  // was expecting a dialog is a smaller wrong than a scrim over one who was not.
+  const current = useUpdates.getState().phase;
+  const reason: CheckReason = current.kind === 'found' ? current.reason : 'pressed';
+  useUpdates.setState({ phase: { kind: 'installing', reason } });
   const { error } = await callBackendResult<null>('update_install');
   if (error !== undefined) {
     useUpdates.setState({ phase: { kind: 'failed', reason: error } });

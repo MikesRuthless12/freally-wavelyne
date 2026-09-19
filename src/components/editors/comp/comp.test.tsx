@@ -96,7 +96,7 @@ function open(clips: ArrangementClip[], over: Partial<ArrangementTrack> = {}): v
       loopSpan: { start: 0, end: 3840, enabled: false },
       markers: [],
       settings: {
-        snapTicks: 0,
+        snap: 'off',
         metronome: false,
         scaleLock: false,
         scale: { root: 0, kind: 'chromatic' },

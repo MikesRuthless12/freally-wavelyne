@@ -99,13 +99,14 @@ const NOT_TEXT_ON: ReadonlyArray<{
   ground: string;
   reason: string;
 }> = [
-  {
-    theme: 'dark',
-    token: '--color-primary',
-    ground: '--color-surface-2',
-    reason:
-      '4.21:1. Purple is the focus ring, the selection and the brand on raised surfaces — a shape, not a sentence. Body copy on a raised surface is --color-text.',
-  },
+  /*
+   * ⛔ **THE DARK `--color-primary` ENTRY USED TO BE HERE, AT 4.21:1.**
+   * ▶ Removed 2026-09-16 with the purple it described. The brand green
+   * measures 11.66:1 on `--color-surface-2`, so the accent now clears the text
+   * bar everywhere and needs no exemption at all. ⚠ This test is what said
+   * so -- it fails an entry that has stopped being a limit, which is why the
+   * removal is a consequence rather than a judgement call.
+   */
   {
     theme: 'light',
     token: '--color-success',

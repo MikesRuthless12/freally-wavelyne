@@ -134,6 +134,68 @@ describe('building latest.json', () => {
     expect(problems.join('\n')).toContain('that is the TAG');
   });
 
+  /**
+   * ⛔⛔ **A RELEASE MAY COVER FEWER PLATFORMS, AND ONLY BECAUSE SOMEBODY SAID SO.**
+   *
+   * ▶ The release workflow stopped building on three runners on 2026-09-17:
+   * the owner signs locally on Windows and uploads a draft, so `.app.tar.gz`
+   * and `.AppImage.tar.gz` **cannot exist**. ⛔ The manifest step demanded all
+   * four and exited 1 on every run — the draft could never be finished at all,
+   * which is a release pipeline that cannot release.
+   *
+   * ⚠ `REQUIRED_PLATFORMS` ends *"a shorter list is the honest way to drop
+   * one"*, and this is that list, passed per release rather than inferred from
+   * whatever happened to be in the folder.
+   */
+  it('⛔⛔ builds a Windows-only release when the release says it is Windows-only', () => {
+    const windowsOnly = COMPLETE.filter(
+      (file) => file.name.includes('nsis') || file.name.includes('.msi'),
+    );
+    const { manifest, problems } = build(windowsOnly, { platforms: ['windows-x86_64'] });
+
+    expect(problems, 'a declared Windows-only release was still refused').toEqual([]);
+    expect(Object.keys(manifest.platforms)).toEqual(['windows-x86_64']);
+  });
+
+  /**
+   * ⛔ **And the same files with the default list are still a refusal.** ⚠
+   * The negative control: without it the case above would pass against a
+   * builder that had simply stopped requiring anything.
+   */
+  it('⛔ still refuses the same release when it claims to cover everything', () => {
+    const windowsOnly = COMPLETE.filter(
+      (file) => file.name.includes('nsis') || file.name.includes('.msi'),
+    );
+    const { problems } = build(windowsOnly);
+    expect(problems.join(' ')).toContain('darwin-aarch64');
+    expect(problems.join(' ')).toContain('linux-x86_64');
+  });
+
+  /**
+   * ⛔⛔ **AN EMPTY SET IS REFUSED, BECAUSE IT WOULD BE VALID.**
+   *
+   * ⚠ `--platforms=` with nothing after it, or a list of names that all get
+   * filtered out, would write a manifest with `"platforms": {}` — downloadable,
+   * parseable, and read by every installation on earth as *"there is no
+   * update"*, for ever, with a green tick on the release.
+   */
+  it('⛔⛔ refuses a release that covers no platforms at all', () => {
+    const { problems } = build(COMPLETE, { platforms: [] });
+    expect(problems.join(' ')).toContain('NO PLATFORMS');
+  });
+
+  /**
+   * ⛔ **A misspelt platform is refused rather than silently narrowing.**
+   *
+   * ⚠ Tauri looks the running machine's key up EXACTLY, so `windows-x86-64`
+   * with a hyphen is not a near miss — it is a platform nothing matches, and
+   * the manifest that carried it would be a release nobody could install.
+   */
+  it('⛔ refuses a platform name that is not one of the real ones', () => {
+    const { problems } = build(COMPLETE, { platforms: ['windows-x86-64'] });
+    expect(problems.join(' ')).toContain('not a platform this updater knows');
+  });
+
   it('⛔ reports every problem at once, not the first', () => {
     // ⚠ A release takes tens of minutes. Two failures reported one per run is
     // two failed releases for one cause.

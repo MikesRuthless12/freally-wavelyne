@@ -108,10 +108,50 @@ export function artifactFor(files, platform) {
  * @param {(name: string) => string} input.baseUrl where a named file will be downloadable from
  * @param {readonly {name: string, size: number}[]} input.files every file in the release
  * @param {(name: string) => string | undefined} input.signatureOf reads the `.sig` beside a file
+ * @param {readonly string[]} [input.platforms] the platforms this release covers — see below
  * @returns {{manifest?: object, problems: string[]}}
  */
-export function buildManifest({ version, notes, pubDate, baseUrl, files, signatureOf }) {
+export function buildManifest({
+  version,
+  notes,
+  pubDate,
+  baseUrl,
+  files,
+  signatureOf,
+  platforms: covering = REQUIRED_PLATFORMS,
+}) {
   const problems = [];
+
+  // ⛔⛔ **A RELEASE MAY COVER FEWER PLATFORMS, AND IT MUST SAY SO OUT LOUD.**
+  //
+  // ▶ `REQUIRED_PLATFORMS` records why every platform in the list is
+  // mandatory, and ends: *"a shorter list is the honest way to drop one."* This
+  // is that shorter list, and it is a per-release DECISION rather than a
+  // property of the folder — "whatever happened to be built" is exactly the
+  // silent hole that note is about.
+  //
+  // ⛔ **This became load-bearing on 2026-09-17.** The release workflow stopped
+  // building on three runners: the owner signs locally on Windows and uploads a
+  // draft, so a `.app.tar.gz` and an `.AppImage.tar.gz` **cannot exist**. The
+  // manifest step demanded all four and exited 1 on every run, so the draft
+  // could never be finished at all.
+  //
+  // ⚠ Every name has to be one of the real ones. A typo would narrow the set
+  // to nothing and produce an empty, perfectly valid manifest.
+  const unknown = covering.filter((platform) => !REQUIRED_PLATFORMS.includes(platform));
+  if (unknown.length > 0) {
+    problems.push(
+      `⛔ not a platform this updater knows: ${unknown.join(', ')}. ` +
+        `The names are exactly ${REQUIRED_PLATFORMS.join(', ')}.`,
+    );
+  }
+  if (covering.length === 0) {
+    problems.push(
+      '⛔⛔ THIS RELEASE COVERS NO PLATFORMS. The manifest would be valid, ' +
+        'downloadable and useless: every installation on earth would be told "no update ' +
+        'available" for ever, with a green tick on the release.',
+    );
+  }
 
   if (typeof version !== 'string' || version.trim() === '') {
     problems.push('⛔ no version was given, and an updater compares versions');
@@ -130,7 +170,10 @@ export function buildManifest({ version, notes, pubDate, baseUrl, files, signatu
   }
 
   const platforms = {};
-  for (const platform of REQUIRED_PLATFORMS) {
+  // ⚠ **Known names only.** A misspelt one is already a problem above, and
+  // walking it here reads `UPDATABLE[undefined]` and throws — a refusal that
+  // arrives as a stack trace instead of the sentence it was written to say.
+  for (const platform of covering.filter((name) => REQUIRED_PLATFORMS.includes(name))) {
     const artifact = artifactFor(files, platform);
 
     // ⚠ **No "optional platform" branch, because there is no optional
@@ -194,7 +237,7 @@ export function buildManifest({ version, notes, pubDate, baseUrl, files, signatu
  * @param {readonly string[]} published every asset name on the release
  * @returns {string[]} every problem, empty when it is sound
  */
-export function verifyManifest(manifest, published) {
+export function verifyManifest(manifest, published, expected = REQUIRED_PLATFORMS) {
   const problems = [];
   if (typeof manifest !== 'object' || manifest === null) {
     return ['⛔⛔ latest.json is missing or is not an object. No installation can ever update.'];
@@ -217,7 +260,13 @@ export function verifyManifest(manifest, published) {
     return problems;
   }
 
-  for (const platform of REQUIRED_PLATFORMS) {
+  // ⛔⛔ **THE PLATFORMS THIS RELEASE SAID IT COVERS**, which defaults to all
+  // four. ▶ A release built on one machine can legitimately cover one
+  // platform — see `buildManifest` — and verifying it against the full list
+  // would fail every such release for the three it never claimed.
+  // ⚠ The expectation is still passed IN rather than read off the manifest:
+  // checking a document against itself is not a check.
+  for (const platform of expected.filter((name) => REQUIRED_PLATFORMS.includes(name))) {
     const entry = /** @type {Record<string, unknown>} */ (platforms)[platform];
     if (entry === undefined) {
       problems.push(

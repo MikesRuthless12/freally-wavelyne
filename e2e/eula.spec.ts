@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { dismissSplash, seedPreferences } from './support';
+import { answerUpdateConsent, dismissSplash, seedPreferences } from './support';
 
 /**
  * The first-run agreement — § F-27's `eula_gate.spec.ts`.
@@ -118,7 +118,23 @@ test.describe('the first-run agreement', () => {
 
     await expect(page.getByTestId('eula')).toHaveCount(0);
     await expect(page.getByTestId('app-frame')).toBeVisible();
-    // The shortcuts work now.
+
+    // ⛔⛔ **NOT YET — THERE IS A SECOND GATE BEHIND THE FIRST.**
+    //
+    // ▶ `UpdateConsent` asks once, before anything opens a socket. ⛔ Its
+    // scrim stops POINTER events and nothing else, so until 2026-09-17 every
+    // chord in the table still fired behind it: `Space` started the transport,
+    // `B` chose the blade, `Mod`+`2` swapped the centre. ⚠ A modal that blocks
+    // the mouse and not the keyboard is a modal only half the producers meet.
+    await page.keyboard.press('ControlOrMeta+1');
+    await expect(
+      page.getByTestId('panel-button-explorer'),
+      'a shortcut fired while the consent question was still on screen',
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await answerUpdateConsent(page);
+
+    // ⚠ And now they do.
     await page.keyboard.press('ControlOrMeta+1');
     await expect(page.getByTestId('panel-button-explorer')).toHaveAttribute(
       'aria-pressed',
@@ -179,6 +195,14 @@ test.describe('the first-run agreement', () => {
     await readToEnd(page);
     await page.getByTestId('eula-agree').click();
     await expect(page.getByTestId('app-frame')).toBeVisible();
+
+    // ⛔⛔ **THE CONSENT QUESTION FOLLOWS THE AGREEMENT, AND ITS SCRIM BLOCKS
+    // EVERYTHING.** ▶ `UpdateConsent` arrived 2026-09-17 and asks once, on a
+    // first run, before anything opens a socket — and Playwright gives every
+    // test a fresh context, so this IS a first run. ⚠ The cases above never
+    // reach the frame, so they never meet it; this one clicks a titlebar button
+    // and sat retrying against the scrim until the test timed out.
+    await answerUpdateConsent(page);
 
     await page.getByTestId('panel-button-settings').click();
     await page.getByTestId('settings-tab-about').click();

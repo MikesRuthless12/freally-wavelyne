@@ -18,6 +18,33 @@ pub struct SynthEngine {
     ctx: VoiceContext,
     delay: StereoDelay,
     reverb: Reverb,
+    /// The per-part tone control, one biquad per band per channel (TASK-202).
+    ///
+    /// ⛔ **Held by the engine, not by the patch**, because a biquad carries two
+    /// samples of state and a `Patch` is copied, swapped under a sounding voice
+    /// and sent across a handoff. State that travelled with it would be reset
+    /// mid-note by every knob move — the same reason `delay` and `reverb` live
+    /// here rather than in `FxParams`.
+    eq: [[crate::resonator::Biquad; 3]; 2],
+    /// What `eq` was last built for, so it is rebuilt only when it changes.
+    ///
+    /// ⛔ **The PATCH's value, not the clamped one.** `rebuild_eq` clamps before
+    /// building, and storing the clamped result here meant the guard below compared
+    /// an unclamped patch against a clamped record — so any patch carrying an
+    /// out-of-range number never matched and rebuilt **every block**, which is the
+    /// three-transcendentals-per-band cost the guard exists to avoid.
+    eq_for: crate::patch::EqParams,
+    /// The sample rate those coefficients were built at.
+    ///
+    /// ⛔⛔ **A BIQUAD IS BUILT AGAINST A RATE, AND THE RATE IS NOT IN `EqParams`.**
+    /// `set_sample_rate` rebuilds the voices, the delay and the reverb; it cannot
+    /// rebuild these, because doing the transcendentals on a control-thread call
+    /// would pay for an EQ that is flat and will never be used. So the rate joins
+    /// the guard instead and `process` rebuilds lazily, where the `!flat` test
+    /// already is. Without it, a host moving 48k → 96k with an unchanged patch kept
+    /// coefficients computed for 48k and every band landed an octave low — a 6 kHz
+    /// shelf acting at 3 kHz. Found by the Freally Wavelyne session, 2026-09-17.
+    eq_rate: f32,
 }
 
 impl SynthEngine {
@@ -39,6 +66,9 @@ impl SynthEngine {
             ctx: VoiceContext::default(),
             delay: StereoDelay::new(sample_rate),
             reverb: Reverb::new(sample_rate),
+            eq: Default::default(),
+            eq_for: crate::patch::EqParams::default(),
+            eq_rate: sample_rate,
         }
     }
 
@@ -74,6 +104,23 @@ impl SynthEngine {
         self.ctx.pitch_bend = semitones;
     }
 
+    /// Build the tone control's coefficients from the patch (TASK-202).
+    ///
+    /// ⚠ **Clamped here**, at the one place the numbers reach a filter, because a
+    /// `Patch` arrives from a project file, a preset or a session blob and a
+    /// non-finite centre frequency would put `NaN` into the host's output bus.
+    fn rebuild_eq(&mut self) {
+        let eq = self.patch.fx.eq.clamped();
+        let rate = self.sample_rate;
+        for channel in &mut self.eq {
+            channel[0].low_shelf(eq.low_hz, eq.low_db, rate);
+            channel[1].peaking(eq.mid_hz, eq.mid_q, eq.mid_db, rate);
+            channel[2].high_shelf(eq.high_hz, eq.high_db, rate);
+        }
+        self.eq_for = self.patch.fx.eq;
+        self.eq_rate = rate;
+    }
+
     pub fn reset(&mut self) {
         for v in &mut self.voices {
             // ⛔ **`forget`, not `active = false`.** Clearing the flag leaves every
@@ -84,6 +131,14 @@ impl SynthEngine {
         }
         self.delay = StereoDelay::new(self.sample_rate);
         self.reverb = Reverb::new(self.sample_rate);
+        // ⛔ **The tone control's memory too**, for the reason this function's own
+        // comment gives about the DC blockers: two samples of state carried into
+        // the next render measurably changed the *next* preset's level.
+        for channel in &mut self.eq {
+            for band in channel {
+                band.reset();
+            }
+        }
     }
 
     /// Make every voice's randomness a function of `seed`.
@@ -192,6 +247,13 @@ impl SynthEngine {
     /// Render a block by summing all voices and applying the master FX chain.
     pub fn process(&mut self, out_l: &mut [f32], out_r: &mut [f32]) {
         let n = out_l.len().min(out_r.len());
+        // ⚠ **Coefficients are rebuilt per BLOCK and only when they changed**, not
+        // per sample: `low_shelf` and friends each run a `sin`, a `cos` and a
+        // `powf`, which is three transcendentals per band per channel.
+        let flat = self.patch.fx.eq.is_flat();
+        if !flat && (self.patch.fx.eq != self.eq_for || self.eq_rate != self.sample_rate) {
+            self.rebuild_eq();
+        }
         // Disjoint borrows: voices vs patch/wts/ctx are separate fields.
         let patch = &self.patch;
         let wts = &self.wts;
@@ -211,8 +273,23 @@ impl SynthEngine {
             let (dl, dr) = self.delay.process(l, r, &patch.fx.delay);
             let (rl, rr) = self.reverb.process(dl, dr, &patch.fx.reverb);
             let g = patch.master_gain;
-            out_l[i] = waveshape(rl * g, patch.fx.drive);
-            out_r[i] = waveshape(rr * g, patch.fx.drive);
+            let (sl, sr) = (
+                waveshape(rl * g, patch.fx.drive),
+                waveshape(rr * g, patch.fx.drive),
+            );
+            // ⛔⛔ **LAST, AFTER THE DRIVE.** An EQ before a waveshaper is a
+            // control over what gets *distorted*; after it, it is a control over
+            // what a producer hears — which is what a channel strip's tone
+            // section is and what the spectrum drawn behind it measures.
+            // ⚠ **Bypassed outright when flat**, so a session that never touches
+            // this pays nothing and sounds byte-identical to before it existed.
+            if flat {
+                out_l[i] = sl;
+                out_r[i] = sr;
+            } else {
+                out_l[i] = self.eq[0].iter_mut().fold(sl, |x, band| band.process(x));
+                out_r[i] = self.eq[1].iter_mut().fold(sr, |x, band| band.process(x));
+            }
         }
     }
 

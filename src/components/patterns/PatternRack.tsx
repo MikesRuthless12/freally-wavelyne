@@ -31,16 +31,186 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
+import type { PatternRackRow } from '../../bindings/PatternRackRow';
 import { Glyph } from '../glyphs/Glyph';
-import { openClip } from '../../state/editor';
+import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
+import { playheadNow } from '../../state/meters';
+import { setCentreView } from '../../state/layout';
+import { openEditorFor } from '../editors/routing';
 import {
+  addPattern,
   editPatternRack,
   openPattern,
   refreshPatternRack,
   usePatternRack,
 } from '../../state/patternrack';
 
+/**
+ * ⛔ **A NAME NOTHING ELSE IS USING.**
+ *
+ * ▶ The count alone is not one. `patterns.length + 1` over
+ * *Pattern 1 / 2 / 3* minus *Pattern 2* is **3**, so *New pattern* minted a
+ * second *Pattern 3* — and the comment that stood here claimed this shape
+ * prevented exactly that. ⚠ The chooser lists patterns **by name**, so two
+ * that share one are not distinguishable in the only place a producer picks
+ * between them.
+ *
+ * ⛔ **Counts forward, never back into a name just freed**, and it compares
+ * the *rendered* name rather than parsing a number out of one — `newName` is
+ * *Pattern {{number}}* in English and eighteen other things elsewhere, and a
+ * parser for that is a locale bug waiting to be filed.
+ *
+ * ⚠ Terminates: each step rules out one taken name, and there are finitely
+ * many.
+ */
+function freshName(
+  t: ReturnType<typeof useTranslation>['t'],
+  patterns: readonly PatternRackPattern[],
+): string {
+  const taken = new Set(patterns.map((one) => one.name));
+  let number = patterns.length + 1;
+  while (taken.has(t('patterns.newName', { number }))) number += 1;
+  return t('patterns.newName', { number });
+}
+
 /** The rows of the open pattern, and the tracks that could join it. */
+/**
+ * ⛔⛔ **THE ROW'S STRIP: WHAT IT PLAYS, NOT JUST WHAT IT IS CALLED.**
+ *
+ * ▶ Owner, 2026-09-16: the rack should read like Ableton's or FL Studio's.
+ * What makes those readable is that a row SHOWS its part at a glance -- a name
+ * and a dropdown tell you what a row is called and nothing about how it sounds.
+ *
+ * ⚠ **Divs, not a canvas.** The strip is at most 128 boxes and it does not
+ * animate, so a canvas would buy nothing and cost the whole per-frame apparatus
+ * -- a `requestAnimationFrame` loop, a palette read and a theme observer -- that
+ * the seven canvas surfaces in this project each carry a copy of. Boxes inherit
+ * the theme by being in it.
+ *
+ * ⛔ **Audio rows draw a block, deliberately.** A 200px waveform that is not
+ * the audio editor's waveform is a second, worse answer to the same question,
+ * and the real one is a double-click away.
+ */
+function Strip({ row }: { readonly row: PatternRackRow }) {
+  const { t } = useTranslation();
+
+  if (row.clip === null) {
+    return (
+      <span
+        className="wavelyne-pattern-strip"
+        data-testid={`pattern-strip-${row.track}`}
+        data-empty="true"
+      >
+        <span className="wavelyne-pattern-strip-label">{t('patterns.rowEmpty')}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className="wavelyne-pattern-strip"
+      data-testid={`pattern-strip-${row.track}`}
+      data-kind={row.clipContent ?? 'blank'}
+      // ⚠ The clip's name is the accessible answer. The boxes are decoration:
+      // a screen reader reading 128 of them would be reading noise.
+      aria-label={row.clipName ?? ''}
+      role="img"
+    >
+      {row.sketch.length === 0 ? (
+        <span className="wavelyne-pattern-strip-label">{row.clipName}</span>
+      ) : (
+        row.sketch.map((note, at) => (
+          <span
+            // ⚠ The index is the key and that is correct here: the sketch is a
+            // rebuilt-whole thumbnail, not a list with identity. There is nothing
+            // to preserve across a change because every note is replaced at once.
+            key={at}
+            className="wavelyne-pattern-strip-note"
+            style={{
+              left: `${note.at * 100}%`,
+              width: `${note.len * 100}%`,
+              // ⛔ **Top, not bottom.** A pitch of 1 is the HIGHEST note and
+              // belongs at the top of the strip; using it as `bottom` would draw
+              // every part upside down, which reads as a different melody.
+              top: `${(1 - note.pitch) * 100}%`,
+            }}
+          />
+        ))
+      )}
+    </span>
+  );
+}
+
+/**
+ * ⛔⛔ **OPENS A ROW IN ITS OWN EDITOR.**
+ *
+ * ▶ Through `openEditorFor`, which is the only place that decides which of
+ * the three a clip belongs in. ⚠ A blank row opens nothing and that is a real
+ * answer, not a failure: it is a span waiting for a take, so there is no
+ * waveform to edit and no pattern to draw notes in.
+ */
+function openRow(row: PatternRackRow): void {
+  if (row.clip === null || row.clipContent === null) return;
+  void openEditorFor({ id: row.clip, content: row.clipContent, drumKit: row.drumKit });
+}
+
+/**
+ * ⛔⛔ **PUTS WHAT THIS ROW PLAYS ON THE TIMELINE, AT THE PLAYHEAD.**
+ *
+ * ▶ The gesture that did not exist. `ClipContent::Midi` has been a live
+ * reference since TASK-037A — *"editing the source changes every placement of
+ * it, which is what a pattern is"* — and until 2026-09-19 nothing on the page
+ * could make a second placement of anything. A producer could build a pattern
+ * in this rack and had no way to get it into the song.
+ *
+ * ⛔ **It sends the SOURCE, so the placement is a reference and not a copy.**
+ * Place one pattern twice, edit it once, and both change — with *Make unique*
+ * on the clip menu to break that on purpose for one of them.
+ *
+ * ⚠ **A button rather than a drag.** ▶ Trap 27: Tauri's WebView2 hands every
+ * HTML5 drag to the OS file-drop handler before the page sees it, so
+ * `draggable` + `onDragStart` is wired, green under Playwright (Chromium has no
+ * Tauri layer beneath it) and **dead in the shipped app**. A pointer-event drag
+ * across two panels is the alternative and it is a much larger surface than the
+ * placement itself; the handoff offers either, and a button is also the one
+ * that a keyboard and a screen reader get for free.
+ *
+ * ⚠ **No playhead means bar one.** The reading is `null` only before the
+ * engine's first answer and outside Tauri, where the rack cannot commit
+ * anything anyway.
+ */
+function placeRow(row: PatternRackRow): void {
+  if (row.source === null || row.lengthTicks === null) return;
+  const now = playheadNow();
+  void arrangementEdit({
+    do: 'placePattern',
+    track: row.track,
+    startTick: now === null ? 0 : Math.round(now.position / SUBTICKS_PER_TICK),
+    // ⚠ The clip's own length, so a placement is the pattern rather than a
+    // guessed bar that loops or truncates it.
+    lengthTicks: row.lengthTicks,
+    source: row.source,
+  }).then((took) => {
+    // ⛔⛔ **AND SHOW THE PRODUCER WHERE IT WENT.**
+    //
+    // ▶ The rack and the arrangement are the SAME centre slot — `useCentreView`
+    // answers one or the other — so from in here a successful placement changes
+    // nothing on screen at all. ⚠ That is *New pattern*'s defect exactly, which
+    // the owner reported on the day this was written: the gesture landed, the
+    // panel did not move, and the button read as broken.
+    //
+    // ⚠ A placement the producer cannot see is also one they will press again.
+    if (took) setCentreView('arrangement');
+  }, ignore);
+}
+
+/**
+ * ⚠ A rejected promise here is not a thing to report: `edit` already keeps
+ * every refusal as `problem` and the arrangement draws it. This exists so the
+ * `.then` above has a rejection handler rather than an unhandled one.
+ */
+function ignore(): void {}
+
 function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
   const { t } = useTranslation();
   const view = usePatternRack((state) => state.view);
@@ -61,12 +231,24 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
               className="wavelyne-pattern-row"
               data-testid={`pattern-row-${row.track}`}
               data-kind={row.kind}
+              // ⛔⛔ **DOUBLE-CLICK THE ROW ITSELF** — owner, 2026-09-16: *"go
+              // right into the pattern's piano roll for that particular row"*.
+              // ⚠ The same gesture the arrangement uses to open a clip, so it is
+              // one thing to learn rather than two. The button beside it stays:
+              // a double-click is not discoverable and not every producer has a
+              // pointer.
+              onDoubleClick={() => {
+                openRow(row);
+              }}
             >
               {/* ⛔⛔ **THE ROW'S NAME IS THE TRACK'S.** Editing it here is
                   editing the track — and it is not editable here at all, because
                   the mixer and the track header already do that and a third
                   field would be a third opinion. */}
               <span className="wavelyne-pattern-row-name">{row.name}</span>
+
+              {/* ⛔⛔ **WHAT THE ROW PLAYS, DRAWN.** See `Strip`. */}
+              <Strip row={row} />
 
               {/* ⛔ *"Different plugins for each row"*, said as a number. ⚠ Not a
                   badge that has to be interpreted: § 9 forbids meaning that
@@ -126,10 +308,27 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 ))}
               </select>
 
-              {/* ⛔ **Opens the editor that ALREADY EXISTS** — see the header.
-                  ⚠ Disabled with nothing in the row: there is no material to
-                  open, and a button that does nothing is worse than one that is
-                  not offered. */}
+              {/* ⛔⛔ **THROUGH THE ROUTER, AND IT USED TO GO STRAIGHT TO THE ROLL.**
+
+                  ▶ This called `openClip` — `state/editor.ts`' piano roll — for
+                  every row. So an AUDIO row opened a piano roll on a waveform,
+                  a DRUM row opened the roll instead of the grid, and a blank row
+                  opened a roll on nothing. `components/editors/routing.ts` is
+                  the one place that decides which editor a clip opens, and its
+                  own header says why: *"neither may decide which one opens,
+                  because a second surface that opens clips — the browser, a take
+                  lane, a keyboard shortcut — would then have to make the same
+                  decision again and could make it differently."* The rack was
+                  that second surface.
+
+                  ⚠ Owner, 2026-09-16: *"go right into the pattern's piano roll for
+                  that particular row"* and *"the per-track individual editors"*.
+                  Per-track is exactly what the router already does — MIDI to the
+                  roll, a drum kit to the grid, audio to the waveform editor,
+                  with its reverse and its gain envelope.
+
+                  ⚠ Disabled with nothing in the row: there is no material to open,
+                  and a button that does nothing is worse than one not offered. */}
               <button
                 type="button"
                 className="wavelyne-button"
@@ -137,10 +336,25 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 data-testid={`pattern-row-open-${row.track}`}
                 aria-label={t('patterns.openRow', { name: row.name })}
                 onClick={() => {
-                  if (row.clip !== null) void openClip(row.clip);
+                  openRow(row);
                 }}
               >
                 {t('patterns.edit')}
+              </button>
+
+              <button
+                type="button"
+                className="wavelyne-button"
+                // ⚠ An audio row and an empty one have no pattern to place, and
+                // `source` is `null` for both — one condition, not two.
+                disabled={row.source === null}
+                data-testid={`pattern-row-place-${row.track}`}
+                aria-label={t('patterns.placeRow', { name: row.name })}
+                onClick={() => {
+                  placeRow(row);
+                }}
+              >
+                {t('patterns.place')}
               </button>
 
               <button
@@ -268,12 +482,7 @@ export function PatternRack() {
           data-testid="pattern-add"
           disabled={view.patterns.length >= view.maxPatterns}
           onClick={() => {
-            void editPatternRack({
-              kind: 'addPattern',
-              // ⚠ Numbered from what is there, so a producer who deletes
-              // *Pattern 2* and adds one does not get a second *Pattern 2*.
-              name: t('patterns.newName', { number: view.patterns.length + 1 }),
-            });
+            void addPattern(freshName(t, view.patterns));
           }}
         >
           <Glyph name="patterns" size={12} />

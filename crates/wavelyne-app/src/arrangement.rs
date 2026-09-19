@@ -264,6 +264,20 @@ pub enum ArrangementEdit {
         content_offset_ticks: u64,
     },
     /// ⛔ The blade. ⚠ Plural: one stroke across four clips is one undo press.
+    ///
+    /// ⛔⛔ **NOTHING IN THE PRODUCT SENDS THIS TODAY, AND IT IS KEPT ANYWAY.**
+    ///
+    /// ▶ Wiring review, 2026-09-17. The blade in `Timeline.tsx` emits
+    /// `Cut { cuts }`, which carries each stroke's ANGLE and turns it into a
+    /// crossfade — see `wavelyne_project::cut`. This is the square cut: split
+    /// at a tick, no crossfade, which is what a *Split at the playhead* command
+    /// wants and what a peer's edit arrives as.
+    ///
+    /// ⚠ **Kept because it is not a duplicate.** `SetClipLoop` was deleted in
+    /// the same pass and this was not, and the difference is the whole rule: that
+    /// one was a second seam door onto `ops::set_clip_loop`, which the audio
+    /// editor's *Repeat* already owned — two doors onto one field that could
+    /// drift. This is a distinct operation with no second way in.
     SplitClips {
         /// Which clips.
         clips: Vec<String>,
@@ -320,13 +334,6 @@ pub enum ArrangementEdit {
         clip: String,
         /// Whether it is muted.
         muted: bool,
-    },
-    /// Turns a clip's content repeat on or off.
-    SetClipLoop {
-        /// Which clip.
-        clip: String,
-        /// Whether it repeats.
-        loop_enabled: bool,
     },
     /// Drags a fade from a clip's top corner.
     SetClipFades {
@@ -403,7 +410,20 @@ pub enum ArrangementEdit {
         /// Which clip.
         clip: String,
     },
-    /// Places an empty pattern on a MIDI track.
+    /// ⛔⛔ **Places a pattern on a MIDI track — an existing one, or a new
+    /// empty one.**
+    ///
+    /// ▶ Until 2026-09-19 this could only ever make an empty pattern: the
+    /// handler called `MidiSource::empty` unconditionally, so a producer could
+    /// build a pattern in the rack and had **no way at all** to put it on the
+    /// timeline. The reuse `ClipContent::Midi` was designed for — *"editing
+    /// the source changes every placement of it, which is what a pattern
+    /// is"* — had no gesture that could reach it.
+    ///
+    /// ⛔ **One variant, not two.** A sibling `PlaceExistingPattern` would be
+    /// `[[two-doors-onto-one-field]]`, the defect `ArrangementEdit::SetClipLoop`
+    /// was deleted on 2026-09-17 for being. `None` is the old behaviour,
+    /// exactly.
     PlacePattern {
         /// Which track.
         track: String,
@@ -413,6 +433,15 @@ pub enum ArrangementEdit {
         /// How long it is.
         #[ts(type = "number")]
         length_ticks: u64,
+        /// ⛔⛔ **Which notes to point at, or `None` for a new empty
+        /// pattern.**
+        ///
+        /// ⚠ A [`MidiSourceId`](wavelyne_project::id::MidiSourceId), so the
+        /// clip is a **live reference**: place it twice and one edit to the
+        /// source changes both placements. That is the whole of TASK-037A and
+        /// the reason *Make unique* exists to break it on purpose.
+        #[serde(default)]
+        source: Option<String>,
     },
     /// Drags a track's bottom edge.
     SetTrackHeight {
@@ -486,11 +515,17 @@ pub enum ArrangementEdit {
         #[ts(type = "number")]
         seed: u64,
     },
-    /// Changes the snap grid, or turns it off with a zero.
+    /// ⛔⛔ **Changes the snap grid — as a MODE, not a tick count.**
+    ///
+    /// ▶ It was `ticks: u64`, and `ProjectSettings::snap_ticks` had zero
+    /// readers: the `<select>` wrote a local zustand field and the project never
+    /// heard about it, so the choice reverted on every restart. ⚠ The modes
+    /// are `src/lib/bars.ts`'s `SNAP_MODES`, and a tick count cannot express
+    /// `adaptive` (a rule about zoom) or `triplet`/`bar` (which follow the time
+    /// signature in force). See `ProjectSettings::snap`.
     SetSnap {
-        /// The grid, in ticks.
-        #[ts(type = "number")]
-        ticks: u64,
+        /// The mode, as its token.
+        mode: String,
     },
     /// Turns the metronome on or off.
     SetMetronome {
@@ -620,9 +655,6 @@ pub fn gesture(
         ArrangementEdit::SetClipMuted { clip, muted } => {
             Ok(ops::set_clip_muted(clip_id(clip)?, *muted))
         }
-        ArrangementEdit::SetClipLoop { clip, loop_enabled } => {
-            Ok(ops::set_clip_loop(clip_id(clip)?, *loop_enabled))
-        }
         ArrangementEdit::SetClipFades {
             clip,
             fade_in_ticks,
@@ -671,6 +703,7 @@ pub fn gesture(
             track,
             start_tick,
             length_ticks,
+            source,
         } => {
             let id = track_id(track)?;
             let found = project
@@ -681,19 +714,37 @@ pub fn gesture(
                 // pattern belongs on a MIDI track and nowhere else.
                 return Err("a pattern can only go on a MIDI track".to_owned());
             }
-            let pattern = wavelyne_project::source::MidiSource::empty("Pattern", *length_ticks);
-            let source_id = pattern.id;
-            let (_, mut edits) = ops::add_midi_source(pattern);
-            // ⚠ The pattern first, then the clip that points at it — the second
-            // edit sees the first through `Staged`. Reversed, it is refused as a
-            // dangling reference.
-            let (_, mut placed) = ops::place_pattern(
-                id,
-                source_id,
-                *start_tick,
-                *length_ticks,
-                pattern_name(project),
-            );
+            // ⛔⛔ **THE TWO CASES DIFFER BY ONE THING: WHETHER THE NOTES ARE
+            // NEW.** ▶ An existing source is pointed AT, never copied — copying
+            // here would make every placement its own island and quietly delete
+            // the reuse the whole design exists for, while looking identical on
+            // screen the day it shipped.
+            let (source_id, name, mut edits) = match source {
+                Some(source) => {
+                    let source_id = self::source_id(source)?;
+                    let found = project
+                        .midi_source(source_id)
+                        .ok_or_else(|| "there is no such pattern".to_owned())?;
+                    // ⚠ The clip takes the pattern's OWN name rather than a
+                    // fresh *Pattern N*: on the timeline a producer is looking
+                    // for *Verse drums*, and two placements of one pattern
+                    // reading as two different names is the thing that makes
+                    // reuse invisible.
+                    (source_id, found.name.clone(), Vec::new())
+                }
+                None => {
+                    let pattern =
+                        wavelyne_project::source::MidiSource::empty("Pattern", *length_ticks);
+                    let source_id = pattern.id;
+                    // ⚠ The pattern first, then the clip that points at it — the
+                    // second edit sees the first through `Staged`. Reversed, it
+                    // is refused as a dangling reference.
+                    let (_, edits) = ops::add_midi_source(pattern);
+                    (source_id, pattern_name(project), edits)
+                }
+            };
+            let (_, mut placed) =
+                ops::place_pattern(id, source_id, *start_tick, *length_ticks, name);
             edits.append(&mut placed);
             Ok((OpKind::AddClip, edits))
         }
@@ -722,8 +773,8 @@ pub fn gesture(
         ArrangementEdit::SetTempoMap { map } => Ok(ops::set_tempo_map(map.clone())),
         ArrangementEdit::SetTimeSigMap { map } => Ok(ops::set_time_sig_map(map.clone())),
         ArrangementEdit::RerollSeed { seed } => Ok(ops::reroll_seed(project.settings(), *seed)),
-        ArrangementEdit::SetSnap { ticks } => Ok(ops::set_settings(ProjectSettings {
-            snap_ticks: *ticks,
+        ArrangementEdit::SetSnap { mode } => Ok(ops::set_settings(ProjectSettings {
+            snap: mode.clone(),
             ..project.settings().clone()
         })),
         ArrangementEdit::SetMetronome { on } => Ok(ops::set_settings(ProjectSettings {
@@ -1233,6 +1284,7 @@ mod tests {
             track: audio_id.to_string(),
             start_tick: 0,
             length_ticks: BAR,
+            source: None,
         };
         let refused = gesture(&project, &edit);
         assert!(refused.is_err(), "{refused:?}");
@@ -1249,11 +1301,187 @@ mod tests {
                 track: track.to_string(),
                 start_tick: BAR * 4,
                 length_ticks: BAR * 2,
+                source: None,
             },
             21,
         );
         assert_eq!(project.midi_sources().count(), before + 1);
         assert_eq!(project.clips_on(track).len(), 2);
+    }
+
+    /// ⛔⛔ **THE TEST THAT MATTERS: A PLACEMENT IS A REFERENCE, NOT A COPY.**
+    ///
+    /// ▶ Place one pattern twice, edit the notes **once**, and both placements
+    /// must have changed — because they are two windows onto one `MidiSource`,
+    /// which is the whole of TASK-037A. ⚠ **Anything less passes on a
+    /// copy-on-place implementation**, and a copy-on-place implementation looks
+    /// identical on screen the day it ships and is impossible to unpick later.
+    #[test]
+    fn placing_an_existing_pattern_twice_is_one_pattern_in_two_places() {
+        let (mut project, track, _, source) = session();
+        let sources_before = project.midi_sources().count();
+
+        for (at, when) in [(BAR * 4, 21), (BAR * 8, 22)] {
+            run(
+                &mut project,
+                &ArrangementEdit::PlacePattern {
+                    track: track.to_string(),
+                    start_tick: at,
+                    length_ticks: BAR,
+                    source: Some(source.to_string()),
+                },
+                when,
+            );
+        }
+
+        // ⛔ **Nothing new was written.** ▶ A copy-on-place implementation adds
+        // a `MidiSource` per placement, and this is the cheapest question that
+        // tells the two designs apart.
+        assert_eq!(
+            project.midi_sources().count(),
+            sources_before,
+            "placing an existing pattern must point at it, never copy it"
+        );
+
+        let placements: Vec<_> = project
+            .clips_on(track)
+            .iter()
+            .filter(|clip| clip.start_tick != 0)
+            .map(|clip| (clip.id, clip.content.midi_source()))
+            .collect();
+        assert_eq!(placements.len(), 2, "both placements are on the track");
+        for (id, points_at) in &placements {
+            assert_eq!(
+                *points_at,
+                Some(source),
+                "placement {id} points at the pattern that was placed"
+            );
+        }
+
+        // ⚠ The clip is named after the pattern, not *Pattern N* — two
+        // placements of *Verse* reading as two different names is what makes
+        // reuse invisible on the timeline.
+        for clip in project.clips_on(track).iter().filter(|c| c.start_tick != 0) {
+            assert_eq!(clip.name, "Verse");
+        }
+
+        // ▶ **One edit, to the source.**
+        project
+            .commit(
+                ops::add_notes(source, vec![ops::note(AuthorId::nil(), 0, 240, 60, 100)]),
+                23,
+            )
+            .unwrap()
+            .unwrap();
+
+        // ⛔ And it reached **both**, because there is only one of them.
+        assert_eq!(
+            project
+                .midi_source(source)
+                .expect("the pattern")
+                .notes
+                .len(),
+            1
+        );
+
+        // ⛔⛔ **AND *MAKE UNIQUE* STILL BREAKS THE LINK ON PURPOSE.** ▶ The
+        // reference is only worth having if a producer can opt out of it for one
+        // placement without touching the other — the second half of the design,
+        // and the half a copy-on-place implementation makes meaningless.
+        let (first, _) = placements[0];
+        let (second, _) = placements[1];
+        run(
+            &mut project,
+            &ArrangementEdit::MakeClipUnique {
+                clip: second.to_string(),
+            },
+            24,
+        );
+
+        let forked = project.clip(second).expect("the forked clip");
+        assert_ne!(
+            forked.content.midi_source(),
+            Some(source),
+            "*Make unique* must move this placement off the shared pattern"
+        );
+        assert_eq!(
+            project
+                .clip(first)
+                .expect("the other clip")
+                .content
+                .midi_source(),
+            Some(source),
+            "and must leave the other one exactly where it was"
+        );
+    }
+
+    /// ⚠ **`None` is still the old gesture, unchanged** — the double-click on
+    /// empty timeline that makes a brand new empty pattern.
+    #[test]
+    fn placing_with_no_source_still_makes_a_new_empty_pattern() {
+        let (mut project, track, _, source) = session();
+        let before = project.midi_sources().count();
+        run(
+            &mut project,
+            &ArrangementEdit::PlacePattern {
+                track: track.to_string(),
+                start_tick: BAR * 4,
+                length_ticks: BAR * 2,
+                source: None,
+            },
+            21,
+        );
+        assert_eq!(project.midi_sources().count(), before + 1);
+        let placed = project
+            .clips_on(track)
+            .into_iter()
+            .find(|clip| clip.start_tick == BAR * 4)
+            .expect("the new placement");
+        assert_ne!(
+            placed.content.midi_source(),
+            Some(source),
+            "a sourceless placement must not land on some other clip's pattern"
+        );
+    }
+
+    /// ⛔ **A source that is not there is a sentence, not a dangling clip.**
+    #[test]
+    fn placing_a_pattern_that_does_not_exist_is_refused() {
+        let (project, track, _, _) = session();
+        let refused = gesture(
+            &project,
+            &ArrangementEdit::PlacePattern {
+                track: track.to_string(),
+                start_tick: 0,
+                length_ticks: BAR,
+                source: Some(MidiSourceId::new().to_string()),
+            },
+        );
+        assert!(refused.is_err(), "{refused:?}");
+        assert!(refused.unwrap_err().contains("no such pattern"));
+    }
+
+    /// ⛔ **And the MIDI-track rule still holds with a source in hand.** ▶ The
+    /// guard is before the new branch; this is what says so, because a reader
+    /// cannot tell the order from the type.
+    #[test]
+    fn an_existing_pattern_still_cannot_go_on_an_audio_track() {
+        let (mut project, _, _, source) = session();
+        let audio = Track::new(TrackKind::Audio, "Vocal");
+        let audio_id = audio.id;
+        project.commit(ops::add_track(audio), 20).unwrap().unwrap();
+
+        let refused = gesture(
+            &project,
+            &ArrangementEdit::PlacePattern {
+                track: audio_id.to_string(),
+                start_tick: 0,
+                length_ticks: BAR,
+                source: Some(source.to_string()),
+            },
+        );
+        assert!(refused.is_err(), "{refused:?}");
+        assert!(refused.unwrap_err().contains("MIDI"));
     }
 
     #[test]
@@ -1369,8 +1597,14 @@ mod tests {
         );
         assert_eq!(project.markers().len(), 1);
 
-        run(&mut project, &ArrangementEdit::SetSnap { ticks: 480 }, 43);
-        assert_eq!(project.settings().snap_ticks, 480);
+        run(
+            &mut project,
+            &ArrangementEdit::SetSnap {
+                mode: "sixteenth".to_owned(),
+            },
+            43,
+        );
+        assert_eq!(project.settings().snap, "sixteenth");
         run(
             &mut project,
             &ArrangementEdit::SetMetronome { on: true },
@@ -1379,7 +1613,7 @@ mod tests {
         assert!(project.settings().metronome);
         // ⚠ And the snap survived the metronome edit, which a settings replace
         // that did not read the existing block would have wiped.
-        assert_eq!(project.settings().snap_ticks, 480);
+        assert_eq!(project.settings().snap, "sixteenth");
 
         run(
             &mut project,

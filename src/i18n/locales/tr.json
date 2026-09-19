@@ -588,9 +588,13 @@
     "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
   },
   "convert": {
+    "clearComp": "Bu klibin altındaki comp'u temizle",
+    "clipMute": "Bu klibi sustur",
+    "clipUnmute": "Bu klibin sesini aç",
     "effects": "Efektler: {{effects}}",
     "heard": "{{count}} nota bulundu",
     "hearing": "Notalar aranıyor…",
+    "makeUnique": "Benzersiz yap ({{count}} yerleşim)",
     "menu": "Klip işlemleri",
     "percent": "%{{percent}}",
     "reading": "Klip okunuyor…",
@@ -621,6 +625,7 @@
     "chainRecall": "Zincir çağır",
     "chainSave": "Zinciri kaydet",
     "chainSaveConfirm": "Kaydet",
+    "closeEditor": "Bu eklentinin penceresini kapat",
     "collapse": "Daralt",
     "curveFor": "{{name}} eğrisi",
     "curveRange": "±{{range}} dB",
@@ -664,6 +669,7 @@
     "reloadWhy": "Eklentiyi, tüm ayarlarınızı koruyarak yeniden başlatır.",
     "remove": "Kaldır",
     "removeWhy": "Aygıtı parçadan çıkarır. Bir geri alma, tüm ayarlarınızla birlikte geri getirir.",
+    "renameGroup": "Bu grubu yeniden adlandır",
     "switchOff": "Kapat",
     "switchOn": "Aç",
     "ungroup": "Grubu çöz"
@@ -694,6 +700,7 @@
       "modWheel": "Modülasyon çarkı"
     },
     "ccLane": "Kontrolcü şeridi {{controller}}",
+    "ccNotPlayed": "Henüz duyulmuyor — çizilip kaydediliyor, ama hiçbir enstrüman okumuyor",
     "ccNumbered": "CC {{controller}}",
     "chance": "Olasılık",
     "chokeGroup": "Kesme grubu",
@@ -711,6 +718,7 @@
     "clearAutomation": "Eğriyi sil",
     "clearEnvelope": "Zarfı sil",
     "clearLane": "Bu şeridi sil",
+    "clipGain": "Klip kazancı",
     "compNoTrack": "Çekimlerini görmek için bir parça seç.",
     "deleteTake": "Çekimi sil",
     "deleteTakeConfirm": "Bir çekimin kaybolmasının tek yolu budur. Silinsin mi?",
@@ -718,6 +726,10 @@
     "detachKata": "Ayır",
     "deviation": "Velocity aralığı",
     "drumKit": "Davul seti",
+    "fitOff": "Kapalı",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (henüz yapılmadı)",
+    "fitTempo": "Tempoya uydur",
     "fold": "Gama katla",
     "foldVoices": "Yalnızca kullanılan sesler",
     "ghostClip": "{{track}} üzerindeki {{clip}}",
@@ -752,6 +764,7 @@
       "phrygian": "Frijyen"
     },
     "muteVoice": "Bu sesi sustur",
+    "noRepitch": "Ters çevrilmiş veya tekrarlayan bir klip henüz tempoyu takip edemez.",
     "normalize": "Normalleştir",
     "nothingOpen": "İçeriğini düzenlemek için düzenlemedeki bir klibe çift tıklayın.",
     "parameter": "Parametre",
@@ -773,6 +786,8 @@
     "shadowSize": "{{megabytes}} MB saklanıyor",
     "shadowTakes": "{{count}} gölge çekim",
     "silence": "Sustur",
+    "slip": "Materyal şurada başlıyor",
+    "slipHint": "Klibi oynatmadan içindeki sesi kaydırır",
     "snap": "Yapış",
     "snaps": {
       "bar": "Ölçü",
@@ -827,6 +842,8 @@
     "transients": "Vuruşları bul",
     "truncated": "Bu kalıpta düzenleyicinin çizdiğinden fazla nota var. Hepsi yerinde ve çalmaya devam ediyor.",
     "velocity": "Vuruş gücü",
+    "warpBars": "Malzeme bu kadar ölçü sürüyor",
+    "warpNone": "Ayarlanmadı",
     "waveform": "{{name}} dalga biçimi"
   },
   "eula": {
@@ -903,6 +920,7 @@
     "browserBack": "Geri gider; bir klasörden sonunda kategorilere döner.",
     "browserForward": "En son bulunduğun klasöre ilerler.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
+    "centre": "Merkezi {{region}} ile doldur. {{chord}}",
     "chanceLane": "Her notanın ne sıklıkta çaldığı. Çubuğu aşağı çek, o nota bazen susmaya başlar — ve şarkının aynı ölçüsü her zaman aynı duyulur.",
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
     "deviationLane": "Her notanın velocity değeri çizdiğinden ne kadar sapabilir. Sıfırda sapmaz.",
@@ -1063,11 +1081,13 @@
   "op": {
     "addClip": "Klip ekle",
     "addNotes": "Nota ekle",
+    "addPattern": "Pattern ekle",
     "addTrack": "Kanal ekle",
     "editClip": "Klibi düzenle",
     "editDeviceParam": "Cihaz denetimi",
     "editLyrics": "Söz değişikliği",
     "editNotes": "Notaları düzenle",
+    "editPattern": "Pattern’ı düzenle",
     "editProject": "Proje değişikliği",
     "editSource": "Deseni düzenle",
     "editTrack": "Kanalı düzenle",
@@ -1077,6 +1097,7 @@
     "moveNotes": "Notaları taşı",
     "removeClip": "Klibi kaldır",
     "removeNotes": "Notaları kaldır",
+    "removePattern": "Pattern’ı kaldır",
     "removeTrack": "Kanalı kaldır",
     "reorderTracks": "Kanalları yeniden sırala",
     "trimClip": "Klibi kırp"
@@ -1111,6 +1132,8 @@
     "none": "Henüz pattern yok. Her yere yerleştirebileceğin bir parça kurmak için bir tane oluştur.",
     "open": "Pattern aç",
     "openRow": "{{name}} düzenle",
+    "place": "Yerleştir",
+    "placeRow": "{{name}} öğesini oynatma kafasına yerleştir",
     "plays": "{{name}} ne çalıyor",
     "reading": "Pattern’ler okunuyor…",
     "removeNamed": "{{name}} sil",
@@ -1465,6 +1488,7 @@
       "editor": "Düzenleyiciyi göster ya da gizle",
       "explorer": "Dosya Gezgini'ni göster ya da gizle",
       "mixer": "Mikseri göster ya da gizle",
+      "patterns": "Merkezi Düzenleme ile Pattern rafı arasında değiştir",
       "room": "Odayı göster ya da gizle"
     },
     "project": {
@@ -1497,6 +1521,7 @@
     "resize": "{{region}} boyutunu değiştir"
   },
   "status": {
+    "clearXruns": "Kesinti sayısını sıfırla",
     "deviceStopped": "{{device}} durdu.",
     "idle": "Hazır. Ne işe yaradığını görmek için herhangi bir şeyin üzerine gelin.",
     "label": "Durum çubuğu",
@@ -1578,8 +1603,12 @@
     "writing": "Kaydediliyor — {{dropped}} örnek kayboldu"
   },
   "updates": {
+    "askBody": "Wavelyne her açılışında bir adresten küçük bir dosya ister ve sizinle, bu makineyle veya projelerinizle ilgili hiçbir şey göndermez. Siz yanıtlayana kadar hiçbir yere bağlanmaz. Bunu daha sonra Ayarlar’dan değiştirebilirsiniz.",
+    "askNo": "Hayır, kendim bakarım",
+    "askTitle": "Wavelyne başlarken güncellemeler denetlensin mi?",
+    "askYes": "Evet, başlangıçta denetle",
     "atLaunch": "Wavelyne açılırken denetle",
-    "atLaunchHint": "Kapalı. Açıkken Wavelyne her açıldığında bir istek yapılır. Başka hiçbir şey değişmez.",
+    "atLaunchHint": "Açıkken Wavelyne her açıldığında bir istek yapılır. Başka hiçbir şey değişmez.",
     "check": "Güncellemeleri denetle",
     "checking": "Denetleniyor…",
     "current": "Bu en yeni sürüm.",

@@ -1,7 +1,7 @@
 {
   "name": "freally-wavelyne",
   "private": true,
-  "version": "0.5.5",
+  "version": "1.0.0-rc",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",
@@ -29,6 +29,7 @@
     "check:commands": "node scripts/check-commands.mjs",
     "check:relay-kinds": "node scripts/check-relay-kinds.mjs",
     "icons:web": "node scripts/make-web-icons.mjs",
+    "icons:installer": "node scripts/make-installer-art.mjs",
     "probe:webview": "node scripts/probe-webview.mjs",
     "probe:consent": "node scripts/probe-consent.mjs",
     "check:denylist": "node scripts/check-denylist.mjs",
@@ -40,7 +41,8 @@
     "hostproc": "node scripts/build-hostproc.mjs",
     "tauri:dev": "npm run hostproc && tauri dev",
     "tauri:build": "npm run hostproc && tauri build",
-    "release:local": "node scripts/release-local.mjs"
+    "release:local": "node scripts/release-local.mjs",
+    "release:upload": "node scripts/release-upload.mjs"
   },
   "dependencies": {
     "i18next": "^25.0.0",

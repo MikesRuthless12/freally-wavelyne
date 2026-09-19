@@ -24,6 +24,7 @@ use wavelyne_project::id::{ClipId, MidiSourceId, NoteId};
 use wavelyne_project::op::{Edit, OpKind};
 use wavelyne_project::project::{Project, Scale, ScaleKind};
 use wavelyne_project::source::Note;
+use wavelyne_project::timeline::{signature_at, ticks_per_bar};
 use wavelyne_project::transform;
 use wavelyne_project::{
     clip::{Clip, ClipContent},
@@ -729,6 +730,26 @@ pub struct AudioEditorView {
     pub gain_points: Vec<EditorGainPoint>,
     /// ⛔ The DC offset being subtracted. ⚠ Zero is no removal.
     pub dc_offset: f32,
+    /// ⛔⛔ **HOW THIS CLIP IS FITTED TO THE TEMPO MAP** -- `off`, `repitch` or
+    /// `stretch`.
+    ///
+    /// ▶ A field nothing read until 2026-09-16: the playback piece had no rate
+    /// and every read was 1:1, so the mode changed the project file and not the
+    /// sound. `playback::rate_of` is what reads it now.
+    pub stretch: String,
+    /// ⛔⛔ **HOW MANY BARS THE MATERIAL IS SAID TO BE**, or 0 for unwarped.
+    ///
+    /// ⚠ Derived from the warp marks rather than stored twice: the marks ARE
+    /// the mapping, and a second number beside them is one that can disagree.
+    /// ▶ Zero means no marks, which is what a clip is dropped in with.
+    pub warp_bars: u32,
+    /// ⛔⛔ **WHETHER REPITCH CAN BE USED ON THIS CLIP AT ALL.**
+    ///
+    /// ⚠ False for a reversed or a looping clip: both of those choose WHICH
+    /// frames to read, and combining either with a fractional cursor is a second
+    /// mapping that is not built. ▶ The panel disables the control and says
+    /// why -- § F-34 -- rather than letting a producer set it and hear nothing.
+    pub can_repitch: bool,
 }
 
 /// One point on a clip's gain envelope, as the editor draws it.
@@ -859,6 +880,24 @@ pub enum AudioEditorEdit {
         /// Whether it is normalised.
         on: bool,
     },
+    /// ⛔⛔ **How this clip is fitted to the tempo map.**
+    Stretch {
+        /// Which clip.
+        clip: String,
+        /// `off`, `repitch` or `stretch`.
+        mode: String,
+    },
+    /// ⛔⛔ **How many bars the material is** -- 0 clears the warp.
+    ///
+    /// ▶ The marks themselves are worked out in Rust, where the tempo and
+    /// time-signature maps are. A page that computed a tick would be a second
+    /// answer to "where in the file is this tick".
+    WarpBars {
+        /// Which clip.
+        clip: String,
+        /// How many bars the source material lasts.
+        bars: u32,
+    },
     /// Move where in the source the clip begins.
     MoveStart {
         /// Which clip.
@@ -920,11 +959,14 @@ pub fn audio_view(
         .clip(id)
         .ok_or_else(|| "there is no such clip".to_owned())?;
 
+    // ⚠ `source_start_frame` is deliberately NOT taken here: the window this
+    // view draws is `clipwindow::source_start_of`, which folds in the trim.
     let ClipContent::Audio {
         source_id,
-        source_start_frame,
         reversed,
         normalized,
+        stretch,
+        ref warp_markers,
         ..
     } = found.content
     else {
@@ -943,13 +985,19 @@ pub fn audio_view(
         name: found.name.clone(),
         length_ticks: found.length_ticks,
         start_tick: found.start_tick,
-        clip_frames: frames_between(
+        clip_frames: crate::clipwindow::frames_between(
             project,
             found.start_tick,
             found.start_tick.saturating_add(found.length_ticks),
             session_rate,
         ),
-        source_start_frame,
+        // ⛔⛔ **`source_start_of`, NOT the bare field** — see `clipwindow`.
+        // A trim from the left, a split and a cut all move
+        // `content_offset_ticks`; reading `source_start_frame` alone drew the
+        // waveform of a window the engine was not playing, so the producer saw
+        // the head of the take and heard it too, on the clip that is supposed
+        // to be the TAIL.
+        source_start_frame: crate::clipwindow::source_start_of(project, found, source.sample_rate),
         // ⛔ **Whether the material repeats** — `loop_enabled`, which nothing
         // could set until TASK-063A's neighbourhood. The arrangement has drawn
         // the repeat marks since Phase 4.
@@ -972,25 +1020,32 @@ pub fn audio_view(
             })
             .collect(),
         dc_offset: found.dc_offset,
+        stretch: match stretch {
+            wavelyne_project::clip::StretchMode::Repitch => "repitch",
+            wavelyne_project::clip::StretchMode::Stretch => "stretch",
+            wavelyne_project::clip::StretchMode::Off => "off",
+        }
+        .to_owned(),
+        // ⚠ **Derived from the marks, not stored beside them.** The marks are
+        // the mapping; a second number would be one that can disagree with it.
+        // ▶ The span between the two marks, divided by a bar, is how many bars
+        // the producer said the material was.
+        warp_bars: {
+            let bars = warp_markers
+                .first()
+                .zip(warp_markers.last())
+                .map_or(0, |(first, last)| {
+                    let per_bar = ticks_per_bar(
+                        signature_at(found.start_tick, project.time_sig_map()),
+                        wavelyne_project::project::PPQ,
+                    );
+                    last.tick.saturating_sub(first.tick) / per_bar.max(1)
+                });
+            u32::try_from(bars).unwrap_or(u32::MAX)
+        },
+        // ⛔ **Reversed and looping both rule it out** -- see the field.
+        can_repitch: !reversed && !found.loop_enabled,
     })
-}
-
-/// How many frames sit between two ticks, at `rate`.
-///
-/// ⚠ `timeline::seconds_at` is the ONE place a tick becomes a time in this
-/// product — the same function the playback worker calls. See `Piece`.
-fn frames_between(project: &Project, from_tick: u64, to_tick: u64, rate: u32) -> u64 {
-    let map = project.tempo_map();
-    let ppq = project.ppq();
-    let span = wavelyne_project::timeline::seconds_at(to_tick, ppq, map)
-        - wavelyne_project::timeline::seconds_at(from_tick, ppq, map);
-    #[allow(
-        clippy::cast_precision_loss,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss
-    )]
-    let frames = (span.max(0.0) * f64::from(rate)) as u64;
-    frames
 }
 
 /// How many points a detached stamp becomes.
@@ -1036,6 +1091,17 @@ pub fn audio_gesture(
         AudioEditorEdit::Repeat { clip, on } => return repeat_gesture(project, clip, *on),
         AudioEditorEdit::Reverse { clip, on } => (clip, ops::AudioClipEdit::Reversed(*on)),
         AudioEditorEdit::Normalize { clip, on } => (clip, ops::AudioClipEdit::Normalized(*on)),
+        AudioEditorEdit::Stretch { clip, mode } => (
+            clip,
+            ops::AudioClipEdit::Stretch(match mode.as_str() {
+                "repitch" => wavelyne_project::clip::StretchMode::Repitch,
+                "stretch" => wavelyne_project::clip::StretchMode::Stretch,
+                // ⚠ Anything else is Off rather than a refusal: the page sends
+                // one of three words and an unknown one means "do not fit".
+                _ => wavelyne_project::clip::StretchMode::Off,
+            }),
+        ),
+        AudioEditorEdit::WarpBars { clip, bars } => (clip, ops::AudioClipEdit::WarpBars(*bars)),
         AudioEditorEdit::MoveStart { clip, frame } => {
             (clip, ops::AudioClipEdit::SourceStartFrame(*frame))
         }

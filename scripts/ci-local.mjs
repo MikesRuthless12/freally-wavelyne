@@ -54,6 +54,40 @@ const ONLY = argv
 const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
 
 /**
+ * ⛔⛔ **THE GATES THAT DELIBERATELY DO NOT RUN ON GITHUB, AND WHY.**
+ *
+ * ▶ This file's list and `ci.yml`'s `--only=` lists are two places that have
+ * to agree, and they drifted: `relay-kinds` and `licence` were in **no** job's
+ * share and in no exclusion — just missing from a hand-typed string. So a Rust
+ * relay kind added without its TypeScript twin, or a re-wrapped `LICENSE`
+ * shipping as mojibake inside the installer, passed CI green.
+ *
+ * ⛔ **An exclusion needs a REASON, which is why this is a map and not a
+ * list.** `scripts/ciCoversEveryGate.test.mjs` requires every gate id here to be
+ * either selected by some `--only=` in `ci.yml` or named below — so the next one
+ * left out is a red test rather than a green job.
+ *
+ * ⚠ **The gate reads this file as TEXT rather than importing it**, and it has
+ * to: this module RUNS CI at import time, so a test that imported it to read
+ * one constant would run the whole suite — twice, once per worker. ⛔ Found by
+ * doing exactly that. `export` is kept because it says out loud that something
+ * outside reads this, but nothing imports it.
+ */
+export const NOT_ON_CI = {
+  // ⚠ Run as their OWN steps in `ci.yml` rather than through `--only=`,
+  // because they are prerequisites: every job that compiles needs the sidecar
+  // staged and the one-shots baked BEFORE its gates start.
+  hostproc: 'run as its own ci.yml step, before the gates that need the sidecar',
+  oneshots: 'run as its own ci.yml step, before the gates that read the clips',
+  // ⛔ Playwright. A Linux runner draws the same screen with different fonts,
+  // and these three either open a browser or compare pictures of one.
+  e2e: 'Playwright — a browser suite, run in ci:local where the fonts are the ones the shots were taken with',
+  sweep: 'Playwright — the eighteen-locale sweep, same reason as e2e',
+  'docs-shots':
+    'Playwright — the screenshot comparison is bounded to the machine that captured them (see the manifest renderedOn)',
+};
+
+/**
 
  * ⚠ **Sixteen from Phase 6**: the plugin-host conformance harness joined, and
  * it is the only gate that drives a shipped BINARY rather than a library.

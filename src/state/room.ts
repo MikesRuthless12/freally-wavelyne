@@ -1404,6 +1404,32 @@ export async function broadcast(kind: RelayKind, body: string): Promise<void> {
 }
 
 /** ⛔ Leave, saying so rather than going quiet. */
+/**
+ * ⛔⛔ **WAKE THE ROOM SIDECAR, AND SAY WHETHER IT ANSWERED.**
+ *
+ * ▶ Wiring review, 2026-09-17. `room_running` was declared, registered and
+ * handled, and **nothing called it** — so the one thing that could start the
+ * sidecar before a producer needed it, and the one thing that proves a reconnect
+ * works, was unreachable.
+ *
+ * ⛔ **Asked when the Room panel opens, not when a code is wanted.** Starting
+ * a process is the slowest thing in the room path; doing it at the moment a
+ * producer presses *Create a room* puts that wait inside the gesture. Doing it
+ * when they open the panel puts it in the seconds they spend reading it.
+ *
+ * ⚠ **Its answer is deliberately not shown.** A red *sidecar down* light on a
+ * panel a producer opened out of curiosity is alarming and actionable by nobody;
+ * the refusals that already exist — `room.problem` — are where a real failure
+ * belongs, and they say what could not be done rather than which process is
+ * missing. ⛔ What this is for is the WAKING.
+ */
+export async function wakeSidecar(): Promise<boolean> {
+  // ⚠ `callBackendResult`, which is what this module already uses: a sidecar
+  // that will not start is a refusal, and swallowing it into `undefined` would
+  // lose the only thing this could ever have to say.
+  return (await callBackendResult<boolean>('room_running')).value ?? false;
+}
+
 export async function leaveRoom(): Promise<void> {
   // ⛔⛔ **THE MICROPHONE GOES OFF WITH THE ROOM** — TASK-109. ⚠ Leaving a room
   // with a live capture is the one failure this feature must never have: the

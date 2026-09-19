@@ -587,9 +587,13 @@
     "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
   },
   "convert": {
+    "clearComp": "Xóa comp dưới clip này",
+    "clipMute": "Tắt tiếng clip này",
+    "clipUnmute": "Bật lại tiếng clip này",
     "effects": "Hiệu ứng: {{effects}}",
     "heard": "Tìm thấy {{count}} nốt",
     "hearing": "Đang tìm các nốt…",
+    "makeUnique": "Làm riêng ({{count}} vị trí)",
     "menu": "Thao tác với clip",
     "percent": "{{percent}}%",
     "reading": "Đang đọc clip…",
@@ -620,6 +624,7 @@
     "chainRecall": "Gọi lại chuỗi",
     "chainSave": "Lưu chuỗi",
     "chainSaveConfirm": "Lưu",
+    "closeEditor": "Đóng cửa sổ plugin này",
     "collapse": "Thu gọn",
     "curveFor": "Đường cong của {{name}}",
     "curveRange": "±{{range}} dB",
@@ -662,6 +667,7 @@
     "reloadWhy": "Khởi động lại plugin, giữ nguyên mọi thiết lập của bạn.",
     "remove": "Gỡ bỏ",
     "removeWhy": "Lấy thiết bị ra khỏi track. Một lần hoàn tác đưa nó về cùng mọi thiết lập của bạn.",
+    "renameGroup": "Đổi tên nhóm này",
     "switchOff": "Tắt",
     "switchOn": "Bật",
     "ungroup": "Bỏ nhóm"
@@ -691,6 +697,7 @@
       "modWheel": "Bánh xe điều biến"
     },
     "ccLane": "Làn bộ điều khiển {{controller}}",
+    "ccNotPlayed": "Chưa phát — được vẽ và lưu, nhưng chưa nhạc cụ nào đọc",
     "ccNumbered": "CC {{controller}}",
     "chance": "Xác suất",
     "chokeGroup": "Nhóm chặn tiếng",
@@ -708,6 +715,7 @@
     "clearAutomation": "Xoá đường cong",
     "clearEnvelope": "Xoá đường bao",
     "clearLane": "Xoá làn này",
+    "clipGain": "Độ lợi clip",
     "compNoTrack": "Chọn một track để xem các bản thu.",
     "deleteTake": "Xoá bản thu",
     "deleteTakeConfirm": "Đây là cách duy nhất một bản thu bị mất. Xoá chứ?",
@@ -715,6 +723,10 @@
     "detachKata": "Tách ra",
     "deviation": "Biên độ velocity",
     "drumKit": "Bộ trống",
+    "fitOff": "Tắt",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (chưa dựng)",
+    "fitTempo": "Khớp với nhịp độ",
     "fold": "Gập theo âm giai",
     "foldVoices": "Chỉ các tiếng đang dùng",
     "ghostClip": "{{clip}} — trên {{track}}",
@@ -749,6 +761,7 @@
       "phrygian": "Phrygian"
     },
     "muteVoice": "Tắt tiếng này",
+    "noRepitch": "Clip đảo ngược hoặc lặp lại chưa thể bám theo nhịp độ.",
     "normalize": "Chuẩn hoá",
     "nothingOpen": "Nhấp đúp vào một clip trong phần sắp xếp để sửa nội dung bên trong.",
     "parameter": "Tham số",
@@ -770,6 +783,8 @@
     "shadowSize": "Giữ {{megabytes}} MB",
     "shadowTakes": "{{count}} bản thu ẩn",
     "silence": "Làm im lặng",
+    "slip": "Vật liệu bắt đầu tại",
+    "slipHint": "Trượt âm thanh bên trong clip mà không dời clip",
     "snap": "Bắt dính",
     "snaps": {
       "bar": "Ô nhịp",
@@ -824,6 +839,8 @@
     "transients": "Tìm điểm gõ",
     "truncated": "Mẫu này có nhiều nốt hơn số mà trình sửa vẽ ra. Tất cả vẫn còn và vẫn phát.",
     "velocity": "Lực nhấn",
+    "warpBars": "Chất liệu dài bấy nhiêu ô nhịp",
+    "warpNone": "Chưa đặt",
     "waveform": "Dạng sóng của {{name}}"
   },
   "eula": {
@@ -900,6 +917,7 @@
     "browserBack": "Lùi lại, và từ một thư mục cuối cùng về danh mục.",
     "browserForward": "Tiến vào thư mục bạn ở gần nhất.",
     "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
+    "centre": "Đặt {{region}} vào vùng giữa. {{chord}}",
     "chanceLane": "Mỗi nốt vang lên thường xuyên đến mức nào. Kéo cột xuống và nốt đó bắt đầu đôi khi im lặng — cùng một ô nhịp của bài luôn nghe như nhau.",
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
     "deviationLane": "Velocity của mỗi nốt có thể lệch bao xa so với giá trị bạn vẽ. Bằng không thì không lệch.",
@@ -1060,11 +1078,13 @@
   "op": {
     "addClip": "Thêm clip",
     "addNotes": "Thêm nốt",
+    "addPattern": "Thêm pattern",
     "addTrack": "Thêm track",
     "editClip": "Sửa clip",
     "editDeviceParam": "Núm điều khiển thiết bị",
     "editLyrics": "Đổi lời",
     "editNotes": "Sửa nốt",
+    "editPattern": "Sửa pattern",
     "editProject": "Thay đổi dự án",
     "editSource": "Sửa mẫu",
     "editTrack": "Sửa track",
@@ -1074,6 +1094,7 @@
     "moveNotes": "Di chuyển nốt",
     "removeClip": "Xoá clip",
     "removeNotes": "Xoá nốt",
+    "removePattern": "Xoá pattern",
     "removeTrack": "Xoá track",
     "reorderTracks": "Sắp xếp lại track",
     "trimClip": "Cắt clip"
@@ -1108,6 +1129,8 @@
     "none": "Chưa có pattern nào. Tạo một cái để dựng phần nhạc bạn có thể đặt ở bất cứ đâu.",
     "open": "Mở pattern",
     "openRow": "Sửa {{name}}",
+    "place": "Đặt",
+    "placeRow": "Đặt {{name}} tại đầu phát",
     "plays": "{{name}} chơi gì",
     "reading": "Đang đọc các pattern…",
     "removeNamed": "Xoá {{name}}",
@@ -1460,6 +1483,7 @@
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
       "explorer": "Hiện hoặc ẩn Trình duyệt tệp",
       "mixer": "Hiện hoặc ẩn Bàn trộn",
+      "patterns": "Chuyển vùng giữa Bố cục và Giá pattern",
       "room": "Hiện hoặc ẩn Phòng"
     },
     "project": {
@@ -1492,6 +1516,7 @@
     "resize": "Đổi kích thước {{region}}"
   },
   "status": {
+    "clearXruns": "Đặt lại số lần gián đoạn",
     "deviceStopped": "{{device}} đã dừng.",
     "idle": "Sẵn sàng. Trỏ vào bất cứ thứ gì để biết nó làm gì.",
     "label": "Thanh trạng thái",
@@ -1571,8 +1596,12 @@
     "writing": "Đang thu — mất {{dropped}} mẫu"
   },
   "updates": {
+    "askBody": "Mỗi lần mở, Wavelyne sẽ hỏi một địa chỉ để lấy một tệp nhỏ, và không gửi bất cứ điều gì về bạn, máy này hay các dự án của bạn. Cho đến khi bạn trả lời, nó không liên hệ với bất cứ đâu. Bạn có thể đổi điều này sau trong Cài đặt.",
+    "askNo": "Không, tôi sẽ tự kiểm tra",
+    "askTitle": "Kiểm tra bản cập nhật khi Wavelyne khởi động?",
+    "askYes": "Có, kiểm tra khi khởi động",
     "atLaunch": "Kiểm tra khi Wavelyne khởi động",
-    "atLaunchHint": "Đang tắt. Khi bật, mỗi lần mở Wavelyne sẽ có một yêu cầu. Không có gì khác thay đổi.",
+    "atLaunchHint": "Khi bật, mỗi lần mở Wavelyne sẽ có một yêu cầu. Không có gì khác thay đổi.",
     "check": "Kiểm tra cập nhật",
     "checking": "Đang kiểm tra…",
     "current": "Đây là bản dựng mới nhất.",

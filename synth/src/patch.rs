@@ -236,17 +236,119 @@ impl Default for ReverbParams {
     }
 }
 
+/// A three-band tone control on a part's output (TASK-202).
+///
+/// ⛔⛔ **LOWS, MIDS AND HIGHS, BECAUSE THAT IS THE QUESTION A PRODUCER ASKS.**
+/// Mike, 2026-09-16: *"so that way they can see exactly where to duck the
+/// highs/mids/lows"*. A parametric with arbitrary bands would be a bigger
+/// control answering a smaller need; a shelf at each end and a movable peak in
+/// the middle is what a channel strip has and what the spectrum behind it is
+/// read against.
+///
+/// ⛔ **Every field at its default must be EXACTLY bypass.** `is_flat` is what
+/// `SynthEngine` asks before spending a biquad per sample, and it is also the
+/// promise that adding this control changed nobody's existing sound — every
+/// session ever saved deserializes with these defaults.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EqParams {
+    /// Low shelf gain in dB, −18..+18. 0 is flat.
+    pub low_db: f32,
+    /// Where the low shelf turns over, in Hz.
+    pub low_hz: f32,
+    /// Mid peak gain in dB, −18..+18. 0 is flat.
+    pub mid_db: f32,
+    /// The mid peak's centre, in Hz.
+    pub mid_hz: f32,
+    /// How wide the mid peak is. Higher is narrower.
+    pub mid_q: f32,
+    /// High shelf gain in dB, −18..+18. 0 is flat.
+    pub high_db: f32,
+    /// Where the high shelf turns over, in Hz.
+    pub high_hz: f32,
+}
+
+impl Default for EqParams {
+    fn default() -> Self {
+        EqParams {
+            low_db: 0.0,
+            low_hz: 120.0,
+            mid_db: 0.0,
+            mid_hz: 1_000.0,
+            mid_q: 0.9,
+            high_db: 0.0,
+            high_hz: 6_000.0,
+        }
+    }
+}
+
+impl EqParams {
+    /// Whether every band is at unity, so the whole stage can be skipped.
+    ///
+    /// ⚠ **Exact equality, deliberately.** A near-zero gain is still a gain the
+    /// producer set; this asks whether any band was *touched*, not whether the
+    /// result would be audible.
+    pub fn is_flat(&self) -> bool {
+        self.low_db == 0.0 && self.mid_db == 0.0 && self.high_db == 0.0
+    }
+
+    /// The same clamp the page applies, applied where the audio thread reads it.
+    ///
+    /// ⛔ **A patch arrives from a project file, a preset and a session blob** —
+    /// all of them page-supplied or disk-supplied — so a `NaN` centre frequency
+    /// would reach `Biquad::set` and put `NaN` into the host's output bus, which
+    /// poisons every downstream plugin's reverb tail. The same failure
+    /// `pad_tweaks.rs` records for a non-finite gain.
+    pub fn clamped(self) -> Self {
+        let db = |v: f32| {
+            if v.is_finite() {
+                v.clamp(-18.0, 18.0)
+            } else {
+                0.0
+            }
+        };
+        let hz = |v: f32, fallback: f32| {
+            if v.is_finite() {
+                v.clamp(20.0, 20_000.0)
+            } else {
+                fallback
+            }
+        };
+        EqParams {
+            low_db: db(self.low_db),
+            low_hz: hz(self.low_hz, 120.0),
+            mid_db: db(self.mid_db),
+            mid_hz: hz(self.mid_hz, 1_000.0),
+            mid_q: if self.mid_q.is_finite() {
+                self.mid_q.clamp(0.1, 8.0)
+            } else {
+                0.9
+            },
+            high_db: db(self.high_db),
+            high_hz: hz(self.high_hz, 6_000.0),
+        }
+    }
+}
+
 #[derive(Copy, Clone, Debug, Serialize, Deserialize)]
 pub struct FxParams {
     pub drive: f32, // master waveshaper 0..1
     pub delay: DelayParams,
     pub reverb: ReverbParams,
+    /// The per-part tone control (TASK-202).
+    ///
+    /// ⚠ **`#[serde(default)]` on [`EqParams`] is what makes every session ever
+    /// saved still load** — an absent `eq` is a flat one, and a flat one is
+    /// bypassed outright.
+    #[serde(default)]
+    pub eq: EqParams,
 }
 
 impl Default for FxParams {
     fn default() -> Self {
         FxParams {
             drive: 0.0,
+            eq: EqParams::default(),
             delay: DelayParams::default(),
             reverb: ReverbParams::default(),
         }

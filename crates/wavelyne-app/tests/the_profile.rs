@@ -310,7 +310,41 @@ fn saving_is_linear_in_the_log_and_the_log_is_in_the_file_on_purpose() {
     for target in [1_000_usize, 10_000, 40_000] {
         grow_to(&mut project, target);
         let _ = write(&project);
-        let (took, bytes) = write(&project);
+        // ⛔⛔ **THE BEST OF THREE, AND THE BOUND IS UNTOUCHED.**
+        //
+        // ▶ 2026-09-17: this gate went red on a `ci:local` whose own numbers
+        // disproved its message. It read 1.007 µs/operation at 1 000, **4.399**
+        // at 10 000 and 2.030 at 40 000 — and then failed saying *"the cost per
+        // operation is climbing with the log"*. ⛔ A cost that climbs does not
+        // come back down: the largest sample was less than half the one that
+        // failed. The middle reading was a stall, not a shape.
+        //
+        // ⚠ **What stalled it is this runner.** `cargo-test-parallel` runs four
+        // binaries at once, and this one was sharing the machine with a 265 s
+        // and a 198 s neighbour. The comment below already says a wall clock on
+        // a shared runner *"is a gate that measures the machine"*; one sample
+        // per size is what let the machine win.
+        //
+        // ⛔ **Three measurements, keep the SMALLEST.** Scheduler noise, a page
+        // fault and an allocator growing its arena can only ever ADD time, so
+        // the minimum is the closest estimate of the real cost — this is the
+        // standard reading of a benchmark, not a lenient one. The bound stays at
+        // 2.0, the per-operation shape it asserts stays exactly as it was, and
+        // a genuinely quadratic save fails all three times at every size.
+        //
+        // ⚠ **It matters most where it is not free.** This same binary runs on
+        // the macOS job, billed at 10×, where a flake costs real money and a
+        // re-run is a human deciding to spend it.
+        let (took, bytes) = {
+            let mut best = write(&project);
+            for _ in 0..2 {
+                let again = write(&project);
+                if again.0 < best.0 {
+                    best = again;
+                }
+            }
+            best
+        };
         let count = project.log().operations().len();
         #[allow(clippy::cast_precision_loss)]
         let per = took as f64 / count as f64;

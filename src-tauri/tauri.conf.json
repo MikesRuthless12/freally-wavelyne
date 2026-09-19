@@ -67,6 +67,17 @@
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "../packaging/installer/nsis-header.bmp",
+        "sidebarImage": "../packaging/installer/nsis-sidebar.bmp",
+        "uninstallerIcon": "icons/icon.ico",
+        "uninstallerHeaderImage": "../packaging/installer/nsis-header.bmp"
+      },
+      "wix": {
+        "bannerPath": "../packaging/installer/wix-banner.bmp",
+        "dialogImagePath": "../packaging/installer/wix-dialog.bmp"
       }
     },
     "macOS": {

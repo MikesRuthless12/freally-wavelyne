@@ -150,17 +150,27 @@ fn the_scale_is_committed_to_the_project_and_undone_with_one_press() {
     // ⚠ And the rest of the settings came through untouched — a whole-entity
     // write that dropped the snap grid would be a scale picker that turned
     // snapping off.
-    assert_eq!(project.settings().snap_ticks, 0);
+    assert_eq!(project.settings().snap, "");
 }
 
 #[test]
 fn a_project_written_before_the_field_existed_still_opens() {
     // ⛔ A `.wavelyne` is a document a producer may have made months ago. A missing
     // field must be a default rather than a refusal — `serde(default)`.
+    //
+    // ⛔⛔ **AND `snapTicks` IS ONE OF THOSE MISSING FIELDS NOW.** ▶ The snap
+    // grid became a MODE on 2026-09-17 — see `ProjectSettings::snap` — because
+    // a tick count cannot express `adaptive` or follow a time-signature change.
+    // ⚠ The old key is simply ignored, and it can be: `snap_ticks` had **zero
+    // readers anywhere in the product**, so no project loses a setting it was
+    // ever actually using.
     let older = r#"{ "snapTicks": 240, "metronome": true }"#;
     let settings: ProjectSettings =
         serde_json::from_str(older).expect("an older settings block still parses");
-    assert_eq!(settings.snap_ticks, 240);
+    assert_eq!(
+        settings.snap, "",
+        "an unknown token reads as adaptive at the point of use, not here"
+    );
     assert!(settings.metronome);
     assert_eq!(
         settings.scale,

@@ -25,6 +25,8 @@ pub mod audio;
 pub mod bounce;
 /// ⛔ Turning a clip into the other kind, on real samples — TASK-099A.
 pub mod clipconvert;
+/// ⛔ Where a clip's window over its source begins — one answer, two readers.
+pub mod clipwindow;
 /// ⛔ The companion export — stems and MIDI any DAW can open, TASK-125.
 pub mod companion;
 pub mod crash;

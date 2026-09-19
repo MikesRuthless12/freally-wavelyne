@@ -49,7 +49,7 @@ const PIXELS_PER_TICK = 96 / FIXTURE_BAR;
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
   return emptyView({
     settings: {
-      snapTicks: FIXTURE_BAR,
+      snap: 'bar',
       metronome: false,
       scaleLock: false,
       scale: { root: 0, kind: 'major' },

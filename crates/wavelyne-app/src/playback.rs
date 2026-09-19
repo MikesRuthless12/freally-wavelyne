@@ -37,7 +37,7 @@ use std::path::PathBuf;
 use wavelyne_audio::notes::{NoteBank, NoteEvent};
 use wavelyne_audio::player::PlayerBank;
 use wavelyne_explorer::stream::Source;
-use wavelyne_project::clip::{Clip, ClipContent};
+use wavelyne_project::clip::{Clip, ClipContent, StretchMode};
 use wavelyne_project::project::Project;
 use wavelyne_project::{AudioSourceId, TrackId};
 
@@ -117,6 +117,15 @@ struct Crossfade {
     rising: bool,
 }
 
+/// ⛔⛔ **HOW FAR A REPITCH MAY GO, EITHER WAY.**
+///
+/// ⚠ Two octaves up and two down. ▶ Not a taste: the read below asks for
+/// `run * rate` source frames for one block, so an unbounded ratio is an
+/// unbounded read on the worker -- and a warp mark dragged next to its
+/// neighbour produces exactly that. Musically, four octaves is already past
+/// where repitching material is anything but an effect.
+const REPITCH_RANGE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+
 /// One clip's contribution to a chunk, with everything already worked out.
 #[derive(Clone, Debug)]
 struct Piece {
@@ -139,6 +148,19 @@ struct Piece {
     gain: f32,
     fade_in_frames: u64,
     fade_out_frames: u64,
+    /// ⛔⛔ **SOURCE FRAMES ADVANCED PER OUTPUT FRAME** -- `StretchMode::Repitch`.
+    ///
+    /// ▶ 1.0 is native and is what every clip was until 2026-09-16, when the
+    /// mode stopped being a field nothing read. Above 1.0 plays faster and
+    /// higher; below, slower and lower. Pitch moves with speed, like tape --
+    /// that is what Repitch MEANS, and it is why this is one number rather than
+    /// a time-stretcher.
+    ///
+    /// ⚠ **Clamped to [`REPITCH_RANGE`] when it is worked out**, not here. A
+    /// ratio from a warp mark a producer dragged to one frame from its
+    /// neighbour is an arbitrarily large number, and the read below would ask
+    /// for an arbitrarily large source window for one block.
+    rate: f64,
     /// ⛔ **Plays backwards** — TASK-055A, non-destructively.
     reversed: bool,
     /// ⛔ **The DC offset to subtract** — TASK-055A. ⚠ Zero is no removal.
@@ -491,6 +513,26 @@ impl Playback {
             }
 
             let mut events: Vec<NoteEvent> = Vec::new();
+
+            // ⛔⛔ **THE KIT'S LANES — MUTE AND CHOKE, AND NEITHER WAS PLAYED.**
+            //
+            // ▶ `DrumGrid`'s **M** button and its choke picker have written
+            // `Track::drum_lanes[].muted` and `.choke_group` through
+            // `ops::set_drum_lane` since the drum grid existed. ⛔ The only
+            // reader outside `wavelyne-project` was the view projection that
+            // draws the grid — so the button latched, the number stuck, both
+            // survived save and reload, and **the hat still sounded**. The
+            // field's own documentation says what it is for: *"a voice in a
+            // group silences every other voice in that group — what makes a
+            // closed hat cut off an open one"*.
+            //
+            // ⚠ **Looked up once per stream, not per note.** A kit has a
+            // handful of lanes and a bar has hundreds of notes; asking the
+            // project inside the note loop would be the shape `Reading::Audible`
+            // exists to undo, one layer up.
+            let lanes: &[wavelyne_project::track::DrumLane] = project
+                .track(stream.track)
+                .map_or(&[], |track| track.drum_lanes.as_slice());
             // ⛔ **One tick earlier than the window, because a note's OFF can
             // be the last thing a clip does.** A note that runs to its clip's
             // end has its *off* at exactly `end_tick` — and a clip that ends
@@ -587,7 +629,45 @@ impl Playback {
                     // whole note at the top of a bar blocked every note behind
                     // it until the playhead reached its end. Found by the Phase
                     // Gate 5 review.
+                    // ⛔⛔ **A MUTED LANE IS SILENT, AND THE WHOLE NOTE GOES.**
+                    //
+                    // ⚠ Dropped before either event rather than at the `on`
+                    // alone: pushing an off for a note that never sounded would
+                    // cut short whatever else was ringing on that pitch.
+                    // ⚠ The TRANSPOSED pitch, because that is the voice that
+                    // would sound — a lane is a pitch of the kit.
+                    if lanes.iter().any(|lane| lane.pitch == pitch && lane.muted) {
+                        continue;
+                    }
+
                     if (from..to).contains(&on) {
+                        // ⛔⛔ **THE CHOKE, PUSHED BEFORE THE STRIKE IT BELONGS
+                        // TO.**
+                        //
+                        // ▶ *"A voice in a group silences every other voice in
+                        // that group."* ⚠ The off and the on share a subtick,
+                        // and `sort_by_key` is STABLE — so pushing the offs
+                        // first is what keeps them first after the sort. A
+                        // closed hat that arrived after its own choke would
+                        // silence itself.
+                        //
+                        // ⚠ An off for a pitch that is not sounding is
+                        // harmless: `NoteBank` has nothing to release. That is
+                        // why this does not track what is ringing — state on
+                        // the planning side would be a second answer to what the
+                        // audio thread is doing.
+                        if let Some(group) = lanes
+                            .iter()
+                            .find(|lane| lane.pitch == pitch)
+                            .and_then(|lane| lane.choke_group)
+                        {
+                            for other in lanes.iter().filter(|lane| {
+                                lane.choke_group == Some(group) && lane.pitch != pitch
+                            }) {
+                                events.push(NoteEvent::off(on, other.pitch));
+                            }
+                        }
+
                         // ⛔ **B5-3.** ⚠ `struck_at`, not `velocity`: the
                         // deviation is decided from the same coordinate, so a
                         // bounce is reproducible and two peers hear one take.
@@ -762,6 +842,97 @@ impl Playback {
         }
     }
 
+    /// ⛔⛔ **WHAT RATE THIS CLIP PLAYS AT, FROM ITS WARP MARKS.**
+    ///
+    /// ▶ Two marks tie two source frames to two ticks. The source distance
+    /// between them, at the session's rate, over the grid distance between them
+    /// in frames, IS the ratio -- that is the whole of "follow the tempo", and
+    /// it re-derives itself whenever the tempo map moves, because the grid side
+    /// is measured through `frame_at`.
+    ///
+    /// ⚠ **`Off` and `Stretch` both answer 1.0, for different reasons.** `Off`
+    /// is the producer asking for the samples at their own rate. `Stretch` is
+    /// pitch-preserving and is NOT IMPLEMENTED -- it needs a time-stretcher, not
+    /// a ratio -- so it plays natively rather than silently repitching, which
+    /// would be the wrong sound rather than the missing one. The audio editor
+    /// says so where the mode is chosen.
+    ///
+    /// ⚠ **Fewer than two marks is 1.0 too.** One mark fixes a point and says
+    /// nothing about a rate; zero says nothing at all. A clip is dropped in with
+    /// none, so that is the ordinary answer.
+    fn rate_of(&self, project: &Project, clip: &Clip) -> f64 {
+        let ClipContent::Audio {
+            stretch,
+            reversed,
+            ref warp_markers,
+            source_id,
+            ..
+        } = clip.content
+        else {
+            return 1.0;
+        };
+        if stretch != StretchMode::Repitch {
+            return 1.0;
+        }
+
+        // ⛔⛔ **A REVERSED OR LOOPING CLIP PLAYS AT ITS OWN RATE, FULL STOP.**
+        //
+        // ▶ `AudioEditorView::can_repitch` is `!reversed && !loop_enabled` and
+        // the editor disables the control with a reason, so this is the rule the
+        // product already states. ⛔ It was stated in three places and enforced
+        // in none of them that mattered: this function never looked, and `read_run`
+        // only declined to RESAMPLE -- it still took `piece.rate` with it.
+        //
+        // ⛔⛔ **And the reversed path recovers its anchor by SUBTRACTING
+        // `into_clip`, unscaled**: `base = read_from - into_clip`, where
+        // `read_from` was `start + into_clip * rate`. With any rate but 1.0 that
+        // leaves `start + into_clip * (rate - 1)` -- so a reversed repitched clip
+        // walked forward through the file as the pass advanced and ran off the
+        // end into silence. ⚠ Repeat was the milder twin: the looping branch
+        // ignores `rate` entirely, so the mode was a silent no-op.
+        //
+        // ⚠ **Refused here rather than in each reader**, because "what rate
+        // does this clip play at" is one question and this is the one place that
+        // answers it. Guarding at the two read sites would be two more places to
+        // forget when a third arrives.
+        //
+        // ▶ Nothing is destroyed: the warp marks stay in the file. Press
+        // Reverse again and the clip follows the tempo exactly as it did.
+        if reversed || clip.loop_enabled {
+            return 1.0;
+        }
+        let (Some(first), Some(last)) = (warp_markers.first(), warp_markers.last()) else {
+            return 1.0;
+        };
+        // ⚠ One mark, or two on the same frame, is no span. `WarpMarkers`
+        // deduplicates on the source frame, so this is the one-mark case.
+        if last.source_frame <= first.source_frame || last.tick <= first.tick {
+            return 1.0;
+        }
+
+        // ⛔ **Source frames are FILE frames and the grid is in SESSION
+        // frames.** Dividing one by the other without converting is the
+        // 44.1-in-48 bug `piece_of` already records, arriving by another door.
+        let source = project.audio_source(source_id);
+        let span = source.map_or(last.source_frame - first.source_frame, |source| {
+            at_session_rate(
+                last.source_frame - first.source_frame,
+                source.sample_rate,
+                self.sample_rate,
+            )
+        });
+        let grid = self
+            .frame_at(project, last.tick)
+            .saturating_sub(self.frame_at(project, first.tick));
+        if grid == 0 || span == 0 {
+            return 1.0;
+        }
+
+        #[allow(clippy::cast_precision_loss)]
+        let rate = span as f64 / grid as f64;
+        rate.clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end())
+    }
+
     /// ⛔ **One clip, worked out into everything the renderer needs.**
     ///
     /// ⚠ **One function, two callers**: the take that is playing and the take
@@ -778,6 +949,7 @@ impl Playback {
         else {
             return None;
         };
+        let rate = self.rate_of(project, clip);
         let clip_start_frame = self.frame_at(project, clip.start_tick);
         let end_frame = self.frame_at(project, clip.end_tick());
         let into_clip = from_frame.saturating_sub(clip_start_frame);
@@ -787,8 +959,18 @@ impl Playback {
         // TASK-053A. `source_start_frame` is a position in the FILE, and the
         // file need not be at the session's rate; adding a session frame to a
         // file frame is what made a 44.1 kHz sample play sharp.
+        //
+        // ⛔⛔ **AND IT IS `source_start_of`, NOT THE BARE FIELD.** A split, a
+        // cut, a recording over a take and a left-edge drag all move
+        // `content_offset_ticks` and leave `source_start_frame` where it was —
+        // so reading the field alone made the tail of every split replay the
+        // head. See `clipwindow`, which is where both halves are added up.
         let start_at_session = source.map_or(source_start_frame, |source| {
-            at_session_rate(source_start_frame, source.sample_rate, self.sample_rate)
+            at_session_rate(
+                crate::clipwindow::source_start_of(project, clip, source.sample_rate),
+                source.sample_rate,
+                self.sample_rate,
+            )
         });
 
         // ⛔ **How much material there is to repeat** — `Clip::loop_enabled`.
@@ -812,13 +994,22 @@ impl Playback {
             // ⛔ `source_start_frame` is what honours a trimmed clip. Without it
             // a split replays its material from the beginning, which is what a
             // split sounds like when it is wrong.
-            read_from: start_at_session.saturating_add(into_clip),
+            // ⚠ **Scaled by the rate**, or a repitched clip would begin at the
+            // right sample and then drift: `into_clip` is in OUTPUT frames and
+            // the source advances faster or slower than that.
+            #[allow(
+                clippy::cast_precision_loss,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss
+            )]
+            read_from: start_at_session.saturating_add((into_clip as f64 * rate) as u64),
             loop_frames,
             loop_from: start_at_session,
             session_rate: self.sample_rate,
             into_clip,
             clip_frames: end_frame.saturating_sub(clip_start_frame),
             gain: wavelyne_audio::mixer::db_to_linear(clip.gain_db),
+            rate,
             reversed,
             dc_offset: clip.dc_offset,
             // ⚠ Ticks to frames HERE, under the project's lock, because that is
@@ -1122,6 +1313,108 @@ impl Playback {
         }
     }
 
+    /// ⛔⛔ **A REPITCHED PASS: READ A SOURCE WINDOW, RESAMPLE IT.**
+    ///
+    /// ▶ `Source::read_at` answers whole frames at the native rate. Repitch
+    /// needs a FRACTIONAL cursor, so this reads the span of source the pass
+    /// covers plus the kernel's reach either side, then walks it at `rate`.
+    ///
+    /// ⛔ **`wavelyne_dsp::sample::read_scaled` does the interpolation**, not a
+    /// second kernel written here. It is a band-limited windowed sinc that
+    /// narrows itself above 1:1 -- which is the part that stops a clip pitched
+    /// up from folding its own top octave back down as aliasing. `sample.rs`
+    /// already records why there is one kernel and not several.
+    ///
+    /// ⚠ **Per lane, because interpolating interleaved data mixes the
+    /// channels.** Reading `[L R L R]` as one array and stepping by a fraction
+    /// averages a left sample with a right one, which collapses the image
+    /// toward mono as the rate moves off 1.0.
+    ///
+    /// Answers how many OUTPUT frames were written.
+    fn read_resampled(
+        source: &mut Source,
+        piece: &Piece,
+        done: usize,
+        run: usize,
+        channels: usize,
+        into: &mut [f32],
+        scratch: &mut Vec<f32>,
+    ) -> usize {
+        let rate = piece.rate;
+        // ⚠ The kernel reaches `HALF_TAPS * max(rate, 1)` either side, and
+        // `read_scaled` is given a position relative to the window, so the
+        // window carries that reach as a lead-in.
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let reach = (wavelyne_dsp::sample::HALF_TAPS as f64 * rate.max(1.0)).ceil() as usize + 2;
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let span = (run as f64 * rate).ceil() as usize + reach * 2 + 2;
+
+        // ⛔⛔ **THE LEAD-IN THIS WINDOW ACTUALLY GOT, WHICH IS NOT ALWAYS `reach`.**
+        //
+        // ⛔ `wanted - reach` was a `saturating_sub`, and near the start of a
+        // file it saturates: an untrimmed clip has `read_from == 0`, so the read
+        // begins at frame 0 with **no lead-in at all** while the cursor below
+        // still stepped off `reach`. ▶ The first 18 to 66 output frames were
+        // skipped, and at the next chunk boundary -- where `wanted` is finally
+        // past `reach` and the lead-in is real -- the cursor jumped BACKWARDS by
+        // that much. An audible click about 85 ms into every repitched clip that
+        // starts at the beginning of its file, which is most of them.
+        let wanted = piece.read_from.saturating_add((done as f64 * rate) as u64);
+        #[allow(clippy::cast_possible_truncation)]
+        let lead = reach.min(usize::try_from(wanted).unwrap_or(usize::MAX));
+        let from = wanted.saturating_sub(lead as u64);
+
+        scratch.clear();
+        scratch.resize(span * channels, 0.0);
+        let taken = source.read_at(from, scratch.as_mut_slice()).unwrap_or(0);
+        if taken == 0 {
+            return 0;
+        }
+
+        // ⚠ Deinterleaved once per pass rather than per output frame: the
+        // inner loop below reads each lane `run` times, and splitting inside it
+        // would be `run * channels` bounds checks for the same answer.
+        let mut lanes: Vec<Vec<f32>> = vec![Vec::with_capacity(taken); channels];
+        for frame in 0..taken {
+            for (channel, lane) in lanes.iter_mut().enumerate() {
+                lane.push(scratch[frame * channels + channel]);
+            }
+        }
+
+        // ⛔ How many output frames this window can actually answer. Asking
+        // past the end would write silence into the middle of a clip that has
+        // material after it.
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let usable = (((taken.saturating_sub(reach)) as f64) / rate).floor() as usize;
+        let wrote = usable.min(run);
+
+        for frame in 0..wrote {
+            #[allow(clippy::cast_precision_loss)]
+            // ⚠ `lead`, not `reach` -- see where `from` is worked out. They
+            // are equal everywhere but the first chunk of a clip that reads from
+            // the very start of its file.
+            let position = lead as f64 + frame as f64 * rate;
+            for (channel, lane) in lanes.iter().enumerate() {
+                #[allow(clippy::cast_possible_truncation)]
+                let value = wavelyne_dsp::sample::read_scaled(lane, position, rate) as f32;
+                into[frame * channels + channel] = value;
+            }
+        }
+        wrote
+    }
+
     /// ⛔ **One pass of a piece's samples, in OUTPUT order.**
     ///
     /// Answers how many frames were written into `interleaved`. ⚠ Zero means
@@ -1136,6 +1429,31 @@ impl Playback {
         interleaved: &mut [f32],
     ) -> usize {
         let into = &mut interleaved[..run * channels];
+
+        // ⛔⛔ **REPITCH TAKES THE FRACTIONAL PATH** — `StretchMode::Repitch`.
+        //
+        // ▶ Everything below reads whole frames at the native rate, which is
+        // what every clip did until 2026-09-16. A rate that is not 1.0 needs a
+        // fractional cursor and a band-limited read, so it goes to
+        // `read_resampled` instead.
+        //
+        // ⚠ **Not for a reversed or a looping clip, and that is VISIBLE rather
+        // than silent.** Both of those choose which frames to read — backwards,
+        // or wrapping — and combining either with a fractional cursor is a
+        // second mapping to get right. The audio editor disables the mode with a
+        // reason when the clip is reversed or looping, per § F-34, rather than
+        // letting a producer set it and hear nothing change.
+        //
+        // ⛔⛔ **AND `rate_of` NOW ANSWERS 1.0 FOR BOTH, SO THIS IS THE SECOND
+        // LOCK RATHER THAN THE ONLY ONE.** ⛔ It used to be the only one, and
+        // it was not enough: declining to RESAMPLE still let `piece.rate` reach
+        // the reversed branch below, which recovers its anchor by subtracting
+        // `into_clip` **unscaled** — so the clip walked forward through the file
+        // and ran off the end. See `rate_of`.
+        if (piece.rate - 1.0).abs() > f64::EPSILON && !piece.reversed && piece.loop_frames == 0 {
+            let mut scratch = Vec::new();
+            return Self::read_resampled(source, piece, done, run, channels, into, &mut scratch);
+        }
 
         // ⛔ **A LOOPING CLIP WRAPS BACK TO ITS MATERIAL'S START** —
         // `Clip::loop_enabled`, which nothing read until Phase 5.
@@ -1706,5 +2024,282 @@ mod tests {
     fn no_fade_is_unity_everywhere() {
         assert!((fade_at(0, 100, 0, 0) - 1.0).abs() < 1e-6);
         assert!((fade_at(99, 100, 0, 0) - 1.0).abs() < 1e-6);
+    }
+    /// ⛔⛔ **REPITCH ACTUALLY CHANGES THE SAMPLES, WHICH IS THE WHOLE CLAIM.**
+    ///
+    /// ▶ `StretchMode` and `warp_markers` were fields NOTHING read until
+    /// 2026-09-16: the playback piece had no rate and every read was 1:1. A
+    /// control over that would have been a switch that changed the project file
+    /// and not the sound.
+    ///
+    /// ⚠ This drives `read_scaled` the way the worker does -- a ramp, walked at
+    /// a rate -- and asserts the output is the ramp at that rate. A resampler
+    /// that silently returned the input would pass a "did it run" test and fail
+    /// this one.
+    #[test]
+    fn a_repitched_read_is_the_source_at_that_rate() {
+        // A ramp, so every position has a value that says where it came from.
+        let lane: Vec<f32> = (0..512).map(|at| at as f32).collect();
+
+        // ⚠ Read well inside the lane, so the kernel's reach is fed at both
+        // ends and the taps are not clamped against an edge.
+        let at_one = wavelyne_dsp::sample::read_scaled(&lane, 200.0, 1.0);
+        assert!(
+            (at_one - 200.0).abs() < 0.5,
+            "1:1 should be the sample itself, got {at_one}"
+        );
+
+        // ⛔ Double rate advances the source twice as fast: ten output frames
+        // in is twenty source frames on.
+        let start = 200.0;
+        let ten_at_double = wavelyne_dsp::sample::read_scaled(&lane, start + 10.0 * 2.0, 2.0);
+        assert!(
+            (ten_at_double - 220.0).abs() < 1.0,
+            "ten frames at 2x should be twenty on, got {ten_at_double}"
+        );
+
+        // ⛔ And half rate advances half as fast, which is the octave down.
+        let ten_at_half = wavelyne_dsp::sample::read_scaled(&lane, start + 10.0 * 0.5, 0.5);
+        assert!(
+            (ten_at_half - 205.0).abs() < 1.0,
+            "ten frames at 0.5x should be five on, got {ten_at_half}"
+        );
+    }
+
+    /// The clip on this track, with the warp marks and flags a test wants.
+    ///
+    /// ⚠ Written through `ops` rather than poked into the project, so what is
+    /// asserted below is reachable by the same door the audio editor uses.
+    fn warped(
+        project: &mut Project,
+        track: TrackId,
+        reversed: bool,
+        looping: bool,
+    ) -> wavelyne_project::clip::Clip {
+        let clip = match project.clips_on(track).first().map(|clip| clip.id) {
+            Some(id) => id,
+            None => panic!("the fixture has no clip"),
+        };
+
+        // ⛔ **Two marks a whole octave apart**: 96 000 source frames over
+        // 1 920 ticks, which is 48 000 session frames at 120 BPM — a rate of
+        // exactly 2.0, well inside `REPITCH_RANGE`.
+        let marks = vec![
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 0,
+                tick: 0,
+            },
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 96_000,
+                tick: 1_920,
+            },
+        ];
+        // ⛔⛔ **ONE AT A TIME, EACH BUILT FROM THE PROJECT THE LAST ONE LEFT.**
+        //
+        // ⚠ `edit_audio_clip` clones the clip, changes one field and emits a
+        // **whole-clip replace**. ⛔ Building two of them from the same project
+        // and committing both in order means the second carries a copy taken
+        // before the first ran, so the first change is silently undone. The
+        // negative control below is what found it: the rate came back 1.0
+        // because `Stretch` had been overwritten by the marks.
+        let mut changes = vec![
+            ops::AudioClipEdit::Stretch(StretchMode::Repitch),
+            ops::AudioClipEdit::WarpMarkers(marks),
+        ];
+        if reversed {
+            changes.push(ops::AudioClipEdit::Reversed(true));
+        }
+        for (at, change) in changes.into_iter().enumerate() {
+            let Some(gesture) = ops::edit_audio_clip(project, clip, change) else {
+                panic!("the fixture's edit was refused");
+            };
+            project
+                .commit(gesture, 10 + at as i64)
+                .expect("commits")
+                .expect("applies");
+        }
+
+        if looping {
+            project
+                .commit(ops::set_clip_loop(clip, true), 20)
+                .expect("commits")
+                .expect("applies");
+        }
+        project.clip(clip).expect("the clip is there").clone()
+    }
+
+    /// ⛔⛔ **REPITCH IS REAL WHEN NOTHING ELSE IS CHOOSING THE FRAMES.**
+    ///
+    /// ⚠ The negative control for the two cases below. Without it a `rate_of`
+    /// that had simply stopped working would make both of them pass.
+    #[test]
+    fn a_warped_clip_reports_the_rate_its_marks_describe() {
+        let (mut project, track, path) = session("rate-plain", 0.5);
+        let clip = warped(&mut project, track, false, false);
+        let worker = Playback::new(48_000);
+        let rate = worker.rate_of(&project, &clip);
+        assert!(
+            (rate - 2.0).abs() < 1e-6,
+            "two marks an octave apart gave a rate of {rate}"
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **A REVERSED CLIP PLAYS AT ITS OWN RATE, AND THAT IS NOT A DETAIL.**
+    ///
+    /// ▶ `AudioEditorView::can_repitch` is `!reversed && !loop_enabled` and
+    /// the editor disables the control with a reason — so the product states
+    /// this rule already. ⛔ `rate_of` never looked, and `read_run` only
+    /// declined to RESAMPLE; it still carried `piece.rate` into the reversed
+    /// branch, which recovers its anchor as `read_from - into_clip`, unscaled.
+    /// With a rate of 2.0 that leaves `start + into_clip`, so the clip walked
+    /// forward through the file as the pass advanced and ran off the end into
+    /// silence.
+    #[test]
+    fn a_reversed_clip_is_never_repitched() {
+        let (mut project, track, path) = session("rate-reversed", 0.5);
+        let clip = warped(&mut project, track, true, false);
+        let worker = Playback::new(48_000);
+        assert!(
+            (worker.rate_of(&project, &clip) - 1.0).abs() < f64::EPSILON,
+            "a reversed clip was given a repitch rate"
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ **And a repeating one is not either** — the milder twin. The looping
+    /// branch ignores `rate` entirely, so the mode was a silent no-op rather
+    /// than a wrong sound. ⚠ Silent is still wrong: `can_repitch` says the
+    /// combination is refused and the engine has to agree.
+    #[test]
+    fn a_looping_clip_is_never_repitched() {
+        let (mut project, track, path) = session("rate-looping", 0.5);
+        let clip = warped(&mut project, track, false, true);
+        let worker = Playback::new(48_000);
+        assert!(
+            (worker.rate_of(&project, &clip) - 1.0).abs() < f64::EPSILON,
+            "a looping clip was given a repitch rate"
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **THE FIRST CHUNK OF A REPITCHED CLIP DOES NOT SKIP, AND THE SECOND
+    /// DOES NOT JUMP BACK.**
+    ///
+    /// ▶ `read_resampled` reads the pass's span **plus the kernel's reach
+    /// either side**, and then steps the cursor from `reach` into that window.
+    /// ⛔ The read position was `wanted - reach` as a **`saturating_sub`**, and
+    /// near the start of a file it saturates: an untrimmed clip has
+    /// `read_from == 0`, so the window began at frame 0 with no lead-in at all
+    /// while the cursor still stepped off `reach`.
+    ///
+    /// ⚠ Two consequences, and the second is the audible one. The clip's first
+    /// 18 to 66 frames were **skipped**; then at the next chunk boundary
+    /// `wanted` is finally past `reach`, the lead-in becomes real, and the
+    /// cursor lands `reach` frames **earlier** than the frame before it. A
+    /// discontinuity in a ramp is a click, about 85 ms in, on every repitched
+    /// clip that starts at the beginning of its file — which is most of them.
+    ///
+    /// ⚠ **A ramp, not a tone.** Every sample says which frame it came from,
+    /// so this can assert the cursor never goes backwards. A constant tone would
+    /// pass with any cursor at all, which is how this survived.
+    #[test]
+    fn a_repitched_clip_reads_forward_from_its_very_first_frame() {
+        let path = std::env::temp_dir().join("wavelyne-playback-leadin.wav");
+        let _ = std::fs::remove_file(&path);
+        // ⚠ Long enough to cross several passes at 1.5x.
+        ramp(&path, 48_000);
+        let mut source = match wavelyne_explorer::stream::Source::open_at(&path, 48_000) {
+            Ok(source) => source,
+            Err(error) => panic!("the fixture would not open: {error:?}"),
+        };
+
+        let piece = Piece {
+            source: AudioSourceId::new(),
+            path: Some(path.to_string_lossy().into_owned()),
+            read_from: 0,
+            loop_frames: 0,
+            loop_from: 0,
+            session_rate: 48_000,
+            into_clip: 0,
+            clip_frames: 32_000,
+            gain: 1.0,
+            rate: 1.5,
+            reversed: false,
+            dc_offset: 0.0,
+            envelope: Vec::new(),
+            fade_in_frames: 0,
+            fade_out_frames: 0,
+        };
+
+        // ⛔ Several passes, exactly as `render` drives it, with `done`
+        // advancing — the second pass is where the old code jumped back.
+        const RUN: usize = 512;
+        let mut heard: Vec<f32> = Vec::new();
+        let mut scratch = Vec::new();
+        let mut done = 0;
+        while done < RUN * 4 {
+            let mut into = vec![0.0_f32; RUN];
+            let wrote = Playback::read_resampled(
+                &mut source,
+                &piece,
+                done,
+                RUN,
+                1,
+                &mut into,
+                &mut scratch,
+            );
+            if wrote == 0 {
+                break;
+            }
+            heard.extend_from_slice(&into[..wrote]);
+            done += wrote;
+        }
+
+        assert!(
+            heard.len() > RUN,
+            "only {} frames came back; the read did not cross a pass boundary",
+            heard.len()
+        );
+
+        // ⛔⛔ **It starts at the START.** The ramp is `frame / 48000`, so the
+        // first output frame of an untrimmed clip is essentially zero. It was
+        // `reach / 48000` — small, but it is material nobody hears again.
+        assert!(
+            heard[0] < 1.0 / 1_000.0,
+            "the clip began {} into its own ramp, having skipped its opening",
+            heard[0] * 48_000.0
+        );
+
+        // ⛔⛔ **AND IT NEVER GOES BACKWARDS.** This is the click. A ramp read
+        // forward at any rate is monotonic; the jump at the pass boundary is the
+        // one place it was not.
+        //
+        // ⚠ A tolerance of one source frame, because the windowed sinc rings
+        // slightly and two adjacent outputs can tie.
+        let tolerance = 1.5 / 48_000.0;
+        for at in 1..heard.len() {
+            assert!(
+                heard[at] >= heard[at - 1] - tolerance,
+                "the read jumped BACKWARDS at output frame {at}: {} then {}",
+                heard[at - 1] * 48_000.0,
+                heard[at] * 48_000.0
+            );
+        }
+
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⚠ **The bound is not decoration.** `read_resampled` asks for
+    /// `run * rate` source frames in one pass, so an unclamped ratio -- which a
+    /// warp mark dragged beside its neighbour produces -- is an unbounded read
+    /// on the worker.
+    #[test]
+    fn the_repitch_range_is_two_octaves_either_way() {
+        assert!((*REPITCH_RANGE.start() - 0.25).abs() < f64::EPSILON);
+        assert!((*REPITCH_RANGE.end() - 4.0).abs() < f64::EPSILON);
+        // ⚠ A ratio outside it clamps rather than reaching the read.
+        assert!((100.0_f64).clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end()) <= 4.0);
+        assert!((0.0001_f64).clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end()) >= 0.25);
     }
 }

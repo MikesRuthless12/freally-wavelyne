@@ -23,6 +23,8 @@
 
 import { AppFrame } from './components/layout/AppFrame';
 import { Eula } from './components/eula/Eula';
+import { UpdateConsent } from './components/updates/UpdateConsent';
+import { UpdatePrompt } from './components/updates/UpdatePrompt';
 import { SessionCard } from './components/share/SessionCard';
 import { Timelapse } from './components/share/Timelapse';
 import { Settings } from './components/settings/Settings';
@@ -32,6 +34,7 @@ import { useStatusHints } from './components/status/hints';
 import { Titlebar } from './components/titlebar/Titlebar';
 import { useShortcuts } from './lib/useShortcuts';
 import { closeAgreement, useAgreementOpen, useEulaAccepted } from './state/eula';
+import { usePreferences } from './state/preferences';
 import { useThemeSweep } from './state/theme';
 
 export default function App() {
@@ -54,7 +57,21 @@ export default function App() {
   // detached panel's window — see `lib/useShortcuts.ts`. Nothing else in the
   // product attaches a `keydown` listener: two listeners that both think they
   // own a chord is how a key starts doing two things, or one thing twice.
-  useShortcuts(accepted);
+  //
+  // ⛔⛔ **AND IT IS SILENT BEHIND THE TWO GATES, NOT JUST THE AGREEMENT.**
+  //
+  // ▶ `UpdateConsent` asks once, before anything opens a socket, and its
+  // scrim covers the window exactly as the agreement's does. ⛔ A scrim stops
+  // POINTER events and nothing else — so `Space` still started the transport,
+  // `B` still chose the blade and `Mod`+`2` still swapped the centre, behind a
+  // dialog that was supposed to be blocking the application. ⚠ Found by
+  // `patterns.spec.ts`: its click sat retrying against the scrim for two and a
+  // half minutes while its keyboard case sailed straight through.
+  //
+  // ⚠ **Both gates, one flag, because they are the same rule**: a modal the
+  // producer has not answered yet owns the window.
+  const asked = usePreferences((state) => state.updateCheckAsked);
+  useShortcuts(accepted && asked);
 
   return (
     <div className="flex h-full flex-col">
@@ -70,6 +87,25 @@ export default function App() {
       {accepted && readingAgreement && <Eula review onClose={closeAgreement} />}
 
       <Titlebar />
+
+      {/* ⛔⛔ **THE LAUNCH UPDATE OFFER, AND IT HAD NOWHERE TO BE DRAWN.**
+          ▶ `checkAtLaunch()` has run from `main.tsx` since TASK-128 and sets
+          the `found` phase -- but the only thing rendering that phase was the
+          Settings panel, so an opted-in producer was offered an update that
+          appeared nowhere unless they happened to open Settings and scroll to
+          Updates. "A dialog nobody renders is a feature nobody can reach",
+          two comments below, and this was that.
+          ⚠ **Behind the agreement gate.** Nothing may sit over the EULA: a
+          modal above the one screen whose whole point is that nothing works
+          until it is answered. */}
+      {/* ⛔⛔ **THE CONSENT QUESTION COMES FIRST, AND BEFORE ANY REQUEST.**
+          ▶ Owner's decision 2026-09-16: ask once rather than defaulting the
+          launch check on, so the About page's "no automatic connections of any
+          kind" stays literally true. ⚠ Ordered above `UpdatePrompt` because a
+          producer who has not been asked yet cannot have an offer to be shown --
+          the check that would produce one is refused in Rust until they answer. */}
+      {accepted && <UpdateConsent />}
+      {accepted && <UpdatePrompt />}
 
       <Settings />
       {/* ⛔ The session card — TASK-121. Mounted here beside Settings, which is

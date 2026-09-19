@@ -92,15 +92,7 @@ clip: string,
 /**
  * Whether it is muted.
  */
-muted: boolean, } | { "do": "setClipLoop", 
-/**
- * Which clip.
- */
-clip: string, 
-/**
- * Whether it repeats.
- */
-loopEnabled: boolean, } | { "do": "setClipFades", 
+muted: boolean, } | { "do": "setClipFades", 
 /**
  * Which clip.
  */
@@ -176,7 +168,17 @@ startTick: number,
 /**
  * How long it is.
  */
-lengthTicks: number, } | { "do": "setTrackHeight", 
+lengthTicks: number, 
+/**
+ * ⛔⛔ **Which notes to point at, or `None` for a new empty
+ * pattern.**
+ *
+ * ⚠ A [`MidiSourceId`](wavelyne_project::id::MidiSourceId), so the
+ * clip is a **live reference**: place it twice and one edit to the
+ * source changes both placements. That is the whole of TASK-037A and
+ * the reason *Make unique* exists to break it on purpose.
+ */
+source: string | null, } | { "do": "setTrackHeight", 
 /**
  * Which track.
  */
@@ -234,9 +236,9 @@ map: Array<TimeSigMark>, } | { "do": "rerollSeed",
  */
 seed: number, } | { "do": "setSnap", 
 /**
- * The grid, in ticks.
+ * The mode, as its token.
  */
-ticks: number, } | { "do": "setMetronome", 
+mode: string, } | { "do": "setMetronome", 
 /**
  * Whether it clicks.
  */

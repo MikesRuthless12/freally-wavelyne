@@ -127,27 +127,28 @@ fn the_launch_path_is_the_one_this_gate_measures() {
 }
 
 #[test]
-fn the_splash_artwork_is_not_decoded_at_launch() {
-    // ⛔⛔ **§ F-21: *"never decode the 2 MB source PNG on the startup path — it
-    // is downscaled at build time to the sizes actually drawn."***
+fn the_splash_artwork_is_what_is_actually_drawn() {
+    // ⛔⛔ **§ F-21: *"never decode the 2 MB source PNG on the startup path"***.
     //
-    // ⚠ **Decode cost is a function of PIXELS, not bytes.** The source is
-    // 1024 × 1536 — 1.6 million of them — and doing that before the first frame
-    // is a visible chunk of the budget, on the one screen whose entire job is to
-    // appear immediately.
+    // ▶ That rule was written against a 1024x1536 figure downscaled at build
+    // time into `splash-1x`, `splash-2x` and a blurred placeholder. Since
+    // 2026-09-17 the splash plays `splash.gif` at its own 300x300, so there is
+    // no downscale step to check and no source to avoid decoding -- the drawn
+    // asset IS the shipped asset.
     //
-    // ▶ This asserts the downscaled assets exist and that the 1× one, which is
-    // what every display below 2× draws, is a fraction of the source.
+    // ⚠ **What still matters is the SIZE of the thing on the startup path.**
+    // Decode cost is a function of pixels, and this is the one screen whose
+    // entire job is to appear immediately, so the bound is kept and pointed at
+    // the file that is now decoded.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let source = root.join("images/FreallyWavelyneSplashScreenLogo.png");
-    let drawn = root.join("src/assets/splash/splash-1x.png");
-    let placeholder = root.join("src/assets/splash/splash-blur.png");
+    let drawn = root.join("src/assets/splash/splash.gif");
+    let still = root.join("src/assets/splash/splash-still.png");
 
     let size = |path: &std::path::Path| -> u64 {
         std::fs::metadata(path).map_or_else(
             |_| {
                 panic!(
-                    "{} is not there — run scripts/make-splash-assets.mjs",
+                    "{} is not there -- run scripts/make-splash-assets.mjs",
                     path.display()
                 )
             },
@@ -155,21 +156,81 @@ fn the_splash_artwork_is_not_decoded_at_launch() {
         )
     };
 
-    let full = size(&source);
-    let one = size(&drawn);
-    let blur = size(&placeholder);
-    println!("splash · source {full} B, 1x {one} B, placeholder {blur} B");
+    let animation = size(&drawn);
+    let poster = size(&still);
+    println!("splash - animation {animation} B, still {poster} B");
 
+    // ⛔ **A megabyte is the bound.** ⚠ The GIF is 752 kB of 39 frames and
+    // only the FIRST has to decode before the window can paint -- the rest
+    // arrive as it plays. A multi-megabyte animation would put the whole decode
+    // in front of the first frame again, which is the failure § F-21 names.
     assert!(
-        one * 2 < full,
-        "splash-1x.png is {one} B against a {full} B source — it is not downscaled"
+        animation < 1024 * 1024,
+        "the splash animation is {animation} B -- large enough that decoding it          is back on the critical path the splash exists to stay off"
     );
-    // ⚠ The placeholder is drawn immediately, behind the real one. If it is not
-    // tiny it is not a placeholder, it is a second image to decode.
+
+    // ⚠ The reduced-motion still is drawn INSTEAD of the animation, never as
+    // well, so it only has to be smaller than the thing it replaces.
     assert!(
-        blur < 16 * 1024,
-        "the splash placeholder is {blur} B, which is another image to decode rather \
-         than something that appears instantly"
+        poster < animation,
+        "the reduced-motion still is {poster} B against a {animation} B animation          -- it is not a lighter answer, it is a second one"
+    );
+}
+
+/// ⛔⛔ **THE STATUS BAR'S LOGO IS ON THE MAIN WINDOW'S PATH, AND IT IS BIG.**
+///
+/// ▶ Owner, 2026-09-17: *"put this somewhere for my app like the bottom left
+/// where the status bar is ... just have it replaying over and over again"*, and
+/// then *"not at full size, make the gif a smaller size"*.
+///
+/// ⛔ **It was made smaller with CSS, not with pixels.** The artwork is 300x300
+/// and 39 frames; `shell.css` draws it in a 16 px box. So the browser decodes
+/// 1.4 MB into roughly 14 MB of frame buffers, holds them for the whole session
+/// because the loop never ends, and throws away 99.7 % of every pixel.
+/// ⚠ `splash.gif` is bounded above and this was not — the LARGER of the two
+/// was the unbounded one, on the window that has to stay responsive rather than
+/// the one that appears once.
+///
+/// # ⚠ WHY THIS IS A CEILING AND NOT A FIX
+///
+/// ⛔ **There is no GIF downscaler in this repository.** `scripts/lib/png.mjs`
+/// resizes PNGs; re-encoding an animated GIF means an LZW encoder and a palette
+/// per frame, which is a real piece of work and not a line. ▶ So this bound is
+/// set at what the file costs **today**: it cannot stop the waste, and it can
+/// stop it growing. The downscale is a to-do with a number attached, which is
+/// better than a comment nobody measures.
+#[test]
+fn the_status_bar_logo_does_not_grow() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let logo = root.join("src/assets/status/logo.gif");
+
+    let Ok(meta) = std::fs::metadata(&logo) else {
+        panic!(
+            "{} is not there -- run scripts/make-splash-assets.mjs",
+            logo.display()
+        );
+    };
+    let bytes = meta.len();
+    println!("status bar logo - {bytes} B");
+
+    // ⚠ The file is 1 433 587 B. A ceiling a little above it catches a
+    // replacement that is bigger without failing on a re-encode that is not.
+    const CEILING: u64 = 1_500 * 1024;
+    assert!(
+        bytes < CEILING,
+        "the status bar's logo is {bytes} B, over the {CEILING} B ceiling. It is          drawn in a 16 px box and loops for the whole session, so every byte here          is decoded and held for nothing. Downscale the artwork rather than raising          this number."
+    );
+
+    // ⛔⛔ **AND IT IS THE FILE THE SCRIPT COPIES.** ▶ There was a third copy
+    // of these bytes at `src/assets/splash/status-logo.gif`, imported by
+    // nothing, because both GIFs were dragged into the tree by hand.
+    // `make-splash-assets.mjs` owns the copy now, and a stray one is a file this
+    // assertion would not find.
+    let stray = root.join("src/assets/splash/status-logo.gif");
+    assert!(
+        !stray.exists(),
+        "{} is back. The status logo lives at src/assets/status/logo.gif and          nothing imports a second copy of it.",
+        stray.display()
     );
 }
 

@@ -38,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
+import { isTyping } from '../../../lib/shortcuts';
 import { useMixer } from '../../../state/mixer';
 import { usePreferences } from '../../../state/preferences';
 
@@ -260,13 +261,18 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
   useEffect(() => {
     const onDown = (event: KeyboardEvent): void => {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target;
-      // ⚠ Never while somebody is typing into a field — a track name with an
-      // `a` in it would play a note per letter.
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) return;
-      }
+      // ⛔⛔ **THE SHARED GUARD, NOT A LOCAL `tagName` TEST.**
+      //
+      // ▶ This was a hand-rolled `INPUT || TEXTAREA || isContentEditable` check
+      // and it missed `<select>` entirely. With the snap or track-kind select
+      // focused, typing letters to jump between its options played a MIDI note
+      // per letter. Being a `tagName` test on the target rather than a
+      // `closest()` walk, it also missed anything nested inside a
+      // contenteditable.
+      //
+      // ⚠ `MixerRack.tsx` records killing this exact pattern once already;
+      // this was the survivor. Found by `/simplify`, 2026-09-16.
+      if (isTyping(event.target)) return;
       const note = typedNote(event.code, start);
       if (note === null) return;
       event.preventDefault();

@@ -21,11 +21,12 @@
  *
  * ▶ The surface is captured **as the menu opens**, before focus moves.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useModalKeys } from '../motion/useModal';
 
 import { rememberSurface } from './menuFocus';
+import { closeMenus, hoverMenu, toggleMenu, useOpenMenu } from './openMenu';
 
 interface MenuProps {
   /** Used for the test ids: `<id>-menu-button` and `<id>-menu`. */
@@ -41,8 +42,12 @@ interface MenuProps {
 }
 
 export function Menu({ id, label, hint, children }: MenuProps) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  // ⛔⛔ **THE BAR'S STATE, NOT THIS MENU'S.** ▶ Each menu used to hold its
+  // own `useState`, which is why hovering could not open the next one: "open on
+  // hover, but only if one already is" is a question about the BAR, and a menu
+  // with private state cannot answer it. See `openMenu.ts`.
+  const open = useOpenMenu((state) => state.id) === id;
+  const close = useCallback(() => closeMenus(), []);
 
   // ⛔ Bound, both halves. See the header, and `SessionCard` for what happens
   // when the return value is discarded.
@@ -84,7 +89,21 @@ export function Menu({ id, label, hint, children }: MenuProps) {
         onClick={() => {
           // ⛔ Before the press moves focus into the menu. See the header.
           if (!open) rememberSurface();
-          setOpen((was) => !was);
+          toggleMenu(id);
+        }}
+        // ⛔⛔ **MOVE ALONG THE ROW AND THE MENUS FOLLOW.** ▶ Owner,
+        // 2026-09-17: *"move the mouse to the left or right to the next menu and
+        // it opens it up and the next one and the next one"*.
+        //
+        // ⚠ `hoverMenu` does nothing unless a menu is ALREADY open, so crossing
+        // the titlebar on the way to the transport cannot drop a menu over the
+        // arrangement. The first one still takes a press.
+        //
+        // ⚠ `onPointerEnter`, not `onMouseEnter`: a pen or a touch drag across
+        // the bar is the same gesture and produces no mouse events.
+        onPointerEnter={() => {
+          if (!open) rememberSurface();
+          hoverMenu(id);
         }}
       >
         {label}

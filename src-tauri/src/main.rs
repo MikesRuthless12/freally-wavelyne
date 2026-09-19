@@ -2112,17 +2112,6 @@ fn publish_indexing(
     }
 }
 
-/// ⛔ **The folders already chosen**, so the panel can show them on open.
-#[tauri::command]
-fn preview_roots(audio: tauri::State<'_, Audio>) -> wavelyne_app::preview::BrowseListing {
-    let first = audio
-        .preview_roots
-        .lock()
-        .ok()
-        .and_then(|roots| roots.all().first().cloned());
-    listing_for(&audio, first)
-}
-
 /// The file extensions the preview can actually decode.
 ///
 /// ⚠ **What the decoder handles, not what a producer owns.** Listing an `.mp3`
@@ -2220,13 +2209,6 @@ fn listing_for(
         entries,
         has_root,
     }
-}
-
-/// ⛔ **Which devices the browser should offer a preview on**, and which of
-/// those need a file first. See `wavelyne_app::preview::auditionable`.
-#[tauri::command]
-fn preview_auditionable() -> wavelyne_app::preview::Auditionable {
-    wavelyne_app::preview::auditionable()
 }
 
 /// Start the preview, from wherever the playhead is.
@@ -2599,16 +2581,6 @@ fn mixer_set_notes_from(
     commit_and_reproject(&audio, &project, gesture)
 }
 
-/// Opens a take and starts draining the ring into it.
-///
-/// ⛔ **It fails HERE if the folder is unwritable**, before a note is played —
-/// which is the difference between "choose another folder" and "that take is
-/// gone".
-#[tauri::command]
-fn record_start(audio: tauri::State<'_, Audio>) -> Result<String, String> {
-    start_take(&audio)
-}
-
 /// ⛔ **The body of `record_start`, over a plain `&Audio`.**
 ///
 /// ⚠ So `transport_toggle_record` can open the take and roll the transport
@@ -2707,22 +2679,6 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     };
     *slot = Some(session);
     Ok(path.to_string_lossy().into_owned())
-}
-
-/// Stops the take. ⛔ **Returns immediately; the file is closed off-thread.**
-///
-/// ⛔ **A Tauri sync command runs inline on the IPC thread, which is the UI
-/// thread.** `TakeSession::finish` sets the stop flag and then **joins** the
-/// writer, which may be inside a blocking `write` on a network share or a
-/// nearly-full disk. Joining here froze the whole window for as long as that
-/// took — and Wavelyne draws its own titlebar, so there is no OS chrome to fall
-/// back on: no repaint, no drag, and the ✕ does nothing.
-///
-/// ⚠ `TakeSession::drop` documents this exact hazard and refuses to join for
-/// it. This command used to do it anyway.
-#[tauri::command]
-fn record_stop(app: tauri::AppHandle, audio: tauri::State<'_, Audio>) -> Result<(), String> {
-    stop_take(&app, &audio)
 }
 
 /// The body of `record_stop`, over a plain `&Audio`. ⚠ See [`start_take`].
@@ -3444,7 +3400,13 @@ fn mixer_rename_track(
 /// ⚠ `track` is `None` for the master, which is a project **field** rather than
 /// a `Track` — see `op::ProjectField::MasterGainDb`. ⛔ Both are `OpKind::Mix`,
 /// so a whole drag coalesces into one undo press.
-#[tauri::command]
+/// ⚠ **`async`, for the reason `device_set_param` is.** ▶ Owner report,
+/// 2026-09-06: *"playing with the knobs for an instrument did nothing and it
+/// froze my app."* That was fixed for a device knob and not for a fader, and a
+/// fader drag is the same shape — `gesture.tsx` calls this straight out of
+/// `onpointermove`, so a synchronous command blocks the window for the length of
+/// a reproject, 60 to 120 times a second.
+#[tauri::command(async)]
 fn mixer_set_gain(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
@@ -3459,7 +3421,13 @@ fn mixer_set_gain(
 }
 
 /// Moves a pan control. ⚠ See `mixer_set_gain` for the master.
-#[tauri::command]
+/// ⚠ **`async`, for the reason `device_set_param` is.** ▶ Owner report,
+/// 2026-09-06: *"playing with the knobs for an instrument did nothing and it
+/// froze my app."* That was fixed for a device knob and not for a fader, and a
+/// fader drag is the same shape — `gesture.tsx` calls this straight out of
+/// `onpointermove`, so a synchronous command blocks the window for the length of
+/// a reproject, 60 to 120 times a second.
+#[tauri::command(async)]
 fn mixer_set_pan(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
@@ -3953,16 +3921,6 @@ fn attention(
 #[tauri::command]
 fn panel_region(window: tauri::WebviewWindow) -> Option<String> {
     wavelyne_app::window::region_of_label(window.label()).map(str::to_owned)
-}
-
-/// ⛔ **Which regions are out**, for a window that has just opened.
-///
-/// ⚠ An event tells a window about a CHANGE; this is how one that missed every
-/// change so far catches up. Both read `detached_regions`, so they cannot
-/// disagree.
-#[tauri::command]
-fn panels_detached(app: tauri::AppHandle) -> Vec<String> {
-    detached_regions(&app)
 }
 
 /// ⛔ **Detaches one region into its own window** — TASK-063A, FR-008.
@@ -5340,6 +5298,17 @@ fn badge(
 /// last did; this answers whether the process on the other end of the pipe is
 /// still there, which is the question a panel is actually asking. ▶ It is also
 /// what proves the reconnect works: kill the sidecar and ask again.
+///
+/// ⛔⛔ **AND IT WAS REGISTERED AND CALLED BY NOTHING** until 2026-09-17, when
+/// the Room panel began asking it as it opens — wiring review.
+///
+/// ▶ Six of the seven commands that review found were deleted; this one was
+/// not, and the difference is `room::kind::PING`/`PONG`. Those two constants
+/// mirror `wavelyne_link::ipc::Kind`, and the mirror is deliberately COMPLETE
+/// so that *"a renumbering on either side is a red test rather than a hang"*.
+/// ⚠ Deleting this would have left the only two frames nothing sends as dead
+/// code inside a mirror whose whole value is being whole. What was missing was
+/// a caller.
 #[tauri::command(async)]
 fn room_running(room: tauri::State<'_, room::Room>) -> bool {
     room.ask(room::kind::PING, room::kind::PONG, "").is_ok()
@@ -6167,16 +6136,6 @@ fn transport_stop(
     transport_state(&audio)
 }
 
-/// Starts recording, through any count-in.
-#[tauri::command]
-fn transport_record(
-    audio: tauri::State<'_, Audio>,
-) -> Result<wavelyne_app::TransportState, String> {
-    start_take(&audio)?;
-    audio.controls.record();
-    Ok(transport_state(&audio))
-}
-
 /// ⛔ **Record, as a toggle** — owner's requirement, 2026-08-26.
 ///
 /// Pressing Record while a take is being written stops it, exactly as Stop
@@ -6329,12 +6288,17 @@ const SPLASH_SEEN: &str = "splashSeen";
 /// The preference that turns it off — ⛔ honoured only once `SPLASH_SEEN` is set.
 const SKIP_SPLASH: &str = "skipSplash";
 
-/// The jump, plus its fade. ⛔ Must match `LEAP_MS + LEAVE_MS` in
-/// `src/splash/entry.tsx`; `splash.window.test.ts` fails the build if they part.
+/// The logo, plus its fade. ⛔ Must match `PLAY_MS + LEAVE_MS` in
+/// `src/splash/Splash.tsx`; `splash.window.test.ts` fails the build if they part.
 ///
-/// ⚠ It is `splash_macos`'s schedule too — `LEAP_HOLD_MS + LEAP_DURATION_MS +
-/// LEAVE_MS` is these same 2940 ms, and the same gate pins all three.
-const SPLASH_MS: u64 = 2520 + 420;
+/// ▶ **3900 is two whole loops of the artwork.** The splash plays
+/// `src/assets/splash/splash.gif` — 39 frames, 1.95 s, looping — and the test
+/// reads the GIF itself to prove the hold is a multiple of its loop, so the
+/// window never fades out half way through the mark drawing itself.
+///
+/// ⚠ **It was `2520 + 420`, the hand-authored leap's schedule**, until
+/// 2026-09-17. Nothing but that gate would have noticed it still saying so.
+const SPLASH_MS: u64 = 3900 + 420;
 
 /// How long past the end of the animation the watchdog waits before forcing the
 /// hand-off itself.
@@ -8206,9 +8170,35 @@ fn export_companion(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> Result<Option<wavelyne_app::companion::CompanionReport>, String> {
-    let Some(chosen) = pick_folder(&app) else {
-        return Ok(None);
+    // ⛔⛔ **WHAT SETTINGS ▸ EXPORT SAYS, WHICH NOTHING USED TO ASK.**
+    //
+    // ▶ Ten controls wrote into `preferences.json` and were read by nothing:
+    // this command took no settings, so a producer who chose FLAC / 96 kHz /
+    // 32-bit / master-only got 24-bit WAV stems and MIDI, every time, with
+    // nothing saying so. See `prefs::export_settings_in`.
+    let settings = wavelyne_app::prefs::export_settings_in(
+        store::read_document(store::PREFERENCES_FILE).as_deref(),
+    );
+
+    // ⛔⛔ **AND THE FOLDER THEY CHOSE, IF THEY CHOSE ONE.**
+    //
+    // ⚠ `ExportSettings::folder` is documented *"empty means ask each time"*,
+    // and it was ask-every-time regardless — a producer who set a destination
+    // was still handed a picker on every export, which reads as the setting not
+    // working. ⛔ **The picker is still the answer for an empty setting**, and
+    // for a folder that has gone away: a stored path can point at a drive that
+    // is not mounted, and silently writing somewhere else would be worse than
+    // asking.
+    let stored = std::path::PathBuf::from(&settings.folder);
+    let chosen = if !settings.folder.trim().is_empty() && stored.is_dir() {
+        stored
+    } else {
+        let Some(picked) = pick_folder(&app) else {
+            return Ok(None);
+        };
+        picked
     };
+
     let rate = session_rate(&audio);
     let players = audio
         .players
@@ -8255,6 +8245,7 @@ fn export_companion(
         &projection,
         rate,
         &folder,
+        &settings,
         &|progress| publish_exporting(&app, &progress),
     );
     publish_exported(&app);
@@ -9040,25 +9031,40 @@ fn should_play_splash() -> bool {
 /// an overlay inside it could never be big. This takes most of the monitor's
 /// height instead.
 ///
-/// ⛔ **It covers the whole monitor**, and that is not laziness. The jump ends
-/// with the figure far larger than the screen — owner's rule: it comes right at
-/// you — so it *has* to be cropped at the end. A window smaller than the display
-/// would crop it against the window's own edge, which is a hard straight line
-/// down the middle of the user's desktop with nothing to explain it. Cropping at
-/// the screen edge is the only crop that reads as intended.
+/// ⛔ **It covers the whole monitor**, and that is not laziness. The window is
+/// transparent and frameless, so its edge is invisible — but only while the
+/// window is the size of the screen. Sized to the artwork instead, the
+/// compositor draws its own rounded corners and drop shadow around the logo,
+/// which is precisely the *"no form, no exit button, nothing"* the owner asked
+/// against. A monitor-sized window has no corner anywhere near the mark.
 /// ⛔⛔ **macOS OPENS A NATIVE WINDOW INSTEAD — TASK-134A.**
 ///
 /// ▶ There is no `WKWebView` in the macOS splash any more, which is the only
 /// thing that could remove `_setDrawsBackground` — see `splash_macos.rs` for
 /// what was actually private and why this had to land before the beta.
 ///
-/// ⚠ **The figure is baked into the binary on macOS only.** A `bundle.resources`
+/// ⚠ **The logo is baked into the binary on macOS only.** A `bundle.resources`
 /// entry would be a file to find at run time on the one screen that has to
-/// appear before anything else has happened, and the whole asset is 1.2 MB of a
-/// release binary that is measured in tens.
+/// appear before anything else has happened, and the whole asset is under a
+/// megabyte of a release binary that is measured in tens.
+///
+/// ⛔⛔ **AND IT IS THE GIF — THE SAME FILE THE PAGE LOADS.**
+///
+/// ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*.
+/// ⛔ It was `splash-2x.png`, a still frame of the old hand-authored leap that
+/// `make-splash-assets.mjs` stopped emitting the moment the artwork changed.
+/// `include_bytes!` on a missing path is a **compile error**, so every macOS
+/// build was broken — and nothing on this machine could see it, because the
+/// only `#[cfg(target_os = "macos")]` code in the product is not compiled at
+/// all by a Windows `cargo build`. ⚠ `splash_assets.test.mjs` is the gate that
+/// notices next time.
+///
+/// ⚠ `NSImageView::setAnimates` plays it from its own frame delays, so the
+/// bytes the native window shows and the bytes the webview shows are one file
+/// that cannot drift apart.
 #[cfg(target_os = "macos")]
 fn open_splash(_app: &tauri::AppHandle) -> Option<u64> {
-    const FIGURE: &[u8] = include_bytes!("../../src/assets/splash/splash-2x.png");
+    const FIGURE: &[u8] = include_bytes!("../../src/assets/splash/splash.gif");
 
     let splash = splash_macos::show(FIGURE)?;
     NATIVE_SPLASH.with(|slot| {
@@ -9401,6 +9407,7 @@ fn main() {
             room_code_read,
             relay_make,
             relay_read,
+            room_running,
             room_diagnose,
             sync_sharing,
             sync_outbox,
@@ -9424,7 +9431,6 @@ fn main() {
             room_take_in,
             room_pack_prints,
             room_pack_verdicts,
-            room_running,
             note_play,
             note_release,
             note_all_off,
@@ -9441,8 +9447,6 @@ fn main() {
             preview_browse,
             preview_index,
             preview_indexing,
-            preview_roots,
-            preview_auditionable,
             preview_pause,
             preview_seek,
             preview_scrub,
@@ -9478,7 +9482,6 @@ fn main() {
             open_external,
             transport_play,
             transport_stop,
-            transport_record,
             transport_toggle_record,
             transport_set_count_in,
             transport_locate,
@@ -9516,7 +9519,6 @@ fn main() {
             arrangement_shadows,
             panel_detach,
             panel_attach,
-            panels_detached,
             panel_region,
             set_attention,
             attention,
@@ -9534,8 +9536,6 @@ fn main() {
             device_group_add,
             arrangement_drop,
             record_arm,
-            record_start,
-            record_stop,
             record_status,
             takes_open_folder,
             meter_clear_clip,

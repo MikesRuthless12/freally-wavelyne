@@ -104,6 +104,60 @@ describe('the stored document is untrusted', () => {
   });
 });
 
+describe('the export settings a pre-release install carries', () => {
+  /**
+   * ⛔⛔ **AN INSTALL THAT PREDATES THE DEFAULT CHANGE STILL EXPORTS STEMS.**
+   *
+   * ▶ `Writes::default()` was master-only until 2026-09-17, when it became all
+   * three — the companion folder is the only export this product has, and stems
+   * and MIDI are its whole specification.
+   *
+   * ⛔ **`update()` persists every key of `DEFAULTS`**, so the first time a
+   * producer changed their theme the old triple was written to disk — and a
+   * stored value beats a default. Without the migration, an install that
+   * predates the change would silently begin writing a companion folder holding
+   * one mixed file, which is exactly the stuck § F-29 exists to prevent.
+   *
+   * ⚠ This is the case that proves the migration runs. Delete it with the
+   * migration at v1.0.0.
+   */
+  it('⛔⛔ migrates the master-only default nobody chose', () => {
+    const read = parsePreferences({
+      export: {
+        ...DEFAULTS.export,
+        writes: { master: true, stems: false, midi: false },
+      },
+    });
+    expect(read.export.writes).toEqual({ master: true, stems: true, midi: true });
+  });
+
+  /**
+   * ⚠ **And it touches nothing else.** A producer who unticked the master, or
+   * who has stems on and MIDI off, made a real choice — the migration is keyed
+   * on the exact old triple for that reason.
+   */
+  it('⚠ leaves any other combination exactly as it was', () => {
+    for (const writes of [
+      { master: false, stems: true, midi: true },
+      { master: true, stems: true, midi: false },
+      { master: false, stems: false, midi: false },
+      { master: true, stems: false, midi: true },
+    ]) {
+      const read = parsePreferences({ export: { ...DEFAULTS.export, writes } });
+      expect(read.export.writes, `${JSON.stringify(writes)} was rewritten`).toEqual(writes);
+    }
+  });
+
+  /**
+   * ⚠ **A document with no `export` block at all is the defaults**, which are
+   * all three — so a fresh install and a migrated one agree.
+   */
+  it('⚠ gives a document with no export block the current defaults', () => {
+    const read = parsePreferences({});
+    expect(read.export.writes).toEqual(DEFAULTS.export.writes);
+  });
+});
+
 describe('the store', () => {
   it('starts at the defaults and not loaded', () => {
     expect(usePreferences.getState().panels).toEqual(DEFAULTS.panels);

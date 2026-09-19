@@ -587,9 +587,13 @@
     "clearClip": "Bersihkan indikator klip pada {{channel}}"
   },
   "convert": {
+    "clearComp": "Hapus comp di bawah klip ini",
+    "clipMute": "Bisukan klip ini",
+    "clipUnmute": "Nyalakan lagi klip ini",
     "effects": "Efek: {{effects}}",
     "heard": "{{count}} not ditemukan",
     "hearing": "Mencari not…",
+    "makeUnique": "Jadikan unik ({{count}} penempatan)",
     "menu": "Tindakan klip",
     "percent": "{{percent}}%",
     "reading": "Membaca klip…",
@@ -620,6 +624,7 @@
     "chainRecall": "Panggil rantai",
     "chainSave": "Simpan rantai",
     "chainSaveConfirm": "Simpan",
+    "closeEditor": "Tutup jendela plugin ini",
     "collapse": "Ciutkan",
     "curveFor": "Kurva {{name}}",
     "curveRange": "±{{range}} dB",
@@ -662,6 +667,7 @@
     "reloadWhy": "Menjalankan plugin lagi dengan semua pengaturanmu tetap utuh.",
     "remove": "Hapus",
     "removeWhy": "Melepas perangkat dari trek. Satu urungkan mengembalikannya dengan semua pengaturanmu.",
+    "renameGroup": "Ganti nama grup ini",
     "switchOff": "Matikan",
     "switchOn": "Nyalakan",
     "ungroup": "Batalkan grup"
@@ -691,6 +697,7 @@
       "modWheel": "Roda modulasi"
     },
     "ccLane": "Jalur pengendali {{controller}}",
+    "ccNotPlayed": "Belum dibunyikan — digambar dan disimpan, dan tidak ada instrumen yang membacanya",
     "ccNumbered": "CC {{controller}}",
     "chance": "Peluang",
     "chokeGroup": "Grup choke",
@@ -708,6 +715,7 @@
     "clearAutomation": "Hapus kurva",
     "clearEnvelope": "Hapus selubung",
     "clearLane": "Hapus jalur ini",
+    "clipGain": "Gain klip",
     "compNoTrack": "Pilih trek untuk melihat take-nya.",
     "deleteTake": "Hapus take",
     "deleteTakeConfirm": "Hanya ini cara sebuah take bisa hilang. Hapus?",
@@ -715,6 +723,10 @@
     "detachKata": "Lepaskan",
     "deviation": "Rentang velocity",
     "drumKit": "Set drum",
+    "fitOff": "Mati",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (belum dibuat)",
+    "fitTempo": "Samakan dengan tempo",
     "fold": "Lipat ke tangga nada",
     "foldVoices": "Hanya suara terpakai",
     "ghostClip": "{{clip}} — di {{track}}",
@@ -749,6 +761,7 @@
       "phrygian": "Frigia"
     },
     "muteVoice": "Bisukan suara ini",
+    "noRepitch": "Klip terbalik atau berulang belum bisa mengikuti tempo.",
     "normalize": "Normalkan",
     "nothingOpen": "Klik dua kali sebuah klip di aransemen untuk menyunting isinya.",
     "parameter": "Parameter",
@@ -770,6 +783,8 @@
     "shadowSize": "{{megabytes}} MB disimpan",
     "shadowTakes": "{{count}} take bayangan",
     "silence": "Senyapkan",
+    "slip": "Materi mulai di",
+    "slipHint": "Menggeser audio di dalam klip tanpa memindahkan klipnya",
     "snap": "Kancing",
     "snaps": {
       "bar": "Bar",
@@ -824,6 +839,8 @@
     "transients": "Cari pukulan",
     "truncated": "Pola ini punya lebih banyak not daripada yang digambar editor. Semuanya masih ada dan tetap berbunyi.",
     "velocity": "Kekuatan tekan",
+    "warpBars": "Materi sepanjang bar ini",
+    "warpNone": "Belum diatur",
     "waveform": "Bentuk gelombang {{name}}"
   },
   "eula": {
@@ -900,6 +917,7 @@
     "browserBack": "Kembali, dan dari folder akhirnya ke kategori.",
     "browserForward": "Maju ke folder terakhir yang kamu buka.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
+    "centre": "Isi bagian tengah dengan {{region}}. {{chord}}",
     "chanceLane": "Seberapa sering tiap not berbunyi. Tarik batangnya turun dan not itu mulai kadang diam — dan bar lagu yang sama selalu terdengar sama.",
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "deviationLane": "Seberapa jauh velocity tiap not boleh menyimpang dari yang kamu gambar. Nol berarti tidak menyimpang.",
@@ -1060,11 +1078,13 @@
   "op": {
     "addClip": "Tambah klip",
     "addNotes": "Tambah not",
+    "addPattern": "Tambah pola",
     "addTrack": "Tambah trek",
     "editClip": "Ubah klip",
     "editDeviceParam": "Kontrol perangkat",
     "editLyrics": "Perubahan lirik",
     "editNotes": "Ubah not",
+    "editPattern": "Ubah pola",
     "editProject": "Perubahan proyek",
     "editSource": "Ubah pola",
     "editTrack": "Ubah trek",
@@ -1074,6 +1094,7 @@
     "moveNotes": "Pindahkan not",
     "removeClip": "Hapus klip",
     "removeNotes": "Hapus not",
+    "removePattern": "Hapus pola",
     "removeTrack": "Hapus trek",
     "reorderTracks": "Atur ulang trek",
     "trimClip": "Pangkas klip"
@@ -1108,6 +1129,8 @@
     "none": "Belum ada pola. Buat satu untuk menyusun bagian yang bisa kamu tempatkan di mana saja.",
     "open": "Buka pola",
     "openRow": "Sunting {{name}}",
+    "place": "Tempatkan",
+    "placeRow": "Tempatkan {{name}} di kepala pemutar",
     "plays": "Apa yang dimainkan {{name}}",
     "reading": "Membaca pola…",
     "removeNamed": "Hapus {{name}}",
@@ -1460,6 +1483,7 @@
       "editor": "Tampilkan atau sembunyikan Penyunting",
       "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",
       "mixer": "Tampilkan atau sembunyikan Pencampur",
+      "patterns": "Ganti bagian tengah antara Aransemen dan Rak pola",
       "room": "Tampilkan atau sembunyikan Ruang"
     },
     "project": {
@@ -1492,6 +1516,7 @@
     "resize": "Ubah ukuran {{region}}"
   },
   "status": {
+    "clearXruns": "Setel ulang hitungan dropout",
     "deviceStopped": "{{device}} berhenti.",
     "idle": "Siap. Arahkan ke apa saja untuk melihat fungsinya.",
     "label": "Bilah status",
@@ -1571,8 +1596,12 @@
     "writing": "Merekam — {{dropped}} sampel hilang"
   },
   "updates": {
+    "askBody": "Wavelyne akan meminta satu berkas kecil dari satu alamat setiap kali dibuka, dan tidak mengirim apa pun tentang Anda, komputer ini, atau proyek Anda. Sampai Anda menjawab, tidak ada yang dihubungi. Anda dapat mengubahnya nanti di Pengaturan.",
+    "askNo": "Tidak, saya periksa sendiri",
+    "askTitle": "Periksa pembaruan saat Wavelyne dijalankan?",
+    "askYes": "Ya, periksa saat mulai",
     "atLaunch": "Periksa saat Wavelyne dijalankan",
-    "atLaunchHint": "Mati. Bila dinyalakan, satu permintaan dibuat setiap kali Wavelyne dibuka. Tidak ada yang lain berubah.",
+    "atLaunchHint": "Bila dinyalakan, satu permintaan dibuat setiap kali Wavelyne dibuka. Tidak ada yang lain berubah.",
     "check": "Periksa pembaruan",
     "checking": "Memeriksa…",
     "current": "Ini versi terbaru.",

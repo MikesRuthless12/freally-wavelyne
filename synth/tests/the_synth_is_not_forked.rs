@@ -199,8 +199,25 @@ fn the_import_still_looks_like_an_import() {
         lib.contains("STYLE LINTS ARE OFF FOR THIS CRATE"),
         "the imported crate's scoped allow block is gone"
     );
+    // ⛔⛔ **THE SENTENCE THIS ANCHORED TO WAS RETIRED BECAUSE IT WAS FALSE.**
+    //
+    // ▶ Until 2026-09-17 this asserted the header's claim that the crate was
+    // *"kept identical apart from rustfmt line-wrapping"*. The upstream deleted
+    // that sentence in `0e36a6ab` — because it had stopped being true four
+    // commits earlier and the file went on saying it anyway.
+    //
+    // ⚠ **Re-pointed, not relaxed.** What this test is for is unchanged: a
+    // reader of *this* tree must be able to tell that the crate is imported
+    // rather than written here, because that is what makes "send the fix
+    // upstream" the obvious move instead of a rule somebody has to remember. The
+    // new header says it more precisely than the old one did, naming the four
+    // commits that moved and which directory is now the upstream.
+    //
+    // ⛔ **A header that no longer says it is an import is still a failure**,
+    // and that is the case this catches on a machine with no sibling checkout —
+    // where the byte comparison above cannot run at all.
     assert!(
-        lib.contains("kept\n// **identical** apart from rustfmt line-wrapping"),
+        lib.contains("the bulk of it is still that import byte for byte"),
         "the note saying this crate is imported rather than written is gone"
     );
 

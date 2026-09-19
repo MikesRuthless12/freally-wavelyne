@@ -66,6 +66,13 @@ use crate::playback::Playback;
 pub struct CompanionReport {
     /// Where it was written.
     pub folder: String,
+    /// ⛔⛔ **Whether the summed mix was written** — `Writes::master`.
+    ///
+    /// ▶ It could not be, before 2026-09-17: the companion export wrote stems
+    /// and MIDI and never a mix, while `Writes::master` defaulted to true. The
+    /// panel reports it so *"I asked for the mix"* and *"the mix is there"* are
+    /// the same sentence.
+    pub master: bool,
     /// How many audio stems were written.
     pub stems: u32,
     /// How many MIDI parts were written.
@@ -268,17 +275,36 @@ pub fn export(
     projection: &crate::mixer::Projection,
     sample_rate: u32,
     into: &Path,
+    settings: &crate::exporting::ExportSettings,
     report_progress: &dyn Fn(Bouncing),
 ) -> Result<CompanionReport, CompanionError> {
     std::fs::create_dir_all(into)?;
+
+    // ⛔⛔ **WHAT THE PRODUCER ASKED FOR, AND UNTIL 2026-09-17 NOBODY ASKED.**
+    //
+    // ▶ Settings ▸ Export has offered a format, a depth, a dither, a sample
+    // rate, three *Writes* checkboxes, a stem pattern, a folder, a normalise
+    // switch and a tail for two phases. Every one of them was written to
+    // `preferences.json` and **read by nothing**: `ExportSettings` was a type
+    // the product never constructed, and `export` hard-coded 24-bit WAV, its own
+    // numbering, and every track whatever the checkboxes said.
+    //
+    // ⚠ `Writes::default()` is master off, stems on, MIDI on — no, it is
+    // *master on* — so a producer who never opens Settings gets the mix, which
+    // is what "export" means when nobody has said otherwise.
+    let tail_frames = settings.tail_frames(sample_rate);
+
     let stems_dir = into.join("stems");
-    std::fs::create_dir_all(&stems_dir)?;
+    if settings.writes.stems {
+        std::fs::create_dir_all(&stems_dir)?;
+    }
 
     // ⛔ **Every track, including empty and muted ones.** See the module header
     // for why `bounce::stems` cannot be reused here.
     let tracks = project.tracks();
     let mut report = CompanionReport {
         folder: into.display().to_string(),
+        master: false,
         stems: 0,
         midi: 0,
         rendered_muted: Vec::new(),
@@ -300,19 +326,88 @@ pub fn export(
     // one MIDI file per MIDI track, and the one combined MIDI file when there is
     // any MIDI at all. ⚠ The tempo map and the README are not counted: they are
     // two small text writes and a bar that jumped for them would be noise.
-    let midi_count = tracks.iter().filter(|t| t.kind == TrackKind::Midi).count();
-    let files =
-        u32::try_from(tracks.len() + midi_count + usize::from(midi_count > 0)).unwrap_or(u32::MAX);
+    //
+    // ⛔⛔ **AND IT COUNTS WHAT THIS EXPORT WILL WRITE, NOT WHAT AN EXPORT CAN.**
+    // ⚠ `Writes` is three checkboxes, and a denominator that ignored them
+    // would leave the bar stuck below 100 % for the whole of a stems-only
+    // export — which reads as a job that never finished.
+    let midi_count = if settings.writes.midi {
+        tracks.iter().filter(|t| t.kind == TrackKind::Midi).count()
+    } else {
+        0
+    };
+    let stem_count = if settings.writes.stems {
+        tracks.len()
+    } else {
+        0
+    };
+    let master_count = usize::from(settings.writes.master);
+    let files = u32::try_from(master_count + stem_count + midi_count + usize::from(midi_count > 0))
+        .unwrap_or(u32::MAX);
     let at = |file: usize| u32::try_from(file).unwrap_or(u32::MAX);
 
-    for (index, track) in tracks.iter().enumerate() {
+    // ⛔⛔ **THE MIX ITSELF — `Writes::master`, WHICH NOTHING COULD PRODUCE.**
+    //
+    // ▶ `Writes` has meant *master, stems, MIDI* since TASK-097A and
+    // `master` defaults to **true** — *"the thing a producer means by export
+    // when they have not said otherwise"*. ⛔ The companion export wrote stems
+    // and MIDI and **never a mix**, so the one output the default asks for was
+    // the one output the product could not make.
+    //
+    // ⚠ `solo: None` is the whole difference: the same render, with nothing
+    // soloed, is the summed mix through the same master chain.
+    if settings.writes.master {
+        report_progress(Bouncing {
+            file: 1,
+            files,
+            permille: 0,
+        });
+        let samples = crate::bounce::render(
+            project,
+            &unmuted,
+            playback,
+            players,
+            notes,
+            projection,
+            sample_rate,
+            None,
+            crate::bounce::Reading::Audible,
+            tail_frames,
+            &|permille| {
+                report_progress(Bouncing {
+                    file: 1,
+                    files,
+                    permille,
+                });
+            },
+        )?;
+        let mix = Stem {
+            track: None,
+            name: project.name().to_owned(),
+            samples,
+            sample_rate,
+        };
+        // ⚠ In the folder's ROOT, not in `stems/`. It is the thing a
+        // collaborator opens first, and burying it among thirty files is the
+        // opposite of § F-29's *"must never be stuck"*.
+        let path = into.join(format!(
+            "{}.{}",
+            safe(&settings.stem_name(project.name(), "mix")),
+            settings.chosen_format().extension()
+        ));
+        write_stem(&path, &mix, settings)?;
+        report.master = true;
+    }
+
+    for (index, track) in tracks.iter().enumerate().take(stem_count) {
         if let Some(channel) = projection.channel_of(track.id) {
             if mixer.get(channel).is_some_and(|c| c.mute) {
                 report.rendered_muted.push(track.name.clone());
             }
         }
-        // ⚠ **1-based**, because `0` is how the courier says nothing is running.
-        let file = at(index + 1);
+        // ⚠ **1-based**, because `0` is how the courier says nothing is
+        // running — and after the mix, when one was written.
+        let file = at(master_count + index + 1);
         report_progress(Bouncing {
             file,
             files,
@@ -330,6 +425,7 @@ pub fn export(
             // ⛔ **Only what can be heard**, or this loop decodes every file
             // once per track — a disk read that is squared in the track count.
             crate::bounce::Reading::Audible,
+            tail_frames,
             &|permille| {
                 report_progress(Bouncing {
                     file,
@@ -344,8 +440,18 @@ pub fn export(
             samples,
             sample_rate,
         };
-        let path = stems_dir.join(numbered(index, tracks.len(), &track.name, "wav"));
-        write_wav(&path, &stem)?;
+        // ⛔⛔ **THE PRODUCER'S OWN NAMING**, `{project}` and `{track}` —
+        // `ExportSettings::stem_pattern`, which had no reader. ⚠ Still
+        // numbered and still put through `safe`: the number is what keeps a
+        // folder in the session's order, and two tracks may share a name.
+        let named = settings.stem_name(project.name(), &track.name);
+        let path = stems_dir.join(numbered(
+            index,
+            tracks.len(),
+            &named,
+            settings.chosen_format().extension(),
+        ));
+        write_stem(&path, &stem, settings)?;
         report.stems += 1;
     }
 
@@ -365,11 +471,18 @@ pub fn export(
             .collect(),
         tracks: Vec::new(),
     };
-    let midi_tracks: Vec<_> = tracks
-        .iter()
-        .filter(|t| t.kind == TrackKind::Midi)
-        .copied()
-        .collect();
+    // ⚠ **Empty when the producer unticked MIDI.** Everything below — the
+    // per-track files, the combined file, the folder itself — is driven off
+    // this list, so one filter is the whole of honouring `Writes::midi`.
+    let midi_tracks: Vec<_> = if settings.writes.midi {
+        tracks
+            .iter()
+            .filter(|t| t.kind == TrackKind::Midi)
+            .copied()
+            .collect()
+    } else {
+        Vec::new()
+    };
     if !midi_tracks.is_empty() {
         std::fs::create_dir_all(&midi_dir)?;
     }
@@ -395,7 +508,7 @@ pub fn export(
         // millisecond; a per-block figure for it would be a bar that flickered
         // through a thousandth of the job.
         report_progress(Bouncing {
-            file: at(tracks.len() + index + 1),
+            file: at(master_count + stem_count + index + 1),
             files,
             permille: 1_000,
         });
@@ -465,26 +578,68 @@ fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) -> Vec<OutN
     out
 }
 
-/// Writes one stem as a 24-bit WAV, through the product's ONE writer.
+/// Writes one stem, through the product's ONE writer.
 ///
 /// ⛔ `wavelyne_audio::export::write` rather than a second encoder here — it is
 /// where dither, depth and the header live, and a companion export that wrote its
 /// own WAVs would be a second answer to what a Wavelyne file sounds like.
-/// ⚠ 24-bit: the usual delivery depth, and what a collaborator expects to be
-/// handed.
-fn write_wav(path: &Path, stem: &Stem) -> Result<(), CompanionError> {
+///
+/// ⛔⛔ **AND IT IS THE PRODUCER'S FORMAT, NOT A CONSTANT.**
+///
+/// ▶ This said *"24-bit: the usual delivery depth"* and hard-coded
+/// `Format::Wav` / `Depth::Int24`. ⛔ Meanwhile Settings ▸ Export offered a
+/// format, a depth and a dither checkbox, wrote all three into
+/// `preferences.json`, and **nothing anywhere read them** — `ExportSettings` was
+/// a type the product never constructed. A producer set FLAC / 32-bit float, ran
+/// the only export there is, and got 24-bit WAV, with nothing saying so.
+///
+/// ⚠ `settings.dither_applies()` rather than `settings.dither`: dither at a
+/// depth that does not take one, or in a lossy format, is noise for nothing, and
+/// the checkbox is disabled by the same question.
+fn write_stem(
+    path: &Path,
+    stem: &Stem,
+    settings: &crate::exporting::ExportSettings,
+) -> Result<(), CompanionError> {
+    let format = settings.chosen_format();
+    // ⛔⛔ **NORMALISE, HERE, SO EVERY WRITTEN FILE GOES THROUGH IT.**
+    //
+    // ▶ `ExportSettings::normalise` had no reader: the switch was ticked and
+    // the file was identical. ⚠ **Per file, not per export** — normalising a
+    // whole stem set to one factor would be a mix decision, and normalising each
+    // stem to its own peak is what the switch beside a stem export means. The
+    // mix is one file and gets its own.
+    let gain = settings.normalise_gain(stem.peak());
+    let scaled;
+    let samples = if (gain - 1.0).abs() <= f32::EPSILON {
+        // ⚠ The common path allocates nothing: the switch is off by default.
+        &stem.samples
+    } else {
+        scaled = stem
+            .samples
+            .iter()
+            .map(|sample| sample * gain)
+            .collect::<Vec<f32>>();
+        &scaled
+    };
     let plan = wavelyne_audio::export::Plan {
         path: path.to_path_buf(),
-        format: wavelyne_audio::export::Format::Wav,
-        depth: wavelyne_audio::export::Depth::Int24,
+        format,
+        // ⚠ The depth the producer chose, or 24-bit for a format that has no
+        // depth — `sanitised` has already rejected a bit count nothing knows.
+        depth: wavelyne_audio::export::Depth::ALL
+            .iter()
+            .copied()
+            .find(|depth| depth.bits() == settings.depth)
+            .unwrap_or(wavelyne_audio::export::Depth::Int24),
         sample_rate: stem.sample_rate,
         channels: 2,
         range: wavelyne_audio::export::Range { from: 0, to: 0 },
-        dither: false,
+        dither: settings.dither_applies(),
     };
     wavelyne_audio::export::write(
         &plan,
-        &stem.samples,
+        samples,
         &wavelyne_audio::export::Cancel::default(),
         |_| {},
     )

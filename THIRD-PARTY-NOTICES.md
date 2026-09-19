@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**603 components ship inside Freally Wavelyne.** A further 360 are build
+**605 components ship inside Freally Wavelyne.** A further 360 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 963 in total.
+application. 965 in total.
 
-0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 2 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
+0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 4 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
 
 ## Plug-in SDKs (3)
 
@@ -1007,12 +1007,16 @@ application. 963 in total.
 | zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (2)
+## Artwork and assets (4)
 
 | Component | Version | Licence |
 |---|---|---|
-| Freally Wavelyne application mark | 1 | LicenseRef-AllRightsReserved |
-| Freally Wavelyne splash artwork | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne application icon | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne panel glyphs and wordmark | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne splash animation | 1 | LicenseRef-AllRightsReserved |
+| Freally Wavelyne status strip mark | 1 | LicenseRef-AllRightsReserved |
 
-- **Freally Wavelyne application mark** — Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.
-- **Freally Wavelyne splash artwork** — Owner-supplied. See ATTRIBUTION.md for provenance and rights.
+- **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
+- **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
+- **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
+- **Freally Wavelyne status strip mark** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.

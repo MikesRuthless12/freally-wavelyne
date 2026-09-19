@@ -587,9 +587,13 @@
     "clearClip": "{{channel}} のクリップ表示を消去"
   },
   "convert": {
+    "clearComp": "このクリップの範囲のコンピを消去",
+    "clipMute": "このクリップをミュート",
+    "clipUnmute": "このクリップのミュートを解除",
     "effects": "エフェクト: {{effects}}",
     "heard": "{{count}} 個の音符が見つかりました",
     "hearing": "音符を探しています…",
+    "makeUnique": "固有にする（{{count}} 箇所）",
     "menu": "クリップの操作",
     "percent": "{{percent}}%",
     "reading": "クリップを読み込んでいます…",
@@ -620,6 +624,7 @@
     "chainRecall": "チェーンを読み込む",
     "chainSave": "チェーンを保存",
     "chainSaveConfirm": "保存",
+    "closeEditor": "このプラグインのウィンドウを閉じる",
     "collapse": "折りたたむ",
     "curveFor": "{{name}} のカーブ",
     "curveRange": "±{{range}} dB",
@@ -662,6 +667,7 @@
     "reloadWhy": "設定を保ったままプラグインを起動し直します。",
     "remove": "削除",
     "removeWhy": "デバイスをトラックから外します。取り消し一回で設定ごと戻ります。",
+    "renameGroup": "このグループの名前を変更",
     "switchOff": "オフにする",
     "switchOn": "オンにする",
     "ungroup": "グループ解除"
@@ -691,6 +697,7 @@
       "modWheel": "モジュレーションホイール"
     },
     "ccLane": "コントローラーレーン {{controller}}",
+    "ccNotPlayed": "まだ鳴りません — 描いて保存されますが、読む楽器がありません",
     "ccNumbered": "CC {{controller}}",
     "chance": "確率",
     "chokeGroup": "チョークグループ",
@@ -708,6 +715,7 @@
     "clearAutomation": "カーブを消去",
     "clearEnvelope": "エンベロープを消去",
     "clearLane": "このレーンを消去",
+    "clipGain": "クリップゲイン",
     "compNoTrack": "トラックを選ぶとテイクが表示されます。",
     "deleteTake": "テイクを削除",
     "deleteTakeConfirm": "テイクが失われるのはこの操作だけです。削除しますか？",
@@ -715,6 +723,10 @@
     "detachKata": "切り離す",
     "deviation": "ベロシティ幅",
     "drumKit": "ドラムキット",
+    "fitOff": "オフ",
+    "fitRepitch": "リピッチ",
+    "fitStretch": "ストレッチ（未実装）",
+    "fitTempo": "テンポに合わせる",
     "fold": "スケールに折りたたむ",
     "foldVoices": "使用中の音色のみ",
     "ghostClip": "{{track}} の {{clip}}",
@@ -749,6 +761,7 @@
       "phrygian": "フリジアン"
     },
     "muteVoice": "この音色をミュート",
+    "noRepitch": "逆再生またはリピートするクリップはまだテンポに追従できません。",
     "normalize": "ノーマライズ",
     "nothingOpen": "アレンジメントのクリップをダブルクリックすると中身を編集できます。",
     "parameter": "パラメーター",
@@ -770,6 +783,8 @@
     "shadowSize": "{{megabytes}} MB 保持",
     "shadowTakes": "シャドウテイク {{count}} 件",
     "silence": "無音にする",
+    "slip": "素材の開始位置",
+    "slipHint": "クリップを動かさずに中の音声をずらします",
     "snap": "スナップ",
     "snaps": {
       "bar": "小節",
@@ -824,6 +839,8 @@
     "transients": "アタックを探す",
     "truncated": "このパターンにはエディターが描く数を超えるノートがあります。すべて残っており再生されます。",
     "velocity": "ベロシティ",
+    "warpBars": "素材の長さ（小節）",
+    "warpNone": "未設定",
     "waveform": "{{name}} の波形"
   },
   "eula": {
@@ -900,6 +917,7 @@
     "browserBack": "戻ります。フォルダーからは最終的にカテゴリーへ。",
     "browserForward": "最後に開いていたフォルダーへ進みます。",
     "ccLane": "フレーズ全体にコントローラーカーブを描きます。ひと筆で取り消し一回です。",
+    "centre": "中央に{{region}}を表示。{{chord}}",
     "chanceLane": "各ノートが鳴る頻度です。バーを下げるとそのノートは時々鳴らなくなります。曲の同じ小節はいつも同じように鳴ります。",
     "comp": "テイクの上をドラッグすると、その小節でそのテイクが選ばれます。何も切り詰められず、取り消し一回で戻せます。",
     "deviationLane": "各ノートのベロシティが描いた値からどれだけ振れるかです。ゼロなら振れません。",
@@ -1060,11 +1078,13 @@
   "op": {
     "addClip": "クリップ追加",
     "addNotes": "ノート追加",
+    "addPattern": "パターン追加",
     "addTrack": "トラック追加",
     "editClip": "クリップ編集",
     "editDeviceParam": "デバイスのコントロール",
     "editLyrics": "歌詞の変更",
     "editNotes": "ノート編集",
+    "editPattern": "パターン編集",
     "editProject": "プロジェクト変更",
     "editSource": "パターン編集",
     "editTrack": "トラック編集",
@@ -1074,6 +1094,7 @@
     "moveNotes": "ノート移動",
     "removeClip": "クリップ削除",
     "removeNotes": "ノート削除",
+    "removePattern": "パターン削除",
     "removeTrack": "トラック削除",
     "reorderTracks": "トラック並べ替え",
     "trimClip": "クリップのトリム"
@@ -1108,6 +1129,8 @@
     "none": "まだパターンがありません。どこにでも置けるパートを組むために作成してください。",
     "open": "パターンを開く",
     "openRow": "{{name}} を編集",
+    "place": "配置",
+    "placeRow": "{{name}} を再生ヘッドに配置",
     "plays": "{{name}} が鳴らすもの",
     "reading": "パターンを読み込んでいます…",
     "removeNamed": "{{name}} を削除",
@@ -1460,6 +1483,7 @@
       "editor": "エディターの表示を切り替え",
       "explorer": "ファイルブラウザの表示を切り替え",
       "mixer": "ミキサーの表示を切り替え",
+      "patterns": "中央をアレンジとパターンラックで切り替え",
       "room": "ルームの表示を切り替え"
     },
     "project": {
@@ -1492,6 +1516,7 @@
     "resize": "{{region}} のサイズを変更"
   },
   "status": {
+    "clearXruns": "ドロップアウト回数をリセット",
     "deviceStopped": "{{device}} が停止しました。",
     "idle": "準備完了。何かにポインターを合わせると、その働きが表示されます。",
     "label": "ステータスバー",
@@ -1571,8 +1596,12 @@
     "writing": "録音中 — {{dropped}} サンプル欠落"
   },
   "updates": {
+    "askBody": "Wavelyne は起動のたびに 1 つのアドレスへ小さなファイルを 1 つ要求します。あなた、このマシン、プロジェクトに関する情報は一切送信しません。回答するまで、何にも接続しません。設定であとから変更できます。",
+    "askNo": "いいえ、自分で確認します",
+    "askTitle": "Wavelyne の起動時に更新を確認しますか？",
+    "askYes": "はい、起動時に確認する",
     "atLaunch": "Wavelyne の起動時に確認する",
-    "atLaunchHint": "オフ。オンにすると Wavelyne を開くたびに 1 回だけ問い合わせます。ほかは何も変わりません。",
+    "atLaunchHint": "オンにすると Wavelyne を開くたびに 1 回だけ問い合わせます。ほかは何も変わりません。",
     "check": "アップデートを確認",
     "checking": "確認中…",
     "current": "これが最新のビルドです。",

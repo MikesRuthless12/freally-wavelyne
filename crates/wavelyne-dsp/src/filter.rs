@@ -191,10 +191,23 @@ impl Band {
         let freq = self.freq_hz.clamp(1.0, nyquist * 0.999);
         let q = self.q.clamp(MIN_Q, MAX_Q);
         let warped = (core::f64::consts::PI * freq / sample_rate).tan();
-        // ⚠ 1/40 rather than 1/20: the shelf and bell forms below take a
-        // *square* of `a`, so the amplitude that enters them is the half-power
-        // one. This is the single most-copied error in filter code.
-        let a = 10.0_f64.powf(self.gain_db / 40.0);
+        // ⛔⛔ **COMPUTED ONLY WHERE IT IS USED.**
+        //
+        // ▶ This was evaluated here, before the match, and FIVE of the eight
+        // arms below discard it: `LowPass`, `HighPass`, `BandPass`, `Notch` and
+        // `AllPass` have no gain term at all. ⚠ A `powf` is a libm call and
+        // LLVM will not reliably sink one into the arms that want it.
+        //
+        // ⛔ **This is the one filter core in the product** — every EQ band,
+        // crossover, damping stage and sidechain high-pass in all 75 devices —
+        // and two of them sweep it PER SAMPLE: `Veer` sets an all-pass every
+        // frame, and `Edge` a state-variable at four times the sample rate.
+        // Both were paying for an amplitude neither reads.
+        //
+        // ⚠ 1/40 rather than 1/20: the shelf and bell forms take a *square* of
+        // `a`, so the amplitude that enters them is the half-power one. This is
+        // the single most-copied error in filter code.
+        let amplitude = || 10.0_f64.powf(self.gain_db / 40.0);
 
         match self.shape {
             Shape::LowPass => Coefficients {
@@ -233,6 +246,7 @@ impl Band {
                 m2: 0.0,
             },
             Shape::Bell => {
+                let a = amplitude();
                 let k = 1.0 / (q * a);
                 Coefficients {
                     g: warped,
@@ -243,6 +257,7 @@ impl Band {
                 }
             }
             Shape::LowShelf => {
+                let a = amplitude();
                 let k = 1.0 / q;
                 Coefficients {
                     g: warped / a.sqrt(),
@@ -253,6 +268,7 @@ impl Band {
                 }
             }
             Shape::HighShelf => {
+                let a = amplitude();
                 let k = 1.0 / q;
                 Coefficients {
                     g: warped * a.sqrt(),

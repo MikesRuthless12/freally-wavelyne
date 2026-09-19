@@ -409,21 +409,45 @@ function npmDependencies() {
 const OWNER_ASSETS = [
   {
     kind: 'asset',
-    name: 'Freally Wavelyne splash artwork',
+    name: 'Freally Wavelyne application icon',
     version: '1',
     licence: 'LicenseRef-AllRightsReserved',
     authors: ['Mike Weaver'],
-    url: 'images/FreallyWavelyneSplashScreenLogo.png',
-    note: 'Owner-supplied. See ATTRIBUTION.md for provenance and rights.',
+    url: 'images/icon-main.png',
+    note:
+      'Owner-supplied, generated with ChatGPT. Usable commercially; copyright ' +
+      'ownership is unlikely and trademark is the protection that applies. ' +
+      'See ATTRIBUTION.md.',
   },
   {
     kind: 'asset',
-    name: 'Freally Wavelyne application mark',
+    name: 'Freally Wavelyne splash animation',
     version: '1',
     licence: 'LicenseRef-AllRightsReserved',
     authors: ['Mike Weaver'],
-    url: 'scripts/generate-icon.mjs',
-    note: 'Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed.',
+    url: 'images/freally-logo-gif.gif',
+    note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'Freally Wavelyne status strip mark',
+    version: '1',
+    licence: 'LicenseRef-AllRightsReserved',
+    authors: ['Mike Weaver'],
+    url: 'images/freally-logo-gif-2.gif',
+    note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'Freally Wavelyne panel glyphs and wordmark',
+    version: '1',
+    licence: 'LicenseRef-AllRightsReserved',
+    authors: ['Mike Weaver'],
+    url: 'src/components/glyphs/geometry.ts',
+    note:
+      'Drawn by arithmetic from the design tokens — the panel glyphs in ' +
+      'src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. ' +
+      'Nothing traced, no icon-pack glyph, no font.',
   },
 ];
 

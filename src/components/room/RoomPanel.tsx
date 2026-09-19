@@ -52,6 +52,7 @@ import {
   sendChat,
   takeAnswer,
   useRoom,
+  wakeSidecar,
 } from '../../state/room';
 import { Needed } from './Needed';
 import { Roster } from './Roster';
@@ -140,6 +141,21 @@ export function RoomPanel() {
   useEffect(() => {
     if (answerTaken) setTheirAnswer('');
   }, [answerTaken]);
+
+  // ⛔⛔ **WAKE THE SIDECAR AS THE PANEL OPENS.**
+  //
+  // ▶ `room_running` starts the room sidecar if it is not up. ⛔ It was
+  // registered and called by nothing, so the process started at the moment a
+  // producer pressed *Create a room* — putting the slowest step in the whole
+  // room path inside the gesture rather than in the seconds they spend reading
+  // the panel.
+  //
+  // ⚠ **The answer is not rendered.** A *sidecar down* light is alarming and
+  // actionable by nobody; a real failure arrives as a refusal that says what
+  // could not be done. See `wakeSidecar`.
+  useEffect(() => {
+    void wakeSidecar();
+  }, []);
 
   const inRoom = members.length > 1;
 

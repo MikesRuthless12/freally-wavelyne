@@ -41,7 +41,15 @@ vi.mock('../../lib/backend', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  // ⚠ Every key answers with itself, as it always has — **except**
+  // `patterns.newName`, which is rendered. ▶ A name is the one thing *New
+  // pattern* computes rather than looks up, and a `t` that answered the bare key
+  // for it would make every generated name identical, which is precisely the
+  // collision the case below exists to catch.
+  useTranslation: () => ({
+    t: (key: string, opts?: { readonly number?: number }) =>
+      key === 'patterns.newName' ? `Pattern ${String(opts?.number)}` : key,
+  }),
 }));
 
 const { PatternRack } = await import('./PatternRack');
@@ -62,10 +70,44 @@ function aRack(): PatternRackView {
             devices: 2,
             clip: 'clip-1',
             clipName: 'Drum part',
+            // ⚠ A MIDI clip on a drum-kit track, so this row must open the
+            // GRID rather than the roll — which is the routing the rack used to
+            // get wrong for every row.
+            clipContent: 'midi',
+            drumKit: true,
+            // ⚠ Three notes rising, so the strip has a SHAPE to draw and a
+            // test can tell an upside-down one from a right-way-up one.
+            sketch: [
+              { at: 0, len: 0.25, pitch: 0 },
+              { at: 0.25, len: 0.25, pitch: 0.5 },
+              { at: 0.5, len: 0.5, pitch: 1 },
+            ],
             choices: [
               { id: 'clip-1', name: 'Drum part' },
               { id: 'clip-2', name: 'Fill' },
             ],
+            // ⚠ A MIDI row with material — the only one of the three that can
+            // be placed on the timeline.
+            source: 'source-drums',
+            lengthTicks: 3840,
+          },
+          {
+            track: 'track-vox',
+            name: 'Vox',
+            kind: 'audio',
+            devices: 0,
+            clip: 'clip-vox',
+            clipName: 'Take 3',
+            // ⚠ An AUDIO row. It must reach the waveform editor, never the
+            // piano roll — see the routing case below.
+            clipContent: 'audio',
+            drumKit: false,
+            // ⚠ Audio has no notes to sketch — the strip draws a block.
+            sketch: [],
+            choices: [{ id: 'clip-vox', name: 'Take 3' }],
+            // ⚠ Audio: a clip, and so a length, but no pattern to point at.
+            source: null,
+            lengthTicks: 3840,
           },
           {
             track: 'track-bass',
@@ -74,7 +116,14 @@ function aRack(): PatternRackView {
             devices: 1,
             clip: null,
             clipName: null,
+            // ⚠ An empty row: nothing to open, and `openRow` must refuse it.
+            clipContent: null,
+            drumKit: false,
+            sketch: [],
             choices: [{ id: 'clip-3', name: 'Bass part' }],
+            // ⚠ Empty: nothing to place, and nothing to measure.
+            source: null,
+            lengthTicks: null,
           },
         ],
       },
@@ -83,6 +132,9 @@ function aRack(): PatternRackView {
       { id: 'track-drums', name: 'Drums', kind: 'midi' },
       { id: 'track-bass', name: 'Bass', kind: 'midi' },
       { id: 'track-vox', name: 'Vox', kind: 'audio' },
+      // ⚠ The spare one. Every other track here is already a row, and *"only
+      // tracks that are NOT already rows"* needs something left to offer.
+      { id: 'track-keys', name: 'Keys', kind: 'midi' },
     ],
     maxRows: 512,
     maxPatterns: 512,
@@ -92,6 +144,19 @@ function aRack(): PatternRackView {
 /** What `pattern_rack_edit` was asked to do, if anything. */
 function edited(): Record<string, unknown> | undefined {
   const ask = asks.find((one) => one.name === 'pattern_rack_edit');
+  return ask?.args?.edit as Record<string, unknown> | undefined;
+}
+
+/**
+ * The arrangement edit the rack sent, if any.
+ *
+ * ⚠ A **different** door from {@link edited}: the rack commits its own
+ * gestures through `pattern_rack_edit`, but putting a pattern on the timeline is
+ * an arrangement edit and must go through the arrangement's one door rather than
+ * grow a second one inside the rack.
+ */
+function placed(): Record<string, unknown> | undefined {
+  const ask = asks.find((one) => one.name === 'arrangement_edit');
   return ask?.args?.edit as Record<string, unknown> | undefined;
 }
 
@@ -137,6 +202,61 @@ describe('⛔ the pattern rack', () => {
     expect(ask?.args).toEqual({ clip: 'clip-1', ghostOf: { of: 'none' } });
   });
 
+  it('⛔⛔ a row SHOWS what it plays, not just what it is called', async () => {
+    // ▶ Owner, 2026-09-16: the rack should read like Ableton's or FL Studio's.
+    // What makes those readable is that a row shows its PART at a glance.
+    await open();
+    const strip = screen.getByTestId('pattern-strip-track-drums');
+    const notes = strip.querySelectorAll('.wavelyne-pattern-strip-note');
+    expect(notes).toHaveLength(3);
+
+    // ⛔⛔ **THE HIGHEST NOTE IS AT THE TOP.** ⚠ `pitch` is 1 for the highest,
+    // so it has to become a SMALL `top`. Using it as `top` directly — or as
+    // `bottom` — draws every part upside down, which reads as a different
+    // melody rather than as a bug.
+    const tops = [...notes].map((note) => (note as HTMLElement).style.top);
+    expect(tops).toEqual(['100%', '50%', '0%']);
+  });
+
+  it('⚠ an audio row draws a block with its name, not an empty strip', async () => {
+    // ⛔ A 200px waveform that is not the audio editor's waveform would be a
+    // second, worse answer to the same question. The real one is a
+    // double-click away.
+    await open();
+    const strip = screen.getByTestId('pattern-strip-track-vox');
+    expect(strip.querySelectorAll('.wavelyne-pattern-strip-note')).toHaveLength(0);
+    expect(strip.textContent).toContain('Take 3');
+  });
+
+  it('⚠ an empty row says so rather than drawing nothing', async () => {
+    await open();
+    const strip = screen.getByTestId('pattern-strip-track-bass');
+    expect(strip.getAttribute('data-empty')).toBe('true');
+  });
+
+  it('⛔⛔ an AUDIO row opens the waveform editor, not the piano roll', async () => {
+    // ▶ **THE DEFECT THIS CATCHES SHIPPED.** The row's *Edit* button called
+    // `openClip` — `state/editor.ts`' piano roll — for every row regardless of
+    // what the row held. So an audio row opened a piano roll on a waveform and
+    // a drum row opened the roll instead of the grid.
+    //
+    // ⚠ `components/editors/routing.ts` is the ONE place that decides, and its
+    // header says why: a second surface that opens clips *"would then have to
+    // make the same decision again and could make it differently"*. The rack
+    // was that second surface.
+    await open();
+    asks.length = 0;
+    fireEvent.click(screen.getByTestId('pattern-row-open-track-vox'));
+    await waitFor(() => {
+      expect(asks.some((one) => one.name === 'audio_editor_view')).toBe(true);
+    });
+    // ⛔ And it did NOT open a piano roll on a waveform.
+    expect(asks.some((one) => one.name === 'editor_view')).toBe(false);
+    expect(asks.find((one) => one.name === 'audio_editor_view')?.args).toMatchObject({
+      clip: 'clip-vox',
+    });
+  });
+
   it('⚠ a row with nothing in it cannot be opened', async () => {
     // ▶ There is no material to open, and a button that does nothing is worse
     // than one that is not offered.
@@ -153,6 +273,86 @@ describe('⛔ the pattern rack', () => {
     expect(edited()?.kind).toBe('addPattern');
   });
 
+  /**
+   * ⛔⛔ **THE NAME MUST NOT ALREADY BE TAKEN.**
+   *
+   * ▶ The count is not a fresh number. Over *Pattern 1 / 2 / 3* with
+   * *Pattern 2* deleted, `patterns.length + 1` is **3** — so *New pattern*
+   * minted a second *Pattern 3*, and the comment that stood beside it claimed
+   * this shape was what prevented that.
+   *
+   * ⚠ It matters because the chooser lists patterns **by name**: two that
+   * share one are indistinguishable in the only place a producer picks between
+   * them.
+   */
+  it('⛔⛔ does not name a new pattern after one that already exists', async () => {
+    reply.view = {
+      ...aRack(),
+      // Two patterns, numbered 1 and 3 — the shape left behind by deleting
+      // the second of three.
+      patterns: [
+        { id: 'pattern-1', name: 'Pattern 1', rows: [] },
+        { id: 'pattern-3', name: 'Pattern 3', rows: [] },
+      ],
+    };
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-add'));
+    await waitFor(() => {
+      expect(edited()).toBeDefined();
+    });
+
+    const names = ['Pattern 1', 'Pattern 3'];
+    expect(names).not.toContain(edited()?.name);
+  });
+
+  /**
+   * ⛔⛔ **THE GESTURE THAT DID NOT EXIST: GETTING A PATTERN ONTO THE
+   * TIMELINE.**
+   *
+   * ▶ `ClipContent::Midi` has been a live reference since TASK-037A, and until
+   * 2026-09-19 **nothing on the page could make a second placement of
+   * anything** — `ArrangementEdit::PlacePattern` always minted a new empty
+   * source. A producer could build a pattern in this rack and had no way to put
+   * it in the song. ⚠ That is the signature defect of this codebase at feature
+   * scale: a model that could do it, and no door.
+   *
+   * ⛔ **What is asserted is that the SOURCE travels.** An edit that arrived
+   * with `source: null` would still place a clip, still look right on the
+   * timeline, and be a copy — silently voiding the reuse.
+   */
+  it('⛔⛔ places a row’s pattern on the timeline, BY REFERENCE', async () => {
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-row-place-track-drums'));
+    await waitFor(() => {
+      expect(placed()).toBeDefined();
+    });
+
+    expect(placed()).toMatchObject({
+      do: 'placePattern',
+      track: 'track-drums',
+      // ⚠ The row’s OWN pattern, which is the whole point.
+      source: 'source-drums',
+      // ⚠ And its own length, rather than a guessed bar.
+      lengthTicks: 3840,
+      // ⚠ No engine in a unit test, so the playhead reads `null` and bar one
+      // is the answer — see `placeRow`.
+      startTick: 0,
+    });
+  });
+
+  /**
+   * ⚠ **A row with nothing to place cannot offer to place it.** ▶ An audio row
+   * and an empty one both answer `source: null`, and a control that sends an
+   * edit the model will refuse is a button that appears to do nothing.
+   */
+  it.each([
+    ['an audio row', 'track-vox'],
+    ['an empty row', 'track-bass'],
+  ])('⚠ %s has nothing to place, and says so', async (_what, track) => {
+    await open();
+    expect(screen.getByTestId(`pattern-row-place-${track}`)).toBeDisabled();
+  });
+
   it('adds a row, and offers only tracks that are NOT already rows', async () => {
     // ⚠ The model refuses a second row for one track, so offering one would be
     // a control whose only outcome is a refusal.
@@ -160,16 +360,16 @@ describe('⛔ the pattern rack', () => {
     const choices = [...screen.getByTestId('pattern-add-row').querySelectorAll('option')].map(
       (option) => option.getAttribute('value'),
     );
-    expect(choices).toEqual(['', 'track-vox']);
+    expect(choices).toEqual(['', 'track-keys']);
 
-    fireEvent.change(screen.getByTestId('pattern-add-row'), { target: { value: 'track-vox' } });
+    fireEvent.change(screen.getByTestId('pattern-add-row'), { target: { value: 'track-keys' } });
     await waitFor(() => {
       expect(edited()).toBeDefined();
     });
     expect(edited()).toEqual({
       kind: 'addRow',
       pattern: 'pattern-1',
-      track: 'track-vox',
+      track: 'track-keys',
     });
   });
 

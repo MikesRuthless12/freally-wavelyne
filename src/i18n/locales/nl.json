@@ -588,9 +588,13 @@
     "clearClip": "De clipindicator van {{channel}} wissen"
   },
   "convert": {
+    "clearComp": "Comp onder deze clip wissen",
+    "clipMute": "Deze clip dempen",
+    "clipUnmute": "Demping van deze clip opheffen",
     "effects": "Effecten: {{effects}}",
     "heard": "{{count}} noten gevonden",
     "hearing": "Noten worden gezocht…",
+    "makeUnique": "Uniek maken ({{count}} plaatsingen)",
     "menu": "Clipacties",
     "percent": "{{percent}}%",
     "reading": "Clip wordt gelezen…",
@@ -621,6 +625,7 @@
     "chainRecall": "Keten laden",
     "chainSave": "Keten opslaan",
     "chainSaveConfirm": "Opslaan",
+    "closeEditor": "Venster van deze plug-in sluiten",
     "collapse": "Inklappen",
     "curveFor": "Curve van {{name}}",
     "curveRange": "±{{range}} dB",
@@ -664,6 +669,7 @@
     "reloadWhy": "Start de plug-in opnieuw en behoudt al je instellingen.",
     "remove": "Verwijderen",
     "removeWhy": "Haalt het apparaat van het spoor. Eén keer ongedaan maken brengt het terug met al je instellingen.",
+    "renameGroup": "Deze groep hernoemen",
     "switchOff": "Uitschakelen",
     "switchOn": "Inschakelen",
     "ungroup": "Groep opheffen"
@@ -694,6 +700,7 @@
       "modWheel": "Modulatiewiel"
     },
     "ccLane": "Controllerbaan {{controller}}",
+    "ccNotPlayed": "Nog niet hoorbaar — wordt getekend en bewaard, en geen instrument leest het",
     "ccNumbered": "CC {{controller}}",
     "chance": "Kans",
     "chokeGroup": "Choke-groep",
@@ -711,6 +718,7 @@
     "clearAutomation": "Curve wissen",
     "clearEnvelope": "Envelop wissen",
     "clearLane": "Deze baan wissen",
+    "clipGain": "Clipniveau",
     "compNoTrack": "Kies een track om de takes te zien.",
     "deleteTake": "Take verwijderen",
     "deleteTakeConfirm": "Dit is de enige manier waarop een take verloren gaat. Verwijderen?",
@@ -718,6 +726,10 @@
     "detachKata": "Losmaken",
     "deviation": "Aanslagbereik",
     "drumKit": "Drumkit",
+    "fitOff": "Uit",
+    "fitRepitch": "Repitch",
+    "fitStretch": "Stretch (nog niet gebouwd)",
+    "fitTempo": "Op tempo passen",
     "fold": "Vouwen naar toonladder",
     "foldVoices": "Alleen gebruikte stemmen",
     "ghostClip": "{{clip}} — op {{track}}",
@@ -752,6 +764,7 @@
       "phrygian": "Frygisch"
     },
     "muteVoice": "Deze stem dempen",
+    "noRepitch": "Een omgekeerde of herhalende clip kan het tempo nog niet volgen.",
     "normalize": "Normaliseren",
     "nothingOpen": "Dubbelklik op een clip in het arrangement om de inhoud te bewerken.",
     "parameter": "Parameter",
@@ -773,6 +786,8 @@
     "shadowSize": "{{megabytes}} MB bewaard",
     "shadowTakes": "{{count}} schaduw-takes",
     "silence": "Stilte maken",
+    "slip": "Materiaal begint bij",
+    "slipHint": "Schuift de audio in de clip zonder de clip te verplaatsen",
     "snap": "Uitlijnen",
     "snaps": {
       "bar": "Maat",
@@ -827,6 +842,8 @@
     "transients": "Aanslagen zoeken",
     "truncated": "Dit patroon heeft meer noten dan de editor tekent. Alles is er nog en klinkt gewoon.",
     "velocity": "Aanslagsterkte",
+    "warpBars": "Materiaal duurt zoveel maten",
+    "warpNone": "Niet ingesteld",
     "waveform": "Golfvorm van {{name}}"
   },
   "eula": {
@@ -903,6 +920,7 @@
     "browserBack": "Gaat terug, en vanuit een map uiteindelijk naar de categorieën.",
     "browserForward": "Gaat vooruit naar de map waar je het laatst was.",
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
+    "centre": "Het midden vullen met {{region}}. {{chord}}",
     "chanceLane": "Hoe vaak elke noot klinkt. Trek een balk omlaag en die noot zwijgt soms — en dezelfde maat van het nummer klinkt altijd hetzelfde.",
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
     "deviationLane": "Hoe ver de aanslag van een noot mag afwijken van wat je tekende. Bij nul wijkt er niets af.",
@@ -1063,11 +1081,13 @@
   "op": {
     "addClip": "Clip toevoegen",
     "addNotes": "Noten toevoegen",
+    "addPattern": "Patroon toevoegen",
     "addTrack": "Track toevoegen",
     "editClip": "Clip bewerken",
     "editDeviceParam": "Apparaatregelaar",
     "editLyrics": "Tekstwijziging",
     "editNotes": "Noten bewerken",
+    "editPattern": "Patroon bewerken",
     "editProject": "Projectwijziging",
     "editSource": "Patroon bewerken",
     "editTrack": "Track bewerken",
@@ -1077,6 +1097,7 @@
     "moveNotes": "Noten verplaatsen",
     "removeClip": "Clip verwijderen",
     "removeNotes": "Noten verwijderen",
+    "removePattern": "Patroon verwijderen",
     "removeTrack": "Track verwijderen",
     "reorderTracks": "Tracks herschikken",
     "trimClip": "Clip inkorten"
@@ -1111,6 +1132,8 @@
     "none": "Nog geen patronen. Maak er een om een part te bouwen dat je overal kunt plaatsen.",
     "open": "Patroon openen",
     "openRow": "{{name}} bewerken",
+    "place": "Plaatsen",
+    "placeRow": "{{name}} op de afspeelkop plaatsen",
     "plays": "Wat {{name}} speelt",
     "reading": "Patronen worden gelezen…",
     "removeNamed": "{{name}} verwijderen",
@@ -1465,6 +1488,7 @@
       "editor": "Editor tonen of verbergen",
       "explorer": "Bestandsverkenner tonen of verbergen",
       "mixer": "Mengpaneel tonen of verbergen",
+      "patterns": "Schakel het midden tussen Arrangement en Patroonrek",
       "room": "Ruimte tonen of verbergen"
     },
     "project": {
@@ -1497,6 +1521,7 @@
     "resize": "Formaat van {{region}} wijzigen"
   },
   "status": {
+    "clearXruns": "Uitvalteller opnieuw instellen",
     "deviceStopped": "{{device}} is gestopt.",
     "idle": "Klaar. Wijs iets aan om te zien wat het doet.",
     "label": "Statusbalk",
@@ -1578,8 +1603,12 @@
     "writing": "Opname — {{dropped}} samples verloren"
   },
   "updates": {
+    "askBody": "Wavelyne zou bij elke start één adres om één klein bestand vragen en niets over jou, deze machine of je projecten versturen. Tot je antwoordt, wordt er niets benaderd. Je kunt dit later in Instellingen wijzigen.",
+    "askNo": "Nee, ik kijk zelf",
+    "askTitle": "Bij het starten van Wavelyne op updates controleren?",
+    "askYes": "Ja, controleer bij het starten",
     "atLaunch": "Controleren bij het starten van Wavelyne",
-    "atLaunchHint": "Uit. Staat dit aan, dan wordt er bij elke start van Wavelyne één verzoek gedaan. Verder verandert er niets.",
+    "atLaunchHint": "Staat dit aan, dan wordt er bij elke start van Wavelyne één verzoek gedaan. Verder verandert er niets.",
     "check": "Controleren op updates",
     "checking": "Bezig met controleren…",
     "current": "Dit is de nieuwste versie.",

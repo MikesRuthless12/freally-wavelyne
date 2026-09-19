@@ -9,14 +9,42 @@
 //! sums voices and applies a master delay/reverb/waveshaper chain.
 
 // ⛔⛔ **STYLE LINTS ARE OFF FOR THIS CRATE, AND THAT IS THE POINT OF THE
-// CRATE.** This is ~32k lines imported from `Freally Secretarium` and kept
-// **identical** apart from rustfmt line-wrapping — because every one of the
-// 372,600 factory sounds is a pure function of this code, and "the exact same
-// REALISTIC instruments" is a property `plugin/tests/synth_library.rs` asserts
-// rather than a claim. Rewriting `for i in 0..FDN` into an enumerate, or
-// deriving a `Default` that was written out, would be editing DSP to satisfy a
-// style rule — thousands of opportunities to change a sound by accident, for no
-// behavioural gain.
+// CRATE.** This began as ~32k lines imported from `Freally Secretarium`
+// (`4eb5c83b`), and the bulk of it is still that import byte for byte — because
+// every one of the 372,600 factory sounds is a pure function of this code, and
+// "the exact same REALISTIC instruments" is a property
+// `plugin/tests/synth_library.rs` asserts rather than a claim. Rewriting
+// `for i in 0..FDN` into an enumerate, or deriving a `Default` that was written
+// out, would be editing DSP to satisfy a style rule — thousands of
+// opportunities to change a sound by accident, for no behavioural gain.
+//
+// ⛔ **IT IS NOT "IDENTICAL APART FROM RUSTFMT" ANY MORE, AND THIS FILE SAID SO
+// FOR FOUR COMMITS AFTER IT STOPPED BEING TRUE** (corrected 2026-09-17). What
+// has deliberately moved:
+//
+//   `b6149993`  Phase 4.7 — four engines
+//   `a688ec06`  `SynthEngine::reset` calls `Voice::forget`; `seed_voices`
+//   `b8ca750c`  the pitch wheel reaches every engine; panic uses `silence()`
+//   `85fff2cf`  the post-drive EQ, bypassed outright when flat
+//
+// ⚠ **The allows below are unaffected.** Their justification is the imported
+// bulk, which is unchanged. What was wrong was the sentence around them: it gave
+// a reader no way to tell our own changes from the import, which is exactly the
+// distinction somebody re-importing this crate has to make.
+//
+// ▶ **THIS DIRECTORY IS THE UPSTREAM NOW.** There is no `Freally Secretarium`
+// checkout on this machine — Secretarium is where the code came from, not
+// somewhere it can be compared against. `Freally Wavelyne` re-imports from
+// **here**: its `the_synth_is_not_forked` test resolves
+// `../Freally MIDI Master/synth/src` and reads this **working tree**, so an edit
+// in this crate reddens a sibling product's CI, naming that product as the one
+// at fault.
+//
+// ⚠ **Re-importing? Two things.** Take a *pushed revision* rather than this
+// working tree, so the thing being copied cannot change underneath the copy. And
+// re-run the sound bake and compare: `a688ec06` deliberately changes rendered
+// output from *depends on what you rendered before* to *doesn't*, so a bake that
+// comes back bit-identical is the surprising result, not the reassuring one.
 //
 // ⚠ **Scoped to this crate only.** `engine/`, `plugin/` and `tools/` still
 // build under `-D warnings` with every one of these on, so our own code gets no

@@ -60,6 +60,25 @@ export const PANEL_IDS = ['explorer', 'patterns', 'editor', 'mixer', 'room'] as 
 export type PanelId = (typeof PANEL_IDS)[number];
 
 /**
+ * ⛔⛔ **WHAT FILLS THE CENTRE: THE TIMELINE, OR THE RACK.**
+ *
+ * ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement view
+ * replace each other and that they have toggles like the other buttons at the
+ * top right"*. So this is a SWITCH, not two flags — exactly one of the two is
+ * on screen, always.
+ *
+ * ⛔ **That is what keeps the arrangement's old rule intact.** `DETACHABLE_IDS`
+ * records why the timeline has no show/hide button: *"hiding it would leave a
+ * DAW with nowhere to put a clip"*. A switch never leaves the centre empty —
+ * the timeline is one press away and the lit button says which view you are in
+ * — so the concern that rule protects against cannot happen here.
+ */
+export const CENTRE_VIEWS = ['arrangement', 'patterns'] as const;
+
+/** Which of the two the centre is showing. */
+export type CentreView = (typeof CENTRE_VIEWS)[number];
+
+/**
  * ⛔⛔ **THE REGIONS THAT CAN BE MOVED INTO A WINDOW OF THEIR OWN, WHICH IS NOT
  * THE SAME LIST.**
  *
@@ -137,6 +156,13 @@ export interface Preferences {
    * switch their OS to dark.
    */
   readonly theme: ThemeChoice;
+  /**
+   * ⛔ **Which view fills the centre** — see {@link CENTRE_VIEWS}.
+   *
+   * ⚠ Remembered, because a producer who works in the rack should not be put
+   * back on the timeline by every relaunch.
+   */
+  readonly centreView: CentreView;
   /**
    * The interface language, or `null` to follow the operating system.
    *
@@ -272,6 +298,24 @@ export interface Preferences {
    * network being down.
    */
   readonly updateCheckAtLaunch: boolean;
+  /**
+   * ⛔⛔ **WHETHER THE PRODUCER HAS BEEN ASKED ABOUT THE LAUNCH CHECK.**
+   *
+   * ▶ Owner's decision, 2026-09-16: ask once, on first run, rather than
+   * defaulting the check on. That is what lets the About page go on saying *"no
+   * automatic connections of any kind"* literally rather than with an asterisk
+   * -- nothing is contacted before somebody answers.
+   *
+   * ⚠ **This is NOT the answer, it is whether one was given.** `false` here
+   * with `updateCheckAtLaunch: false` is "never asked"; `true` with `false` is
+   * "asked, and they said no" -- and those must not be the same state, or
+   * somebody who declined is asked again at every launch until they give in.
+   *
+   * ⛔ It is never read by Rust. `may_check` reads `updateCheckAtLaunch` and
+   * nothing else, so a document where this is wrong changes what a producer is
+   * *shown* and can never change what is *sent*.
+   */
+  readonly updateCheckAsked: boolean;
   /**
    * When a check last actually reached the network, as an ISO 8601 instant, or
    * `null` for never.
@@ -429,6 +473,17 @@ export interface TurnCredentials {
  * never heard of, and one written by a hand carries whatever was typed —
  * neither should stop the section opening.
  */
+/**
+ * ⛔ **Is this the master-only default that nobody chose?** — see the note in
+ * [[readExport]], which is where the whole argument is.
+ *
+ * ⚠ All three fields present and exactly the old triple. A document missing
+ * one of them was never written by the old default and is left alone.
+ */
+function isTheOldWritesDefault(writes: Partial<ExportSettings['writes']>): boolean {
+  return writes.master === true && writes.stems === false && writes.midi === false;
+}
+
 function readExport(source: unknown): ExportSettings {
   if (typeof source !== 'object' || source === null) return DEFAULTS.export;
   const from = source as Partial<ExportSettings>;
@@ -438,14 +493,39 @@ function readExport(source: unknown): ExportSettings {
     sampleRate: typeof from.sampleRate === 'number' ? from.sampleRate : DEFAULTS.export.sampleRate,
     depth: typeof from.depth === 'number' ? from.depth : DEFAULTS.export.depth,
     dither: from.dither === true,
-    writes: {
-      // ⚠ `!== false` rather than `=== true` for the master: a document missing
-      // the field entirely should still bounce a mix, which is what somebody
-      // means by "export" when they have not said otherwise.
-      master: writes.master !== false,
-      stems: writes.stems === true,
-      midi: writes.midi === true,
-    },
+    // ⛔⛔ **A ONE-TIME MIGRATION, AND IT HAS AN EXPIRY DATE.**
+    //
+    // ▶ `Writes::default()` was master-only until 2026-09-17, when it became
+    // all three — the companion folder is the only export this product has and
+    // stems and MIDI are its whole specification (§ F-29, *"a collaborator
+    // without Wavelyne must never be stuck"*).
+    //
+    // ⛔ **But `update()` persists EVERY key of `DEFAULTS`**, so the first time
+    // a producer changed their theme the old triple was written to disk — and a
+    // stored value beats a default. Without this, an install that predates the
+    // change would silently start writing a companion folder holding one mixed
+    // file, which is precisely the stuck this feature exists to prevent.
+    //
+    // ⚠ **Keyed on the exact old triple**, which is the only thing that
+    // distinguishes a default nobody chose from a choice somebody made. That is
+    // imperfect — a producer who deliberately picked master-only gets all three
+    // back, once. It is acceptable here and nowhere else: **no release of this
+    // product has ever existed**, so the population being migrated is
+    // pre-release installs.
+    //
+    // ⛔ **DELETE THIS AT v1.0.0.** After the first public release a stored
+    // value is always somebody's decision, and this would start overriding real
+    // ones.
+    writes: isTheOldWritesDefault(writes)
+      ? { ...DEFAULTS.export.writes }
+      : {
+          // ⚠ `!== false` rather than `=== true` for the master: a document
+          // missing the field entirely should still bounce a mix, which is what
+          // somebody means by "export" when they have not said otherwise.
+          master: writes.master !== false,
+          stems: writes.stems === true,
+          midi: writes.midi === true,
+        },
     stemPattern:
       typeof from.stemPattern === 'string' && from.stemPattern.trim() !== ''
         ? from.stemPattern
@@ -463,6 +543,9 @@ export const DEFAULTS: Preferences = {
   // ⚠ `system` is the default and it is a real choice: it follows the machine,
   // which is what somebody who has never opened Settings expects.
   theme: 'system',
+  // ⛔ **The timeline, on a fresh install.** It is what a DAW opens on, and
+  // the rack is a place you go rather than a place you start.
+  centreView: 'arrangement',
   locale: null,
   // ⚠ **Every region opens showing, the rack included.** ▶ It was `false` for
   // one CI run on a width argument — a fifth region takes room from the
@@ -474,14 +557,21 @@ export const DEFAULTS: Preferences = {
   panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
-  // value before the backend has been asked — and `an export default the
-  // sanitiser would reject` is the gate that keeps the two in step.
+  // value before the backend has been asked.
+  //
+  // ⛔⛔ **AND `src/state/exportdefaults.test.ts` IS WHAT KEEPS THEM IN STEP.**
+  // ▶ The comment here used to name a gate called *"an export default the
+  // sanitiser would reject"*, and **no such test existed** — a sentence claiming
+  // a check that was never written. ⛔ The two sides had duly diverged the
+  // moment the Rust default changed: `writes` was `{master, stems, midi}` here
+  // and master-only there, so a producer's first export wrote different things
+  // depending on whether the panel had been opened.
   export: {
     format: 'wav',
     sampleRate: 48_000,
     depth: 24,
     dither: false,
-    writes: { master: true, stems: false, midi: false },
+    writes: { master: true, stems: true, midi: true },
     stemPattern: '{project} - {track}',
     folder: '',
     normalise: false,
@@ -515,6 +605,9 @@ export const DEFAULTS: Preferences = {
   // ⛔ **Off.** Charter rule 3's exception is opt-in, and this is where "opt-in"
   // is actually a value rather than a sentence in a document.
   updateCheckAtLaunch: false,
+  // ⛔ **Not yet asked**, which is what a fresh install is. The first run puts
+  // the question up; every run after that reads the answer.
+  updateCheckAsked: false,
   updateLastChecked: null,
 };
 
@@ -630,6 +723,12 @@ export function parsePreferences(raw: unknown): Preferences {
     // straight onto `<html>` and match no selector at all — an application with
     // no colours.
     theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : DEFAULTS.theme,
+    // ⚠ Checked against the shipped list, like `theme` and `locale` above: a
+    // hand-edited value must fall back rather than leave the centre drawing
+    // neither view.
+    centreView: CENTRE_VIEWS.includes(source.centreView as CentreView)
+      ? (source.centreView as CentreView)
+      : DEFAULTS.centreView,
     // ⚠ Checked against the shipped list rather than merely being a string. A
     // hand-edited `"locale": "klingon"` would otherwise be handed to i18next,
     // which falls back to English — leaving Settings showing a language the
@@ -675,6 +774,10 @@ export function parsePreferences(raw: unknown): Preferences {
     // key** (`prefs::flag_in`), so a document the two read differently is a
     // document that cannot exist.
     updateCheckAtLaunch: source.updateCheckAtLaunch === true,
+    // ⚠ **`=== true`, the same rule as the key above.** A missing key is "not
+    // asked", so a document written by an older build asks the question once --
+    // which is right: that producer never was asked.
+    updateCheckAsked: source.updateCheckAsked === true,
     // ⚠ A non-string, an empty string and a missing key are all `null` — "never
     // checked" — rather than something that renders as an invalid date.
     updateLastChecked:
