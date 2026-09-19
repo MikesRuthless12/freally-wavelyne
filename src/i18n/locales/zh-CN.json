@@ -1125,6 +1125,7 @@
     "edit": "编辑",
     "moveUp": "上移 {{name}}",
     "newName": "样式 {{number}}",
+    "noMatch": "没有与“{{query}}”匹配的样式",
     "noRows": "还没有行。添加一行来选择这个样式演奏什么。",
     "none": "还没有样式。创建一个，来搭建可以放在任何地方的段落。",
     "open": "打开样式",
@@ -1136,7 +1137,8 @@
     "removeNamed": "删除 {{name}}",
     "removeRow": "移除 {{name}}",
     "rename": "重命名",
-    "rowEmpty": "还没有内容"
+    "rowEmpty": "还没有内容",
+    "search": "搜索样式"
   },
   "places": {
     "audioEffects": "音频效果",

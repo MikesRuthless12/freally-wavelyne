@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next';
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 import type { PatternRackRow } from '../../bindings/PatternRackRow';
 import { Glyph } from '../glyphs/Glyph';
+import { PatternChooser } from './PatternChooser';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
 import { playheadNow } from '../../state/meters';
 import { setCentreView } from '../../state/layout';
@@ -459,22 +460,12 @@ export function PatternRack() {
       )}
 
       <div data-fluid-row className="wavelyne-pattern-bar">
-        <select
-          className="wavelyne-select"
-          aria-label={t('patterns.open')}
-          id="pattern-open"
-          data-testid="pattern-open"
-          value={open ?? ''}
-          onChange={(event) => {
-            openPattern(event.target.value === '' ? null : event.target.value);
-          }}
-        >
-          {view.patterns.map((one) => (
-            <option key={one.id} value={one.id}>
-              {one.name}
-            </option>
-          ))}
-        </select>
+        {/* ⛔ **Searchable** — owner, 2026-09-19. A project holds up to 512
+            patterns and this used to offer them as one flat list. ⚠ The whole
+            ARIA combobox contract lives in the component, because a styled text
+            field beside a list would lose exactly what the `<select>` gave
+            free. */}
+        <PatternChooser patterns={view.patterns} open={open} onOpen={openPattern} />
 
         <button
           type="button"

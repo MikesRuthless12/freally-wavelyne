@@ -1125,6 +1125,7 @@
     "edit": "Sunting",
     "moveUp": "Naikkan {{name}}",
     "newName": "Pola {{number}}",
+    "noMatch": "Tidak ada pola yang cocok dengan “{{query}}”",
     "noRows": "Belum ada baris. Tambahkan satu untuk memilih apa yang dimainkan pola ini.",
     "none": "Belum ada pola. Buat satu untuk menyusun bagian yang bisa kamu tempatkan di mana saja.",
     "open": "Buka pola",
@@ -1136,7 +1137,8 @@
     "removeNamed": "Hapus {{name}}",
     "removeRow": "Hapus {{name}}",
     "rename": "Ganti nama",
-    "rowEmpty": "Belum ada"
+    "rowEmpty": "Belum ada",
+    "search": "Cari pola"
   },
   "places": {
     "audioEffects": "Efek Audio",

@@ -1131,6 +1131,7 @@
     "edit": "Editar",
     "moveUp": "Mover {{name}} para cima",
     "newName": "Padrão {{number}}",
+    "noMatch": "Nenhum padrão corresponde a “{{query}}”",
     "noRows": "Ainda sem linhas. Adicione uma para escolher o que este padrão toca.",
     "none": "Ainda sem padrões. Crie um para montar uma parte que você pode colocar em qualquer lugar.",
     "open": "Abrir padrão",
@@ -1142,7 +1143,8 @@
     "removeNamed": "Excluir {{name}}",
     "removeRow": "Remover {{name}}",
     "rename": "Renomear",
-    "rowEmpty": "Nada ainda"
+    "rowEmpty": "Nada ainda",
+    "search": "Buscar padrões"
   },
   "places": {
     "audioEffects": "Efeitos de áudio",

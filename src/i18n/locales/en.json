@@ -1128,6 +1128,7 @@
     "edit": "Edit",
     "moveUp": "Move {{name}} up",
     "newName": "Pattern {{number}}",
+    "noMatch": "No pattern matches “{{query}}”",
     "noRows": "No rows yet. Add one to choose what this pattern plays.",
     "none": "No patterns yet. Make one to build a part you can place anywhere.",
     "open": "Open pattern",
@@ -1139,7 +1140,8 @@
     "removeNamed": "Delete {{name}}",
     "removeRow": "Remove {{name}}",
     "rename": "Rename",
-    "rowEmpty": "Nothing yet"
+    "rowEmpty": "Nothing yet",
+    "search": "Search patterns"
   },
   "places": {
     "audioEffects": "Audio Effects",

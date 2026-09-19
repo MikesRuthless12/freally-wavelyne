@@ -1125,6 +1125,7 @@
     "edit": "Sửa",
     "moveUp": "Đưa {{name}} lên",
     "newName": "Pattern {{number}}",
+    "noMatch": "Không có pattern nào khớp với “{{query}}”",
     "noRows": "Chưa có hàng nào. Thêm một hàng để chọn pattern này chơi gì.",
     "none": "Chưa có pattern nào. Tạo một cái để dựng phần nhạc bạn có thể đặt ở bất cứ đâu.",
     "open": "Mở pattern",
@@ -1136,7 +1137,8 @@
     "removeNamed": "Xoá {{name}}",
     "removeRow": "Bỏ {{name}}",
     "rename": "Đổi tên",
-    "rowEmpty": "Chưa có gì"
+    "rowEmpty": "Chưa có gì",
+    "search": "Tìm pattern"
   },
   "places": {
     "audioEffects": "Hiệu ứng âm thanh",

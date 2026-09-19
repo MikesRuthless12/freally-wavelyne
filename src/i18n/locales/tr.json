@@ -1128,6 +1128,7 @@
     "edit": "Düzenle",
     "moveUp": "{{name}} yukarı",
     "newName": "Pattern {{number}}",
+    "noMatch": "“{{query}}” ile eşleşen pattern yok",
     "noRows": "Henüz satır yok. Bu pattern’in ne çalacağını seçmek için bir tane ekle.",
     "none": "Henüz pattern yok. Her yere yerleştirebileceğin bir parça kurmak için bir tane oluştur.",
     "open": "Pattern aç",
@@ -1139,7 +1140,8 @@
     "removeNamed": "{{name}} sil",
     "removeRow": "{{name}} kaldır",
     "rename": "Yeniden adlandır",
-    "rowEmpty": "Henüz bir şey yok"
+    "rowEmpty": "Henüz bir şey yok",
+    "search": "Pattern ara"
   },
   "places": {
     "audioEffects": "Ses Efektleri",

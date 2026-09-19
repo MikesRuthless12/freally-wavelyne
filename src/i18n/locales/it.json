@@ -1131,6 +1131,7 @@
     "edit": "Modifica",
     "moveUp": "Sposta su {{name}}",
     "newName": "Pattern {{number}}",
+    "noMatch": "Nessun pattern corrisponde a “{{query}}”",
     "noRows": "Ancora nessuna riga. Aggiungine una per scegliere cosa suona questo pattern.",
     "none": "Ancora nessun pattern. Creane uno per costruire una parte da collocare ovunque.",
     "open": "Apri pattern",
@@ -1142,7 +1143,8 @@
     "removeNamed": "Elimina {{name}}",
     "removeRow": "Rimuovi {{name}}",
     "rename": "Rinomina",
-    "rowEmpty": "Ancora niente"
+    "rowEmpty": "Ancora niente",
+    "search": "Cerca pattern"
   },
   "places": {
     "audioEffects": "Effetti audio",

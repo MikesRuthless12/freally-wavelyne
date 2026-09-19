@@ -1131,6 +1131,7 @@
     "edit": "Modifier",
     "moveUp": "Monter {{name}}",
     "newName": "Motif {{number}}",
+    "noMatch": "Aucun motif ne correspond à « {{query}} »",
     "noRows": "Pas encore de lignes. Ajoutez-en une pour choisir ce que joue ce motif.",
     "none": "Pas encore de motifs. Créez-en un pour construire une partie que vous pourrez placer partout.",
     "open": "Ouvrir le motif",
@@ -1142,7 +1143,8 @@
     "removeNamed": "Supprimer {{name}}",
     "removeRow": "Retirer {{name}}",
     "rename": "Renommer",
-    "rowEmpty": "Rien pour l’instant"
+    "rowEmpty": "Rien pour l’instant",
+    "search": "Rechercher un motif"
   },
   "places": {
     "audioEffects": "Effets audio",

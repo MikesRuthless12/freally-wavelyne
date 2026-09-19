@@ -1131,6 +1131,7 @@
     "edit": "Editar",
     "moveUp": "Subir {{name}}",
     "newName": "Patrón {{number}}",
+    "noMatch": "Ningún patrón coincide con «{{query}}»",
     "noRows": "Aún no hay filas. Añade una para elegir qué toca este patrón.",
     "none": "Aún no hay patrones. Crea uno para construir una parte que puedas colocar donde quieras.",
     "open": "Abrir patrón",
@@ -1142,7 +1143,8 @@
     "removeNamed": "Eliminar {{name}}",
     "removeRow": "Quitar {{name}}",
     "rename": "Renombrar",
-    "rowEmpty": "Nada aún"
+    "rowEmpty": "Nada aún",
+    "search": "Buscar patrones"
   },
   "places": {
     "audioEffects": "Efectos de audio",

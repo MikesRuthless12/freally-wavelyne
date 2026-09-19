@@ -1128,6 +1128,7 @@
     "edit": "Bewerken",
     "moveUp": "{{name}} omhoog",
     "newName": "Patroon {{number}}",
+    "noMatch": "Geen patroon komt overeen met “{{query}}”",
     "noRows": "Nog geen rijen. Voeg er een toe om te kiezen wat dit patroon speelt.",
     "none": "Nog geen patronen. Maak er een om een part te bouwen dat je overal kunt plaatsen.",
     "open": "Patroon openen",
@@ -1139,7 +1140,8 @@
     "removeNamed": "{{name}} verwijderen",
     "removeRow": "{{name}} verwijderen",
     "rename": "Hernoemen",
-    "rowEmpty": "Nog niets"
+    "rowEmpty": "Nog niets",
+    "search": "Patronen zoeken"
   },
   "places": {
     "audioEffects": "Audio-effecten",

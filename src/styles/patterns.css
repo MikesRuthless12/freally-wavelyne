@@ -168,3 +168,79 @@
     color-mix(in srgb, var(--color-primary) 8%, transparent)
   );
 }
+
+/* ⛔⛔ **THE SEARCHABLE PATTERN CHOOSER** — OWNER-B3, 2026-09-19.
+
+   ▶ Replaces a `<select>`, so it has to *look* like one at rest: the field
+   reuses the same tokens `.wavelyne-select` does rather than inventing a
+   second field style that would drift from it on the next theme change.
+
+   ⚠ **Tokens, never pixels** — Build Philosophy §8, as the header of this file
+   says. The one exception is `max-block-size` below, and it names a reason. */
+.wavelyne-combobox {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+}
+
+.wavelyne-combobox-field {
+  min-height: var(--hit-target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ⛔ **`position: absolute`, and the parent is `relative` above.** ▶ Trap 6:
+   positioned siblings paint over static ones. The rack's rows come after this
+   in the document, so a statically-placed popup is painted *under* the first
+   row and reads as the list being empty. */
+.wavelyne-combobox-list {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  min-inline-size: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  /* ⚠ A ceiling, because 512 patterns is a legal project and a popup that tall
+     would run off the window with no way to reach the end of it. */
+  max-block-size: 16rem;
+  overflow-y: auto;
+}
+
+.wavelyne-combobox-option {
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  text-align: start;
+  cursor: pointer;
+}
+
+/* ⛔ **The ACTIVE option is styled, not the focused one.** ▶ Focus never leaves
+   the field — see the component header — so `:focus` would never match and the
+   keyboard walk would be invisible. `data-active` is what `aria-activedescendant`
+   names, and the two are set together or neither is. */
+.wavelyne-combobox-option[data-active='true'] {
+  background: var(--color-surface);
+}
+
+.wavelyne-combobox-option[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.wavelyne-combobox-empty {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-3);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
