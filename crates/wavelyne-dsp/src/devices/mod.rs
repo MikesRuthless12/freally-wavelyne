@@ -17,7 +17,8 @@
 //! - **`prepare` allocates; `process` does not.** Every buffer, every delay
 //!   line, every oversampler is sized there and refuses to grow.
 //! - **Latency is declared and measured.** [`crate::device::StockDevice::latency_samples`]
-//!   is asserted against an impulse in `tests/latency.rs` for every device.
+//!   is asserted against an impulse for every device by Gate 2 of
+//!   `tests/the_gate_suite.rs` — `every_device_declares_the_delay_it_actually_has`.
 //! - **A `Mix` control is dry/wet against a DELAY-MATCHED dry**, so a device
 //!   with latency at 50 % mix does not comb-filter itself. ⛔ The single most
 //!   common bug in a parallel path, and the reason [`DryPath`] exists.
@@ -119,6 +120,44 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
     })
 }
 
+/// ⛔ **The tempo-sync divisions every delay offers**, in quarter notes, in
+/// their Sync selectors' order.
+///
+/// ⚠ Index 0 is Free, which reads the device's Time control instead. ⛔ **One
+/// table, read by `Relay`, `Spool`, `Sparks` and `Comb`**, because a producer
+/// switching between two delays expects a dotted eighth to be a dotted eighth.
+/// It used to be written out twice — once in `time.rs`, once in `echo.rs` —
+/// each with a comment saying the other was the same table.
+pub(crate) const DIVISIONS: [f64; 8] = [0.0, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+
+/// ⛔⛔ **What a feedback loop writes back, bounded — CRD14.**
+///
+/// ▶ `Relay`'s feedback reaches 110 % and `Shoal`'s fed-back sum used to grow
+/// with its voice count, and nothing in either loop stopped it: every pass a
+/// little louder than the last until the line held infinities and then NaN —
+/// and a NaN in a feedback loop never leaves. Below full scale this is the
+/// identity, so a clean loop stays clean; above it, a tanh knee with a
+/// continuous slope that can never pass 1.5 — so a loop past unity
+/// self-oscillates at a level rather than running away. ⚠ And a non-finite
+/// sample is written back as silence: one bad sample from upstream is one bad
+/// sample, not a line that answers NaN until it is rebuilt.
+pub(crate) fn bound_feedback(sample: f64) -> f64 {
+    /// Where the knee starts.
+    const KNEE: f64 = 1.0;
+    /// How far above it the loop can ever get.
+    const ROOM: f64 = 0.5;
+    if !sample.is_finite() {
+        return 0.0;
+    }
+    let magnitude = sample.abs();
+    if magnitude <= KNEE {
+        sample
+    } else {
+        ROOM.mul_add(((magnitude - KNEE) / ROOM).tanh(), KNEE)
+            .copysign(sample)
+    }
+}
+
 /// ⛔ **Every control's current value, by index.**
 ///
 /// ⚠ Clamped on the way in, once, by [`crate::device::ParamSpec::clamp`] — so
@@ -197,6 +236,15 @@ pub(crate) struct DryPath {
 }
 
 impl DryPath {
+    /// ⛔ **A path delayed by exactly `delay` samples**, ready to tick — for a
+    /// device whose latency is fixed at construction, like an STFT's frame.
+    pub(crate) fn delayed(delay: usize) -> Self {
+        let mut path = Self::default();
+        path.prepare(delay + 1);
+        path.set_delay(delay);
+        path
+    }
+
     /// A path able to hold `max_delay` samples.
     pub(crate) fn prepare(&mut self, max_delay: usize) {
         self.buffer = vec![0.0; max_delay.max(1).next_power_of_two()];
@@ -229,8 +277,9 @@ impl DryPath {
     }
 }
 
-/// ⛔ **A multi-rate wow and flutter generator**, shared by `Spool` and
-/// `Oxide`.
+/// ⛔ **A multi-rate wow and flutter generator**, shared by `Spool`, `Oxide`
+/// and `Wear` — ⚠ one per device, advanced once a frame for both channels,
+/// because both channels ride the same transport.
 ///
 /// ⚠ **One generator, because a machine is a machine.** A tape echo and a tape
 /// saturator are the same transport with different things hanging off it; two
@@ -256,17 +305,39 @@ const WOBBLE_RATES: [f64; 4] = [0.61, 6.0, 17.3, 41.7];
 
 /// How much of the total each rate contributes.
 ///
-/// ⛔ The first two are wow, the last two are flutter and scrape. The Wow and
-/// Flutter controls scale them in pairs.
+/// ⛔ **The first is wow; the other three are flutter and scrape.** The Wow
+/// control scales the slow one and the Flutter control the three fast ones.
+///
+/// ⛔⛔ **It used to be "in pairs" — and the pair put the 6 Hz under WOW.** The
+/// note on [`Wobble`] says § 2's 6 Hz flutter peak is the one the Flutter
+/// control scales; the code scaled it by Wow, so turning Flutter off kept the
+/// 6 Hz warble and turning Wow off lost it.
+/// `the_six_hertz_flutter_answers_to_the_flutter_control`.
 const WOBBLE_WEIGHTS: [f64; 4] = [1.0, 0.55, 0.22, 0.09];
+
+/// How many of [`WOBBLE_RATES`] are wow; the rest are flutter.
+const WOW_RATES: usize = 1;
 
 impl Wobble {
     /// Advance one sample and answer the displacement, `-1.0 ..= 1.0`.
     pub(crate) fn advance(&mut self, wow: f64, flutter: f64, sample_rate: f64) -> f64 {
+        self.advance_scaled(wow, flutter, sample_rate, 1.0)
+    }
+
+    /// ⛔ **The same transport running `rate_scale` times as fast** — for a
+    /// medium whose mechanism turns at a different speed (`Wear`'s record
+    /// against its tape). At a scale of one this is [`Self::advance`] exactly.
+    pub(crate) fn advance_scaled(
+        &mut self,
+        wow: f64,
+        flutter: f64,
+        sample_rate: f64,
+        rate_scale: f64,
+    ) -> f64 {
         let mut total = 0.0;
         for (index, rate) in WOBBLE_RATES.iter().enumerate() {
-            self.phase[index] = (self.phase[index] + rate / sample_rate).fract();
-            let depth = if index < 2 { wow } else { flutter };
+            self.phase[index] = (self.phase[index] + rate * rate_scale / sample_rate).fract();
+            let depth = if index < WOW_RATES { wow } else { flutter };
             total +=
                 WOBBLE_WEIGHTS[index] * depth * (core::f64::consts::TAU * self.phase[index]).sin();
         }
@@ -280,32 +351,74 @@ impl Wobble {
     }
 }
 
+/// ⛔ **How long a smoothed control takes to get most of the way there**, in
+/// seconds — the time constant every effect's glide uses unless it says
+/// otherwise.
+///
+/// ⚠ **Five milliseconds, and the number is a floor as much as a feel.** It is
+/// long enough that a step — a host's automation arrives once a period — is a
+/// slope rather than a click, and it is FASTER than any glide it replaced: the
+/// block-counted one was four periods, 5 ms at a 64-frame period and 43 ms at
+/// 512, so no control a producer moves arrives later than it used to at any
+/// period the product runs.
+pub(crate) const GLIDE_S: f64 = 0.005;
+
 /// A parameter that must not step, because a producer is dragging it.
 ///
-/// ⚠ **Per block, not per sample.** A control moved once per block and smoothed
-/// over 5 ms is inaudible; smoothing per sample costs a multiply on every
-/// control of every device for a difference nobody can hear.
+/// ⛔⛔ **CRD16 — PER SAMPLE, IN SECONDS.**
+///
+/// ▶ **It used to be per BLOCK only**: a time constant counted in blocks and
+/// stepped once per block. So the same control glided in 10 ms at a 128-frame
+/// period and 43 ms at 512, the output of every device changed with how the
+/// host split the stream, and the value moved in a staircase of block-length
+/// steps. [`Self::seconds`] states the time in SECONDS, is re-solved for the
+/// running rate by [`Self::prepare`], and is advanced once per SAMPLE — one
+/// multiply-add a control, for a glide that is the same on every machine.
+///
+/// ⚠ The per-block kind is gone: the instruments moved over too (SD13), and
+/// a constructor nothing calls is one somebody reaches for by mistake.
+///
+/// ⛔ And a glide from the DEFAULT after every build was the other half of
+/// CRD16: see [`crate::device::StockDevice::settle`] and
+/// [`crate::registry::build_with`].
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Smoothed {
     /// Where it is.
     current: f64,
     /// Where it is going.
     target: f64,
-    /// Per-block coefficient.
+    /// The coefficient per sample.
     coefficient: f64,
+    /// ⛔ The time constant in seconds, re-solved for the rate by
+    /// [`Self::prepare`]. ⚠ Zero — a `Default` — is a value that jumps.
+    seconds: f64,
 }
 
 impl Smoothed {
-    /// A value that reaches 63 % of a move in `blocks` blocks.
-    pub(crate) fn new(value: f64, blocks: f64) -> Self {
-        Self {
+    /// ⛔ **Reaches 63 % of a move in `seconds`**,
+    /// whatever the block size. Solved for 48 kHz until [`Self::prepare`]
+    /// says otherwise.
+    pub(crate) fn seconds(value: f64, seconds: f64) -> Self {
+        let mut smoothed = Self {
             current: value,
             target: value,
-            coefficient: if blocks <= 0.0 {
-                0.0
-            } else {
-                (-1.0 / blocks).exp()
-            },
+            coefficient: 0.0,
+            seconds: seconds.max(f64::MIN_POSITIVE),
+        };
+        smoothed.prepare(48_000.0);
+        smoothed
+    }
+
+    /// ⛔ The per-sample kind at [`GLIDE_S`] — what every effect's Mix, Output
+    /// and Makeup use.
+    pub(crate) fn glide(value: f64) -> Self {
+        Self::seconds(value, GLIDE_S)
+    }
+
+    /// Re-solve the per-sample coefficient for `sample_rate`.
+    pub(crate) fn prepare(&mut self, sample_rate: f64) {
+        if self.seconds > 0.0 {
+            self.coefficient = (-1.0 / (self.seconds * sample_rate.max(1.0))).exp();
         }
     }
 
@@ -320,11 +433,23 @@ impl Smoothed {
         self.target = value;
     }
 
-    /// Advance one block and answer where it is.
+    /// Advance one SAMPLE and answer where it is.
+    ///
+    /// ⛔ **And LAND.** A one-pole approaches and never arrives: a glide to
+    /// 1.0 stalls about 120 ulps short, where one more step rounds back to
+    /// where it was, and a glide to zero sinks into the subnormals and stops at
+    /// the smallest one for ever. Within a part in 10¹² of the target — far
+    /// under anything audible — it is the target, exactly, so a device that
+    /// asks "is this control at 1.0?" gets a yes.
     pub(crate) fn advance(&mut self) -> f64 {
-        self.current = self
+        let next = self
             .coefficient
             .mul_add(self.current - self.target, self.target);
+        self.current = if (next - self.target).abs() <= 1e-12 * self.target.abs().max(1.0) {
+            self.target
+        } else {
+            next
+        };
         self.current
     }
 }
@@ -380,15 +505,94 @@ mod tests {
 
     #[test]
     fn a_smoothed_value_arrives_and_a_jump_is_immediate() {
-        let mut smoothed = Smoothed::new(0.0, 4.0);
+        let mut smoothed = Smoothed::glide(0.0);
+        smoothed.prepare(48_000.0);
         smoothed.set(1.0);
         let mut arrived = 0.0;
-        for _ in 0..200 {
+        // ⚠ Twenty time constants of `GLIDE_S` at 48 kHz.
+        for _ in 0..4_800 {
             arrived = smoothed.advance();
         }
         assert!((arrived - 1.0).abs() < 1e-6, "{arrived}");
         smoothed.jump(-3.0);
         assert!((smoothed.advance() - -3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_glide_lands_exactly_on_its_target_rather_than_a_few_ulps_short() {
+        // ⛔ **A one-pole approaches; it never arrives.** A glide to 1.0 stalls
+        // about 120 ulps short, where one more step rounds back to where it
+        // was, and a glide to zero sinks into the subnormals and stops at the
+        // smallest one for ever. `Stance`'s bit-exact bypass asks whether its
+        // Width IS 1.0 — so after a producer moved it and moved it back, the
+        // device never went transparent again.
+        let mut up = Smoothed::glide(0.0);
+        up.prepare(48_000.0);
+        up.set(1.0);
+        for _ in 0..48_000 {
+            up.advance();
+        }
+        let landed = up.advance();
+        assert!(
+            landed == 1.0,
+            "a glide to 1.0 stopped at 1 - {:e}",
+            1.0 - landed
+        );
+
+        let mut down = Smoothed::glide(1.0);
+        down.prepare(48_000.0);
+        down.set(0.0);
+        for _ in 0..480_000 {
+            down.advance();
+        }
+        let landed = down.advance();
+        assert!(landed == 0.0, "a glide to zero stopped at {landed:e}");
+    }
+
+    /// How much of `rate_hz` there is in a wobble run with these depths.
+    fn wobble_content_at(wow: f64, flutter: f64, rate_hz: f64) -> f64 {
+        let rate = 48_000.0;
+        let mut wobble = Wobble::default();
+        let frames = 480_000;
+        let mut real = 0.0;
+        let mut imag = 0.0;
+        let mut window_sum = 0.0;
+        for n in 0..frames {
+            let value = wobble.advance(wow, flutter, rate);
+            #[allow(clippy::cast_precision_loss)]
+            let (phase, travel) = (
+                core::f64::consts::TAU * rate_hz * n as f64 / rate,
+                n as f64 / frames as f64,
+            );
+            // ⚠ Hann-weighted: ten seconds is not a whole number of cycles of
+            // 0.61 Hz, and a rectangular window would leak it onto 6 Hz.
+            let window = 0.5 * (1.0 - (core::f64::consts::TAU * travel).cos());
+            window_sum += window;
+            real += value * window * phase.cos();
+            imag += value * window * phase.sin();
+        }
+        2.0 * real.hypot(imag) / window_sum
+    }
+
+    #[test]
+    fn the_six_hertz_flutter_answers_to_the_flutter_control() {
+        // ⛔ **§ 2 asks `Spool` for a flutter spectrum peaking at 6 Hz, and the
+        // doc on `WOBBLE_RATES` says the Flutter control scales it — the code
+        // scaled it by Wow.** A producer turning Flutter to zero kept the 6 Hz
+        // warble; one turning Wow to zero lost it.
+        let wow_only = wobble_content_at(1.0, 0.0, 6.0);
+        let flutter_only = wobble_content_at(0.0, 1.0, 6.0);
+        assert!(
+            wow_only < 1e-6,
+            "Wow alone put {wow_only:.4} of the displacement at 6 Hz"
+        );
+        assert!(
+            flutter_only > 0.1,
+            "Flutter alone put only {flutter_only:.4} at 6 Hz"
+        );
+        // ⚠ And the slow wow is still Wow's.
+        assert!(wobble_content_at(1.0, 0.0, 0.61) > 0.1);
+        assert!(wobble_content_at(0.0, 1.0, 0.61) < 1e-6);
     }
 
     #[test]

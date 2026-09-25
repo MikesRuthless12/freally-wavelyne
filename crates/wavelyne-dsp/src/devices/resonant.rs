@@ -14,7 +14,7 @@
 //! wrong.
 
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed};
+use crate::devices::Params;
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Shape, Svf, Taps};
 use crate::level;
@@ -45,6 +45,10 @@ struct EdgeChannel {
 }
 
 /// `Edge` — the filter.
+///
+/// ⚠ **No output trim.** `Edge` has no Output control; there used to be a
+/// smoothed gain that was set to 1.0, jumped to 1.0 and advanced to 1.0 every
+/// block, and multiplied every sample by exactly one.
 pub(crate) struct Edge {
     /// Its controls.
     params: Params,
@@ -52,8 +56,6 @@ pub(crate) struct Edge {
     channels: [EdgeChannel; CHANNELS],
     /// The LFO's phase, in turns. ⚠ Shared — see [`EdgeChannel`].
     phase: f64,
-    /// Output, smoothed.
-    output: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -109,7 +111,6 @@ impl Edge {
                 dry_scratch: Vec::new(),
             }),
             phase: 0.0,
-            output: Smoothed::new(1.0, 4.0),
             sample_rate: 48_000.0,
         }
     }
@@ -128,13 +129,13 @@ impl StockDevice for Edge {
             channel.oversampler = Oversampler::new(EDGE_FACTOR, max_block.max(1));
             channel.dry.prepare(256);
             channel.dry_scratch = vec![0.0; max_block.max(1)];
-            channel.follower = Follower::new(Detection::Rms, 0.005, 0.12, sample_rate);
+            // ⛔ At the rate it RUNS — see `process`.
+            channel.follower = Follower::new(Detection::Rms, 0.005, 0.12, oversample_rate);
             channel.state_variable = Svf::new(
                 Band::low_pass(1_200.0, core::f64::consts::FRAC_1_SQRT_2),
                 oversample_rate,
             );
         }
-        self.output.jump(1.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -179,20 +180,20 @@ impl StockDevice for Edge {
         let lfo_rate = self.params.get(edge::LFO_RATE);
         let mix = self.params.get(edge::MIX) / 100.0;
 
+        let phase_step = lfo_rate / self.sample_rate;
+        #[allow(clippy::cast_precision_loss)]
+        let oversample_rate = self.sample_rate * EDGE_FACTOR as f64;
+        // ⛔⛔ **The follower is timed for the rate it RUNS at.** It sits inside
+        // the 4× kernel, one step per oversampled sample, and it used to be
+        // handed the base rate — every Attack and Release on the panel was four
+        // times faster than it read, and a 100 ms release let go in 25.
         for channel in &mut self.channels {
             channel.follower.set_times(
                 self.params.get(edge::ATTACK) / 1_000.0,
                 self.params.get(edge::RELEASE) / 1_000.0,
-                self.sample_rate,
+                oversample_rate,
             );
         }
-
-        let phase_step = lfo_rate / self.sample_rate;
-        #[allow(clippy::cast_precision_loss)]
-        let oversample_rate = self.sample_rate * EDGE_FACTOR as f64;
-        self.output.set(1.0);
-        // ⚠ Advanced once per block, not once per channel.
-        let output = self.output.advance();
 
         // ⛔ **The LFO is ONE LFO, and each channel runs it from the same
         // starting phase.** Advancing a shared phase inside each channel's loop
@@ -323,7 +324,7 @@ impl StockDevice for Edge {
             ended_at = phase;
 
             for at in 0..frames {
-                let wet = lane[at] * output;
+                let wet = lane[at];
                 let dry = channel.dry_scratch[at];
                 lane[at] = mix.mul_add(wet - dry, dry);
             }
@@ -463,6 +464,29 @@ mod tests {
         assert!(
             measured.abs_diff(declared) <= 2,
             "declared {declared}, measured {measured}"
+        );
+    }
+
+    #[test]
+    fn the_envelope_releases_over_the_time_the_panel_says() {
+        // ⛔ **The follower runs inside the 4× kernel and was timed for the
+        // base rate** — every Attack and Release on the panel was four times
+        // faster than it read. A 100 ms release let go in 25.
+        let spec = registry::find("edge").expect("in the roster");
+        let mut device = Edge::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(edge::ATTACK, 1.0);
+        device.set_param(edge::RELEASE, 100.0);
+        let tone = sine(1_000.0, 0.5, 9_600, GATE_RATE);
+        let _ = render(&mut device, &tone, 480);
+        let _ = render(&mut device, &[0.0; 96], 480);
+        let before = device.channels[0].follower.value();
+        let _ = render(&mut device, &[0.0; 4_800], 480);
+        let after = device.channels[0].follower.value();
+        let ratio = after / before;
+        assert!(
+            (ratio - (-1.0_f64).exp()).abs() < 0.08,
+            "a 100 ms release fell to {ratio:.4} of itself in 100 ms, not 1/e"
         );
     }
 

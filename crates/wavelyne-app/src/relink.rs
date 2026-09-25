@@ -191,11 +191,21 @@ impl Relinkable {
         // is the difference between a moment and a minute.
         let by_name = collect(&self.roots, &self.wanted);
 
+        // ⚠ **And one hash per file, not one per source that names it.** Two
+        // missing sources both called `kick.wav` share every candidate, and
+        // each would otherwise read all of them again.
+        let mut hashed = Hashed::new();
         let mut answers = Search::new();
         for (id, need, hash) in &self.wanted {
             answers.insert(
                 *id,
-                settle(need.file.as_str(), need.pack.as_deref(), *hash, &by_name),
+                settle(
+                    need.file.as_str(),
+                    need.pack.as_deref(),
+                    *hash,
+                    &by_name,
+                    &mut hashed,
+                ),
             );
         }
         answers
@@ -282,12 +292,19 @@ fn walk(
     }
 }
 
+/// Every candidate one search has hashed, and what it hashed to.
+///
+/// ⚠ `None` is a file that has no content hash — one that will not read, or
+/// that ended before its own header said it should.
+type Hashed = BTreeMap<PathBuf, Option<[u8; 32]>>;
+
 /// Which of the same-named files, if any, is the same audio.
 fn settle(
     file: &str,
     pack: Option<&str>,
     hash: [u8; 32],
     by_name: &BTreeMap<String, Vec<PathBuf>>,
+    hashed: &mut Hashed,
 ) -> Found {
     let Some(candidates) = by_name.get(&file.to_lowercase()) else {
         return Found::Absent;
@@ -309,22 +326,22 @@ fn settle(
 
     let mut nearest = None;
     for path in ordered.into_iter().take(MAX_HASHED) {
-        match wavelyne_explorer::peaks::scan(path) {
-            Ok(peaks) if peaks.sha256.len() == 32 => {
-                let mut theirs = [0_u8; 32];
-                theirs.copy_from_slice(&peaks.sha256);
-                if theirs == hash {
-                    return Found::Same(path.clone());
-                }
-                if nearest.is_none() {
-                    nearest = Some(path.clone());
-                }
-            }
-            // ⚠ A file that will not read at all is not a near miss — it is a
-            // broken file, and reporting it as *"you have a different version"*
-            // would send a producer looking for a licence problem they do not
-            // have.
-            _ => {}
+        // ⚠ The hash alone, not the drawn shape: `data_sha256` is the same
+        // digest `scan` computes, without decoding a sample to throw it away.
+        let theirs = *hashed
+            .entry(path.clone())
+            .or_insert_with(|| wavelyne_explorer::peaks::data_sha256(path).ok().flatten());
+        // ⚠ A file that will not read at all is not a near miss — it is a
+        // broken file, and reporting it as *"you have a different version"*
+        // would send a producer looking for a licence problem they do not have.
+        let Some(theirs) = theirs else {
+            continue;
+        };
+        if theirs == hash {
+            return Found::Same(path.clone());
+        }
+        if nearest.is_none() {
+            nearest = Some(path.clone());
         }
     }
     nearest.map_or(Found::Absent, Found::Different)

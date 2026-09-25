@@ -29,6 +29,7 @@
 import { statSync } from 'node:fs';
 
 import { ROOT, cargoGraph, cargoLockNames, npmLockPackages, repoPath, walk } from './lib/files.mjs';
+import { reportByCategory } from './lib/gate.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The denylists
@@ -391,13 +392,5 @@ if (problems.length === 0) {
   process.exit(0);
 }
 
-process.stderr.write('\n');
-for (const category of Object.keys(CATEGORY_TITLES)) {
-  const found = problems.filter((p) => p.category === category);
-  if (found.length === 0) continue;
-  process.stderr.write(`${CATEGORY_TITLES[category]}\n`);
-  for (const problem of found) process.stderr.write(`  · ${problem.detail}\n`);
-  process.stderr.write('\n');
-}
-process.stderr.write(`denylist: ${problems.length} problem(s). The build stops here.\n`);
+reportByCategory('denylist', CATEGORY_TITLES, problems);
 process.exit(1);

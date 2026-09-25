@@ -65,6 +65,15 @@ pub enum ManifestError {
         /// Whether the file says an older reader may still show it.
         read_only_possible: bool,
     },
+    /// ⛔ **The project inside is damaged past repair** — CRPA14, RC review of
+    /// 2026-09-24.
+    ///
+    /// ⚠ Structural damage only — an entity under an id it does not carry, a
+    /// clip on a track that is not there, a count past its bound. A number out
+    /// of range is clamped instead and reported in [`Opened::repairs`]; see
+    /// `Project::repaired` for the rule.
+    #[error("this project is damaged and cannot be opened safely: {0}")]
+    Invalid(String),
 }
 
 /// How a manifest was opened.
@@ -92,16 +101,52 @@ pub struct Opened {
     /// written by a build with one extra field would lose it on the next save —
     /// silently, and permanently.
     pub unknown_keys: serde_json::Map<String, serde_json::Value>,
+    /// ⛔ **What was clamped, sorted or repaired on the way in**, one line each
+    /// — CRPA14, RC review of 2026-09-24.
+    ///
+    /// ▶ A file and a peer's snapshot used to reach the session with no check
+    /// at all. They now pass `Project::repaired`: structural damage refuses the
+    /// whole read ([`ManifestError::Invalid`]), and a value outside its range is
+    /// brought inside it and NAMED here, so the caller can tell the producer
+    /// what changed rather than their mix quietly sounding different. ⚠ Empty
+    /// for an honest file.
+    pub repairs: Vec<String>,
+    /// ⛔ **Every chunk besides the manifest, kept byte for byte** — CRPA20, RC
+    /// review of 2026-09-24.
+    ///
+    /// ▶ `ChunkKind` promised an unknown kind *"round-trips through a save
+    /// rather than vanishing"* (FR-010) and a save wrote the manifest alone, so
+    /// a chunk a newer Wavelyne wrote was gone after one save here. ⚠ Filled by
+    /// [`crate::file::from_bytes`]; a manifest read on its own — a snapshot —
+    /// has none. Hand it back to [`crate::file::to_bytes_keeping`].
+    pub chunks: Vec<super::KeptChunk>,
 }
 
 /// Turns a project into the bytes of a manifest chunk.
+///
+/// ⛔⛔ **WITHOUT ITS BATTLE** — S1, review of 2026-09-25 (item 3). ▶ A battle
+/// belongs to a room, and this is the FILE's manifest: a project saved
+/// mid-battle reopened into it, and every later room on it refused the other
+/// producers' clips in those bars. ⚠ The key is still written — as `null` —
+/// because the reader derives the keys this build owns from what it writes;
+/// [`write_shared`] keeps the battle, because a joiner mid-battle needs it.
 #[must_use]
 pub fn write(
     project: &Project,
     unknown_keys: &serde_json::Map<String, serde_json::Value>,
 ) -> Vec<u8> {
     let mut value = serde_json::to_value(project).unwrap_or(serde_json::Value::Null);
+    if let Some(object) = value.as_object_mut() {
+        object.insert("battle".to_owned(), serde_json::Value::Null);
+    }
+    manifest_bytes(value, unknown_keys)
+}
 
+/// ⛔ The bytes of a manifest, from the project's JSON and the keys to keep.
+fn manifest_bytes(
+    mut value: serde_json::Value,
+    unknown_keys: &serde_json::Map<String, serde_json::Value>,
+) -> Vec<u8> {
     if let Some(object) = value.as_object_mut() {
         // ⚠ `readableByOlder` is written by us for a future reader, and is not
         // part of `Project` — it is a statement about the *format*, not about
@@ -143,7 +188,12 @@ pub fn write(
 ///   the room into a carrier for content none of them can read.
 #[must_use]
 pub fn write_shared(project: &Project) -> Vec<u8> {
-    write(&project.shared(), &serde_json::Map::new())
+    // ⚠ Not `write`: a snapshot is how somebody joins a room mid-battle, and
+    // the battle is the one thing `write` leaves out.
+    manifest_bytes(
+        serde_json::to_value(project.shared()).unwrap_or(serde_json::Value::Null),
+        &serde_json::Map::new(),
+    )
 }
 
 /// Reads a manifest chunk.
@@ -206,11 +256,22 @@ fn parse(bytes: &[u8], openness: Openness) -> Result<Opened, ManifestError> {
     // clips that are. ⚠ Forgetting this is caught loudly rather than quietly:
     // the index takes part in `PartialEq`, so the round-trip test fails.
     project.reindex();
+    // ⛔⛔ **AND THEN CHECKED, AS AN OPERATION IS** — CRPA14, RC review of
+    // 2026-09-24. ▶ This was the whole of the check a file and a peer's snapshot
+    // got: a fader at +1000 dB, a lane point at 1000 (+60 dB on the audio
+    // thread) and a million unsorted tempo marks all opened. ⚠ Here, in the ONE
+    // reader, so `Session::adopt` and `Session::adopt_snapshot` both pass through
+    // it without either having to remember.
+    let (project, repairs) = project
+        .repaired()
+        .map_err(|error| ManifestError::Invalid(error.to_string()))?;
 
     Ok(Opened {
         project,
         openness,
         unknown_keys,
+        repairs,
+        chunks: Vec::new(),
     })
 }
 

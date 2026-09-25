@@ -20,15 +20,47 @@ import { useTranslation } from 'react-i18next';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { Moment } from '../../bindings/Moment';
+import type { SeamState } from '../../bindings/SeamState';
 import { callBackend, callBackendResult } from '../../lib/backend';
 import { refreshArrangement, useArrangement } from '../../state/arrangement';
 import { absorb } from '../../state/seam';
-import { undo } from '../../state/project';
+import { undoTo, useProject } from '../../state/project';
 import { stop } from '../../state/transport';
 import { hueOf } from './hueOf';
 
+/**
+ * ⚠ **Template scaffolding is nobody's.** A new project's tracks are committed
+ * as the nil author (`AuthorId::nil`), and colouring them by that id drew them
+ * as a person's work — item 20 of the RC review. They are drawn uncoloured.
+ */
+const NOBODY = '00000000-0000-0000-0000-000000000000';
+
 /** What a release is waiting for a producer to choose. */
 type Choice = 'none' | 'chosen';
+
+/**
+ * ⛔ **The live arrangement, held while the strip shows the past.** `null` when
+ * nothing is being scrubbed. ⚠ Boxed, because the live view itself may be
+ * `undefined` (no project yet) and that is still a view to put back.
+ */
+type Held = { current: { view: ArrangementView | undefined } | null };
+
+/**
+ * ⛔⛔ **CRB1 — PUTS THE LIVE ARRANGEMENT BACK, AND DOES NOT ASK `absorb` TO.**
+ *
+ * ▶ A scrub writes the replay straight into the store. *Return to now* used to
+ * re-read the live session and hand it to `absorb` — whose serial guard drops
+ * any answer not newer than the last one taken, and ⛔ **a scrub is not an
+ * edit**, so the live answer carried the very serial the window already held and
+ * was thrown away. The producer "returned" and went on looking at the past.
+ * ⚠ The re-read still happens after this — it is what brings in anything newer.
+ */
+function putBack(held: Held): void {
+  const saved = held.current;
+  if (saved === null) return;
+  held.current = null;
+  useArrangement.setState({ view: saved.view });
+}
 
 /**
  * ⛔⛔ **WHY THE READ HAS A STATE OF ITS OWN, AND IS NOT JUST `moments.length`.**
@@ -53,15 +85,24 @@ export function SessionRewind() {
   const [reading, setReading] = useState<Reading>('asking');
   const [at, setAt] = useState<number | null>(null);
   const [choice, setChoice] = useState<Choice>('none');
+  /** ⛔ Why the last action did not happen, said rather than swallowed. */
+  const [problem, setProblem] = useState<string | null>(null);
 
-  // ⚠ Re-read when the arrangement changes, so an edit made since the strip
-  // was opened appears in it without a second gesture.
-  const view = useArrangement((state) => state.view);
+  // ⛔⛔ **SB3 — RE-READ WHEN THE LOG MOVES, NOT WHEN THE VIEW DOES.** ▶ This
+  // depended on the arrangement view, and a scrub REPLACES the view: every step
+  // of a drag re-read the whole log, flipped the strip back to *"Reading…"* and
+  // unmounted the range input under the producer's pointer. ⚠ `summary` is
+  // replaced by `absorb` and by nothing a scrub does, so an edit made since the
+  // strip opened — this producer's or a peer's — still appears without a
+  // second gesture.
+  const summary = useProject((state) => state.summary);
 
   useEffect(() => {
     let alive = true;
     if (!open) return;
-    setReading('asking');
+    // ⚠ **No `setReading('asking')` here.** A refresh keeps the moments already
+    // drawn until the new ones land; only opening the strip starts from
+    // *"Reading…"* — see the toggle.
     void callBackend<Moment[]>('session_moments', {}).then((found) => {
       if (!alive) return;
       setMoments(found ?? []);
@@ -72,7 +113,31 @@ export function SessionRewind() {
     return () => {
       alive = false;
     };
-  }, [open, view]);
+  }, [open, summary]);
+
+  /** ⛔ The live arrangement while a scrub is showing the past — see [[putBack]]. */
+  const live = useRef<Held['current']>(null);
+  /** The replay this strip last put on screen, so its own write is not "live". */
+  const shown = useRef<ArrangementView | undefined>(undefined);
+
+  useEffect(() => {
+    const held: Held = live;
+    // ⚠ **A live edit that lands DURING a scrub** — a peer's, absorbed — is the
+    // arrangement *now*, so it replaces what will be put back. Anything else
+    // writing the view while the handle is in the past is the scrub itself.
+    const unsubscribe = useArrangement.subscribe((state, before) => {
+      if (held.current === null || state.view === before.view || state.view === shown.current) {
+        return;
+      }
+      held.current = { view: state.view };
+    });
+    return () => {
+      unsubscribe();
+      // ⛔ **And the strip going away mid-scrub puts it back too** — a region
+      // closed with the handle in the past must not leave the past on screen.
+      putBack(held);
+    };
+  }, []);
 
   /**
    * ⛔⛔ **WHICH REBUILD IS THE CURRENT ONE.**
@@ -95,23 +160,32 @@ export function SessionRewind() {
   /** ⛔ Rebuilds the arrangement behind the handle. A VIEW, not an edit. */
   const scrubTo = (lamport: number): void => {
     setAt(lamport);
+    setProblem(null);
+    // ⛔ CRB1: the live view is saved BEFORE the first replay lands on it.
+    live.current ??= { view: useArrangement.getState().view };
     const mine = ++ticket.current;
     void callBackend<ArrangementView>('session_rewind', { lamport }).then((rebuilt) => {
       // ⛔ A newer scrub has been asked for, so this answer is about a moment
       // the handle has already left.
       if (mine !== ticket.current) return;
-      if (rebuilt !== undefined) useArrangement.setState({ view: rebuilt });
+      if (rebuilt === undefined) return;
+      shown.current = rebuilt;
+      useArrangement.setState({ view: rebuilt });
     });
   };
 
   const returnToNow = (): void => {
     setAt(null);
     setChoice('none');
+    setProblem(null);
     // ⛔ **And it takes a ticket too.** *Return to now* is losable the same
     // way: a scrub still in flight would land after it and put the producer
     // back in the past they just left. ⚠ Claiming the ticket without using it
     // is what invalidates every outstanding scrub.
     ticket.current += 1;
+    shown.current = undefined;
+    // ⛔ CRB1: put the live view back ourselves — `absorb` drops the re-read.
+    putBack(live);
     void refreshArrangement();
   };
 
@@ -124,6 +198,9 @@ export function SessionRewind() {
           aria-expanded={false}
           data-testid="rewind-toggle"
           onClick={() => {
+            // ⚠ Opening is the one place the strip starts from *"Reading…"*; a
+            // refresh while open keeps what is drawn (SB3).
+            setReading('asking');
             setOpen(true);
           }}
         >
@@ -170,15 +247,27 @@ export function SessionRewind() {
               {t('history.returnToNow')}
             </button>
 
+            {/* ⛔⛔ **CRB10 — UNDO TO HERE, FOR REAL.** ▶ This ran ONE ordinary
+                undo whichever moment the handle was on, and was then disabled.
+                ⚠ `project_undo_to` undoes this producer's operations newer than
+                the moment, each an ordinary undo on the redo stack — § F-10's
+                *"a normal undo, redoable"* — and a peer's work in between stays,
+                because undo never reaches into somebody else's edits. */}
             <button
               type="button"
               className="wavelyne-roll-button"
               data-testid="rewind-undo"
               onClick={() => {
-                // ⚠ **An ordinary undo**, which is redoable — § F-10. Nothing
-                // here is a second way to change history.
-                void undo();
+                const target = at;
+                // ⚠ Back to now FIRST, then the undo's answer: the other order
+                // puts the pre-undo view back over it — see Branch below.
                 returnToNow();
+                void undoTo(target).then((refused) => {
+                  // ⛔ A refusal is said, never swallowed. `undefined` is no
+                  // engine: nothing left the page.
+                  if (refused === null) return;
+                  setProblem(refused ?? t('history.noEngine'));
+                });
               }}
             >
               {t('history.undoToHere')}
@@ -189,12 +278,25 @@ export function SessionRewind() {
               className="wavelyne-roll-button"
               data-testid="rewind-branch"
               onClick={() => {
-                void callBackendResult<Parameters<typeof absorb>[0]>('session_branch', {
+                setProblem(null);
+                void callBackendResult<SeamState>('session_branch', {
                   name: t('history.branchName', { lamport: at }),
                   lamport: at,
-                }).then(({ value }) => {
-                  absorb(value);
+                }).then(({ value, error }) => {
+                  // ⛔ CRB10: **a refused branch is said, and the handle stays
+                  // put.** It used to return to now either way, so a refusal
+                  // looked exactly like success. ⚠ `undefined` with no error
+                  // is no engine — nothing was branched then either.
+                  if (error !== undefined || value === undefined) {
+                    setProblem(
+                      t('history.branchFailed', { reason: error ?? t('history.noEngine') }),
+                    );
+                    return;
+                  }
+                  // ⚠ Back to now FIRST, then the branch's answer: the other
+                  // order would put the pre-branch view back over it.
                   returnToNow();
+                  absorb(value);
                 });
               }}
             >
@@ -205,6 +307,12 @@ export function SessionRewind() {
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
+
+      {problem !== null && (
+        <p className="wavelyne-region-empty" role="alert" data-testid="rewind-problem">
+          {problem}
+        </p>
+      )}
 
       {/* ⛔⛔ **THE FOUR STATES, EACH DRAWN AS ITSELF** — Build Philosophy §9.
           ▶ A scrubber over nothing is not a neutral thing to leave on screen:
@@ -266,7 +374,13 @@ export function SessionRewind() {
                 data-here={moment.lamport === at ? 'true' : 'false'}
                 // ⚠ Coloured by author, from the id itself: two peers get two
                 // colours without a table anybody has to keep in step.
-                style={{ '--rewind-hue': hueOf(moment.author) } as React.CSSProperties}
+                // ⚠ Template scaffolding is nobody's, so it gets no person's hue.
+                data-nobody={moment.author === NOBODY ? 'true' : undefined}
+                style={
+                  moment.author === NOBODY
+                    ? undefined
+                    : ({ '--rewind-hue': hueOf(moment.author) } as React.CSSProperties)
+                }
                 title={moment.kind}
               />
             ))}

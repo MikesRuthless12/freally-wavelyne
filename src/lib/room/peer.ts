@@ -116,9 +116,6 @@ export function effectiveStun(settings: {
   return settings.stun.length > 0 ? settings.stun : STUN_SERVERS;
 }
 
-/** ⚠ What a fresh install uses: the public list, and no relay. */
-export const DEFAULT_ICE: IceConfig = { stun: STUN_SERVERS, turn: null };
-
 /**
  * ⛔ **A new peer id.**
  *
@@ -819,7 +816,7 @@ export async function readCode(
  * the honest answer on a machine with no network and the half of the promise
  * that is easiest to leave out.
  */
-export function contactedIn(sdp: string, config: IceConfig = DEFAULT_ICE): string[] {
+export function contactedIn(sdp: string, config: IceConfig): string[] {
   for (const line of sdp.split(/\r?\n/)) {
     if (!line.startsWith('a=candidate:')) continue;
     if (!line.includes(' typ srflx')) continue;
@@ -841,7 +838,7 @@ export function contactedIn(sdp: string, config: IceConfig = DEFAULT_ICE): strin
  * for one fact, disagreeing about what a candidate line even is, in a file whose
  * sibling's header argues at length that exactly this must not exist.
  *
- * ▶ **The sidecar answers it now**: `diagnose(null, sdp, false)` returns
+ * ▶ **The sidecar answers it now**: `diagnose(null, sdp)` returns
  * `relaying` when a relay candidate came back, because that arm short-circuits
  * before the symmetric-NAT test. One parser, with `a_relay_candidate_says_the_
  * relay_is_working` in front of it.

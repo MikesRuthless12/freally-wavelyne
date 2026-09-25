@@ -21,7 +21,7 @@ use wavelyne_project::automation::{
     AutomationLane, AutomationMode, AutomationPoint, AutomationTarget,
 };
 use wavelyne_project::id::{ClipId, MidiSourceId, NoteId};
-use wavelyne_project::op::{Edit, OpKind};
+use wavelyne_project::op::{Edit, NoteField, OpKind, Target, Value};
 use wavelyne_project::project::{Project, Scale, ScaleKind};
 use wavelyne_project::source::Note;
 use wavelyne_project::timeline::{signature_at, ticks_per_bar};
@@ -233,6 +233,15 @@ pub struct EditorView {
     /// How much of the source the clip plays.
     #[ts(type = "number")]
     pub window_length_ticks: u64,
+    /// ⛔⛔ **WHERE THE CLIP SITS ON THE TIMELINE** — CRA3.
+    ///
+    /// ▶ Everything else here is in the SOURCE's ticks, but a track's automation
+    /// is in the TIMELINE's. The panel under the roll drew and committed lane
+    /// points on the source axis, so a clip at bar 9 put its point at bar 1.
+    /// ⚠ With this and [`Self::window_start_tick`], source tick `s` is timeline
+    /// tick `clip_start_tick + s − window_start_tick`, both ways.
+    #[ts(type = "number")]
+    pub clip_start_tick: u64,
     /// Ticks per quarter note, so the roll can draw a grid.
     pub ppq: u32,
     /// The session's scale, for highlighting and folding.
@@ -564,6 +573,30 @@ pub enum EditorEdit {
         /// How far along to put the copies. ⚠ Zero is *in place*.
         #[ts(type = "number")]
         offset_ticks: i64,
+        /// ⛔⛔ **THE PITCH EACH COPY LANDS ON, BY THE NOTE IT IS A COPY OF** —
+        /// CRA4.
+        ///
+        /// ▶ A diagonal `Ctrl`/`Alt`-drag was a duplicate and then a transpose
+        /// of the copies: two operations, two presses of undo, and a first
+        /// press that left the copies sitting on top of the originals. ⚠ Per
+        /// note rather than one offset, because in a roll folded to a scale a
+        /// row is not a semitone. A note with no entry keeps its pitch.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        pitches: Option<Vec<NotePitch>>,
+    },
+    /// ⛔⛔ **CHANGES HOW LONG NOTES ARE — AND, FOR THE LEFT EDGE, WHERE THEY
+    /// START** — IB1.
+    ///
+    /// ▶ `EditorEdit` had no edit that set a length, so dragging a note's end
+    /// in the roll could not change it, and dragging its start re-timed the
+    /// whole note instead of moving one edge. ⚠ One operation, one press of
+    /// undo, however many notes the edge-drag carried.
+    SetNoteLengths {
+        /// Which pattern.
+        source: String,
+        /// What each one's length — and, from the left edge, start — is now.
+        lengths: Vec<NoteLength>,
     },
     /// ⛔ **Writes one controller lane, whole** — FR-021's *CC lanes*.
     ///
@@ -623,6 +656,33 @@ pub struct NoteMove {
     /// Where it starts now.
     #[ts(type = "number")]
     pub start_tick: u64,
+    /// ⛔ **Its pitch now, when the drag was diagonal** — CRA15.
+    ///
+    /// ▶ A diagonal drag was `moveNotes` then `transposeNotes`: two operations,
+    /// and the first press of undo left the notes at the new time on the old
+    /// pitch — a state the producer never made. ⚠ `None` leaves the pitch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub pitch: Option<u8>,
+}
+
+/// ⛔ **What one note's length becomes, and where it starts when the LEFT edge
+/// was dragged** — IB1.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct NoteLength {
+    /// Which note.
+    pub note: String,
+    /// How long it lasts now. ⚠ At least one tick — see the arm.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// ⛔ **Where it starts now, for a drag of the START edge.** ⚠ `None` keeps
+    /// the start — the end edge's drag. With it, the caller keeps the END where
+    /// it was by sending `old end − new start` as the length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub start_tick: Option<u64>,
 }
 
 /// What one note's pitch becomes.
@@ -705,6 +765,15 @@ pub struct AudioEditorView {
     /// Where in the source it begins, in FRAMES.
     #[ts(type = "number")]
     pub source_start_frame: u64,
+    /// ⛔⛔ **HOW FAR A TRIM HAS ALREADY MOVED THE CLIP'S WINDOW** — IB3,
+    /// `content_offset_ticks`.
+    ///
+    /// ▶ A trim from this panel has to ADD to the offset an earlier trim left,
+    /// or the audio slides. The page read it off the arrangement's loaded clips,
+    /// which a detached window or a far-scrolled arrangement does not have — so
+    /// it fell back to zero and the trim threw the earlier one away.
+    #[ts(type = "number")]
+    pub content_offset_ticks: u64,
     /// How many frames the source has.
     #[ts(type = "number")]
     pub source_frames: u64,
@@ -954,7 +1023,7 @@ pub fn audio_view(
     clip: &str,
     session_rate: u32,
 ) -> Result<AudioEditorView, EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     let found = project
         .clip(id)
         .ok_or_else(|| "there is no such clip".to_owned())?;
@@ -998,6 +1067,8 @@ pub fn audio_view(
         // the head of the take and heard it too, on the clip that is supposed
         // to be the TAIL.
         source_start_frame: crate::clipwindow::source_start_of(project, found, source.sample_rate),
+        // ⛔ IB3 — what a trim from this panel adds to rather than replaces.
+        content_offset_ticks: found.content_offset_ticks,
         // ⛔ **Whether the material repeats** — `loop_enabled`, which nothing
         // could set until TASK-063A's neighbourhood. The arrangement has drawn
         // the repeat marks since Phase 4.
@@ -1055,6 +1126,15 @@ pub fn audio_view(
 /// finely enough makes the two the same curve, which is what makes *Detach*
 /// safe. ⚠ 128 across a stamp is far finer than a fader can be heard moving.
 const DETACH_POINTS: usize = 128;
+
+/// The clip this identifier names. ⛔ Garbage is an error, never a nil id.
+///
+/// ⚠ **One parser and one message for the editor.** The wording is the
+/// editor's own — `arrangement::clip_id` says *"clip id"* — and was kept as it
+/// was, because a refusal is text the page shows.
+fn parse_clip(text: &str) -> Result<ClipId, EditError> {
+    ClipId::parse(text).ok_or_else(|| "that is not a clip identifier".to_owned())
+}
 
 /// The track this identifier names, if the project has it.
 ///
@@ -1121,7 +1201,7 @@ pub fn audio_gesture(
         ),
     };
 
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     ops::edit_audio_clip(project, id, change)
         .ok_or_else(|| "that clip holds notes, not audio".to_owned())
 }
@@ -1146,7 +1226,7 @@ fn repeat_gesture(
     clip: &str,
     on: bool,
 ) -> Result<(OpKind, Vec<Edit>), EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     if project.clip(id).is_none() {
         return Err("there is no such clip".to_owned());
     }
@@ -1172,7 +1252,7 @@ fn silence_gesture(
     from_tick: u64,
     to_tick: u64,
 ) -> Result<(OpKind, Vec<Edit>), EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     let found = project
         .clip(id)
         .ok_or_else(|| "there is no such clip".to_owned())?;
@@ -1182,12 +1262,21 @@ fn silence_gesture(
 
     // ⚠ A point ONE tick outside the span each side, so the silence has an
     // edge rather than a slope across the rest of the clip.
-    let edges = [
-        (from_tick.saturating_sub(1), 1.0_f32),
-        (from_tick, 0.0),
-        (to_tick, 0.0),
-        (to_tick.saturating_add(1), 1.0),
-    ];
+    //
+    // ⛔⛔ CRAPP9 — **AND THE EDGE HOLDS WHAT THE ENVELOPE WAS THERE, NOT UNITY.**
+    // ▶ Both outer points were written at 1.0, so silencing a word in a take
+    // whose envelope sat at 0.3 ramped the neighbourhood up to full level: a
+    // +10 dB swell into and out of every silence. ⚠ Read from the envelope as it
+    // was, before any of its points in the span are dropped below.
+    let before = envelope_at(&found.gain_points, from_tick.saturating_sub(1));
+    let after = envelope_at(&found.gain_points, to_tick.saturating_add(1));
+    let mut edges = vec![(from_tick, 0.0_f32), (to_tick, 0.0)];
+    // ⚠ A span from tick 0 has no "before": an edge point there would sit on the
+    // same tick as the silence and hold the first frame at its old level.
+    if from_tick > 0 {
+        edges.insert(0, (from_tick - 1, before));
+    }
+    edges.push((to_tick.saturating_add(1), after));
 
     let mut points: Vec<wavelyne_project::clip::GainPoint> = found
         .gain_points
@@ -1203,6 +1292,36 @@ fn silence_gesture(
         .ok_or_else(|| "that clip holds notes, not audio".to_owned())
 }
 
+/// ⛔ **The envelope's gain at a tick into the clip** — CRAPP9.
+///
+/// ⚠ **The renderer's rule, in the clip's own ticks**: linear between points,
+/// flat outside them, and an empty envelope is unity. `playback::envelope_at`
+/// answers the same question in frames, after the tempo map; within one
+/// segment the two agree, and the only place this is asked is the two ticks
+/// either side of a silence.
+fn envelope_at(points: &[wavelyne_project::clip::GainPoint], at: u64) -> f32 {
+    let Some(first) = points.first() else {
+        return 1.0;
+    };
+    if at <= first.tick {
+        return first.gain;
+    }
+    let mut previous = *first;
+    for point in points.iter().skip(1) {
+        if at <= point.tick {
+            let span = point.tick.saturating_sub(previous.tick);
+            if span == 0 {
+                return point.gain;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let progress = (at - previous.tick) as f32 / span as f32;
+            return previous.gain + (point.gain - previous.gain) * progress;
+        }
+        previous = *point;
+    }
+    previous.gain
+}
+
 /// ⛔ **Measures the file's mean and stores it**, or puts it back to zero.
 ///
 /// ⛔ **The measurement happens HERE, once, when the producer presses the
@@ -1215,7 +1334,7 @@ fn silence_gesture(
 /// Names what was not there — a clip with no samples on this machine included,
 /// because a removal that silently did nothing would be worse than a refusal.
 fn dc_gesture(project: &Project, clip: &str, on: bool) -> Result<(OpKind, Vec<Edit>), EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
 
     let offset = if on {
         let found = project
@@ -1304,22 +1423,26 @@ pub const MAX_SCAN_FRAMES: u64 = 28_800_000;
 /// # Errors
 /// Names what was not there, in the producer's words.
 pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     let found = project
         .clip(id)
         .ok_or_else(|| "there is no such clip".to_owned())?;
-    let ClipContent::Audio {
-        source_id,
-        source_start_frame,
-        ..
-    } = found.content
-    else {
+    let ClipContent::Audio { source_id, .. } = found.content else {
         return Err("that clip holds notes, not audio".to_owned());
     };
-    let path = project
+    let source = project
         .audio_source(source_id)
-        .and_then(|source| source.path.clone())
         .ok_or_else(|| "that recording is not where it was".to_owned())?;
+    let path = source
+        .path
+        .clone()
+        .ok_or_else(|| "that recording is not where it was".to_owned())?;
+    // ⛔⛔ IA4 — **`source_start_of`, NOT the bare field**, exactly as
+    // `audio_view` draws the waveform. A split, a cut or a trim from the left
+    // moves `content_offset_ticks` and leaves `source_start_frame` alone, so
+    // the bare field scanned the head of the take for the clip that is its
+    // TAIL — markers over hits the producer cut away. See `clipwindow`.
+    let source_start_frame = crate::clipwindow::source_start_of(project, found, source.sample_rate);
 
     let mut open = Source::open(PathBuf::from(&path))
         .map_err(|_| "that recording could not be read".to_owned())?;
@@ -1327,7 +1450,33 @@ pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> 
     if channels == 0 {
         return Err("that recording has no channels".to_owned());
     }
-    let available = open.frames().saturating_sub(source_start_frame);
+    // ⛔⛔ Review of 2026-09-25 (item 7) — **TO THE END OF THE CLIP, NOT OF THE
+    // FILE.** `frames − source_start_frame` is everything after the clip's
+    // start, so the HEAD of a split answered with the tail's hits too — markers
+    // past its own end — and a short clip over a long take read up to
+    // `MAX_SCAN_FRAMES` it does not play. ⚠ The clip's length in SOURCE frames:
+    // its span on the timeline at the file's rate, times the rate it plays the
+    // file at (`repitch_rate`), which is how `source_start_of` measures a trim.
+    let clip_frames = {
+        let span = crate::clipwindow::frames_between(
+            project,
+            found.start_tick,
+            found.start_tick.saturating_add(found.length_ticks),
+            source.sample_rate,
+        );
+        let ratio = crate::clipwindow::repitch_rate(project, found, source.sample_rate);
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let played = (span as f64 * ratio).ceil() as u64;
+        played
+    };
+    let available = open
+        .frames()
+        .saturating_sub(source_start_frame)
+        .min(clip_frames);
     let frames = available.min(MAX_SCAN_FRAMES);
     let Ok(wanted) = usize::try_from(frames) else {
         return Err("that recording is longer than this machine can hold".to_owned());
@@ -1803,12 +1952,16 @@ pub fn audition(project: &Project, clip: &str, note: &str) -> Option<Auditioned>
 /// the notes it did. The caller turns those into edits — **one gesture per
 /// press**, however many patterns it touched.
 ///
+/// ⚠ `track` is [`track_of_source`]'s answer for `id`, asked by the caller so a
+/// selection of many patterns can ask for all of them in one walk.
+///
 /// # Errors
 /// Names the pattern, the note or the argument that was not usable.
 fn transformed(
     project: &Project,
     author: AuthorId,
     id: MidiSourceId,
+    track: Option<wavelyne_project::TrackId>,
     notes: &[String],
     transform: &NoteTransform,
 ) -> Result<(Vec<NoteId>, Vec<Note>), EditError> {
@@ -1929,7 +2082,6 @@ fn transformed(
     // ⚠ A note whose pitch the tool did not touch is left exactly as it was,
     // whatever the lock says — the lock is about what a producer WRITES, not a
     // licence to rewrite what is already there.
-    let track = track_of_source(project, id);
     let before: std::collections::BTreeMap<NoteId, u8> =
         wanted.iter().map(|note| (note.id, note.pitch)).collect();
     let made: Vec<Note> = made
@@ -1972,7 +2124,7 @@ pub fn view(
     clip: &str,
     ghost_of: &GhostSource,
 ) -> Result<EditorView, EditError> {
-    let id = ClipId::parse(clip).ok_or_else(|| "that is not a clip identifier".to_owned())?;
+    let id = parse_clip(clip)?;
     let found = project
         .clip(id)
         .ok_or_else(|| "there is no such clip".to_owned())?;
@@ -2027,6 +2179,8 @@ pub fn view(
         length_ticks: pattern.length_ticks,
         window_start_tick: found.content_offset_ticks,
         window_length_ticks: found.length_ticks,
+        // ⛔ CRA3 — the one number that turns a source tick into a timeline one.
+        clip_start_tick: found.start_tick,
         looping: found.loop_enabled,
         ppq: project.ppq(),
         scale: project.settings().scale,
@@ -2146,7 +2300,8 @@ pub fn gesture(
             transform,
         } => {
             let id = pattern_id(source)?;
-            let (gone, made) = transformed(project, author, id, notes, transform)?;
+            let track = track_of_source(project, id);
+            let (gone, made) = transformed(project, author, id, track, notes, transform)?;
             Ok(ops::replace_notes(id, &gone, made))
         }
 
@@ -2182,8 +2337,7 @@ pub fn gesture(
             // is a real cost for nothing. ⚠ That is what the gate asserts.
             let mut unique: Vec<MidiSourceId> = Vec::new();
             for named in clips {
-                let clip = ClipId::parse(named)
-                    .ok_or_else(|| "that is not a clip identifier".to_owned())?;
+                let clip = parse_clip(named)?;
                 // ⚠ **A clip that has gone, or that holds audio, is SKIPPED.**
                 // ▶ A marquee over a mixed selection means the MIDI ones;
                 // refusing the gesture would make a producer undo their own
@@ -2202,6 +2356,11 @@ pub fn gesture(
                 return Err("none of those clips hold notes".to_owned());
             }
 
+            // ⚠ **Every pattern's track in ONE walk over the clips**, not one
+            // walk per pattern — see `lock_tracks`.
+            let asked: std::collections::BTreeSet<MidiSourceId> = unique.iter().copied().collect();
+            let locks = lock_tracks(project, |source| asked.contains(&source));
+
             let mut edits: Vec<Edit> = Vec::new();
             for id in unique {
                 // ⚠ **An empty note list per pattern**, always: a selection of
@@ -2214,7 +2373,9 @@ pub fn gesture(
                 // — a MIDI clip drawn and not yet written into, which is an
                 // ordinary thing to have — used to refuse all eight, with a
                 // message naming neither the clip nor the seven that were fine.
-                let Ok((gone, made)) = transformed(project, author, id, &[], transform) else {
+                let track = locks.get(&id).copied();
+                let Ok((gone, made)) = transformed(project, author, id, track, &[], transform)
+                else {
                     continue;
                 };
                 // ⛔ **The bound is on the EDITS, not on the pattern count.**
@@ -2377,7 +2538,60 @@ pub fn gesture(
                 .iter()
                 .map(|landing| Ok((note_id(&landing.note)?, landing.start_tick)))
                 .collect::<Result<Vec<_>, EditError>>()?;
-            Ok(ops::move_notes(id, &landings))
+            let (kind, mut edits) = ops::move_notes(id, &landings);
+            // ⛔⛔ CRA15 — **a diagonal drag is ONE operation.** The pitches ride
+            // in the same gesture as the starts, through the same scale lock
+            // `TransposeNotes` applies, so one press of undo puts both back.
+            if moves.iter().any(|landing| landing.pitch.is_some()) {
+                let locked = track_of_source(project, id);
+                let pitches = moves
+                    .iter()
+                    .filter_map(|landing| landing.pitch.map(|pitch| (&landing.note, pitch)))
+                    .map(|(note, pitch)| {
+                        let pitch = pitch.min(127);
+                        Ok((
+                            note_id(note)?,
+                            locked.map_or(pitch, |on| project.in_key(on, pitch)),
+                        ))
+                    })
+                    .collect::<Result<Vec<_>, EditError>>()?;
+                edits.extend(ops::transpose_notes(id, &pitches).1);
+            }
+            Ok((kind, edits))
+        }
+
+        EditorEdit::SetNoteLengths { source, lengths } => {
+            let id = pattern_id(source)?;
+            if lengths.is_empty() {
+                return Err("there are no notes to resize".to_owned());
+            }
+            let mut edits = Vec::with_capacity(lengths.len() * 2);
+            for each in lengths {
+                let note = note_id(&each.note)?;
+                // ⚠ The start first, so the whole note — new start, new length —
+                // is what `check_note` sees on the second edit.
+                if let Some(start) = each.start_tick {
+                    edits.push(ops::edit(
+                        Target::NoteField {
+                            source: id,
+                            id: note,
+                            field: NoteField::StartTick,
+                        },
+                        Value::Ticks(start),
+                    ));
+                }
+                edits.push(ops::edit(
+                    Target::NoteField {
+                        source: id,
+                        id: note,
+                        field: NoteField::LengthTicks,
+                    },
+                    // ⚠ Never zero: the model refuses a zero-length note, and an
+                    // edge dragged past its other edge asked for the shortest.
+                    Value::Ticks(each.length_ticks.max(1)),
+                ));
+            }
+            Ok((OpKind::EditNotes, edits))
         }
 
         EditorEdit::TransposeNotes { source, pitches } => {
@@ -2430,6 +2644,7 @@ pub fn gesture(
             source,
             notes,
             offset_ticks,
+            pitches,
         } => {
             let id = pattern_id(source)?;
             let pattern = project
@@ -2439,6 +2654,12 @@ pub fn gesture(
             // duplicated note as one of the doors the lock catches, and this
             // arm did not ask — a claim asserted in prose and tested nowhere.
             let locked = track_of_source(project, id);
+            // ⛔ CRA4 — where each copy lands in pitch, by the note it copies.
+            let landed: std::collections::HashMap<NoteId, u8> = pitches
+                .iter()
+                .flatten()
+                .map(|each| Ok((note_id(&each.note)?, each.pitch.min(127))))
+                .collect::<Result<_, EditError>>()?;
             let made = note_ids(notes)?
                 .iter()
                 .map(|each| {
@@ -2461,7 +2682,10 @@ pub fn gesture(
                         // ⚠ Never before the start of the source, which the
                         // model refuses.
                         start_tick: u64::try_from(start.max(0)).unwrap_or(0),
-                        pitch: locked.map_or(note.pitch, |on| project.in_key(on, note.pitch)),
+                        pitch: {
+                            let pitch = landed.get(each).copied().unwrap_or(note.pitch);
+                            locked.map_or(pitch, |on| project.in_key(on, pitch))
+                        },
                         // ⛔ **Everything else, by construction.** See the arm's
                         // documentation for why this is not a field list.
                         ..note.clone()
@@ -2553,35 +2777,54 @@ pub fn gesture(
 /// ⚠ `None` when nothing plays the pattern yet — a source with no placement, so
 /// there is no track to ask and nothing to lock against.
 fn track_of_source(project: &Project, source: MidiSourceId) -> Option<wavelyne_project::TrackId> {
+    lock_tracks(project, |each| each == source)
+        .get(&source)
+        .copied()
+}
+
+/// ⛔ **[`track_of_source`] for every pattern `wanted` accepts, in one walk.**
+///
+/// ⚠ A pattern nothing plays has no entry — the `None` above.
+fn lock_tracks(
+    project: &Project,
+    wanted: impl Fn(MidiSourceId) -> bool,
+) -> std::collections::BTreeMap<MidiSourceId, wavelyne_project::TrackId> {
     // ⛔⛔ **NOTHING TO ASK WHEN THE LOCK IS OFF, AND THAT IS ALMOST ALWAYS.**
     //
     // ▶ This walks every track and materialises a `Vec<&Clip>` per track. On
     // FR-013's project — 400 000 clips over 200 tracks — that is two hundred
     // allocations and four hundred thousand lookups, and it ran **once per
-    // drawn note**, once per drag, and once per pattern inside `TransformMany`
-    // (up to 256 of them in one press).
+    // drawn note**, once per drag, and — until `TransformMany` asked for all of
+    // its patterns at once — once per pattern there (up to 256 in one press).
     //
     // ⚠ **And the answer was then thrown away**, because `Project::in_key`
     // returns the pitch unchanged on its first line when `scale_lock` is false —
     // the default for every project and every `.wavelyne` ever saved. ⛔ The
-    // early-out is behaviour-identical: `None` means *do not snap*, which is
+    // early-out is behaviour-identical: no entry means *do not snap*, which is
     // exactly what the lock being off means.
     if !project.settings().scale_lock {
-        return None;
+        return std::collections::BTreeMap::new();
     }
-    let mut found = None;
+    // ⚠ The first track that plays each pattern, and whether it is a kit.
+    let mut found: std::collections::BTreeMap<MidiSourceId, (wavelyne_project::TrackId, bool)> =
+        std::collections::BTreeMap::new();
     for track in project.tracks() {
         for clip in project.clips_on(track.id) {
-            if clip.content.midi_source() == Some(source) {
-                // ⛔ A kit wins outright — see the note above.
-                if track.drum_kit {
-                    return Some(track.id);
-                }
-                found = found.or(Some(track.id));
+            let Some(source) = clip.content.midi_source().filter(|each| wanted(*each)) else {
+                continue;
+            };
+            let held = found.entry(source).or_insert((track.id, track.drum_kit));
+            // ⛔ A kit wins outright — see `track_of_source` — and the first
+            // kit is the one that wins.
+            if track.drum_kit && !held.1 {
+                *held = (track.id, true);
             }
         }
     }
     found
+        .into_iter()
+        .map(|(source, (track, _))| (source, track))
+        .collect()
 }
 
 /// ⛔ **A pattern's own contribution to a seed** — see the `Humanize` arm.

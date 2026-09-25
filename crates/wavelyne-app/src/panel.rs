@@ -55,7 +55,7 @@
 //! `locales.test.ts` (the other seventeen match English and none is silently
 //! still English). The middle one is what stops the chain being a circle.
 
-use wavelyne_dsp::device::{ParamSpec, Taper, Unit};
+use wavelyne_dsp::device::{DeviceSpec, ParamSpec, Taper, Unit};
 use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{Device, DeviceKind, Track};
 use serde::{Deserialize, Serialize};
@@ -337,16 +337,31 @@ impl ArmedPanel {
     /// not have — both are states the row simply draws nothing for.
     #[must_use]
     pub fn build(track: &Track, device: &Device, sample_rate: u32) -> Option<Self> {
+        Self::of(track.id, track.gain_db, track.pan, device, sample_rate)
+    }
+
+    /// ⛔ **The same, from the three numbers it reads off the track** — SP4.
+    ///
+    /// ⚠ So a caller holding the session lock can copy those out, drop the
+    /// lock, and build the panel after — building one can build a device.
+    #[must_use]
+    pub fn of(
+        track: wavelyne_project::TrackId,
+        gain_db: f32,
+        pan: f32,
+        device: &Device,
+        sample_rate: u32,
+    ) -> Option<Self> {
         let panel = device_panel(device, sample_rate)?;
         Some(Self {
-            track: track.id.to_string(),
+            track: track.to_string(),
             device: device.id.to_string(),
             panel,
             pitch_mod: pitch_mod_of(device),
             // ⚠ The TRACK's own level and pan, so the rack's Gain and Pan are a
             // view over the mixer strip rather than a second pair that drifts.
-            gain_db: track.gain_db,
-            pan: track.pan,
+            gain_db,
+            pan,
         })
     }
 }
@@ -366,29 +381,163 @@ fn pitch_mod_of(device: &Device) -> bool {
     }
 }
 
+/// ⛔⛔ **THE SPEC A STOCK DEVICE IS BUILT FROM — THE FACTORY LIBRARY'S TOO.**
+///
+/// ▶ IA5 / SP4. `registry::find` knows the 75 device specs; the 1,648 factory
+/// instruments are not among them — `registry::build` resolves `factory.cello`
+/// through `secretarium::find` onto **`Crucible`'s** spec with a patch
+/// installed. ⛔ `device_panel` asked `find` alone, so every factory instrument
+/// had no panel and the macro row above the keyboard (`ArmedPanel`) was `None`
+/// for all of them.
+///
+/// ⚠ The read-only half of the two-step `registry::build` makes, in the same
+/// order: the roster first, then the factory library.
+#[must_use]
+pub fn spec_of(type_id: &str) -> Option<&'static DeviceSpec> {
+    wavelyne_dsp::registry::find(type_id).or_else(|| {
+        wavelyne_dsp::secretarium::find(type_id)
+            .and_then(|_| wavelyne_dsp::registry::find("crucible"))
+    })
+}
+
+/// ⛔⛔ **EVERY CONTROL'S VALUE ON A FRESHLY BUILT DEVICE** — CRAPP5 / IA5.
+///
+/// ▶ **A factory instrument is not at its spec's defaults.** `Crucible::factory`
+/// sets the Engine selector to the patch's own engine — a Cello is `Bowed`, not
+/// `Wavetable` — and the patch is only installed while that selector still
+/// agrees with it. ⛔ A Cello added with EMPTY params had its first knob turn
+/// `resize` the list with zeros, which wrote Engine = 0: the Cello became a
+/// default Wavetable, and undo put back only the one knob it had turned.
+///
+/// ⚠ **Answered from the spec and the catalogue, never by building one.** A
+/// `Crucible` costs about 1.6 s to prime; the answer is the spec's defaults
+/// with the Engine selector at the instrument's engine, which is exactly what
+/// `Crucible::factory` writes. `defaults_are_what_a_built_device_holds` below
+/// builds real ones and holds the two together.
+#[must_use]
+pub fn defaults_of(type_id: &str) -> Vec<f64> {
+    let Some(spec) = spec_of(type_id) else {
+        return Vec::new();
+    };
+    let mut values = spec.defaults();
+    if let Some(instrument) = wavelyne_dsp::secretarium::find(type_id) {
+        // ⚠ By the selector's own labels, which are `EngineKind::name` in
+        // `EngineKind::ALL`'s order — `registry::ENGINE_NAMES` says so.
+        let engine = instrument.engine.name();
+        let selector = spec.params.iter().position(|param| param.id == "engine");
+        let choice = selector.and_then(|at| {
+            spec.params[at]
+                .choices
+                .iter()
+                .position(|label| *label == engine)
+                .map(|choice| (at, choice))
+        });
+        if let Some((at, choice)) = choice {
+            #[allow(clippy::cast_precision_loss)]
+            {
+                values[at] = choice as f64;
+            }
+        }
+    }
+    values
+}
+
+/// ⛔⛔ **ONE KNOB OF ONE DEVICE, AS A GESTURE — SAFE ON A DEVICE WHOSE
+/// PARAMS WERE NEVER WRITTEN** — CRAPP5 / IA5, for projects saved before it.
+///
+/// ▶ `chain::set_param` grows a short list with ZEROS up to the knob, and the
+/// model cannot know a device's defaults. On a factory instrument added before
+/// `stock_defaults` seeded its values, the first turn of any knob therefore
+/// wrote Engine = 0 — the Cello became a Wavetable — and undo put back only the
+/// knob it turned.
+///
+/// ⚠ **So a short list is completed ONCE**, with what a freshly built device
+/// holds (`defaults_of`), and every later turn is the small `DeviceParam` edit,
+/// because the list is then full.
+///
+/// ⛔⛔ **On THAT DEVICE, and as the same undo step as the drag** — review of
+/// 2026-09-25 (R3, item 3). ▶ The completion was a whole-TRACK write
+/// (`chain::set_params` → `EditTrack`): the first knob drag was two undo steps,
+/// the first to a value nobody chose, and in a room that whole-track snapshot
+/// overwrote a peer's concurrent rename or device edit by last-writer-wins.
+/// ⚠ `chain::set_param_completing` writes the device's list
+/// (`Target::DeviceParams`) and the knob in one `EditDeviceParam`, and the
+/// drag's later frames coalesce into it.
+#[must_use]
+pub fn set_param(
+    track: &Track,
+    device: DeviceId,
+    index: usize,
+    value: f64,
+) -> Option<wavelyne_project::ops::Gesture> {
+    let held = track.chain.devices.iter().find(|each| each.id == device)?;
+    if let DeviceKind::Stock { type_id } = &held.kind {
+        let fresh = defaults_of(type_id);
+        if held.params.len() < fresh.len() && index < fresh.len() {
+            return wavelyne_project::chain::set_param_completing(
+                track, device, fresh, index, value,
+            );
+        }
+    }
+    wavelyne_project::chain::set_param(track, device, index, value)
+}
+
+/// ⛔⛔ **WHETHER THIS PANEL NEEDS A DEVICE BUILT TO DRAW IT** — SP4.
+///
+/// ▶ `device_panel` built a whole device on every knob move, under the session
+/// lock — for a factory instrument that is a primed `Crucible`, about 1.6 s, per
+/// pointermove. ⚠ **An INSTRUMENT that declares no picture skips the build**:
+/// its panel is its controls, which come from the spec, and no instrument
+/// reports a curve, a reduction, a correlation or a note count. Every effect and
+/// note device is still built — a build costs them microseconds, and some report
+/// a trace their `Face` does not name (`stance`'s correlation, for one).
+///
+/// ⛔ Pinned by `skipping_the_build_changes_no_panel`, which builds every device
+/// in the roster and asserts that where this says *no*, a build would have
+/// added nothing.
+fn needs_a_build(spec: &DeviceSpec) -> bool {
+    spec.domain != wavelyne_dsp::device::Domain::Instrument
+        || spec.face.visual != wavelyne_dsp::face::Visual::None
+}
+
 /// ⛔ **The panel for one device in a chain**, or `None`.
 ///
 /// ⚠ `None` for a hosted plugin — those open their own window through
 /// `device_open_editor` — and for a stock device this build does not have,
 /// which the rack already draws as a named placeholder.
+///
+/// ⛔ **May build a device, so never call it holding the session lock** — SP4.
+/// Clone the device out first.
 #[must_use]
 pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView> {
+    panel_of(device, sample_rate, false)
+}
+
+/// [`device_panel`], with the build forced for the gate that holds
+/// [`needs_a_build`] to its word.
+fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<DevicePanelView> {
     let DeviceKind::Stock { type_id } = &device.kind else {
         return None;
     };
-    let spec = wavelyne_dsp::registry::find(type_id)?;
+    let spec = spec_of(type_id)?;
     if spec.params.is_empty() {
         return None;
     }
+    // ⚠ A device whose parameters were never written — one added before Phase 7,
+    // or a factory instrument added before CRAPP5 — reads what a freshly built
+    // one holds, which is what a device a producer has not touched actually is.
+    let fresh = defaults_of(type_id);
     let params = spec
         .params
         .iter()
         .enumerate()
         .map(|(index, param)| {
-            // ⚠ A device whose parameters were never written — one added before
-            // Phase 7 — reads its defaults, which is what a device a producer
-            // has not touched actually is.
-            let value = device.params.get(index).copied().unwrap_or(param.default);
+            let value = device
+                .params
+                .get(index)
+                .or_else(|| fresh.get(index))
+                .copied()
+                .unwrap_or(param.default);
             panel_param(param, value)
         })
         .collect();
@@ -417,10 +566,16 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     let mut correlation = None;
     let mut moved_notes = None;
     let mut voice_overflow = None;
-    if let Some(mut built) = wavelyne_dsp::registry::build(type_id, rate, 512) {
-        for (index, value) in device.params.iter().enumerate() {
-            built.set_param(index, *value);
-        }
+    // ⛔ SP4 — only when something on the panel is measured. See `needs_a_build`.
+    let built = if always_build || needs_a_build(spec) {
+        // ⚠ `build_with`, so the saved values are SETTLED before the device is
+        // asked anything — a curve read mid-glide is a curve of the defaults.
+        let saved: Vec<(usize, f64)> = device.params.iter().copied().enumerate().collect();
+        wavelyne_dsp::registry::build_with(type_id, &saved, rate, 512)
+    } else {
+        None
+    };
+    if let Some(mut built) = built {
         if built.curve_db_at(1_000.0).is_some() {
             curve = (0..wavelyne_dsp::fft::AXIS_POINTS)
                 .filter_map(|index| {
@@ -461,8 +616,13 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
         // ⛔ **The device's own declaration** — TASK-101. The panel draws the
         // picture this names; it does not decide one from the category.
         face: spec.face,
-        name: spec.name.to_owned(),
-        what_it_is: spec.what_it_is.to_owned(),
+        // ⚠ A factory instrument is `Cello`, not `Modelled Synth` — the same
+        // name the rack card and the browser give it.
+        name: crate::plugins::device_name(&device.kind),
+        what_it_is: wavelyne_dsp::secretarium::find(type_id).map_or_else(
+            || spec.what_it_is.to_owned(),
+            |found| found.family.name().to_owned(),
+        ),
         latency_samples: device.latency_samples,
         latency_ms: if sample_rate == 0 {
             0.0
@@ -772,6 +932,109 @@ mod tests {
             },
         };
         assert!(device_panel_at(&device).is_none());
+    }
+
+    /// ⛔⛔ **SP4 — `needs_a_build` KEEPS ITS WORD.** Every device in the
+    /// roster, at its defaults, draws the same panel whether or not the build
+    /// was skipped. ⚠ A device that started measuring something without
+    /// declaring a face for it would lose its trace here — and this is where
+    /// that goes red.
+    #[test]
+    fn skipping_the_build_changes_no_panel() {
+        // ⚠ Review of 2026-09-25: at the defaults only, and the roster only.
+        // ⛔ Every device at its defaults AND with every control moved off
+        // them, and a factory instrument on every engine the library uses.
+        // ⚠ A factory instrument at its defaults only: each costs a primed
+        // `Crucible`, and a moved Engine selector is the roster's crucible again.
+        let factory = one_factory_instrument_per_engine();
+        let roster = wavelyne_dsp::registry::ALL
+            .iter()
+            .map(|spec| spec.type_id.to_owned());
+        for type_id in roster.chain(factory.iter().cloned()) {
+            let Some(spec) = spec_of(&type_id) else {
+                continue;
+            };
+            let at_defaults = stock(&type_id);
+            let mut moved = stock(&type_id);
+            moved.params = spec.params.iter().map(off_its_default).collect();
+            let cases = if factory.contains(&type_id) {
+                vec![at_defaults]
+            } else {
+                vec![at_defaults, moved]
+            };
+            for device in cases {
+                assert_eq!(
+                    panel_of(&device, 48_000, false),
+                    panel_of(&device, 48_000, true),
+                    "{type_id} with {:?} draws something from a built device that                      `needs_a_build` skips",
+                    device.params
+                );
+            }
+        }
+    }
+
+    /// ⚠ A control moved as far from its default as it goes — to whichever
+    /// end is further, so a selector picks another choice.
+    fn off_its_default(param: &wavelyne_dsp::device::ParamSpec) -> f64 {
+        if (param.max - param.default).abs() >= (param.default - param.min).abs() {
+            param.max
+        } else {
+            param.min
+        }
+    }
+
+    /// ⚠ One factory instrument for each engine the library puts them on —
+    /// building a `Crucible` is the expensive part, and the ENGINE is what
+    /// `defaults_of` and a build could disagree about.
+    fn one_factory_instrument_per_engine() -> Vec<String> {
+        let mut seen: Vec<&'static str> = Vec::new();
+        let mut picked = Vec::new();
+        for row in wavelyne_dsp::secretarium::catalogue() {
+            let engine = row.engine.name();
+            if !seen.contains(&engine) {
+                seen.push(engine);
+                picked.push(row.id.clone());
+            }
+        }
+        picked
+    }
+
+    /// ⛔ **CRAPP5 — the seeded values ARE the built device's**, for a factory
+    /// instrument on EVERY engine the library uses and a roster instrument.
+    /// ⚠ Every one of the 1,648 rows is checked against its pinned patch,
+    /// without a build, by `every_factory_instrument_is_seeded_on_the_engine_
+    /// its_patch_is_pinned_to` in `tests/a_factory_instrument_keeps_its_engine.rs`.
+    #[test]
+    fn defaults_are_what_a_built_device_holds() {
+        let mut type_ids = one_factory_instrument_per_engine();
+        assert!(
+            type_ids.len() > 2,
+            "the library uses {} engines",
+            type_ids.len()
+        );
+        type_ids.extend(["factory.cello".to_owned(), "factory.subbass".to_owned()]);
+        type_ids.push("hilt".to_owned());
+        for type_id in &type_ids {
+            let built = wavelyne_dsp::registry::build(type_id, 48_000.0, 512).expect("builds");
+            let held: Vec<f64> = (0..built.spec().params.len())
+                .map(|index| built.param(index))
+                .collect();
+            assert_eq!(defaults_of(type_id), held, "{type_id}");
+        }
+        assert!(defaults_of("a-device-from-2027").is_empty());
+    }
+
+    /// ⛔ **IA5 — a factory instrument has a panel**, and never builds a
+    /// `Crucible` to draw it.
+    #[test]
+    fn a_factory_instrument_draws_its_panel_without_being_built() {
+        let spec = spec_of("factory.cello").expect("resolves onto crucible");
+        assert!(
+            !needs_a_build(spec),
+            "an instrument panel would prime a Crucible"
+        );
+        let panel = device_panel_at(&stock("factory.cello")).expect("⛔ no panel for a factory id");
+        assert_eq!(panel.params.len(), spec.params.len());
     }
 
     #[test]

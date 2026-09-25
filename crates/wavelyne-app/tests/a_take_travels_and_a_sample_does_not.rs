@@ -506,3 +506,138 @@ fn an_arriving_take_is_not_ours_to_send_on() {
         "⛔⛔ the guest re-broadcast the host's take as its own recording"
     );
 }
+
+// ── CRS1: this machine's own state is nobody's strike ────────────────────────
+
+/// ⛔⛔ **CRS1 — A TAKE THAT IS ALREADY HERE IS NOT THE SENDER'S FAULT.**
+///
+/// ▶ A guest who rejoins already holds every take from last time, and the host
+/// sends them again because that is what an honest host does. ⚠ Each came back
+/// a *refusal* — a strike — and with three or more takes the host was struck out
+/// of their own room on the guest's screen.
+#[test]
+fn a_take_that_is_already_here_is_nobodys_strike() {
+    let (_host, mut guest, id, guest_takes, bytes) = host_and_guest("already-here");
+    guest
+        .take_in(id, &bytes, &guest_takes)
+        .expect("the first take is taken");
+    let second = guest
+        .take_in(id, &bytes, &guest_takes)
+        .expect_err("the source already has its file");
+    assert!(
+        !second.is_hostile(),
+        "⛔⛔ a take this machine already holds was counted against the host: {second}"
+    );
+}
+
+/// ⛔⛔ **CRS1 — THE FILE ALREADY IN THE TAKES FOLDER IS THE RECORDING, SO IT IS
+/// LINKED RATHER THAN REFUSED.**
+///
+/// ▶ The guest's project came fresh from the host's snapshot, so the source is
+/// missing — but last session's transfer left the very file on disk under the
+/// very name. `create_new` refused it, and the clip stayed silent for good.
+#[test]
+fn a_take_whose_file_is_already_here_is_linked_rather_than_refused() {
+    let (_host, mut guest, id, guest_takes, bytes) = host_and_guest("left-behind");
+    let name = guest
+        .project()
+        .audio_source(id)
+        .map(|source| takewire::file_name(&source.name, id))
+        .expect("the guest holds the source");
+    let left_behind = guest_takes.join(name);
+    if let Err(error) = std::fs::write(&left_behind, &bytes) {
+        panic!("the fixture file could not be written: {error}");
+    }
+
+    guest
+        .take_in(id, &bytes, &guest_takes)
+        .expect("⛔⛔ the recording already on this disk was refused");
+    assert_eq!(
+        guest
+            .project()
+            .audio_source(id)
+            .and_then(|source| source.path.clone()),
+        Some(left_behind.to_string_lossy().into_owned()),
+        "⛔ the clip does not point at the take that was already here"
+    );
+}
+
+// ── #14: a take cut short by a crash ─────────────────────────────────────────
+
+/// The name the guest's takes folder gives this take.
+fn take_file_name(guest: &Session, id: AudioSourceId) -> String {
+    match guest.project().audio_source(id) {
+        Some(source) => takewire::file_name(&source.name, id),
+        None => panic!("the guest holds the source"),
+    }
+}
+
+/// ⛔⛔ **#14 — A TAKE CUT SHORT BY A CRASH LANDS ON THE NEXT TRY.**
+///
+/// ▶ The take was written straight to its final name, so a crash half way
+/// left half a file there — and every later attempt found "a different file"
+/// under the take's name and refused, for good. ⚠ The half file is exactly
+/// what the old writer leaves: the first bytes of this very recording.
+#[test]
+fn a_take_cut_short_by_a_crash_lands_on_the_next_try() {
+    let (_host, mut guest, id, guest_takes, bytes) = host_and_guest("cut-short");
+    let final_path = guest_takes.join(take_file_name(&guest, id));
+    if let Err(error) = std::fs::write(&final_path, &bytes[..bytes.len() / 2]) {
+        panic!("the fixture half-take could not be written: {error}");
+    }
+
+    if let Err(error) = guest.take_in(id, &bytes, &guest_takes) {
+        panic!("⛔⛔ a take cut short by a crash can never land: {error}");
+    }
+    assert_eq!(
+        std::fs::read(&final_path).ok(),
+        Some(bytes.clone()),
+        "⛔ the take on disk is not the recording"
+    );
+    assert_eq!(
+        guest
+            .project()
+            .audio_source(id)
+            .and_then(|source| source.path.clone()),
+        Some(final_path.to_string_lossy().into_owned())
+    );
+    assert_eq!(
+        std::fs::read_dir(&guest_takes)
+            .expect("the folder is there")
+            .count(),
+        1,
+        "⛔ the write left something besides the take behind"
+    );
+}
+
+/// ⛔⛔ **#14 — BUT A DIFFERENT RECORDING UNDER THE TAKE'S NAME IS NEVER
+/// REPLACED.** ⚠ Only this recording's own unfinished beginning may be: a
+/// saved project from an earlier room can still point at a file of that name,
+/// and replacing it would put somebody else's audio in that song.
+#[test]
+fn a_different_recording_under_the_takes_name_is_never_replaced() {
+    let (_host, mut guest, id, guest_takes, bytes) = host_and_guest("not-a-prefix");
+    let final_path = guest_takes.join(take_file_name(&guest, id));
+    write_wav(&final_path, &tone(2_048));
+    let before = std::fs::read(&final_path).expect("the fixture is there");
+
+    let refusal = guest
+        .take_in(id, &bytes, &guest_takes)
+        .expect_err("⛔⛔ a different recording under the take's name was replaced");
+    assert!(
+        !refusal.is_hostile(),
+        "⛔ this machine's own disk was counted against the host: {refusal}"
+    );
+    assert_eq!(
+        std::fs::read(&final_path).ok(),
+        Some(before),
+        "⛔⛔ the file already under the take's name was overwritten"
+    );
+    assert_eq!(
+        std::fs::read_dir(&guest_takes)
+            .expect("the folder is there")
+            .count(),
+        1,
+        "⛔ the refused write left something behind"
+    );
+}

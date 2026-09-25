@@ -42,6 +42,7 @@
 import { create } from 'zustand';
 
 import type { Admitted } from '../bindings/Admitted';
+import type { Introduced } from '../bindings/Introduced';
 import type { PackAnswer } from '../bindings/PackAnswer';
 import type { PackBadge } from '../bindings/PackBadge';
 import type { Print as PackPrint } from '../bindings/Print';
@@ -72,7 +73,7 @@ import type {
   RoomMedia,
 } from '../lib/room/peer';
 import { Room, readThroughSidecar, writeThroughSidecar } from '../lib/room/relay';
-import type { ChatLine, RelayKind, RoomView, Transport } from '../lib/room/relay';
+import type { ChatLine, Receipt, RelayKind, RoomView, Transport } from '../lib/room/relay';
 import type { PeerColour } from '../lib/room/cursor';
 import { diagnose } from '../lib/room/diagnose';
 import type { Diagnosis } from '../lib/room/diagnose';
@@ -265,6 +266,24 @@ interface RoomState {
   readonly diagnosis: Diagnosis | null;
   /** This machine's own id, once a room exists. */
   readonly me: PeerId | null;
+  /**
+   * ⛔⛔ **THIS MACHINE'S AUTHOR ID** — CRB5, CRB13, RC review of 2026-09-24.
+   *
+   * ▶ The log is keyed by author and the roster by channel, and the page never
+   * knew which author was its own — so the Split Sheet printed this producer's
+   * own row as a hex id, and a battle's seats could not say "you". ⚠ A random
+   * id from this machine's data directory, not an account.
+   */
+  readonly myAuthor: string | null;
+  /**
+   * ⛔⛔ **WHICH CHANNEL EACH AUTHOR SPEAKS ON, AS INTRODUCED** — CRB5.
+   *
+   * ⚠ Filled only by an introduction Rust ACCEPTED (`sync_introduce`), which
+   * binds the channel exactly as a first operation would — so a name drawn from
+   * it is the same claim the Split Sheet already makes: unverified, but never
+   * somebody else's. For LABELS only; nothing is decided by it.
+   */
+  readonly authors: ReadonlyMap<string, PeerId>;
 }
 
 /**
@@ -313,6 +332,8 @@ const EMPTY_ROOM = {
   members: [],
   chat: [],
   me: null,
+  myAuthor: null,
+  authors: new Map(),
   cursors: new Map(),
   media: new Map(),
 } satisfies Partial<RoomState>;
@@ -404,6 +425,15 @@ function withColours(view: RoomView, me: PeerId): Member[] {
  */
 const links = new Map<PeerId, LinkState>();
 
+/**
+ * ⛔ **The tail of each peer's inbound chain** — CRS2, see `listen`. ⚠ An entry
+ * lives only while something from that peer is still being handled.
+ */
+const inbound = new Map<PeerId, Promise<void>>();
+
+/** ⚠ The links `listen` has already wired, so a second call is a no-op. */
+const listened = new WeakSet<Half>();
+
 /** ⚠ Pushes the room's view into the store, which is the only thing that redraws. */
 function publish(): void {
   if (session === null) return;
@@ -461,6 +491,12 @@ function transportFor(halves: Map<PeerId, Half>, pending: Map<PeerId, Half>): Tr
     },
 
     answer: async (to, offer) => {
+      // ⛔⛔ **NEVER ANSWER FOR A PEER WHO ALREADY HAS A LINK** — security
+      // review, 2026-09-24. ▶ `hold` below would REPLACE it, and whoever is on
+      // the new connection would then be that peer on this machine. `Room`
+      // refuses this first; this is the transport refusing it again, before an
+      // answer exists to be sent anywhere.
+      if (session?.halves.has(to) === true) return null;
       const made = await answerFor(offer, ice());
       if ('problem' in made) return null;
       hold(to, made.half);
@@ -510,9 +546,30 @@ function transportFor(halves: Map<PeerId, Half>, pending: Map<PeerId, Half>): Tr
  * rather than something three call sites each have to remember to arrange.
  */
 function listen(peer: PeerId, half: Half): void {
+  // ⛔ **Once per link** — found 2026-09-24 beside CRS2. `transport.offer`
+  // listens to a half it is still waiting on and `settle` hands that SAME half
+  // to `hold`, which listened again: every message on a link this machine
+  // offered was read twice, and its roster state and media wired twice.
+  if (listened.has(half)) return;
+  listened.add(half);
   half.channel.addEventListener('message', (event: MessageEvent<unknown>) => {
     if (typeof event.data !== 'string') return;
-    void session?.room.receive(peer, event.data);
+    const data = event.data;
+    const live = session;
+    // ⛔⛔ **ONE AT A TIME, IN THE ORDER THEY ARRIVED** — CRS2, 2026-09-24.
+    // This was `void session?.room.receive(...)` per message, and `relay_read`
+    // is async behind a sidecar mutex that is not FIFO — so the pieces of one
+    // peer's takes could be handled out of order, and a take whose pieces
+    // crossed another's was lost with nothing said. A data channel is ordered;
+    // this keeps the order it gave. ⚠ Per PEER, so a slow peer holds up nobody
+    // else; and a failure is swallowed so it cannot stall the chain behind it.
+    const next = (inbound.get(peer) ?? Promise.resolve())
+      .then(() => live?.room.receive(peer, data))
+      .catch(() => undefined);
+    inbound.set(peer, next);
+    void next.then(() => {
+      if (inbound.get(peer) === next) inbound.delete(peer);
+    });
   });
   // ⛔ **The unsubscribe is KEPT, and `close` calls it.** ▶ Found by
   // `/code-review`: the first version threw it away, so every dead
@@ -705,6 +762,26 @@ function hold(peer: PeerId, half: Half): void {
   void placeLocal(half);
 }
 
+/**
+ * ⚠ **The longest an author id may be as text.** A UUID is thirty-six
+ * characters; this refuses a stranger's megabyte before it crosses to Rust,
+ * which bounds it again by parsing it.
+ */
+const MAX_AUTHOR_CHARS = 64;
+
+/**
+ * ⛔ **This machine's author id**, asked of Rust once — CRB5, CRB13. ⚠ `null`
+ * with no engine.
+ */
+async function ownAuthor(): Promise<string | null> {
+  const held = useRoom.getState().myAuthor;
+  if (held !== null) return held;
+  const answer = await callBackendResult<string>('session_author');
+  const author = answer.value ?? null;
+  if (author !== null) useRoom.setState({ myAuthor: author });
+  return author;
+}
+
 /** ⛔ Starts a session if there is not one, so both halves share one room. */
 function begin(): Session {
   if (session !== null) return session;
@@ -715,11 +792,26 @@ function begin(): Session {
     onRoster: () => {
       publish();
       const held = new Set(session?.room.view().members ?? []);
-      // ⚠ A peer who has gone leaves no pointer behind.
+      // ⛔ **A peer who has gone is owed the pack digests again when they come
+      // back** — CRS8, 2026-09-24. `toldPacks` was never cleared, so a peer who
+      // reconnected, or met this machine in a later room, never heard them and
+      // neither side could reach a verdict. ⚠ Here because this is the one
+      // departure hook — see the grants below.
+      for (const peer of toldPacks) if (!held.has(peer)) toldPacks.delete(peer);
+      // ⚠ A peer who has gone leaves no pointer behind — and no name: Rust
+      // forgets their channel's binding in `release_peer`.
       useRoom.setState((state) => {
-        if ([...state.cursors.keys()].every((peer) => held.has(peer))) return {};
-        const next = new Map([...state.cursors].filter(([peer]) => held.has(peer)));
-        return { cursors: next };
+        const cursorsStay = [...state.cursors.keys()].every((peer) => held.has(peer));
+        const authorsStay = [...state.authors.values()].every((peer) => held.has(peer));
+        if (cursorsStay && authorsStay) return {};
+        return {
+          cursors: cursorsStay
+            ? state.cursors
+            : new Map([...state.cursors].filter(([peer]) => held.has(peer))),
+          authors: authorsStay
+            ? state.authors
+            : new Map([...state.authors].filter(([, peer]) => held.has(peer))),
+        };
       });
       // ⛔⛔ **AND THEY HOLD NOTHING** — TASK-112, § F-02: *"never leave a grant
       // live after the holder disconnects."*
@@ -730,7 +822,13 @@ function begin(): Session {
       // the third. ⚠ Without it everybody leaves and this producer is locked out
       // of their own track for the rest of the session, by somebody who is no
       // longer there and cannot give it back.
-      void releaseTheDeparted([...held]);
+      //
+      // ⛔ **And who took a departed producer's place** — F1, final review of
+      // 2026-09-25 (B #10). ▶ A producer who rejoined before their old link
+      // was released is bound by Rust the moment it is (`Binding::forget`),
+      // and this page never heard: their seat and their Split Sheet name
+      // stayed missing. ⚠ Asked AFTER the release, which is what binds them.
+      void releaseTheDeparted([...held]).then(learnChannels);
     },
     onChat: (line) => {
       useRoom.setState((state) => ({ chat: keepRecent(state.chat, line) }));
@@ -795,50 +893,14 @@ function begin(): Session {
      * arrangement rides `Admitted.state` into `absorbProject`, the same route
      * `onProject` uses.
      */
-    onTake: async (_from, id, text) => {
-      useRoom.setState((state) => ({ takesExpected: state.takesExpected + 1 }));
-      const answer = await callBackendResult<Admitted>('room_take_in', { id, text });
-      // ⚠ **A failure here is not the peer's fault and not their strike** — the
-      // same distinction `onProject` had to learn. The take is simply not there.
-      if (answer.error !== undefined || answer.value === undefined) return null;
-      if (answer.value.refused !== null) return answer.value.refused;
-      absorbProject?.(answer.value.state ?? undefined);
-      useRoom.setState((state) => ({ takesTaken: state.takesTaken + 1 }));
-      // ⛔ **And the wanted list is re-read**, because a take that landed is no
-      // longer something the producer is being told to go and get.
-      const needs = await callBackendResult<Wanted[]>('room_needs');
-      useRoom.setState({ wanted: needs.value ?? [] });
-      return null;
-    },
+    onTake: (_from, id, text) => takeIn(id, text),
 
     /**
      * ⛔⛔ **A PROJECT ARRIVED.** It goes through `manifest::read` in Rust — the
      * same reader a downloaded `.wavelyne` goes through — and a refusal comes back
      * as a sentence, which the room counts as a strike.
      */
-    onProject: async (_from, snapshot) => {
-      const answer = await callBackendResult<Admitted>('room_adopt_snapshot', { snapshot });
-      // ⛔⛔ **A FAILURE HERE IS NOT ACCEPTANCE** — found by review. `null` means
-      // *"taken"* to the relay, which then clears the wait and replays every held
-      // operation against the project that was **not** replaced. Each names a
-      // track that does not exist, each is refused, and three refusals
-      // disconnects the host — all while the panel still says a project is
-      // arriving. ⚠ It is not the peer's fault, so it is not their strike: the
-      // wait is abandoned and the producer is told.
-      if (answer.error !== undefined || answer.value === undefined) {
-        useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
-        return null;
-      }
-      if (answer.value.refused !== null) return answer.value.refused;
-      absorbProject?.(answer.value.state ?? undefined);
-      useRoom.setState({ waitingForProject: false });
-      // ⛔⛔ **ASK WHAT IS MISSING, THE MOMENT THE PROJECT LANDS** — TASK-106B.
-      // ⚠ The adopt already matched every sample against this machine's own
-      // library; this reads the answer. Nothing is walked here.
-      const needs = await callBackendResult<Wanted[]>('room_needs');
-      useRoom.setState({ wanted: needs.value ?? [] });
-      return null;
-    },
+    onProject: (_from, snapshot) => adoptProject(snapshot),
 
     /**
      * ⛔⛔ **WHICH SAMPLE PACKS THIS MACHINE HOLDS** — TASK-106C.
@@ -860,6 +922,36 @@ function begin(): Session {
      * defensively before they reach Rust — a refusal is a strike, exactly like a
      * malformed operation.
      */
+    /**
+     * ⛔⛔ **WHO THIS MACHINE IS, TO EACH PEER A LINK COMES UP WITH** — CRB5.
+     *
+     * ⚠ Asked of Rust once and kept: it is a fact about this machine that does
+     * not change while the application runs.
+     */
+    provideAuthor: () => ownAuthor(),
+
+    /**
+     * ⛔⛔ **A PEER SAID WHICH AUTHOR THEY ARE.** ⛔ Rust decides — it binds the
+     * channel exactly as a first operation would, and refuses a channel that
+     * renames itself or claims this machine's author: those are strikes. ⚠ The
+     * page records the pair only when Rust took it.
+     */
+    onAuthor: async (from, body) => {
+      if (body.length > MAX_AUTHOR_CHARS) return 'that is not an author';
+      const answer = await callBackendResult<Introduced>('sync_introduce', { from, author: body });
+      if (answer.error !== undefined || answer.value === undefined) return null;
+      if (answer.value.refused !== null) return answer.value.refused;
+      // ⛔⛔ **KEYED BY THE ID RUST UNDERSTOOD, NOT BY THE PEER'S TEXT** — #16,
+      // sync/session review of 2026-09-25. ▶ Rust takes a braced, `urn:` or
+      // upper-case UUID and binds the canonical one; kept under the raw text,
+      // every lookup by the id the log carries — the Split Sheet's names, a
+      // battle's seats — missed this peer.
+      const author = answer.value.author;
+      if (answer.value.failed !== null || author === null) return null;
+      useRoom.setState((state) => ({ authors: new Map(state.authors).set(author, from) }));
+      return null;
+    },
+
     onPacks: async (from, body) => {
       if (body.length > MAX_PACKS_CHARS) return 'that is more packs than a library holds';
       let theirs: unknown;
@@ -917,6 +1009,9 @@ function begin(): Session {
   });
   session = { me, room, halves, pending, outstanding: null };
   useRoom.setState({ me });
+  // ⚠ Read now, so the Split Sheet and the battle panel can say "you" before
+  // the first link has even come up.
+  void ownAuthor();
   // ⛔ **The session starts queueing operations only now.** See `Session::outbox`:
   // a producer working alone commits thousands and none has anywhere to go.
   void callBackendResult('sync_sharing', { sharing: true });
@@ -948,7 +1043,7 @@ function failed(problem: RoomProblem | null, refusal: string | null, sdp = ''): 
   // one character was told their network was gone. FR-C09 asks for a measured
   // cause; that was a measurement of nothing.
   if (problem === null && sdp === '') return;
-  void diagnose(problem, sdp, false).then((diagnosis) => {
+  void diagnose(problem, sdp).then((diagnosis) => {
     // ⚠ Only if nothing has moved on since. A diagnosis landing after the
     // producer pressed *try again* would draw a cause for a failure that is no
     // longer on screen.
@@ -1023,7 +1118,7 @@ export async function makeRoomCode(): Promise<void> {
  * must not wait on a pipe round trip to appear.
  */
 function noteWhetherRelayed(sdp: string): void {
-  void diagnose(null, sdp, false).then((diagnosis) => {
+  void diagnose(null, sdp).then((diagnosis) => {
     useRoom.setState({ relayed: diagnosis.cause === 'relaying' });
   });
 }
@@ -1057,6 +1152,13 @@ export async function joinWithCode(pasted: string): Promise<void> {
   }
 
   const live = begin();
+  // ⛔ **The same rule on the joining side**: a second code carrying the id of
+  // a peer this machine already holds would replace that link. See
+  // [[alreadyHere]].
+  if (alreadyHere(live, peer)) {
+    failed(null, ALREADY_HERE);
+    return;
+  }
   const made = await answerFor(sdp, ice());
   if ('problem' in made) {
     failed(made.problem, null);
@@ -1093,6 +1195,21 @@ export async function joinWithCode(pasted: string): Promise<void> {
   noteWhetherRelayed(made.half.sdp);
 }
 
+/** The sentence a code naming a present peer is refused with. */
+const ALREADY_HERE = 'that code names somebody already in this room';
+
+/**
+ * ⛔⛔ **Whether a code names this machine or a peer it already holds.**
+ *
+ * ▶ Every path that turns a pasted code into a link ends in `hold`, which keys
+ * the link by the id the CODE carries and replaces whatever was there. So a
+ * code naming a present member is refused before it is settled — the relayed
+ * path has the same rule in `Room.takeOffer`, and `transport.answer` repeats it.
+ */
+function alreadyHere(live: Session, peer: PeerId): boolean {
+  return peer === live.me || live.halves.has(peer);
+}
+
 /**
  * ⛔⛔ **THE HOST TAKES THE ANSWER THAT CAME BACK.** The last step of a paste.
  *
@@ -1118,6 +1235,14 @@ export async function takeAnswer(pasted: string): Promise<void> {
   const { peer, sdp, refusal } = await readCode(pasted.trim());
   if (refusal !== undefined || peer === undefined || sdp === undefined) {
     useRoom.setState({ refusal: refusal ?? 'that code carried no answer', problem: null });
+    return;
+  }
+  // ⛔⛔ **A CODE CANNOT NAME SOMEBODY ALREADY HERE** — security review,
+  // 2026-09-24. ▶ The id in an answer code is whatever its maker wrote, and every
+  // member's id is in the roster. `hold` would REPLACE the real link, and the
+  // code's maker would then be that member on this machine. See [[alreadyHere]].
+  if (alreadyHere(live, peer)) {
+    useRoom.setState({ refusal: ALREADY_HERE, problem: null });
     return;
   }
   if (!(await settle(waiting.connection, sdp))) {
@@ -1153,7 +1278,6 @@ export async function takeAnswer(pasted: string): Promise<void> {
 function awaitOpen(live: Session, peer: PeerId, half: Half): void {
   // ⛔ **Through `hold`, so the link is LISTENED TO.** See its own note: the
   // first draft set `halves` here directly and the pasted link was deaf.
-  void live;
   hold(peer, half);
 
   const open = () => {
@@ -1181,7 +1305,7 @@ function awaitOpen(live: Session, peer: PeerId, half: Half): void {
   const failing: ReturnType<typeof setTimeout> = setTimeout(() => {
     connecting.delete(failing);
     if (half.channel.readyState === 'open') return;
-    void diagnose(null, half.sdp, false).then((diagnosis) => {
+    void diagnose(null, half.sdp).then((diagnosis) => {
       if (half.channel.readyState === 'open') return;
       // ⛔⛔ **AND THE PHASE MOVES TO `failed`** — TASK-116.
       //
@@ -1233,13 +1357,6 @@ export const CURSOR_INTERVAL_MS = 50;
 let cursorSentAt = 0;
 
 /** ⛔ Whether there is anybody to tell. ⚠ Cheap: a null check and a length. */
-/**
- * ⛔ **Tell the room where this pointer is** — TASK-105.
- *
- * `x` and `y` are fractions of the timeline. ⚠ Silently dropped when there is no
- * room: the arrangement calls this on every pointer move whether or not anybody
- * is collaborating, and a guard here is cheaper than one at every call site.
- */
 export function roomIsLive(): boolean {
   return session !== null && useRoom.getState().members.length > 1;
 }
@@ -1258,6 +1375,13 @@ export function cursorIsDue(): boolean {
   return roomIsLive() && Date.now() - cursorSentAt >= CURSOR_INTERVAL_MS;
 }
 
+/**
+ * ⛔ **Tell the room where this pointer is** — TASK-105.
+ *
+ * `x` and `y` are fractions of the timeline. ⚠ Silently dropped when there is no
+ * room: the arrangement calls this on every pointer move whether or not anybody
+ * is collaborating, and a guard here is cheaper than one at every call site.
+ */
 export function sendCursor(x: number, y: number): void {
   const live = session;
   if (live === null || !cursorIsDue()) return;
@@ -1364,6 +1488,89 @@ export function whenProjectArrives(handler: (state: SeamState | undefined) => vo
 }
 
 /**
+ * ⛔⛔ **A TAKE ARRIVED FROM THE PEER WHOSE PROJECT THIS IS** — TASK-106D. The
+ * room's `onTake`.
+ *
+ * ⛔⛔ **THE ANSWER COMES BACK AS THE COMMAND'S RETURN VALUE, NOT AS AN
+ * EVENT.** ▶ `app.emit` reaches nobody in this product — no capabilities are
+ * granted — so a push would be the seventeenth dead mechanism. The new
+ * arrangement rides `Admitted.state` into `absorbProject`, the same route
+ * [[adoptProject]] uses.
+ *
+ * ⚠ Exported so a test drives the real handler rather than a copy of it.
+ */
+export async function takeIn(id: string, text: string): Promise<Receipt> {
+  useRoom.setState((state) => ({ takesExpected: state.takesExpected + 1 }));
+  const answer = await callBackendResult<Admitted>('room_take_in', { id, text });
+  // ⚠ **A failure here is not the peer's fault and not their strike** — the
+  // same distinction `onProject` had to learn. The take is simply not there.
+  //
+  // ⛔⛔ **AND IT IS NOT A TAKE THAT LANDED** — CRS1, 2026-09-24. This answered
+  // `null`, which the relay reads as *taken*, and `Admitted.failed` was not read
+  // at all: a take already in the folder, or a disk that said no, was counted
+  // under "takes arrived". ⚠ `{ failed }` is the relay's third outcome — no
+  // strike, nothing counted.
+  if (answer.error !== undefined) return { failed: answer.error };
+  if (answer.value === undefined) return { failed: 'there is no engine here to write it' };
+  if (answer.value.refused !== null) return answer.value.refused;
+  if (answer.value.failed !== null) return { failed: answer.value.failed };
+  absorbProject?.(answer.value.state ?? undefined);
+  useRoom.setState((state) => ({ takesTaken: state.takesTaken + 1 }));
+  // ⛔ **And the wanted list is re-read**, because a take that landed is no
+  // longer something the producer is being told to go and get.
+  const needs = await callBackendResult<Wanted[]>('room_needs');
+  useRoom.setState({ wanted: needs.value ?? [] });
+  return null;
+}
+
+/**
+ * ⛔⛔ **A PROJECT ARRIVED.** The room's `onProject`. It goes through
+ * `manifest::read` in Rust — the same reader a downloaded `.wavelyne` goes
+ * through — and a refusal comes back as a sentence, which the room counts as a
+ * strike.
+ *
+ * ⚠ Exported so a test drives the real handler rather than a copy of it.
+ */
+export async function adoptProject(snapshot: string): Promise<Receipt> {
+  const answer = await callBackendResult<Admitted>('room_adopt_snapshot', { snapshot });
+  // ⛔⛔ **A FAILURE HERE IS NOT ACCEPTANCE** — found by review. `null` means
+  // *"taken"* to the relay, which then clears the wait and replays every held
+  // operation against the project that was **not** replaced. Each names a
+  // track that does not exist, each is refused, and three refusals
+  // disconnects the host — all while the panel still says a project is
+  // arriving. ⚠ It is not the peer's fault, so it is not their strike: the
+  // wait is abandoned and the producer is told.
+  //
+  // ⛔⛔ **AND THE RELAY IS TOLD IT FAILED, NOT THAT IT WAS TAKEN** — CRS1,
+  // 2026-09-24. This returned `null` — *taken* — so the relay named the host as
+  // this project's owner and replayed every held take against a project that
+  // was never replaced. `{ failed }` abandons the wait there without a strike.
+  if (answer.error !== undefined || answer.value === undefined) {
+    useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
+    return { failed: answer.error ?? 'there is no engine here to adopt it' };
+  }
+  if (answer.value.refused !== null) {
+    // ⚠ **The wait ends on screen too** — found beside CRS1, 2026-09-24. The
+    // relay strikes the sender and abandons the wait, and the panel went on
+    // saying a project was arriving, for ever.
+    useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
+    return answer.value.refused;
+  }
+  if (answer.value.failed !== null) {
+    useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
+    return { failed: answer.value.failed };
+  }
+  absorbProject?.(answer.value.state ?? undefined);
+  useRoom.setState({ waitingForProject: false });
+  // ⛔⛔ **ASK WHAT IS MISSING, THE MOMENT THE PROJECT LANDS** — TASK-106B.
+  // ⚠ The adopt already matched every sample against this machine's own
+  // library; this reads the answer. Nothing is walked here.
+  const needs = await callBackendResult<Wanted[]>('room_needs');
+  useRoom.setState({ wanted: needs.value ?? [] });
+  return null;
+}
+
+/**
  * ⛔ Tells this module where a peer's operations should go.
  *
  * ⚠ **`from` is the peer id of the channel it arrived on**, not a name the
@@ -1403,7 +1610,6 @@ export async function broadcast(kind: RelayKind, body: string): Promise<void> {
   await session?.room.say(kind, body);
 }
 
-/** ⛔ Leave, saying so rather than going quiet. */
 /**
  * ⛔⛔ **WAKE THE ROOM SIDECAR, AND SAY WHETHER IT ANSWERED.**
  *
@@ -1430,12 +1636,72 @@ export async function wakeSidecar(): Promise<boolean> {
   return (await callBackendResult<boolean>('room_running')).value ?? false;
 }
 
+/**
+ * ⛔ **Which author each channel speaks for, as Rust holds it** — F1, final
+ * review of 2026-09-25 (B #10). ⚠ Asked after every departure has been
+ * released, so what Rust answers is the room as it stands: merged into
+ * `authors`, never subtracted from it — only a departure removes an entry
+ * (see `onRoster`).
+ */
+async function learnChannels(): Promise<void> {
+  const answer = await callBackendResult<[string, string][]>('split_sheet_channels');
+  const pairs: unknown = answer.value;
+  if (!Array.isArray(pairs)) return;
+  const found: [string, string][] = [];
+  for (const entry of pairs as unknown[]) {
+    if (!Array.isArray(entry)) continue;
+    const author: unknown = entry[0];
+    const peer: unknown = entry[1];
+    if (typeof author === 'string' && typeof peer === 'string') found.push([author, peer]);
+  }
+  useRoom.setState((state) => {
+    const next = new Map(state.authors);
+    let changed = false;
+    for (const [author, peer] of found) {
+      if (next.get(author) === peer) continue;
+      next.set(author, peer);
+      changed = true;
+    }
+    return changed ? { authors: next } : {};
+  });
+}
+
+/**
+ * ⛔ **Whether the battle the project holds was opened here** — F1, final
+ * review of 2026-09-25 (B #3). ⚠ `false` with no battle, no engine, or no
+ * author to compare: ending a battle is never the safe guess.
+ */
+async function hostingTheBattle(): Promise<boolean> {
+  const mine = await ownAuthor();
+  if (mine === null) return false;
+  const view = await callBackendResult<SeamState>('arrangement_state');
+  const host = view.value?.arrangement?.battle?.host;
+  return host !== undefined && host === mine;
+}
+
+/** ⛔ Leave, saying so rather than going quiet. */
 export async function leaveRoom(): Promise<void> {
   // ⛔⛔ **THE MICROPHONE GOES OFF WITH THE ROOM** — TASK-109. ⚠ Leaving a room
   // with a live capture is the one failure this feature must never have: the
   // light stays on, the producer has no control that turns it off, and the
   // obvious reading is that the application is listening to them.
   void closeCapture();
+  // ⛔⛔ **A HOST'S BATTLE ENDS WHEN THE HOST LEAVES** — CRB5. ▶ The battle is
+  // project state on every machine now, so a host who left without pressing
+  // *End* left everybody else inside turns. ⚠ Asked BEFORE `sync_sharing` goes
+  // off, so the close is queued and pumped to the room while there is still a
+  // room.
+  //
+  // ⛔⛔ **ONLY THE HOST'S LEAVING ENDS IT** — F1, final review of 2026-09-25
+  // (B #3). ▶ Since S1 anybody may end a battle, so Rust no longer refused this
+  // close from a guest — and any guest who left ended the battle for everyone
+  // still in it. ⚠ The battle's host is read from the project, as the panel
+  // reads it, and compared with this machine's own author.
+  if (session !== null && (await hostingTheBattle())) {
+    const ended = await callBackendResult<SeamState>('kumite_stop');
+    if (ended.value !== undefined) absorbProject?.(ended.value);
+    await pumpOutbox();
+  }
   void callBackendResult('sync_sharing', { sharing: false });
   const live = session;
   await live?.room.leave();
@@ -1456,6 +1722,11 @@ export async function leaveRoom(): Promise<void> {
   // ⛔ **And what every link was doing**, or the next room opens carrying the
   // last one's report — the same class of leak `connecting` is cleared for.
   links.clear();
+  // ⛔ **And who was told the pack digests** — CRS8 — or a peer met again in
+  // the next room is never told them; and the inbound chains, which belong to
+  // links that are gone.
+  toldPacks.clear();
+  inbound.clear();
   session = null;
   useRoom.setState(EMPTY);
   // ⛔ **The grants go with the room.** ⚠ Rust drops its own table in
@@ -1463,9 +1734,7 @@ export async function leaveRoom(): Promise<void> {
   // is the picture catching up, so the panel does not show a handover into a
   // room that is gone.
   forgetGrants();
-  // ⛔ **And the battle**, for the same reason: a turn window names peers, and
-  // there is no room left for them to be in. Rust drops its own in
-  // `Session::set_sharing(false)`.
+  // ⛔ **And the battle's refusal**, which named a room that is gone.
   forgetBattle();
 }
 
@@ -1499,10 +1768,9 @@ export function resetRoom(): void {
 export function resetRoomForTest(): void {
   session = null;
   links.clear();
+  toldPacks.clear();
+  inbound.clear();
   useRoom.setState(EMPTY);
   forgetGrants();
-  // ⛔ **And the battle**, for the same reason: a turn window names peers, and
-  // there is no room left for them to be in. Rust drops its own in
-  // `Session::set_sharing(false)`.
   forgetBattle();
 }

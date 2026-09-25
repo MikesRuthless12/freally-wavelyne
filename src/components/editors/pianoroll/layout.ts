@@ -12,10 +12,10 @@
  * converts between them.
  */
 
-import { pitchClassName } from '../../../lib/notes';
-
 import type { EditorNote } from '../../../bindings/EditorNote';
 import type { Scale } from '../../../bindings/Scale';
+
+import { overlaps } from '../gestures';
 
 /** The lowest and highest MIDI pitch there is. */
 export const MIN_PITCH = 0;
@@ -100,18 +100,6 @@ export function isBlack(pitch: number): boolean {
   return BLACK.includes(((pitch % 12) + 12) % 12);
 }
 
-/**
- * A pitch's name, with its octave.
- *
- * ⚠ **Middle C is C4**, which is the convention Ableton, Logic and Cubase use.
- * FL and some hardware call it C5; the difference is one line here and a
- * preference later rather than a number sprinkled through the drawing.
- */
-export function pitchName(pitch: number): string {
-  const octave = Math.floor(pitch / 12) - 1;
-  return `${pitchClassName(pitch)}${octave}`;
-}
-
 /** How the roll is currently laid out. */
 export interface RollLayout {
   /** The pitches drawn, top to bottom. */
@@ -153,6 +141,38 @@ export function xToTick(x: number, layout: TimeAxis): number {
 }
 
 /**
+ * ⛔ **Each pitch's row, by pitch**, built once per `rows` list — `-1` where the
+ * pitch is not drawn.
+ *
+ * ⚠ **Keyed on the list itself**, so it cannot disagree with it: the roll's
+ * layout memo rebuilds `rows` only when the scale or the fold changes, and a
+ * new list is a new table. ▶ `rows.indexOf` here was 128 comparisons per note
+ * per frame, for every note and every ghost the roll painted.
+ */
+const ROW_INDEX = new WeakMap<readonly number[], Int16Array>();
+
+/**
+ * Which row a pitch is drawn on, counted from the top, or `-1` when it is not
+ * drawn at all. ⚠ Constant time — see [[ROW_INDEX]].
+ */
+export function rowOf(pitch: number, rows: readonly number[]): number {
+  let index = ROW_INDEX.get(rows);
+  if (index === undefined) {
+    index = new Int16Array(MAX_PITCH + 1).fill(-1);
+    // ⚠ Backwards, so a pitch listed twice keeps its FIRST row — the answer
+    // `indexOf` gave. `rowsOf` never lists one twice; a hand-built list might.
+    for (let row = rows.length - 1; row >= 0; row -= 1) {
+      const drawn = rows[row];
+      if (drawn !== undefined && drawn >= MIN_PITCH && drawn <= MAX_PITCH) index[drawn] = row;
+    }
+    ROW_INDEX.set(rows, index);
+  }
+  // ⚠ A typed array answers `undefined` for anything that is not one of its
+  // indices — a negative, a fraction, past 127 — which is a pitch not drawn.
+  return index[pitch] ?? -1;
+}
+
+/**
  * Where a pitch's row starts, in surface pixels from the top.
  *
  * ⚠ `null` when the pitch is not drawn at all — which happens whenever notes
@@ -160,7 +180,7 @@ export function xToTick(x: number, layout: TimeAxis): number {
  * row zero instead would put every accidental on the top line.
  */
 export function pitchToY(pitch: number, layout: RollLayout): number | null {
-  const row = layout.rows.indexOf(pitch);
+  const row = rowOf(pitch, layout.rows);
   if (row === -1) return null;
   return row * layout.rowHeight - layout.scrollY;
 }
@@ -258,20 +278,18 @@ export function noteBox(
   };
 }
 
-/** Which notes a marquee caught. */
+/**
+ * Which notes a marquee caught.
+ *
+ * ⚠ **`overlaps` from the shared gesture layer**, where touching counts — a
+ * marquee that only caught what it fully contained would miss every note longer
+ * than the sweep.
+ */
 export function notesInBox(notes: readonly EditorNote[], box: Box, layout: RollLayout): string[] {
   const caught: string[] = [];
   for (const note of notes) {
     const at = noteBox(note, layout);
-    if (at === null) continue;
-    // ⚠ Touching counts — a marquee that only caught what it fully contained
-    // would miss every note longer than the sweep.
-    const overlaps =
-      at.x < box.x + box.width &&
-      box.x < at.x + at.width &&
-      at.y < box.y + box.height &&
-      box.y < at.y + at.height;
-    if (overlaps) caught.push(note.id);
+    if (at !== null && overlaps(at, box)) caught.push(note.id);
   }
   return caught;
 }

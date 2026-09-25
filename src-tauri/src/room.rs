@@ -38,11 +38,18 @@
 //! synchronisation problem for no gain.
 
 use std::io::{Read, Write};
-use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 
 /// ⛔ The binary this supervises, without a platform's extension.
+///
+/// ⚠ **The lookup is named from this**, so the crate, the bundle entry and the
+/// lookup cannot drift apart — the drift that made `wavelyne-hostproc` missing
+/// from every installer for a whole phase. ⛔ And it is the plugin sandbox's
+/// own lookup, `wavelyne_host::sandbox::sidecar_binary`, rather than the
+/// line-for-line copy of it this file used to carry: beside the application,
+/// where the bundler puts it, then one level up, where `cargo` puts it relative
+/// to a test binary.
 pub const ROOM_BINARY: &str = "wavelyne-room";
 
 /// ⚠ **An override, for a conformance run and for a packaged layout that moved
@@ -99,52 +106,6 @@ impl std::fmt::Debug for Room {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         out.debug_struct("Room").finish_non_exhaustive()
     }
-}
-
-/// Where `wavelyne-room` could be, given a directory to start from.
-///
-/// ⚠ **Two places, and the second is not a fallback for a broken install** —
-/// beside the application is where the bundler puts it, one level up is where
-/// `cargo` puts it relative to a test binary. The same two
-/// `wavelyne_host::sandbox::hostproc_candidates` looks in, for the same reason.
-#[must_use]
-pub fn room_candidates(directory: &std::path::Path) -> Vec<PathBuf> {
-    // ⚠ **Named from [`ROOM_BINARY`]**, so the crate, the bundle entry and the
-    // lookup cannot drift apart — the drift that made `wavelyne-hostproc` missing
-    // from every installer for a whole phase.
-    let name = if cfg!(windows) {
-        format!("{ROOM_BINARY}.exe")
-    } else {
-        ROOM_BINARY.to_owned()
-    };
-    let mut candidates = vec![directory.join(&name)];
-    if let Some(parent) = directory.parent() {
-        candidates.push(parent.join(&name));
-    }
-    candidates
-}
-
-/// ⛔ **Where the sidecar is.**
-///
-/// # Errors
-/// A sentence, when this process cannot say where it is — a broken
-/// installation rather than anything a producer did.
-pub fn room_binary() -> Result<PathBuf, String> {
-    if let Some(over) = std::env::var_os(ROOM_ENV) {
-        return Ok(PathBuf::from(over));
-    }
-    let exe = std::env::current_exe().map_err(|error| format!("current executable: {error}"))?;
-    let directory = exe
-        .parent()
-        .ok_or_else(|| "the executable has no directory".to_owned())?;
-    let candidates = room_candidates(directory);
-    Ok(candidates
-        .iter()
-        .find(|candidate| candidate.exists())
-        .cloned()
-        // ⚠ The first candidate, so an error names where a shipped application
-        // would have looked rather than where a test would.
-        .unwrap_or_else(|| candidates[0].clone()))
 }
 
 impl Room {
@@ -301,7 +262,10 @@ pub mod kind {
 
 /// Starts the sidecar with its pipes.
 fn spawn() -> Result<Child, String> {
-    let binary = room_binary()?;
+    // ⛔ **Where the sidecar is**, with [`ROOM_ENV`] winning outright — see
+    // `wavelyne_host::sandbox::sidecar_binary`. An error is a sentence about a
+    // broken installation rather than anything a producer did.
+    let binary = wavelyne_host::sandbox::sidecar_binary(ROOM_BINARY, ROOM_ENV)?;
     let mut command = Command::new(&binary);
     command
         .stdin(Stdio::piped())
@@ -314,9 +278,9 @@ fn spawn() -> Result<Child, String> {
     {
         // ⛔ **No console window.** A spawned console application flashes one on
         // Windows, and a DAW that blinks a black box when a producer opens a
-        // room looks broken. ⚠ `CREATE_NO_WINDOW`.
+        // room looks broken.
         use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000);
+        command.creation_flags(wavelyne_host::CREATE_NO_WINDOW);
     }
     command.spawn().map_err(|error| {
         // ⛔⛔ **THE PATH IS NOT IN THE SENTENCE, AND THAT IS DELIBERATE.**
@@ -383,13 +347,13 @@ mod tests {
     /// Where `cargo` put the sidecar, or `None` if it was not built.
     ///
     /// ⚠ The test binary lives in `target/<profile>/deps/`, which is exactly
-    /// what [`room_candidates`] looks two places for — so this needs no
+    /// what `sidecar_candidates` looks two places for — so this needs no
     /// environment variable, and a test that needed one would be a test that
     /// quietly stopped testing.
     fn sidecar() -> Option<std::path::PathBuf> {
         let exe = std::env::current_exe().ok()?;
         let directory = exe.parent()?;
-        room_candidates(directory)
+        wavelyne_host::sandbox::sidecar_candidates(directory, ROOM_BINARY)
             .into_iter()
             .find(|candidate| candidate.is_file())
     }
@@ -418,7 +382,7 @@ mod tests {
         // ⚠ **No environment override.** This crate denies `unsafe`, `set_var`
         // is unsafe from the 2024 edition, and none of it is needed: the test
         // binary lives in `target/<profile>/deps/`, which is exactly the second
-        // place [`room_candidates`] looks — so `room_binary` finds the same file
+        // place `sidecar_candidates` looks — so `spawn` finds the same file
         // `sidecar()` just did.
         let room = Room::default();
 
@@ -484,7 +448,10 @@ mod tests {
     /// ⚠ Both places the binary can be, in the order they are looked in.
     #[test]
     fn the_sidecar_is_looked_for_beside_the_application_first() {
-        let candidates = room_candidates(std::path::Path::new("/somewhere/deps"));
+        let candidates = wavelyne_host::sandbox::sidecar_candidates(
+            std::path::Path::new("/somewhere/deps"),
+            ROOM_BINARY,
+        );
         assert_eq!(candidates.len(), 2);
         assert!(candidates[0].starts_with("/somewhere/deps"));
         assert!(candidates[1].starts_with("/somewhere"));

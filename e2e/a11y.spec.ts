@@ -39,7 +39,7 @@ import type { Page } from '@playwright/test';
  * exposed at all) rather than a reading.
  */
 
-import { chooseTheme, openApp, openSettings } from './support';
+import { chooseTheme, openApp, openSettings, seedPreferences } from './support';
 import { PANEL_IDS } from '../src/state/preferences';
 
 /**
@@ -61,15 +61,16 @@ import { PANEL_IDS } from '../src/state/preferences';
 const PANELS = PANEL_IDS;
 
 /**
- * The Settings sections that draw a panel of their own.
+ * The Settings sections that draw a panel of their own — every one of them.
  *
- * ⚠ `midi` is deliberately absent: it is a heading with no `Panel`, so opening
- * it draws the same empty body every time and would be a fifteenth copy of one
- * assertion. See `Settings.tsx`'s `SECTIONS`.
+ * ⚠ `midi` was left out while it was a heading with no `Panel`; TASK-034 gave
+ * it a port list, which is a radio group axe has to see. See `Settings.tsx`'s
+ * `SECTIONS`.
  */
 const SECTIONS = [
   'general',
   'audio',
+  'midi',
   'plugins',
   'recording',
   'export',
@@ -152,16 +153,7 @@ test.describe('⛔ every surface passes WCAG 2.1 AA, in both themes', () => {
     // ⚠ **Before `openApp`**, because `openApp` accepts it. § F-27's gate is
     // the one surface every single producer meets, and it is the one most
     // likely to have been written once and never looked at again.
-    await page.addInitScript(() => {
-      try {
-        window.localStorage.setItem(
-          'freally-wavelyne.preferences',
-          JSON.stringify({ skipSplash: true, splashSeen: true }),
-        );
-      } catch {
-        /* a context that refuses storage still gets the agreement */
-      }
-    });
+    await seedPreferences(page, { skipSplash: true, splashSeen: true });
     await page.goto('/');
 
     const agreement = page.getByTestId('eula');

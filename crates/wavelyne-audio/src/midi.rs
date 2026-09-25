@@ -432,20 +432,259 @@ pub struct PortInfo {
 /// an error. An empty list is a machine with no keyboard, which is most of them.
 #[must_use]
 pub fn ports() -> Vec<PortInfo> {
-    let Ok(input) = midir::MidiInput::new("Freally Wavelyne") else {
-        return Vec::new();
-    };
-    input
-        .ports()
-        .iter()
-        .filter_map(|port| {
-            let name = input.port_name(port).ok()?;
-            Some(PortInfo {
-                id: name.clone(),
-                name,
-            })
+    Lister::default().ports()
+}
+
+/// The ports one `midir` client can see.
+fn ports_of(input: &midir::MidiInput) -> Vec<PortInfo> {
+    named_ports(input)
+        .into_iter()
+        .map(|(_, name)| PortInfo {
+            id: name.clone(),
+            name,
         })
         .collect()
+}
+
+/// ⛔ **Every port one client sees, each under a name no other port has** —
+/// see [`distinct_names`]. ⚠ Listing and opening both go through this, so the
+/// name Settings ▸ MIDI shows is the name [`Connector::connect`] finds.
+fn named_ports(input: &midir::MidiInput) -> Vec<(midir::MidiInputPort, String)> {
+    let listed: Vec<(midir::MidiInputPort, String)> = input
+        .ports()
+        .into_iter()
+        .filter_map(|port| {
+            let name = input.port_name(&port).ok()?;
+            Some((port, name))
+        })
+        .collect();
+    let names = distinct_names(listed.iter().map(|(_, name)| name.as_str()));
+    listed
+        .into_iter()
+        .map(|(port, _)| port)
+        .zip(names)
+        .collect()
+}
+
+/// ⛔⛔ **TWO PORTS WITH ONE NAME ARE TOLD APART BY A NUMBER.**
+///
+/// ▶ Two identical keyboards list under one name, and the name is the only
+/// identity `midir` gives — so the second could never be chosen (choosing it
+/// opened the first), and Settings ▸ MIDI drew two radios with one React key
+/// (H2 item 18). The first keeps its name; the second is `"Name (2)"`, the
+/// third `"Name (3)"`, skipping any number a real port is already called.
+///
+/// ⚠ **In the order the MIDI stack lists them**, which is all there is to go
+/// on: two identical keyboards may swap numbers after a replug. Linux names
+/// carry their ALSA address and never need a number.
+#[must_use]
+pub fn distinct_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+    let names: Vec<&str> = names.into_iter().collect();
+    let mut out: Vec<String> = Vec::with_capacity(names.len());
+    for name in &names {
+        let mut candidate = (*name).to_owned();
+        let mut number = 1_u32;
+        while out.contains(&candidate) || (number > 1 && names.contains(&candidate.as_str())) {
+            number = number.saturating_add(1);
+            candidate = format!("{name} ({number})");
+        }
+        out.push(candidate);
+    }
+    out
+}
+
+/// ⛔⛔ **ONE MIDI CLIENT, KEPT, FOR LISTING THE PORTS OVER AND OVER.**
+///
+/// ▶ Hot-plug means asking "what is plugged in?" about once a second for as
+/// long as Wavelyne runs. [`ports`] builds a fresh `midir` client each time,
+/// which on macOS is a CoreMIDI client created and disposed every second, and
+/// on Linux a new ALSA sequencer client. ⚠ This keeps one, because every backend
+/// re-reads its device list on each `ports()` call without a new client.
+///
+/// ⚠ `midir::MidiInput` is `Send` on every platform (midir asserts it), so this
+/// can sit behind a `Mutex` shared between threads.
+#[derive(Default)]
+pub struct Lister {
+    /// Made on first use, and made again if the MIDI stack refused before.
+    input: Option<midir::MidiInput>,
+}
+
+impl std::fmt::Debug for Lister {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Lister")
+            .field("ready", &self.input.is_some())
+            .finish()
+    }
+}
+
+impl Lister {
+    /// Every MIDI input this machine offers now. ⛔ Cannot fail — see [`ports`].
+    pub fn ports(&mut self) -> Vec<PortInfo> {
+        if self.input.is_none() {
+            self.input = midir::MidiInput::new("Freally Wavelyne").ok();
+        }
+        self.input.as_ref().map(ports_of).unwrap_or_default()
+    }
+}
+
+/// ⛔⛔ **IS THIS LISTED PORT THE ONE THAT WAS CHOSEN?**
+///
+/// ▶ **By name, because that is all `midir` gives.** See [`PortInfo::id`].
+/// ⚠ **And ALSA's name carries addresses that can move.** On Linux a port
+/// reads `"Keystation 49:Keystation 49 MIDI 1 20:0"`. The trailing
+/// `client:port` pair is handed out when the device is plugged in, so the same
+/// keyboard can come back from a re-plug as `24:0`. An exact match would call
+/// that keyboard gone for ever. So an exact match wins, and failing that two
+/// names that differ only in that trailing pair are the same device.
+///
+/// ⚠ Windows and macOS names carry no such suffix, so only the exact rule
+/// applies there, which is correct.
+#[must_use]
+pub fn same_port(chosen: &str, listed: &str) -> bool {
+    chosen == listed || {
+        let (chosen, listed) = (without_address(chosen), without_address(listed));
+        chosen.is_some() && chosen == listed
+    }
+}
+
+/// The name with an ALSA-style trailing ` <client>:<port>` removed, or `None`
+/// when it has none.
+fn without_address(name: &str) -> Option<&str> {
+    let (stem, address) = name.rsplit_once(' ')?;
+    let (client, port) = address.split_once(':')?;
+    let digits = |part: &str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
+    (digits(client) && digits(port) && !stem.is_empty()).then_some(stem)
+}
+
+/// ⛔⛔ **AN OPEN MIDI INPUT, HANDING EVERY MESSAGE TO A CALLBACK.**
+///
+/// ⚠ **Holding this alive is what keeps the port open**, which is `midir`'s
+/// contract. Dropping it closes the port, and once the drop returns the
+/// callback has stopped being called on the backends Wavelyne ships.
+pub struct Connection {
+    /// ⚠ Kept but never read.
+    _connection: midir::MidiInputConnection<()>,
+}
+
+impl std::fmt::Debug for Connection {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("Connection").finish_non_exhaustive()
+    }
+}
+
+/// ⛔⛔ **OPENS A PORT BY NAME AND HANDS EVERY MESSAGE TO `on_message`.**
+///
+/// ⛔ **`on_message` runs on `midir`'s thread**, one call per message. It must
+/// not block, lock or allocate: it is a real-time thread, and a keyboard held
+/// down behind a slow callback is late notes.
+///
+/// ⛔ **No clock, no sysex and no active sensing reach it.** They are ignored
+/// in the driver ([`midir::Ignore::All`]) rather than decoded and thrown away:
+/// a controller sending clock 24 times a beat would otherwise wake this
+/// thread for nothing, and a sysex dump would be copied just to be dropped.
+///
+/// # Errors
+/// The port is gone, busy, or the MIDI stack refused. ⚠ All ordinary: a
+/// keyboard unplugged between listing and opening is a race nobody can win,
+/// and on Windows another application holding the port is the common case.
+pub fn connect(
+    id: &str,
+    on_message: impl FnMut(&[u8]) + Send + 'static,
+) -> Result<Connection, String> {
+    Connector::default().connect(id, on_message)
+}
+
+/// ⛔⛔ **OPENS PORTS, AND KEEPS THE CLIENT FROM AN ATTEMPT THAT FAILED.**
+///
+/// ▶ H2 item 18: [`connect`] made a new `midir` client for every attempt, and
+/// the hot-plug watcher retries a port that would not open once a second — so
+/// a keyboard held by another application cost a CoreMIDI client, or an ALSA
+/// sequencer client, created and destroyed every second for as long as it
+/// stayed held. `midir` hands the client back from a failed connect
+/// (`ConnectError::into_inner`), so this keeps it for the next try.
+///
+/// ⚠ A successful connect consumes the client — that is `midir`'s contract —
+/// so the next open after one makes a new one. That is once per port opened,
+/// not once per second.
+#[derive(Default)]
+pub struct Connector {
+    /// The client a failed attempt gave back.
+    spare: Option<midir::MidiInput>,
+    /// How many clients this has made, ever.
+    made: u32,
+}
+
+impl std::fmt::Debug for Connector {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Connector")
+            .field("spare", &self.spare.is_some())
+            .field("made", &self.made)
+            .finish()
+    }
+}
+
+impl Connector {
+    /// How many `midir` clients this has made, ever.
+    #[must_use]
+    pub fn made(&self) -> u32 {
+        self.made
+    }
+
+    /// ⛔ **Opens a port by name** — exactly [`connect`], reusing the client a
+    /// failed attempt left behind.
+    ///
+    /// # Errors
+    /// See [`connect`].
+    pub fn connect(
+        &mut self,
+        id: &str,
+        mut on_message: impl FnMut(&[u8]) + Send + 'static,
+    ) -> Result<Connection, String> {
+        let mut input = match self.spare.take() {
+            Some(input) => input,
+            None => {
+                let input = midir::MidiInput::new("Freally Wavelyne")
+                    .map_err(|error| error.to_string())?;
+                self.made = self.made.saturating_add(1);
+                input
+            }
+        };
+        input.ignore(midir::Ignore::All);
+        let listed = named_ports(&input);
+        // ⚠ The exact name first, then the same device at a new ALSA address.
+        // See [`same_port`].
+        let found = listed
+            .iter()
+            .find(|(_, name)| name == id)
+            .or_else(|| listed.iter().find(|(_, name)| same_port(id, name)))
+            .map(|(port, _)| port.clone());
+        let Some(port) = found else {
+            self.spare = Some(input);
+            return Err(format!("no MIDI input named {id}"));
+        };
+        // ⛔ **`midir`'s timestamp is dropped here, and that is a known
+        // limit** (H2 item 17): a live note sounds, and is recorded, at the top
+        // of the block that drains it. Using the time needs the graph to place
+        // live notes within a block, which it does not — see `live.rs`, "A
+        // live note lands at the top of its block".
+        match input.connect(
+            &port,
+            "wavelyne-midi-in",
+            move |_timestamp, data, ()| on_message(data),
+            (),
+        ) {
+            Ok(connection) => Ok(Connection {
+                _connection: connection,
+            }),
+            Err(error) => {
+                let reason = error.to_string();
+                self.spare = Some(error.into_inner());
+                Err(reason)
+            }
+        }
+    }
 }
 
 /// An open MIDI input, feeding an [`EventQueue`].
@@ -454,7 +693,7 @@ pub fn ports() -> Vec<PortInfo> {
 /// and worth saying because dropping it silently stops the keyboard working.
 pub struct OpenPort {
     /// ⚠ Kept but never read.
-    _connection: midir::MidiInputConnection<()>,
+    _connection: Connection,
     queue: Arc<EventQueue>,
 }
 
@@ -487,35 +726,21 @@ impl OpenPort {
     /// The port is gone, or the MIDI stack refused. ⚠ Both are ordinary: a
     /// keyboard unplugged between listing and opening is a race nobody can win.
     pub fn open(id: &str, filter: Filter, queue: Arc<EventQueue>) -> Result<Self, String> {
-        let input =
-            midir::MidiInput::new("Freally Wavelyne").map_err(|error| error.to_string())?;
-        let port = input
-            .ports()
-            .into_iter()
-            .find(|port| input.port_name(port).as_deref() == Ok(id))
-            .ok_or_else(|| format!("no MIDI input named {id}"))?;
-
         let for_callback = Arc::clone(&queue);
-        let connection = input
-            .connect(
-                &port,
-                "wavelyne-midi-in",
-                move |_timestamp, data, ()| {
-                    // ⛔ **This is `midir`’s thread, and it is a real-time one.**
-                    // Decode, filter, push. No allocation, no logging, no lock.
-                    //
-                    // ⚠ `frame: 0` — the event sounds at the top of the next
-                    // block. Placing it *within* the block needs the device
-                    // clock, which arrives with TASK-035’s stream reporting; the
-                    // error is bounded by one buffer, which is the roadmap’s
-                    // requirement, and this is where it would be improved.
-                    if let Ok(message) = decode(data, &filter) {
-                        for_callback.push(Event { frame: 0, message });
-                    }
-                },
-                (),
-            )
-            .map_err(|error| error.to_string())?;
+        // ⚠ Through [`connect`], so there is one way a port is opened.
+        let connection = connect(id, move |data| {
+            // ⛔ **This is `midir`’s thread, and it is a real-time one.**
+            // Decode, filter, push. No allocation, no logging, no lock.
+            //
+            // ⚠ `frame: 0` — the event sounds at the top of the next
+            // block. Placing it *within* the block needs the device
+            // clock, which arrives with TASK-035’s stream reporting; the
+            // error is bounded by one buffer, which is the roadmap’s
+            // requirement, and this is where it would be improved.
+            if let Ok(message) = decode(data, &filter) {
+                for_callback.push(Event { frame: 0, message });
+            }
+        })?;
 
         Ok(Self {
             _connection: connection,
@@ -783,6 +1008,88 @@ mod tests {
             assert!(!port.id.is_empty(), "a port with no id is unselectable");
             assert!(!port.name.is_empty());
         }
+        // ⚠ And no two ports share one — see `distinct_names`.
+        let listed = ports();
+        let unique: std::collections::BTreeSet<&str> =
+            listed.iter().map(|port| port.id.as_str()).collect();
+        assert_eq!(unique.len(), listed.len(), "two ports share an id");
+    }
+
+    /// ⛔⛔ **TWO IDENTICAL KEYBOARDS CAN BOTH BE CHOSEN.**
+    ///
+    /// ▶ H2 item 18: both listed under one name, the second could never be
+    /// opened, and Settings ▸ MIDI drew two radios with one React key.
+    #[test]
+    fn two_ports_with_one_name_are_told_apart_by_a_number() {
+        assert_eq!(
+            distinct_names(["MPK mini 3", "Launchkey 25", "MPK mini 3", "MPK mini 3"]),
+            vec![
+                "MPK mini 3",
+                "Launchkey 25",
+                "MPK mini 3 (2)",
+                "MPK mini 3 (3)"
+            ],
+        );
+        // ⚠ A number a real port is already called is skipped, not reused.
+        assert_eq!(
+            distinct_names(["Keys", "Keys", "Keys (2)"]),
+            vec!["Keys", "Keys (3)", "Keys (2)"],
+        );
+        // ⚠ Names that were already distinct are untouched.
+        assert_eq!(distinct_names(["A", "B"]), vec!["A", "B"]);
+        assert!(distinct_names([]).is_empty());
+    }
+
+    /// ⛔⛔ **A PORT THAT WILL NOT OPEN DOES NOT COST A CLIENT PER TRY.**
+    ///
+    /// ▶ H2 item 18: the hot-plug watcher retries once a second, and every
+    /// try made a new `midir` client — a CoreMIDI or ALSA sequencer client
+    /// created and destroyed every second for as long as another application
+    /// held the keyboard. ⚠ On a machine with no MIDI stack at all no client
+    /// can be made, and none is: the bound still holds.
+    #[test]
+    fn a_port_that_will_not_open_reuses_one_client() {
+        let mut connector = Connector::default();
+        for _ in 0..5 {
+            let opened = connector.connect("⛔ no such MIDI input, H2", |_| {});
+            assert!(opened.is_err(), "a port that does not exist opened");
+        }
+        assert!(
+            connector.made() <= 1,
+            "⛔ five failed tries made {} clients",
+            connector.made()
+        );
+    }
+
+    /// ⛔⛔ **A KEYBOARD RE-PLUGGED ON LINUX IS STILL THE KEYBOARD THAT WAS
+    /// CHOSEN.**
+    ///
+    /// ▶ ALSA names a port `"<client>:<port> <client id>:<port id>"`, and the ids
+    /// are handed out at plug-in time. An exact match would call the same
+    /// keyboard, back at `24:0`, a device that never came back.
+    #[test]
+    fn a_keyboard_back_at_a_new_alsa_address_is_the_same_keyboard() {
+        assert!(same_port(
+            "Keystation 49:Keystation 49 MIDI 1 20:0",
+            "Keystation 49:Keystation 49 MIDI 1 24:0"
+        ));
+        // ⚠ The exact name, which is all Windows and macOS ever need.
+        assert!(same_port("MPK mini 3", "MPK mini 3"));
+    }
+
+    /// ⛔ **And two different devices are never the same one.**
+    #[test]
+    fn a_different_keyboard_is_never_mistaken_for_the_chosen_one() {
+        assert!(!same_port(
+            "Keystation 49:Keystation 49 MIDI 1 20:0",
+            "Launchkey 25:Launchkey 25 MIDI 1 20:0"
+        ));
+        assert!(!same_port("MPK mini 3", "MPK mini 3 MIDI 2"));
+        // ⚠ A name that merely ENDS in numbers is not an ALSA address.
+        assert!(!same_port("Synth 1:2", "Synth 3:4 extra"));
+        assert!(!same_port("", "anything"));
+        // ⚠ Two bare addresses share no stem, so they are not one device.
+        assert!(!same_port(" 20:0", " 24:0"));
     }
 
     #[test]

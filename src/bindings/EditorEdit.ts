@@ -6,6 +6,7 @@ import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
 import type { NoteChance } from "./NoteChance";
 import type { NoteDeviation } from "./NoteDeviation";
+import type { NoteLength } from "./NoteLength";
 import type { NoteMove } from "./NoteMove";
 import type { NotePitch } from "./NotePitch";
 import type { NoteTransform } from "./NoteTransform";
@@ -239,7 +240,26 @@ notes: Array<string>,
 /**
  * How far along to put the copies. ⚠ Zero is *in place*.
  */
-offsetTicks: number, } | { "do": "setCcLane", 
+offsetTicks: number, 
+/**
+ * ⛔⛔ **THE PITCH EACH COPY LANDS ON, BY THE NOTE IT IS A COPY OF** —
+ * CRA4.
+ *
+ * ▶ A diagonal `Ctrl`/`Alt`-drag was a duplicate and then a transpose
+ * of the copies: two operations, two presses of undo, and a first
+ * press that left the copies sitting on top of the originals. ⚠ Per
+ * note rather than one offset, because in a roll folded to a scale a
+ * row is not a semitone. A note with no entry keeps its pitch.
+ */
+pitches?: Array<NotePitch>, } | { "do": "setNoteLengths", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's length — and, from the left edge, start — is now.
+ */
+lengths: Array<NoteLength>, } | { "do": "setCcLane", 
 /**
  * Which pattern.
  */

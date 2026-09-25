@@ -21,7 +21,7 @@
  * *is* answerable without Rust and says so in its own header.
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Contribution } from '../../bindings/Contribution';
@@ -53,6 +53,8 @@ vi.mock('../../lib/backend', () => ({
 // safe: the component captures `callBackend` at module load.
 const { SplitSheet } = await import('./SplitSheet');
 const { useArrangement } = await import('../../state/arrangement');
+const { useProject } = await import('../../state/project');
+const { useRoom } = await import('../../state/room');
 
 afterEach(() => {
   calls.length = 0;
@@ -131,6 +133,26 @@ describe('the Split Sheet panel', () => {
     expect(screen.getByText('Drums, Bass Sub')).toBeTruthy();
   });
 
+  it("⛔⛔ names this producer's own row, not a hex id — CRB13", async () => {
+    // ▶ The binding only ever holds OTHER channels, so the work done at this
+    // machine printed as the first eight characters of a UUID, in a document
+    // people sign. ⚠ `myAuthor` is Rust's answer for this machine.
+    useRoom.setState({
+      me: 'me00000000000000',
+      myAuthor: 'mine-author-id',
+      members: [{ id: 'me00000000000000', handle: 'Mo', colour: 1, link: 'open' }],
+    });
+    reply['split_sheet'] = sheet({
+      totalOperations: 1,
+      contributions: [row('mine-author-id', 1, [])],
+    });
+    render(<SplitSheet />);
+    const own = await screen.findByTestId('split-sheet-row-mine-author-id');
+    expect(own.textContent, "⛔ this producer's own row is a hex id").toContain('Mo');
+    expect(own.textContent).not.toContain('mine-aut');
+    useRoom.setState({ me: null, myAuthor: null, members: [] });
+  });
+
   it('⛔ a zero denominator reads as 0 %, not NaN', async () => {
     // ⚠ Reachable the moment the derivation lands over an empty log, and `NaN%`
     // on a credit document is the kind of thing that gets screenshotted.
@@ -147,5 +169,62 @@ describe('the Split Sheet panel', () => {
     // than borrowing somebody else's handle — a false name in a signed document
     // is worse than an unreadable one.
     expect(screen.getByText('ada-auth')).toBeTruthy();
+  });
+
+  it('⛔⛔ is read again when the log moves — not frozen at the second join', async () => {
+    // ▶ It was read ONCE, on mount, and the panel mounts the moment a second
+    // peer arrives — before anybody has written anything. So a room that worked
+    // for an hour ended on a sheet that said nobody had contributed.
+    act(() => {
+      useProject.setState({ summary: { operations: 3 } as never });
+    });
+    reply['split_sheet'] = sheet({ contributions: [] });
+    render(<SplitSheet />);
+    await expect(screen.findByTestId('split-sheet-empty')).resolves.toBeTruthy();
+
+    reply['split_sheet'] = sheet({
+      totalOperations: 4,
+      contributions: [row('ada-author-id', 4, [])],
+    });
+    act(() => {
+      useProject.setState({ summary: { operations: 4 } as never });
+    });
+    await expect(screen.findByText('100%', undefined, { timeout: 3_000 })).resolves.toBeTruthy();
+    expect(screen.queryByTestId('split-sheet-empty')).toBeNull();
+  });
+
+  it('⚠ and an answer that arrives LATE cannot overwrite a newer one', async () => {
+    // ⚠ Two reads can be in flight once the sheet follows the log. The older
+    // walk of the log must not land last and put a stale share on screen.
+    let release: (value: Sheet) => void = () => undefined;
+    const slow = new Promise<Sheet>((resolve) => {
+      release = resolve;
+    });
+    act(() => {
+      useProject.setState({ summary: { operations: 10 } as never });
+    });
+    callBackend.mockImplementationOnce((name: string, args?: Record<string, unknown>) => {
+      calls.push({ name, args });
+      return slow;
+    });
+    render(<SplitSheet />);
+
+    reply['split_sheet'] = sheet({
+      totalOperations: 2,
+      contributions: [row('kai-author-id', 1, []), row('ada-author-id', 1, [])],
+    });
+    act(() => {
+      useProject.setState({ summary: { operations: 11 } as never });
+    });
+    await expect(screen.findAllByText('50%', undefined, { timeout: 3_000 })).resolves.toHaveLength(
+      2,
+    );
+    // ▶ Now the first, slower walk comes back.
+    await act(async () => {
+      release(sheet({ totalOperations: 1, contributions: [row('ada-author-id', 1, [])] }));
+      await slow;
+    });
+    expect(screen.queryByText('100%')).toBeNull();
+    expect(screen.getAllByText('50%')).toHaveLength(2);
   });
 });

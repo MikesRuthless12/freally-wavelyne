@@ -5710,23 +5710,6 @@ impl Instrument {
         }
     }
 
-    /// How long a rendered one-shot should be gated and allowed to ring out.
-    /// Returns `(gate_secs, tail_secs)`.
-    pub fn render_time(&self) -> (f32, f32) {
-        use Instrument::*;
-        match self {
-            Kick | Snare | Clap | Rimshot | Shaker | HiHat => (0.05, 0.95),
-            OpenHat | Tom | Cowbell | Percussion => (0.15, 1.35),
-            Cymbal | Impact => (0.1, 2.9),
-            Riser | Downlifter | Sweep => (3.0, 1.0),
-            Drone | Atmosphere | Texture | DronePad | EvolvingPad => (4.0, 2.0),
-            Pluck | PluckBass | PluckLead | Kalimba | Glockenspiel | MusicBox => (0.3, 1.7),
-            Bell | Chime | Vibraphone | Marimba | Steelpan => (0.5, 2.5),
-            WarmPad | StringPad | ChoirPad | GlassPad | Strings | Choir => (2.5, 2.0),
-            _ => (1.2, 1.3),
-        }
-    }
-
     /// Which shipped collection this instrument is in.
     ///
     /// ⚠ **Derived from the roster, never a second list.** Each expansion pack's

@@ -52,6 +52,7 @@ import type { TransportState } from '../bindings/TransportState';
 import type { MeterSnapshot, TransportCode } from './meterBridge';
 import {
   SUBTICKS_PER_TICK,
+  locateTick,
   resetArrangementForTest,
   setFollowPlayhead,
   useArrangement,
@@ -59,7 +60,7 @@ import {
 } from '../state/arrangement';
 import { publishSnapshot, resetMetersForTest } from '../state/meters';
 import { resetAudioForTest, useAudioStatus } from '../state/audio';
-import { markPass, play, record, resetTransportForTest, stop } from '../state/transport';
+import { play, record, resetTransportForTest, stop } from '../state/transport';
 
 import { useShortcuts } from './useShortcuts';
 
@@ -256,6 +257,15 @@ const transportPosted = (): string[] => posted().filter((name) => name.startsWit
 /** The arguments of the one locate, or `undefined` if none was posted. */
 function locatedTo(): number | undefined {
   const locate = calls.find((call) => call.name === 'transport_locate');
+  return (locate?.args as { subticks?: number } | undefined)?.subticks;
+}
+
+/**
+ * The arguments of the LAST locate — the space bar's return — when a case has
+ * also located by hand first.
+ */
+function returnedTo(): number | undefined {
+  const locate = calls.filter((call) => call.name === 'transport_locate').at(-1);
   return (locate?.args as { subticks?: number } | undefined)?.subticks;
 }
 
@@ -617,9 +627,15 @@ describe('⛔ where the mark comes from', () => {
   it('⛔ a locate issued while it rolls moves the mark with it', async () => {
     // ⛔⛔ **The convention this feature claims to implement.** In Ableton and
     // Logic a timeline click during playback becomes the new return point.
-    // `markPass` is the door for that: `arrangement.ts`'s `locateTick` and
-    // `editor.ts`'s `playFrom` are the two shipped gestures that move a rolling
-    // playhead, and both must tell the transport where they moved it to.
+    // `arrangement.ts`'s `locateTick` is the one function every shipped gesture
+    // that moves a rolling playhead goes through, and it must tell the
+    // transport where it moved it to.
+    //
+    // ⛔⛔ **Driven through `locateTick`, NOT `markPass`** — SS5, 2026-09-24.
+    // This case used to call `markPass` itself, so it was green over a
+    // `markPass` that NOTHING in the product called: every ruler scrub during
+    // playback was undone by the next `Space`, and the one gate for it could
+    // not see that.
     renderHook(() => useShortcuts(true));
 
     engineIs('stopped', START);
@@ -627,16 +643,16 @@ describe('⛔ where the mark comes from', () => {
     engineIs('playing', REACHED);
 
     // At bar 12 the producer clicks the ruler at bar 40 to hear the chorus.
-    act(() => {
-      markPass(CHORUS);
+    await act(async () => {
+      await locateTick(CHORUS / SUBTICKS_PER_TICK);
     });
     engineIs('playing', CHORUS + BAR * SUBTICKS_PER_TICK);
     await pressSpace();
 
     // ⛔ The chorus they were auditioning, not the bar 9 they left half a minute
-    // ago.
-    expect(locatedTo()).toBe(CHORUS);
-    expect(locatedTo()).not.toBe(START);
+    // ago. ⚠ The LAST locate: the ruler's own is the first.
+    expect(returnedTo()).toBe(CHORUS);
+    expect(returnedTo()).not.toBe(START);
   });
 
   it('⛔ a ruler click while STOPPED is where the next pass begins, before the engine publishes it', async () => {
@@ -650,16 +666,17 @@ describe('⛔ where the mark comes from', () => {
     renderHook(() => useShortcuts(true));
 
     engineIs('stopped', 0);
-    act(() => {
-      markPass(LATER);
+    // ⚠ Through the ruler's own door, for the reason the case above gives.
+    await act(async () => {
+      await locateTick(LATER / SUBTICKS_PER_TICK);
     });
 
     await pressSpace();
     engineIs('playing', LATER + BAR * SUBTICKS_PER_TICK);
     await pressSpace();
 
-    expect(locatedTo()).toBe(LATER);
-    expect(locatedTo()).not.toBe(0);
+    expect(returnedTo()).toBe(LATER);
+    expect(returnedTo()).not.toBe(0);
   });
 
   it('⚠ the locate’s own answer is NOT written into the status', async () => {

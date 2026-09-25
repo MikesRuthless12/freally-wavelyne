@@ -24,7 +24,7 @@ use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
 
-use crate::peaks::{decode, local_file, read_header, Format, PeakError, Spec};
+use crate::peaks::{decode, open_wave, PeakError, Spec};
 use crate::resample::Resampler;
 
 /// How many frames a single [`Source::read_at`] will decode at most.
@@ -84,23 +84,15 @@ impl Source {
     /// # Errors
     /// Every failure [`PeakError`] describes — see [`Self::open`].
     pub fn open_at(path: impl AsRef<Path>, session_rate: u32) -> Result<Self, PeakError> {
-        let path = path.as_ref();
-        // ⛔ The same guard the scanner uses, for the same reason. See the module note.
-        local_file(path)?;
-        let file = File::open(path)?;
-        let length = file.metadata()?.len();
-        let mut reader = BufReader::new(file);
-        let spec = read_header(&mut reader, length)?;
+        // ⛔ The same guard the scanner uses, for the same reason — `open_wave`
+        // runs `local_file` before anything is opened. See the module note.
+        let (reader, spec) = open_wave(path.as_ref())?;
 
-        let bytes_per_sample = match spec.format {
-            Format::Pcm16 => 2_u64,
-            Format::Pcm24 => 3,
-            Format::Float32 => 4,
-        };
         // ⛔ **`max(1)`, because both halves come out of the file's own `fmt `
         // chunk.** A channel count of zero would make this a division by zero on
         // the next line — from a header, which is untrusted input.
-        let bytes_per_frame = (bytes_per_sample * u64::from(spec.channels.max(1))).max(1);
+        let bytes_per_frame =
+            (spec.format.bytes_per_sample() * u64::from(spec.channels.max(1))).max(1);
         let frames = spec.data_bytes / bytes_per_frame;
 
         // ⚠ Bounded by `MAX_FRAME_BYTES` as well as by the header's own frame

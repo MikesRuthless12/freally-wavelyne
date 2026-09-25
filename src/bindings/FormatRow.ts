@@ -26,4 +26,21 @@ available: boolean,
 /**
  * ⚠ Whether bit depth means anything to it — see [`Options::depths`].
  */
-lossless: boolean, };
+lossless: boolean, 
+/**
+ * ⛔ **The highest rate it can hold**, or `None` — `Format::max_rate`.
+ *
+ * ▶ Review item 7, 2026-09-25: MP3 stops at 48 kHz, and an MP3 export at
+ * 96 rendered the whole song and then failed at the encoder. It renders
+ * at this rate now ([`ExportSettings::render_rate`]), and the picker says
+ * so beside the rate rather than letting the file's header say it after.
+ */
+maxRate: number | null, 
+/**
+ * ⛔ **The depths at which dither does anything** — `Format::dithers_at`.
+ *
+ * ⚠ The picker's switch asks this rather than a rule of its own: FLAC
+ * asked for float is written at 24 bits, so dither applies there, and a
+ * copy of "not at 32" on the page disabled it (review item 16).
+ */
+ditherDepths: Array<number>, };

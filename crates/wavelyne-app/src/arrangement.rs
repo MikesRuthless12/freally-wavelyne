@@ -188,6 +188,30 @@ pub struct ArrangementView {
     pub settings: ProjectSettings,
     /// How long the whole timeline lasts, in seconds, for the readout.
     pub length_seconds: f64,
+    /// ⛔⛔ **THE KUMITE BATTLE THE PROJECT HOLDS, TURN BY TURN** — CRB5, RC
+    /// review of 2026-09-24.
+    ///
+    /// ▶ The battle is project state now, written by an operation every machine
+    /// receives — so it arrives with every answer the seam gives, the way the
+    /// markers do, and the panel draws the room's ONE turn order instead of
+    /// asking a command for this machine's own. ⚠ Absent when no battle is
+    /// running; each seat names an author, which the page resolves to a handle
+    /// through the room's introductions.
+    #[ts(optional)]
+    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub battle: Option<BattleView>,
+}
+
+/// ⛔ **A running battle, as the panel draws it** — CRB5.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct BattleView {
+    /// ⛔ Who opened it — the only producer who may stop it while it runs.
+    #[ts(type = "string")]
+    pub host: wavelyne_project::id::AuthorId,
+    /// Every turn, in order.
+    pub seats: Vec<wavelyne_project::kumite::Seat>,
 }
 
 /// One note in a pattern's outline.
@@ -640,7 +664,10 @@ pub fn gesture(
         ArrangementEdit::RemoveClips { clips } => {
             let ids: Result<Vec<ClipId>, EditError> =
                 clips.iter().map(|text| clip_id(text)).collect();
-            Ok(ops::remove_clips(&ids?))
+            // ⛔ CRPA6: `remove_clips_from`, which sees the pattern rack — a
+            // row playing a clip that is gone is cleared in the SAME operation,
+            // so one undo puts both back. `remove_clips` takes no project.
+            Ok(ops::remove_clips_from(project, &ids?))
         }
         ArrangementEdit::RenameClip { clip, name } => {
             Ok(ops::rename_clip(clip_id(clip)?, name.clone()))
@@ -803,6 +830,22 @@ fn landings(moves: &[ClipLanding]) -> Result<Vec<(ClipId, TrackId, u64)>, EditEr
         .collect()
 }
 
+/// ⛔ **What a clip holds, as the page spells it** — `audio`, `midi` or
+/// `blank`. ⚠ The one copy: the arrangement and the pattern rack both put it on
+/// the wire, because the editor router reads one vocabulary.
+///
+/// ⛔ **`blank` is its own word, not "audio" with an empty id.** The arrangement
+/// draws a blank clip as an outline waiting for a take and the editor router
+/// must not open a waveform on it, and both of those ask this string. The
+/// *word* is what tells it from a clip whose file went missing.
+pub(crate) const fn content_word(content: &wavelyne_project::ClipContent) -> &'static str {
+    match content {
+        wavelyne_project::ClipContent::Audio { .. } => "audio",
+        wavelyne_project::ClipContent::Midi { .. } => "midi",
+        wavelyne_project::ClipContent::Blank => "blank",
+    }
+}
+
 /// ⛔ Garbage is an error, never a nil id — see `wavelyne_project::id`.
 /// ⚠ `pub(crate)` for the reason [`track_id`] is: `patternrack.rs` needs the
 /// same parser and the same message, and two would drift.
@@ -831,13 +874,7 @@ pub fn view(project: &Project) -> ArrangementView {
         .iter()
         .map(|track| ArrangementTrack {
             id: track.id.to_string(),
-            kind: match track.kind {
-                TrackKind::Audio => "audio",
-                TrackKind::Midi => "midi",
-                TrackKind::Group => "group",
-                TrackKind::Master => "master",
-            }
-            .to_owned(),
+            kind: crate::mixer::kind_name(track.kind).to_owned(),
             name: track.name.clone(),
             color: track.color,
             height: track.height,
@@ -875,6 +912,10 @@ pub fn view(project: &Project) -> ArrangementView {
         markers: project.markers().to_vec(),
         settings: project.settings().clone(),
         length_seconds: project.seconds_at(project.timeline_end_tick()),
+        battle: project.battle().map(|arena| BattleView {
+            host: arena.host,
+            seats: arena.schedule(),
+        }),
     }
 }
 
@@ -906,23 +947,20 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
     let mut found = Vec::new();
     for track in tracks {
         for clip in project.clips_between(*track, from, to) {
-            let (content, source, transpose) = match &clip.content {
+            let content = content_word(&clip.content);
+            let (source, transpose) = match &clip.content {
                 wavelyne_project::ClipContent::Audio {
                     source_id,
                     transpose_semis,
                     ..
-                } => ("audio", source_id.to_string(), *transpose_semis),
+                } => (source_id.to_string(), *transpose_semis),
                 wavelyne_project::ClipContent::Midi {
                     source_id,
                     transpose_semis,
-                } => ("midi", source_id.to_string(), *transpose_semis),
-                // ⛔ **Its own word, not "audio" with an empty id.** The
-                // arrangement draws a blank clip as an outline waiting for a
-                // take and the editor router must not open a waveform on it,
-                // and both of those ask this string. ⚠ An empty `source` is
-                // what "nothing yet" looks like on the wire; the *word* is what
-                // tells it from a clip whose file went missing.
-                wavelyne_project::ClipContent::Blank => ("blank", String::new(), 0),
+                } => (source_id.to_string(), *transpose_semis),
+                // ⚠ An empty `source` is what "nothing yet" looks like on the
+                // wire — see `content_word` for why the word is `blank`.
+                wavelyne_project::ClipContent::Blank => (String::new(), 0),
             };
             found.push(ArrangementClip {
                 id: clip.id.to_string(),
@@ -1126,6 +1164,41 @@ mod tests {
             .commit(gesture, at)
             .expect("and the gesture applies")
             .expect("and it changed something");
+    }
+
+    /// ⛔⛔ **CRPA6 — DELETING A CLIP IN THE ARRANGEMENT CLEARS THE PATTERN ROW
+    /// THAT PLAYED IT, IN THE SAME UNDO STEP.** ▶ `ops::remove_clips` takes no
+    /// project, so the rack went on naming a clip that was gone — and the next
+    /// rack gesture on that pattern was refused for it.
+    #[test]
+    fn deleting_a_clip_clears_the_pattern_row_that_played_it() {
+        let (mut project, track, clip, _) = session();
+        let mut pattern = wavelyne_project::pattern::Pattern::new("Verse");
+        pattern.rows = vec![wavelyne_project::pattern::PatternRow {
+            track,
+            clip: Some(clip),
+        }];
+        let pattern_id = pattern.id;
+        project
+            .commit(ops::add_pattern(pattern), 4)
+            .unwrap()
+            .unwrap();
+
+        run(
+            &mut project,
+            &ArrangementEdit::RemoveClips {
+                clips: vec![clip.to_string()],
+            },
+            5,
+        );
+        assert!(project.clip(clip).is_none());
+        assert_eq!(
+            project
+                .pattern(pattern_id)
+                .and_then(|pattern| pattern.rows.first().map(|row| row.clip)),
+            Some(None),
+            "⛔⛔ the pattern still plays a clip the arrangement deleted"
+        );
     }
 
     // ───────────────────────────────────────────────────────────────────

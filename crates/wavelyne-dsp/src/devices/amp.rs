@@ -38,7 +38,7 @@
 
 use crate::delay::DelayLine;
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed, Wobble};
+use crate::devices::{DryPath, Params, Smoothed, Wobble};
 use crate::fdn::Fdn;
 use crate::filter::{Band, DcBlocker, OnePole, Svf};
 use crate::level;
@@ -196,8 +196,6 @@ struct OxideChannel {
     top: Svf,
     /// Removes the offset an asymmetric loop leaves.
     blocker: DcBlocker,
-    /// The transport's own wobble.
-    wobble: Wobble,
     /// The wobble's delay line.
     wander: DelayLine,
     /// The hiss.
@@ -206,6 +204,10 @@ struct OxideChannel {
     activity: f64,
     /// One block of scratch for the oversampled pass.
     scratch: Vec<f64>,
+    /// ⛔ **The dry, delayed by exactly what the wet is late by** — the
+    /// oversampler and the wobble's read head. It used to be the sample that
+    /// had just arrived, so any Mix under 100 % was a comb filter.
+    dry: DryPath,
 }
 
 impl OxideChannel {
@@ -218,24 +220,30 @@ impl OxideChannel {
             gap: Svf::default(),
             top: Svf::default(),
             blocker: DcBlocker::new(10.0, sample_rate),
-            wobble: Wobble::default(),
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             wander: DelayLine::new((0.02 * sample_rate) as usize + 64),
             hiss: rng::stream(seed, "oxide/hiss"),
             activity: 0.0,
             scratch: vec![0.0; max_block.max(1)],
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            dry: DryPath::delayed(
+                (Oversampler::kernel_latency_at(OXIDE_OVERSAMPLE) * 2.0
+                    + WOBBLE_SECONDS * sample_rate
+                    + WOBBLE_MARGIN)
+                    .round() as usize,
+            ),
         }
     }
 
     /// Empty everything.
     fn reset(&mut self) {
+        self.dry.reset();
         self.oversampler.reset();
         self.tape.reset();
         self.bump.reset();
         self.gap.reset();
         self.top.reset();
         self.blocker.reset();
-        self.wobble.reset();
         self.wander.reset();
         self.activity = 0.0;
         self.scratch.fill(0.0);
@@ -248,6 +256,15 @@ pub(crate) struct Oxide {
     params: Params,
     /// One of everything per channel.
     channels: Vec<OxideChannel>,
+    /// ⛔ **The transport's wobble — ONE, for both channels.** Both ride the
+    /// same tape past the same capstan. ⚠ There used to be one per channel;
+    /// they started together, were reset together and were advanced with the
+    /// same arguments, so they drew the same numbers — this is that sound at
+    /// half the `sin`s.
+    wobble: Wobble,
+    /// Where the wobble has the read head, per frame of the block — see
+    /// `process`. ⚠ Sized in `prepare`.
+    wanders: Vec<f64>,
     /// Output trim, smoothed.
     output: Smoothed,
     /// Dry/wet, smoothed.
@@ -262,8 +279,10 @@ impl Oxide {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            output: Smoothed::new(1.0, 4.0),
-            mix: Smoothed::new(1.0, 4.0),
+            wobble: Wobble::default(),
+            wanders: Vec::new(),
+            output: Smoothed::glide(1.0),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -353,6 +372,14 @@ impl StockDevice for Oxide {
         self.channels = (0..CHANNELS)
             .map(|index| OxideChannel::new(sample_rate, max_block, index as u64 + 1))
             .collect();
+        self.wobble.reset();
+        self.wanders = vec![0.0; max_block.max(1)];
+        self.output.prepare(sample_rate);
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(oxide::OUTPUT)));
         self.mix.jump(self.params.get(oxide::MIX) / 100.0);
@@ -388,6 +415,7 @@ impl StockDevice for Oxide {
         for channel in &mut self.channels {
             channel.reset();
         }
+        self.wobble.reset();
     }
 
     fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
@@ -422,25 +450,33 @@ impl StockDevice for Oxide {
         self.output
             .set(level::from_db(self.params.get(oxide::OUTPUT)));
         self.mix.set(self.params.get(oxide::MIX) / 100.0);
-        let output = self.output.advance();
-        let mix = self.mix.advance();
+        // ⛔ Per SAMPLE (CRD16), the same glide for both channels: each runs a
+        // copy from where the block starts.
+        let (output_from, mix_from) = (self.output, self.mix);
 
+        // ⚠ Designed once for both channels: the design is shared, the state
+        // is not.
+        let bump = Band::bell(bump_hz, 1.2, bump_db).coefficients(self.sample_rate);
+        let top = Band::low_pass(hf_loss, FLAT_Q).coefficients(self.sample_rate);
+        let gap = Band::low_pass(gap_hz, FLAT_Q).coefficients(self.sample_rate);
         for channel in &mut self.channels {
-            channel
-                .bump
-                .set(Band::bell(bump_hz, 1.2, bump_db), self.sample_rate);
-            channel
-                .top
-                .set(Band::low_pass(hf_loss, FLAT_Q), self.sample_rate);
-            channel
-                .gap
-                .set(Band::low_pass(gap_hz, FLAT_Q), self.sample_rate);
+            channel.bump.set_coefficients(bump);
+            channel.top.set_coefficients(top);
+            channel.gap.set_coefficients(gap);
         }
 
         let frames = block.frames();
+        // ⚠ **The wobble once a frame, for both channels** — see
+        // `Oxide::wobble`. The channels are walked one after the other, so its
+        // path through the block is laid down here first.
+        let wandering = frames.min(self.wanders.len());
+        for slot in &mut self.wanders[..wandering] {
+            *slot = self.wobble.advance(wow, flutter, self.sample_rate);
+        }
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
             let state = &mut self.channels[channel];
+            let (mut output, mut mix) = (output_from, mix_from);
             let taken = frames.min(state.scratch.len());
             state.scratch[..taken].copy_from_slice(&lane[..taken]);
 
@@ -462,7 +498,10 @@ impl StockDevice for Oxide {
             }
 
             for index in 0..taken {
-                let dry = lane[index];
+                let arriving = lane[index];
+                // ⛔ Mixed against the dry as late as the wet — see
+                // `OxideChannel::dry`.
+                let dry = state.dry.tick(arriving);
                 let mut signal = state.blocker.process(state.scratch[index]);
                 signal = state.bump.process(signal);
                 signal = state.gap.process(signal);
@@ -470,7 +509,7 @@ impl StockDevice for Oxide {
 
                 // ⚠ The transport's wobble is a moving read position, which is
                 // what makes it a pitch wobble rather than a tremolo.
-                let wander = state.wobble.advance(wow, flutter, self.sample_rate);
+                let wander = self.wanders[index];
                 state.wander.write(signal);
                 signal = state
                     .wander
@@ -478,7 +517,7 @@ impl StockDevice for Oxide {
 
                 // ⛔ The hiss only sounds while something is going through —
                 // the same rule `Spool` states and for the same reason.
-                let level_now = dry.abs().max(signal.abs());
+                let level_now = arriving.abs().max(signal.abs());
                 state.activity = if level_now > state.activity {
                     level_now
                 } else {
@@ -488,8 +527,10 @@ impl StockDevice for Oxide {
                     signal += state.hiss.bipolar() * hiss * state.activity.min(1.0);
                 }
 
-                lane[index] = mix.mul_add(signal * output - dry, dry);
+                lane[index] = mix.advance().mul_add(signal * output.advance() - dry, dry);
             }
+            self.output = output;
+            self.mix = mix;
         }
     }
 }
@@ -646,7 +687,12 @@ impl FurnaceChannel {
             presence: Svf::default(),
             power: Shaper::new(Curve::Tanh),
             transformer: Svf::default(),
-            supply: OnePole::from_time(0.05, sample_rate),
+            // ⛔⛔ **At the rate it RUNS — SD24.** The supply's envelope follows
+            // the power stage inside the 8× kernel, one step per oversampled
+            // sample, and it used to be designed for 50 ms at the base rate:
+            // it recovered in 6 ms, between the cycles of a bass note.
+            #[allow(clippy::cast_precision_loss)]
+            supply: OnePole::from_time(0.05, sample_rate * FURNACE_OVERSAMPLE as f64),
             loop_state: 0.0,
             blocker: DcBlocker::new(10.0, sample_rate),
             rest: triode_rest(),
@@ -697,7 +743,7 @@ impl Furnace {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -780,6 +826,11 @@ impl StockDevice for Furnace {
         self.channels = (0..CHANNELS)
             .map(|_| FurnaceChannel::new(sample_rate, max_block))
             .collect();
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(furnace::OUTPUT)));
     }
@@ -838,23 +889,28 @@ impl StockDevice for Furnace {
 
         self.output
             .set(level::from_db(self.params.get(furnace::OUTPUT)));
-        let output = self.output.advance();
+        // ⛔ Per SAMPLE (CRD16) — see `Oxide::process`.
+        let output_from = self.output;
 
+        // ⛔ **Every design once, for both channels** — the design is shared,
+        // the state is not. It used to be solved per channel, which was each
+        // `tan` twice.
+        let coupling = Band::high_pass(28.0, FLAT_Q).coefficients(self.sample_rate);
+        let bright_design =
+            Band::high_shelf(1_800.0, FLAT_Q, bright * 12.0).coefficients(self.sample_rate);
+        let stack = bands.map(|band| band.coefficients(self.sample_rate));
+        let presence = presence_band.coefficients(self.sample_rate);
+        let transformer = Band::low_pass(9_000.0, FLAT_Q).coefficients(self.sample_rate);
         for channel in &mut self.channels {
             for filter in &mut channel.coupling {
-                filter.set(Band::high_pass(28.0, FLAT_Q), self.sample_rate);
+                filter.set_coefficients(coupling);
             }
-            channel.bright.set(
-                Band::high_shelf(1_800.0, FLAT_Q, bright * 12.0),
-                self.sample_rate,
-            );
-            for (filter, band) in channel.stack.iter_mut().zip(bands) {
-                filter.set(band, self.sample_rate);
+            channel.bright.set_coefficients(bright_design);
+            for (filter, design) in channel.stack.iter_mut().zip(stack) {
+                filter.set_coefficients(design);
             }
-            channel.presence.set(presence_band, self.sample_rate);
-            channel
-                .transformer
-                .set(Band::low_pass(9_000.0, FLAT_Q), self.sample_rate);
+            channel.presence.set_coefficients(presence);
+            channel.transformer.set_coefficients(transformer);
             channel
                 .power
                 .set_curve(if pentode { Curve::Arctan } else { Curve::Tanh });
@@ -864,6 +920,7 @@ impl StockDevice for Furnace {
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
             let state = &mut self.channels[channel];
+            let mut output = output_from;
             let taken = frames.min(state.scratch.len());
 
             for index in 0..taken {
@@ -956,8 +1013,9 @@ impl StockDevice for Furnace {
                 }
                 signal = state.presence.process(signal);
                 signal = state.transformer.process(signal);
-                lane[index] = signal * output;
+                lane[index] = signal * output.advance();
             }
+            self.output = output;
         }
     }
 }
@@ -1095,7 +1153,7 @@ impl Baffle {
             params: Params::new(spec),
             channels: Vec::new(),
             room: Fdn::new(48_000.0),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -1191,6 +1249,11 @@ impl StockDevice for Baffle {
         self.room.set_decay(0.35, sample_rate);
         self.room.set_damping(5_000.0, sample_rate);
         self.room.set_low_decay(1.0, 250.0, sample_rate);
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(baffle::OUTPUT)));
     }
@@ -1238,34 +1301,33 @@ impl StockDevice for Baffle {
         let low_cut = self.params.get(baffle::LOW_CUT);
         let room = self.params.get(baffle::ROOM_BLEND) / 100.0;
 
+        // ⛔ **Every design once, for both channels** — the design is shared,
+        // the state is not.
+        let designs = bands.map(|band| band.coefficients(self.sample_rate));
+        let proximity = Band::low_shelf(180.0, FLAT_Q, proximity_db).coefficients(self.sample_rate);
+        let cut = Band::high_pass(low_cut, FLAT_Q).coefficients(self.sample_rate);
+        // ⚠ A ported box is a fourth-order alignment: the port takes over below
+        // the driver's corner and gives out below its own tuning.
+        let port = Band::high_pass(port_hz.clamp(20.0, 200.0), 0.9).coefficients(self.sample_rate);
         for channel in &mut self.channels {
-            channel.driver.set(bands[0], self.sample_rate);
-            channel.breakup.set(bands[1], self.sample_rate);
-            channel.edge.set(bands[2], self.sample_rate);
-            channel.mic[0].set(bands[3], self.sample_rate);
-            channel.mic[1].set(bands[4], self.sample_rate);
-            channel.proximity.set(
-                Band::low_shelf(180.0, FLAT_Q, proximity_db),
-                self.sample_rate,
-            );
-            channel
-                .cut
-                .set(Band::high_pass(low_cut, FLAT_Q), self.sample_rate);
-            // ⚠ A ported box is a fourth-order alignment: the port takes over
-            // below the driver's corner and gives out below its own tuning.
-            channel.port.set(
-                Band::high_pass(port_hz.clamp(20.0, 200.0), 0.9),
-                self.sample_rate,
-            );
+            channel.driver.set_coefficients(designs[0]);
+            channel.breakup.set_coefficients(designs[1]);
+            channel.edge.set_coefficients(designs[2]);
+            channel.mic[0].set_coefficients(designs[3]);
+            channel.mic[1].set_coefficients(designs[4]);
+            channel.proximity.set_coefficients(proximity);
+            channel.cut.set_coefficients(cut);
+            channel.port.set_coefficients(port);
         }
 
         self.output
             .set(level::from_db(self.params.get(baffle::OUTPUT)));
-        let output = self.output.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let output = self.output.advance();
             let mut pair = [left[index], right[index]];
             for (channel, sample) in self.channels.iter_mut().zip(pair.iter_mut()) {
                 let mut signal = channel.driver.process(*sample);
@@ -1506,6 +1568,28 @@ mod tests {
             (compression - 4.0).abs() < 0.5,
             "clip is at {clip_db} dB; 6 dB past it gave {:.2} dB more output, which is {compression:.2} dB of compression",
             past - at_clip
+        );
+    }
+
+    #[test]
+    fn the_supply_recovers_over_fifty_milliseconds_at_the_rate_it_runs() {
+        // ⛔ **SD24 — the supply's pole was designed for 50 ms at 48 kHz and
+        // then stepped at 384 kHz**, eight times a base sample: the rails came
+        // back in 6 ms, fast enough to follow a bass note's cycles, which is a
+        // distortion rather than a sag.
+        let spec = registry::find("furnace").expect("in the roster");
+        let mut furnace = Furnace::new(spec);
+        furnace.prepare(GATE_RATE, 512);
+        let tone = crate::testing::sine(1_000.0, 0.5, 9_600, GATE_RATE);
+        let _ = crate::testing::render(&mut furnace, &tone, 480);
+        let _ = crate::testing::render(&mut furnace, &[0.0; 96], 480);
+        let before = furnace.channels[0].supply.value();
+        let _ = crate::testing::render(&mut furnace, &[0.0; 2_400], 480);
+        let after = furnace.channels[0].supply.value();
+        let ratio = after / before;
+        assert!(
+            (ratio - (-1.0_f64).exp()).abs() < 0.08,
+            "the supply fell to {ratio:.4} of itself in 50 ms, not 1/e"
         );
     }
 

@@ -20,30 +20,56 @@
  *
  * ## ⛔⛔ THE NOTES ARE TEXT, AND THAT IS NOT A STYLE CHOICE
  *
- * `offer.notes` comes off the network. React escaping it is the whole of what
- * stops a release note doing anything the page can do, so there is deliberately
- * no markdown renderer and no `dangerouslySetInnerHTML` anywhere in this file.
- * ⚠ `white-space: pre-wrap` on `.wavelyne-update-notes` is what gives a list
- * its line breaks — the newlines come from `CHANGELOG.md`, not from markup.
+ * `offer.notes` comes off the network, and `OfferNotes` — shared with Settings,
+ * see `UpdateOffer.tsx` — is what keeps them text: no markdown renderer and no
+ * `dangerouslySetInnerHTML`.
  *
  * ## ⚠ CANCEL IS A REAL ANSWER
  *
- * *Not now* puts the producer back where they were and contacts nothing. It does
- * not defer, schedule, or remember — the next launch asks again, because a
- * dialog that silently stops appearing is how somebody stays on a broken build.
+ * *Not now* puts the producer back where they were and contacts nothing — see
+ * `OfferAnswers`.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { installUpdate, useUpdates } from '../../state/updates';
+import { useUpdates, type UpdatePhase } from '../../state/updates';
+import { focusableIn, useModalKeys } from '../motion/useModal';
 
-import { readableBytes, readableDate } from './format';
+import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from './UpdateOffer';
+
+/** *Not now* — the same answer `OfferAnswers` gives, for `Esc`. */
+function notNow(): void {
+  useUpdates.setState({ phase: { kind: 'idle' } });
+}
 
 export function UpdatePrompt() {
   const { t } = useTranslation();
   const phase = useUpdates((state) => state.phase);
-  const dialog = useRef<HTMLDivElement>(null);
+
+  // ⛔⛔ **CR8 — A FAILED INSTALL MADE THE DIALOG VANISH.** Only `found` and
+  // `installing` drew anything, so when `update_install` failed the phase
+  // became `failed` and the prompt the producer had just pressed *Install* in
+  // simply went away: no reason, no sign it had not worked. ▶ The failure is
+  // now drawn here, with its reason and a Close.
+  //
+  // ⚠ **Only a failure of THIS prompt's install.** `failed` carries no check
+  // reason, so which failures belong here is decided by the phase before it:
+  // a `failed` straight after a *launch* `installing`. A pressed check or
+  // install that fails is drawn inline by `UpdatesSection`, and a scrim over
+  // that is the interruption the header forbids. ⚠ Tracked by adjusting state
+  // during render (React's pattern for "state that follows a prop"), so the
+  // failure is on screen in the same commit as the phase change.
+  const [previous, setPrevious] = useState<UpdatePhase>(phase);
+  const [failure, setFailure] = useState<string | null>(null);
+  if (phase !== previous) {
+    setPrevious(phase);
+    setFailure(
+      phase.kind === 'failed' && previous.kind === 'installing' && previous.reason === 'launch'
+        ? phase.reason
+        : null,
+    );
+  }
 
   // ⛔ The offer is only drawn for a launch check. `installing` keeps the dialog
   // up — the producer pressed *Install*, and on Windows the application does not
@@ -55,96 +81,108 @@ export function UpdatePrompt() {
   // Settings threw this scrim over the whole application — the interruption
   // this module's own header says must not happen for a pressed check, and on
   // top of the inline busy line `UpdatesSection` draws for the same phase.
-  const showing =
+  const offering =
     (phase.kind === 'found' || phase.kind === 'installing') && phase.reason === 'launch';
+  const showing = offering || failure !== null;
 
-  // ⚠ Focus moves to the dialog when it opens. Without this the producer's
-  // keyboard is still in the application behind a modal that owns the screen.
+  // ⛔⛔ **SB4 — BOTH HALVES BOUND.** This moved focus to itself and did
+  // nothing else: no trap, and nothing stopping the application's shortcut
+  // dispatcher, so `Space` over the offer started playback behind the scrim.
+  // ⚠ `Esc` answers what the dialog is asking: *Not now* over an offer, Close
+  // over a failure — and nothing while installing, which cannot be walked away
+  // from (on Windows the installer is about to exit the application).
+  const keys = useModalKeys<HTMLDivElement>(
+    showing,
+    failure !== null
+      ? () => {
+          setFailure(null);
+        }
+      : phase.kind === 'found'
+        ? notNow
+        : undefined,
+  );
+
+  // ⛔ **Focus follows the dialog's contents, not only its opening.**
+  // `useModalKeys` focuses the first control when the dialog appears; but
+  // *Install* replaces the buttons with a busy line, and a failure brings a
+  // Close — so the element focus was on is gone, focus falls to `<body>`, and
+  // every key after that reaches the application behind the scrim. ▶ Re-seated
+  // on the first control, or on the dialog itself when it has none.
+  const content = failure !== null ? 'failed' : phase.kind;
   useEffect(() => {
-    if (showing) dialog.current?.focus();
-  }, [showing]);
+    const element = keys.ref.current;
+    if (!showing || element === null) return;
+    const active = document.activeElement;
+    if (active !== element && element.contains(active)) return;
+    (focusableIn(element)[0] ?? element).focus();
+  }, [showing, content, keys.ref]);
 
   if (!showing) return null;
 
   // ⚠ `installing` has no offer of its own — it is drawn as the same dialog with
   // its buttons replaced, so the version being installed stays on screen.
-  const offer = phase.kind === 'found' ? phase.offer : null;
-  const date = offer === null ? null : readableDate(offer.date, 'date');
+  const offer = failure === null && phase.kind === 'found' ? phase.offer : null;
 
   return (
     <div className="wavelyne-modal-scrim" data-testid="update-prompt-scrim">
       <div
-        ref={dialog}
+        ref={keys.ref}
         role="dialog"
         aria-modal="true"
         aria-label={t('updates.check')}
         tabIndex={-1}
         className="wavelyne-modal wavelyne-update-prompt"
         data-testid="update-prompt"
+        onKeyDown={keys.onKeyDown}
       >
         <header className="wavelyne-modal-header" data-fluid-row>
           <h2 className="wavelyne-modal-title" data-testid="update-prompt-version">
-            {offer === null
-              ? t('updates.installing')
-              : t('updates.found', { version: offer.version })}
+            {failure !== null
+              ? t('updates.installFailedTitle')
+              : offer === null
+                ? t('updates.installing')
+                : t('updates.found', { version: offer.version })}
           </h2>
         </header>
 
         {offer !== null && (
           <>
-            {/* ⚠ Dropped entirely when it will not parse — see `readableDate`.
-                A line reading "Invalid Date" is worse than no line. */}
-            {date !== null && (
-              <p className="wavelyne-field-description" data-testid="update-prompt-date">
-                {date}
-              </p>
-            )}
-
-            {/* ⛔ Text, never markup. See the module header. */}
-            <p className="wavelyne-update-notes" data-testid="update-prompt-notes">
-              {offer.notes === '' ? t('updates.noNotes') : offer.notes}
-            </p>
-
-            <p className="wavelyne-field-description" data-testid="update-prompt-size">
-              {/* ⚠ "The list says" rather than "it is". `latest.json` is not
-                  signed — only the artifact it points at is — so the size is a
-                  claim, and it is shown as one. */}
-              {offer.declaredBytes === null
-                ? t('updates.sizeUnknown')
-                : t('updates.size', { size: readableBytes(offer.declaredBytes) })}
-            </p>
+            <OfferDate offer={offer} testId="update-prompt-date" />
+            <OfferNotes offer={offer} testId="update-prompt-notes" />
+            <OfferSize offer={offer} testId="update-prompt-size" />
           </>
         )}
 
-        {phase.kind === 'installing' ? (
+        {failure !== null ? (
+          <>
+            {/* ⛔ With the reason. A failure with no reason reads as a broken
+                button, and the next launch offers the same install again. */}
+            <p
+              className="wavelyne-field-description"
+              role="alert"
+              data-testid="update-prompt-failed"
+            >
+              {t('updates.installFailed', { reason: failure })}
+            </p>
+            <div className="wavelyne-crash-actions">
+              <button
+                type="button"
+                className="wavelyne-shortcut-chord"
+                data-testid="update-prompt-close"
+                onClick={() => {
+                  setFailure(null);
+                }}
+              >
+                {t('updates.close')}
+              </button>
+            </div>
+          </>
+        ) : phase.kind === 'installing' ? (
           <p className="wavelyne-field-description" role="status" data-testid="update-prompt-busy">
             {t('updates.installing')}
           </p>
         ) : (
-          <div className="wavelyne-crash-actions">
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
-              data-testid="update-prompt-install"
-              onClick={() => {
-                void installUpdate();
-              }}
-            >
-              {t('updates.install')}
-            </button>
-            {/* ⚠ Contacts nothing, remembers nothing, and the next launch asks
-                again. See the module header. */}
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
-              data-testid="update-prompt-not-now"
-              onClick={() => {
-                useUpdates.setState({ phase: { kind: 'idle' } });
-              }}
-            >
-              {t('updates.notNow')}
-            </button>
-          </div>
+          <OfferAnswers testId="update-prompt" />
         )}
       </div>
     </div>

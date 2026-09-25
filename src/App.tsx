@@ -3,9 +3,10 @@
  *
  * ⛔ **The window is borderless from TASK-016**, so everything a user sees —
  * including the titlebar and the − □ ✕ — is drawn here. There is no operating
- * system chrome to fall back on: an exception thrown above this component
- * leaves a window that cannot be closed or moved, which is why `ErrorBoundary`
- * (TASK-024B) sits outside it in `main.tsx` rather than inside.
+ * system chrome to fall back on, so the titlebar has to outlive anything that
+ * throws. ⛔ CRB17: everything below it is inside an `ErrorBoundary` of its
+ * own, so a panel that fails to render leaves ✕, − and the drag region where
+ * they were. The one in `main.tsx` is the last resort, for the titlebar itself.
  *
  * ⛔ **Three rows, and the middle one takes everything left over.** The
  * titlebar and the status strip are fixed-height chrome; `AppFrame` is
@@ -22,6 +23,7 @@
  */
 
 import { AppFrame } from './components/layout/AppFrame';
+import { ErrorBoundary } from './components/report/ErrorBoundary';
 import { Eula } from './components/eula/Eula';
 import { UpdateConsent } from './components/updates/UpdateConsent';
 import { UpdatePrompt } from './components/updates/UpdatePrompt';
@@ -54,9 +56,12 @@ export default function App() {
   const readingAgreement = useAgreementOpen();
 
   // ⛔ **One dispatcher, reading the one table**, and it is shared with a
-  // detached panel's window — see `lib/useShortcuts.ts`. Nothing else in the
-  // product attaches a `keydown` listener: two listeners that both think they
-  // own a chord is how a key starts doing two things, or one thing twice.
+  // detached panel's window — see `lib/useShortcuts.ts`. ⚠ It is not the only
+  // `keydown` listener — a drag, the clip menu, the floating prompter,
+  // push-to-talk and the on-screen keyboard each listen for their own keys —
+  // but it is the only one that reads the chord table: two listeners that both
+  // think they own a chord is how a key starts doing two things, or one thing
+  // twice.
   //
   // ⛔⛔ **AND IT IS SILENT BEHIND THE TWO GATES, NOT JUST THE AGREEMENT.**
   //
@@ -88,7 +93,12 @@ export default function App() {
 
       <Titlebar />
 
-      {/* ⛔⛔ **THE LAUNCH UPDATE OFFER, AND IT HAD NOWHERE TO BE DRAWN.**
+      {/* ⛔⛔ CRB17: **everything below the titlebar is inside a boundary of
+          its own.** A render throw here draws the report under the bar and
+          leaves ✕ mounted and uncovered; before, the only boundary was outside
+          `App` and a blank panel took the window's close button with it. */}
+      <ErrorBoundary belowTitlebar="app">
+        {/* ⛔⛔ **THE LAUNCH UPDATE OFFER, AND IT HAD NOWHERE TO BE DRAWN.**
           ▶ `checkAtLaunch()` has run from `main.tsx` since TASK-128 and sets
           the `found` phase -- but the only thing rendering that phase was the
           Settings panel, so an opted-in producer was offered an update that
@@ -98,31 +108,32 @@ export default function App() {
           ⚠ **Behind the agreement gate.** Nothing may sit over the EULA: a
           modal above the one screen whose whole point is that nothing works
           until it is answered. */}
-      {/* ⛔⛔ **THE CONSENT QUESTION COMES FIRST, AND BEFORE ANY REQUEST.**
+        {/* ⛔⛔ **THE CONSENT QUESTION COMES FIRST, AND BEFORE ANY REQUEST.**
           ▶ Owner's decision 2026-09-16: ask once rather than defaulting the
           launch check on, so the About page's "no automatic connections of any
           kind" stays literally true. ⚠ Ordered above `UpdatePrompt` because a
           producer who has not been asked yet cannot have an offer to be shown --
           the check that would produce one is refused in Rust until they answer. */}
-      {accepted && <UpdateConsent />}
-      {accepted && <UpdatePrompt />}
+        {accepted && <UpdateConsent />}
+        {accepted && <UpdatePrompt />}
 
-      <Settings />
-      {/* ⛔ The session card — TASK-121. Mounted here beside Settings, which is
+        <Settings />
+        {/* ⛔ The session card — TASK-121. Mounted here beside Settings, which is
           what makes the whole feature reachable at all. */}
-      <SessionCard />
-      {/* ⛔ The Session Timelapse — TASK-120. Mounted beside the card for the
+        <SessionCard />
+        {/* ⛔ The Session Timelapse — TASK-120. Mounted beside the card for the
           same reason: a dialog nobody renders is a feature nobody can reach,
           which is this project's signature defect. */}
-      <Timelapse />
+        <Timelapse />
 
-      <AppFrame />
+        <AppFrame />
 
-      {/* ⛔ **Outside `AppFrame`, and last.** The frame is `flex: 1` and takes
+        {/* ⛔ **Outside `AppFrame`, and last.** The frame is `flex: 1` and takes
           everything above; this is `flex: none` at `--statusbar-height` and
           runs the full width of the window. Inside the frame it would be
           squeezed by a splitter drag and would stop short of both edges. */}
-      <StatusBar />
+        <StatusBar />
+      </ErrorBoundary>
     </div>
   );
 }

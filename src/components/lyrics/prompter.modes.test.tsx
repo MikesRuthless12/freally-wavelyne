@@ -33,7 +33,13 @@ import type { MeterSnapshot } from '../../lib/meterBridge';
 import { AppFrame } from '../layout/AppFrame';
 import { PanelWindow } from '../layout/PanelWindow';
 import { TransportBar } from '../transport/TransportBar';
-import { SUBTICKS_PER_TICK, resetArrangementForTest } from '../../state/arrangement';
+import { FloatingPrompter } from './PrompterView';
+import { useShortcuts } from '../../lib/useShortcuts';
+import {
+  SUBTICKS_PER_TICK,
+  resetArrangementForTest,
+  useArrangement,
+} from '../../state/arrangement';
 import { useViewport } from '../../state/layout';
 import { resetLyricsForTest } from '../../state/lyrics';
 import { publishSnapshot, resetMetersForTest } from '../../state/meters';
@@ -54,7 +60,8 @@ import {
 } from '../../state/prompter';
 import { useMixer } from '../../state/seam';
 
-import { idleSignals } from '../../test/snapshot';
+import { emptyView } from '../../test/arrangement';
+import { idleSnapshot } from '../../test/snapshot';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 
@@ -114,18 +121,18 @@ vi.mock('../../lib/backend', () => ({
 }));
 
 function snapshot(ticks: number): MeterSnapshot {
-  return {
-    channels: [],
-    overflowed: false,
-    transport: {
-      position: ticks * SUBTICKS_PER_TICK,
-      state: 'playing',
-      xruns: 0,
-      seconds: 0,
-      countIn: 0,
+  return idleSnapshot(
+    {},
+    {
+      transport: {
+        position: ticks * SUBTICKS_PER_TICK,
+        state: 'playing',
+        xruns: 0,
+        seconds: 0,
+        countIn: 0,
+      },
     },
-    signals: idleSignals(),
-  };
+  );
 }
 
 /**
@@ -249,6 +256,45 @@ describe('the prompter’s three modes', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     await settle();
     expect(screen.queryByTestId('prompter-view')).toBeNull();
+  });
+
+  /**
+   * ⛔⛔ **SB16 — PUTTING THE PROMPTER AWAY THREW AWAY THE SELECTION.**
+   *
+   * ▶ The prompter's `Esc` and the window's shortcut dispatcher both heard the
+   * key, and to the dispatcher `Escape` is `editor.clearSelection`. A singer's
+   * producer closing the prompter lost the clips they had selected to comp.
+   * ⚠ The real dispatcher is mounted here — a test without it passes over the
+   * very collision it is about.
+   */
+  it('⛔ Esc puts it away WITHOUT clearing the arrangement selection', async () => {
+    function Keys() {
+      useShortcuts(true);
+      return null;
+    }
+    act(() => {
+      useArrangement.setState({ view: emptyView(), selection: ['clip-1', 'clip-2'] });
+      usePrompter.setState({ floating: true });
+    });
+    await mount(
+      <>
+        <Keys />
+        <FloatingPrompter />
+      </>,
+    );
+    expect(screen.getByTestId('prompter-view')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await settle();
+    expect(screen.queryByTestId('prompter-view')).toBeNull();
+    expect(
+      useArrangement.getState().selection,
+      'the Esc that closed the prompter also cleared the selection',
+    ).toEqual(['clip-1', 'clip-2']);
+
+    // ⚠ And with the prompter gone, `Esc` is the editor's again.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(useArrangement.getState().selection).toEqual([]);
   });
 });
 

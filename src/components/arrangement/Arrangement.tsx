@@ -22,7 +22,7 @@
  * so rather than drawing an arrangement of nothing.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SNAP_MODES, type SnapMode } from '../../lib/bars';
@@ -185,6 +185,13 @@ export function Arrangement() {
   // reference-counted, so both surfaces asking for it is one loop.
   useEffect(() => watchMeters(), []);
 
+  // ⚠ **Memoised on the tracks, above the early return.** This component is
+  // subscribed to `scrollY`, so every wheel notch re-rendered it — and
+  // `rowsOf` rebuilt a `Row` per track, two hundred of them at FR-013's size,
+  // for a list that had not changed.
+  const tracks = view?.tracks;
+  const rows = useMemo(() => (tracks === undefined ? [] : rowsOf(tracks)), [tracks]);
+
   if (view === undefined) {
     return (
       <p className="wavelyne-region-empty" data-testid="arrangement-empty">
@@ -193,7 +200,6 @@ export function Arrangement() {
     );
   }
 
-  const rows = rowsOf(view.tracks);
   const visible = rowsIn(rows, scrollY, 4096);
   /**
    * Where the playhead is, in ticks — where an import or a marker lands.
@@ -552,9 +558,10 @@ export function Arrangement() {
           ⚑
         </button>
 
-        {/* ⛔ **TASK-049's other half is the File Explorer panel**, which does
-            not exist yet. Until it does, this is what makes importing reachable
-            rather than built-and-unusable — and a picker's result is
+        {/* ⛔ **The import that needs no drag.** A file dropped on the canvas
+            lands through TASK-049's drop target (see `Timeline`), and the File
+            Explorer auditions a file rather than placing it — so this picker is
+            the one way in with nothing to drag from. A picker's result is
             trustworthy for exactly the reason a drop's is: a page can hand a
             command any string, but it cannot pick a file for somebody. */}
         <button

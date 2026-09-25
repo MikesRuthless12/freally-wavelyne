@@ -1,16 +1,20 @@
 /**
  * ⛔⛔ **DRIVING THE SHIPPED BINARY, WRITTEN ONCE.**
  *
- * ▶ Two scripts launch `target/release/freally-wavelyne.exe` and attach to it over
- * the Chrome DevTools Protocol: `scripts/live-to-do.mjs`, which photographs it,
- * and `scripts/probe-webview.mjs`, which interrogates it. ⚠ The second was
- * written by copying the first, and the copied part is **the load-bearing
+ * ▶ Eight scripts launch `target/release/freally-wavelyne.exe` and attach to it
+ * over the Chrome DevTools Protocol: `scripts/live-to-do.mjs`, which photographs
+ * it, and the seven `scripts/probe-*.mjs`, which interrogate it. ⚠ The probes
+ * were written by copying the first, and the copied part is **the load-bearing
  * detail**: the debugger poll, the `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`
  * spawn, and the `contexts()[0] → pages()[0] ?? waitForEvent` dance that gets a
  * usable page out of a Tauri window.
  *
  * ⛔ **That sequence going subtly wrong is how a harness reports on a build it
- * never attached to.** One copy is the only way it cannot drift.
+ * never attached to.** One copy is the only way it cannot drift. ▶ Three of
+ * the eight had hand-copied it anyway — one for the binary's stderr, one
+ * because a first run has no transport to wait for, one for no reason at all —
+ * which is why `driveShippedApp` now takes the first two as options rather than
+ * leaving a reason to copy it again.
  *
  * ⚠ **Windows only, and that is not an oversight.** CDP here rides
  * `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`, which is WebView2 — so the macOS and
@@ -18,18 +22,24 @@
  * application, never assumed. See `Live-To-Do.md`.
  */
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { chromium } from 'playwright';
+// ⚠ `@playwright/test`, which `package.json` declares, rather than bare
+// `playwright`, which it does not — that one resolved only because npm happened
+// to hoist it out from under `@playwright/test`. Same `chromium`, re-exported.
+import { chromium } from '@playwright/test';
 
 import { ROOT } from './files.mjs';
 
 /** ⚠ The application takes a moment: audio devices, the plugin scan, the splash. */
 export const READY_MS = 40_000;
 
-/** Where the built application is, for both callers. */
+/** ⚠ The first thing that is definitely the application rather than the splash. */
+const TRANSPORT_PLAY = '[data-testid="transport-play"]';
+
+/** Where the built application is, for every caller. */
 export function shippedExe() {
   return join(ROOT, 'target', 'release', 'freally-wavelyne.exe');
 }
@@ -57,42 +67,125 @@ export async function waitForDebugger(port) {
 }
 
 /**
+ * ⛔ **Ends the application AND everything it started.**
+ *
+ * ⚠ `child.kill()` alone ends only the process it spawned; WebView2's own
+ * processes are that process's children and can outlive it. So on Windows the
+ * tree is taken down with `taskkill /F /T` — **first**, while its root still
+ * exists to be walked from — and `kill()` stays as the fallback and as the whole
+ * answer everywhere else.
+ */
+function killTree(child) {
+  if (process.platform === 'win32') {
+    try {
+      execFileSync('taskkill', ['/F', '/T', '/PID', String(child.pid)], { stdio: 'ignore' });
+    } catch {
+      /* already gone — or taskkill could not see it, which the line below covers */
+    }
+  }
+  try {
+    child.kill();
+  } catch {
+    /* already gone */
+  }
+}
+
+/**
  * ⛔ **Launches the shipped application and hands back a usable page.**
  *
- * ⚠ Waits for `transport-play` rather than for `load`: the splash covers
- * everything at start-up and `domcontentloaded` fires long before the
+ * ⚠ Waits for `transport-play` by default rather than for `load`: the splash
+ * covers everything at start-up and `domcontentloaded` fires long before the
  * application is the application.
  *
- * @returns `{ page, kill }` — call `kill()` in a `finally`, always.
+ * @param {number} port the port WebView2 is told to open its debugger on
+ * @param {object} [options]
+ * @param {import('node:child_process').StdioOptions} [options.stdio] `'ignore'`
+ *   by default. ⚠ Pass pipes to read the binary's own stderr — and attach to
+ *   `child.stdout`/`child.stderr` as soon as this returns: what the process said
+ *   while it was starting is held until then.
+ * @param {string | null} [options.readySelector] what proves the application is
+ *   up; the transport by default. ⛔ `null` on a genuine first run, where the
+ *   transport is behind the EULA and waiting for it would time out.
+ * @returns `{ page, child, kill }` — call `kill()` in a `finally`, always. It is
+ *   also called here if attaching fails, so a launch that never answers does not
+ *   leave a window behind.
  */
-export async function driveShippedApp(port) {
+export async function driveShippedApp(
+  port,
+  { stdio = 'ignore', readySelector = TRANSPORT_PLAY } = {},
+) {
   const exe = shippedExe();
   if (!existsSync(exe)) {
     throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
   }
 
   console.log(`▶ launching ${exe}`);
-  const app = spawn(exe, [], {
+  const child = spawn(exe, [], {
     env: {
       ...process.env,
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
     },
-    stdio: 'ignore',
+    stdio,
   });
+  const kill = () => killTree(child);
 
-  await waitForDebugger(port);
-  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-  const context = browser.contexts()[0];
-  const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-  await page.waitForLoadState('domcontentloaded');
-  await page.waitForSelector('[data-testid="transport-play"]', { timeout: READY_MS });
+  try {
+    await waitForDebugger(port);
+    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+    const context = browser.contexts()[0];
+    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
+    await page.waitForLoadState('domcontentloaded');
+    if (readySelector !== null) {
+      await page.waitForSelector(readySelector, { timeout: READY_MS });
+    }
+    return { page, child, kill };
+  } catch (error) {
+    kill();
+    throw error;
+  }
+}
 
-  return {
-    page,
-    kill: () => {
-      app.kill();
-    },
-  };
+/** ⚠ How long a maximise gets to draw the File Explorer before a probe carries on. */
+const MAXIMISE_MS = 10_000;
+
+/**
+ * ⛔ **Maximises the window, and waits until the File Explorer is drawn.**
+ *
+ * ▶ Every caller maximises for the same reason: the default window is under the
+ * width at which the explorer region collapses (`COLLAPSE_BREAKPOINTS` in
+ * `src/state/layout.ts`), so there is no Add button anywhere on screen — and a
+ * probe standing in the wrong place measures nothing and reports it as fast.
+ *
+ * ⚠ **Waits for the thing, not for a guessed number of seconds.** This was a
+ * fixed 1.2 s sleep in three places. It now waits for the viewport to grow AND
+ * for the explorer's browser to be in the page — the width alone would not do,
+ * because the layout re-renders after the resize lands, not with it.
+ *
+ * ⚠ **Bounded, and a miss is a warning rather than a throw**, exactly as the
+ * sleep never failed: a producer who hid the explorer by preference still gets
+ * a probe run, and the probe's own checks say what is not on screen.
+ */
+export async function maximise(page) {
+  const before = await page.evaluate(async () => {
+    const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
+    if (!invoke || (await invoke('window_is_maximized', {}))) return null;
+    const width = globalThis.innerWidth;
+    await invoke('window_toggle_maximize', {});
+    return width;
+  });
+  if (before === null) return;
+
+  await page
+    .waitForFunction(
+      (was) =>
+        globalThis.innerWidth > was &&
+        globalThis.document.querySelector('[data-testid="browser"]') !== null,
+      before,
+      { timeout: MAXIMISE_MS, polling: 100 },
+    )
+    .catch(() => {
+      console.log(`  ⚠ maximised, and the File Explorer was not drawn within ${MAXIMISE_MS} ms`);
+    });
 }
 
 /**

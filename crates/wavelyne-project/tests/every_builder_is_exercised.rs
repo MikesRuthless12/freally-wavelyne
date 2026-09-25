@@ -295,15 +295,27 @@ fn every_track_builder_reaches_the_track() {
 }
 
 #[test]
-fn an_order_naming_a_track_that_is_not_there_is_refused() {
-    // ⚠ The check arm beside the write arm above. An order short of a track
-    // would leave `tracks()` short, and the track would be unreachable.
+fn an_order_naming_a_track_that_is_not_there_lands_without_it() {
+    // ⛔⛔ **CHANGED, DELIBERATELY — CRPA2, RC review of 2026-09-24.** ▶ This
+    // test was `an_order_naming_a_track_that_is_not_there_is_refused`, and the
+    // refusal was the defect: a peer's reorder built before this machine's
+    // delete reached them landed there and was refused here, so the two orders
+    // differed for good. ⚠ What the refusal protected — `tracks()` never short
+    // of a track — the write arm now guarantees for EVERY order: unknown ids are
+    // dropped, and a track the order omits is appended. Both assertions below
+    // are that guarantee.
     let mut f = fixture();
-    let result = f
-        .project
-        .commit(ops::reorder_tracks(vec![f.track, TrackId::new()]), 30);
-    assert!(result.is_err(), "{result:?}");
-    assert_eq!(f.project.tracks().len(), 2, "and nothing was written");
+    let result = f.project.commit(
+        ops::reorder_tracks(vec![f.second_track, TrackId::new()]),
+        30,
+    );
+    assert!(result.is_ok(), "{result:?}");
+    let order: Vec<TrackId> = f.project.tracks().iter().map(|track| track.id).collect();
+    assert_eq!(
+        order,
+        vec![f.second_track, f.track],
+        "⛔ the unknown id is dropped and the track the order omitted is still drawn"
+    );
 }
 
 #[test]

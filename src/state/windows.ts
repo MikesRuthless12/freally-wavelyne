@@ -21,21 +21,21 @@
  * detail. Four bytes at frame rate; the detail once per change.
  */
 
+import { refreshOpenDevicePanel } from '../components/devices/openPanel';
 import { openEditorFor } from '../components/editors/routing';
 
 import { readAttention, type Attention } from './across';
 import { closeAudioEditor } from './audioEditor';
 import { watchConverting } from './convert';
 import { watchExporting } from './exporting';
-import { closeEditor } from './editor';
+import { closeEditor, refreshOpenEditors } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
-import { refreshMixer } from './mixer';
 import { refreshRack } from './plugins';
 import { detachPanel, takePanelMask, usePanels, watchPanelVisibility } from './panels';
-import type { DetachableId } from './preferences';
+import { rereadPreferences, type DetachableId } from './preferences';
 import { refreshArrangement } from './arrangement';
-import { seamSerial } from './seam';
+import { seamSerial, whenProjectMovesUnder } from './seam';
 
 /**
  * ⛔ **Connects this window to the others.**
@@ -66,36 +66,81 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // can make while it runs, and it is the longest thing this application does.
   const stopExporting = watchExporting();
 
+  // ⛔⛔ **WHAT IS OPEN FOLLOWS THE PROJECT** — IT1/CRA1/CRA9, 2026-09-24. The
+  // roll, the audio editor and a device's panel were read when opened and after
+  // their own gestures, and after nothing else — so a peer's edit, an undo or an
+  // arrangement trim left them drawing what was no longer true. ⚠ Registered
+  // HERE because every window runs this and the seam cannot import either
+  // without a cycle; `absorb` and the paths that know they moved the project
+  // under this window say so through `projectMovedUnder`.
+  const stopFollowing = whenProjectMovesUnder(followTheProject);
+
   // ⚠ What this window last acted on. Module-local to the closure, because
   // every window has its own and nothing renders them.
   let seenAttention = -1;
   let seenPanels = -1;
+  let seenPrefs = -1;
+  // ⚠ The seam counter a re-read is already in flight for, or `-1` for none.
+  let refreshingFor = -1;
 
   const stopSnapshot = onSnapshot((snapshot) => {
-    const { seam, attention, panels } = snapshot.signals;
+    const { seam, attention, panels, prefs } = snapshot.signals;
 
     // ⛔ **An edit anywhere reaches every window.** Each webview is its own
     // JavaScript context with its own stores; without this a detached mixer
     // shows the faders as they stood when it was opened, for ever, and looks
     // completely normal.
     //
-    // ⛔ **The counter counts EDITS, and so does the serial this window last
-    // absorbed** — they are the same number. So the window that made the edit is
+    // ⛔ **The counter counts CHANGES, and so does the serial this window last
+    // absorbed** — they are the same number: `with_session` publishes the
+    // session's own serial whenever a body moved it (IT1), so an undo, an open
+    // or a peer's edit in another window reaches this one too. So the window that made the edit is
     // already equal and does not re-read what it has, and a window that is
     // behind re-reads exactly once. ⚠ A per-answer counter was the first
     // shape and it is a feedback loop: the re-read bumped the counter that
     // caused it, and every window chased every other at frame rate.
-    if (seam > seamSerial()) {
-      void refreshArrangement();
-      void refreshMixer();
-      // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a
-      // rack is one track's chain and pushing it into every answer would put a
-      // device list on every fader move. ⚠ But an edit it does not hear about
-      // is a card for a device that is no longer there — press Ctrl+Z after
-      // adding a plugin and Bypass would then send a `DeviceId` the project
-      // does not have, which the seam refuses and `callBackend` swallows, so
-      // the button silently does nothing.
-      void refreshRack(useMixer.getState().selected);
+    //
+    // ⚠ **One re-read per counter value, not one per frame.** Rust publishes
+    // the counter when the change lands, BEFORE it builds the reply — so every snapshot between
+    // the bump and the reply landing sees this window behind, the window that
+    // made the edit included, and each one used to start another full re-read.
+    // ⚠ The guard lifts when the re-read settles, so one that failed is asked
+    // again on the next frame exactly as before.
+    if (seam > seamSerial() && seam > refreshingFor) {
+      const target = seam;
+      refreshingFor = target;
+      // ⚠ `refreshArrangement` alone reads the whole seam: `arrangement_state`
+      // and `mixer_state` are the same `seam_state` in Rust, so a
+      // `refreshMixer` beside it was a second copy of the same answer.
+      void Promise.allSettled([
+        refreshArrangement(),
+        // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a
+        // rack is one track's chain and pushing it into every answer would put
+        // a device list on every fader move. ⚠ But an edit it does not hear
+        // about is a card for a device that is no longer there — press Ctrl+Z
+        // after adding a plugin and Bypass would then send a `DeviceId` the
+        // project does not have, which the seam refuses and `callBackend`
+        // swallows, so the button silently does nothing.
+        refreshRack(useMixer.getState().selected),
+        // ⛔ **And whatever is open** — IT1. Another window's edit is a path
+        // this window's editors did not take.
+        followTheProject(),
+      ]).then(() => {
+        if (refreshingFor === target) refreshingFor = -1;
+      });
+    }
+
+    // ⛔⛔ **AND ANOTHER WINDOW'S PREFERENCES** — CRS4/CRB3, RC review of
+    // 2026-09-24. ▶ Every window read the document once, at startup, so a theme
+    // or a language chosen in one never reached a detached one until it was
+    // focused. `preferences_write` moves this counter; a window whose copy
+    // differs re-reads, and its own unwritten changes still win — see
+    // `rereadPreferences`. ⚠ Not on the first frame: `loadPreferences` has
+    // just read the same document.
+    if (prefs !== seenPrefs) {
+      const first = seenPrefs === -1;
+      seenPrefs = prefs;
+      if (!first) void rereadPreferences();
     }
 
     // ⛔ **Which regions are out.** The frame must not draw a second copy of a
@@ -116,12 +161,21 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   });
 
   return () => {
+    stopFollowing();
     stopVisibility();
     stopSnapshot();
     stopConverting();
     stopExporting();
     stopMeters();
   };
+}
+
+/**
+ * ⛔ **Re-reads every editor and panel that is open** — both no-ops when
+ * nothing is. See the note where it is registered.
+ */
+async function followTheProject(): Promise<void> {
+  await Promise.allSettled([refreshOpenEditors(), refreshOpenDevicePanel()]);
 }
 
 /**

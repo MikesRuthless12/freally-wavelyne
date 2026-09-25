@@ -28,7 +28,7 @@ import { create } from 'zustand';
 
 import { cutDurationMs } from '../components/motion/useCut';
 
-import { usePreferences } from './preferences';
+import { usePreferences, whenPreferencesArrive } from './preferences';
 
 /** What the user chose, which is not the same as what they are looking at. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -51,6 +51,15 @@ export function applyTheme(choice: ThemeChoice): void {
     root.setAttribute('data-theme', choice);
   }
 }
+
+/**
+ * ⛔ **A theme another window chose reaches this one's `<html>`** — CRS4,
+ * 2026-09-24. The theme is applied where it is chosen, so a store re-read from
+ * disk on focus would otherwise hold the new theme and draw the old one.
+ */
+whenPreferencesArrive((next, before) => {
+  if (next.theme !== before.theme) applyTheme(next.theme);
+});
 
 interface SwapState {
   /** Non-null while a sweep is on screen, so `App` knows to render one. */
@@ -111,13 +120,6 @@ export function setThemeChoice(choice: ThemeChoice): void {
       useSwap.getState().setSweeping(null);
     }, duration),
   );
-}
-
-/** Cycles system → dark → light → system, for the toggle button. */
-export function cycleTheme(): void {
-  const current = usePreferences.getState().theme;
-  const index = THEME_CHOICES.indexOf(current);
-  setThemeChoice(THEME_CHOICES[(index + 1) % THEME_CHOICES.length] ?? 'system');
 }
 
 /**

@@ -38,10 +38,10 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { ROOT, walk } from './lib/files.mjs';
+
 const BINDINGS = join(ROOT, 'src', 'bindings');
 
 /** Every generated file, by name, with its contents. */
@@ -67,7 +67,15 @@ function restore(files) {
 // generated *plus whatever was already there*. See the header.
 for (const name of before.keys()) rmSync(join(BINDINGS, name));
 
-const exported = spawnSync('cargo', ['test', '--workspace', 'export_bindings'], {
+// ⚠ **`--lib --bins`, because that is where every `#[ts(export)]` is.** ts-rs
+// generates its `export_bindings_*` tests beside the type, and every exported
+// type lives in a crate's `src/` — a library's, or `src-tauri`'s binary's.
+// Without the filter cargo also built and ran every integration-test binary and
+// every doctest just to discover that none of them matched the name. ⚠ An
+// exported type that moved under `tests/` would stop being generated, and the
+// drift check below reports exactly that — as a `stale` binding. A type that
+// crosses the seam has no business there anyway.
+const exported = spawnSync('cargo', ['test', '--workspace', '--lib', '--bins', 'export_bindings'], {
   cwd: ROOT,
   stdio: 'inherit',
 }).status;
@@ -137,24 +145,13 @@ if (drift.length > 0) {
 // naming both files.
 // -----------------------------------------------------------------------------
 
-/** Every `.rs` file under a directory. */
-function rustFiles(dir) {
-  const found = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    // ⚠ `target` is build output and holds generated copies of everything.
-    if (entry.name === 'target' || entry.name === 'node_modules') continue;
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...rustFiles(path));
-    else if (entry.name.endsWith('.rs')) found.push(path);
-  }
-  return found;
-}
-
 const claimed = new Map();
 const collisions = [];
-for (const dir of ['crates', 'engine', 'src-tauri'].map((d) => join(ROOT, d))) {
+for (const dir of ['crates', 'src-tauri'].map((d) => join(ROOT, d))) {
   if (!existsSync(dir)) continue;
-  for (const file of rustFiles(dir)) {
+  // ⚠ `walk` from `scripts/lib/files.mjs`, which skips `target` — build output
+  // that holds generated copies of everything — with the other build directories.
+  for (const file of walk(dir, { match: /\.rs$/ })) {
     const source = readFileSync(file, 'utf8');
     // ⚠ The attribute block and the item it sits on, in one match: a `#[ts(...)]`
     // followed by whatever other attributes, then the `pub struct`/`pub enum`.
@@ -241,9 +238,9 @@ if (collisions.length > 0) {
 // line-wise scan flagged **the gate's own explanation** as the violation it
 // describes. ⛔ The wrong fix is to reword the comment: that contorts the
 // source to satisfy the tool, and the next person to explain the rule trips it
-// again. ⚠ A field whose *type* is `bigint` is still caught, and the sabotage
-// in `scripts/lib/bindings-bigint.test.mjs` is what proves it rather than this
-// comment claiming it.
+// again. ⚠ A field whose *type* is `bigint` is still caught, and the
+// self-check below — a fixture whose declaration must survive the stripping —
+// is what proves it rather than this comment claiming it.
 //
 // ⚠ A block comment is blanked rather than deleted so a reported line number
 // still points at the line a reader will open.
@@ -256,9 +253,10 @@ export function withoutComments(source) {
 // ⛔ **The stripper checks itself, every run.** `HANDOFF.md` trap 15: a gate
 // that selects nothing must never look like a pass — and a `withoutComments`
 // that returned `''` would make this gate green for ever while checking
-// nothing. ⚠ Vitest's `include` is `src/**`, so a test file beside this script
-// would not run; the self-check lives inside the gate instead, where it cannot
-// be forgotten and costs microseconds.
+// nothing. ⚠ It lives inside the gate rather than in a test beside it because
+// this module RUNS the gate when it is imported: a test that imported
+// `withoutComments` would run `cargo test` to reach it. Here it cannot be
+// forgotten and costs microseconds.
 {
   // ⚠ **The block comment is MULTI-LINE on purpose.** A one-line fixture makes
   // the line-count assertion below un-failable — deleting a single-line comment

@@ -25,13 +25,21 @@ import type { ArrangementEdit } from '../bindings/ArrangementEdit';
 import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
-import { callBackend, callBackendResult } from '../lib/backend';
+import { callBackend } from '../lib/backend';
 import type { TransportReading } from '../lib/meterBridge';
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
 
-import { absorb, useArrangement, DEFAULT_PIXELS_PER_TICK, type Tool } from './seam';
+import {
+  absorb,
+  projectMovedUnder,
+  useArrangement,
+  DEFAULT_PIXELS_PER_TICK,
+  type Tool,
+} from './seam';
+import { commitSeam } from './commit';
 import { landDrop } from './drop';
+import { markPass } from './passmark';
 
 export { useArrangement, DEFAULT_PIXELS_PER_TICK, TOOLS, type Tool } from './seam';
 
@@ -98,27 +106,36 @@ export async function refreshArrangement(): Promise<void> {
 /**
  * ⛔ **The one door from a gesture to the model.**
  *
- * ⚠ `callBackendResult`, not `callBackend`: every refusal here is a sentence a
- * producer can act on — the two-hour ceiling, a fold that would make a track its
+ * ⚠ `callBackendResult` — through `commitSeam` — not `callBackend`: every
+ * refusal here is a sentence a producer can act on — the two-hour ceiling, a fold that would make a track its
  * own parent, a pattern dropped on an audio track. Swallowing them leaves a drag
  * that appears to do nothing, which is the failure this application is least
  * allowed to have with somebody's arrangement.
  */
 export async function edit(change: ArrangementEdit): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState>('arrangement_edit', {
-    edit: change,
-  });
-  if (error !== undefined) {
-    useArrangement.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
-  absorb(value);
+  // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This left
+  // clearing its refusal to `absorb`, which did it on ANY newer answer, so a
+  // peer's edit or a drag sent before the refused one wiped the sentence. See
+  // `state/commit.ts` for the rule.
+  if (!(await commitSeam('arrangement_edit', { edit: change }, refuseArrangement))) return false;
   // ⚠ The clips are refetched because an edit can add, remove or move any of
   // them — including outside the window, which is where a `Ctrl`-drag copy
   // lands when the producer drags past the edge.
   await reloadClips(true);
+  // ⛔ **And an open editor follows** — CRA1, 2026-09-24. A trim, a fade or a
+  // clip gain made here changes the clip the audio editor is drawing, and its
+  // next trim was computed from the view before this one. See
+  // `seam.ts`'s `projectMovedUnder`.
+  projectMovedUnder();
   return true;
+}
+
+/**
+ * ⚠ **Where every arrangement gesture shows a refusal — one function, not an
+ * arrow per call**, because `commitSeam` keeps its ordering per `refuse`.
+ */
+function refuseArrangement(problem: string | undefined): void {
+  useArrangement.setState({ problem });
 }
 
 /** Clears whatever was refused last. */
@@ -141,12 +158,6 @@ export function setCanvasWidth(width: number): void {
 }
 
 /**
- * Fetches the clips for the visible span, if the one we have does not cover it.
- *
- * ⚠ `force` is for after an edit, where the clips changed without the window
- * moving.
- */
-/**
  * ⛔ **Which clip request is the newest.**
  *
  * ⛔ **Two reloads in flight can land in the wrong order.** Scrolling fast
@@ -159,6 +170,12 @@ export function setCanvasWidth(width: number): void {
  */
 let newestRequest = 0;
 
+/**
+ * Fetches the clips for the visible span, if the one we have does not cover it.
+ *
+ * ⚠ `force` is for after an edit, where the clips changed without the window
+ * moving.
+ */
 export async function reloadClips(force = false): Promise<void> {
   const state = useArrangement.getState();
   const view = state.view;
@@ -727,7 +744,6 @@ export function setTool(tool: Tool): void {
   useArrangement.setState({ tool });
 }
 
-/** How many ticks the current grid division is. */
 /**
  * A snap grid, and the tick it is counted from.
  *
@@ -818,7 +834,7 @@ export function runEditorCommand(command: EditorCommand): void {
 
     case 'duplicateAfter':
     case 'duplicateInPlace': {
-      const chosen = state.clips.filter((clip) => state.selection.includes(clip.id));
+      const chosen = loadedAndSelected(state.clips, state.selection);
       if (chosen.length === 0) return;
       const offset = duplicateOffset(
         command.kind,
@@ -836,7 +852,7 @@ export function runEditorCommand(command: EditorCommand): void {
     }
 
     case 'nudge': {
-      const chosen = state.clips.filter((clip) => state.selection.includes(clip.id));
+      const chosen = loadedAndSelected(state.clips, state.selection);
       if (chosen.length === 0) return;
       const order = view.tracks.map((track) => track.id);
 
@@ -875,6 +891,20 @@ export function runEditorCommand(command: EditorCommand): void {
   }
 }
 
+/**
+ * The loaded clips that are selected, in load order.
+ *
+ * ⚠ A `Set`, not `Array.includes`: `Ctrl`+`A` selects the whole window, and a
+ * scan of the selection per clip is quadratic in it.
+ */
+function loadedAndSelected(
+  clips: readonly ArrangementClip[],
+  selection: readonly string[],
+): ArrangementClip[] {
+  const selected = new Set(selection);
+  return clips.filter((clip) => selected.has(clip.id));
+}
+
 /** A lane index, kept inside the track list. */
 function clampLane(at: number, count: number): number {
   return Math.min(Math.max(at, 0), Math.max(0, count - 1));
@@ -896,9 +926,14 @@ export function toggleClip(id: string): void {
 
 /** Moves the playhead. ⚠ In ticks; the transport counts in subticks. */
 export async function locateTick(tick: number): Promise<void> {
-  await callBackend('transport_locate', {
-    subticks: Math.max(0, Math.round(tick)) * SUBTICKS_PER_TICK,
-  });
+  const subticks = Math.max(0, Math.round(tick)) * SUBTICKS_PER_TICK;
+  // ⛔⛔ **THE SPACE BAR'S RETURN POINT MOVES WITH THE HAND** — SS5, 2026-09-24.
+  // `markPass` had no caller, so a ruler scrub during playback was undone by the
+  // next `Space`. ⚠ Marked when the locate is POSTED, not when it answers: a
+  // `Space` pressed inside the round trip must already see it. And marked with
+  // what is SENT — subticks — never the tick it was given.
+  markPass(subticks);
+  await callBackend('transport_locate', { subticks });
 }
 
 /** ⚠ Tests only. */
@@ -945,17 +980,16 @@ export async function importAudio(track: string, startTick: number): Promise<boo
   // ⛔ **No path argument, deliberately.** `arrangement_import` takes none — see
   // its note. The producer picks the file in a native dialog, which is the only
   // thing that makes a path trustworthy.
-  const { value, error } = await callBackendResult<SeamState | null>('arrangement_import', {
-    track,
-    startTick: Math.max(0, Math.round(startTick)),
-  });
-  if (error !== undefined) {
-    useArrangement.setState({ problem: error });
-    return false;
-  }
-  // ⚠ `null` is a cancelled picker, not a failure.
-  if (value === undefined || value === null) return false;
-  absorb(value);
+  //
+  // ⚠ `null` is a cancelled picker, not a failure — `commitSeam` answers
+  // `false` for it and clears nothing. ⛔ Through `commitSeam` for the reason
+  // `edit` gives.
+  const landed = await commitSeam(
+    'arrangement_import',
+    { track, startTick: Math.max(0, Math.round(startTick)) },
+    refuseArrangement,
+  );
+  if (!landed) return false;
   await reloadClips(true);
   return true;
 }
@@ -973,23 +1007,17 @@ export async function importAudio(track: string, startTick: number): Promise<boo
  * with both.
  */
 export async function dropFiles(track: string | null, startTick: number): Promise<boolean> {
-  try {
-    const value = await landDrop(track, startTick);
-    // ⚠ `null` is a drag that had already gone — released outside the window,
-    // or belonging to another one. Not a failure.
-    if (value === undefined || value === null) return false;
-    absorb(value);
-    // ⛔ **Forced**, because a dropped file's clip is new content: without it
-    // the canvas would draw the clip and no waveform until something else
-    // invalidated the cache.
-    await reloadClips(true);
-    return true;
-  } catch (reason) {
-    useArrangement.setState({
-      problem: reason instanceof Error ? reason.message : String(reason),
-    });
-    return false;
-  }
+  // ⛔ **A refusal is kept by `commitSeam`, not thrown and caught** — DRIFT,
+  // code review 2026-09-24. `landDrop` threw the sentence and this caught it:
+  // a third spelling of the rule, and the only one where a stale success could
+  // not be told from a new one. ⚠ `null` is a drag that had already gone —
+  // released outside the window, or belonging to another one. Not a failure.
+  if (!(await landDrop(track, startTick, refuseArrangement))) return false;
+  // ⛔ **Forced**, because a dropped file's clip is new content: without it
+  // the canvas would draw the clip and no waveform until something else
+  // invalidated the cache.
+  await reloadClips(true);
+  return true;
 }
 
 /**

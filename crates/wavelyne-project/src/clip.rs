@@ -203,16 +203,6 @@ impl ClipContent {
     pub const fn is_blank(&self) -> bool {
         matches!(self, Self::Blank)
     }
-
-    /// ⛔ **Whether this clip occupies an AUDIO track**, source or not.
-    ///
-    /// ⚠ A blank clip is audio-shaped even with nothing in it — it is drawn on
-    /// an audio track and a take fills it — so anything asking *"does this
-    /// belong on an audio track"* has to answer yes.
-    #[must_use]
-    pub const fn is_audio(&self) -> bool {
-        matches!(self, Self::Audio { .. } | Self::Blank)
-    }
 }
 
 /// ⛔ **One point on a clip's gain envelope** — TASK-055A.
@@ -230,6 +220,80 @@ pub struct GainPoint {
     pub tick: u64,
     /// The gain there, 0.0 to 1.0. ⚠ Zero is silence.
     pub gain: f32,
+}
+
+/// ⛔⛔ **A CLIP'S GAIN ENVELOPE, KEPT ON ITS MATERIAL WHILE THE CLIP'S START
+/// MOVES INTO IT OR OUT OF IT** — CRPA13, RC review of 2026-09-24.
+///
+/// `from_offset` and `to_offset` are the clip's `content_offset_ticks` before
+/// and after the edit. The material under clip tick `t` is at source tick
+/// `offset + t`, so a point at `t` belongs at `t + from_offset - to_offset`.
+///
+/// ⚠ **Points that fall before the new start are dropped, and one is
+/// interpolated AT the new start** — with the rule playback reads an envelope
+/// by (linear between points, flat outside them) — so the level where the clip
+/// now begins is exactly the level that material had. ⚠ A start moved OUT of
+/// the material (a left edge dragged back) only shifts: the level before the
+/// first point is that point's, which is what it already was.
+#[must_use]
+pub fn rebased_envelope(points: &[GainPoint], from_offset: u64, to_offset: u64) -> Vec<GainPoint> {
+    if to_offset <= from_offset {
+        let later = from_offset - to_offset;
+        return points
+            .iter()
+            .map(|point| GainPoint {
+                tick: point.tick.saturating_add(later),
+                gain: point.gain,
+            })
+            .collect();
+    }
+    let moved = to_offset - from_offset;
+    let mut out: Vec<GainPoint> = Vec::with_capacity(points.len() + 1);
+    let dropped = points.iter().any(|point| point.tick < moved);
+    let lands_on_the_edge = points.iter().any(|point| point.tick == moved);
+    if dropped && !lands_on_the_edge {
+        out.push(GainPoint {
+            tick: 0,
+            gain: envelope_level(points, moved),
+        });
+    }
+    out.extend(
+        points
+            .iter()
+            .filter(|point| point.tick >= moved)
+            .map(|point| GainPoint {
+                tick: point.tick - moved,
+                gain: point.gain,
+            }),
+    );
+    out
+}
+
+/// The envelope's level at a tick into the clip — linear between points, flat
+/// outside them, unity when there are none. ⚠ The rule
+/// `wavelyne_app::playback`'s `envelope_at` reads by, so a rebase cannot
+/// disagree with what is heard.
+fn envelope_level(points: &[GainPoint], at: u64) -> f32 {
+    let Some(first) = points.first() else {
+        return 1.0;
+    };
+    if at <= first.tick {
+        return first.gain;
+    }
+    let mut previous = *first;
+    for point in points.iter().skip(1) {
+        if at <= point.tick {
+            let span = point.tick.saturating_sub(previous.tick);
+            if span == 0 {
+                return point.gain;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let progress = (at - previous.tick) as f32 / span as f32;
+            return previous.gain + (point.gain - previous.gain) * progress;
+        }
+        previous = *point;
+    }
+    previous.gain
 }
 
 /// One placement of a source on a track.
@@ -281,7 +345,18 @@ pub struct Clip {
     /// fight later.
     ///
     /// ⚠ **In ticks from the start of the CLIP**, not the source and not the
-    /// timeline — so it moves with the clip and survives a trim from the left.
+    /// timeline — so it moves with the clip when the clip is MOVED.
+    ///
+    /// ⛔⛔ **It does NOT survive a change of start against the material on its
+    /// own, and this line used to say it did** — CRPA13, RC review of
+    /// 2026-09-24. ▶ A trim from the left, the right half of a split, a blade
+    /// stroke and the tail `clear_span` keeps all move the clip's start INTO its
+    /// material and advance `content_offset_ticks` to match; the envelope's
+    /// ticks were left alone, so a duck drawn under one word slid onto the next.
+    /// ⚠ Every builder that moves the start against the material now rebases
+    /// the envelope with [`rebased_envelope`] — points before the new start are
+    /// dropped and one is interpolated AT it, so the level there is exactly what
+    /// it was.
     ///
     /// ⚠ Empty means unity everywhere. `serde(default)` so an older `.wavelyne`
     /// opens.

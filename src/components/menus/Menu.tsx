@@ -19,7 +19,9 @@
  * arrangement — so *Quantize* chosen while working in the piano roll would
  * silently quantise the wrong surface, with nothing to see.
  *
- * ▶ The surface is captured **as the menu opens**, before focus moves.
+ * ▶ The surface is captured **as the bar opens**, before focus moves — on the
+ * press's `pointerdown`, and never again until the bar has closed. Switching
+ * menus along an open bar keeps it: see the trigger's handlers.
  */
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -86,9 +88,19 @@ export function Menu({ id, label, hint, children }: MenuProps) {
         aria-expanded={open}
         data-hint={hint}
         data-testid={`${id}-menu-button`}
-        onClick={() => {
-          // ⛔ Before the press moves focus into the menu. See the header.
-          if (!open) rememberSurface();
+        // ⛔⛔ **CAPTURED ON `pointerdown`, AND ONLY FROM A CLOSED BAR.** ▶ A
+        // pointer press focuses this button as `mousedown`'s default action —
+        // AFTER `pointerdown`, BEFORE `click` — so a surface read at `click`
+        // always found the menu title and never the roll. ⚠ And with another
+        // menu already open, focus is inside THAT menu: re-asking then is CR5's
+        // defect. The bar's first open is the one moment the answer is true.
+        onPointerDown={() => {
+          if (useOpenMenu.getState().id === null) rememberSurface();
+        }}
+        onClick={(event) => {
+          // ⚠ `detail === 0` is a keyboard activation — no `pointerdown` came
+          // first, so this is the only place that press can be captured.
+          if (event.detail === 0 && useOpenMenu.getState().id === null) rememberSurface();
           toggleMenu(id);
         }}
         // ⛔⛔ **MOVE ALONG THE ROW AND THE MENUS FOLLOW.** ▶ Owner,
@@ -101,8 +113,11 @@ export function Menu({ id, label, hint, children }: MenuProps) {
         //
         // ⚠ `onPointerEnter`, not `onMouseEnter`: a pen or a touch drag across
         // the bar is the same gesture and produces no mouse events.
+        //
+        // ⛔ **No `rememberSurface` here** — CR5. A hover only switches while a
+        // menu is open, so focus is inside that menu and the answer would be
+        // "not the roll", overwriting the one captured when the bar opened.
         onPointerEnter={() => {
-          if (!open) rememberSurface();
           hoverMenu(id);
         }}
       >

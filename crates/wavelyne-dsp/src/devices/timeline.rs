@@ -25,7 +25,7 @@
 
 use crate::delay::DelayLine;
 use crate::device::{Block, Context, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::dynamics::gain_reduction_db;
+use crate::devices::dynamics::{gain_reduction_db, Sidechain};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Svf};
@@ -34,16 +34,28 @@ use crate::level;
 /// The flat Q every simple filter here uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
 
-/// ⛔ **How far away the next section is, in beats**, or `None`.
+/// ⛔⛔ **How far away something `ticks` off at the block's first frame is at
+/// frame `index` of it, in beats**, or `None`.
 ///
-/// ⚠ One conversion, so three devices cannot disagree about what "two bars out"
-/// means.
-fn beats_to_section(context: &Context) -> Option<f64> {
+/// ▶ **Per sample, and counted down in TICKS.** The context says where the next
+/// section, note or clip is when the block starts; every frame after it is
+/// that much closer. The ticks are counted down first and only then turned into
+/// beats, so frame `index` of a block reads the very bits frame 0 of a block
+/// starting there would — which is what makes a device that reads it the same
+/// at every host period, rather than a staircase with a step at every block.
+///
+/// ⚠ One conversion, so the four devices that look ahead cannot disagree about
+/// what "two bars out" means.
+fn beats_away(
+    ticks: Option<u64>,
+    index: usize,
+    context: &Context,
+    sample_rate: f64,
+) -> Option<f64> {
     let ppq = f64::from(context.ppq.max(1));
-    context
-        .lookahead
-        .next_section_ticks
-        .map(|ticks| ticks as f64 / ppq)
+    let ticks_per_sample = ppq * context.tempo_bpm.max(1.0) / 60.0 / sample_rate.max(1.0);
+    #[allow(clippy::cast_precision_loss)]
+    ticks.map(|ticks| (index as f64).mul_add(-ticks_per_sample, ticks as f64) / ppq)
 }
 
 /// ⛔ **A raised cosine from 0 to 1.**
@@ -92,6 +104,11 @@ mod waypoint {
 /// silently.
 const BEATS_PER_BAR: f64 = 4.0;
 
+/// ⛔ How long `Waypoint`'s threshold takes to slide to where the approach
+/// has put it, in seconds — per SAMPLE (CRD16), so the slide is the same at
+/// every period. ⚠ What eight blocks of 480 frames used to be.
+const WAYPOINT_THRESHOLD_GLIDE_S: f64 = 0.08;
+
 /// `Waypoint` — the compressor that moves before the section does.
 pub(crate) struct Waypoint {
     /// Its controls.
@@ -114,8 +131,8 @@ impl Waypoint {
         Self {
             params: Params::new(spec),
             follower: Follower::new(Detection::Rms, 0.01, 0.15, 48_000.0),
-            threshold: Smoothed::new(-18.0, 8.0),
-            makeup: Smoothed::new(1.0, 4.0),
+            threshold: Smoothed::seconds(-18.0, WAYPOINT_THRESHOLD_GLIDE_S),
+            makeup: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
         }
@@ -128,14 +145,20 @@ impl Waypoint {
     /// cosine, so by the time the chorus arrives the compressor is already
     /// holding it — rather than reacting to it a few milliseconds late, which
     /// is what every other compressor in the world does.
-    fn target_threshold(&self, context: &Context) -> f64 {
+    ///
+    /// ⚠ `away` is the section's distance in beats at THIS sample — see
+    /// `Waypoint::process`.
+    fn target_threshold(&self, away: Option<f64>) -> f64 {
         let here = self.params.get(waypoint::THRESHOLD);
         let landing = self.params.get(waypoint::LANDING);
         let window = self.params.get(waypoint::LOOK_AHEAD) * BEATS_PER_BAR;
-        let Some(away) = beats_to_section(context) else {
+        let Some(away) = away else {
             return here;
         };
-        if away > window || window <= 0.0 {
+        // ⚠ A boundary already passed inside the block is the next block's
+        // business — its context names the section after it — so it reads as
+        // nothing in range, as the engine will say it is.
+        if away < 0.0 || away > window || window <= 0.0 {
             return here;
         }
         // ⚠ `0` is the far edge of the window and `1` is the boundary.
@@ -162,10 +185,16 @@ impl StockDevice for Waypoint {
             self.params.get(waypoint::RELEASE) / 1_000.0,
             sample_rate,
         );
+        self.threshold.prepare(sample_rate);
+        self.makeup.prepare(sample_rate);
+        self.settle();
+        self.last_reduction_db = 0.0;
+    }
+
+    fn settle(&mut self) {
         self.threshold.jump(self.params.get(waypoint::THRESHOLD));
         self.makeup
             .jump(level::from_db(self.params.get(waypoint::MAKEUP)));
-        self.last_reduction_db = 0.0;
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -194,11 +223,15 @@ impl StockDevice for Waypoint {
             self.params.get(waypoint::RELEASE) / 1_000.0,
             self.sample_rate,
         );
-        self.threshold.set(self.target_threshold(&block.context));
+        // ⛔⛔ **The target moves per SAMPLE.** It was solved once a block from
+        // the block's first frame, so the approach was a staircase under the
+        // glide — a different staircase at every host period. The context
+        // says how far the section is at the block's start; every frame after
+        // it is that much closer.
+        let section_ticks = block.context.lookahead.next_section_ticks;
+        let context = block.context;
         self.makeup
             .set(level::from_db(self.params.get(waypoint::MAKEUP)));
-        let threshold = self.threshold.advance();
-        let makeup = self.makeup.advance();
         let ratio = self.params.get(waypoint::RATIO);
         let knee = self.params.get(waypoint::KNEE);
         let mix = self.params.get(waypoint::MIX) / 100.0;
@@ -206,6 +239,11 @@ impl StockDevice for Waypoint {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            let away = beats_away(section_ticks, index, &context, self.sample_rate);
+            self.threshold.set(self.target_threshold(away));
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let threshold = self.threshold.advance();
+            let makeup = self.makeup.advance();
             let dry = [left[index], right[index]];
             // ⛔ One detector, fed by the louder side — `dynamics.rs`'s rule.
             let loudest = dry[0].abs().max(dry[1].abs());
@@ -254,8 +292,9 @@ mod guard {
 pub(crate) struct Guard {
     /// Its controls.
     params: Params,
-    /// The sidechain's band, per channel — one detector, but the split is state.
-    band: [Svf; 2],
+    /// ⛔ The sidechain's band — each channel filtered, THEN rectified, and
+    /// only then linked (CRD9; see `dynamics::Sidechain`).
+    sidechain: Sidechain,
     /// The level detector. ⛔ Shared, like every gate's.
     follower: Follower,
     /// Where the gain currently is, `0.0 ..= 1.0`.
@@ -273,7 +312,7 @@ impl Guard {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            band: [Svf::default(); 2],
+            sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Peak, 0.001, 0.05, 48_000.0),
             gain: 0.0,
             holding: 0.0,
@@ -312,9 +351,7 @@ impl StockDevice for Guard {
     }
 
     fn reset(&mut self) {
-        for filter in &mut self.band {
-            filter.reset();
-        }
+        self.sidechain.reset();
         self.follower.reset();
         self.gain = 0.0;
         self.holding = 0.0;
@@ -331,12 +368,9 @@ impl StockDevice for Guard {
         let bias_ms = self.params.get(guard::GRID_BIAS);
         let window_beats = self.params.get(guard::LOOK_AHEAD) * BEATS_PER_BAR;
 
-        self.band[0].set(
-            Band::high_pass(self.params.get(guard::RANGE_LOW), FLAT_Q),
-            self.sample_rate,
-        );
-        self.band[1].set(
-            Band::low_pass(self.params.get(guard::RANGE_HIGH), FLAT_Q),
+        self.sidechain.set(
+            self.params.get(guard::RANGE_LOW),
+            Some(self.params.get(guard::RANGE_HIGH)),
             self.sample_rate,
         );
 
@@ -344,32 +378,42 @@ impl StockDevice for Guard {
         // window, so the gate opens for it — before it arrives, on the grid,
         // rather than after it has already leaked through. A threshold cannot
         // do this: by the time the level is there, the transient is past.
-        let ppq = f64::from(block.context.ppq.max(1));
-        let note_beats = block
-            .context
-            .lookahead
-            .next_note_ticks
-            .map(|ticks| ticks as f64 / ppq);
-        let clip_beats = block
-            .context
-            .lookahead
-            .next_clip_ticks
-            .map(|ticks| ticks as f64 / ppq);
+        let note_ticks = block.context.lookahead.next_note_ticks;
+        let clip_ticks = block.context.lookahead.next_clip_ticks;
+        let context = block.context;
         // ⚠ The bias is in milliseconds and the look-ahead is in bars, because
         // that is what a producer sets each of them in.
         let bias_beats = bias_ms / 1_000.0 * block.context.tempo_bpm.max(1.0) / 60.0;
-        let expected = [note_beats, clip_beats]
-            .into_iter()
-            .flatten()
-            .any(|away| away <= window_beats.min(bias_beats.max(window_beats)));
+        // ⛔⛔ **CRD7 — IT WAS `window.min(bias.max(window))`, WHICH IS ALWAYS
+        // THE WINDOW.** Grid Bias did nothing: any note anywhere inside the
+        // look-ahead — a bar away, four bars away — held the gate open, so on a
+        // busy part `Guard` never closed. The bias is how far before a note it
+        // opens, and the look-ahead caps how far it can see.
+        let reach = bias_beats.min(window_beats);
+        // ⛔ **Per SAMPLE, not per block** — see [`beats_away`]. Deciding once
+        // a block opened the gate up to a block early: a different moment at
+        // every host period, against a reach set in milliseconds.
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
+        // ⚠ The trace reads the LAST gain of the block, so it is converted to
+        // decibels once, after the loop, rather than a `log10` every sample
+        // for values nobody reads.
+        let mut last_applied = None;
         for index in 0..frames {
-            let loudest = left[index].abs().max(right[index].abs());
-            let cut = self.band[0].process(loudest);
-            let sensed = self.band[1].process(cut);
-            let envelope = self.follower.process(sensed.abs());
+            // ⚠ Still AHEAD, or arriving now. One that has passed inside the
+            // block is sounding, and the level and the hold keep the gate for
+            // it; what comes after it the next block's context will say.
+            let expected = [note_ticks, clip_ticks].into_iter().any(|ticks| {
+                beats_away(ticks, index, &context, self.sample_rate)
+                    .is_some_and(|away| (0.0..=reach).contains(&away))
+            });
+            // ⛔ Each channel through the band, THEN rectified, then the
+            // louder — CRD9. It used to rectify first, and a high-pass on a
+            // rectified tone takes away the DC that is most of its level: a
+            // tone two decibels over the threshold read four under it.
+            let sensed = self.sidechain.sense([left[index], right[index]]);
+            let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
 
             // ⛔ **Hysteresis: it closes lower than it opens.** Without it a
@@ -390,9 +434,12 @@ impl StockDevice for Guard {
                 self.gain += (0.0 - self.gain) / release;
             }
             let applied = floor + (1.0 - floor) * self.gain.clamp(0.0, 1.0);
-            self.last_reduction_db = level::to_db(applied.max(1e-9));
+            last_applied = Some(applied);
             left[index] *= applied;
             right[index] *= applied;
+        }
+        if let Some(applied) = last_applied {
+            self.last_reduction_db = level::to_db(applied.max(1e-9));
         }
     }
 }
@@ -453,9 +500,26 @@ pub(crate) struct Lantern {
     mix: Smoothed,
     /// The boundary's own gain on the tail, smoothed.
     ducking: Smoothed,
+    /// ⛔ How far the boundary was at the last sample, in beats — so a
+    /// crossing is seen on the sample it happens.
+    last_away: Option<f64>,
+    /// ⛔ **Samples left of a flush**: the wet is silent and nothing is fed
+    /// back until the line holds nothing from before the boundary.
+    flushing: f64,
+    /// ⚠ **Samples left in which nothing is written at all** — half a tick
+    /// after a flush's crossing. The context counts the boundary in whole
+    /// ticks, so the crossing can be seen up to half a tick early, and the
+    /// build-up played in that half tick would otherwise be the one echo left
+    /// on the drop.
+    unwritten: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
+
+/// ⛔ How long the boundary's own gain takes to follow a jump, in seconds —
+/// per sample. ⚠ The approach is already a raised cosine; this only rounds
+/// off a window opening or an action changing mid-approach.
+const LANTERN_DUCK_GLIDE_S: f64 = 0.03;
 
 impl Lantern {
     /// A new one at its defaults.
@@ -465,8 +529,11 @@ impl Lantern {
             lines: Vec::new(),
             tone: [[Svf::default(); 2]; CHANNELS],
             returned: [0.0; CHANNELS],
-            mix: Smoothed::new(0.3, 4.0),
-            ducking: Smoothed::new(1.0, 6.0),
+            mix: Smoothed::glide(0.3),
+            ducking: Smoothed::seconds(1.0, LANTERN_DUCK_GLIDE_S),
+            last_away: None,
+            flushing: 0.0,
+            unwritten: 0.0,
             sample_rate: 48_000.0,
         }
     }
@@ -483,8 +550,17 @@ impl StockDevice for Lantern {
         let reserve = (LANTERN_MAX_S * sample_rate) as usize + 8;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
         self.returned = [0.0; CHANNELS];
-        self.mix.jump(self.params.get(lantern::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.ducking.prepare(sample_rate);
         self.ducking.jump(1.0);
+        self.last_away = None;
+        self.flushing = 0.0;
+        self.unwritten = 0.0;
+        self.settle();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(lantern::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -509,6 +585,10 @@ impl StockDevice for Lantern {
             }
         }
         self.returned = [0.0; CHANNELS];
+        self.ducking.jump(1.0);
+        self.last_away = None;
+        self.flushing = 0.0;
+        self.unwritten = 0.0;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -524,36 +604,15 @@ impl StockDevice for Lantern {
         let window = self.params.get(lantern::APPROACH) * BEATS_PER_BAR;
         let duck_db = self.params.get(lantern::DUCK);
         let spread = self.params.get(lantern::SPREAD) / 1_000.0 * self.sample_rate;
-        let mut feedback = self.params.get(lantern::FEEDBACK) / 100.0;
-        let mut time = beats * per_beat;
-
-        // ⛔⛔ **THE BOUNDARY IS SCHEDULED, NOT REACTED TO.** A producer sets
-        // "flush on the bar line" and the tail is gone *at* the line rather than
-        // starting to go a few milliseconds after it. That is what having the
-        // arrangement is for, and no plugin can do it.
-        let mut target_duck = 1.0;
-        if let Some(away) = beats_to_section(&block.context) {
-            if away <= window && window > 0.0 {
-                let travel = approach(1.0 - away / window);
-                match action {
-                    ACTION_DUCK => target_duck = level::from_db(duck_db * travel),
-                    // ⚠ Halving into the boundary is a real acceleration, not a
-                    // jump: the repeats close up as the drop arrives.
-                    ACTION_HALVE => time *= 1.0 - 0.5 * travel,
-                    ACTION_FLUSH => {
-                        // ⛔ **The feedback goes to nothing BEFORE the line is
-                        // emptied**, so the tail runs out rather than being cut
-                        // — a cut is a click, and this device exists to avoid
-                        // exactly the mess a manual flush makes.
-                        feedback *= 1.0 - travel;
-                        target_duck = 1.0 - travel;
-                    }
-                    _ => {}
-                }
-            }
-        }
-        self.ducking.set(target_duck);
-        let ducked = self.ducking.advance();
+        let feedback_set = self.params.get(lantern::FEEDBACK) / 100.0;
+        let time_set = beats * per_beat;
+        // ⚠ The furthest back a read reaches, so a flush knows when the line
+        // holds nothing from before the boundary.
+        let reach = time_set + spread + 8.0;
+        // ⚠ Half a tick of the context's own resolution, in samples.
+        let half_tick = per_beat / f64::from(block.context.ppq.max(1)) * 0.5;
+        let section_ticks = block.context.lookahead.next_section_ticks;
+        let context = block.context;
 
         for channel in 0..CHANNELS {
             self.tone[channel][0].set(
@@ -566,24 +625,111 @@ impl StockDevice for Lantern {
             );
         }
         self.mix.set(self.params.get(lantern::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔⛔ **THE BOUNDARY IS SCHEDULED, NOT REACTED TO — AND PER
+            // SAMPLE.** A producer sets "flush on the bar line" and the tail is
+            // gone *at* the line rather than a few milliseconds after it.
+            //
+            // ▶ The distance used to be read once per BLOCK, so Halve moved
+            // the read head in a staircase — a jump every 480 frames, heard as
+            // a click at the period, and a different staircase at every host.
+            // The context says where the boundary is at the block's first
+            // frame; every frame after it is that much closer.
+            let away = beats_away(section_ticks, index, &context, self.sample_rate);
+            let crossed = match (self.last_away, away) {
+                (Some(before), now) if before > 0.0 && before <= window => match now {
+                    Some(now) => now <= 0.0 || now > before + 0.5,
+                    None => true,
+                },
+                _ => false,
+            };
+            self.last_away = away;
+
+            let mut feedback = feedback_set;
+            let mut time = time_set;
+            let mut target_duck = 1.0;
+            if let Some(away) = away.filter(|away| *away > 0.0) {
+                if away <= window && window > 0.0 {
+                    let travel = approach(1.0 - away / window);
+                    match action {
+                        ACTION_DUCK => target_duck = level::from_db(duck_db * travel),
+                        // ⚠ Halving into the boundary is a real acceleration,
+                        // not a jump: the repeats close up as the drop
+                        // arrives.
+                        ACTION_HALVE => time *= 1.0 - 0.5 * travel,
+                        ACTION_FLUSH => {
+                            // ⛔ **The feedback goes to nothing BEFORE the line
+                            // is emptied**, so the tail runs out rather than
+                            // being cut — a cut is a click, and this device
+                            // exists to avoid exactly the mess a manual flush
+                            // makes.
+                            feedback *= 1.0 - travel;
+                            target_duck = 1.0 - travel;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            if crossed && action == ACTION_FLUSH {
+                // ⛔⛔ **AND THEN THE LINE IS EMPTIED.** It used to turn the
+                // output back up past the boundary on a line still holding
+                // everything written in the last beat before it — the echoes
+                // of the build-up landed on the drop, which is what the
+                // device exists to stop. Now nothing is heard or fed back
+                // until every sample a read can reach was written after the
+                // boundary.
+                self.flushing = reach;
+                self.unwritten = half_tick.ceil();
+                for channel in &mut self.tone {
+                    for filter in channel {
+                        filter.reset();
+                    }
+                }
+                self.returned = [0.0; CHANNELS];
+            }
+            let flushing = self.flushing > 0.0;
+            if flushing {
+                self.flushing -= 1.0;
+                feedback = 0.0;
+                target_duck = 0.0;
+                self.ducking.jump(0.0);
+            }
+            self.ducking.set(target_duck);
+            let ducked = self.ducking.advance();
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
+
             let dry = [left[index], right[index]];
+            let writing = if self.unwritten > 0.0 {
+                self.unwritten -= 1.0;
+                0.0
+            } else {
+                1.0
+            };
             let mut wet = [0.0_f64; CHANNELS];
             for channel in 0..CHANNELS {
-                let into = feedback.mul_add(self.returned[channel], dry[channel]);
+                let into = feedback.mul_add(self.returned[channel], dry[channel] * writing);
                 self.lines[channel].write(into);
                 #[allow(clippy::cast_precision_loss)]
                 let offset = spread * channel as f64;
                 let position = (time + offset).clamp(2.0, self.lines[channel].max_delay());
-                let heard = self.lines[channel].read(position);
+                // ⛔ **Nothing is read while a flush runs** — not merely nothing
+                // heard. The tone filters used to go on running on the line's
+                // pre-boundary content under the mute, and came out of the
+                // flush still ringing with it: -75 dB of the build-up on the
+                // drop.
+                let heard = if flushing {
+                    0.0
+                } else {
+                    self.lines[channel].read(position)
+                };
                 let cut = self.tone[channel][0].process(heard);
                 let toned = self.tone[channel][1].process(cut);
-                self.returned[channel] = toned;
-                wet[channel] = toned * ducked;
+                self.returned[channel] = if flushing { 0.0 } else { toned };
+                wet[channel] = if flushing { 0.0 } else { toned * ducked };
             }
             left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
             right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);
@@ -627,7 +773,10 @@ mod rein {
 /// ▶ § 2: *"control rate 1 ms with slew error under 0.5 percent"*. ⚠ A control
 /// rate rather than per sample, because a filter's coefficients cost a `tan`
 /// and three divides to solve and a millisecond is forty times finer than the
-/// ear resolves a filter sweep.
+/// ear resolves a filter sweep. ⛔ **And the solve happens on the tick** — once
+/// at the start of a block and again whenever a tick moves a target, for both
+/// channels at once. It used to run every sample, twice, re-solving a corner
+/// that only a tick can move.
 const REIN_CONTROL_MS: f64 = 1.0;
 
 /// ⛔ **What one of `Rein`'s two targets is pointed at.**
@@ -681,6 +830,12 @@ pub(crate) struct Rein {
     reached: [f64; 2],
     /// Frames until the next control tick.
     until_next: f64,
+    /// ⛔ **Where the echo's read head is, in samples** — moved a step per
+    /// SAMPLE towards what the last tick asked for, never jumped. `None` while
+    /// no target drives the echo time.
+    echo_now: Option<f64>,
+    /// How far it moves each sample until the next tick.
+    echo_step: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -698,6 +853,8 @@ impl Rein {
             echo_cursor: 0,
             reached: [0.0; 2],
             until_next: 0.0,
+            echo_now: None,
+            echo_step: 0.0,
             sample_rate: 48_000.0,
         }
     }
@@ -768,6 +925,36 @@ impl Rein {
         1.0 - (-(REIN_CONTROL_MS / 1_000.0) / constant).exp()
     }
 
+    /// ⛔ **Both targets, in order, from where the slew has reached** — the
+    /// cutoff, the drive and the echo time. ⚠ Points the filter at the cutoff
+    /// too, once for both channels: the design is shared, the state is not.
+    fn aim(&mut self, targets: [ReinTarget; 2]) -> (Option<f64>, f64, Option<f64>) {
+        // ⛔ A target set to `Off` is not applied at all rather than applied at
+        // zero — zero cutoff is silence, which is not what "off" means.
+        let mut cutoff = None;
+        let mut drive = 0.0;
+        let mut delay = None;
+        for (slot, target) in targets.iter().enumerate() {
+            let value = self.reached[slot];
+            match target {
+                // ⚠ Two decades of sweep, from 200 Hz to 20 kHz, which is the
+                // range a filter performed by a part wants.
+                ReinTarget::Cutoff => cutoff = Some(200.0 * 100.0_f64.powf(value)),
+                ReinTarget::Drive => drive = value,
+                ReinTarget::DelayTime => delay = Some(value * REIN_MAX_DELAY),
+                ReinTarget::Off => {}
+            }
+        }
+        if let Some(hz) = cutoff {
+            let design = Band::low_pass(hz.clamp(20.0, self.sample_rate * 0.45), 0.707)
+                .coefficients(self.sample_rate);
+            for filter in &mut self.filter {
+                filter.set_coefficients(design);
+            }
+        }
+        (cutoff, drive, delay)
+    }
+
     /// ⛔ **`travel` shaped by `Curve`.**
     ///
     /// ⚠ Fifty per cent is a straight line, below it is concave and above it
@@ -794,6 +981,8 @@ impl StockDevice for Rein {
         self.echo_cursor = 0;
         self.reached = [0.0; 2];
         self.until_next = 0.0;
+        self.echo_now = None;
+        self.echo_step = 0.0;
         for filter in &mut self.filter {
             filter.set(Band::low_pass(20_000.0, 0.707), sample_rate);
             filter.reset();
@@ -823,6 +1012,8 @@ impl StockDevice for Rein {
         for filter in &mut self.filter {
             filter.reset();
         }
+        self.echo_now = None;
+        self.echo_step = 0.0;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -848,6 +1039,12 @@ impl StockDevice for Rein {
         let coefficient = Self::slew(glide_s);
 
         let room = self.echo[0].len();
+        // ⚠ What the targets ask for only moves when `reached` does — at the
+        // start of the block, and on a tick — so it is solved there.
+        let (mut cutoff, mut drive, _) = self.aim(targets);
+        // ⚠ The furthest back a two-point read can reach in the ring.
+        #[allow(clippy::cast_precision_loss)]
+        let deepest = room.saturating_sub(2) as f64;
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
             self.until_next -= 1.0;
@@ -856,30 +1053,44 @@ impl StockDevice for Rein {
                 for reached in &mut self.reached {
                     *reached += (wanted - *reached) * coefficient;
                 }
-            }
-
-            // ⛔ **Both targets, in order.** ⚠ A target set to `Off` is not
-            // applied at all rather than applied at zero — zero cutoff is
-            // silence, which is not what "off" means.
-            let mut cutoff = None;
-            let mut drive = 0.0;
-            let mut delay = None;
-            for (slot, target) in targets.iter().enumerate() {
-                let value = self.reached[slot];
-                match target {
-                    // ⚠ Two decades of sweep, from 200 Hz to 20 kHz, which is
-                    // the range a filter performed by a part wants.
-                    ReinTarget::Cutoff => cutoff = Some(200.0 * 100.0_f64.powf(value)),
-                    ReinTarget::Drive => drive = value,
-                    ReinTarget::DelayTime => delay = Some(value * REIN_MAX_DELAY),
-                    ReinTarget::Off => {}
+                let delay;
+                (cutoff, drive, delay) = self.aim(targets);
+                // ⛔⛔ **THE ECHO TIME GLIDES BETWEEN TICKS.** The slew is
+                // solved every millisecond — which is right — but the delay
+                // it gave was then held as a whole number of samples until
+                // the next tick: a staircase with a discontinuity every
+                // millisecond, heard as a 1 kHz buzz on anything it moved.
+                // Now the tick sets where the head is GOING, and it travels
+                // there a step a sample, read between samples.
+                match (delay, self.echo_now) {
+                    (Some(seconds), Some(now)) => {
+                        let goal = (seconds * self.sample_rate).clamp(0.0, deepest);
+                        self.echo_step = (goal - now) / tick.max(1.0);
+                    }
+                    (Some(seconds), None) => {
+                        self.echo_now = Some((seconds * self.sample_rate).clamp(0.0, deepest));
+                        self.echo_step = 0.0;
+                    }
+                    (None, _) => {
+                        self.echo_now = None;
+                        self.echo_step = 0.0;
+                    }
                 }
             }
-            if let Some(hz) = cutoff {
-                let band = Band::low_pass(hz.clamp(20.0, self.sample_rate * 0.45), 0.707);
-                self.filter[0].set(band, self.sample_rate);
-                self.filter[1].set(band, self.sample_rate);
-            }
+            let echo_at = match self.echo_now {
+                Some(now) => {
+                    let moved = (now + self.echo_step).clamp(0.0, deepest);
+                    self.echo_now = Some(moved);
+                    Some(moved)
+                }
+                None => None,
+            };
+            // ⛔ **Drive fades IN with itself.** At a drive of zero the stage
+            // used to be skipped and at 0.001 it was a whole `tanh` — the
+            // smallest move off zero was a step from clean to seven per cent
+            // of saturation. Crossfading by the drive makes zero and nearly
+            // zero sound nearly the same, and full drive what it was.
+            let shaping = drive.clamp(0.0, 1.0);
 
             let at = self.echo_cursor;
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
@@ -888,21 +1099,27 @@ impl StockDevice for Rein {
                 if cutoff.is_some() {
                     wet = self.filter[channel].process(wet);
                 }
-                if drive > 0.0 {
+                if shaping > 0.0 {
                     // ⚠ A soft saturation, so full drive is loud rather than
                     // square.
-                    let gain = 1.0 + drive * 9.0;
-                    wet = (wet * gain).tanh() / (1.0 + drive * 2.0);
+                    let gain = 1.0 + shaping * 9.0;
+                    let shaped = (wet * gain).tanh() / (1.0 + shaping * 2.0);
+                    wet = shaping.mul_add(shaped - wet, wet);
                 }
-                if let Some(seconds) = delay {
+                // ⛔ **Written BEFORE it is read**, so an echo time of zero
+                // is the sample that just arrived. The read used to come
+                // first, and `behind == 0` then read the OLDEST slot — the one
+                // about to be overwritten, half a second old — so a part
+                // asking for no echo got a half-second one.
+                self.echo[channel][at] = wet;
+                if let Some(behind) = echo_at {
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                    let behind = ((seconds * self.sample_rate) as usize).min(room - 1);
-                    let read = (at + room - behind) % room;
-                    let heard = self.echo[channel][read];
-                    self.echo[channel][at] = wet;
+                    let whole = behind.floor() as usize;
+                    let fraction = behind - behind.floor();
+                    let newer = self.echo[channel][(at + room - whole) % room];
+                    let older = self.echo[channel][(at + room - whole - 1) % room];
+                    let heard = fraction.mul_add(older - newer, newer);
                     wet = wet * 0.5 + heard * 0.5;
-                } else {
-                    self.echo[channel][at] = wet;
                 }
                 lane[index] = dry + (wet - dry) * mix;
             }
@@ -1040,11 +1257,16 @@ mod tests {
         let mut ready = device("guard");
         ready.set_param(guard::THRESHOLD, -20.0);
         ready.set_param(guard::FLOOR, -60.0);
+        // ⚠ **Inside the Grid Bias**: a fortieth of a beat is 12.5 ms at
+        // 120 bpm, against the 20 ms default. This used to put the note a
+        // quarter of a beat — 125 ms — away, and passed only because of
+        // CRD7: any note inside the look-ahead held the gate open. See
+        // `a_note_further_away_than_the_grid_bias_does_not_hold_the_gate_open`.
         let opened = render_with(
             ready.as_mut(),
             &quiet,
             Lookahead {
-                next_note_ticks: Some(240),
+                next_note_ticks: Some(u64::from(Context::default().ppq) / 40),
                 ..Lookahead::default()
             },
         );
@@ -1055,6 +1277,170 @@ mod tests {
             "the gate passed {:.6} with a note coming and {:.6} without",
             peak(&opened),
             peak(&closed)
+        );
+    }
+
+    #[test]
+    fn a_note_further_away_than_the_grid_bias_does_not_hold_the_gate_open() {
+        // ⛔⛔ **CRD7 — `window.min(bias.max(window))` IS ALWAYS `window`.**
+        // ▶ Grid Bias did nothing: any note anywhere inside the look-ahead —
+        // a bar away, four bars away — held the gate open, so on a busy part
+        // `Guard` never closed at all. The bias is how far before a note it
+        // opens, capped by how far it can see.
+        let quiet = sine(400.0, 0.002, 8_000, GATE_RATE);
+        let run = |ticks: u64| -> f64 {
+            let mut gate = device("guard");
+            gate.set_param(guard::THRESHOLD, -20.0);
+            gate.set_param(guard::FLOOR, -60.0);
+            gate.set_param(guard::GRID_BIAS, 20.0);
+            let out = render_with(
+                gate.as_mut(),
+                &quiet,
+                Lookahead {
+                    next_note_ticks: Some(ticks),
+                    ..Lookahead::default()
+                },
+            );
+            out[4_000..].iter().fold(0.0_f64, |w, s| w.max(s.abs()))
+        };
+        // ⚠ A beat away at 120 bpm is 500 ms — far outside a 20 ms bias.
+        let far = run(u64::from(Context::default().ppq));
+        // ⚠ A fortieth of a beat is 12.5 ms — inside it.
+        let near = run(u64::from(Context::default().ppq) / 40);
+        assert!(
+            far < 0.002 * 0.01,
+            "a note a beat away held the gate open: it passed {far:.6}"
+        );
+        assert!(
+            near > 0.002 * 0.5,
+            "a note inside the bias did not open the gate: {near:.6}"
+        );
+    }
+
+    #[test]
+    fn a_gate_threshold_means_the_level_of_the_signal() {
+        // ⛔ **CRD9** for `Guard`: the band filters ran on the RECTIFIED
+        // signal, which strips its DC — and the DC is most of what a level
+        // is. A peak detector on what is left reads a steady tone about four
+        // decibels under its level, so a tone two decibels over the threshold
+        // was gated.
+        let tone = sine(1_000.0, level::from_db(-30.0), 24_000, GATE_RATE);
+        let mut gate = device("guard");
+        gate.set_param(guard::THRESHOLD, -32.0);
+        gate.set_param(guard::FLOOR, -60.0);
+        let out = render_with(gate.as_mut(), &tone, Lookahead::default());
+        let passed = crate::testing::magnitude_at(&out[12_000..], 1_000.0, GATE_RATE);
+        let went_in = crate::testing::magnitude_at(&tone[12_000..], 1_000.0, GATE_RATE);
+        assert!(
+            (passed / went_in - 1.0).abs() < 0.05,
+            "a tone above the threshold came through at {:.2} dB",
+            level::to_db(passed / went_in)
+        );
+    }
+
+    /// ⛔ Render through `device` with a section boundary at frame `boundary`,
+    /// the context counting down to it block by block the way the engine
+    /// does, and in blocks of `block`.
+    fn render_towards(
+        device: &mut dyn StockDevice,
+        signal: &[f64],
+        boundary: usize,
+        block: usize,
+        tempo_bpm: f64,
+    ) -> Vec<f64> {
+        let ppq = f64::from(Context::default().ppq);
+        let per_beat = GATE_RATE * 60.0 / tempo_bpm;
+        let mut scratch = vec![0.0_f64; block * CHANNELS];
+        let mut out = Vec::with_capacity(signal.len());
+        let mut at = 0;
+        while at < signal.len() {
+            let take = block.min(signal.len() - at);
+            let next_section_ticks = (at <= boundary).then(|| {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let ticks = ((boundary - at) as f64 / per_beat * ppq).round() as u64;
+                ticks
+            });
+            let context = Context {
+                sample_rate: GATE_RATE,
+                tempo_bpm,
+                rolling: true,
+                lookahead: Lookahead {
+                    next_section_ticks,
+                    ..Lookahead::default()
+                },
+                ..Context::default()
+            };
+            scratch[..take].copy_from_slice(&signal[at..at + take]);
+            scratch[block..block + take].copy_from_slice(&signal[at..at + take]);
+            {
+                let (head, rest) = scratch.split_at_mut(block);
+                let mut frame = Block {
+                    lanes: [&mut head[..take], &mut rest[..take]],
+                    notes: &[],
+                    context,
+                };
+                device.process(&mut frame);
+            }
+            out.extend_from_slice(&scratch[..take]);
+            at += take;
+        }
+        out
+    }
+
+    #[test]
+    fn halving_into_a_boundary_glides_rather_than_jumping_every_block() {
+        // ⛔ **Lantern's Halve recomputed the read head once a BLOCK**, so the
+        // "acceleration into the drop" was a staircase — a jump in the read
+        // position every 480 frames, heard as a click every 10 ms — and a
+        // different staircase at every host period.
+        //
+        // ⚠ At 3 000 bpm a tick is exactly a sample, so the context the engine
+        // would hand each block is exact at every block size and the only
+        // thing that can differ is the device.
+        let signal = sine(300.0, 0.4, 48_000, GATE_RATE);
+        let run = |block: usize| -> Vec<f64> {
+            let mut lantern = device("lantern");
+            lantern.set_param(lantern::ACTION, 1.0); // halve
+            lantern.set_param(lantern::APPROACH, 1.0);
+            lantern.set_param(lantern::MIX, 100.0);
+            render_towards(lantern.as_mut(), &signal, 40_000, block, 3_000.0)
+        };
+        let reference = run(1);
+        for block in [480_usize, 441] {
+            let worst = run(block)
+                .iter()
+                .zip(&reference)
+                .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+            assert!(
+                worst < 1e-6,
+                "halving in {block}-frame blocks differed from one frame at a time by {worst:.5}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_flush_leaves_nothing_from_before_the_boundary_after_it() {
+        // ⛔ **Lantern's Flush never emptied the line.** It turned the
+        // feedback and the output down INTO the boundary — and then, past it,
+        // turned the output back up on a line still holding everything that
+        // was written in the last beat before the drop. The echoes of the
+        // build-up landed on the drop, which is what the device exists to
+        // stop.
+        let boundary = 48_000;
+        let mut signal = sine(500.0, 0.5, boundary, GATE_RATE);
+        signal.extend(vec![0.0; 96_000]);
+        let mut lantern = device("lantern");
+        lantern.set_param(lantern::ACTION, 2.0); // flush
+        lantern.set_param(lantern::APPROACH, 1.0);
+        lantern.set_param(lantern::FEEDBACK, 70.0);
+        lantern.set_param(lantern::MIX, 100.0);
+        let out = render_towards(lantern.as_mut(), &signal, boundary, 480, 120.0);
+        let after = out[boundary + 480..]
+            .iter()
+            .fold(0.0_f64, |w, s| w.max(s.abs()));
+        assert!(
+            after < 1e-6,
+            "past the boundary the flushed delay still played {after:.5}"
         );
     }
 
@@ -1319,6 +1705,135 @@ mod tests {
         assert!(loudest > 0.01, "there was nothing to compare");
     }
 
+    /// A `Rein` asking for `velocity` of the part on channel one, driving
+    /// `target_a` alone, with every other depth at zero.
+    fn rein_on(target_a: f64, velocity_depth: f64, glide_ms: f64) -> Box<dyn StockDevice> {
+        let mut device = registry::build("rein", GATE_RATE, 512).expect("built");
+        device.set_param(rein::SOURCE, 1.0);
+        device.set_param(rein::VELOCITY, velocity_depth);
+        device.set_param(rein::PITCH, 0.0);
+        device.set_param(rein::DENSITY, 0.0);
+        device.set_param(rein::CURVE, 50.0);
+        device.set_param(rein::GLIDE, glide_ms);
+        device.set_param(rein::TARGET_A, target_a);
+        device.set_param(rein::TARGET_B, 0.0);
+        device.set_param(rein::MIX, 100.0);
+        device
+    }
+
+    #[test]
+    fn an_echo_time_of_zero_is_the_sample_that_just_arrived() {
+        // ⛔ **`behind == 0` read the OLDEST slot in the ring** — the one about
+        // to be overwritten, half a second old — because the read came before
+        // the write. A part asking for no echo got a half-second echo.
+        let mut device = rein_on(3.0, 100.0, 0.0);
+        let sounding = [PitchSet::new(), rein_notes(&[60])];
+        let pulse = [
+            crate::device::TrackPulse::default(),
+            crate::device::TrackPulse {
+                velocity: 0.0,
+                density: 0,
+            },
+        ];
+        let mut rng = crate::rng::stream(5, "test/rein/zero");
+        let signal: Vec<f64> = (0..48_000).map(|_| 0.4 * rng.bipolar()).collect();
+        let out = reined(device.as_mut(), &signal, performing(&sounding, &pulse), 480);
+        let worst = out
+            .iter()
+            .zip(&signal)
+            .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+        assert!(
+            worst < 1e-9,
+            "an echo time of zero changed the signal by {worst:.4}"
+        );
+    }
+
+    #[test]
+    fn a_moving_echo_time_glides_rather_than_stepping_every_millisecond() {
+        // ⛔ **The echo's read head jumped once per control tick.** The slew
+        // is computed every millisecond — which is right — but the delay it
+        // gives was then read as a whole number of samples until the next
+        // tick, so a moving echo time was a staircase: a discontinuity every
+        // millisecond, heard as a 1 kHz buzz on anything it moved.
+        let mut device = rein_on(3.0, 100.0, 300.0);
+        let sounding = [PitchSet::new(), rein_notes(&[60])];
+        let pulse = |velocity: f32| {
+            [
+                crate::device::TrackPulse::default(),
+                crate::device::TrackPulse {
+                    velocity,
+                    density: 0,
+                },
+            ]
+        };
+        // ⚠ **Half a second of the part asking for nothing first**, so the
+        // line holds the tone as far back as the echo can reach — a read
+        // head moving through a line that is still empty hears silence, and
+        // the first version of this test measured that silence.
+        let signal = sine(50.0, 0.4, 48_000, GATE_RATE);
+        let (warm, measured) = signal.split_at(24_480);
+        let resting = pulse(0.0);
+        let _ = reined(device.as_mut(), warm, performing(&sounding, &resting), 480);
+        let playing = pulse(1.0);
+        let out = reined(
+            device.as_mut(),
+            measured,
+            performing(&sounding, &playing),
+            480,
+        );
+        let mut high = crate::filter::Cascade::butterworth(
+            crate::filter::Shape::HighPass,
+            1_000.0,
+            4,
+            GATE_RATE,
+        );
+        let total: f64 = out[480..14_400].iter().map(|s| s * s).sum();
+        let above: f64 = out[..14_400]
+            .iter()
+            .enumerate()
+            .map(|(index, s)| {
+                let filtered = high.process(*s);
+                if index >= 480 {
+                    filtered * filtered
+                } else {
+                    0.0
+                }
+            })
+            .sum();
+        let db = level::power_to_db(above / total);
+        assert!(
+            db < -40.0,
+            "a gliding echo time put {db:.1} dB of its output above 1 kHz"
+        );
+    }
+
+    #[test]
+    fn drive_leaves_the_signal_alone_as_it_goes_to_zero() {
+        // ⛔ **At a drive of zero the stage was skipped; at a drive of 0.001 it
+        // was a whole `tanh`** — so the smallest move off zero was a step from
+        // clean to seven per cent of saturation. The stage now fades in with
+        // the drive, so zero and nearly zero sound nearly the same.
+        let mut device = rein_on(2.0, 1.0, 0.0);
+        let sounding = [PitchSet::new(), rein_notes(&[60])];
+        let pulse = [
+            crate::device::TrackPulse::default(),
+            crate::device::TrackPulse {
+                velocity: 0.1,
+                density: 0,
+            },
+        ];
+        let signal = sine(300.0, 0.5, 24_000, GATE_RATE);
+        let out = reined(device.as_mut(), &signal, performing(&sounding, &pulse), 480);
+        let worst = out[480..]
+            .iter()
+            .zip(&signal[480..])
+            .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+        assert!(
+            worst < 0.005,
+            "a thousandth of drive moved a 0.5 sine by {worst:.4}"
+        );
+    }
+
     #[test]
     fn a_target_set_to_off_is_not_applied_at_zero() {
         // ⛔ **`Off` and "at the bottom of its range" are different things.** A
@@ -1339,5 +1854,136 @@ mod tests {
             "both targets off still changed the signal by {:.3}",
             after / before
         );
+    }
+
+    /// ⛔ **Render with EVERYTHING coming at frame `at`** — a section, a note
+    /// and a clip — the context counting down to it block by block the way
+    /// the engine does. ⚠ At 3 000 bpm a tick is exactly a sample, so the
+    /// context is exact at every block size and the only thing that can
+    /// differ between two block sizes is the device.
+    fn render_counting(
+        device: &mut dyn StockDevice,
+        signal: &[f64],
+        at_frame: usize,
+        block: usize,
+    ) -> Vec<f64> {
+        const TEMPO: f64 = 3_000.0;
+        let mut scratch = vec![0.0_f64; block * CHANNELS];
+        let mut out = Vec::with_capacity(signal.len());
+        let mut at = 0;
+        while at < signal.len() {
+            let take = block.min(signal.len() - at);
+            let away = (at <= at_frame).then(|| (at_frame - at) as u64);
+            let context = Context {
+                sample_rate: GATE_RATE,
+                tempo_bpm: TEMPO,
+                rolling: true,
+                lookahead: Lookahead {
+                    next_section_ticks: away,
+                    next_note_ticks: away,
+                    next_clip_ticks: away,
+                    next_section_level_db: away.map(|_| 6.0),
+                },
+                ..Context::default()
+            };
+            scratch[..take].copy_from_slice(&signal[at..at + take]);
+            scratch[block..block + take].copy_from_slice(&signal[at..at + take]);
+            {
+                let (head, rest) = scratch.split_at_mut(block);
+                let mut frame = Block {
+                    lanes: [&mut head[..take], &mut rest[..take]],
+                    notes: &[],
+                    context,
+                };
+                device.process(&mut frame);
+            }
+            out.extend_from_slice(&scratch[..take]);
+            at += take;
+        }
+        out
+    }
+
+    #[test]
+    fn what_is_coming_does_not_change_with_the_hosts_block_size() {
+        // ⛔⛔ **The block-size gate, with the context NOT empty.** Every other
+        // block-size check hands a device a context with nothing coming, so
+        // the one path these devices exist for was never held to it. `Guard`
+        // read the next note's distance once a block against a reach in
+        // milliseconds, so it opened up to a block early — a different
+        // moment at every host period; `Waypoint` moved its threshold target
+        // once a block, a staircase under its glide.
+        assert_eq!(
+            Context::default().ppq,
+            960,
+            "the 3 000 bpm trick needs 960 ppq"
+        );
+        let quiet = sine(400.0, 0.002, 40_000, GATE_RATE);
+        let hot = sine(400.0, 0.4, 40_000, GATE_RATE);
+        /// A device, the controls it is moved to, and what it is fed.
+        type Case<'a> = (&'a str, &'a [(usize, f64)], &'a [f64]);
+        let cases: [Case<'_>; 3] = [
+            (
+                "guard",
+                &[(guard::THRESHOLD, -20.0), (guard::FLOOR, -60.0)],
+                &quiet,
+            ),
+            (
+                "waypoint",
+                &[(waypoint::THRESHOLD, -6.0), (waypoint::LANDING, -30.0)],
+                &hot,
+            ),
+            (
+                "lantern",
+                &[(lantern::ACTION, 1.0), (lantern::MIX, 100.0)],
+                &hot,
+            ),
+        ];
+        for (type_id, settings, signal) in cases {
+            let run = |block: usize| -> Vec<f64> {
+                let mut device = device(type_id);
+                for (index, value) in settings {
+                    device.set_param(*index, *value);
+                }
+                render_counting(device.as_mut(), signal, 20_000, block)
+            };
+            let reference = run(1);
+            for block in [480_usize, 441] {
+                let worst = run(block)
+                    .iter()
+                    .zip(&reference)
+                    .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+                assert!(
+                    worst < 1e-9,
+                    "{type_id} in {block}-frame blocks differed from one frame at a time by {worst:.3e} with something coming"
+                );
+            }
+        }
+
+        // ⚠ And `Rein`, with a part performing.
+        let sounding = [PitchSet::new(), rein_notes(&[60, 67])];
+        let pulse = [
+            crate::device::TrackPulse::default(),
+            crate::device::TrackPulse {
+                velocity: 0.8,
+                density: 3,
+            },
+        ];
+        for target in [1.0, 2.0, 3.0] {
+            let run = |block: usize| -> Vec<f64> {
+                let mut device = rein_on(target, 100.0, 40.0);
+                reined(device.as_mut(), &hot, performing(&sounding, &pulse), block)
+            };
+            let reference = run(1);
+            for block in [480_usize, 441] {
+                let worst = run(block)
+                    .iter()
+                    .zip(&reference)
+                    .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+                assert!(
+                    worst < 1e-9,
+                    "rein (target {target}) in {block}-frame blocks differed from one frame at a time by {worst:.3e}"
+                );
+            }
+        }
     }
 }

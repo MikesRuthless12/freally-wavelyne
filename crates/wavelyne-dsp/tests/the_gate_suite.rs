@@ -784,8 +784,13 @@ fn a_timeline_device_changes_when_the_structure_does_and_the_audio_does_not() {
             type_id,
             Lookahead {
                 next_section_ticks: Some(480),
-                next_note_ticks: Some(240),
-                next_clip_ticks: Some(240),
+                // ⚠ **A fortieth of a beat — inside `Guard`'s Grid Bias.** It
+                // was a quarter of a beat, 125 ms at 120 bpm, against a 20 ms
+                // bias; `Guard` opened for it only because of CRD7, which let
+                // any note in the whole look-ahead hold the gate open. `Guard`
+                // is the one device here that reads these two.
+                next_note_ticks: Some(u64::from(Context::default().ppq) / 40),
+                next_clip_ticks: Some(u64::from(Context::default().ppq) / 40),
                 next_section_level_db: Some(6.0),
             },
         );

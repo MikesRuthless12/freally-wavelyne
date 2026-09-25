@@ -22,7 +22,7 @@ import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '..
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
 
-import { idleSignals } from '../../test/snapshot';
+import { idleSnapshot } from '../../test/snapshot';
 
 const { callBackend, hasBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -218,6 +218,66 @@ describe('the mixer rack', () => {
     });
   });
 
+  it('⛔ never names a new track after one that already exists', () => {
+    // ⛔ Named by COUNT, a session holding "Track 1" and "Track 3" — Track 2
+    // deleted — added a second "Track 3". Two strips a producer cannot tell
+    // apart out loud is what naming them was for.
+    render(<MixerRack />);
+    seed([
+      strip({ id: 1, trackId: TRACK_A, name: 'Track 1' }),
+      strip({ id: 3, trackId: TRACK_B, name: 'Track 3' }),
+      strip({ id: 0, trackId: null, kind: 'master', name: 'Master' }),
+    ]);
+    fireEvent.click(screen.getByTestId('mixer-add-track'));
+    expect(callBackend).toHaveBeenCalledWith('mixer_add_track', {
+      kind: 'audio',
+      name: 'Track 4',
+    });
+  });
+
+  // ── ⛔⛔ A typed pan is in the readout's units — CRB6 ────────────────────
+
+  async function typePan(text: string): Promise<void> {
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal' })]);
+    fireEvent.contextMenu(screen.getByTestId('strip-pan-4'));
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, { target: { value: text } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await Promise.resolve();
+  }
+
+  it('⛔ reads a typed 50 as R50, not as R100', async () => {
+    // ⛔ The pan is −1…+1 and reads `R50`. Typing what the readout shows was
+    // clamped to +1 — the far right, every time.
+    await typePan('50');
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_set_pan', { track: TRACK_A, pan: 0.5 });
+    });
+    expect(callBackend).not.toHaveBeenCalledWith('mixer_set_pan', { track: TRACK_A, pan: 1 });
+  });
+
+  it('⛔ reads −50 as L50', async () => {
+    await typePan('-50');
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_set_pan', { track: TRACK_A, pan: -0.5 });
+    });
+  });
+
+  it('⚠ reads the readout’s own spelling, L25', async () => {
+    await typePan('L25');
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith('mixer_set_pan', { track: TRACK_A, pan: -0.25 });
+    });
+  });
+
+  it('⚠ opens the pan editor showing the readout’s number', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal', pan: 0.5 })]);
+    fireEvent.contextMenu(screen.getByTestId('strip-pan-4'));
+    expect(screen.getByRole('textbox')).toHaveValue('50');
+  });
+
   // ── Owner's requirements, 2026-08-26 ───────────────────────────────────
 
   it('⛔ selects a strip when it is clicked, and Delete removes that track', async () => {
@@ -363,13 +423,10 @@ describe('the mixer rack', () => {
     seed([strip({ id: 1, meter: 0 })]);
     act(() => {
       useMeterState.setState({
-        snapshot: {
-          overflowed: false,
-          signals: idleSignals(),
-          channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }],
-          // ⛔ The playhead rides in the meter snapshot — see `meterBridge.ts`.
-          transport: { position: 0, state: 'stopped', xruns: 0, seconds: 0, countIn: 0 },
-        },
+        snapshot: idleSnapshot(
+          {},
+          { channels: [{ peak: 0.5, rms: 0.4, clipped: true, frames: 128 }] },
+        ),
       });
     });
     // The latch comes from the engine, so the button is pressed.
@@ -463,6 +520,35 @@ describe('the recording controls on a strip', () => {
     const picker = screen.getByTestId('strip-input-4');
     // ⚠ Two inputs plus the "none" that lets a strip be unpatched again.
     expect(picker.querySelectorAll('option')).toHaveLength(3);
+  });
+
+  it('⛔ names an input the device does not have, rather than reading "None"', () => {
+    // ⛔ A strip patched to input 4 on a two-input interface drew "None" — the
+    // select had no option for its value. The track records silence, and the
+    // picker said it was not patched at all.
+    act(() => {
+      useAudioStatus.setState({
+        status: {
+          running: true,
+          failure: null,
+          device: 'Scarlett 2i2',
+          sampleRate: 48_000,
+          position: 0,
+          xruns: 0,
+          stopped: false,
+          inputChannels: 2,
+          transport: 'stopped',
+        },
+      });
+    });
+    render(<MixerRack />);
+    seed([strip({ id: 4, name: 'Vocal', input: 3 })]);
+    const picker = screen.getByTestId<HTMLSelectElement>('strip-input-4');
+    expect(picker.value).toBe('3');
+    expect(picker.selectedOptions[0]?.textContent).toMatch(/Input 4/);
+    expect(picker.selectedOptions[0]?.textContent).toMatch(/not on this device/i);
+    expect(picker).toHaveAttribute('aria-invalid', 'true');
+    expect(picker.getAttribute('title')).toMatch(/input 4/i);
   });
 
   it('patches and unpatches an input', () => {

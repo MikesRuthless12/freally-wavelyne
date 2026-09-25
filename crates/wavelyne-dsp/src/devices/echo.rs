@@ -21,7 +21,7 @@
 
 use crate::delay::{Bucket, DelayLine, MAX_BUCKET_STAGES};
 use crate::device::{Block, Context, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed, Wobble};
+use crate::devices::{bound_feedback, Params, Smoothed, Wobble, DIVISIONS};
 use crate::filter::{Band, OnePole, Svf};
 use crate::level;
 use crate::rng;
@@ -29,13 +29,6 @@ use crate::shaper::{Curve, Shaper};
 
 /// The longest delay any device in this module offers, in seconds.
 const MAX_DELAY_S: f64 = 4.0;
-
-/// The sync divisions these devices offer, in quarter notes.
-///
-/// ⚠ Index 0 is Free, which reads the time control instead. ⛔ The same table
-/// `Relay` uses, and it is a table rather than two copies because a producer
-/// switching between two delays expects a dotted eighth to be a dotted eighth.
-const DIVISIONS: [f64; 8] = [0.0, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
 
 /// The flat Q every simple filter in this module uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
@@ -120,8 +113,6 @@ struct SpoolChannel {
     shaper: Shaper,
     /// The head's gap loss, which is what makes an old machine dull.
     gap: OnePole,
-    /// Its own wobble, so the two channels do not warble in lock step.
-    wobble: Wobble,
     /// ⛔ **How much has passed through lately**, which is what the hiss rides
     /// on — see the note where it is used.
     activity: f64,
@@ -144,7 +135,6 @@ impl SpoolChannel {
             buckets: Bucket::new(reserve, sample_rate),
             shaper: Shaper::new(Curve::Tanh),
             gap: OnePole::new(12_000.0, sample_rate),
-            wobble: Wobble::default(),
             activity: 0.0,
             hiss: rng::stream(seed, "spool/hiss"),
         }
@@ -156,7 +146,6 @@ impl SpoolChannel {
         self.buckets.reset();
         self.shaper.reset();
         self.gap.reset();
-        self.wobble.reset();
         self.activity = 0.0;
     }
 }
@@ -167,6 +156,15 @@ pub(crate) struct Spool {
     params: Params,
     /// One of everything per channel.
     channels: Vec<SpoolChannel>,
+    /// ⛔ **The transport's wobble — ONE, for both channels.**
+    ///
+    /// ⚠ Both channels ride the same tape past the same capstan, so they warble
+    /// in lock step, and they always did: there used to be one generator per
+    /// channel under a note saying it was so that they would NOT, but the two
+    /// started together, were reset together and were advanced with the same
+    /// arguments, so they drew the same numbers. One generator, advanced once a
+    /// frame, is the same sound at half the `sin`s.
+    wobble: Wobble,
     /// Dry/wet, smoothed.
     mix: Smoothed,
     /// Feedback, smoothed — a drag across it is a very audible step.
@@ -183,8 +181,9 @@ impl Spool {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            mix: Smoothed::new(0.3, 4.0),
-            feedback: Smoothed::new(0.35, 4.0),
+            wobble: Wobble::default(),
+            mix: Smoothed::glide(0.3),
+            feedback: Smoothed::glide(0.35),
             returned: [0.0; CHANNELS],
             sample_rate: 48_000.0,
         }
@@ -201,9 +200,16 @@ impl StockDevice for Spool {
         self.channels = (0..CHANNELS)
             .map(|index| SpoolChannel::new(sample_rate, index as u64 + 1))
             .collect();
+        self.wobble.reset();
+        self.mix.prepare(sample_rate);
+        self.feedback.prepare(sample_rate);
+        self.settle();
+        self.returned = [0.0; CHANNELS];
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(spool::MIX) / 100.0);
         self.feedback.jump(self.params.get(spool::FEEDBACK) / 100.0);
-        self.returned = [0.0; CHANNELS];
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -225,6 +231,7 @@ impl StockDevice for Spool {
         for channel in &mut self.channels {
             channel.reset();
         }
+        self.wobble.reset();
         self.returned = [0.0; CHANNELS];
     }
 
@@ -254,8 +261,6 @@ impl StockDevice for Spool {
 
         self.mix.set(self.params.get(spool::MIX) / 100.0);
         self.feedback.set(self.params.get(spool::FEEDBACK) / 100.0);
-        let mix = self.mix.advance();
-        let feedback = self.feedback.advance();
 
         // ⛔ **Age is the gap loss.** A worn head has a wider effective gap, and
         // a wider gap cannot resolve short wavelengths — which is why an old
@@ -281,27 +286,39 @@ impl StockDevice for Spool {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
+            let feedback = self.feedback.advance();
             let dry = [left[index], right[index]];
             let mut wet = [0.0_f64; CHANNELS];
+            // ⚠ Once a frame, for both channels — see `Spool::wobble`.
+            let wander = self.wobble.advance(wow, flutter, self.sample_rate);
+            let position = (base + wander * wobble_depth).clamp(2.0, max_samples);
+            // ⛔ Every head's tap, once a frame: the set time, then the
+            // shorter taps OF THE SAME LINE — see `HEAD_TAPS`.
+            let mut taps = [(0.0_f64, 0.0_f64); 3];
+            for (which, (slot, tap)) in taps.iter_mut().zip(HEAD_TAPS).enumerate() {
+                let level = if which == 0 { 1.0 } else { 0.6 };
+                *slot = ((position * tap).max(2.0), level);
+            }
             for (channel, state) in self.channels.iter_mut().enumerate().take(CHANNELS) {
                 let (channel_index, state) = (channel, state);
-                let wander = state.wobble.advance(wow, flutter, self.sample_rate);
-                let position = (base + wander * wobble_depth).clamp(2.0, max_samples);
 
                 let into = dry[channel_index] + self.returned[channel_index] * feedback;
                 let mut heard = 0.0;
                 if bucketed {
                     // ⛔ **The bucket line is the whole path**, filters and all
                     // — see `Bucket`. Taps off it are still taps off one line.
-                    heard = state.buckets.process(into, position);
-                    for tap in HEAD_TAPS.iter().take(heads).skip(1) {
-                        heard += state.buckets.process(0.0, position * tap) * 0.6;
-                    }
+                    //
+                    // ⛔⛔ **CRD15 — AND IT IS WRITTEN ONCE.** Each extra head
+                    // used to call `process` again, which WROTE the line again
+                    // and advanced it: with three heads the "100 ms" echo came
+                    // back at a third of that. One write, every tap read.
+                    heard = state.buckets.process_taps(into, &taps[..heads]);
                 } else {
                     state.tape.write(into);
-                    for (which, tap) in HEAD_TAPS.iter().take(heads).enumerate() {
-                        let level = if which == 0 { 1.0 } else { 0.6 };
-                        heard += state.tape.read((position * tap).max(2.0)) * level;
+                    for (tap, level) in &taps[..heads] {
+                        heard += state.tape.read(*tap) * level;
                     }
                     heard = state.gap.process(heard);
                 }
@@ -383,6 +400,42 @@ mod sparks {
 /// thread is the thing Build Philosophy § 3 forbids and stealing one mid-window
 /// is a click.
 const MAX_GRAINS: usize = 32;
+
+/// ⛔ **The fraction of the windows' mean total that a DEEP cloud is never
+/// divided below** — see [`sparks_floor`]. ⚠ 0.7: under the 0.62 a cloud 1.6
+/// grains deep never drops below, as a fraction of its 0.8 mean, and under the
+/// 1.13 of 2.4 deep against a floor capped at one.
+const SPARKS_FLOOR: f64 = 0.7;
+
+/// ⛔ How deep a cloud has to be before its crossfades are normalised at all.
+const SPARKS_OVERLAPPING: f64 = 1.6;
+
+/// ⛔⛔ **What `Sparks` never divides the windows' total below, for a cloud
+/// `depth` grains deep** (grain length over the time between grains).
+///
+/// ▶ **One, wherever the grains do not overlap.** The floor used to be a
+/// fraction of the mean total however thin the cloud, and a thin cloud's mean
+/// is tiny: two 20 ms grains a second were divided by 0.014, so each came out a
+/// rectangle with a 0.8 ms ramp — CRD13's click, back wherever the cloud is
+/// sparse — and at the defaults, just short of overlapping, each grain was a
+/// Hann cut flat over its middle sixty per cent. A grain alone is left exactly
+/// as its window made it.
+///
+/// ⚠ From [`SPARKS_OVERLAPPING`] deep the total never falls below
+/// [`SPARKS_FLOOR`] of its mean, so dividing it out there makes § 2's unity
+/// crossfade; between one and that, the floor slides from one to there, so
+/// the density control has no step in it.
+fn sparks_floor(depth: f64) -> f64 {
+    let deep = SPARKS_FLOOR * (SPARKS_OVERLAPPING * 0.5).min(1.0);
+    if depth <= 1.0 {
+        1.0
+    } else if depth < SPARKS_OVERLAPPING {
+        let travel = (depth - 1.0) / (SPARKS_OVERLAPPING - 1.0);
+        travel.mul_add(deep - 1.0, 1.0)
+    } else {
+        SPARKS_FLOOR * (depth * 0.5).min(1.0)
+    }
+}
 
 /// ⛔ **One grain: a window sliding over the delay line at its own rate.**
 #[derive(Clone, Copy, Debug, Default)]
@@ -477,7 +530,7 @@ impl Sparks {
             filters: [Svf::default(); CHANNELS],
             returned: [0.0; CHANNELS],
             dice: rng::stream(1, "sparks/grain"),
-            mix: Smoothed::new(0.4, 4.0),
+            mix: Smoothed::glide(0.4),
             sample_rate: 48_000.0,
         }
     }
@@ -508,6 +561,11 @@ impl StockDevice for Sparks {
         self.until_next = 0.0;
         self.returned = [0.0; CHANNELS];
         self.dice = rng::stream(1, "sparks/grain");
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(sparks::MIX) / 100.0);
     }
 
@@ -560,15 +618,19 @@ impl StockDevice for Sparks {
         let feedback = self.params.get(sparks::FEEDBACK) / 100.0;
         let pan_width = self.params.get(sparks::PAN_WIDTH) / 100.0;
         let filter_hz = self.params.get(sparks::FILTER);
+        // ⛔ The floor the windows' total is never divided below — see where
+        // it is used, and `sparks_floor`.
+        let floor = sparks_floor(grain_length / hop);
         for filter in &mut self.filters {
             filter.set(Band::low_pass(filter_hz, FLAT_Q), self.sample_rate);
         }
         self.mix.set(self.params.get(sparks::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             let dry = [left[index], right[index]];
             for ((line, source), returned) in self.lines.iter_mut().zip(dry).zip(self.returned) {
                 line.write(feedback.mul_add(returned, source));
@@ -622,13 +684,30 @@ impl StockDevice for Sparks {
                 }
             }
 
-            // ⛔ **Every window is summed AND their total is divided out.**
+            // ⛔ **Every window is summed, and where they PILE UP their total is
+            // divided out.**
             //
             // ▶ § 2: *"grain crossfades sum to unity within ±0.02 dB at every
             // density."* Hann windows only sum to one at exactly 50 % overlap;
             // at any other density they pile up or leave gaps. Normalising by
             // the running total makes the criterion hold at every density
             // rather than at one — and it costs one divide per sample.
+            //
+            // ⛔⛔ **CRD13 — BUT NEVER BY LESS THAN A FLOOR.** It used to
+            // divide by the total however small, and where one grain sounds
+            // alone that is `window / window`: the Hann shape divided straight
+            // back out, every grain a rectangle — at the defaults, twelve
+            // clicks a second on anything put through it. Below the floor the
+            // windows are left to fade the grain in and out; above it the
+            // total is divided out, so a cloud that overlaps is unity.
+            //
+            // ⚠ **The floor follows how deep the cloud is.** A fixed floor of
+            // one leaves a cloud that is 1.6 grains deep — never below 0.62 —
+            // two decibels quiet, because its total spends half its time
+            // under one. So the floor is a fraction of the total's MEAN
+            // (`SPARKS_FLOOR` of it, capped at one), which is below the least
+            // the total ever reaches from 1.6 grains deep upwards — unity
+            // there, and a real fade at the sparse end.
             let mut wet = [0.0_f64; CHANNELS];
             let mut weight = 0.0;
             for grain in &mut self.grains {
@@ -649,7 +728,7 @@ impl StockDevice for Sparks {
                     grain.playing = false;
                 }
             }
-            let scale = if weight > 1e-6 { 1.0 / weight } else { 0.0 };
+            let scale = 1.0 / weight.max(floor);
 
             for channel in 0..CHANNELS {
                 let heard = self.filters[channel].process(wet[channel] * scale);
@@ -747,7 +826,7 @@ impl Comb {
             returned: [0.0; CHANNELS],
             phase: 0.0,
             envelope: 0.0,
-            mix: Smoothed::new(0.5, 4.0),
+            mix: Smoothed::glide(0.5),
             sample_rate: 48_000.0,
         }
     }
@@ -767,6 +846,11 @@ impl StockDevice for Comb {
         self.returned = [0.0; CHANNELS];
         self.phase = 0.0;
         self.envelope = 0.0;
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(comb::MIX) / 100.0);
     }
 
@@ -850,11 +934,20 @@ impl StockDevice for Comb {
             }
         }
         self.mix.set(self.params.get(comb::MIX) / 100.0);
-        let mix = self.mix.advance();
+        // ⛔⛔ **In through-zero mode, Manual's MIDDLE is the crossing.** The
+        // doc always said the sweep was centred on the dry delay; the code
+        // centred it `Manual × Delay` ABOVE it — so at the defaults (Manual 1,
+        // Depth 60 %) the modulated line never came nearer the dry one than
+        // 0.4 of the Delay, and the null the mode is named for never happened.
+        // ⚠ A plain flanger cannot go below zero, so there Manual keeps
+        // meaning how far above it the sweep sits.
+        let resting = if through_zero { manual - 1.0 } else { manual };
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             let source = [left[index], right[index]];
             let loudest = source[0].abs().max(source[1].abs());
             // ⚠ A fast envelope: this is a control over where the notches sit,
@@ -873,8 +966,10 @@ impl StockDevice for Comb {
                 let sweep = (core::f64::consts::TAU * lfo_phase).sin();
                 // ⛔ **The sweep is centred on the DRY delay in through-zero
                 // mode**, so it crosses. Without that it can only approach.
-                let swept = envelope_amount
-                    .mul_add(self.envelope * centre, (manual + sweep * depth) * centre);
+                let swept = envelope_amount.mul_add(
+                    self.envelope * centre,
+                    sweep.mul_add(depth, resting) * centre,
+                );
                 let position = (dry_delay + swept).clamp(1.0, self.lines[channel].max_delay());
 
                 let into = source[channel] + self.returned[channel] * feedback;
@@ -995,8 +1090,8 @@ impl Shoal {
             phase: [0.0; MAX_VOICES],
             cuts: [Svf::default(); CHANNELS],
             returned: [0.0; CHANNELS],
-            mix: Smoothed::new(0.4, 4.0),
-            width: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(0.4),
+            width: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -1021,6 +1116,12 @@ impl StockDevice for Shoal {
             .collect();
         self.phase = [0.0; MAX_VOICES];
         self.returned = [0.0; CHANNELS];
+        self.mix.prepare(sample_rate);
+        self.width.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(shoal::MIX) / 100.0);
         self.width.jump(self.params.get(shoal::WIDTH) / 100.0);
     }
@@ -1079,12 +1180,22 @@ impl StockDevice for Shoal {
         }
         self.mix.set(self.params.get(shoal::MIX) / 100.0);
         self.width.set(self.params.get(shoal::WIDTH) / 100.0);
-        let mix = self.mix.advance();
-        let width = self.width.advance();
+        // ⚠ Per block: each voice's LFO step and the level share depend on the
+        // controls alone, so a divide per voice and a `sqrt` per frame were
+        // solving the same numbers again every sample.
+        let mut steps = [0.0_f64; MAX_VOICES];
+        for (step, ratio) in steps.iter_mut().zip(VOICE_RATIOS).take(count) {
+            *step = rate * ratio / self.sample_rate;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let scale = 1.0 / (count as f64).sqrt();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
+            let width = self.width.advance();
             let dry = [left[index], right[index]];
             // ⛔⛔ **THE WIDTH IS BUILT IN THE SIDE, NOT IN THE SUM.**
             //
@@ -1104,8 +1215,7 @@ impl StockDevice for Shoal {
             let mut mid = 0.0_f64;
             let mut side = 0.0_f64;
             for voice in 0..count {
-                let step = rate * VOICE_RATIOS[voice] / self.sample_rate;
-                self.phase[voice] = (self.phase[voice] + step).fract();
+                self.phase[voice] = (self.phase[voice] + steps[voice]).fract();
                 let mut pair = [0.0_f64; CHANNELS];
                 for channel in 0..CHANNELS {
                     // ⚠ The channels sit apart in the LFO's cycle, which is what
@@ -1122,12 +1232,23 @@ impl StockDevice for Shoal {
                 // ⛔ Alternating polarity, in the side only — see `VOICE_SIGNS`.
                 side += (pair[0] - pair[1]) * 0.5 * VOICE_SIGNS[voice];
             }
-            #[allow(clippy::cast_precision_loss)]
-            let scale = 1.0 / (count as f64).sqrt();
             let mid = self.cuts[0].process(mid * scale);
-            let side = self.cuts[1].process(side * scale) * width;
+            let side_raw = self.cuts[1].process(side * scale);
+            let side = side_raw * width;
             let wet = [mid + side, mid - side];
-            self.returned = wet;
+            // ⛔⛔ **CRD14 — WHAT GOES BACK ROUND IS THE VOICES' AVERAGE, NOT
+            // THEIR SUM.** The voices are summed and scaled by `1/√n` for the
+            // listener, so what used to go back round the loop was `√n` times
+            // the input: at six voices and 90 % feedback the loop gain was 2.2
+            // and a chorus with a feedback knob became an oscillator that ran
+            // to infinity. Scaled by `1/√n` once more — and taken before the
+            // Width control, which is for the listener too and at 200 % would
+            // double the side on every pass — the loop gain is the Feedback
+            // control's. ⚠ Bounded as well, so nothing can run away.
+            self.returned = [
+                bound_feedback((mid + side_raw) * scale),
+                bound_feedback((mid - side_raw) * scale),
+            ];
             left[index] = mix.mul_add(wet[0] - dry[0], dry[0]);
             right[index] = mix.mul_add(wet[1] - dry[1], dry[1]);
         }
@@ -1139,7 +1260,7 @@ mod tests {
     use super::*;
     use crate::registry;
     use crate::testing::{
-        measure_latency, render, render_stereo, silence_in_silence_out, GATE_RATE,
+        measure_latency, render, render_stereo, silence_in_silence_out, sine, GATE_RATE,
     };
 
     /// One of the four, prepared at the gate rate.
@@ -1415,7 +1536,10 @@ mod tests {
         let settings = |device: &mut dyn StockDevice, mix: f64| {
             device.set_param(comb::RATE, 0.001);
             device.set_param(comb::DEPTH, 0.0);
-            device.set_param(comb::MANUAL, 0.0);
+            // ⚠ Manual's MIDDLE is the crossing in through-zero mode — it was
+            // its bottom, which is why the defaults never crossed (see
+            // `a_through_zero_flanger_actually_goes_through_zero`).
+            device.set_param(comb::MANUAL, 1.0);
             device.set_param(comb::DELAY, 0.1);
             device.set_param(comb::FEEDBACK, 0.0);
             device.set_param(comb::ENVELOPE, 0.0);
@@ -1527,6 +1651,241 @@ mod tests {
                 assert_eq!(gcd(*left, *right), 1, "{left} and {right} share a factor");
             }
         }
+    }
+
+    /// ⛔ **How much of `signal` is above `corner_hz`**, relative to all of it,
+    /// in decibels — the measure of a click, which is broadband by nature.
+    fn top_end_db(signal: &[f64], corner_hz: f64) -> f64 {
+        let mut high = crate::filter::Cascade::butterworth(
+            crate::filter::Shape::HighPass,
+            corner_hz,
+            4,
+            GATE_RATE,
+        );
+        let total: f64 = signal.iter().map(|s| s * s).sum();
+        let above: f64 = signal
+            .iter()
+            .map(|s| {
+                let filtered = high.process(*s);
+                filtered * filtered
+            })
+            .sum();
+        level::power_to_db(above / total.max(1e-30))
+    }
+
+    #[test]
+    fn a_sparse_grain_fades_in_and_out_too() {
+        // ⛔⛔ **The floor that stopped CRD13 shrank with the cloud.** It was a
+        // fraction of the windows' mean total, and a sparse cloud's mean is
+        // tiny: two 20 ms grains a second were divided by a floor of 0.014, so
+        // each came out a rectangle with a 0.8 ms ramp — the click CRD13 was
+        // about, back again wherever the cloud is thin. Grains that do not
+        // overlap are left exactly as their windows made them.
+        let mut sparks = device("sparks");
+        sparks.set_param(sparks::FEEDBACK, 0.0);
+        sparks.set_param(sparks::MIX, 100.0);
+        sparks.set_param(sparks::FILTER, 20_000.0);
+        sparks.set_param(sparks::DENSITY, 2.0);
+        sparks.set_param(sparks::GRAIN_SIZE, 20.0);
+        let input = sine(300.0, 0.5, 96_000, GATE_RATE);
+        let output = render(sparks.as_mut(), &input, 480);
+        let clicks = top_end_db(&output[24_000..], 6_000.0);
+        assert!(
+            clicks < -60.0,
+            "two 20 ms grains a second came out with {clicks:.1} dB above 6 kHz"
+        );
+    }
+
+    #[test]
+    fn a_grain_at_the_defaults_is_a_whole_hann_rather_than_a_clipped_one() {
+        // ⛔ The same shrinking floor at the defaults — twelve 80 ms grains a
+        // second, just short of overlapping — was a third of the window's
+        // height, so each grain was a Hann with its middle sixty per cent cut
+        // flat. Through a constant input a Hann grain touches its full height
+        // only near its centre.
+        let mut sparks = device("sparks");
+        sparks.set_param(sparks::FEEDBACK, 0.0);
+        sparks.set_param(sparks::MIX, 100.0);
+        sparks.set_param(sparks::FILTER, 20_000.0);
+        sparks.set_param(sparks::PAN_WIDTH, 0.0);
+        let input = vec![0.5_f64; 96_000];
+        let output = render(sparks.as_mut(), &input, 480);
+        let settled = &output[24_000..];
+        let flat = settled.iter().filter(|sample| **sample > 0.49).count();
+        #[allow(clippy::cast_precision_loss)]
+        let share = flat as f64 / settled.len() as f64;
+        assert!(
+            share < 0.15,
+            "a grain sat at its full height {:.0} % of the time — a clipped window",
+            share * 100.0
+        );
+    }
+
+    #[test]
+    fn a_grain_fades_in_and_out_rather_than_starting_as_a_step() {
+        // ⛔⛔ **CRD13 — DIVIDING BY THE WINDOWS' OWN SUM UNDID THE WINDOWS.**
+        //
+        // ▶ Where one grain sounds alone, `window / window` is one: the Hann
+        // shape was divided straight back out and every grain started and
+        // stopped as a step. At the defaults — twelve grains a second —
+        // that is a click twelve times a second on anything put through it.
+        // The division is only for grains that OVERLAP; below a total of one
+        // the windows are left to do their job.
+        let mut sparks = device("sparks");
+        sparks.set_param(sparks::FEEDBACK, 0.0);
+        sparks.set_param(sparks::MIX, 100.0);
+        sparks.set_param(sparks::FILTER, 20_000.0);
+        let input: Vec<f64> = (0..96_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 300.0 * n as f64 / GATE_RATE;
+                0.5 * phase.sin()
+            })
+            .collect();
+        let output = render(sparks.as_mut(), &input, 480);
+        let clicks = top_end_db(&output[24_000..], 6_000.0);
+        assert!(
+            clicks < -60.0,
+            "a 300 Hz tone through the grain cloud came out with {clicks:.1} dB above 6 kHz"
+        );
+    }
+
+    #[test]
+    fn a_six_voice_chorus_at_full_feedback_still_dies_away() {
+        // ⛔⛔ **CRD14 — THE FED-BACK SUM GREW WITH THE VOICE COUNT.** The
+        // voices were summed and scaled by `1/√n`, so what went back round the
+        // loop was `√n` times the input: at six voices and 90 % feedback the
+        // loop gain was 2.2, and a chorus with a feedback knob became an
+        // oscillator that ran to infinity.
+        let mut shoal = device("shoal");
+        shoal.set_param(shoal::VOICES, 5.0);
+        shoal.set_param(shoal::FEEDBACK, 90.0);
+        shoal.set_param(shoal::MIX, 100.0);
+        let mut input = vec![0.0_f64; 96_000];
+        for (index, slot) in input.iter_mut().take(4_800).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 400.0 * index as f64 / GATE_RATE;
+            *slot = 0.5 * phase.sin();
+        }
+        let output = render(shoal.as_mut(), &input, 480);
+        assert!(output.iter().all(|s| s.is_finite()), "the loop ran to NaN");
+        let peak = |from: usize, to: usize| {
+            output[from..to]
+                .iter()
+                .fold(0.0_f64, |worst, s| worst.max(s.abs()))
+        };
+        let early = peak(0, 9_600);
+        let late = peak(72_000, 96_000);
+        assert!(early > 0.05, "the chorus made nothing: {early}");
+        assert!(
+            late < early * 0.5,
+            "the tail grew from {early:.3} to {late:.3} instead of dying away"
+        );
+    }
+
+    #[test]
+    fn a_bucket_brigade_with_three_heads_still_repeats_at_the_set_time() {
+        // ⛔ **CRD15 — every extra head WROTE the line again.** A bucket line
+        // is one line; three heads are three taps off it. Writing once per
+        // head advanced the line three times a sample, so the "100 ms" echo
+        // came back at a third of that.
+        let mut spool = device("spool");
+        spool.set_param(spool::SYNC, 0.0);
+        spool.set_param(spool::TIME, 100.0);
+        spool.set_param(spool::MEDIUM, 1.0);
+        spool.set_param(spool::STAGES, 2.0);
+        spool.set_param(spool::HEADS, 2.0);
+        spool.set_param(spool::FEEDBACK, 0.0);
+        spool.set_param(spool::MIX, 100.0);
+        spool.set_param(spool::WOW, 0.0);
+        spool.set_param(spool::FLUTTER, 0.0);
+        spool.set_param(spool::NOISE, -96.0);
+        // ⚠ Noise, and the echoes found by correlation: a lone click would
+        // have its repeat squashed by the compander, whose envelope has long
+        // let go by the time the repeat comes back.
+        let mut rng = crate::rng::stream(4, "test/spool/heads");
+        let input: Vec<f64> = (0..48_000).map(|_| 0.3 * rng.bipolar()).collect();
+        let output = render(spool.as_mut(), &input, 480);
+        let correlation_at = |lag: usize| -> f64 {
+            let mut cross = 0.0;
+            let mut power_out = 0.0;
+            let mut power_in = 0.0;
+            for n in 12_000..48_000 {
+                cross += output[n] * input[n - lag];
+                power_out += output[n] * output[n];
+                power_in += input[n - lag] * input[n - lag];
+            }
+            cross / (power_out * power_in).sqrt().max(1e-30)
+        };
+        let strongest_near = |ms: f64| -> f64 {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let centre = (ms / 1_000.0 * GATE_RATE) as usize;
+            (centre - 40..centre + 40)
+                .map(|lag| correlation_at(lag).abs())
+                .fold(0.0_f64, f64::max)
+        };
+        // ⚠ The main head at the set time, and the other two as shorter taps
+        // OF THE SAME LINE, at half and three quarters of it.
+        for ms in [100.0, 50.0, 75.0] {
+            let found = strongest_near(ms);
+            assert!(
+                found > 0.15,
+                "no head at {ms} ms (correlation {found:.3}); at a third of the time: {:.3}",
+                strongest_near(ms / 3.0)
+            );
+        }
+    }
+
+    #[test]
+    fn a_through_zero_flanger_actually_goes_through_zero() {
+        // ⛔ **The doc says the sweep is centred on the dry delay; the code
+        // centred it on `Manual × Delay` ABOVE it.** At the defaults — Manual
+        // 1, Depth 60 % — the modulated line never came nearer the dry one
+        // than 0.4 of the Delay, so the null through-zero is named for never
+        // happened. Manual's middle is now the crossing.
+        let wet_minus_dry_db = || -> f64 {
+            let settings = |device: &mut dyn StockDevice, mix: f64| {
+                device.set_param(comb::FEEDBACK, 0.0);
+                // ⚠ One sweep a second, so the crossing at half a second is
+                // inside the render.
+                device.set_param(comb::RATE, 1.0);
+                device.set_param(comb::LOW_CUT, 20.0);
+                device.set_param(comb::MIX, mix);
+            };
+            // ⚠ **Low-passed noise, not a tone.** A tone nulls against itself
+            // at every whole period of offset, so a sweep that never came
+            // near the dry path still "nulled" whenever it crossed 120
+            // samples — the first version of this test passed against the
+            // bug for exactly that reason. Noise only matches itself at zero.
+            let mut rng = crate::rng::stream(6, "test/comb/through-zero");
+            let mut smooth = Svf::new(Band::low_pass(300.0, FLAT_Q), GATE_RATE);
+            let input: Vec<f64> = (0..48_000).map(|_| smooth.process(rng.bipolar())).collect();
+            let mut wet_only = device("comb");
+            settings(wet_only.as_mut(), 100.0);
+            let wet = render(wet_only.as_mut(), &input, 480);
+            let mut dry_only = device("comb");
+            settings(dry_only.as_mut(), 0.0);
+            let dry = render(dry_only.as_mut(), &input, 480);
+            // The deepest short window of the difference, over a whole sweep.
+            let mut deepest = f64::INFINITY;
+            let mut at = 4_800;
+            while at + 240 <= wet.len() {
+                let level: f64 = dry[at..at + 240].iter().map(|s| s * s).sum();
+                let residue: f64 = wet[at..at + 240]
+                    .iter()
+                    .zip(&dry[at..at + 240])
+                    .map(|(a, b)| (a - b) * (a - b))
+                    .sum();
+                deepest = deepest.min(level::power_to_db(residue / level.max(1e-30)));
+                at += 240;
+            }
+            deepest
+        };
+        let deepest = wet_minus_dry_db();
+        assert!(
+            deepest < -20.0,
+            "at its defaults the swept path never came within {deepest:.1} dB of the dry one"
+        );
     }
 
     #[test]

@@ -1,11 +1,11 @@
 /**
  * A region's shell: a header with its glyph and name, and its contents below.
  *
- * ⚠ **The empty state is honest.** Wavelyne's regions have nothing to show until
- * the phases that fill them, and both dishonest options are worse than saying
- * so: a fake track list is a lie, and a blank grey rectangle is a bug report.
- * `prd.md` § 8 requires an empty state per screen; this is it, and it says what
- * is actually true.
+ * ⚠ **The empty state belongs to the contents, not to the shell.** `prd.md` § 8
+ * requires one per screen, and every region's contents draw their own — the
+ * mixer's, the editor's, the rack's. `children` is required: `contentFor` is
+ * total over `DetachableId`, so a region with nothing to put in it is a compile
+ * error rather than a shell with a placeholder in it.
  *
  * ⛔ **Every region scrolls inside itself and the window never does.** A DAW
  * window is a fixed frame with resizable regions. `min-height: 0` is what stops
@@ -41,19 +41,18 @@ export function Region({
   /**
    * ⛔ **Which region this is, so it can be detached** — TASK-063A, FR-008.
    *
-   * ⚠ `undefined` for a region that cannot be: the arrangement is what the
-   * window is *for*, and a detached one would leave a DAW with nowhere to put
-   * a clip.
+   * ⚠ `undefined` inside a window that is already detached — see
+   * `PanelWindow`. Every region in the application window can be sent to one,
+   * the arrangement included.
    */
   detach?: DetachableId;
   /**
    * One sentence saying what this panel is **for**.
    *
-   * ⛔ What it is for, never what is in it. Every region is empty until the
-   * phase that fills it, and a hint reading "nothing here yet" would say what
-   * the empty state already says two lines below it — and would then have to
-   * be rewritten five times as the panels arrive. "The timeline — every track,
-   * clip and automation lane in the project" is true now and true in Phase 5.
+   * ⛔ What it is for, never what is in it. A hint describing the contents goes
+   * stale the moment they change; "The timeline — every track, clip and
+   * automation lane in the project" is as true of an empty project as of a full
+   * one.
    */
   hint: string;
   testId: string;
@@ -61,7 +60,7 @@ export function Region({
   size?: 'room' | 'editor' | 'mixer';
   /** Is this region showing? */
   show?: boolean;
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }) {
   const { t } = useTranslation();
   // ⛔ **A panel cuts faster than a moment** — owner, 2026-09-06: *"the mixer
@@ -108,11 +107,7 @@ export function Region({
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </header>
 
-      <div className="wavelyne-region-body">
-        {children ?? (
-          <p className="wavelyne-region-empty">{t('regions.pending', { region: title })}</p>
-        )}
-      </div>
+      <div className="wavelyne-region-body">{children}</div>
     </>
   );
 

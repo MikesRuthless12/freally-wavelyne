@@ -23,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EULA_TEXT, acceptEula, declineEula } from '../../state/eula';
-import { useModalKeys } from '../motion/useModal';
+import { focusableIn, useModalKeys } from '../motion/useModal';
 
 /** How close to the bottom counts as the end. ⚠ Sub-pixel scroll heights are real. */
 const BOTTOM_SLACK = 8;
@@ -64,6 +64,18 @@ export function Eula({
   useEffect(() => {
     checkEnd();
   }, [checkEnd, declined]);
+
+  // ⛔⛔ CRB18: **the card changes, so focus has to be put back inside it.**
+  // `useModalKeys` focuses the first control when the dialog OPENS, and this
+  // one is open the whole time — so *Decline* unmounted the focused button,
+  // left focus on `<body>`, and the next `Tab` walked out through the opaque
+  // scrim into the titlebar (the trap only runs on a key pressed inside the
+  // dialog). Same on *Read it again*.
+  const dialog = keys.ref;
+  useEffect(() => {
+    const element = dialog.current;
+    if (element !== null) focusableIn(element)[0]?.focus();
+  }, [dialog, declined]);
 
   if (review) {
     return (

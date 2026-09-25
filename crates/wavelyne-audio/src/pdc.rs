@@ -12,8 +12,9 @@
 //! bus with its own latency, a group whose children have different chains, a
 //! sidechain from a track that is itself delayed — each is a summing point where
 //! the arriving latencies differ, and the compensation is per *edge*, not per
-//! track. [`compensate`] is that arithmetic and nothing else; where the delays
-//! go is [`crate::graph`]'s business.
+//! track. [`level`] is that arithmetic at one summing point and [`compensate`]
+//! walks it over a whole graph; where the delays go is [`crate::graph`]'s
+//! business, and `Mixer::to_graph` is what puts them there.
 //!
 //! ## ⛔ Latency that this host creates as well as latency a plugin reports
 //!
@@ -161,11 +162,32 @@ pub enum PdcError {
     },
 }
 
+/// ⛔⛔ **THE LEVELLING RULE, ONCE.**
+///
+/// Everything arriving at one summing point is held back to the latest of it,
+/// so the sum adds signals that left the same moment. Given how late each input
+/// is, this answers how late they arrive together — the latest of them, or zero
+/// for none — and rewrites each entry **in place** into how much that input must
+/// be delayed to meet it.
+///
+/// ⚠ **One rule, two callers.** [`compensate`] applies it node by node;
+/// `Mixer::to_graph` — the path the product actually runs — applies it at every
+/// strip's sum, where the indices are the mixer's rather than a
+/// [`LatencyNode`] slice. Written out twice, the two could come to disagree
+/// about the one number compensation exists to get right.
+pub fn level(latencies: &mut [u32]) -> u32 {
+    let arriving = latencies.iter().copied().max().unwrap_or(0);
+    for late in latencies.iter_mut() {
+        *late = arriving.saturating_sub(*late);
+    }
+    arriving
+}
+
 /// ⛔ **Work out what to delay, and by how much.**
 ///
-/// At every node the arriving latencies are levelled to the largest of them, so
-/// a summing node sums signals that left the same moment. A node's own latency
-/// is then added on the way out.
+/// At every node the arriving latencies are levelled to the largest of them —
+/// see [`level`] — so a summing node sums signals that left the same moment. A
+/// node's own latency is then added on the way out.
 ///
 /// # Errors
 /// [`PdcError::NotTopological`] for a slice that is not in dependency order,
@@ -181,18 +203,9 @@ pub fn compensate(nodes: &[LatencyNode]) -> Result<Compensation, PdcError> {
                 return Err(PdcError::NotTopological { node: index, input });
             }
         }
-        let arriving: u32 = node
-            .inputs
-            .iter()
-            .map(|&input| latency[input])
-            .max()
-            .unwrap_or(0);
-        delays.push(
-            node.inputs
-                .iter()
-                .map(|&input| arriving.saturating_sub(latency[input]))
-                .collect(),
-        );
+        let mut owed: Vec<u32> = node.inputs.iter().map(|&input| latency[input]).collect();
+        let arriving = level(&mut owed);
+        delays.push(owed);
         latency[index] = arriving.saturating_add(node.own);
     }
 
@@ -269,6 +282,16 @@ mod tests {
         line.reset();
         line.process(&[0.0; 4], &mut output, 4);
         assert_eq!(output, [0.0; 4], "nothing from before the relocate");
+    }
+
+    #[test]
+    fn levelling_holds_every_input_back_to_the_latest_one() {
+        // ⛔ The rule `to_graph` runs at every strip's sum.
+        let mut owed = [0_u32, 512, 64];
+        assert_eq!(level(&mut owed), 512);
+        assert_eq!(owed, [512, 0, 448]);
+        // ⚠ Nothing arriving is not late — and is not a panic.
+        assert_eq!(level(&mut []), 0);
     }
 
     #[test]

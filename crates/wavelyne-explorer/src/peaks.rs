@@ -39,6 +39,7 @@
 
 use std::fs::File;
 use std::io::{self, BufReader, Read, Seek, SeekFrom};
+use std::ops::ControlFlow;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -206,8 +207,23 @@ pub enum Format {
     Pcm16,
     /// 24-bit signed integers.
     Pcm24,
+    /// ⛔ **32-bit signed integers** — CRAPP7. ⚠ Also the container a 24-bit
+    /// recording from many interfaces arrives in: WAVE_FORMAT_EXTENSIBLE puts
+    /// the valid bits at the TOP of the word, so the same `/ 2³¹` reads both.
+    Pcm32,
     /// 32-bit floats — what Wavelyne's own takes are.
     Float32,
+}
+
+impl Format {
+    /// How many bytes one sample of this shape takes on disk.
+    pub(crate) const fn bytes_per_sample(self) -> u64 {
+        match self {
+            Self::Pcm16 => 2,
+            Self::Pcm24 => 3,
+            Self::Pcm32 | Self::Float32 => 4,
+        }
+    }
 }
 
 /// What the `fmt ` chunk said.
@@ -278,6 +294,20 @@ pub(crate) fn local_file(path: &Path) -> Result<(), PeakError> {
     Ok(())
 }
 
+/// ⛔⛔ **[`local_file`] as a yes or no, for callers outside this crate** — SEC-F1.
+///
+/// ⚠ **Ask this BEFORE any `canonicalize`, `metadata`, `exists` or open.** On
+/// Windows each of those on `\\attacker\share\x.wav` is a network request the
+/// SMB redirector authenticates on its own, so a check made afterwards is a
+/// check made after the producer's NetNTLMv2 exchange has already left.
+///
+/// ⛔ It is the guard itself and not a copy of it: one rule for "is this a file
+/// on this machine", in one place.
+#[must_use]
+pub fn is_local_file(path: &Path) -> bool {
+    local_file(path).is_ok()
+}
+
 /// ⛔ **The extensions [`scan`] can actually decode.**
 ///
 /// ⚠ **What the decoder handles, not what a producer owns**, and it lives here
@@ -305,83 +335,52 @@ pub const DECODES: [&str; 2] = ["wav", "wave"];
 /// The same refusals [`scan`] makes — it is not a WAVE, or not one this build
 /// reads.
 pub fn data_sha256(path: impl AsRef<Path>) -> Result<Option<[u8; 32]>, PeakError> {
-    let path = path.as_ref();
     // ⛔ The same gate `scan` opens with, for the same reason: one of the callers
-    // is handed a path out of a `.wavelyne` file.
-    local_file(path)?;
-    let file = File::open(path)?;
-    let length = file.metadata()?.len();
-    let mut reader = BufReader::new(file);
-    let spec = read_header(&mut reader, length)?;
-    reader.seek(SeekFrom::Start(spec.data_at))?;
-
-    let bytes_per_sample = match spec.format {
-        Format::Pcm16 => 2_u64,
-        Format::Pcm24 => 3,
-        Format::Float32 => 4,
-    };
-    let bytes_per_frame = bytes_per_sample * u64::from(spec.channels.max(1));
-    // ⚠ The same clamp `scan` applies, and for the same reason: `channels` comes
-    // out of the file's `fmt ` chunk and 65 535 of them would size an allocation
-    // from an untrusted header.
-    let frame_bytes = (bytes_per_frame as usize).clamp(1, MAX_FRAME_BYTES);
-    let mut buffer = vec![0_u8; SCAN_FRAMES * frame_bytes];
-
-    let mut remaining = spec.data_bytes;
-    let mut hasher = Sha256::new();
-    while remaining > 0 {
-        let wanted = remaining.min(buffer.len() as u64) as usize;
-        // ⚠ Frame-aligned exactly as `scan` aligns it, or the two would hash
-        // different byte counts on a file whose data chunk ends mid-frame.
-        let wanted = wanted - (wanted % bytes_per_frame as usize);
-        if wanted == 0 {
-            break;
-        }
-        let slice = &mut buffer[..wanted];
-        match reader.read_exact(slice) {
-            Ok(()) => {}
-            // ⛔ A truncated file has no hash, the same answer `scan` gives —
-            // hashing a fragment would say two different files are the same.
-            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-            Err(error) => return Err(error.into()),
-        }
-        remaining -= wanted as u64;
-        hasher.update(&*slice);
-    }
-
-    Ok(Some(hasher.finalize().into()))
+    // is handed a path out of a `.wavelyne` file. It is `open_wave`'s first line.
+    let (mut reader, spec) = open_wave(path.as_ref())?;
+    // ⛔ A truncated file has no hash, the same answer `scan` gives — hashing a
+    // fragment would say two different files are the same.
+    read_data(&mut reader, &spec, |_| ControlFlow::Continue(()))
 }
 
-/// ⛔ **Reads a `.wav` and computes its drawn shape.**
+/// ⛔ **Opens a `.wav` and reads its header** — the one door [`scan`],
+/// [`data_sha256`] and `stream::Source` all come in by.
 ///
-/// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
-/// whole file. The seam runs it on a worker and hands back the result.
+/// ⛔ [`local_file`] is the first thing it does, so no caller can open a file
+/// the guard has not looked at.
 ///
 /// # Errors
-/// See [`PeakError`]. Every shape a corrupt or hostile file can take is one of
-/// them, and none of them is a panic.
-pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
-    let path = path.as_ref();
-    // ⛔ **The gate is here, not in the caller.** Both callers reach this
-    // function and one of them is handed a path out of a `.wavelyne` file.
+/// [`PeakError::NotLocal`] for a path that is not a local file, and every
+/// refusal [`read_header`] makes.
+pub(crate) fn open_wave(path: &Path) -> Result<(BufReader<File>, Spec), PeakError> {
     local_file(path)?;
     let file = File::open(path)?;
     let length = file.metadata()?.len();
     let mut reader = BufReader::new(file);
     let spec = read_header(&mut reader, length)?;
+    Ok((reader, spec))
+}
 
+/// ⛔ **Reads the whole data chunk in frame-aligned pieces, hashing every
+/// byte**, and hands each piece to `each`.
+///
+/// ⚠ **The one loop both [`scan`] and [`data_sha256`] hash through**, which is
+/// what keeps the two byte-for-byte identical.
+///
+/// Returns the hash of the data chunk, or `None` when the file ended early or
+/// `each` stopped the read — a hash of part of a file is a hash of a different
+/// file, and a wrong content address is worse than none.
+///
+/// # Errors
+/// [`PeakError::Io`] if the seek or a read fails for any reason but the file
+/// ending.
+fn read_data(
+    reader: &mut BufReader<File>,
+    spec: &Spec,
+    mut each: impl FnMut(&[u8]) -> ControlFlow<()>,
+) -> Result<Option<[u8; 32]>, PeakError> {
     reader.seek(SeekFrom::Start(spec.data_at))?;
-    let bytes_per_sample = match spec.format {
-        Format::Pcm16 => 2_u64,
-        Format::Pcm24 => 3,
-        Format::Float32 => 4,
-    };
-    let channels = u64::from(spec.channels.max(1));
-    let bytes_per_frame = bytes_per_sample * channels;
-    let frames = spec.data_bytes / bytes_per_frame;
-
-    let mut low: Vec<u8> = Vec::new();
-    let mut high: Vec<u8> = Vec::new();
+    let bytes_per_frame = spec.format.bytes_per_sample() * u64::from(spec.channels.max(1));
     // ⚠ Allocated once, and **bounded** rather than merely "from a constant" —
     // which the comment here used to claim while `bytes_per_frame` came
     // straight out of the file's `fmt ` chunk. A `channels` of 65 535 and a
@@ -397,15 +396,11 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
 
     let mut remaining = spec.data_bytes;
     let mut hasher = Sha256::new();
-    let mut bucket_frames = 0_u32;
-    let mut bucket_low = f32::MAX;
-    let mut bucket_high = f32::MIN;
-    let mut truncated = false;
-
     while remaining > 0 {
         let wanted = remaining.min(buffer.len() as u64) as usize;
         // ⚠ Aligned to whole frames, so a chunk that ends mid-frame does not
-        // slide every later sample by a byte and draw noise.
+        // slide every later sample by a byte and draw noise — and so both
+        // callers hash the same byte count on a data chunk that ends mid-frame.
         let wanted = wanted - (wanted % bytes_per_frame as usize);
         if wanted == 0 {
             break;
@@ -413,19 +408,52 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
         let slice = &mut buffer[..wanted];
         match reader.read_exact(slice) {
             Ok(()) => {}
-            // ⛔ A file that ends early is not a panic and not a refusal: the
-            // peaks computed so far are the shape of the audio that is there.
-            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {
-                truncated = true;
-                break;
-            }
+            // ⛔ A file that ends early is not a panic and not a refusal. What
+            // was read so far has been handed on; there is no hash.
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
             Err(error) => return Err(error.into()),
         }
         remaining -= wanted as u64;
         // ⚠ Over the bytes as they came off the disk, so the hash does not
         // depend on how this build happens to decode them.
         hasher.update(&*slice);
+        if each(slice).is_break() {
+            return Ok(None);
+        }
+    }
 
+    Ok(Some(hasher.finalize().into()))
+}
+
+/// ⛔ **Reads a `.wav` and computes its drawn shape.**
+///
+/// ⚠ **Never call this on the UI thread or on the audio thread.** It reads a
+/// whole file. The seam runs it on a worker and hands back the result.
+///
+/// # Errors
+/// See [`PeakError`]. Every shape a corrupt or hostile file can take is one of
+/// them, and none of them is a panic.
+pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
+    // ⛔ **The gate is here, not in the caller.** Both callers reach this
+    // function and one of them is handed a path out of a `.wavelyne` file —
+    // `open_wave` runs `local_file` before anything is opened.
+    let (mut reader, spec) = open_wave(path.as_ref())?;
+
+    let bytes_per_sample = spec.format.bytes_per_sample();
+    let channels = u64::from(spec.channels.max(1));
+    let bytes_per_frame = bytes_per_sample * channels;
+    let frames = spec.data_bytes / bytes_per_frame;
+
+    let mut low: Vec<u8> = Vec::new();
+    let mut high: Vec<u8> = Vec::new();
+    let mut bucket_frames = 0_u32;
+    let mut bucket_low = f32::MAX;
+    let mut bucket_high = f32::MIN;
+
+    // ⛔ A file that ends early is not a panic and not a refusal: the peaks
+    // computed so far are the shape of the audio that is there, and the read
+    // hands back no hash.
+    let hash = read_data(&mut reader, &spec, |slice| {
         for frame in slice.chunks_exact(bytes_per_frame as usize) {
             let mut sum = 0.0_f32;
             for sample in frame.chunks_exact(bytes_per_sample as usize) {
@@ -450,13 +478,15 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
                 bucket_low = f32::MAX;
                 bucket_high = f32::MIN;
                 if low.len() >= MAX_PEAKS {
-                    truncated = true;
-                    remaining = 0;
-                    break;
+                    return ControlFlow::Break(());
                 }
             }
         }
-    }
+        ControlFlow::Continue(())
+    })?;
+    // ⚠ No hash is exactly "the read stopped early": the file ended, or the
+    // scan reached [`MAX_PEAKS`].
+    let truncated = hash.is_none();
 
     // ⚠ The tail. Without this the last fraction of a bucket is dropped, and a
     // clip shorter than one bucket draws as nothing at all.
@@ -474,11 +504,7 @@ pub fn scan(path: impl AsRef<Path>) -> Result<Peaks, PeakError> {
         high,
         truncated,
         // ⛔ Only when the whole of the data was read. See the field.
-        sha256: if truncated {
-            Vec::new()
-        } else {
-            hasher.finalize().to_vec()
-        },
+        sha256: hash.map(|hash| hash.to_vec()).unwrap_or_default(),
     })
 }
 
@@ -517,6 +543,15 @@ pub(crate) fn decode(format: Format, bytes: &[u8]) -> f32 {
             let raw =
                 i32::from(bytes[2]) << 24 | i32::from(bytes[1]) << 16 | i32::from(bytes[0]) << 8;
             (raw >> 8) as f32 / 8_388_608.0
+        }
+        Format::Pcm32 => {
+            let raw = i32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            // ⚠ Through `f64`: an `f32` cannot hold every 32-bit integer, and
+            // the rounding is the division's rather than the conversion's.
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                (f64::from(raw) / 2_147_483_648.0) as f32
+            }
         }
         Format::Float32 => f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]),
     }
@@ -604,6 +639,27 @@ pub(crate) fn read_header(reader: &mut BufReader<File>, length: u64) -> Result<S
     Err(PeakError::NotWave)
 }
 
+/// ⛔ **The fixed tail every `KSDATAFORMAT_SUBTYPE_*` GUID for a WAVE format
+/// code shares** — `{XXXXXXXX-0000-0010-8000-00AA00389B71}`, bytes 4..16 as
+/// they sit in the file.
+const SUBTYPE_TAIL: [u8; 12] = [
+    0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71,
+];
+
+/// The WAVE format code a SubFormat GUID names — 1 for
+/// `KSDATAFORMAT_SUBTYPE_PCM`, 3 for `_IEEE_FLOAT` — or `None` for any GUID
+/// that is not one of those two, byte for byte.
+fn sub_format_code(guid: &[u8]) -> Option<u16> {
+    if guid.len() != 16 || guid[4..] != SUBTYPE_TAIL {
+        return None;
+    }
+    match u32::from_le_bytes([guid[0], guid[1], guid[2], guid[3]]) {
+        1 => Some(1),
+        3 => Some(3),
+        _ => None,
+    }
+}
+
 /// Reads the `fmt ` chunk.
 fn read_fmt(reader: &mut BufReader<File>, size: u64) -> Result<(Format, u16, u32), PeakError> {
     if size < 16 {
@@ -616,16 +672,57 @@ fn read_fmt(reader: &mut BufReader<File>, size: u64) -> Result<(Format, u16, u32
     let sample_rate = u32::from_le_bytes([fmt[4], fmt[5], fmt[6], fmt[7]]);
     let bits = u16::from_le_bytes([fmt[14], fmt[15]]);
 
-    // ⚠ `0xFFFE` is WAVE_FORMAT_EXTENSIBLE, which is what a 24-bit file from
-    // most interfaces actually declares. Its real format is in a sub-format
-    // GUID; the bit depth is enough to draw a waveform, and guessing wrong
-    // about the GUID would only ever be a float file read as integers, which
-    // this rejects by depth anyway.
+    // ⛔⛔ CRAPP7 — **`0xFFFE` IS WAVE_FORMAT_EXTENSIBLE, AND ITS REAL FORMAT IS
+    // IN THE SUBFORMAT GUID.** ▶ The old note said the depth was enough and a
+    // wrong guess "would only ever be a float file read as integers". ⛔ The
+    // guess went the other way: every 32-bit extensible file was read as FLOAT,
+    // so an int32 export — and the 24-in-32 container many interfaces record
+    // into — decoded its integers' bit patterns as floats and drew, and PLAYED
+    // (`stream::Source` shares this reader), full-scale noise.
+    //
+    // ⛔⛔ Review of 2026-09-25 (item 8) — **THE WHOLE SUBFORMAT GUID, AND AN
+    // EXTENSION THAT SAYS IT HOLDS ONE.** The code was read from the GUID's
+    // first two bytes alone, so any GUID beginning `01 00` decoded as PCM — the
+    // Ambisonic B-format one does, and so does a header whose other fourteen
+    // bytes are garbage — and a `cbSize` of zero, which says there is no
+    // extension at all, was read as though there were. ⚠ Only
+    // KSDATAFORMAT_SUBTYPE_PCM and _IEEE_FLOAT, byte for byte; anything else is
+    // refused by name rather than guessed at.
+    let tag = if tag == 0xFFFE {
+        if size < 40 {
+            return Err(PeakError::Unsupported(
+                "an extensible format with no sub-format".to_owned(),
+            ));
+        }
+        let mut extension = [0_u8; 24];
+        reader.read_exact(&mut extension)?;
+        // cbSize(2) validBits(2) channelMask(4) SubFormat GUID(16).
+        let extension_size = u16::from_le_bytes([extension[0], extension[1]]);
+        if extension_size < 22 {
+            return Err(PeakError::Unsupported(format!(
+                "an extensible format whose extension is {extension_size} bytes, not 22"
+            )));
+        }
+        let valid = u16::from_le_bytes([extension[2], extension[3]]);
+        // ⚠ Valid bits above the container are a header that is lying; valid
+        // bits below it are left-justified in the word, which the container's
+        // own decode already reads at the right level.
+        if valid > bits {
+            return Err(PeakError::Unsupported(format!(
+                "{valid} valid bits in a {bits}-bit container"
+            )));
+        }
+        sub_format_code(&extension[8..24]).ok_or_else(|| {
+            PeakError::Unsupported("an extensible sub-format other than PCM or float".to_owned())
+        })?
+    } else {
+        tag
+    };
     let format = match (tag, bits) {
-        (1 | 0xFFFE, 16) => Format::Pcm16,
-        (1 | 0xFFFE, 24) => Format::Pcm24,
-        (3 | 0xFFFE, 32) => Format::Float32,
-        (1, 32) => return Err(PeakError::Unsupported("32-bit integer PCM".to_owned())),
+        (1, 16) => Format::Pcm16,
+        (1, 24) => Format::Pcm24,
+        (1, 32) => Format::Pcm32,
+        (3, 32) => Format::Float32,
         (tag, bits) => {
             return Err(PeakError::Unsupported(format!(
                 "format {tag} at {bits} bits"
@@ -895,6 +992,244 @@ mod tests {
         let peaks = scan(&path).unwrap();
         assert!((decode_peak(peaks.high[0]) - 0.5).abs() < 0.01);
     }
+
+    /// Writes a WAVE_FORMAT_EXTENSIBLE mono file: a 40-byte `fmt ` whose
+    /// SubFormat GUID names `sub_format`, holding `sample` in every frame.
+    fn write_extensible(
+        path: &Path,
+        sub_format: u16,
+        container_bits: u16,
+        valid_bits: u16,
+        sample: &[u8],
+    ) {
+        // ⚠ The KSDATAFORMAT_SUBTYPE GUID: the format code, then the fixed tail.
+        let mut guid = [0_u8; 16];
+        guid[..4].copy_from_slice(&u32::from(sub_format).to_le_bytes());
+        guid[4..].copy_from_slice(&[
+            0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71,
+        ]);
+        write_extensible_with(path, 22, guid, container_bits, valid_bits, sample);
+    }
+
+    /// The same, with the extension's `cbSize` and the whole SubFormat GUID
+    /// the caller's — for the headers a hostile or broken writer produces.
+    fn write_extensible_with(
+        path: &Path,
+        cb_size: u16,
+        guid: [u8; 16],
+        container_bits: u16,
+        valid_bits: u16,
+        sample: &[u8],
+    ) {
+        let frames = PEAK_FRAMES as usize;
+        let block = container_bits / 8;
+        let data_bytes = (frames * usize::from(block)) as u32;
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&(60 + data_bytes).to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&40_u32.to_le_bytes());
+        header.extend_from_slice(&0xFFFE_u16.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&48_000_u32.to_le_bytes());
+        header.extend_from_slice(&(48_000 * u32::from(block)).to_le_bytes());
+        header.extend_from_slice(&block.to_le_bytes());
+        header.extend_from_slice(&container_bits.to_le_bytes());
+        header.extend_from_slice(&cb_size.to_le_bytes());
+        header.extend_from_slice(&valid_bits.to_le_bytes());
+        header.extend_from_slice(&4_u32.to_le_bytes()); // front centre
+        header.extend_from_slice(&guid);
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&data_bytes.to_le_bytes());
+        let mut file = File::create(path).unwrap();
+        file.write_all(&header).unwrap();
+        for _ in 0..frames {
+            file.write_all(sample).unwrap();
+        }
+    }
+
+    /// ⛔⛔ **CRAPP7 — A 32-BIT EXTENSIBLE FILE IS WHAT ITS SUBFORMAT SAYS.**
+    ///
+    /// ▶ Every `0xFFFE` file at 32 bits was read as float, so an int32 export —
+    /// and the 24-in-32 container many interfaces record into — decoded its
+    /// integers' bit patterns as floats: full-scale noise, drawn and PLAYED
+    /// (`stream::Source` shares this reader).
+    #[test]
+    fn a_32_bit_extensible_file_is_decoded_by_its_subformat() {
+        // Half scale in each shape. ⚠ 24-in-32 is left-justified: the 24 valid
+        // bits sit at the top of the container, so it is the same word.
+        let half_int = 0x4000_0000_i32.to_le_bytes();
+        for (name, sub_format, valid_bits, sample) in [
+            ("ext-int32.wav", 1_u16, 32_u16, half_int),
+            ("ext-24in32.wav", 1, 24, half_int),
+            ("ext-float32.wav", 3, 32, 0.5_f32.to_le_bytes()),
+        ] {
+            let path = temp(name);
+            write_extensible(&path, sub_format, 32, valid_bits, &sample);
+            let peaks = scan(&path).unwrap_or_else(|error| panic!("{name}: {error}"));
+            let level = decode_peak(peaks.high[0]);
+            assert!(
+                (level - 0.5).abs() < 0.01,
+                "{name} read at {level}, not 0.5 — decoded as the wrong sample format"
+            );
+            // ⚠ And the streaming reader — the one that PLAYS it — agrees.
+            let mut source = crate::stream::Source::open(&path).expect("streams");
+            let mut out = [0.0_f32; 4];
+            assert_eq!(source.read_at(0, &mut out).expect("reads"), 4);
+            assert!((out[0] - 0.5).abs() < 1e-6, "{name} streamed {}", out[0]);
+        }
+    }
+
+    /// ⚠ An extensible file whose SubFormat is neither PCM nor float — A-law,
+    /// say — is refused by name rather than guessed at.
+    #[test]
+    fn an_extensible_file_of_another_subformat_is_refused() {
+        let path = temp("ext-alaw.wav");
+        write_extensible(&path, 6, 32, 32, &[0, 0, 0, 0]);
+        assert!(matches!(scan(&path), Err(PeakError::Unsupported(_))));
+    }
+
+    /// ⛔ Review of 2026-09-25 (CRAPP7's test): half scale in 24-in-32 is the
+    /// same word as half scale in int32, so it could not tell which END of the
+    /// container the 24 bits were read from. ⚠ A quarter below zero, placed at
+    /// the TOP of the word, reads as a quarter; the same 24 bits at the BOTTOM
+    /// — a right-justified writer's word — must not.
+    #[test]
+    fn a_24_in_32_file_is_read_from_the_top_of_its_container() {
+        let quarter = -0x20_0000_i32; // −0.25 in 24 bits.
+        for (name, word, level) in [
+            ("ext-24in32-left.wav", quarter << 8, -0.25),
+            ("ext-24in32-right.wav", quarter, -0.25 / 256.0),
+        ] {
+            let path = temp(name);
+            write_extensible(&path, 1, 32, 24, &word.to_le_bytes());
+            let peaks = scan(&path).unwrap_or_else(|error| panic!("{name}: {error}"));
+            let read = decode_peak(peaks.low[0]);
+            assert!(
+                (read - level).abs() < 0.01,
+                "{name} read at {read}, not {level}"
+            );
+            let mut source = crate::stream::Source::open(&path).expect("streams");
+            let mut out = [0.0_f32; 4];
+            assert_eq!(source.read_at(0, &mut out).expect("reads"), 4);
+            assert!((out[0] - level).abs() < 1e-6, "{name} streamed {}", out[0]);
+        }
+    }
+
+    /// The PCM SubFormat GUID with one of its bytes changed.
+    fn pcm_guid_with(at: usize, byte: u8) -> [u8; 16] {
+        let mut guid = [
+            0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38,
+            0x9B, 0x71,
+        ];
+        guid[at] = byte;
+        guid
+    }
+
+    /// ⛔⛔ **A SUBFORMAT IS ITS WHOLE GUID** — review of 2026-09-25 (item 8).
+    ///
+    /// ▶ Only the GUID's first two bytes were read, so any GUID that began
+    /// `01 00` decoded as PCM — the Ambisonic B-format one does, and so does a
+    /// code of `0x0001_0001`, and so does a header whose tail is garbage.
+    #[test]
+    fn a_subformat_is_its_whole_guid_not_its_first_two_bytes() {
+        let ambisonic = [
+            0x01, 0x00, 0x00, 0x00, 0x21, 0x07, 0xD3, 0x11, 0x86, 0x44, 0xC8, 0xC1, 0xCA, 0x00,
+            0x00, 0x00,
+        ];
+        for (name, guid) in [
+            ("ext-ambisonic.wav", ambisonic),
+            ("ext-wide-code.wav", pcm_guid_with(2, 0x01)),
+            ("ext-bad-tail.wav", pcm_guid_with(15, 0x00)),
+        ] {
+            let path = temp(name);
+            write_extensible_with(&path, 22, guid, 32, 32, &0x4000_0000_i32.to_le_bytes());
+            let read = scan(&path);
+            assert!(
+                matches!(read, Err(PeakError::Unsupported(_))),
+                "⛔ {name} was decoded as PCM from two bytes of its SubFormat: {read:?}"
+            );
+            assert!(
+                crate::stream::Source::open(&path).is_err(),
+                "⛔ {name} streams"
+            );
+        }
+    }
+
+    /// ⛔ **An extension that says it is too short to hold a SubFormat is
+    /// refused**, not read past — review of 2026-09-25 (item 8).
+    #[test]
+    fn an_extensible_header_whose_extension_is_too_short_is_refused() {
+        for cb_size in [0_u16, 2, 21] {
+            let path = temp(&format!("ext-cb{cb_size}.wav"));
+            write_extensible_with(
+                &path,
+                cb_size,
+                pcm_guid_with(0, 0x01),
+                32,
+                32,
+                &0x4000_0000_i32.to_le_bytes(),
+            );
+            let read = scan(&path);
+            assert!(
+                matches!(read, Err(PeakError::Unsupported(_))),
+                "⛔ a cbSize of {cb_size} was read as a whole extension: {read:?}"
+            );
+        }
+    }
+
+    /// ⚠ And a `fmt ` too short to carry the extension at all is refused by
+    /// name — never a panic, never a read into the `data` chunk.
+    #[test]
+    fn an_extensible_format_chunk_cut_short_is_refused() {
+        let path = temp("ext-short-fmt.wav");
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&(38_u32 + 8).to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&18_u32.to_le_bytes());
+        header.extend_from_slice(&0xFFFE_u16.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&48_000_u32.to_le_bytes());
+        header.extend_from_slice(&192_000_u32.to_le_bytes());
+        header.extend_from_slice(&4_u16.to_le_bytes());
+        header.extend_from_slice(&32_u16.to_le_bytes());
+        header.extend_from_slice(&22_u16.to_le_bytes());
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&8_u32.to_le_bytes());
+        header.extend_from_slice(&[0; 8]);
+        std::fs::write(&path, &header).unwrap();
+        assert!(matches!(scan(&path), Err(PeakError::Unsupported(_))));
+    }
+
+    /// ⚠ Plain (non-extensible) 32-bit integer PCM is the same word, and reads.
+    #[test]
+    fn a_plain_32_bit_integer_file_reads_at_the_right_level() {
+        let path = temp("pcm32.wav");
+        let frames = PEAK_FRAMES as usize;
+        let data_bytes = (frames * 4) as u32;
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&16_u32.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&48_000_u32.to_le_bytes());
+        header.extend_from_slice(&192_000_u32.to_le_bytes());
+        header.extend_from_slice(&4_u16.to_le_bytes());
+        header.extend_from_slice(&32_u16.to_le_bytes());
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&data_bytes.to_le_bytes());
+        let mut file = File::create(&path).unwrap();
+        file.write_all(&header).unwrap();
+        for _ in 0..frames {
+            file.write_all(&(-0x4000_0000_i32).to_le_bytes()).unwrap();
+        }
+        drop(file);
+        let peaks = scan(&path).unwrap();
+        assert!((decode_peak(peaks.low[0]) + 0.5).abs() < 0.01);
+    }
     /// ⛔ **A `.wavelyne` must not be able to make Wavelyne talk to another machine.**
     ///
     /// ⚠ `AudioSource.path` is a bare string in a hand-editable manifest, and
@@ -931,6 +1266,27 @@ mod tests {
     fn a_relative_path_is_refused() {
         let error = scan("take.wav").expect_err("a relative path must not be opened");
         assert!(matches!(error, PeakError::NotLocal), "refused as {error:?}");
+    }
+
+    /// ⛔ **The public question answers exactly what the guard does** — SEC-F1.
+    /// `wavelyne-app` asks it before a `canonicalize` or a `metadata`, and a
+    /// second opinion about what is local would be a second place to be wrong.
+    #[test]
+    fn is_local_file_is_the_guard_and_nothing_else() {
+        for refused in [
+            r"\\attacker.example.com\share\take.wav",
+            r"\\?\UNC\attacker.example.com\share\take.wav",
+            r"\\host@SSL@443\DavWWWRoot\take.wav",
+            r"\\.\PhysicalDrive0",
+            "take.wav",
+        ] {
+            assert!(
+                !is_local_file(Path::new(refused)),
+                "{refused} was called local"
+            );
+        }
+        let path = temp("is-local.wav");
+        assert!(is_local_file(&path), "{} is a local file", path.display());
     }
 
     /// ⛔ And an ordinary local file still reads — the guard must not be a wall.

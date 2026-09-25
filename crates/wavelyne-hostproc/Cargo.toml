@@ -16,5 +16,10 @@ description = "The sandbox binary — one process per hosted plugin instance."
 # a producer runs is built from `src-tauri`, which does not.
 wavelyne-host = { workspace = true, features = ["hosting"] }
 
+[dev-dependencies]
+# ⚠ The tests' stand-in plugin names itself with a `PluginIdentity`, which is
+# `wavelyne-project`'s type — H1, review item 2.
+wavelyne-project.workspace = true
+
 [lints]
 workspace = true

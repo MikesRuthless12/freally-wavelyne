@@ -25,6 +25,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useExportOptions, refreshExportOptions } from '../../state/exporting';
 import { usePreferences } from '../../state/preferences';
+import { NumberField } from '../controls/NumberField';
+import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
+
+/** The tail's range, in seconds — what the field has always declared. */
+const TAIL_MIN = 0;
+const TAIL_MAX = 30;
 
 export function ExportSection() {
   const { t } = useTranslation();
@@ -51,8 +58,24 @@ export function ExportSection() {
    * checkbox that can be ticked and does nothing is worse than one that says
    * why it cannot: going to 32-bit float discards nothing, so dither there
    * adds noise and removes nothing.
+   *
+   * ⛔ **Rust's answer, per format** — `FormatRow::ditherDepths`. ▶ This said
+   * "not at 32" for every format, and FLAC asked for float is written at 24
+   * bits: bits ARE thrown away there, and the switch was disabled over the one
+   * case the encoder had been written to dither (review item 16, 2026-09-25).
+   * ⚠ Before the list has arrived, the old rule.
    */
-  const ditherApplies = (chosen?.lossless ?? true) && settings.depth !== 32;
+  const ditherApplies =
+    chosen === undefined ? settings.depth !== 32 : chosen.ditherDepths.includes(settings.depth);
+  /**
+   * ⛔ **THE RATE THIS FORMAT WILL ACTUALLY BE WRITTEN AT**, when it is lower
+   * than the one chosen — `FormatRow::maxRate`. ▶ MP3 stops at 48 kHz, and a
+   * 96 kHz MP3 export rendered the whole song and then failed at the encoder.
+   * It is rendered at 48 kHz now, and the panel says so before the bounce
+   * rather than leaving the file's header to say it after.
+   */
+  const maxRate = chosen?.maxRate ?? null;
+  const cappedAt = maxRate !== null && settings.sampleRate > maxRate ? maxRate : null;
 
   return (
     <div className="wavelyne-settings-group">
@@ -64,9 +87,14 @@ export function ExportSection() {
           </label>
           <span className="wavelyne-field-description">{t('export.formatDescription')}</span>
         </span>
+        {/* ⛔ SB9: `wavelyne-select`, or it renders as the platform's bare
+            default beside every styled picker in Settings. ⚠ Not `Selector`:
+            this list needs a DISABLED option with a reason, which `Selector`
+            cannot draw. */}
         <select
           id="export-format"
           data-testid="export-format"
+          className="wavelyne-select"
           value={settings.format}
           onChange={(event) => {
             set({ format: event.target.value });
@@ -89,28 +117,28 @@ export function ExportSection() {
       </div>
 
       {/* ── Sample rate ────────────────────────────────────────────── */}
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="export-rate">
-            {t('export.sampleRate')}
-          </label>
-        </span>
-        <select
-          id="export-rate"
-          data-testid="export-rate"
-          value={settings.sampleRate}
-          onChange={(event) => {
-            set({ sampleRate: Number(event.target.value) });
-          }}
-        >
-          {options.rates.map((rate) => (
-            <option key={rate} value={rate}>
-              {/* ⚠ Grouped for reading — `48 000`, not `48000`. */}
-              {rate.toLocaleString()} Hz
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* ⛔ SB9: the product's `Selector`, not a bare `<select>`. */}
+      <Selector
+        label={t('export.sampleRate')}
+        value={String(settings.sampleRate)}
+        options={options.rates.map((rate) => ({
+          value: String(rate),
+          // ⚠ Grouped for reading — `48 000`, not `48000`.
+          label: `${rate.toLocaleString()} Hz`,
+        }))}
+        onChange={(rate) => {
+          set({ sampleRate: Number(rate) });
+        }}
+        testId="export-rate"
+      />
+      {cappedAt !== null ? (
+        <p className="wavelyne-field-description" data-testid="export-rate-note">
+          {t('export.rateCapped', {
+            format: settings.format.toUpperCase(),
+            rate: cappedAt.toLocaleString(),
+          })}
+        </p>
+      ) : null}
 
       {/* ── Bit depth ──────────────────────────────────────────────── */}
       <div className="wavelyne-field-row">
@@ -126,9 +154,12 @@ export function ExportSection() {
             </span>
           ) : null}
         </span>
+        {/* ⛔ SB9: styled like every other picker. ⚠ Not `Selector`: its note
+            appears only for a lossy format and carries its own test id. */}
         <select
           id="export-depth"
           data-testid="export-depth"
+          className="wavelyne-select"
           value={settings.depth}
           disabled={chosen !== undefined && !chosen.lossless}
           onChange={(event) => {
@@ -144,26 +175,20 @@ export function ExportSection() {
       </div>
 
       {/* ── Dither ─────────────────────────────────────────────────── */}
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="export-dither">
-            {t('export.dither')}
-          </label>
-          <span className="wavelyne-field-description" data-testid="export-dither-note">
-            {t('export.ditherDescription')}
-          </span>
-        </span>
-        <input
-          id="export-dither"
-          type="checkbox"
-          data-testid="export-dither"
-          checked={settings.dither && ditherApplies}
-          disabled={!ditherApplies}
-          onChange={(event) => {
-            set({ dither: event.target.checked });
-          }}
-        />
-      </div>
+      {/* ⛔ SB9: a switch, like every other on/off setting — a lone checkbox
+          here was the one bare control in the section. */}
+      <Toggle
+        label={t('export.dither')}
+        checked={settings.dither && ditherApplies}
+        disabled={!ditherApplies}
+        onChange={(dither) => {
+          set({ dither });
+        }}
+        testId="export-dither"
+      />
+      <p className="wavelyne-field-description" data-testid="export-dither-note">
+        {t('export.ditherDescription')}
+      </p>
 
       {/* ── What to write ──────────────────────────────────────────── */}
       <fieldset className="wavelyne-field-row" data-testid="export-writes">
@@ -236,47 +261,37 @@ export function ExportSection() {
       </div>
 
       {/* ── Normalise ──────────────────────────────────────────────── */}
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="export-normalise">
-            {t('export.normalise')}
-          </label>
-        </span>
-        <input
-          id="export-normalise"
-          type="checkbox"
-          data-testid="export-normalise"
-          checked={settings.normalise}
-          onChange={(event) => {
-            set({ normalise: event.target.checked });
-          }}
-        />
-      </div>
+      <Toggle
+        label={t('export.normalise')}
+        checked={settings.normalise}
+        onChange={(normalise) => {
+          set({ normalise });
+        }}
+        testId="export-normalise"
+      />
 
       {/* ── Tail ───────────────────────────────────────────────────── */}
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="export-tail">
-            {t('export.tail')}
-          </label>
-          {/* ⛔ **The setting whose absence truncates every bounce.** A reverb
-              over the last chord is part of the music; a bounce that stops at
-              the final note cuts it dead, and it reads as a broken file. */}
-          <span className="wavelyne-field-description">{t('export.tailDescription')}</span>
-        </span>
-        <input
-          id="export-tail"
-          type="number"
-          min={0}
-          max={30}
-          step={0.5}
-          data-testid="export-tail"
-          value={settings.tailSeconds}
-          onChange={(event) => {
-            set({ tailSeconds: Number(event.target.value) });
-          }}
-        />
-      </div>
+      {/* ⛔ **The setting whose absence truncates every bounce.** A reverb over
+          the last chord is part of the music; a bounce that stops at the final
+          note cuts it dead, and it reads as a broken file.
+
+          ⛔⛔ **SB9 — AND IT USED TO DO EXACTLY THAT, ON EVERY CLEAR.** A bare
+          input committed `Number(value)` per keystroke: clearing the field to
+          type a new tail saved **0**, and nothing clamped, so `99` was stored
+          past the field's own `max`. `NumberField` commits on blur or Enter,
+          clamps, and puts an empty field back to what it was. */}
+      <NumberField
+        label={t('export.tail')}
+        description={t('export.tailDescription')}
+        value={settings.tailSeconds}
+        min={TAIL_MIN}
+        max={TAIL_MAX}
+        step={0.5}
+        onChange={(tailSeconds) => {
+          set({ tailSeconds });
+        }}
+        testId="export-tail"
+      />
     </div>
   );
 }

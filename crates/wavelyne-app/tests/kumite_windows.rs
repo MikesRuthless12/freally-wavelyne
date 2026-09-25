@@ -128,14 +128,29 @@ fn kai() -> PeerId {
     PeerId::new("kaichannel0000")
 }
 
+/// ⚠ The channel of the machine that opens the battle — not in the order: a
+/// host may referee a battle between two others.
+fn referee() -> PeerId {
+    PeerId::new("refchannel0000")
+}
+
 /// ⛔ A battle: two producers, two rounds, one bar a turn, from bar 1.
 ///
 /// ▶ ada owns bars 1 and 3; kai owns bars 2 and 4.
-fn open(session: &mut Session) {
-    assert!(
-        session.open_battle(vec![ada(), kai()], 0, 1, 2),
-        "⛔ THE GATE IS BLIND — the battle did not start"
-    );
+///
+/// ⛔⛔ **OPENED AS THE ROOM OPENS ONE NOW** — CRB5, RC review of 2026-09-24.
+/// ▶ The battle is project state written by an operation, seating AUTHORS: each
+/// channel introduces itself first (`Session::introduce`, what the `author`
+/// relay kind carries), exactly as a first operation would bind it.
+fn open(session: &mut Session, ada_is: AuthorId, kai_is: AuthorId) {
+    for (channel, author) in [(ada(), ada_is), (kai(), kai_is)] {
+        if let Err(error) = session.introduce(&channel, author) {
+            panic!("the fixture introduction was refused: {error}");
+        }
+    }
+    if let Err(error) = session.open_battle(&[ada(), kai()], &referee(), 0, 1, 2, 0) {
+        panic!("⛔ THE GATE IS BLIND — the battle did not start: {error}");
+    }
 }
 
 /// ⚠ One MIDI clip, at `at`, `length` long. ▶ A literal rather than a builder
@@ -187,8 +202,9 @@ fn the_same_operations_in_any_order_reach_the_same_project() {
     let path = shared_project(&dir);
 
     // ▶ Four legitimate placements, one per window, minted once.
-    let mut ada_side = session_on(&path, &dir.join("ada"), AuthorId::new());
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let (ada_is, kai_is) = (AuthorId::new(), AuthorId::new());
+    let mut ada_side = session_on(&path, &dir.join("ada"), ada_is);
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let track = first_track(&ada_side);
 
     let wire = [
@@ -218,7 +234,7 @@ fn the_same_operations_in_any_order_reach_the_same_project() {
 
     for (which, order) in orders.iter().enumerate() {
         let mut watcher = session_on(&path, &dir.join(format!("watch{which}")), AuthorId::new());
-        open(&mut watcher);
+        open(&mut watcher, ada_is, kai_is);
         for index in order {
             let (from, raw) = &wire[*index];
             if let Err(error) = watcher.admit(from, raw) {
@@ -256,11 +272,12 @@ fn the_same_operations_in_any_order_reach_the_same_project() {
 fn a_clip_dropped_in_another_producers_turn_does_not_land() {
     let dir = scratch("not-yours");
     let path = shared_project(&dir);
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let kai_is = AuthorId::new();
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, AuthorId::new(), kai_is);
 
     // ▶ kai places a clip in bar 1, which is ada's.
     let raw = place(&mut kai_side, track, 0);
@@ -282,11 +299,12 @@ fn a_clip_dropped_in_another_producers_turn_does_not_land() {
 fn the_same_clip_one_bar_later_is_accepted() {
     let dir = scratch("yours");
     let path = shared_project(&dir);
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let kai_is = AuthorId::new();
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, AuthorId::new(), kai_is);
 
     // ▶ The identical gesture, in bar 2, which IS kai's.
     let raw = place(&mut kai_side, track, BAR);
@@ -305,11 +323,12 @@ fn the_same_clip_one_bar_later_is_accepted() {
 fn a_clip_that_straddles_into_another_turn_is_refused() {
     let dir = scratch("straddle");
     let path = shared_project(&dir);
-    let mut ada_side = session_on(&path, &dir.join("ada"), AuthorId::new());
+    let ada_is = AuthorId::new();
+    let mut ada_side = session_on(&path, &dir.join("ada"), ada_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, ada_is, AuthorId::new());
 
     // ▶ Starts in ada's bar 1 and runs four bars, over everybody.
     let raw = send(&mut ada_side, a_clip(track, 0, 4 * BAR));
@@ -332,11 +351,12 @@ fn a_clip_that_straddles_into_another_turn_is_refused() {
 fn a_clip_past_the_last_turn_belongs_to_anybody() {
     let dir = scratch("outside");
     let path = shared_project(&dir);
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let kai_is = AuthorId::new();
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, AuthorId::new(), kai_is);
 
     // ▶ Bar 9, well past the two rounds of two one-bar turns.
     let raw = place(&mut kai_side, track, 8 * BAR);
@@ -371,18 +391,21 @@ fn a_room_with_no_battle_behaves_as_it_always_did() {
 fn stopping_a_battle_frees_the_bars_again() {
     let dir = scratch("stop");
     let path = shared_project(&dir);
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let kai_is = AuthorId::new();
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, AuthorId::new(), kai_is);
     let refused = place(&mut kai_side, track, 0);
     assert!(
         host.admit(&kai(), &refused).is_err(),
         "⛔ THE GATE IS BLIND"
     );
 
-    host.close_battle();
+    if let Err(error) = host.close_battle(0) {
+        panic!("the battle's own host could not end it: {error}");
+    }
 
     let raw = place(&mut kai_side, track, 0);
     if let Err(error) = host.admit(&kai(), &raw) {
@@ -423,7 +446,7 @@ fn a_turn_window_is_one_bar_in_the_projects_own_metre() {
         panic!("the fixture metre did not commit");
     }
 
-    assert!(host.open_battle(vec![ada(), kai()], 0, 1, 1));
+    open_one_round(&mut host);
     let schedule = host.schedule();
     assert_eq!(
         schedule[0].to_tick - schedule[0].from_tick,
@@ -440,9 +463,21 @@ fn four_four_is_still_three_thousand_eight_hundred_and_forty() {
     let path = shared_project(&dir);
     let mut host = session_on(&path, &dir, AuthorId::new());
 
-    assert!(host.open_battle(vec![ada(), kai()], 0, 1, 1));
+    open_one_round(&mut host);
     let schedule = host.schedule();
     assert_eq!(schedule[0].to_tick - schedule[0].from_tick, BAR);
+}
+
+/// ⚠ One round of one-bar turns between two introduced channels.
+fn open_one_round(host: &mut Session) {
+    for channel in [ada(), kai()] {
+        if let Err(error) = host.introduce(&channel, AuthorId::new()) {
+            panic!("the fixture introduction was refused: {error}");
+        }
+    }
+    if let Err(error) = host.open_battle(&[ada(), kai()], &referee(), 0, 1, 1, 0) {
+        panic!("⛔ the battle did not start: {error}");
+    }
 }
 
 /// ⛔⛔ **A PEER CANNOT SAY WHERE A CLIP THEY ARE DELETING ALREADY IS.**
@@ -470,12 +505,13 @@ fn four_four_is_still_three_thousand_eight_hundred_and_forty() {
 fn a_forged_before_cannot_delete_a_clip_in_somebody_elses_turn() {
     let dir = scratch("forged-before");
     let path = shared_project(&dir);
-    let mut ada_side = session_on(&path, &dir.join("ada"), AuthorId::new());
-    let mut kai_side = session_on(&path, &dir.join("kai"), AuthorId::new());
+    let (ada_is, kai_is) = (AuthorId::new(), AuthorId::new());
+    let mut ada_side = session_on(&path, &dir.join("ada"), ada_is);
+    let mut kai_side = session_on(&path, &dir.join("kai"), kai_is);
     let mut host = session_on(&path, &dir.join("host"), AuthorId::new());
     let track = first_track(&host);
 
-    open(&mut host);
+    open(&mut host, ada_is, kai_is);
 
     // ▶ ada legitimately places a clip in HER window, bar 1.
     let hers = a_clip(track, 0, BAR);

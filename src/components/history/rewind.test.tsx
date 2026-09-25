@@ -5,16 +5,18 @@
  * producer can scrub or fork. These are about the strip.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { Moment } from '../../bindings/Moment';
+import type { SeamState } from '../../bindings/SeamState';
 import { SessionRewind } from './SessionRewind';
 import { hueOf } from './hueOf';
 import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
+import { absorb, resetSeamForTest, useProject } from '../../state/seam';
 import { emptyView } from '../../test/arrangement';
 
 const asked: { name: string; args: Record<string, unknown> }[] = [];
@@ -23,6 +25,16 @@ const asked: { name: string; args: Record<string, unknown> }[] = [];
 let moments: Moment[] | undefined = [];
 /** ⛔ When set, `session_moments` never settles — the "still asking" state. */
 let hold = false;
+/**
+ * ⛔ What `arrangement_state` answers — the LIVE session, at the serial the
+ * window already holds. ⚠ `undefined` unless a case sets it, which is what the
+ * older cases were written against.
+ */
+let live: SeamState | undefined;
+/** ⛔ What `session_branch` answers. */
+let branchReply: { value?: SeamState; error?: string } = {};
+/** ⛔ What `project_undo_to` answers — CRB10. */
+let undoToReply: { value?: SeamState; error?: string } = {};
 /**
  * ⛔⛔ **EVERY SCRUB STILL IN FLIGHT, SO A TEST CAN ANSWER THEM OUT OF ORDER.**
  *
@@ -51,13 +63,52 @@ vi.mock('../../lib/backend', () => ({
         scrubs.push({ lamport: Number(args.lamport), settle });
       });
     }
+    if (name === 'arrangement_state') return Promise.resolve(live);
     return Promise.resolve(undefined);
   }),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown>) => {
     asked.push({ name, args });
+    if (name === 'session_branch') return Promise.resolve(branchReply);
+    if (name === 'project_undo_to') return Promise.resolve(undoToReply);
     return Promise.resolve({ value: undefined, error: undefined });
   }),
 }));
+
+/**
+ * A whole-seam answer, as `absorb` reads it. ⚠ Only the fields it reads.
+ *
+ * ⛔ **The serial is the point.** Rust counts EDITS, and a scrub is not one — so
+ * the live session read back after a scrub carries the serial the window already
+ * absorbed, and `absorb` drops it as stale. That is the mechanism CRB1 is about,
+ * and a fixture without a serial could not reproduce it.
+ */
+function seam(serial: number, view: ArrangementView): SeamState {
+  return {
+    serial,
+    summary: { name: 'Session', dirty: false, operations: 3 } as SeamState['summary'],
+    arrangement: view,
+    mixer: { strips: [] },
+  };
+}
+
+/** Scrubs to `index`, answers the replay with `rebuilt`, and waits for it to land. */
+async function scrubAndShow(index: string, rebuilt: ArrangementView): Promise<void> {
+  holdScrubs = true;
+  const before = scrubs.length;
+  fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: index } });
+  await waitFor(() => {
+    expect(scrubs.length).toBe(before + 1);
+  });
+  scrubs[before]?.settle(rebuilt);
+  await waitFor(() => {
+    expect(useArrangement.getState().view).toBe(rebuilt);
+  });
+}
+
+/** How many times the strip has read the log. */
+function reads(): number {
+  return asked.filter((call) => call.name === 'session_moments').length;
+}
 
 function moment(lamport: number, author = 'author-1'): Moment {
   return {
@@ -104,7 +155,10 @@ describe('session rewind', () => {
     hold = false;
     scrubs.length = 0;
     holdScrubs = false;
+    live = undefined;
+    branchReply = {};
     resetArrangementForTest();
+    resetSeamForTest();
   });
 
   it('⚠ is collapsed until it is asked for', () => {
@@ -191,10 +245,205 @@ describe('session rewind', () => {
   });
 
   it('⚠ the rebuilt arrangement is what is shown while scrubbing', async () => {
+    // ⛔ **This case used to assert `view` was `undefined` without ever
+    // scrubbing** — true of a strip that did nothing at all. It now drags the
+    // handle and reads what the store holds.
+    act(() => {
+      absorb(seam(5, emptyView({ lengthSeconds: 7 })));
+    });
     await open();
+    const rebuilt = emptyView({ lengthSeconds: 3 });
+    await scrubAndShow('0', rebuilt);
     // ⚠ The store holds whatever the replay answered — a scrub that showed the
     // live arrangement would be a slider that appears to do nothing.
-    expect(useArrangement.getState().view).toBeUndefined();
+    expect(useArrangement.getState().view?.lengthSeconds).toBe(3);
+  });
+
+  /**
+   * ⛔⛔ **CRB1 — RETURN TO NOW PUT NOTHING BACK.**
+   *
+   * ▶ A scrub writes the replay straight into the arrangement store, and *Return
+   * to now* re-read the live session through `absorb` — whose serial guard drops
+   * any answer not newer than the last one taken. ⛔ **A scrub is not an edit**,
+   * so the live answer carried the very serial the window already held and was
+   * thrown away: the producer "returned" and kept looking at the past, with the
+   * handle saying they were at now. Every later edit then landed on top of it.
+   */
+  describe('⛔⛔ the live arrangement comes back', () => {
+    beforeEach(() => {
+      live = seam(5, emptyView({ lengthSeconds: 7 }));
+      act(() => {
+        absorb(live);
+      });
+    });
+
+    it('⛔ on Return to now', async () => {
+      await open();
+      await scrubAndShow('0', emptyView({ lengthSeconds: 3 }));
+      fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+      await waitFor(() => {
+        expect(screen.getByTestId('rewind-return')).toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByTestId('rewind-return'));
+      await waitFor(() => {
+        expect(asked.some((call) => call.name === 'arrangement_state')).toBe(true);
+      });
+      expect(
+        useArrangement.getState().view?.lengthSeconds,
+        'Return to now left the rebuilt past on screen',
+      ).toBe(7);
+    });
+
+    it('⛔ when the strip is closed mid-scrub', async () => {
+      await open();
+      await scrubAndShow('1', emptyView({ lengthSeconds: 3 }));
+      fireEvent.click(screen.getByTestId('rewind-toggle'));
+      await waitFor(() => {
+        expect(screen.queryByTestId('rewind-slider')).toBeNull();
+      });
+      expect(useArrangement.getState().view?.lengthSeconds).toBe(7);
+    });
+
+    it('⛔ when the strip goes away mid-scrub', async () => {
+      await open();
+      await scrubAndShow('1', emptyView({ lengthSeconds: 3 }));
+      cleanup();
+      expect(useArrangement.getState().view?.lengthSeconds).toBe(7);
+    });
+
+    it('⚠ and a live edit that landed DURING the scrub is the one that comes back', async () => {
+      // ⚠ A peer's edit is absorbed while the handle is in the past. Putting back
+      // the view saved before the scrub would un-draw it.
+      await open();
+      await scrubAndShow('1', emptyView({ lengthSeconds: 3 }));
+      act(() => {
+        absorb(seam(6, emptyView({ lengthSeconds: 8 })), false);
+      });
+      await scrubAndShow('0', emptyView({ lengthSeconds: 2 }));
+      fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+      await waitFor(() => {
+        expect(screen.getByTestId('rewind-return')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByTestId('rewind-return'));
+      expect(useArrangement.getState().view?.lengthSeconds).toBe(8);
+    });
+  });
+
+  /**
+   * ⛔⛔ **SB3 — EVERY STEP OF A DRAG RE-READ THE WHOLE LOG, AND TOOK THE HANDLE
+   * AWAY.**
+   *
+   * ▶ The read depended on the arrangement view, and a scrub REPLACES the view —
+   * so each step issued `session_moments` again, flipped the strip back to
+   * *"Reading…"*, and unmounted the range input under the producer's pointer.
+   */
+  it('⛔⛔ a scrub does not re-read the log, and the handle stays under the pointer', async () => {
+    await open();
+    expect(reads()).toBe(1);
+    await scrubAndShow('1', emptyView({ lengthSeconds: 3 }));
+    await scrubAndShow('0', emptyView({ lengthSeconds: 2 }));
+    expect(reads(), 'a scrub step re-read the whole log').toBe(1);
+    expect(screen.getByTestId('rewind-slider')).toBeInTheDocument();
+    expect(screen.queryByTestId('rewind-asking')).toBeNull();
+  });
+
+  it('⚠ but an edit that moves the log IS read in, without hiding the strip', async () => {
+    await open();
+    moments = [moment(1), moment(2), moment(3), moment(4)];
+    act(() => {
+      useProject.setState({
+        summary: { name: 'Session', dirty: true, operations: 4 } as SeamState['summary'],
+      });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-moment-4')).toBeInTheDocument();
+    });
+    expect(reads()).toBe(2);
+  });
+
+  /**
+   * ⛔⛔ **CRB10 — THE TWO ACTIONS THAT SAID MORE THAN THEY DID.**
+   *
+   * ▶ *Undo to here* ran ONE ordinary undo, whichever moment the handle was on;
+   * *Branch from here* returned to now whether or not the branch was made, so a
+   * refusal looked exactly like success.
+   */
+  it('⛔ a refused branch says so, and leaves the handle where it was', async () => {
+    branchReply = { error: 'The project is read-only.' };
+    await open();
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '1' } });
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-branch')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('rewind-branch'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-problem')).toHaveTextContent('The project is read-only.');
+    });
+    expect(screen.getByTestId('rewind-problem')).toHaveAttribute('role', 'alert');
+    // ⚠ Still at the moment, so a producer can try again or choose otherwise.
+    expect(screen.getByTestId('rewind-branch')).toBeInTheDocument();
+    expect(screen.getByTestId('rewind-moment-2')).toHaveAttribute('data-here', 'true');
+  });
+
+  /**
+   * ⛔⛔ **CRB10 — UNDO TO HERE UNDOES BACK TO THE MOMENT.** ▶ It ran ONE undo
+   * whichever moment the handle was on, and was then disabled with a reason
+   * (FE-2) — which is what this case used to assert. ⚠ Rust has
+   * `project_undo_to(lamport)` now: the moment goes with the press, and the
+   * strip returns to now with the answer on screen.
+   */
+  it('⛔ Undo to here asks Rust to undo back to THIS moment', async () => {
+    undoToReply = { value: seam(7, emptyView()) };
+    await open();
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '0' } });
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-undo')).toBeInTheDocument();
+    });
+    const button = screen.getByTestId('rewind-undo');
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(asked.find((call) => call.name === 'project_undo_to')?.args).toEqual({
+        lamport: 1,
+      });
+    });
+    // ⚠ Not one plain undo, whatever the moment.
+    expect(asked.some((call) => call.name === 'project_undo')).toBe(false);
+    // ⚠ And back to now, so the answer is what is on screen.
+    await waitFor(() => {
+      expect(screen.queryByTestId('rewind-undo')).toBeNull();
+    });
+  });
+
+  it('⛔ a refused Undo to here says so', async () => {
+    undoToReply = { error: 'you handed that track over — take it back to edit it again' };
+    await open();
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '0' } });
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-undo')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId('rewind-undo'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-problem')).toHaveTextContent('you handed that track over');
+    });
+  });
+
+  it("⚠ draws a template's scaffolding as nobody's, not as a person's", async () => {
+    // ▶ A new project's tracks are committed as the nil author; colouring them
+    // by that id drew them as somebody's work (RC review item 20).
+    moments = [moment(1, '00000000-0000-0000-0000-000000000000'), moment(2)];
+    await open();
+    const scaffold = screen.getByTestId('rewind-moment-1');
+    expect(scaffold).toHaveAttribute('data-nobody', 'true');
+    expect(scaffold.style.getPropertyValue('--rewind-hue')).toBe('');
+    expect(screen.getByTestId('rewind-moment-2').style.getPropertyValue('--rewind-hue')).not.toBe(
+      '',
+    );
   });
 
   it('gives each author a stable colour, from the id alone', () => {

@@ -76,7 +76,18 @@ muted: boolean,
  * fight later.
  *
  * ⚠ **In ticks from the start of the CLIP**, not the source and not the
- * timeline — so it moves with the clip and survives a trim from the left.
+ * timeline — so it moves with the clip when the clip is MOVED.
+ *
+ * ⛔⛔ **It does NOT survive a change of start against the material on its
+ * own, and this line used to say it did** — CRPA13, RC review of
+ * 2026-09-24. ▶ A trim from the left, the right half of a split, a blade
+ * stroke and the tail `clear_span` keeps all move the clip's start INTO its
+ * material and advance `content_offset_ticks` to match; the envelope's
+ * ticks were left alone, so a duck drawn under one word slid onto the next.
+ * ⚠ Every builder that moves the start against the material now rebases
+ * the envelope with [`rebased_envelope`] — points before the new start are
+ * dropped and one is interpolated AT it, so the level there is exactly what
+ * it was.
  *
  * ⚠ Empty means unity everywhere. `serde(default)` so an older `.wavelyne`
  * opens.

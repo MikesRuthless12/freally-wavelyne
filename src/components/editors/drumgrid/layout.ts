@@ -16,9 +16,6 @@ import type { EditorNote } from '../../../bindings/EditorNote';
 /** How tall one voice's row is, in pixels. */
 export const LANE_HEIGHT = 26;
 
-/** How wide the row headers are. ⚠ Room for a name, a mute and a choke group. */
-export const HEADER_WIDTH = 148;
-
 /**
  * ⛔ **The General MIDI drum names, for the voices a producer actually uses.**
  *
@@ -108,10 +105,22 @@ export function rowsOf(
   return [...wanted].sort((a, b) => b - a).map((pitch) => ({ pitch, lane: byPitch.get(pitch) }));
 }
 
-/** Which row a pixel is over, or `undefined` past the last one. */
-export function rowAt(rows: readonly DrumRow[], y: number, scrollY: number): DrumRow | undefined {
-  const at = Math.floor((y + scrollY) / LANE_HEIGHT);
-  return at >= 0 ? rows[at] : undefined;
+/**
+ * ⛔ **How many ticks one step of the grid is** — the snap, or a sixteenth when
+ * the snap is off. ⚠ One answer, asked by the grid AND by the automation lane
+ * under it, so the two cannot draw different steps.
+ */
+export function stepTicksFor(snapped: number, ppq: number): number {
+  return Math.max(1, snapped || ppq / 4);
+}
+
+/**
+ * ⛔ **How many steps the grid draws** — whole steps, at least one. ⚠ So the
+ * grid spans `stepCount · step` ticks, which is longer than the pattern when
+ * the pattern is not a whole number of steps; the lane under it spans the same.
+ */
+export function stepCount(lengthTicks: number, step: number): number {
+  return Math.max(1, Math.ceil(lengthTicks / Math.max(1, step)));
 }
 
 /** Which step a tick falls in. */
@@ -124,22 +133,33 @@ export function stepTick(index: number, step: number): number {
   return index * step;
 }
 
+/** What names one cell of the grid — its voice and its step. */
+export function cellKey(pitch: number, index: number): string {
+  return `${pitch}:${index}`;
+}
+
 /**
- * ⛔ **The note under a cell**, if there is one.
+ * ⛔ **The note under every cell**, keyed by [[cellKey]].
  *
  * ⚠ A note counts as being in a step if it STARTS in it. A note longer than one
  * step belongs to the step it began in and nowhere else — otherwise one hit
  * would light four cells and clearing any of them would delete it.
+ *
+ * ⚠ **Where two notes start in one cell, the FIRST is the cell's**, in the
+ * order the notes arrive — the one a producer's click clears first.
+ *
+ * ⚠ **One pass, built once per set of notes.** Asking the notes cell by cell
+ * was a scan of the whole pattern for every step of every voice on every
+ * render.
  */
-export function noteInCell(
+export function notesByCell(
   notes: readonly EditorNote[],
-  pitch: number,
-  index: number,
   step: number,
-): EditorNote | undefined {
-  const from = stepTick(index, step);
-  const to = from + step;
-  return notes.find(
-    (note) => note.pitch === pitch && note.startTick >= from && note.startTick < to,
-  );
+): ReadonlyMap<string, EditorNote> {
+  const cells = new Map<string, EditorNote>();
+  for (const note of notes) {
+    const key = cellKey(note.pitch, stepOf(note.startTick, step));
+    if (!cells.has(key)) cells.set(key, note);
+  }
+  return cells;
 }

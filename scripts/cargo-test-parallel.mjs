@@ -86,6 +86,40 @@ const CORES = cpus().length || 4;
  */
 const LANES = 4;
 
+/**
+ * ⛔⛔ **THE BINARIES WHOSE ASSERTIONS READ A CLOCK RUN ALONE, AFTER THE LANES.**
+ *
+ * ▶ 2026-09-25, `ci:linux`: `the_profile` went red twice in one run — room
+ * opening *"faster than linear"* (2 148 → 9 284 µs for twice the log) and saving
+ * at 4.7 µs per operation against a bound of 2 — while its neighbours in the
+ * other lanes were a 590 s and a 267 s binary holding every core. ⚠ Run alone on
+ * the same tree it read 815 → 1 657 µs (2.03×) and 0.29–0.40 µs per operation:
+ * linear, and far inside both bounds. ⛔ The gate had measured the machine,
+ * which its own header says a wall-clock gate must not do — and best-of-three
+ * cannot escape a neighbour that runs for ten minutes.
+ *
+ * ⚠ **So these run one at a time once the lanes have drained**, with the bounds
+ * untouched. They are the ones with tight margins and short runs (about 17 s in
+ * all). `audio_thread` stays in the lanes: its budget has 150× headroom, and its
+ * 80 s would all be serial here.
+ *
+ * ⛔ **A name here that matches no binary is a failure** — a renamed test file
+ * would otherwise drop back into the lanes without anybody noticing.
+ */
+const ALONE = [
+  'the_profile',
+  'two_hundred_tracks',
+  'timelapse_replay_cost',
+  'a_one_shot_loads_in_milliseconds',
+  'cold_start_budget',
+  'undo_is_unlimited',
+];
+
+/** A test binary's crate-target name: `the_profile-29ea2c1b…(.exe)` → `the_profile`. */
+function targetName(path) {
+  return basename(path).replace(/-[0-9a-f]+(\.exe)?$/i, '');
+}
+
 const environment = {
   ...process.env,
   CI: 'true',
@@ -208,7 +242,17 @@ function run(unit) {
 /** Run everything, `LANES` at a time, and report. */
 async function main() {
   const started = Date.now();
-  const queue = build();
+  const built = build();
+  const queue = built.filter((unit) => !ALONE.includes(targetName(unit.path)));
+  const solo = built.filter((unit) => ALONE.includes(targetName(unit.path)));
+  const missing = ALONE.filter((name) => !solo.some((unit) => targetName(unit.path) === name));
+  if (missing.length > 0) {
+    process.stderr.write(
+      `⛔ ALONE names ${missing.join(', ')}, which no test binary is — renamed? ` +
+        'A wall-clock gate that falls back into the lanes measures its neighbours.\n',
+    );
+    process.exit(1);
+  }
   const results = [];
 
   // ⚠ **A shared cursor, not fixed slices.** The binaries are wildly uneven —
@@ -229,6 +273,16 @@ async function main() {
     }
   };
   await Promise.all(Array.from({ length: Math.min(LANES, queue.length) }, lane));
+
+  // ⛔ The clock-reading binaries, one at a time, with the machine to themselves.
+  for (const unit of solo) {
+    const result = await run(unit);
+    results.push(result);
+    const mark = result.code === 0 ? '✓' : '✗';
+    process.stdout.write(
+      `  ${mark} ${basename(unit.path)} · ${(result.ms / 1000).toFixed(1)}s (alone)\n`,
+    );
+  }
 
   const failed = results.filter((result) => result.code !== 0);
   // ⛔ **Only a failing binary's output is printed, and all of it is.** Forty

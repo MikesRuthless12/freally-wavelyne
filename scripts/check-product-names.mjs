@@ -64,17 +64,9 @@ const IDENTIFIER_FORMS = [
 ];
 
 /**
- * Marks that belong to other people.
- *
- * ⚠ Being on this list is not a ban. The README says Wavelyne's piano roll is
- * measured against FL Studio's and Ableton's, and it should — that is honest
- * positioning and it is how anybody understands what the product is. What is
- * checked is the *construction* the mark appears in.
- */
-/**
  * ⚠ Marks that are also ordinary English words.
  *
- * `Reason`, `Vital`, `Serum`, `Splice`, `Avid`, `Sonar` and `Audacity` are all
+ * `Reason`, `Vital`, `Serum`, `Splice`, `Avid`, `Sonar`, `Audacity` and `Cakewalk` are all
  * products **and** words people write. For these the match must be
  * case-SENSITIVE, or "Copyright law is the reason this file exists" reports
  * ⛔ *a copyright notice names "Reason"* — in `EULA.md` and `ATTRIBUTION.md`,
@@ -91,6 +83,14 @@ const AMBIGUOUS_MARKS = new Set([
   'Cakewalk',
 ]);
 
+/**
+ * Marks that belong to other people.
+ *
+ * ⚠ Being on this list is not a ban. The README says Wavelyne's piano roll is
+ * measured against FL Studio's and Ableton's, and it should — that is honest
+ * positioning and it is how anybody understands what the product is. What is
+ * checked is the *construction* the mark appears in.
+ */
 const COMPETITOR_MARKS = [
   'Ableton',
   'Ableton Live',

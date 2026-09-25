@@ -1,10 +1,10 @@
 /**
  * The titlebar Wavelyne draws instead of the operating system's.
  *
- * `prd.md` § 8.2 lays out what eventually lives here — mark, panel buttons,
- * transport, master meter, − □ ✕. Phase 1 builds the frame and the two ends of
- * it; the transport and the meter arrive with the engine that can fill them,
- * because a transport that cannot play is a picture of a transport.
+ * `prd.md` § 8.2 lays out what lives here — mark, panel buttons, transport,
+ * master meter, − □ ✕. This bar carries the menus, the wordmark, the panel
+ * buttons and − □ ✕; ⚠ the transport lives in `AppFrame` instead, over the
+ * arrangement it drives — see the note there.
  *
  * ⛔ **THE DRAG REGION IS THE TITLEBAR MINUS THE INTERACTIVE CONTROLS.** This
  * is the classic bug in every custom titlebar ever written: the drag handler
@@ -13,17 +13,12 @@
  * nothing. It is not subtle once you see it and it is invisible until you try
  * to press something.
  *
- * ⚠ **Double-click maximises, and it has to be checked before the drag starts**
- * — once `start_dragging` hands the window to the OS, no second `mousedown`
- * ever reaches us. `MouseEvent.detail` is the click count and it is already
- * there on the first event of the pair.
+ * ⚠ **Double-click maximises**, and `startWindowDrag` checks it before the
+ * drag starts — the one rule a detached panel's bar does not share.
  */
 
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { callBackend } from '../../lib/backend';
-import { isInteractive } from '../../lib/dragRegion';
 import { useBuild } from '../../state/build';
 
 import { MenuBar } from '../menus/MenuBar';
@@ -31,6 +26,11 @@ import { MenuBar } from '../menus/MenuBar';
 import { PanelButtons } from './PanelButtons';
 import { SpinningWordmark } from './SpinningWordmark';
 import { WindowControls } from './WindowControls';
+import { startWindowDrag } from './windowDrag';
+
+const onTitlebarMouseDown = (event: React.MouseEvent<HTMLElement>): void => {
+  startWindowDrag(event, { maximiseOnDouble: true });
+};
 
 export function Titlebar() {
   const { t } = useTranslation();
@@ -45,24 +45,9 @@ export function Titlebar() {
   // three places this application is ever looked at.
   const version = useBuild((state) => state.info)?.version ?? __APP_VERSION__;
 
-  const onPointerDown = useCallback((event: React.MouseEvent<HTMLElement>) => {
-    // ⛔ Left button only. Starting the OS move loop on a right-click swallows
-    // the system menu that Windows and most Linux window managers put there.
-    if (event.button !== 0) return;
-    if (isInteractive(event.target)) return;
-
-    if (event.detail === 2) {
-      // ⚠ Before the drag, never after — see the module comment.
-      event.preventDefault();
-      void callBackend('window_toggle_maximize');
-      return;
-    }
-    void callBackend('window_start_drag');
-  }, []);
-
   return (
     <header
-      onMouseDown={onPointerDown}
+      onMouseDown={onTitlebarMouseDown}
       data-testid="titlebar"
       // ⚠ The hint sits on the **bar**, not on the identity block inside it, so
       // every empty pixel of titlebar answers "what happens if I press here" —

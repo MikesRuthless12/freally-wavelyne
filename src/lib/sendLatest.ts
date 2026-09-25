@@ -52,10 +52,10 @@ const waiting = new Map<string, () => Promise<unknown>>();
  * coalescing send: a caller who awaits it is asking *"has the control caught
  * up?"*, and it has.
  *
- * ⚠ **Never rejects.** Every caller here posts through `callBackendResult`,
- * which folds a failure into a value rather than throwing; a rejection would be
- * a bug in the sender, and letting it escape an unawaited `void` call would be
- * an unhandled rejection in a pointer handler.
+ * ⚠ **Never rejects.** Every caller here posts through `callBackend` or
+ * `callBackendResult`, both of which fold a failure into a value rather than
+ * throwing; a rejection would be a bug in the sender, and letting it escape an
+ * unawaited `void` call would be an unhandled rejection in a pointer handler.
  */
 export function sendLatest(key: string, post: () => Promise<unknown>): Promise<void> {
   const inFlight = running.get(key);

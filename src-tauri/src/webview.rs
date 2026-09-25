@@ -218,10 +218,10 @@ pub fn install(
     use windows_core::Interface;
 
     /// ⛔ **The origin the installed build loads from**, which is what a saved
-    /// permission decision is keyed on. ⚠ It must match `allowed_origin` in
-    /// `main.rs`; the two are the same fact and Windows is the only platform
-    /// where this half of it matters.
-    const ORIGIN: &str = "http://tauri.localhost";
+    /// permission decision is keyed on. ⚠ It is `allowed_origin`'s own
+    /// constant, not a second spelling of it: the two are the same fact, and
+    /// Windows is the only platform where this half of it matters.
+    const ORIGIN: &str = crate::APP_ORIGIN;
 
     window
         .with_webview(move |webview| {

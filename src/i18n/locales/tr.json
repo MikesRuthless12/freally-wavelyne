@@ -592,9 +592,11 @@
     "clipMute": "Bu klibi sustur",
     "clipUnmute": "Bu klibin sesini aç",
     "effects": "Efektler: {{effects}}",
-    "heard": "{{count}} nota bulundu",
+    "heard_one": "{{count}} nota bulundu",
+    "heard_other": "{{count}} nota bulundu",
     "hearing": "Notalar aranıyor…",
-    "makeUnique": "Benzersiz yap ({{count}} yerleşim)",
+    "makeUnique_one": "Benzersiz yap ({{count}} yerleşim)",
+    "makeUnique_other": "Benzersiz yap ({{count}} yerleşim)",
     "menu": "Klip işlemleri",
     "percent": "%{{percent}}",
     "reading": "Klip okunuyor…",
@@ -604,7 +606,8 @@
     "through": "{{voice}} üzerinden",
     "toAudio": "Sese dönüştür",
     "toMidi": "MIDI'ye dönüştür",
-    "unpitched": "{{count}} vuruşun perdesi okunamadı",
+    "unpitched_one": "{{count}} vuruşun perdesi okunamadı",
+    "unpitched_other": "{{count}} vuruşun perdesi okunamadı",
     "writing": "Ses kaydediliyor…"
   },
   "countIn": {
@@ -672,7 +675,9 @@
     "renameGroup": "Bu grubu yeniden adlandır",
     "switchOff": "Kapat",
     "switchOn": "Aç",
-    "ungroup": "Grubu çöz"
+    "ungroup": "Grubu çöz",
+    "addToGroup": "İşaretlileri ekle",
+    "addToGroupHint": "İşaretli cihazları bu gruba ekler"
   },
   "editor": {
     "acrossClips_one": "{{count}} klip üzerinde",
@@ -784,7 +789,8 @@
     "scaleLock": "Tona kilitle",
     "scaleLockWhy": "Çizdiğin veya çaldığın her nota oturumun gamına düşer. Davul kanalları asla taşınmaz — orada perde bir sestir.",
     "shadowSize": "{{megabytes}} MB saklanıyor",
-    "shadowTakes": "{{count}} gölge çekim",
+    "shadowTakes_one": "{{count}} gölge çekim",
+    "shadowTakes_other": "{{count}} gölge çekim",
     "silence": "Sustur",
     "slip": "Materyal şurada başlıyor",
     "slipHint": "Klibi oynatmadan içindeki sesi kaydırır",
@@ -890,7 +896,8 @@
     },
     "writes": "Ne yazılacak",
     "writesNothing": "Hiçbir şey seçilmedi — hiçbir dosya yazılmaz.",
-    "writing": "{{files}} dosyadan {{file}}. dosya yazılıyor"
+    "writing": "{{files}} dosyadan {{file}}. dosya yazılıyor",
+    "rateCapped": "{{format}} en fazla {{rate}} Hz'i destekler; bu yüzden bu dışa aktarma {{rate}} Hz'de işlenir."
   },
   "folders": {
     "filter": "Bu klasörü süz",
@@ -986,17 +993,21 @@
   "history": {
     "branchFromHere": "Buradan dallan",
     "branchName": "{{lamport}} noktasında dal",
-    "moments": "{{count}} an",
+    "moments_one": "{{count}} an",
+    "moments_other": "{{count}} an",
     "noEngine": "Wavelyne ses motorunu çalıştırmıyor, bu yüzden oturum okunamıyor.",
     "nothingYet": "Bu oturumda henüz bir şey olmadı. Bir düzenleme yap, burada görünecek.",
     "reading": "Oturum okunuyor…",
     "returnToNow": "Şimdiye dön",
     "scrub": "Oturumu tara",
     "sessionRewind": "Oturumu geri sar",
-    "undoToHere": "Buraya kadar geri al"
+    "undoToHere": "Buraya kadar geri al",
+    "branchFailed": "Dal oluşturulmadı: {{reason}}",
+    "undoToHereUnavailable": "Henüz kullanılamıyor — Wavelyne henüz seçilen bir âna kadar geri alamıyor. \"Buradan dallan\" bu ânı hiçbir şey kaybetmeden saklar."
   },
   "kits": {
-    "pads": "{{count}} pad"
+    "pads_one": "{{count}} pad",
+    "pads_other": "{{count}} pad"
   },
   "language": {
     "label": "Dil"
@@ -1017,7 +1028,8 @@
     "show": "Şarkı sözü",
     "snapshotClear": "Seçili kaydın sözlerini temizle",
     "snapshotSet": "Seçili kaydı bu sözlere bağla",
-    "snapshots": "Bu sözlerle kaydedilen {{count}} alım",
+    "snapshots_one": "Bu sözlerle kaydedilen {{count}} alım",
+    "snapshots_other": "Bu sözlerle kaydedilen {{count}} alım",
     "split": "Bu satırı hecelere böl",
     "start": "Şarkı sözü ekle"
   },
@@ -1067,7 +1079,8 @@
     "radarBand": "{{hz}} Hz civarında örtüşme",
     "radarBehind": "Analiz geride kaldı; bu sayılar bir an öncesine ait.",
     "radarCost": "Aynı frekans bandında hangi iki parçanın örtüştüğünü gösterir. Açıkken işlemci harcar.",
-    "radarDropped": "Bu oturumda radarın izlediğinden ({{count}}) daha çok parça var. Kalanlar gösterilmiyor.",
+    "radarDropped_one": "Bu oturumda radarın izlediğinden ({{count}}) daha çok parça var. Kalanlar gösterilmiyor.",
+    "radarDropped_other": "Bu oturumda radarın izlediğinden ({{count}}) daha çok parça var. Kalanlar gösterilmiyor.",
     "radarNote": "İki parçanın bant enerjileri arasında bir örtüşme hesabı. Buradaki hiçbir şey tahmin değildir.",
     "radarNothing": "Örtüşen bir şey yok.",
     "radarSlot": "Yuva {{slot}}",
@@ -1076,7 +1089,9 @@
     "removeTrackNamed": "{{track}} kaldır",
     "renameTrack": "{{channel}} adını değiştir",
     "solo": "{{channel}} solo",
-    "trackKind": "Tür"
+    "trackKind": "Tür",
+    "inputMissing": "Giriş {{number}} (bu cihazda yok)",
+    "inputMissingHint": "Bu parça, açık cihazda bulunmayan {{number}} numaralı girişi dinliyor. Başka bir giriş seçene kadar sessizlik kaydeder."
   },
   "op": {
     "addClip": "Klip ekle",
@@ -1141,7 +1156,8 @@
     "removeRow": "{{name}} kaldır",
     "rename": "Yeniden adlandır",
     "rowEmpty": "Henüz bir şey yok",
-    "search": "Pattern ara"
+    "search": "Pattern ara",
+    "clipGone": "Bu satırın çaldığı klip silindi. Listeden başka bir tane seç."
   },
   "places": {
     "audioEffects": "Ses Efektleri",
@@ -1212,8 +1228,10 @@
     "recentEmpty": "Henüz bir şey yok. Açtığın veya kaydettiğin projeler burada listelenir.",
     "recentMissing": "artık eski yerinde değil",
     "recoveryAccept": "Çalışmamı kurtar",
-    "recoveryBody": "Wavelyne düzgün kapanmadı. {{name}} üzerinde {{count}} değişiklik kaydedildi ve geri getirilebilir.",
-    "recoveryBodyUnsaved": "Wavelyne düzgün kapanmadı. Hiç kaydedilmemiş bir oturumdan {{count}} değişiklik kaydedildi ve geri getirilebilir.",
+    "recoveryBody_one": "Wavelyne düzgün kapanmadı. {{name}} üzerinde {{count}} değişiklik kaydedildi ve geri getirilebilir.",
+    "recoveryBody_other": "Wavelyne düzgün kapanmadı. {{name}} üzerinde {{count}} değişiklik kaydedildi ve geri getirilebilir.",
+    "recoveryBodyUnsaved_one": "Wavelyne düzgün kapanmadı. Hiç kaydedilmemiş bir oturumdan {{count}} değişiklik kaydedildi ve geri getirilebilir.",
+    "recoveryBodyUnsaved_other": "Wavelyne düzgün kapanmadı. Hiç kaydedilmemiş bir oturumdan {{count}} değişiklik kaydedildi ve geri getirilebilir.",
     "recoveryDiscard": "At",
     "recoveryTitle": "Geçen seferden kaydedilmemiş çalışma var",
     "recoveryUntouched": "Kaydettiğin proje değişmedi. Sen kaydedene kadar hiçbir şey yazılmaz.",
@@ -1248,7 +1266,6 @@
   "regions": {
     "arrangement": "Düzenleme",
     "arrangementHint": "Zaman çizelgesi — projedeki her parça, klip ve otomasyon şeridi.",
-    "pending": "Burada henüz bir şey yok — {{region}} hâlâ yapılıyor.",
     "prompter": "Telesufle",
     "prompterHint": "Sözler okuma boyutunda, oynatma kafasına kilitli — şarkıcının ekranı için."
   },
@@ -1386,7 +1403,23 @@
       "unknown": "Mikrofon açılamadı ve nedeni bu sürümün tanıdığı bir neden değil.",
       "unsupported": "Buradaki hiçbir mikrofon bir odanın ihtiyacını karşılayamıyor."
     },
-    "you": "Sen"
+    "you": "Sen",
+    "cameraProblem": {
+      "inUse": "Başka bir program kamerayı kullanıyor. Kapatıp yeniden dene.",
+      "noDevice": "Bu bilgisayarda kamera bulunamadı.",
+      "refused": "Wavelyne’e kamera reddedildi. İzin verip yeniden Kamera’ya bas.",
+      "unavailable": "Bu sürüm kameraya hiç erişemiyor. Sorun kurulu uygulamada, bilgisayarında değil.",
+      "unknown": "Kamera açılamadı ve nedeni bu sürümün tanıdığı bir neden değil.",
+      "unsupported": "Buradaki hiçbir kamera bir odanın ihtiyacını karşılayamıyor."
+    },
+    "screenProblem": {
+      "inUse": "Ekranın yakalanamadı. Başka bir program engelliyor olabilir — kapatıp yeniden dene.",
+      "noDevice": "Paylaşılacak bir ekran ya da pencere yoktu.",
+      "refused": "Ekran paylaşımı iptal edildi ya da reddedildi. İzin verip yeniden Ekranını paylaş’a bas.",
+      "unavailable": "Bu sürüm hiçbir ekranı paylaşamıyor. Sorun kurulu uygulamada, bilgisayarında değil.",
+      "unknown": "Ekranın paylaşılamadı ve nedeni bu sürümün tanıdığı bir neden değil.",
+      "unsupported": "Ekranın bir odanın ihtiyaç duyduğu biçimde paylaşılamıyor."
+    }
   },
   "sessionCard": {
     "clips_one": "{{count}} klip",
@@ -1414,7 +1447,8 @@
     "collaboration": "İş birliği",
     "conflict": "Bu zaten {{action}} kısayolu.",
     "credits": "Teşekkürler",
-    "creditsBuildOnly": "{{count}} bileşen daha yalnızca derleme aracıdır ve kurulu uygulamaya hiç girmez.",
+    "creditsBuildOnly_one": "{{count}} bileşen daha yalnızca derleme aracıdır ve kurulu uygulamaya hiç girmez.",
+    "creditsBuildOnly_other": "{{count}} bileşen daha yalnızca derleme aracıdır ve kurulu uygulamaya hiç girmez.",
     "creditsFailed": "Bileşen listesi okunamadı.",
     "creditsKindAsset": "Görseller ve varlıklar",
     "creditsKindCodec": "Ses kodekleri",
@@ -1423,14 +1457,14 @@
     "creditsKindNpm": "npm paketleri",
     "creditsKindSdk": "Eklenti SDK’ları",
     "creditsLoading": "Bileşen listesi okunuyor…",
-    "creditsShipped": "{{count}} bileşen Freally Wavelyne içinde geliyor; hepsi ücretsiz ve serbest lisanslı.",
+    "creditsShipped_one": "{{count}} bileşen Freally Wavelyne içinde geliyor; ücretsiz ve serbest lisanslı.",
+    "creditsShipped_other": "{{count}} bileşen Freally Wavelyne içinde geliyor; hepsi ücretsiz ve serbest lisanslı.",
     "export": "Dışa aktarma",
     "general": "Genel",
     "language": "Dil",
     "languageDescription": "Arayüz dili. Önce İngilizce, kalanı alfabetik.",
     "midi": "MIDI",
     "noBackend": "Uygulama içinde çalışmıyor",
-    "notYet": "Burada ayarlanacak bir şey henüz yok — {{section}} ayarları buraya gelecek.",
     "plugins": "Eklentiler",
     "pressAKey": "Bir tuşa basın…",
     "privacy": "Hesap yok, telemetri yok. Wavelyne yalnızca sen istediğinde bağlanır: açtığın bir oda ya da istediğin bir güncelleme denetimi.",
@@ -1530,7 +1564,8 @@
     "resume": "Sürdür",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Ses aygıtı",
-    "xruns": "{{count}} kesinti"
+    "xruns_one": "{{count}} kesinti",
+    "xruns_other": "{{count}} kesinti"
   },
   "tags": {
     "clear": "Filtreleri temizle",
@@ -1626,12 +1661,29 @@
     "notNow": "Şimdi değil",
     "privacy": "Wavelyne güncellemeleri yalnızca aşağıdaki düğmeye bastığında ya da açtıysan başlangıçta arar. Tek bir dosya ister; senin, bu bilgisayarın veya projelerinin hakkında hiçbir şey göndermez.",
     "size": "Liste indirmenin {{size}} olduğunu söylüyor.",
-    "sizeUnknown": "Liste indirmenin boyutunu söylemiyor."
+    "sizeUnknown": "Liste indirmenin boyutunu söylemiyor.",
+    "installFailedTitle": "Güncelleme kurulmadı",
+    "installFailed": "Kurulum durdu: {{reason}}",
+    "close": "Kapat"
   },
   "window": {
     "close": "Kapat",
     "maximize": "Ekranı kapla",
     "minimize": "Simge durumuna küçült",
     "restore": "Geri yükle"
+  },
+  "midi": {
+    "input": "MIDI girişi",
+    "inputDescription": "Kayda hazır parçayı çalan klavye ya da kontrolcü; tıpkı sanal klavye gibi.",
+    "none": "Yok",
+    "missing": "{{port}} (takılı değil)",
+    "connected": "{{port}} bağlı.",
+    "disconnected": "{{port}} takılı değil. Geri takıldığında kendiliğinden yeniden bağlanır.",
+    "failed": "{{port}} açılamadı. Başka bir uygulama kullanıyor olabilir.",
+    "noPorts": "MIDI girişi bulunamadı. Bir klavye takın, burada görünecek.",
+    "refresh": "Yenile",
+    "activity": "Nota etkinliği",
+    "nothingArmed": "Kayda hazır parça yok, bu yüzden klavyenin çalacağı bir yer yok. Duymak için bir parçayı kayda hazırlayın.",
+    "unsaved": "Bu seçim kaydedilemedi; yalnızca Wavelyne kapanana kadar geçerli."
   }
 }

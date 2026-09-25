@@ -63,8 +63,24 @@ struct HalfBand {
     down_odd: Vec<f64>,
     /// Ring for the decimator's even-phase history.
     down_even: Vec<f64>,
-    /// Write cursor, shared by all three rings.
-    cursor: usize,
+    /// ⛔⛔ **The interpolator's write cursor — ITS OWN.**
+    ///
+    /// ▶ **CRD1: one cursor used to serve all three rings**, and that is a
+    /// bug that only shows at the host's period. The interpolator advances it
+    /// once per input sample and the decimator once per output sample, so each
+    /// ring's writes skipped ahead by however far the other had moved it that
+    /// block — and the history a stage read back was whatever an earlier block
+    /// had left in the slots it jumped. It came out right only when a block
+    /// filled the 128-slot ring exactly, which every test here did (512,
+    /// 1 024) and WASAPI's 480- and 441-frame periods do not: every block
+    /// boundary was a glitch in `Shear`, `Triode`, `Rasp`, `Fold`, `Oxide`,
+    /// `Furnace`, `Gild`, `Temper`, `Edge`, a driven `Hammer`, `Ceiling`'s
+    /// detector and the app's true-peak meter.
+    /// `the_round_trip_does_not_depend_on_how_the_host_splits_the_blocks`.
+    up_cursor: usize,
+    /// The decimator's write cursor, for both of its rings — which ARE written
+    /// in step, one slot each per output sample.
+    down_cursor: usize,
 }
 
 impl HalfBand {
@@ -77,7 +93,8 @@ impl HalfBand {
             up_history: vec![0.0; (CENTRE * 4).next_power_of_two()],
             down_odd: vec![0.0; (CENTRE * 4).next_power_of_two()],
             down_even: vec![0.0; (CENTRE * 4).next_power_of_two()],
-            cursor: 0,
+            up_cursor: 0,
+            down_cursor: 0,
         }
     }
 
@@ -86,7 +103,8 @@ impl HalfBand {
         self.up_history.fill(0.0);
         self.down_odd.fill(0.0);
         self.down_even.fill(0.0);
-        self.cursor = 0;
+        self.up_cursor = 0;
+        self.down_cursor = 0;
     }
 
     /// The group delay of one direction, in samples at the **high** rate.
@@ -231,12 +249,6 @@ impl Oversampler {
         self.factor
     }
 
-    /// The largest block it will take.
-    #[must_use]
-    pub const fn max_block(&self) -> usize {
-        self.max_block
-    }
-
     /// ⛔ **The round-trip latency, in samples at the base rate.**
     ///
     /// ⚠ **This is the number the device reports to the graph** and § 4's gate
@@ -245,14 +257,40 @@ impl Oversampler {
     /// costs a quarter of a base sample per tap.
     #[must_use]
     pub fn latency_samples(&self) -> f64 {
+        2.0 * Self::kernel_latency_at(self.factor)
+    }
+
+    /// ⛔ **How late the stream `kernel` is handed is**, in samples at the base
+    /// rate — the way UP only, half of [`Self::latency_samples`].
+    ///
+    /// ▶ For a device that uses the oversampler to MEASURE rather than to
+    /// process — `Ceiling`'s true-peak detector — this is the delay between a
+    /// sample arriving and its inter-sample peaks being visible, and it is the
+    /// number its look-ahead has to be extended by.
+    #[must_use]
+    pub fn kernel_latency_samples(&self) -> f64 {
+        Self::kernel_latency_at(self.factor)
+    }
+
+    /// ⚠ [`Self::kernel_latency_samples`] for an oversampler at `factor`,
+    /// without building one — so a device can report the latency of a factor
+    /// it has not prepared yet, and nothing allocates to answer a question.
+    #[must_use]
+    pub fn kernel_latency_at(factor: usize) -> f64 {
+        let doublings = FACTORS
+            .iter()
+            .rev()
+            .copied()
+            .find(|candidate| *candidate <= factor.max(1))
+            .unwrap_or(1)
+            .trailing_zeros();
         let mut latency = 0.0;
-        for (index, _) in self.stages.iter().enumerate() {
+        for index in 0..doublings {
             // Stage `index` runs at `2^(index+1)` times the base rate.
-            #[allow(clippy::cast_precision_loss)]
-            let rate_multiple = (1_usize << (index + 1)) as f64;
+            let rate_multiple = f64::from(1_u32 << (index + 1));
             #[allow(clippy::cast_precision_loss)]
             let per_direction = HalfBand::latency_high_rate() as f64;
-            latency += 2.0 * per_direction / rate_multiple;
+            latency += per_direction / rate_multiple;
         }
         latency
     }
@@ -275,8 +313,9 @@ impl Oversampler {
     ///
     /// # Errors
     ///
-    /// [`OversampleError::BlockTooLong`] if `block` is longer than
-    /// [`Self::max_block`]. See that variant for why this is a refusal.
+    /// [`OversampleError::BlockTooLong`] if `block` is longer than the
+    /// `max_block` it was built with. See that variant for why this is a
+    /// refusal.
     pub fn run<F>(&mut self, block: &mut [f64], mut kernel: F) -> Result<(), OversampleError>
     where
         F: FnMut(&mut [f64]),
@@ -293,17 +332,7 @@ impl Oversampler {
         }
 
         let frames = block.len();
-        self.scratch[..frames].copy_from_slice(block);
-        let mut length = frames;
-        for stage in &mut self.stages {
-            interpolate(
-                stage,
-                &self.scratch[..length],
-                &mut self.staging[..length * 2],
-            );
-            length *= 2;
-            self.scratch[..length].copy_from_slice(&self.staging[..length]);
-        }
+        let mut length = self.interpolate_all(block);
 
         kernel(&mut self.scratch[..length]);
 
@@ -319,27 +348,77 @@ impl Oversampler {
         block.copy_from_slice(&self.scratch[..frames]);
         Ok(())
     }
+
+    /// ⛔ **Up only, into `kernel`, and never back down** — for a device that
+    /// MEASURES the oversampled stream rather than processing it.
+    ///
+    /// ▶ `Ceiling`'s true-peak detector reads the inter-sample peaks and
+    /// throws the stream away; running it back down through the decimator was
+    /// half the cost for nothing. `kernel` sees the stream
+    /// [`Self::kernel_latency_samples`] late. At a factor of one it is handed
+    /// the caller's block, as [`Self::run`] does.
+    ///
+    /// # Errors
+    ///
+    /// [`OversampleError::BlockTooLong`], as [`Self::run`].
+    pub fn upsample<F>(&mut self, block: &[f64], kernel: F) -> Result<(), OversampleError>
+    where
+        F: FnOnce(&[f64]),
+    {
+        if block.len() > self.max_block {
+            return Err(OversampleError::BlockTooLong {
+                got: block.len(),
+                max: self.max_block,
+            });
+        }
+        if self.factor == 1 {
+            kernel(block);
+            return Ok(());
+        }
+        let length = self.interpolate_all(block);
+        kernel(&self.scratch[..length]);
+        Ok(())
+    }
+
+    /// Every stage's interpolator over `block`, leaving the oversampled
+    /// stream in `scratch`; answers its length. ⚠ The caller has checked the
+    /// block against `max_block`.
+    fn interpolate_all(&mut self, block: &[f64]) -> usize {
+        let mut length = block.len();
+        self.scratch[..length].copy_from_slice(block);
+        for stage in &mut self.stages {
+            interpolate(
+                stage,
+                &self.scratch[..length],
+                &mut self.staging[..length * 2],
+            );
+            length *= 2;
+            self.scratch[..length].copy_from_slice(&self.staging[..length]);
+        }
+        length
+    }
 }
 
 /// One 2× interpolation. `output` is exactly twice `input`.
 fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
     let mask = stage.up_history.len() - 1;
     for (index, sample) in input.iter().enumerate() {
-        stage.up_history[stage.cursor] = *sample;
+        let cursor = stage.up_cursor;
+        stage.up_history[cursor] = *sample;
         // The even output is a pure delay through the centre tap: with the
         // centre at `CENTRE` high-rate samples, that is `CENTRE/2` input ones.
         let half = CENTRE / 2;
-        let delayed = stage.up_history[(stage.cursor + mask + 1 - half) & mask];
+        let delayed = stage.up_history[(cursor + mask + 1 - half) & mask];
         // The odd output is the symmetric FIR over the odd taps.
         let mut odd = 0.0;
         for (tap_index, tap) in stage.taps.iter().enumerate() {
-            let near = stage.up_history[(stage.cursor + mask + 1 - half + 1 + tap_index) & mask];
-            let far = stage.up_history[(stage.cursor + mask + 1 - half - tap_index) & mask];
+            let near = stage.up_history[(cursor + mask + 1 - half + 1 + tap_index) & mask];
+            let far = stage.up_history[(cursor + mask + 1 - half - tap_index) & mask];
             odd += tap * (near + far);
         }
         output[index * 2] = delayed;
         output[index * 2 + 1] = 2.0 * odd;
-        stage.cursor = (stage.cursor + 1) & mask;
+        stage.up_cursor = (cursor + 1) & mask;
     }
 }
 
@@ -347,20 +426,21 @@ fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
 fn decimate(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
     let mask = stage.down_odd.len() - 1;
     for (index, slot) in output.iter_mut().enumerate() {
+        let cursor = stage.down_cursor;
         let even = input[index * 2];
         let odd = input[index * 2 + 1];
-        stage.down_even[stage.cursor] = even;
-        stage.down_odd[stage.cursor] = odd;
+        stage.down_even[cursor] = even;
+        stage.down_odd[cursor] = odd;
         let half = CENTRE / 2;
-        let delayed = stage.down_even[(stage.cursor + mask + 1 - half) & mask];
+        let delayed = stage.down_even[(cursor + mask + 1 - half) & mask];
         let mut filtered = 0.0;
         for (tap_index, tap) in stage.taps.iter().enumerate() {
-            let near = stage.down_odd[(stage.cursor + mask + 1 - half + tap_index) & mask];
-            let far = stage.down_odd[(stage.cursor + mask + 1 - half - 1 - tap_index) & mask];
+            let near = stage.down_odd[(cursor + mask + 1 - half + tap_index) & mask];
+            let far = stage.down_odd[(cursor + mask + 1 - half - 1 - tap_index) & mask];
             filtered += tap * (near + far);
         }
         *slot = 0.5f64.mul_add(delayed, filtered);
-        stage.cursor = (stage.cursor + 1) & mask;
+        stage.down_cursor = (cursor + 1) & mask;
     }
 }
 
@@ -426,6 +506,92 @@ mod tests {
             assert!(
                 error < 0.01,
                 "{factor}x round trip was not transparent: peak error {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_round_trip_does_not_depend_on_how_the_host_splits_the_blocks() {
+        // ⛔⛔ **CRD1 — THE HOST'S OWN PERIOD WAS THE ONE THAT BROKE IT.**
+        //
+        // ▶ WASAPI shared mode hands out 480 frames at 48 kHz and 441 at
+        // 44.1 kHz. One write cursor served the interpolator's ring AND both
+        // decimator rings, so each ring's writes skipped ahead by the other's
+        // every block, and the history a stage read was whatever an earlier
+        // block had left there — a glitch at every block boundary unless the
+        // block length happened to fill the 128-slot ring exactly. Every test
+        // here ran at 512 or 1 024, which is precisely where it hid.
+        let length = 6_000;
+        let input: Vec<f64> = (0..length)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let at = n as f64 / RATE;
+                0.4 * (core::f64::consts::TAU * 1_000.0 * at).sin()
+                    + 0.2 * (core::f64::consts::TAU * 7_300.0 * at).sin()
+            })
+            .collect();
+        for factor in [2, 4, 8, 16] {
+            let reference = {
+                let mut oversampler = Oversampler::new(factor, 512);
+                let mut out = input.clone();
+                for chunk in out.chunks_mut(1) {
+                    oversampler.run(chunk, |_| {}).expect("sized for 512");
+                }
+                out
+            };
+            for block in [480_usize, 441, 512, 64] {
+                let mut oversampler = Oversampler::new(factor, 512);
+                let mut out = input.clone();
+                for chunk in out.chunks_mut(block) {
+                    oversampler.run(chunk, |_| {}).expect("sized for 512");
+                }
+                let worst = out
+                    .iter()
+                    .zip(&reference)
+                    .fold(0.0_f64, |worst, (a, b)| worst.max((a - b).abs()));
+                assert!(
+                    worst < 1e-12,
+                    "{factor}x in {block}-frame blocks differed from one frame at a time by {worst:e}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn upsampling_alone_is_the_signal_late_by_the_kernel_latency() {
+        // ⚠ `Ceiling` delays its audio by exactly this figure to line the
+        // detector up with it, so it is measured rather than trusted — and at
+        // the host's own period.
+        let input: Vec<f64> = (0..4_800)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let at = n as f64 / RATE;
+                0.5 * (core::f64::consts::TAU * 900.0 * at).sin()
+            })
+            .collect();
+        for factor in [2, 4, 8] {
+            let mut oversampler = Oversampler::new(factor, 480);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let late = oversampler.kernel_latency_samples().round() as usize;
+            assert!(
+                (Oversampler::kernel_latency_at(factor) - oversampler.kernel_latency_samples())
+                    .abs()
+                    < 1e-12
+            );
+            let mut on_the_beat = Vec::with_capacity(input.len());
+            for chunk in input.chunks(480) {
+                oversampler
+                    .upsample(chunk, |over| {
+                        on_the_beat.extend(over.iter().step_by(factor).copied());
+                    })
+                    .expect("sized for 480");
+            }
+            let worst = (late..input.len())
+                .map(|n| (on_the_beat[n] - input[n - late]).abs())
+                .fold(0.0_f64, f64::max);
+            assert!(
+                worst < 1e-12,
+                "{factor}x upsampling was not the input {late} samples late: {worst:e}"
             );
         }
     }

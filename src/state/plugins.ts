@@ -33,6 +33,7 @@ import type { SeamState } from '../bindings/SeamState';
 import { callBackend, callBackendResult } from '../lib/backend';
 import { sendLatest } from '../lib/sendLatest';
 
+import { commitSeam } from './commit';
 import { revealDeviceRack } from './layout';
 import { absorb } from './seam';
 
@@ -235,12 +236,6 @@ export function setRackCollapsed(collapsed: boolean): void {
 }
 
 /**
- * ⛔ **Put a scanned plugin into a track's chain.**
- *
- * ⚠ A refusal is kept rather than thrown: § 2.4a's rule produces a *sentence*,
- * and the drop target's whole job is to show it.
- */
-/**
  * ⛔⛔ **ONE ADD AT A TIME, AND THIS IS NOT A NICETY.**
  *
  * ▶ Owner report: *"if i add a plugin over and over again really fast it
@@ -259,6 +254,12 @@ export function setRackCollapsed(collapsed: boolean): void {
  */
 let adding = false;
 
+/**
+ * ⛔ **Put a scanned plugin into a track's chain.**
+ *
+ * ⚠ A refusal is kept rather than thrown: § 2.4a's rule produces a *sentence*,
+ * and the drop target's whole job is to show it.
+ */
 export async function addDevice(track: string, uid: string, at: number): Promise<void> {
   if (adding) return;
   adding = true;
@@ -275,13 +276,11 @@ export function resetAddGuardForTest(): void {
 }
 
 async function addDeviceOnce(track: string, uid: string, at: number): Promise<void> {
-  const answer = await callBackendResult<SeamState>('device_add', { track, uid, at });
-  if (answer.error !== undefined) {
-    useRack.setState({ refusal: answer.error });
-    return;
-  }
-  absorb(answer.value);
-  useRack.setState({ refusal: undefined });
+  // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This took
+  // `undefined` — no backend, nothing added — as a success: it cleared the
+  // refusal, re-read the rack and moved the producer to it. See
+  // `state/commit.ts` for the rule.
+  if (!(await commitSeam('device_add', { track, uid, at }, refuseRack))) return;
   await refreshRack(track);
   // ⛔⛔ **SHOW THE PRODUCER WHERE IT WENT.**
   //
@@ -295,8 +294,16 @@ async function addDeviceOnce(track: string, uid: string, at: number): Promise<vo
   //
   // ⚠ **Only on success.** The refusal path above returns before this — a
   // producer whose drop was refused must not be moved to a rack that did not
-  // change.
+  // change — and so does "no backend", which added nothing either.
   revealDeviceRack();
+}
+
+/**
+ * ⚠ **Where every rack gesture shows a refusal — one function, not an arrow per
+ * call**, because `commitSeam` keeps its ordering per `refuse`.
+ */
+function refuseRack(refusal: string | undefined): void {
+  useRack.setState({ refusal });
 }
 
 /** ⛔ Take a device out — one undo step, and it comes back with its state. */
@@ -307,13 +314,8 @@ export async function removeDevice(track: string, device: string): Promise<void>
 
 /** Move a device to another place in the chain. */
 export async function moveDevice(track: string, device: string, to: number): Promise<void> {
-  const answer = await callBackendResult<SeamState>('device_move', { track, device, to });
-  if (answer.error !== undefined) {
-    useRack.setState({ refusal: answer.error });
-    return;
-  }
-  absorb(answer.value);
-  useRack.setState({ refusal: undefined });
+  // ⛔ Through `commitSeam`, for the reason `addDeviceOnce` gives.
+  if (!(await commitSeam('device_move', { track, device, to }, refuseRack))) return;
   await refreshRack(track);
 }
 
@@ -548,8 +550,16 @@ export async function previewDeviceRecipe(
     device,
     recipe,
   });
-  return answer.error ?? answer.value!;
+  if (answer.error !== undefined) return answer.error;
+  // ⛔ **No backend is a sentence, not a preview** — found by reading,
+  // 2026-09-24. This was `answer.value!`: `undefined` typed as a
+  // `RecipePreview`, which the panel drew as a preview of nothing. ⚠ The panel
+  // shows a string as the refusal, which is what this is.
+  return answer.value ?? NO_PREVIEW;
 }
+
+/** ⚠ What a recipe preview says when there is no engine here to ask. */
+const NO_PREVIEW = 'Wavelyne could not check that recipe here. Nothing has changed.';
 
 /** ⛔ Put a pasted recipe in. **One gesture, so one undo step.** */
 export async function applyDeviceRecipe(
@@ -557,16 +567,11 @@ export async function applyDeviceRecipe(
   device: string,
   recipe: string,
 ): Promise<void> {
-  const answer = await callBackendResult<SeamState>('device_apply_recipe', {
-    track,
-    device,
-    recipe,
-  });
-  if (answer.error !== undefined) {
-    useRack.setState({ refusal: answer.error });
-    return;
-  }
-  absorb(answer.value);
+  // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This never
+  // cleared its refusal on success, so a pasted recipe that worked sat under the
+  // sentence about the one that had not — and it took "no backend" as a
+  // success and re-read the panel.
+  if (!(await commitSeam('device_apply_recipe', { track, device, recipe }, refuseRack))) return;
   await openDevicePanel(track, device);
 }
 
@@ -613,13 +618,8 @@ export async function reloadDevice(track: string, device: string): Promise<void>
 
 /** ⛔ *Locate…* — point at the file and have it verified before it binds. */
 export async function locateDevice(track: string, device: string): Promise<void> {
-  const answer = await callBackendResult<SeamState>('device_locate', { track, device });
-  if (answer.error !== undefined) {
-    useRack.setState({ refusal: answer.error });
-    return;
-  }
-  absorb(answer.value);
-  useRack.setState({ refusal: undefined });
+  // ⛔ Through `commitSeam`, for the reason `addDeviceOnce` gives.
+  if (!(await commitSeam('device_locate', { track, device }, refuseRack))) return;
   await refreshRack(track);
 }
 

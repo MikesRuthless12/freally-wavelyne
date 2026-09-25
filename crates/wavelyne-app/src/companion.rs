@@ -47,17 +47,14 @@
 //! shipping it silently would be the worse choice: the README names it.
 
 use std::path::Path;
-use std::sync::Arc;
 
 use wavelyne_audio::mixer::Mixer;
-use wavelyne_audio::player::PlayerBank;
 use wavelyne_explorer::smf::{OutNote, OutSong, OutTrack};
 use wavelyne_project::project::Project;
 use wavelyne_project::track::TrackKind;
 
 use crate::bounce::{BounceError, Stem};
 use crate::exporting::Bouncing;
-use crate::playback::Playback;
 
 /// What a finished export produced, for the panel to report.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, ts_rs::TS)]
@@ -222,7 +219,10 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
         ));
         out.push_str("           The same parts in one type-1 file are beside this README.\n");
     }
-    out.push_str("  tempo-map.txt  every tempo and time-signature change, by tick and bar.\n\n");
+    // ⛔ IA7 — what `tempo_map` actually writes: tempo by tick and seconds, metre
+    // by tick. It said "by tick and bar" over a file with no bars in it.
+    out.push_str("  tempo-map.txt  every tempo change by tick and seconds, and every time\n");
+    out.push_str("                 signature by tick.\n\n");
 
     out.push_str("TEMPO\n");
     let bpm = project.tempo_map().first().map_or(120.0, |mark| mark.bpm);
@@ -247,7 +247,9 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
     out.push_str("  its sound from a plug-in will not sound like it did. Wavelyne's own\n");
     out.push_str("  devices ARE included. This is a known limit of the export and not\n");
     out.push_str("  something you have done wrong.\n\n");
-    out.push_str("  Automation is baked into the audio, not exported separately.\n");
+    // ⚠ True since CRAPP1: the render sweeps each track's volume lane per
+    // block, as the live worker does. Volume is the one lane the engine plays.
+    out.push_str("  Volume automation is baked into the audio, not exported separately.\n");
     out
 }
 
@@ -269,16 +271,18 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
 pub fn export(
     project: &Project,
     mixer: &Mixer,
-    playback: &mut Playback,
-    players: &Arc<PlayerBank>,
-    notes: &Arc<wavelyne_audio::notes::NoteBank>,
     projection: &crate::mixer::Projection,
-    sample_rate: u32,
     into: &Path,
     settings: &crate::exporting::ExportSettings,
     report_progress: &dyn Fn(Bouncing),
 ) -> Result<CompanionReport, CompanionError> {
-    std::fs::create_dir_all(into)?;
+    // ⛔⛔ **IA6 — THE RATE THE PRODUCER CHOSE, NOT THE ONE THE INTERFACE RUNS
+    // AT.** `ExportSettings::sample_rate` had no production reader: Settings ▸
+    // Export offered 44.1 to 192 kHz and every file came out at the session's
+    // rate, whatever the header was asked to say. ⚠ `bounce::render` renders at
+    // it — devices, clip streams and all — see its IA6 note. ⛔ And never above
+    // what the format holds: an MP3 renders at 48 kHz at most (review item 7).
+    let sample_rate = settings.render_rate();
 
     // ⛔⛔ **WHAT THE PRODUCER ASKED FOR, AND UNTIL 2026-09-17 NOBODY ASKED.**
     //
@@ -293,6 +297,27 @@ pub fn export(
     // *master on* — so a producer who never opens Settings gets the mix, which
     // is what "export" means when nobody has said otherwise.
     let tail_frames = settings.tail_frames(sample_rate);
+
+    // ⛔⛔ **EVERY REFUSAL A RENDER CAN MAKE, BEFORE THE FOLDER EXISTS** —
+    // review item 9, 2026-09-25.
+    //
+    // ▶ This made its folder and then asked the render, which refused a song
+    // past the cap — in FRAMES — leaving a producer an empty
+    // `*.wavelyne.export` and a number they could not read. ⚠ Asked once, up
+    // front: past ten minutes at any rate, or more than the machine can set
+    // aside, the answer names the minutes and the rate and nothing is written.
+    //
+    // ⚠ **What one file holds at its peak**: the render, plus a scaled copy
+    // when it is normalised, plus FLAC's integer copy — `write_stem` and
+    // `export::encode_flac` each build one beside it. ⚠ One file at a time: a
+    // render is written and dropped before the next begins.
+    if settings.writes.master || settings.writes.stems {
+        let buffers = 1
+            + usize::from(settings.normalise)
+            + usize::from(settings.chosen_format() == wavelyne_audio::export::Format::Flac);
+        crate::bounce::preflight(project, sample_rate, tail_frames, buffers)?;
+    }
+    std::fs::create_dir_all(into)?;
 
     let stems_dir = into.join("stems");
     if settings.writes.stems {
@@ -310,13 +335,18 @@ pub fn export(
         rendered_muted: Vec::new(),
     };
 
-    // ⛔ **A copy with every mute cleared, so a muted part is rendered rather
-    // than handed over as a silent file that looks correct.**
+    // ⛔ **A copy with every mute cleared, so a muted part's STEM is rendered
+    // rather than handed over as a silent file that looks correct.**
     //
     // ⚠ **Built once, outside the loop.** It was rebuilt per track, and it does
     // not depend on the track: the same whole mixer — every channel, every
     // device chain — was deep-copied thirty-two times to export thirty-two
     // stems, and every copy was identical.
+    //
+    // ⛔⛔ **CRAPP2 — FOR THE STEMS, AND ONLY FOR THE STEMS.** The mix below
+    // was rendered from this copy too, so the file a producer sends as *the
+    // mix* had every part they had muted playing in it. The mix is what the
+    // session plays, mutes and all.
     let mut unmuted = mixer.clone();
     unmuted.clear_mutes();
 
@@ -364,10 +394,8 @@ pub fn export(
         });
         let samples = crate::bounce::render(
             project,
-            &unmuted,
-            playback,
-            players,
-            notes,
+            // ⛔ CRAPP2 — the session's own mutes. See `unmuted`.
+            mixer,
             projection,
             sample_rate,
             None,
@@ -416,9 +444,6 @@ pub fn export(
         let samples = crate::bounce::render(
             project,
             &unmuted,
-            playback,
-            players,
-            notes,
             projection,
             sample_rate,
             Some(track.id),
@@ -547,30 +572,24 @@ pub fn export(
 /// ⚠ A clip places a source at a tick, so a note's song position is the clip's
 /// start plus the note's own offset. A pattern used twice contributes twice,
 /// which is what a collaborator opening this expects to see.
+///
+/// ⛔⛔ **SP2 / IA3 — THROUGH THE ONE PLACEMENT RULE, `clipwindow::placed_notes`.**
+/// ▶ This wrote its own: it added the note and THEN `saturating_sub`bed the
+/// trim, so a note the trim had cut away landed BEFORE the clip — in a MIDI file
+/// a collaborator opens, a part that starts early; it never cut a note at the
+/// clip's end; it ignored the placement's transposition, so a clip moved up a
+/// fifth exported at the pattern's pitch; and it exported muted clips, which the
+/// mix does not play. ⚠ Every note is written whatever its chance: a MIDI file
+/// is the part as written, and a collaborator decides how to perform it.
 fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) -> Vec<OutNote> {
     let mut out = Vec::new();
     for clip in project.clips_on(track) {
-        let wavelyne_project::clip::ClipContent::Midi { source_id, .. } = clip.content else {
-            continue;
-        };
-        let Some(source) = project.midi_source(source_id) else {
-            continue;
-        };
-        for note in source.notes.values() {
-            // ⚠ Notes past the clip's own length are not played and are not
-            // exported — a looping clip's source can be longer than the clip.
-            if note.start_tick >= clip.length_ticks.saturating_add(clip.content_offset_ticks) {
-                continue;
-            }
-            let start = clip
-                .start_tick
-                .saturating_add(note.start_tick)
-                .saturating_sub(clip.content_offset_ticks);
+        for placed in crate::clipwindow::placed_notes(project, clip) {
             out.push(OutNote {
-                start_tick: start,
-                length_ticks: note.length_ticks,
-                pitch: note.pitch,
-                velocity: note.velocity,
+                start_tick: placed.on_tick,
+                length_ticks: placed.off_tick - placed.on_tick,
+                pitch: placed.pitch,
+                velocity: placed.note.velocity,
             });
         }
     }
@@ -593,9 +612,16 @@ fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) -> Vec<OutN
 /// a type the product never constructed. A producer set FLAC / 32-bit float, ran
 /// the only export there is, and got 24-bit WAV, with nothing saying so.
 ///
-/// ⚠ `settings.dither_applies()` rather than `settings.dither`: dither at a
-/// depth that does not take one, or in a lossy format, is noise for nothing, and
-/// the checkbox is disabled by the same question.
+/// ⚠ `settings.dithers()` — the switch AND whether dither does anything here:
+/// dither at a depth that does not take one, or in a lossy format, is noise for
+/// nothing, and the checkbox is disabled by the same question.
+///
+/// ⛔⛔ **IT WAS `dither_applies()` ALONE, WHICH NEVER ASKED THE SWITCH** —
+/// found 2026-09-25. Every 16- and 24-bit export was dithered whether the
+/// producer ticked Dither or not, and the switch defaults to OFF. It hid while
+/// every file carried the same noise; seeded per file (review item 16), a mix
+/// and a stem of the same audio stopped matching and
+/// `the_dither_switch_off_means_no_dither` says why.
 fn write_stem(
     path: &Path,
     stem: &Stem,
@@ -627,15 +653,13 @@ fn write_stem(
         format,
         // ⚠ The depth the producer chose, or 24-bit for a format that has no
         // depth — `sanitised` has already rejected a bit count nothing knows.
-        depth: wavelyne_audio::export::Depth::ALL
-            .iter()
-            .copied()
-            .find(|depth| depth.bits() == settings.depth)
+        depth: settings
+            .chosen_depth()
             .unwrap_or(wavelyne_audio::export::Depth::Int24),
         sample_rate: stem.sample_rate,
         channels: 2,
         range: wavelyne_audio::export::Range { from: 0, to: 0 },
-        dither: settings.dither_applies(),
+        dither: settings.dithers(),
     };
     wavelyne_audio::export::write(
         &plan,

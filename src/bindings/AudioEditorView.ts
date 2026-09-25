@@ -49,6 +49,16 @@ clipFrames: number,
  */
 sourceStartFrame: number, 
 /**
+ * ⛔⛔ **HOW FAR A TRIM HAS ALREADY MOVED THE CLIP'S WINDOW** — IB3,
+ * `content_offset_ticks`.
+ *
+ * ▶ A trim from this panel has to ADD to the offset an earlier trim left,
+ * or the audio slides. The page read it off the arrangement's loaded clips,
+ * which a detached window or a far-scrolled arrangement does not have — so
+ * it fell back to zero and the trim threw the earlier one away.
+ */
+contentOffsetTicks: number, 
+/**
  * How many frames the source has.
  */
 sourceFrames: number, 

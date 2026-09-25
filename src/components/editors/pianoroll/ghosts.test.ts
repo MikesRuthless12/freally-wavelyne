@@ -128,7 +128,7 @@ function frame(over: Partial<RollFrame> = {}): RollFrame {
     height: 400,
     notes: [],
     ghosts: [],
-    selection: [],
+    selection: new Set(),
     scale: C_MAJOR,
     lengthTicks: 3840,
     ppq: 960,

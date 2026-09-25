@@ -6,8 +6,8 @@
  * asked for it on 2026-08-26.
  *
  * ⛔ **THIS IS THE SAME REGION, NOT A COPY OF IT.** The header and the contents
- * both come from the tables `AppFrame` draws from — `PANELS` for the name and
- * the glyph, `contentFor` for what is inside. A second implementation would be
+ * both come from the tables `AppFrame` draws from — `regionMeta` for the name
+ * and the glyph, `contentFor` for what is inside. A second implementation would be
  * a mixer that is the real mixer in one window and a stale near-copy in the
  * other, which is the worst possible failure for a feature whose entire point
  * is that the detached panel *is* the panel.
@@ -30,10 +30,10 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { callBackend } from '../../lib/backend';
-import { isInteractive } from '../../lib/dragRegion';
+import { ErrorBoundary } from '../report/ErrorBoundary';
 import { StatusBar } from '../status/StatusBar';
 import { useStatusHints } from '../status/hints';
+import { startWindowDrag } from '../titlebar/windowDrag';
 import { regionMeta } from '../../state/layout';
 import { attachPanel } from '../../state/panels';
 import type { DetachableId } from '../../state/preferences';
@@ -77,13 +77,7 @@ export function PanelWindow({ region }: { region: DetachableId }) {
         data-testid="panel-titlebar"
         data-hint={t('panels.attachHint')}
         className="wavelyne-drag-region wavelyne-panel-titlebar"
-        onMouseDown={(event) => {
-          // ⛔ Left button only: starting the OS move loop on a right-click
-          // swallows the system menu Windows puts there.
-          if (event.button !== 0) return;
-          if (isInteractive(event.target)) return;
-          void callBackend('window_start_drag');
-        }}
+        onMouseDown={startWindowDrag}
       >
         <span className="wavelyne-panel-title">{title}</span>
         <span className="flex-1" aria-hidden="true" />
@@ -101,21 +95,31 @@ export function PanelWindow({ region }: { region: DetachableId }) {
         </button>
       </header>
 
-      {/* ⚠ **No `detach` prop.** A window that is already detached cannot
+      {/* ⛔ CRB17: **below the bar, inside a boundary of its own**, so a panel
+          that throws leaves the bar — the only way to move this window or put
+          the region back — mounted and uncovered. */}
+      <ErrorBoundary belowTitlebar="panel">
+        {/* ⚠ **No `detach` prop.** A window that is already detached cannot
           detach further, and a button that did nothing would be worse than no
           button. The way back is the one in the bar above. */}
-      <Region glyph={panel.glyph} title={title} hint={t(panel.hintKey)} testId={`region-${region}`}>
-        {contentFor(region)}
-      </Region>
+        <Region
+          glyph={panel.glyph}
+          title={title}
+          hint={t(panel.hintKey)}
+          testId={`region-${region}`}
+        >
+          {contentFor(region)}
+        </Region>
 
-      {/* ⛔ **The status bar comes too, and it answers about THIS window.** It
+        {/* ⛔ **The status bar comes too, and it answers about THIS window.** It
           reads `data-region` and `data-hint` with `closest` from whatever the
           pointer is over, and in a detached window the region is everything
           the pointer can be over — so the answers are about the panel a
           producer is actually looking at. A window with no strip would be the
           one place in the product where pointing at a control tells you
           nothing. */}
-      <StatusBar />
+        <StatusBar />
+      </ErrorBoundary>
     </div>
   );
 }

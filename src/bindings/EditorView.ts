@@ -42,6 +42,16 @@ windowStartTick: number,
  */
 windowLengthTicks: number, 
 /**
+ * ⛔⛔ **WHERE THE CLIP SITS ON THE TIMELINE** — CRA3.
+ *
+ * ▶ Everything else here is in the SOURCE's ticks, but a track's automation
+ * is in the TIMELINE's. The panel under the roll drew and committed lane
+ * points on the source axis, so a clip at bar 9 put its point at bar 1.
+ * ⚠ With this and [`Self::window_start_tick`], source tick `s` is timeline
+ * tick `clip_start_tick + s − window_start_tick`, both ways.
+ */
+clipStartTick: number, 
+/**
  * Ticks per quarter note, so the roll can draw a grid.
  */
 ppq: number, 

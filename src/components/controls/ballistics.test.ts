@@ -178,6 +178,18 @@ describe('the unsmoothed step, for reduced motion', () => {
     expect(peaked.peakHeldUntil).toBe(1000 + PEAK_HOLD_MS);
   });
 
+  it('⛔ lets the peak marker go once its hold has run out', () => {
+    // ⛔ `settle` raised the marker and held it, and nothing ever let it down:
+    // a producer with reduced motion on saw the loudest moment of the session
+    // marked on every meter for the rest of it. ⚠ It steps down to the level —
+    // no fall to animate — which is what reduced motion asks for.
+    const peaked = settle(SILENT, -12, 1000);
+    expect(settle(peaked, -40, 1000 + PEAK_HOLD_MS - 1).peak).toBe(-12);
+    const released = settle(peaked, -40, 1000 + PEAK_HOLD_MS);
+    expect(released.peak).toBe(-40);
+    expect(settle(released, FLOOR_DB, 1000 + PEAK_HOLD_MS + 16).peak).toBe(FLOOR_DB);
+  });
+
   it('hands back the same object when nothing moved', () => {
     // ⚠ Not cosmetic. Without identity, a silent meter costs one React render
     // per frame per meter for as long as it is mounted — and a mixer is a rack

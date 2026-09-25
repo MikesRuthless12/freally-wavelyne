@@ -24,12 +24,19 @@ import type { Page } from '@playwright/test';
  *
  * | `DOCS_SHOTS` | What happens |
  * |---|---|
- * | `write` (default) | every shot is rendered and written to `docs/img/`, and `manifest.json` beside them |
- * | `check` | every shot is rendered in memory and compared; a difference beyond the tolerance fails |
+ * | `check` (default) | every shot is rendered in memory and compared; a difference beyond the tolerance fails |
+ * | `write` | every shot is rendered and written to `docs/img/`, and `manifest.json` beside them — `npm run docs:shots` |
  *
  * ⛔ **The check is the point.** § F-33: *"A documentation screenshot of a build
  * that no longer exists is worse than no screenshot, and it is exactly what
  * happens without this gate."*
+ *
+ * ⛔⛔ **WRITE WAS THE DEFAULT UNTIL 2026-09-24 (CRH10)**, and `npm run
+ * test:e2e` is a bare `playwright test` that runs this project too — so the
+ * ordinary e2e command rewrote every reviewed picture and the manifest, and the
+ * drift gate then compared the build with itself. ▶ The decision is
+ * `docsShotsMode` in `scripts/lib/docs-shots-mode.mjs`, unit tested; writing
+ * now needs `DOCS_SHOTS=write`, which only `npm run docs:shots` sets.
  *
  * ## ⚠ What this can photograph, and what it cannot
  *
@@ -42,13 +49,15 @@ import type { Page } from '@playwright/test';
 
 import { BOX, SHOTS, THEME, fileNameOf } from '../docs/shots.config';
 import type { Shot } from '../docs/shots.config';
+import { docsShotsMode } from '../scripts/lib/docs-shots-mode.mjs';
 import { openApp, openSettings, seedPreferences } from './support';
 
 // ⚠ `import.meta.url`, not `__dirname`. This repository is `"type": "module"`,
 // so the CommonJS globals are simply not defined — and the failure is a
 // collection-time `ReferenceError` that reads as "No tests found".
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'img');
-const MODE = process.env.DOCS_SHOTS === 'check' ? 'check' : 'write';
+// ⛔ `check` unless `write` was asked for by name — see the header.
+const MODE = docsShotsMode(process.env.DOCS_SHOTS);
 
 /**
  * ⛔ **Drives the application into the state a shot documents.**

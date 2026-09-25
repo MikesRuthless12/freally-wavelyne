@@ -9,6 +9,13 @@ import type { Page } from '@playwright/test';
 export const PREVIEW_ORIGIN = 'http://127.0.0.1:4173';
 
 /**
+ * ⚠ The key `loadPreferences` falls back to outside Tauri — `BROWSER_KEY` in
+ * `src/state/preferences.ts`, which does not export it. Written once here rather
+ * than in every spec that plants or reads the document.
+ */
+const PREFERENCES_KEY = 'freally-wavelyne.preferences';
+
+/**
  * Opening the application, the way every spec needs it.
  *
  * ⚠ **Three things happen between `goto` and a usable window, and each has
@@ -54,17 +61,35 @@ export async function openApp(page: Page): Promise<void> {
  * falls back to exactly this key outside Tauri.
  */
 export async function seedPreferences(page: Page, patch: Record<string, unknown>): Promise<void> {
-  await page.addInitScript((seed: Record<string, unknown>) => {
-    const KEY = 'freally-wavelyne.preferences';
-    let document: Record<string, unknown> = {};
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw !== null) document = JSON.parse(raw) as Record<string, unknown>;
-    } catch {
-      document = {};
-    }
-    localStorage.setItem(KEY, JSON.stringify({ ...document, ...seed }));
-  }, patch);
+  await page.addInitScript(
+    ({ key, seed }: { key: string; seed: Record<string, unknown> }) => {
+      let document: Record<string, unknown> = {};
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) document = JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        document = {};
+      }
+      localStorage.setItem(key, JSON.stringify({ ...document, ...seed }));
+    },
+    { key: PREFERENCES_KEY, seed: patch },
+  );
+}
+
+/**
+ * What the application has saved, read back from the key `seedPreferences`
+ * plants — `null` until anything has been written.
+ *
+ * ⚠ The application's write is debounced, so a caller polls this
+ * (`expect.poll`) rather than reading it once.
+ */
+export function storedPreferences<T extends object = Record<string, unknown>>(
+  page: Page,
+): Promise<T | null> {
+  return page.evaluate((key) => {
+    const raw = localStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  }, PREFERENCES_KEY);
 }
 
 /** Waits out the whole splash, for the tests that want a real first run. */
@@ -115,12 +140,6 @@ export async function answerUpdateConsent(page: Page): Promise<void> {
   await expect(page.getByTestId('update-consent-scrim')).toHaveCount(0);
 }
 
-/**
- * Skips the splash and waits for it to finish leaving.
- *
- * ⚠ `Escape` rather than a click: a click lands somewhere, and "somewhere" is a
- * control in half the tests that call this.
- */
 /**
  * Waits until the splash is gone, however it got there.
  *

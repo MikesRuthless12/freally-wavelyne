@@ -143,8 +143,12 @@ export function StatusBar() {
                 className="wavelyne-status-number"
                 data-hot={status.xruns > 0}
                 data-testid="status-xruns"
+                // ⛔ **No `aria-label`: the COUNT is the name** (CRB-a11y). The
+                // label replaced the content, so a screen reader announced what
+                // pressing it does and never how many dropouts there had been.
+                // ⚠ The reset is the `title`, which is what the button is then
+                // DESCRIBED as — the number first, the offer after it.
                 title={t('status.clearXruns')}
-                aria-label={t('status.clearXruns')}
                 data-hint={t('status.clearXruns')}
                 onClick={() => {
                   void clearXruns();

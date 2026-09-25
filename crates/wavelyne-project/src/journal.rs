@@ -256,6 +256,32 @@ impl Journal {
         Ok(journal)
     }
 
+    /// ⛔⛔ **A JOURNAL THAT STARTS AGAIN, FOR A PROJECT ADOPTED WHOLE** — CRPA18,
+    /// RC review of 2026-09-24.
+    ///
+    /// ▶ A journal is named for the project's id, and a room guest who leaves
+    /// and rejoins adopts the host's snapshot of the SAME id — so
+    /// [`Self::open`], which appends by design, handed them last session's
+    /// journal: its snapshot and its operations, with this session's work
+    /// written on top. ⚠ Not fresh, so the application's *snapshot before the
+    /// first edit of an unsaved project* never ran, and a recovery replayed the
+    /// old session and then the new one's operations onto it — a project that
+    /// never existed.
+    ///
+    /// ⛔ **Only for a project adopted whole** — a peer's snapshot. Whatever the
+    /// old file held described a different project state, and nothing in it can
+    /// be replayed onto this one. ⚠ A FILE opened from disk must still use
+    /// [`Self::open`], which keeps a crashed session's journal for the recovery
+    /// offer.
+    ///
+    /// # Errors
+    /// [`JournalError::Disk`] when the old file cannot be removed or the new one
+    /// cannot be created.
+    pub fn begin(path: &Path) -> Result<Self, JournalError> {
+        discard(path)?;
+        Self::open(path)
+    }
+
     /// Where this journal lives.
     #[must_use]
     pub fn path(&self) -> &Path {
@@ -446,11 +472,20 @@ pub fn read(path: &Path) -> Result<Replay, JournalError> {
                     // and is not in the record; it is rebuilt from the clips
                     // that are. See `Project::reindex`.
                     project.reindex();
-                    // ⚠ A snapshot supersedes everything before it, which is
-                    // what makes replay bounded rather than proportional to the
-                    // session.
-                    replay.snapshot = Some(project);
-                    replay.operations.clear();
+                    // ⛔ **And checked, as a file is** — CRPA14. A journal is a
+                    // file on disk like any other; its snapshot is a whole
+                    // project arriving in one piece, and `Project::repaired` is
+                    // the door every such project now passes.
+                    match project.repaired() {
+                        Ok((project, _)) => {
+                            // ⚠ A snapshot supersedes everything before it,
+                            // which is what makes replay bounded rather than
+                            // proportional to the session.
+                            replay.snapshot = Some(project);
+                            replay.operations.clear();
+                        }
+                        Err(_) => replay.skipped += 1,
+                    }
                 }
                 Err(_) => replay.skipped += 1,
             },
@@ -471,8 +506,21 @@ pub fn read(path: &Path) -> Result<Replay, JournalError> {
 pub struct Recovery {
     /// The project as it was at the moment of the crash.
     pub recovered: Project,
-    /// How many operations were replayed on top of the saved file.
+    /// ⛔ **How many operations the recovered project holds beyond the saved
+    /// file** — CRPA5, RC review of 2026-09-24.
+    ///
+    /// ▶ This counted only the operations replayed AFTER the journal's last
+    /// snapshot, so a crash just after a snapshot — every [`SNAPSHOT_EVERY`]
+    /// operations, the snapshot holding all of them — answered `0`, and the
+    /// application (which offers only when this is above zero) never offered
+    /// five hundred operations of unsaved work; the next save threw the journal
+    /// away. ⚠ Now measured against the saved file's own log: the snapshot's
+    /// operations count too, and a snapshot of exactly what was saved counts
+    /// nothing, so the session never offers to recover itself.
     pub replayed: usize,
+    /// ⚠ Whether the recovery started from a snapshot in the journal rather
+    /// than from the saved file — CRPA5.
+    pub had_snapshot: bool,
     /// Whether the journal ended mid-record — i.e. whether it really was a crash.
     pub ended_mid_record: bool,
     /// How many damaged records were skipped.
@@ -496,40 +544,79 @@ pub fn recover(saved: Project, journal_path: &Path) -> Result<Option<Recovery>, 
     }
 
     let had_snapshot = replay.snapshot.is_some();
+    // ⛔ CRPA5: what the saved file already holds, by id AND stamp — a drag that
+    // went on after the save merged into an operation the file has, and moved
+    // its stamp, and that is work the file does not have.
+    let in_the_file: std::collections::HashSet<(crate::id::OpId, u64)> = saved
+        .log()
+        .operations()
+        .iter()
+        .map(|operation| (operation.id, operation.lamport))
+        .collect();
     let mut project = replay.snapshot.unwrap_or(saved);
-    let mut replayed = 0_usize;
     let mut skipped = replay.skipped;
 
     // ⚠ **The set is built once**, not scanned per operation. It used to be a
     // `.iter().any(...)` inside the loop against a log that grows as `accept`
     // appends — O(n·m), and n is the whole session's log. Recovery is the one
     // moment a producer is already anxious; it should not also be slow.
-    let mut seen: std::collections::HashSet<crate::id::OpId> = project
-        .log()
-        .operations()
-        .iter()
-        .map(|operation| operation.id)
-        .collect();
+    // ⛔ S1, item 7: the newest stamp applied for each id, not only whether
+    // it was seen.
+    let mut seen: std::collections::HashMap<crate::id::OpId, u64> =
+        std::collections::HashMap::new();
+    for operation in project.log().operations() {
+        let newest = seen.entry(operation.id).or_insert(operation.lamport);
+        *newest = (*newest).max(operation.lamport);
+    }
 
     for operation in &replay.operations {
         // ⚠ Already-applied operations are the normal case when the snapshot is
         // newer than some of them, so a skip here is not alarming.
-        if !seen.insert(operation.id) {
+        //
+        // ⛔⛔ **BUT A LATER FRAME OF A DRAG IS NOT ONE OF THEM** — IPA2, RC
+        // review of 2026-09-24. ▶ A coalesced drag keeps ONE id for every frame
+        // (`Project::commit_as` hands back the operation the log holds), and
+        // every frame is journalled — so the journal holds that id several
+        // times, each newer. Skipped by id, a recovery put the fader back where
+        // the drag's first frame left it. ⚠ A repeat of the id the log ENDS on,
+        // with a newer stamp, is that drag going on: `accept` merges it into the
+        // entry exactly as the live session did.
+        //
+        // ⛔⛔ **ANY REPEAT WITH A NEWER STAMP, NOT ONLY THE LAST ENTRY'S** — S1,
+        // review of 2026-09-25 (item 7). ▶ A PEER's frames all carry their one
+        // id; a frame that arrived after an edit of this producer's could not
+        // merge and is a second entry of the live log, under the same id. ⚠
+        // Replayed only when the log ENDED on that id, every such frame was
+        // skipped and the peer's fader came back where their drag was
+        // interrupted. `accept` appends it exactly as the live session did.
+        if seen
+            .get(&operation.id)
+            .is_some_and(|applied| *applied >= operation.lamport)
+        {
             continue;
         }
-        match project.accept(operation) {
-            Ok(_) => replayed += 1,
-            Err(_) => skipped += 1,
+        seen.insert(operation.id, operation.lamport);
+        if project.accept(operation).is_err() {
+            skipped += 1;
         }
     }
 
+    let replayed = project
+        .log()
+        .operations()
+        .iter()
+        .filter(|operation| !in_the_file.contains(&(operation.id, operation.lamport)))
+        .count();
     if replayed == 0 && !had_snapshot {
         return Ok(None);
     }
 
     Ok(Some(Recovery {
-        recovered: project,
+        // ⛔ S1, item 3: a battle belongs to a room, and the room this session
+        // was in is gone — see `Project::without_battle`.
+        recovered: project.without_battle(),
         replayed,
+        had_snapshot,
         ended_mid_record: replay.ended_mid_record,
         skipped,
         journal_path: journal_path.to_path_buf(),
@@ -895,6 +982,209 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(recovery.recovered.track(track_id).unwrap().name, "A14");
+        let _ = fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **A JOURNAL THAT ENDS ON A SNAPSHOT STILL HOLDS WORK** — CRPA5.
+    ///
+    /// ▶ A snapshot is written every [`SNAPSHOT_EVERY`] operations. ⚠ A crash
+    /// right after one leaves a journal whose LAST record is that snapshot —
+    /// five hundred operations of work that is in no saved file — and `recover`
+    /// reported `replayed: 0` for it, because nothing came after the snapshot.
+    /// The application offers a recovery only when `replayed > 0`, so that work
+    /// was never offered, and the next save threw the journal away.
+    ///
+    /// ⛔ `replayed` is *how many operations the recovered project has beyond
+    /// the saved one* — the snapshot's own operations included.
+    #[test]
+    fn a_journal_that_ends_on_a_snapshot_still_offers_its_work() {
+        let path = scratch("ends-on-a-snapshot");
+        let (mut project, _) = a_session();
+        let saved = project.clone();
+
+        let mut journal = Journal::open(&path).unwrap();
+        for n in 0..3_i64 {
+            let op = project
+                .commit(
+                    ops::add_track(Track::new(TrackKind::Audio, format!("T{n}"))),
+                    n,
+                )
+                .unwrap()
+                .unwrap();
+            journal.append(&op).unwrap();
+        }
+        journal.snapshot(&project).unwrap();
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        let recovery = recover(saved, &path).unwrap().unwrap();
+        assert_eq!(recovery.recovered, project);
+        assert_eq!(
+            recovery.replayed, 3,
+            "⛔⛔ three operations of unsaved work sit in the snapshot and the \
+             offer said there was nothing to recover"
+        );
+        let _ = fs::remove_file(&path);
+    }
+
+    /// ⚠ **THE NEGATIVE CONTROL.** A snapshot of exactly what is already held —
+    /// what `accept_recovery` writes the instant a recovery is taken — offers
+    /// nothing, or the session would offer to recover itself.
+    #[test]
+    fn a_snapshot_of_what_is_already_held_offers_nothing() {
+        let path = scratch("snapshot-of-the-same");
+        let (mut project, _) = a_session();
+        project
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "A")), 1)
+            .unwrap()
+            .unwrap();
+        let mut journal = Journal::open(&path).unwrap();
+        journal.snapshot(&project).unwrap();
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        let recovery = recover(project.clone(), &path).unwrap();
+        assert!(
+            recovery.is_none_or(|recovery| recovery.replayed == 0),
+            "⛔ the session would offer to recover what it already holds"
+        );
+        let _ = fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **A RECOVERED DRAG ENDS WHERE THE DRAG ENDED** — IPA2's journal half.
+    ///
+    /// ▶ Every frame of a fader drag is one operation under ONE id now, and every
+    /// frame is journalled as it happens. ⚠ `recover` skipped an id it had seen,
+    /// so it replayed the first frame and dropped the rest: the fader came back
+    /// where the drag started, not where it ended.
+    #[test]
+    fn a_recovered_drag_lands_on_its_last_frame() {
+        let path = scratch("drag-frames");
+        let (mut project, _) = a_session();
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let id = track.id;
+        project.commit(ops::add_track(track), 1).unwrap().unwrap();
+        let saved = project.clone();
+
+        let mut journal = Journal::open(&path).unwrap();
+        for (frame, gain) in [-1.0_f32, -4.0, -9.0].into_iter().enumerate() {
+            let op = project
+                .commit(ops::set_track_gain(id, gain), 2 + frame as i64)
+                .unwrap()
+                .unwrap();
+            journal.append(&op).unwrap();
+        }
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        let recovery = recover(saved, &path).unwrap().unwrap();
+        assert_eq!(
+            recovery.recovered.track(id).map(|track| track.gain_db),
+            Some(-9.0),
+            "⛔⛔ the recovered fader is not where the drag ended"
+        );
+        assert_eq!(recovery.recovered, project);
+        assert_eq!(recovery.replayed, 1, "⚠ one drag is one operation");
+        let _ = fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **A PEER'S DRAG THAT THIS PRODUCER'S OWN EDIT INTERRUPTED RECOVERS
+    /// TO ITS LAST FRAME TOO** — S1, review of 2026-09-25 (item 7).
+    ///
+    /// ▶ A peer's frames all carry one id (their log coalesced them). A frame
+    /// arriving after an edit of this producer's is a second entry in THIS log,
+    /// under the same id. ⚠ Recovery replayed a repeated id only when it was the
+    /// log's LAST entry, so every later frame behind an interleaved edit was
+    /// skipped and the fader came back where the drag was interrupted.
+    #[test]
+    fn a_recovered_peer_drag_interleaved_with_my_edit_lands_on_its_last_frame() {
+        let path = scratch("peer-drag-frames");
+        let (mut project, _) = a_session();
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let id = track.id;
+        project.commit(ops::add_track(track), 1).unwrap().unwrap();
+        let saved = project.clone();
+        let them = AuthorId::new();
+
+        let mut journal = Journal::open(&path).unwrap();
+        // ⚠ The peer's drag: ONE id for every frame, as their log holds it.
+        let (kind, edits) = ops::set_track_gain(id, -3.0);
+        let mut frame = Operation::new(them, project.log().lamport() + 1, kind, edits, 2);
+        let landed = project.accept(&frame).unwrap();
+        journal.append(&landed).unwrap();
+        // ⚠ This producer's own edit lands between two of the peer's frames.
+        let mine = project
+            .commit(ops::rename_track(id, "Lead"), 3)
+            .unwrap()
+            .unwrap();
+        journal.append(&mine).unwrap();
+        // ⚠ And the drag goes on: the same id, a newer stamp, a newer value.
+        frame.lamport = project.log().lamport() + 1;
+        frame.edits[0].after = crate::op::Value::Real(-12.0);
+        let landed = project.accept(&frame).unwrap();
+        journal.append(&landed).unwrap();
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        let recovery = recover(saved, &path).unwrap().unwrap();
+        assert_eq!(
+            recovery.recovered.track(id).map(|track| track.gain_db),
+            Some(-12.0),
+            "⛔⛔ the recovered fader is where the peer's drag was interrupted, \
+             not where it ended"
+        );
+        assert_eq!(recovery.recovered, project);
+        let _ = fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **A ROOM GUEST WHO REJOINS DOES NOT RECOVER LAST SESSION'S WORK ONTO
+    /// THIS ONE** — CRPA18.
+    ///
+    /// ▶ The journal is named for the project id, and a rejoin adopts the same
+    /// id — so the old journal, snapshot and all, was appended to. It was not
+    /// fresh, so the application's snapshot-before-the-first-edit rule never
+    /// ran, and a recovery replayed the old session and then this one's edits on
+    /// top: a project that never existed.
+    #[test]
+    fn a_journal_begun_for_an_adopted_project_holds_nothing_of_the_last_session() {
+        let path = scratch("rejoin");
+        // ⚠ Last session: the room's project, journalled, one edit in.
+        let (mut last, _) = a_session();
+        let mut journal = Journal::open(&path).unwrap();
+        journal.snapshot(&last).unwrap();
+        let op = last
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "Last time")), 1)
+            .unwrap()
+            .unwrap();
+        journal.append(&op).unwrap();
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        // ⚠ This session: the host's snapshot, adopted whole.
+        let (adopted, _) = a_session();
+        let mut journal = Journal::begin(&path).unwrap();
+        assert!(
+            journal.is_fresh(),
+            "⛔⛔ the adopted project was handed last session's journal, so the \
+             snapshot-before-the-first-edit rule will never run"
+        );
+        // ⚠ What `Session::journal_append` does before the first edit of a
+        // project that has never been saved.
+        journal.snapshot(&adopted).unwrap();
+        let mut now = adopted.clone();
+        let op = now
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "This time")), 2)
+            .unwrap()
+            .unwrap();
+        journal.append(&op).unwrap();
+        journal.flush(FlushReason::Closing).unwrap();
+        drop(journal);
+
+        let recovery = recover(adopted, &path).unwrap().unwrap();
+        assert_eq!(
+            recovery.recovered, now,
+            "⛔⛔ the recovery is not the session that was running"
+        );
         let _ = fs::remove_file(&path);
     }
 

@@ -9,14 +9,10 @@
 //! over a folder holding four is exactly the kind of confident-and-wrong number
 //! this project keeps finding, so every count here is taken from `read_dir`.
 
-use std::sync::Arc;
-
 use wavelyne_app::companion;
 use wavelyne_app::mixer::Projection;
 use wavelyne_app::playback::Playback;
 use wavelyne_audio::mixer::Mixer;
-use wavelyne_audio::notes::NoteBank;
-use wavelyne_audio::player::PlayerBank;
 use wavelyne_project::project::Project;
 use wavelyne_project::source::{MidiSource, Note};
 use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
@@ -68,9 +64,6 @@ struct Rig {
     project: Project,
     mixer: Mixer,
     projection: Projection,
-    playback: Playback,
-    players: Arc<PlayerBank>,
-    notes: Arc<NoteBank>,
 }
 
 impl Rig {
@@ -125,18 +118,17 @@ impl Rig {
         let mut mixer = Mixer::new();
         let mut projection = Projection::new();
         projection.apply(&project, &mut mixer);
+        // ⚠ Wired the way the session is, so the mixer this export copies
+        // names the live worker's slots — which the export must NOT trust
+        // (CRAPP3). It holds no banks: the export builds its own.
         let mut playback = Playback::new(RATE);
         playback.reproject(&project);
-        let slots = playback.slots_needed().max(1);
         projection.wire_streams(&project, &mut mixer, &playback);
 
         Self {
             project,
             mixer,
             projection,
-            playback,
-            players: Arc::new(PlayerBank::new(slots)),
-            notes: Arc::new(NoteBank::new(slots)),
         }
     }
 
@@ -175,14 +167,12 @@ impl Rig {
         Vec<wavelyne_app::exporting::Bouncing>,
     ) {
         let seen = std::cell::RefCell::new(Vec::new());
+        // ⛔ No worker, no banks and no rate: the export builds its own streams
+        // (CRAPP3/CRAPP4) and renders at the rate `settings` chose (IA6).
         let done = companion::export(
             &self.project,
             &self.mixer,
-            &mut self.playback,
-            &self.players,
-            &self.notes,
             &self.projection,
-            RATE,
             into,
             settings,
             &|progress| seen.borrow_mut().push(progress),
@@ -890,4 +880,439 @@ fn the_normalise_gain_reaches_the_target_and_no_further() {
     // scaling silence by anything is still silence.
     assert!((on.normalise_gain(0.0) - 1.0).abs() < f32::EPSILON);
     assert!((on.normalise_gain(f32::NAN) - 1.0).abs() < f32::EPSILON);
+}
+
+// ── ⛔⛔ What the companion export writes — the defects the review found ────
+
+/// The one `.wav` in the folder's root: the mix.
+fn the_mix_in(folder: &std::path::Path) -> std::path::PathBuf {
+    let mixes: Vec<String> = files_in(folder)
+        .into_iter()
+        .filter(|name| name.ends_with(".wav"))
+        .collect();
+    let [only] = mixes.as_slice() else {
+        panic!("expected one mix in the folder, found {mixes:?}");
+    };
+    folder.join(only)
+}
+
+fn bytes_of(path: &std::path::Path) -> Vec<u8> {
+    match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) => panic!("{} could not be read: {error}", path.display()),
+    }
+}
+
+/// ⛔⛔ **CRAPP2 — A MUTED TRACK IS NOT IN THE MIX.**
+///
+/// ▶ The mix was rendered from the copy with every mute cleared — the copy
+/// that exists so a muted part's STEM is not silent. So the file a producer
+/// sends as *the mix* had every part they had muted playing in it.
+///
+/// ⚠ **Byte-for-byte against the one part left audible**: with the second part
+/// muted, the mix IS the first part through the master chain, and so is the
+/// first part's stem.
+#[test]
+fn a_muted_track_is_not_in_the_mix() {
+    let into = temp("muted-mix");
+    let mut rig = Rig::new(2);
+    let second = rig.project.tracks()[1].id;
+    let Some(channel) = rig.projection.channel_of(second) else {
+        panic!("the second track has no channel");
+    };
+    match rig.mixer.get_mut(channel) {
+        Some(strip) => strip.mute = true,
+        None => panic!("the second track has no channel to mute"),
+    }
+    rig.export(&into);
+
+    let mix = bytes_of(&the_mix_in(&into));
+    let stems = files_in(&into.join("stems"));
+    let first = bytes_of(&into.join("stems").join(&stems[0]));
+    let muted = bytes_of(&into.join("stems").join(&stems[1]));
+    assert_ne!(
+        first, muted,
+        "the fixture's two parts are identical, so this proves nothing"
+    );
+    // ⚠ Where they part, so a failure says which frame rather than "somewhere".
+    let parted = mix.iter().zip(&first).position(|(a, b)| a != b).map(|at| {
+        let near = at.saturating_sub(4)..(at + 8).min(mix.len());
+        (at, mix[near.clone()].to_vec(), first[near].to_vec())
+    });
+    let differing = mix.iter().zip(&first).filter(|(a, b)| a != b).count();
+    assert!(
+        mix == first,
+        "⛔ the mix is not the one audible part — the muted part is in the mix \
+         (first differing byte and the bytes around it in each: {parted:?}; {differing} bytes differ)"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔⛔ **IA6 — THE EXPORT IS RENDERED AT THE RATE THE PRODUCER CHOSE.**
+///
+/// ▶ `ExportSettings::sample_rate` had no reader: Settings ▸ Export offered
+/// 44.1 to 192 kHz and every file came out at whatever the interface ran at.
+#[test]
+fn the_export_is_rendered_at_the_chosen_rate() {
+    let into = temp("rate");
+    let mut rig = Rig::new(1);
+    let settings = wavelyne_app::exporting::ExportSettings {
+        sample_rate: 96_000,
+        tail_seconds: 0.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    rig.export_with(&into, &settings);
+
+    let mix = bytes_of(&the_mix_in(&into));
+    let rate = u32::from_le_bytes([mix[24], mix[25], mix[26], mix[27]]);
+    assert_eq!(
+        rate, 96_000,
+        "⛔ the producer chose 96 kHz and the file says {rate}"
+    );
+    // ⚠ And the audio is that long at that rate — one bar at 120 BPM is two
+    // seconds, and a header that lied about 48 kHz samples would be half.
+    let Some(data) = mix.windows(4).position(|window| window == b"data") else {
+        panic!("the mix has no data chunk");
+    };
+    let size = u32::from_le_bytes([mix[data + 4], mix[data + 5], mix[data + 6], mix[data + 7]]);
+    // 24-bit stereo is six bytes a frame.
+    let frames = size / 6;
+    assert!(
+        frames.abs_diff(192_000) <= 2,
+        "two seconds at 96 kHz is 192 000 frames and the mix holds {frames}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔ **IA7 — THE README DESCRIBES THE TEMPO MAP THAT WAS WRITTEN.** It said
+/// *"by tick and bar"* over a file that lists tick and seconds.
+#[test]
+fn the_readme_describes_the_tempo_map_it_wrote() {
+    let into = temp("readme-tempo");
+    let mut rig = Rig::new(1);
+    rig.export(&into);
+    let Ok(readme) = std::fs::read_to_string(into.join("README.txt")) else {
+        panic!("no README to read");
+    };
+    let Some(line) = readme.lines().find(|line| line.contains("tempo-map.txt")) else {
+        panic!("the README does not mention the tempo map");
+    };
+    assert!(
+        line.contains("seconds") && !line.contains("bar"),
+        "⛔ the README says `{line}` over a file listed by tick and seconds"
+    );
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// Every note in one exported `.mid`, as (start in seconds, key).
+fn notes_in(path: &std::path::Path) -> Vec<(f64, u8)> {
+    let midi = match wavelyne_explorer::smf::read(&bytes_of(path)) {
+        Ok(midi) => midi,
+        Err(error) => panic!("{} is not a MIDI file: {error:?}", path.display()),
+    };
+    midi.notes
+        .iter()
+        .map(|note| (note.start, note.key))
+        .collect()
+}
+
+/// ⛔⛔ **SP2 — THE MIDI FILE HOLDS WHAT THE CLIP PLAYS.**
+///
+/// ▶ `notes_of` placed a note as `start + note − offset` with a saturating
+/// subtraction, ignored the transposition and exported muted clips — so a
+/// collaborator's MIDI had the notes the producer trimmed away, BEFORE the
+/// clip, at the wrong pitch.
+#[test]
+fn a_trimmed_and_transposed_clip_exports_the_notes_it_plays() {
+    let into = temp("midi-placed");
+    let mut rig = Rig::new(1);
+    let track = rig.project.tracks()[0].id;
+    let clip = rig.project.clips_on(track)[0].id;
+    // Trim the first beat off, and move the part up a tone.
+    let trim = ops::trim_clip(&rig.project, clip, 960, 2_880, 960);
+    commit(&mut rig.project, trim, 20);
+    commit(&mut rig.project, ops::transpose_clip(clip, 2), 21);
+    rig.export(&into);
+
+    let parts = files_in(&into.join("midi"));
+    let notes = notes_in(&into.join("midi").join(&parts[0]));
+    assert_eq!(
+        notes.len(),
+        3,
+        "⛔ the trimmed-away note was exported: {notes:?}"
+    );
+    assert!(
+        notes.iter().all(|(start, _)| *start >= 0.5 - 1e-6),
+        "⛔ a note was exported before the clip starts: {notes:?}"
+    );
+    assert!(
+        notes.iter().all(|(_, key)| *key == 50),
+        "⛔ the placement's transposition was not exported: {notes:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// ⛔ **SP2 — A MUTED CLIP IS NOT IN THE MIDI**, for the reason it is not in
+/// the audio: it is silent in the session.
+#[test]
+fn a_muted_clip_is_not_exported_as_midi() {
+    let into = temp("midi-muted");
+    let mut rig = Rig::new(1);
+    let track = rig.project.tracks()[0].id;
+    let clip = rig.project.clips_on(track)[0].id;
+    commit(&mut rig.project, ops::set_clip_muted(clip, true), 20);
+    rig.export(&into);
+    let parts = files_in(&into.join("midi"));
+    let notes = notes_in(&into.join("midi").join(&parts[0]));
+    assert!(notes.is_empty(), "⛔ a muted clip was exported: {notes:?}");
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+// ── ⛔⛔ The export review, 2026-09-25 — R2's gates ───────────────────────────
+
+/// ⛔⛔ **Review item 7 — AN MP3 ABOVE 48 kHz IS WRITTEN, AT 48 kHz.**
+///
+/// ▶ IA6 made exports render at the chosen rate, and MPEG-1 Layer III stops at
+/// 48 kHz: `rusty_mp3` refuses anything above it. So an MP3 export at 96 kHz
+/// rendered the whole song and then failed at the encoder — every time, after
+/// the wait. ⚠ The header's own sampling-rate index is what a player reads, so
+/// that is what is asserted.
+#[test]
+fn an_mp3_above_48_khz_is_written_at_48_khz() {
+    let into = temp("mp3-96k");
+    let mut rig = Rig::new(1);
+    let settings = wavelyne_app::exporting::ExportSettings {
+        format: "mp3".to_owned(),
+        sample_rate: 96_000,
+        tail_seconds: 0.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    let (report, _) = rig.export_with(&into, &settings);
+    assert!(report.master, "the mix was not written");
+
+    let mixes: Vec<String> = files_in(&into)
+        .into_iter()
+        .filter(|name| name.ends_with(".mp3"))
+        .collect();
+    let [mix] = mixes.as_slice() else {
+        panic!("expected one MP3 mix in the folder, found {mixes:?}");
+    };
+    let bytes = bytes_of(&into.join(mix));
+    assert!(bytes.len() > 4, "the MP3 is empty");
+    assert_eq!(bytes[0], 0xFF, "no frame sync");
+    assert_eq!(bytes[1] & 0xE0, 0xE0, "no frame sync");
+    // Bits 4–3 of the second byte: 0b11 is MPEG-1.
+    assert_eq!((bytes[1] >> 3) & 0b11, 0b11, "not an MPEG-1 frame");
+    // Bits 3–2 of the third byte: MPEG-1's 0b01 is 48 kHz.
+    assert_eq!(
+        (bytes[2] >> 2) & 0b11,
+        0b01,
+        "⛔ the MP3's frame header does not say 48 kHz"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+}
+
+/// The left lane of a 24-bit stereo WAV, as floats.
+fn left_of_wav(bytes: &[u8]) -> Vec<f32> {
+    let Some(data) = bytes.windows(4).position(|window| window == b"data") else {
+        panic!("the file has no data chunk");
+    };
+    let start = data + 8;
+    bytes[start..]
+        .chunks_exact(6)
+        .map(|frame| {
+            let value = i32::from_le_bytes([0, frame[0], frame[1], frame[2]]) >> 8;
+            #[allow(clippy::cast_precision_loss)]
+            let sample = value as f32 / 8_388_607.0;
+            sample
+        })
+        .collect()
+}
+
+/// How often a signal crosses zero, per second of it.
+fn crossings_per_second(samples: &[f32], rate: u32) -> f64 {
+    let crossings = samples
+        .windows(2)
+        .filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0))
+        .count();
+    #[allow(clippy::cast_precision_loss)]
+    let seconds = samples.len() as f64 / f64::from(rate);
+    #[allow(clippy::cast_precision_loss)]
+    let per = crossings as f64 / seconds;
+    per
+}
+
+/// ⛔⛔ **Weak-test review — THE DEVICES RUN AT THE RATE THE EXPORT IS AT.**
+///
+/// ▶ `the_export_is_rendered_at_the_chosen_rate` checks the header and the
+/// length. A header saying 96 kHz over an instrument that still believed it was
+/// at 48 would be a file an octave up — right length, right header. ⚠ So the
+/// same part is rendered at both rates and its PITCH compared: a signal crosses
+/// zero as often per second at any rate it is correctly sampled at.
+#[test]
+fn the_instrument_plays_at_the_same_pitch_at_every_export_rate() {
+    let at_48 = temp("pitch-48");
+    let at_96 = temp("pitch-96");
+    let mut rig = Rig::new(1);
+    for (into, rate) in [(&at_48, 48_000), (&at_96, 96_000)] {
+        let settings = wavelyne_app::exporting::ExportSettings {
+            sample_rate: rate,
+            tail_seconds: 0.0,
+            ..wavelyne_app::exporting::ExportSettings::default()
+        };
+        rig.export_with(into, &settings);
+    }
+    let low = crossings_per_second(&left_of_wav(&bytes_of(&the_mix_in(&at_48))), 48_000);
+    let high = crossings_per_second(&left_of_wav(&bytes_of(&the_mix_in(&at_96))), 96_000);
+    assert!(
+        low > 50.0,
+        "the fixture is too quiet to have a pitch: {low}"
+    );
+    let ratio = high / low;
+    assert!(
+        (0.9..1.1).contains(&ratio),
+        "⛔ the 96 kHz export crosses zero {high:.0} times a second against {low:.0} at 48 kHz — \
+         the devices are not running at the rate being rendered"
+    );
+
+    let _ = std::fs::remove_dir_all(&at_48);
+    let _ = std::fs::remove_dir_all(&at_96);
+}
+
+/// ⛔⛔ **Review item 16 — DITHER REACHES A FLAC ASKED FOR AS FLOAT.**
+///
+/// ▶ FLAC stores integers, so 32-bit float is written at 24 bits — bits ARE
+/// thrown away, and the encoder dithers there when told to. ⛔ But
+/// `ExportSettings::dither_applies` asked the depth on the PICKER, said no, and
+/// the encoder was never told: the switch did nothing for that combination.
+#[test]
+fn dither_reaches_a_flac_asked_for_as_float() {
+    let plain = temp("flac-float-plain");
+    let dithered = temp("flac-float-dithered");
+    let mut rig = Rig::new(1);
+    let settings = |dither: bool| wavelyne_app::exporting::ExportSettings {
+        format: "flac".to_owned(),
+        depth: 32,
+        dither,
+        tail_seconds: 0.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    rig.export_with(&plain, &settings(false));
+    rig.export_with(&dithered, &settings(true));
+    let stem = |folder: &std::path::Path| -> Vec<u8> {
+        let stems = files_in(&folder.join("stems"));
+        let Some(first) = stems.first() else {
+            panic!("no stem in {}", folder.display());
+        };
+        bytes_of(&folder.join("stems").join(first))
+    };
+    assert_ne!(
+        stem(&plain),
+        stem(&dithered),
+        "⛔ dither was asked for on a FLAC written at 24 bits and changed nothing"
+    );
+
+    let _ = std::fs::remove_dir_all(&plain);
+    let _ = std::fs::remove_dir_all(&dithered);
+}
+
+/// ⛔⛔ **Review item 9 — A SONG TOO LONG TO EXPORT IS REFUSED BEFORE ANYTHING
+/// IS WRITTEN.**
+///
+/// ▶ The companion export made its folder and then asked the render, which
+/// refused — a producer was left an empty `*.wavelyne.export` folder and a
+/// frame count. The refusal comes first now, and it names the minutes.
+#[test]
+fn a_song_too_long_to_export_is_refused_before_anything_is_written() {
+    let into = temp("too-long");
+    let mut project = Project::new(AuthorId::nil(), "Epic", 0);
+    let track = Track::new(TrackKind::Midi, "Drone");
+    let id = track.id;
+    commit(&mut project, ops::add_track(track), 1);
+    let mut source = MidiSource::empty("Drone", 960);
+    let one = note(0, 480, 60);
+    source.notes.insert(one.id, one);
+    let source_id = source.id;
+    commit(&mut project, ops::add_midi_source(source), 2);
+    // Eleven minutes in at 120 BPM: 1 320 beats.
+    commit(
+        &mut project,
+        ops::place_pattern(id, source_id, 1_320 * 960, 960, "Far"),
+        3,
+    );
+    let mut mixer = Mixer::new();
+    let mut projection = Projection::new();
+    projection.apply(&project, &mut mixer);
+
+    let refused = companion::export(
+        &project,
+        &mixer,
+        &projection,
+        &into,
+        &wavelyne_app::exporting::ExportSettings::default(),
+        &|_| {},
+    );
+    let said = match refused {
+        Err(error) => error.to_string(),
+        Ok(report) => panic!("an eleven-minute song was exported: {report:?}"),
+    };
+    assert!(
+        said.contains("10 minutes"),
+        "the refusal does not name the cap in minutes: {said}"
+    );
+    assert!(
+        !into.exists(),
+        "⛔ the export refused AFTER making its folder — {} was left behind",
+        into.display()
+    );
+}
+
+/// ⛔⛔ **THE DITHER SWITCH, OFF, MEANS NO DITHER** — found by review item 16's
+/// per-file seed, 2026-09-25.
+///
+/// ▶ `write_stem` passed `settings.dither_applies()` — *"would dither DO
+/// anything at this depth"* — as the encoder's `dither`, and never asked
+/// `settings.dither`. So every 16- and 24-bit export was dithered whether the
+/// producer ticked the switch or not, and it defaults to OFF. ⚠ It hid because
+/// every file used the same noise: the mix and a stem of the same audio still
+/// matched byte for byte. Seeded per file, they stopped matching — and this is
+/// the gate that says why.
+#[test]
+fn the_dither_switch_off_means_no_dither() {
+    let settings = |dither: bool| wavelyne_app::exporting::ExportSettings {
+        depth: 16,
+        dither,
+        tail_seconds: 0.0,
+        ..wavelyne_app::exporting::ExportSettings::default()
+    };
+    let stem = |folder: &std::path::Path| -> Vec<u8> {
+        let stems = files_in(&folder.join("stems"));
+        let Some(first) = stems.first() else {
+            panic!("no stem in {}", folder.display());
+        };
+        bytes_of(&folder.join("stems").join(first))
+    };
+    let mut rig = Rig::new(1);
+    // ⚠ Two folders, so two paths, so — dithered — two different noises.
+    let (plain_a, plain_b) = (temp("no-dither-a"), temp("no-dither-b"));
+    rig.export_with(&plain_a, &settings(false));
+    rig.export_with(&plain_b, &settings(false));
+    assert_eq!(
+        stem(&plain_a),
+        stem(&plain_b),
+        "⛔ the dither switch was OFF and the file carries dither anyway"
+    );
+    // ⚠ And the switch ON does change the file — the negative control.
+    let (loud_a, loud_b) = (temp("dither-a"), temp("dither-b"));
+    rig.export_with(&loud_a, &settings(true));
+    rig.export_with(&loud_b, &settings(true));
+    assert_ne!(stem(&loud_a), stem(&plain_a), "dither ON changed nothing");
+
+    for folder in [plain_a, plain_b, loud_a, loud_b] {
+        let _ = std::fs::remove_dir_all(&folder);
+    }
 }

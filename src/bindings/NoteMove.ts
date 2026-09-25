@@ -11,4 +11,12 @@ note: string,
 /**
  * Where it starts now.
  */
-startTick: number, };
+startTick: number, 
+/**
+ * ⛔ **Its pitch now, when the drag was diagonal** — CRA15.
+ *
+ * ▶ A diagonal drag was `moveNotes` then `transposeNotes`: two operations,
+ * and the first press of undo left the notes at the new time on the old
+ * pitch — a state the producer never made. ⚠ `None` leaves the pitch.
+ */
+pitch?: number, };

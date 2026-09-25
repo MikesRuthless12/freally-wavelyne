@@ -32,7 +32,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useShortcuts } from '../lib/useShortcuts';
 import { IS_APPLE, SHORTCUTS } from '../lib/shortcuts';
 
-import { setCentreView, toggleCentreView, useCentreView } from './layout';
+import { setCentreView, toggleCentreView, togglePanel, useCentreView } from './layout';
 import { resetPanelsForTest, usePanels } from './panels';
 import { resetPreferencesForTest, usePreferences } from './preferences';
 
@@ -168,6 +168,43 @@ describe('the centre view', () => {
   });
 
   /**
+   * ⛔⛔ **THE CHORD FLIPS WHAT IS ON SCREEN, NOT WHAT WAS SAVED.**
+   *
+   * ▶ Found by the code review, 2026-09-24. With the rack out in its own window
+   * and `centreView` still saved as `patterns`, the centre draws the
+   * arrangement — and `Mod+2` read the SAVED view, "flipped" it to the
+   * arrangement that was already showing, and did nothing a producer could see.
+   * The press they meant was *show me the rack*, and the rack was one raise away.
+   */
+  it('⛔ Mod+2 with the rack detached raises it, on the first press', () => {
+    act(() => {
+      usePreferences.getState().update({ centreView: 'patterns' });
+      usePanels.setState({ away: { ...usePanels.getState().away, patterns: true } });
+    });
+
+    act(() => {
+      toggleCentreView();
+    });
+
+    expect(asked.find((call) => call.name === 'panel_detach')?.args).toEqual({
+      region: 'patterns',
+    });
+  });
+
+  it('⚠ Mod+2 on the rack in the centre still goes back to the arrangement', () => {
+    act(() => {
+      usePreferences.getState().update({ centreView: 'patterns' });
+    });
+
+    act(() => {
+      toggleCentreView();
+    });
+
+    expect(usePreferences.getState().centreView).toBe('arrangement');
+    expect(asked.map((call) => call.name)).not.toContain('panel_detach');
+  });
+
+  /**
    * ⛔ **The chord is not a chord nobody can read about.**
    *
    * ⚠ `locales.test.ts` proves `shortcuts.<id>` resolves in eighteen languages
@@ -179,5 +216,42 @@ describe('the centre view', () => {
     const entry = SHORTCUTS.find((shortcut) => shortcut.id === 'panel.patterns');
     expect(entry, 'panel.patterns is no longer bound to anything').toBeDefined();
     expect(entry?.chord).toBe('Mod+2');
+  });
+});
+
+/**
+ * ⛔⛔ **CRB16: A DETACHED REGION'S UNLIT BUTTON DID NOTHING.**
+ *
+ * ▶ Found by the code review, 2026-09-24. `togglePanel` reads what the producer
+ * SEES, and a region out in its own window is not seen here — so the button is
+ * unlit, and pressing it "showed" a region whose preference was already on.
+ * Nothing moved. The producer's mixer was on the other display, behind
+ * something, and the one button that names it could not bring it forward.
+ */
+describe('a detached region’s button', () => {
+  it('⛔ raises the window the region is in', () => {
+    act(() => {
+      usePanels.setState({ away: { ...usePanels.getState().away, mixer: true } });
+    });
+
+    act(() => {
+      togglePanel('mixer');
+    });
+
+    expect(asked.find((call) => call.name === 'panel_detach')?.args).toEqual({
+      region: 'mixer',
+    });
+    // ⚠ And it does not hide the region's preference on the way: the region is
+    // still wanted, just elsewhere.
+    expect(usePreferences.getState().panels.mixer).toBe(true);
+  });
+
+  it('⚠ a region in the window still toggles as before', () => {
+    act(() => {
+      togglePanel('mixer');
+    });
+
+    expect(usePreferences.getState().panels.mixer).toBe(false);
+    expect(asked.map((call) => call.name)).not.toContain('panel_detach');
   });
 });

@@ -592,9 +592,11 @@
     "clipMute": "Deze clip dempen",
     "clipUnmute": "Demping van deze clip opheffen",
     "effects": "Effecten: {{effects}}",
-    "heard": "{{count}} noten gevonden",
+    "heard_one": "{{count}} noot gevonden",
+    "heard_other": "{{count}} noten gevonden",
     "hearing": "Noten worden gezocht…",
-    "makeUnique": "Uniek maken ({{count}} plaatsingen)",
+    "makeUnique_one": "Uniek maken ({{count}} plaatsing)",
+    "makeUnique_other": "Uniek maken ({{count}} plaatsingen)",
     "menu": "Clipacties",
     "percent": "{{percent}}%",
     "reading": "Clip wordt gelezen…",
@@ -604,7 +606,8 @@
     "through": "Via {{voice}}",
     "toAudio": "Naar audio renderen",
     "toMidi": "Naar MIDI omzetten",
-    "unpitched": "{{count}} aanslagen zonder leesbare toonhoogte",
+    "unpitched_one": "{{count}} aanslag zonder leesbare toonhoogte",
+    "unpitched_other": "{{count}} aanslagen zonder leesbare toonhoogte",
     "writing": "Audio wordt opgeslagen…"
   },
   "countIn": {
@@ -672,7 +675,9 @@
     "renameGroup": "Deze groep hernoemen",
     "switchOff": "Uitschakelen",
     "switchOn": "Inschakelen",
-    "ungroup": "Groep opheffen"
+    "ungroup": "Groep opheffen",
+    "addToGroup": "Aangevinkte toevoegen",
+    "addToGroupHint": "Voegt de aangevinkte apparaten aan deze groep toe"
   },
   "editor": {
     "acrossClips_one": "Over {{count}} clip",
@@ -784,7 +789,8 @@
     "scaleLock": "Op toonsoort vergrendelen",
     "scaleLockWhy": "Elke noot die je tekent of speelt komt in de toonladder van de sessie terecht. Drumsporen worden nooit verplaatst — daar is een toonhoogte een stem.",
     "shadowSize": "{{megabytes}} MB bewaard",
-    "shadowTakes": "{{count}} schaduw-takes",
+    "shadowTakes_one": "{{count}} schaduw-take",
+    "shadowTakes_other": "{{count}} schaduw-takes",
     "silence": "Stilte maken",
     "slip": "Materiaal begint bij",
     "slipHint": "Schuift de audio in de clip zonder de clip te verplaatsen",
@@ -890,7 +896,8 @@
     },
     "writes": "Wat er wordt geschreven",
     "writesNothing": "Niets geselecteerd — een bounce zou geen bestanden schrijven.",
-    "writing": "Bestand {{file}} van {{files}} wordt geschreven"
+    "writing": "Bestand {{file}} van {{files}} wordt geschreven",
+    "rateCapped": "{{format}} gaat niet hoger dan {{rate}} Hz, dus deze export wordt op {{rate}} Hz gerenderd."
   },
   "folders": {
     "filter": "Deze map filteren",
@@ -986,17 +993,21 @@
   "history": {
     "branchFromHere": "Vanaf hier vertakken",
     "branchName": "Vertakking bij {{lamport}}",
-    "moments": "{{count}} momenten",
+    "moments_one": "{{count}} moment",
+    "moments_other": "{{count}} momenten",
     "noEngine": "Wavelyne draait zijn audio-engine niet, dus de sessie kan niet worden gelezen.",
     "nothingYet": "Er is in deze sessie nog niets gebeurd. Maak een bewerking en die verschijnt hier.",
     "reading": "Sessie wordt gelezen…",
     "returnToNow": "Terug naar nu",
     "scrub": "Door de sessie scrubben",
     "sessionRewind": "Sessie terugspoelen",
-    "undoToHere": "Tot hier ongedaan maken"
+    "undoToHere": "Tot hier ongedaan maken",
+    "branchFailed": "De vertakking is niet gemaakt: {{reason}}",
+    "undoToHereUnavailable": "Nog niet beschikbaar — Wavelyne kan nog niet ongedaan maken tot een gekozen moment. ‘Vanaf hier vertakken’ bewaart dit moment zonder iets te verliezen."
   },
   "kits": {
-    "pads": "{{count}} pads"
+    "pads_one": "{{count}} pad",
+    "pads_other": "{{count}} pads"
   },
   "language": {
     "label": "Taal"
@@ -1017,7 +1028,8 @@
     "show": "Songtekst",
     "snapshotClear": "De tekst van de geselecteerde take wissen",
     "snapshotSet": "De geselecteerde take aan deze tekst koppelen",
-    "snapshots": "{{count}} takes opgenomen op deze tekst",
+    "snapshots_one": "{{count}} take opgenomen op deze tekst",
+    "snapshots_other": "{{count}} takes opgenomen op deze tekst",
     "split": "Deze regel in lettergrepen splitsen",
     "start": "Songtekst toevoegen"
   },
@@ -1067,7 +1079,8 @@
     "radarBand": "Overlap rond {{hz}} Hz",
     "radarBehind": "De analyse liep achter; deze getallen zijn een moment oud.",
     "radarCost": "Toont welke twee tracks elkaar overlappen in dezelfde frequentieband. Kost CPU zolang het aan staat.",
-    "radarDropped": "Deze sessie heeft meer tracks dan de radar bekijkt ({{count}}). De rest wordt niet getoond.",
+    "radarDropped_one": "Deze sessie heeft meer tracks dan de radar bekijkt ({{count}}). De rest wordt niet getoond.",
+    "radarDropped_other": "Deze sessie heeft meer tracks dan de radar bekijkt ({{count}}). De rest wordt niet getoond.",
     "radarNote": "Een overlapberekening tussen de bandenergie van twee tracks. Niets hiervan is een voorspelling.",
     "radarNothing": "Niets overlapt.",
     "radarSlot": "Plek {{slot}}",
@@ -1076,7 +1089,9 @@
     "removeTrackNamed": "{{track}} verwijderen",
     "renameTrack": "{{channel}} hernoemen",
     "solo": "{{channel}} solo zetten",
-    "trackKind": "Soort"
+    "trackKind": "Soort",
+    "inputMissing": "Ingang {{number}} (niet op dit apparaat)",
+    "inputMissingHint": "Deze track luistert naar ingang {{number}}, die het geopende apparaat niet heeft. Hij neemt stilte op tot je een andere ingang kiest."
   },
   "op": {
     "addClip": "Clip toevoegen",
@@ -1141,7 +1156,8 @@
     "removeRow": "{{name}} verwijderen",
     "rename": "Hernoemen",
     "rowEmpty": "Nog niets",
-    "search": "Patronen zoeken"
+    "search": "Patronen zoeken",
+    "clipGone": "De clip die deze rij speelde is verwijderd. Kies een andere uit de lijst."
   },
   "places": {
     "audioEffects": "Audio-effecten",
@@ -1212,8 +1228,10 @@
     "recentEmpty": "Nog niets. Projecten die je opent of opslaat verschijnen hier.",
     "recentMissing": "niet meer waar het stond",
     "recoveryAccept": "Mijn werk terughalen",
-    "recoveryBody": "Wavelyne is niet netjes afgesloten. {{count}} wijzigingen aan {{name}} zijn vastgelegd en kunnen terug.",
-    "recoveryBodyUnsaved": "Wavelyne is niet netjes afgesloten. {{count}} wijzigingen uit een nooit opgeslagen sessie zijn vastgelegd en kunnen terug.",
+    "recoveryBody_one": "Wavelyne is niet netjes afgesloten. {{count}} wijziging aan {{name}} is vastgelegd en kan terug.",
+    "recoveryBody_other": "Wavelyne is niet netjes afgesloten. {{count}} wijzigingen aan {{name}} zijn vastgelegd en kunnen terug.",
+    "recoveryBodyUnsaved_one": "Wavelyne is niet netjes afgesloten. {{count}} wijziging uit een nooit opgeslagen sessie is vastgelegd en kan terug.",
+    "recoveryBodyUnsaved_other": "Wavelyne is niet netjes afgesloten. {{count}} wijzigingen uit een nooit opgeslagen sessie zijn vastgelegd en kunnen terug.",
     "recoveryDiscard": "Weggooien",
     "recoveryTitle": "Er is niet-opgeslagen werk van de vorige keer",
     "recoveryUntouched": "Je opgeslagen project is niet gewijzigd. Er wordt niets geschreven tot je opslaat.",
@@ -1248,7 +1266,6 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "De tijdlijn — elke track, clip en automatiseringsbaan in het project.",
-    "pending": "Hier nog niets — {{region}} wordt nog gebouwd.",
     "prompter": "Teleprompter",
     "prompterHint": "De tekst op leesgrootte, vast aan de afspeelkop — voor het scherm van de zanger."
   },
@@ -1386,7 +1403,23 @@
       "unknown": "De microfoon kon niet worden geopend, en de reden is er geen die deze versie kent.",
       "unsupported": "Geen enkele microfoon hier kan wat een ruimte nodig heeft."
     },
-    "you": "Jij"
+    "you": "Jij",
+    "cameraProblem": {
+      "inUse": "Een ander programma gebruikt de camera. Sluit het en probeer opnieuw.",
+      "noDevice": "Er is geen camera op deze computer gevonden.",
+      "refused": "Wavelyne kreeg geen toegang tot de camera. Sta het toe en druk opnieuw op Camera.",
+      "unavailable": "Deze versie kan helemaal geen camera bereiken. Dat ligt aan de geïnstalleerde toepassing, niet aan je computer.",
+      "unknown": "De camera kon niet worden geopend, en de reden is er geen die deze versie kent.",
+      "unsupported": "Geen enkele camera hier kan wat een ruimte nodig heeft."
+    },
+    "screenProblem": {
+      "inUse": "Je scherm kon niet worden vastgelegd. Misschien houdt een ander programma het tegen — sluit het en probeer opnieuw.",
+      "noDevice": "Er was geen scherm of venster om te delen.",
+      "refused": "Het delen van je scherm is geannuleerd of geweigerd. Sta het toe en druk opnieuw op Je scherm delen.",
+      "unavailable": "Deze versie kan helemaal geen scherm delen. Dat ligt aan de geïnstalleerde toepassing, niet aan je computer.",
+      "unknown": "Je scherm kon niet worden gedeeld, en de reden is er geen die deze versie kent.",
+      "unsupported": "Je scherm kan niet worden gedeeld in de vorm die een ruimte nodig heeft."
+    }
   },
   "sessionCard": {
     "clips_one": "{{count}} clip",
@@ -1414,7 +1447,8 @@
     "collaboration": "Samenwerking",
     "conflict": "Dat is al de sneltoets voor {{action}}.",
     "credits": "Met dank aan",
-    "creditsBuildOnly": "Nog eens {{count}} zijn alleen bouwgereedschap en komen nooit in de geïnstalleerde applicatie terecht.",
+    "creditsBuildOnly_one": "Nog eens {{count}} is alleen bouwgereedschap en komt nooit in de geïnstalleerde applicatie terecht.",
+    "creditsBuildOnly_other": "Nog eens {{count}} zijn alleen bouwgereedschap en komen nooit in de geïnstalleerde applicatie terecht.",
     "creditsFailed": "De componentenlijst kon niet worden gelezen.",
     "creditsKindAsset": "Illustraties en assets",
     "creditsKindCodec": "Audiocodecs",
@@ -1423,14 +1457,14 @@
     "creditsKindNpm": "npm-pakketten",
     "creditsKindSdk": "Plug-in-SDK’s",
     "creditsLoading": "Componentenlijst wordt gelezen…",
-    "creditsShipped": "{{count}} componenten zitten in Freally Wavelyne — allemaal gratis en met een permissieve licentie.",
+    "creditsShipped_one": "{{count}} component zit in Freally Wavelyne — gratis en met een permissieve licentie.",
+    "creditsShipped_other": "{{count}} componenten zitten in Freally Wavelyne — allemaal gratis en met een permissieve licentie.",
     "export": "Exporteren",
     "general": "Algemeen",
     "language": "Taal",
     "languageDescription": "De taal van de interface. Engels eerst, de rest alfabetisch.",
     "midi": "MIDI",
     "noBackend": "Draait niet in de app",
-    "notYet": "Hier valt nog niets in te stellen — hier komen de {{section}}-instellingen.",
     "plugins": "Plug-ins",
     "pressAKey": "Druk op een toets…",
     "privacy": "Geen account, geen telemetrie. Wavelyne maakt alleen verbinding als je erom vraagt: een ruimte die je opent, of een updatecontrole waar je om hebt gevraagd.",
@@ -1530,7 +1564,8 @@
     "resume": "Hervatten",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Het audioapparaat",
-    "xruns": "{{count}} onderbrekingen"
+    "xruns_one": "{{count}} onderbreking",
+    "xruns_other": "{{count}} onderbrekingen"
   },
   "tags": {
     "clear": "Filters wissen",
@@ -1626,12 +1661,29 @@
     "notNow": "Niet nu",
     "privacy": "Wavelyne zoekt alleen naar updates als je hieronder op de knop drukt, of bij het starten als je dat aanzet. Het vraagt één bestand op en stuurt niets over jou, deze computer of je projecten.",
     "size": "De lijst noemt {{size}} als downloadgrootte.",
-    "sizeUnknown": "De lijst noemt geen downloadgrootte."
+    "sizeUnknown": "De lijst noemt geen downloadgrootte.",
+    "installFailedTitle": "De update is niet geïnstalleerd",
+    "installFailed": "De installatie is gestopt: {{reason}}",
+    "close": "Sluiten"
   },
   "window": {
     "close": "Sluiten",
     "maximize": "Maximaliseren",
     "minimize": "Minimaliseren",
     "restore": "Vorig formaat"
+  },
+  "midi": {
+    "input": "MIDI-ingang",
+    "inputDescription": "Het keyboard of de controller die het opnameklare spoor bespeelt, net als het virtuele keyboard.",
+    "none": "Geen",
+    "missing": "{{port}} (niet aangesloten)",
+    "connected": "{{port}} is verbonden.",
+    "disconnected": "{{port}} is niet aangesloten. Het maakt vanzelf weer verbinding zodra het terug is.",
+    "failed": "{{port}} kon niet worden geopend. Misschien gebruikt een andere toepassing het.",
+    "noPorts": "Geen MIDI-ingangen gevonden. Sluit een keyboard aan en het verschijnt hier.",
+    "refresh": "Vernieuwen",
+    "activity": "Nootactiviteit",
+    "nothingArmed": "Geen spoor staat scherp, dus het keyboard kan nergens spelen. Zet een spoor scherp om het te horen.",
+    "unsaved": "Deze keuze kon niet worden opgeslagen en geldt alleen tot Wavelyne wordt gesloten."
   }
 }

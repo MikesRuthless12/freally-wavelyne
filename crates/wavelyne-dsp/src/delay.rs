@@ -19,7 +19,11 @@
 //! | Head | Taps | Error at 8 kHz | For |
 //! |---|--:|--:|---|
 //! | [`DelayLine::read`] | 6 | about −45 dB | Every tap that is not asked to null |
-//! | [`DelayLine::read_sinc`] | 32 | below −100 dB | `Comb`'s through-zero null, `Relay`'s modulation |
+//! | [`DelayLine::read_sinc`] | 32 | below −100 dB | `Relay`'s moving read |
+//!
+//! ⚠ **`Comb` is NOT on the sinc head**, whatever the build spec's row asks of
+//! it: it reads through [`DelayLine::read`], so its through-zero null is the
+//! Lagrange head's −45 dB, not the −100 dB in the table.
 //!
 //! ⚠ The 32-tap head costs about five times the arithmetic, which is why it is
 //! a second method rather than the only one: a sixteen-line FDN reading every
@@ -30,11 +34,10 @@
 //! `build-audio-midi-prompts.md` § 5: *"If the device came out narrower than the
 //! claim, the claim moves — not the other way round."*
 //!
-//! ⚠ **The sampler's per-note pitch shift is a different trade and stays
-//! linear**, deliberately, and it is written down where it lives rather than
-//! here — `docs/product-roadmap.md` TASK-078. The band-limited conversion for a
-//! sampler happens **once at load**, off the audio thread; interpolating a
-//! sixty-fourth voice at read time is a cost per voice per sample.
+//! ⚠ **The sampler's read head is not here.** It reads a slice rather than a
+//! ring, and it stretches its kernel by the read rate so a transposition is
+//! band-limited — see [`crate::sample::read_scaled`], which also says why the
+//! rate conversion happens in that head rather than once at load.
 //!
 //! ⛔ **Every line is sized at construction.** A delay time longer than the
 //! line is clamped and reported, never grown — `Vec::resize` in `process` is
@@ -113,15 +116,38 @@ impl DelayLine {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let whole = delay.floor() as usize;
         let fraction = delay - delay.floor();
+        lagrange5(&self.taps(whole), fraction + 2.0)
+    }
 
-        // Five taps centred on the read point: two before, three after.
+    /// ⛔ **[`Self::read`] at a whole-sample delay, without the kernel.**
+    ///
+    /// ▶ At a fraction of zero the Lagrange weights are exactly one on the
+    /// centre tap and a signed zero on the other five, so `read` answers the
+    /// centre tap — after thirty divides. ⚠ **This answers the same bits in
+    /// every case**, not merely the same value: the kernel's sum starts at
+    /// `+0.0`, so a `-0.0` centre tap comes back `+0.0` (hence the `+ 0.0`),
+    /// and a non-finite neighbour turns `0 · ∞` into a NaN — so when any tap is
+    /// not finite this runs the kernel after all.
+    #[must_use]
+    pub fn read_whole(&self, whole: usize) -> f64 {
+        let taps = self.taps(whole.min(self.buffer.len() - 5));
+        if taps.iter().all(|tap| tap.is_finite()) {
+            taps[2] + 0.0
+        } else {
+            lagrange5(&taps, 2.0)
+        }
+    }
+
+    /// The six samples the Lagrange kernel reads for a delay of `whole`: two
+    /// before the read point, three after.
+    fn taps(&self, whole: usize) -> [f64; 6] {
         let base = self.cursor + self.buffer.len() - whole - 1;
         let mut taps = [0.0_f64; 6];
         for (offset, tap) in taps.iter_mut().enumerate() {
             // offset 0 is one sample *newer* than the read point.
             *tap = self.buffer[(base + 2 - offset + self.buffer.len()) & self.mask];
         }
-        lagrange5(&taps, fraction + 2.0)
+        taps
     }
 
     /// ⛔ **A 32-point windowed-sinc read**, for the taps that are asked to
@@ -333,12 +359,6 @@ impl Bucket {
         self.companding = companding;
     }
 
-    /// How long the line currently is, in samples.
-    #[must_use]
-    pub fn max_delay(&self) -> f64 {
-        self.line.max_delay()
-    }
-
     /// Empty it.
     pub fn reset(&mut self) {
         self.line.reset();
@@ -360,6 +380,21 @@ impl Bucket {
     /// warble calls [`Self::set_delay`] once per block for the bandwidth and
     /// passes the modulated position here per sample.
     pub fn process(&mut self, input: f64, delay_samples: f64) -> f64 {
+        self.process_taps(input, &[(delay_samples, 1.0)])
+    }
+
+    /// ⛔⛔ **One sample in, and SEVERAL taps off the same line out** — each
+    /// `(delay_samples, gain)`, summed.
+    ///
+    /// ▶ **CRD15.** A multi-head bucket echo is one line with several taps,
+    /// and `Spool` used to call [`Self::process`] once per head — which WROTE
+    /// the line once per head, advancing it three times a sample: the "100 ms"
+    /// echo came back at a third of that. Here the line is written once and
+    /// read at every tap. ⚠ The loss, the whine, the reconstruction filters and
+    /// the compander's expansion are linear in what they are handed (or ride
+    /// one shared envelope), so they run once on the sum. The first tap is the
+    /// one the clock is set for — its delay is what the whine is pitched from.
+    pub fn process_taps(&mut self, input: f64, taps: &[(f64, f64)]) -> f64 {
         // ⛔ **The compander, in.** One detector for both halves, or the
         // expansion does not undo the compression and the device is a
         // compressor with a delay in it.
@@ -382,8 +417,15 @@ impl Bucket {
         }
         self.line.write(signal);
 
-        let delay = delay_samples.clamp(1.0, self.line.max_delay());
-        let mut out = self.loss.process(self.line.read(delay));
+        let max_delay = self.line.max_delay();
+        let delay = taps
+            .first()
+            .map_or(1.0, |(delay, _)| delay.clamp(1.0, max_delay));
+        let mut heard = 0.0;
+        for (tap, gain) in taps {
+            heard += self.line.read(tap.clamp(1.0, max_delay)) * gain;
+        }
+        let mut out = self.loss.process(heard);
 
         // ⚠ The clock's own whine, injected before the reconstruction filter so
         // that filter attenuates it — which is what actually happens.
@@ -424,6 +466,9 @@ pub struct AllPass {
     line: DelayLine,
     /// The delay, in samples.
     delay: f64,
+    /// ⚠ The same delay when it is a whole number of samples — see
+    /// [`AllPass::process`].
+    whole: Option<usize>,
     /// The coefficient, `-1.0 ..= 1.0`.
     gain: f64,
 }
@@ -434,9 +479,11 @@ impl AllPass {
     pub fn new(delay: f64, gain: f64) -> Self {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let capacity = (delay.max(1.0) as usize) + 8;
+        let delay = delay.max(0.0);
         Self {
             line: DelayLine::new(capacity),
-            delay: delay.max(0.0),
+            delay,
+            whole: Self::whole_of(delay),
             // ⚠ Clamped strictly inside the unit circle: at exactly 1.0 the
             // structure is marginally stable and rings for ever.
             gain: gain.clamp(-0.98, 0.98),
@@ -446,6 +493,7 @@ impl AllPass {
     /// Move the delay. ⚠ Clamped to what the line can hold.
     pub fn set_delay(&mut self, delay: f64) {
         self.delay = delay.clamp(0.0, self.line.max_delay());
+        self.whole = Self::whole_of(self.delay);
     }
 
     /// Move the coefficient.
@@ -459,11 +507,26 @@ impl AllPass {
     }
 
     /// One sample through.
+    ///
+    /// ⚠ **A whole-sample delay skips the Lagrange kernel** — every one of
+    /// `Relay`'s diffusers, and the reverbs' at 48 kHz. See
+    /// [`DelayLine::read_whole`], which answers what [`DelayLine::read`] would
+    /// have to the bit.
     pub fn process(&mut self, input: f64) -> f64 {
-        let delayed = self.line.read(self.delay);
+        let delayed = match self.whole {
+            Some(whole) => self.line.read_whole(whole),
+            None => self.line.read(self.delay),
+        };
         let stored = self.gain.mul_add(delayed, input);
         self.line.write(stored);
         self.gain.mul_add(-stored, delayed)
+    }
+
+    /// The delay as a whole number of samples, if it is one.
+    fn whole_of(delay: f64) -> Option<usize> {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let whole = delay as usize;
+        (delay.fract() == 0.0).then_some(whole)
     }
 }
 
@@ -520,17 +583,17 @@ impl DampedComb {
     }
 }
 
-/// ⛔ **A windowed-sinc read head** — the sampler's, at 32 points.
+/// ⛔ **A fixed-width 32-point windowed-sinc read of a slice** — and nothing
+/// in the product plays through it any more.
 ///
-/// ▶ **This is where `Flint`'s "aliasing floor at or below −96 dBFS on a 1 kHz
-/// sine transposed +24 semitones" comes from.** Linear interpolation at four
-/// times the rate puts alias products about 30 dB down; a 32-point windowed
-/// sinc puts them below the noise floor of the format.
+/// ⚠ **Test-only in practice.** Every sampler reads through
+/// [`crate::sample::read_scaled`], which stretches its kernel by the read rate;
+/// this one does not, so a fast read folds. It stays because the sampler's
+/// alias gate needs the UNSCALED head to show the scaling is what buys the
+/// figure — `the_same_head_without_the_scaling_lets_the_fold_straight_through`.
 ///
-/// ⚠ It reads a **slice**, not a ring: a sampler's source is an arena decoded
-/// once at load, and asking past either end answers silence rather than
-/// wrapping onto the other end of the sample, which is an audible tick at every
-/// loop point.
+/// ⚠ It reads a **slice**, not a ring, and asking past either end answers
+/// silence rather than wrapping onto the other end of the sample.
 #[must_use]
 pub fn sinc_read(source: &[f32], position: f64) -> f64 {
     const HALF: i64 = 16;
@@ -572,9 +635,20 @@ fn sinc(x: f64) -> f64 {
 /// ⚠ **Kaiser, not Blackman, and the difference is 25 dB.** A Blackman window
 /// over the same 32 taps measured −97.2 dB of interpolation error — close
 /// enough to look right and short of what a through-zero null needs. β = 12
-/// puts it past −120 dB for the same arithmetic, since the window is a table
-/// the compiler folds either way.
+/// puts it past −120 dB.
+///
+/// ⚠ **The window is NOT a table the compiler folds**, whatever this said
+/// before: it is evaluated per tap, a Bessel series each, on every read.
+/// Only its denominator is a constant — [`WINDOW_NORM`].
 const SINC_BETA: f64 = 12.0;
+
+/// ⛔ **The window's denominator, `I₀(β)`, solved once.**
+///
+/// ⚠ It used to be solved per TAP — a whole Bessel series thrown away
+/// thirty-two times a read. Evaluated here by the same [`bessel_i0`] the
+/// numerator uses, at compile time, so it is the value the per-tap call
+/// produced, to the bit.
+const WINDOW_NORM: f64 = bessel_i0(SINC_BETA);
 
 /// A Kaiser window of half-width `half`, centred at zero.
 fn kaiser(x: f64, half: f64) -> f64 {
@@ -586,21 +660,28 @@ fn kaiser(x: f64, half: f64) -> f64 {
     if inside <= 0.0 {
         return 0.0;
     }
-    bessel_i0(SINC_BETA * inside.sqrt()) / bessel_i0(SINC_BETA)
+    bessel_i0(SINC_BETA * inside.sqrt()) / WINDOW_NORM
 }
 
 /// The modified Bessel function of the first kind, order zero.
-fn bessel_i0(x: f64) -> f64 {
+///
+/// ⚠ `const` so [`WINDOW_NORM`] can be solved by this very function; a `while`
+/// rather than a `for` because that is what a `const fn` may loop with. ⚠ Its
+/// stopping threshold is `1e-16`, and `crate::sample`'s copy stops at `1e-17`
+/// — see the note on that module's `sinc`.
+const fn bessel_i0(x: f64) -> f64 {
     let mut sum = 1.0;
     let mut term = 1.0;
     let half = x * 0.5;
-    for k in 1..64 {
-        let k = f64::from(k);
-        term *= (half / k) * (half / k);
+    let mut k = 1;
+    while k < 64 {
+        let step = k as f64;
+        term *= (half / step) * (half / step);
         sum += term;
         if term < sum * 1e-16 {
             break;
         }
+        k += 1;
     }
     sum
 }
@@ -773,7 +854,8 @@ mod tests {
 
     #[test]
     fn the_sinc_head_reaches_the_hundred_decibels_the_null_needs() {
-        // ⛔ `Comb`'s through-zero null and `Relay`'s modulation both need this.
+        // ⛔ `Relay`'s moving read needs this. ⚠ `Comb` does not run on it —
+        // see the module header.
         let error = interpolation_error_db(8_000.0, true);
         assert!(error < -100.0, "the sinc head measured {error:.1} dBFS");
     }

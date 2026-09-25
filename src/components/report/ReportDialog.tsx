@@ -16,10 +16,10 @@
  * true.
  */
 
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, hasBackend } from '../../lib/backend';
+import { useCopyText } from '../controls/useCopyText';
 import { useModalKeys } from '../motion/useModal';
 
 /**
@@ -44,9 +44,18 @@ const ISSUES_URL = 'https://github.com/FreallyProducts/freally-wavelyne/issues/n
  */
 const URL_BUDGET = 6000;
 
+/**
+ * Which titlebar, if any, the scrim has to stop short of.
+ *
+ * ⛔ CRB17: `'app'` is the main window's bar, `'panel'` a detached panel's. A
+ * scrim with `inset: 0` covers ✕ exactly as surely as unmounting it does.
+ */
+export type BelowTitlebar = 'app' | 'panel';
+
 export function ReportDialog({
   report,
   onDismiss,
+  belowTitlebar,
 }: {
   /**
    * The composed, **redacted** report from Rust — or `null` while it is still
@@ -59,26 +68,19 @@ export function ReportDialog({
    */
   report: string | null;
   onDismiss: () => void;
+  /** ⛔ Leave this window's titlebar uncovered — see `BelowTitlebar`. */
+  belowTitlebar?: BelowTitlebar | undefined;
 }) {
   const { t } = useTranslation();
   // ⚠ The whole contract, not just `Esc`. This dialog appears **after a render
   // has already failed**, so it is the least likely surface to have been tabbed
   // through by hand — and the most costly one to be unable to leave.
   const keys = useModalKeys<HTMLDivElement>(true, onDismiss);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy: copyText } = useCopyText();
 
   const copy = () => {
     if (report === null) return;
-    void navigator.clipboard
-      .writeText(report)
-      .then(() => {
-        setCopied(true);
-      })
-      .catch(() => {
-        // ⚠ Clipboard access can be refused. Saying nothing would leave the
-        // user believing they had copied it, which is worse than the failure.
-        setCopied(false);
-      });
+    copyText(report);
   };
 
   const save = () => {
@@ -116,7 +118,11 @@ export function ReportDialog({
   };
 
   return (
-    <div className="wavelyne-modal-scrim" data-testid="report-scrim">
+    <div
+      className="wavelyne-modal-scrim"
+      data-testid="report-scrim"
+      data-below-titlebar={belowTitlebar}
+    >
       <div
         ref={keys.ref}
         role="alertdialog"

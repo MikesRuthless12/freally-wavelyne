@@ -281,3 +281,140 @@ fn a_delay_line_survives_a_block_boundary() {
         "and it arrives in the next block, still exactly {LATENCY} samples on"
     );
 }
+
+/// A ramp through one compensation line of `LATENCY` frames, and nothing else.
+fn delayed_ramp() -> Box<RenderPlan> {
+    let mut builder = GraphBuilder::new();
+    let source = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+    let delayed = builder.add_delay(source, CARRIED_LATENCY);
+    builder.add(NodeKind::Emit { channel: 0 }, &[delayed]);
+    match builder.build(FRAMES) {
+        Ok(plan) => Box::new(plan),
+        Err(error) => panic!("{error:?}"),
+    }
+}
+
+/// The compensation the two carry tests hold across a rebuild or a wrap.
+const CARRIED_LATENCY: u32 = 300;
+
+/// Input frame `n` of the ramp those tests feed: every frame its own value.
+fn ramp_at(n: usize) -> f32 {
+    #[allow(clippy::cast_precision_loss)]
+    let value = (n % 1_000) as f32 / 1_000.0 + 0.001;
+    value
+}
+
+/// ⛔ Asserts `output[n]` is `ramp_at(n − CARRIED_LATENCY)` for every frame
+/// past the first line's worth, and names the first frame that is not.
+fn assert_delayed_by_the_line(output: &[f32], what: &str) {
+    let latency = CARRIED_LATENCY as usize;
+    for (at, sample) in output.iter().enumerate().skip(latency) {
+        let want = ramp_at(at - latency);
+        assert!(
+            (sample - want).abs() < 1e-6,
+            "⛔ {what}: frame {at} played {sample}, not {want} — the compensation line was emptied"
+        );
+    }
+}
+
+/// ⛔⛔ **R1 (review item 4) — A REBUILD KEEPS WHAT THE COMPENSATION LINE WAS
+/// HOLDING.**
+///
+/// ▶ ST1 carries the running DEVICES across a plan rebuild, but not the
+/// `Delay` lines that compensate around them: every swap handed the audio
+/// thread brand-new, empty lines. A plugin with latency kept its tail and the
+/// tracks levelled against it went silent for the length of the compensation
+/// — a hole or a click on every compensated path at every rebuild, and with
+/// automation rebuilding on every change, many times a second. Export rebuilds
+/// through the same scheduler, so it had the holes too.
+#[test]
+fn a_rebuild_keeps_what_the_compensation_line_was_holding() {
+    let (scheduler, mut audio) = wavelyne_audio::schedule::channel::<RenderPlan>();
+    scheduler.publish(delayed_ramp());
+    let meters = Meters::new(1);
+    let mut collected = Vec::new();
+    for block in 0..16 {
+        if block == 7 {
+            // ⚠ The same graph, rebuilt — what a fader move or an automation
+            // pass publishes.
+            scheduler.collect();
+            scheduler.publish(delayed_ramp());
+        }
+        audio.take_pending();
+        let input: Vec<f32> = (block * FRAMES..(block + 1) * FRAMES)
+            .map(ramp_at)
+            .collect();
+        let mut output = vec![0.0_f32; FRAMES];
+        let rendered = audio.render(
+            &input,
+            1,
+            &mut output,
+            1,
+            FRAMES,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+        assert_eq!(rendered, FRAMES);
+        collected.extend_from_slice(&output);
+    }
+    assert!(scheduler.generation() >= 2, "the rebuild never took over");
+    assert_delayed_by_the_line(&collected, "across a rebuild");
+}
+
+/// ⛔⛔ **R1 — A LOOP WRAP KEEPS THE COMPENSATION; A LOCATE STILL CLEARS IT.**
+///
+/// ▶ Every span that did not start where the last one ended cleared every
+/// line — a loop wrap included. The players read straight across a wrap, and
+/// a latent plugin carries its own tail across it, so the tracks compensated
+/// against it went silent for the length of the compensation at every repeat.
+/// ⚠ A LOCATE still clears, because what the line holds is from a part of the
+/// song the producer has left.
+#[test]
+fn a_loop_wrap_keeps_the_compensation_and_a_locate_clears_it() {
+    const SPAN: u64 = 10 * 65_536;
+    let mut plan = delayed_ramp();
+    plan.set_rolling(true);
+    plan.set_loop_span(Some((0, 40)), Some((0.0, 0.5)));
+    let meters = Meters::new(1);
+    let mut collected = Vec::new();
+    let mut at = 0_u64;
+    for block in 0..12 {
+        // The fourth block wraps the four-span loop back to its start.
+        let to = if block % 4 == 3 { 0 } else { at + SPAN };
+        plan.set_span(at, to);
+        at = to;
+        let input: Vec<f32> = (block * FRAMES..(block + 1) * FRAMES)
+            .map(ramp_at)
+            .collect();
+        let mut output = vec![0.0_f32; FRAMES];
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            FRAMES,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+        collected.extend_from_slice(&output);
+    }
+    assert_delayed_by_the_line(&collected, "across a loop wrap");
+
+    // A locate: the line is emptied.
+    plan.set_span(1_000 * SPAN, 1_001 * SPAN);
+    let input: Vec<f32> = (0..FRAMES).map(|_| 0.5).collect();
+    let mut output = vec![0.0_f32; FRAMES];
+    plan.process(
+        &input,
+        1,
+        &mut output,
+        1,
+        FRAMES,
+        &meters,
+        &wavelyne_audio::taps::Taps::none(),
+    );
+    assert!(
+        output.iter().all(|sample| *sample == 0.0),
+        "a locate played the tail of where the playhead used to be"
+    );
+}

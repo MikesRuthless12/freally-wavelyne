@@ -591,9 +591,9 @@
     "clipMute": "このクリップをミュート",
     "clipUnmute": "このクリップのミュートを解除",
     "effects": "エフェクト: {{effects}}",
-    "heard": "{{count}} 個の音符が見つかりました",
+    "heard_other": "{{count}} 個の音符が見つかりました",
     "hearing": "音符を探しています…",
-    "makeUnique": "固有にする（{{count}} 箇所）",
+    "makeUnique_other": "固有にする（{{count}} 箇所）",
     "menu": "クリップの操作",
     "percent": "{{percent}}%",
     "reading": "クリップを読み込んでいます…",
@@ -603,7 +603,7 @@
     "through": "{{voice}} を通して",
     "toAudio": "オーディオにレンダリング",
     "toMidi": "MIDI に変換",
-    "unpitched": "{{count}} 個の打点は音程を読み取れませんでした",
+    "unpitched_other": "{{count}} 個の打点は音程を読み取れませんでした",
     "writing": "オーディオを保存しています…"
   },
   "countIn": {
@@ -670,7 +670,9 @@
     "renameGroup": "このグループの名前を変更",
     "switchOff": "オフにする",
     "switchOn": "オンにする",
-    "ungroup": "グループ解除"
+    "ungroup": "グループ解除",
+    "addToGroup": "チェックしたものを追加",
+    "addToGroupHint": "チェックしたデバイスをこのグループに追加します"
   },
   "editor": {
     "acrossClips_other": "{{count}} クリップ に適用",
@@ -781,7 +783,7 @@
     "scaleLock": "キーにロック",
     "scaleLockWhy": "描いた音も弾いた音もセッションのスケールに収まります。ドラムトラックは決して動きません — そこではピッチは音色です。",
     "shadowSize": "{{megabytes}} MB 保持",
-    "shadowTakes": "シャドウテイク {{count}} 件",
+    "shadowTakes_other": "シャドウテイク {{count}} 件",
     "silence": "無音にする",
     "slip": "素材の開始位置",
     "slipHint": "クリップを動かさずに中の音声をずらします",
@@ -887,7 +889,8 @@
     },
     "writes": "書き出す対象",
     "writesNothing": "何も選択されていません — ファイルは書き出されません。",
-    "writing": "{{files}} 個中 {{file}} 個目のファイルを書き出し中"
+    "writing": "{{files}} 個中 {{file}} 個目のファイルを書き出し中",
+    "rateCapped": "{{format}} は {{rate}} Hz までしか扱えないため、この書き出しは {{rate}} Hz でレンダリングされます。"
   },
   "folders": {
     "filter": "このフォルダーを絞り込む",
@@ -983,17 +986,19 @@
   "history": {
     "branchFromHere": "ここから分岐",
     "branchName": "{{lamport}} での分岐",
-    "moments": "{{count}} 件の変更",
+    "moments_other": "{{count}} 件の変更",
     "noEngine": "Wavelyne がオーディオエンジンを実行していないため、セッションを読み取れません。",
     "nothingYet": "このセッションではまだ何も起きていません。編集すると、ここに表示されます。",
     "reading": "セッションを読み込んでいます…",
     "returnToNow": "現在に戻る",
     "scrub": "セッションをスクラブ",
     "sessionRewind": "セッション巻き戻し",
-    "undoToHere": "ここまで取り消す"
+    "undoToHere": "ここまで取り消す",
+    "branchFailed": "分岐は作成されませんでした：{{reason}}",
+    "undoToHereUnavailable": "まだ使えません — Wavelyne は選んだ時点まで取り消すことがまだできません。「ここから分岐」なら、何も失わずにこの時点を残せます。"
   },
   "kits": {
-    "pads": "{{count}} パッド"
+    "pads_other": "{{count}} パッド"
   },
   "language": {
     "label": "言語"
@@ -1014,7 +1019,7 @@
     "show": "歌詞",
     "snapshotClear": "選択したテイクの歌詞を消去",
     "snapshotSet": "選択したテイクをこの歌詞に結び付ける",
-    "snapshots": "この歌詞で録った {{count}} テイク",
+    "snapshots_other": "この歌詞で録った {{count}} テイク",
     "split": "この行を音節に分割",
     "start": "歌詞を追加"
   },
@@ -1064,7 +1069,7 @@
     "radarBand": "{{hz}} Hz 付近で重なり",
     "radarBehind": "解析が遅れています。数値は少し前のものです。",
     "radarCost": "同じ周波数帯で重なっている2つのトラックを表示します。オンの間はCPUを消費します。",
-    "radarDropped": "このセッションのトラック数はレーダーの監視数（{{count}}）を超えています。残りは表示されません。",
+    "radarDropped_other": "このセッションのトラック数はレーダーの監視数（{{count}}）を超えています。残りは表示されません。",
     "radarNote": "2つのトラックの帯域エネルギーの重なりを計算したものです。予測は一切ありません。",
     "radarNothing": "重なりはありません。",
     "radarSlot": "スロット {{slot}}",
@@ -1073,7 +1078,9 @@
     "removeTrackNamed": "{{track}} を削除",
     "renameTrack": "{{channel}} の名前を変更",
     "solo": "{{channel}} をソロ",
-    "trackKind": "種類"
+    "trackKind": "種類",
+    "inputMissing": "入力 {{number}}（このデバイスにはありません）",
+    "inputMissingHint": "このトラックは入力 {{number}} を聴いていますが、開いているデバイスにはその入力がありません。別の入力を選ぶまで無音が録音されます。"
   },
   "op": {
     "addClip": "クリップ追加",
@@ -1138,7 +1145,8 @@
     "removeRow": "{{name}} を外す",
     "rename": "名前を変更",
     "rowEmpty": "まだ何もありません",
-    "search": "パターンを検索"
+    "search": "パターンを検索",
+    "clipGone": "この行が鳴らしていたクリップは削除されました。リストから別のクリップを選んでください。"
   },
   "places": {
     "audioEffects": "オーディオエフェクト",
@@ -1209,8 +1217,8 @@
     "recentEmpty": "まだ何もありません。開いたり保存したプロジェクトがここに並びます。",
     "recentMissing": "元の場所にありません",
     "recoveryAccept": "作業を復元する",
-    "recoveryBody": "Wavelyne が正常に終了しませんでした。{{name}} への変更 {{count}} 件が記録されており、復元できます。",
-    "recoveryBodyUnsaved": "Wavelyne が正常に終了しませんでした。一度も保存されていないセッションの変更 {{count}} 件が記録されており、復元できます。",
+    "recoveryBody_other": "Wavelyne が正常に終了しませんでした。{{name}} への変更 {{count}} 件が記録されており、復元できます。",
+    "recoveryBodyUnsaved_other": "Wavelyne が正常に終了しませんでした。一度も保存されていないセッションの変更 {{count}} 件が記録されており、復元できます。",
     "recoveryDiscard": "破棄",
     "recoveryTitle": "前回の未保存の作業があります",
     "recoveryUntouched": "保存済みのプロジェクトは変更されていません。保存するまで何も書き込まれません。",
@@ -1245,7 +1253,6 @@
   "regions": {
     "arrangement": "アレンジ",
     "arrangementHint": "タイムライン — プロジェクト内のすべてのトラック、クリップ、オートメーションレーン。",
-    "pending": "まだ何もありません — {{region}} は制作中です。",
     "prompter": "プロンプター",
     "prompterHint": "再生ヘッドに追従する、読める大きさの歌詞 — 歌い手の画面のために。"
   },
@@ -1383,7 +1390,23 @@
       "unknown": "マイクを開けませんでした。理由は、このビルドが知っているものではありません。",
       "unsupported": "ここにあるマイクでは、ルームに必要な条件を満たせません。"
     },
-    "you": "あなた"
+    "you": "あなた",
+    "cameraProblem": {
+      "inUse": "ほかのプログラムがカメラを使用しています。閉じてからやり直してください。",
+      "noDevice": "このコンピューターにカメラが見つかりませんでした。",
+      "refused": "Wavelyne はカメラを拒否されました。許可してからもう一度「カメラ」を押してください。",
+      "unavailable": "このビルドはカメラにまったく到達できません。お使いのコンピューターではなく、インストールされたアプリケーション側の問題です。",
+      "unknown": "カメラを開けませんでした。理由は、このビルドが知っているものではありません。",
+      "unsupported": "ここにあるカメラでは、ルームに必要な条件を満たせません。"
+    },
+    "screenProblem": {
+      "inUse": "画面をキャプチャできませんでした。ほかのプログラムが妨げている可能性があります。閉じてからやり直してください。",
+      "noDevice": "共有できる画面やウィンドウがありませんでした。",
+      "refused": "画面の共有がキャンセルされたか、拒否されました。許可してからもう一度「画面を共有」を押してください。",
+      "unavailable": "このビルドは画面をまったく共有できません。お使いのコンピューターではなく、インストールされたアプリケーション側の問題です。",
+      "unknown": "画面を共有できませんでした。理由は、このビルドが知っているものではありません。",
+      "unsupported": "ルームに必要な形で画面を共有できません。"
+    }
   },
   "sessionCard": {
     "clips_other": "{{count}} クリップ",
@@ -1409,7 +1432,7 @@
     "collaboration": "コラボレーション",
     "conflict": "それはすでに {{action}} のショートカットです。",
     "credits": "クレジット",
-    "creditsBuildOnly": "さらに {{count}} 個はビルド専用のツールで、インストールされたアプリには入りません。",
+    "creditsBuildOnly_other": "さらに {{count}} 個はビルド専用のツールで、インストールされたアプリには入りません。",
     "creditsFailed": "コンポーネント一覧を読み込めませんでした。",
     "creditsKindAsset": "アートワークとアセット",
     "creditsKindCodec": "オーディオコーデック",
@@ -1418,14 +1441,13 @@
     "creditsKindNpm": "npm パッケージ",
     "creditsKindSdk": "プラグイン SDK",
     "creditsLoading": "コンポーネント一覧を読み込み中…",
-    "creditsShipped": "{{count}} 個のコンポーネントが Freally Wavelyne に含まれています。すべて無料で寛容なライセンスです。",
+    "creditsShipped_other": "{{count}} 個のコンポーネントが Freally Wavelyne に含まれています。すべて無料で寛容なライセンスです。",
     "export": "書き出し",
     "general": "一般",
     "language": "言語",
     "languageDescription": "インターフェースの言語。英語が先、残りはアルファベット順。",
     "midi": "MIDI",
     "noBackend": "アプリ内で実行していません",
-    "notYet": "ここにはまだ設定はありません — {{section}} の設定はここに入ります。",
     "plugins": "プラグイン",
     "pressAKey": "キーを押してください…",
     "privacy": "アカウントなし、テレメトリなし。Wavelyne が接続するのは、あなたが求めたときだけです — あなたが開いたルーム、またはあなたが求めたアップデートの確認。",
@@ -1525,7 +1547,7 @@
     "resume": "再開",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "オーディオデバイス",
-    "xruns": "ドロップアウト {{count}}"
+    "xruns_other": "ドロップアウト {{count}}"
   },
   "tags": {
     "clear": "フィルターをクリア",
@@ -1619,12 +1641,29 @@
     "notNow": "後で",
     "privacy": "Wavelyne は下のボタンを押したとき、または起動時の確認を有効にしたときにだけアップデートを探します。ファイルを 1 つ要求するだけで、あなた・このコンピューター・プロジェクトについては何も送りません。",
     "size": "一覧によるとダウンロードは {{size}} です。",
-    "sizeUnknown": "一覧にダウンロードのサイズは書かれていません。"
+    "sizeUnknown": "一覧にダウンロードのサイズは書かれていません。",
+    "installFailedTitle": "アップデートをインストールできませんでした",
+    "installFailed": "インストールが止まりました: {{reason}}",
+    "close": "閉じる"
   },
   "window": {
     "close": "閉じる",
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "元のサイズに戻す"
+  },
+  "midi": {
+    "input": "MIDI 入力",
+    "inputDescription": "録音待機のトラックを演奏するキーボードやコントローラーです。バーチャルキーボードと同じように鳴ります。",
+    "none": "なし",
+    "missing": "{{port}}（未接続）",
+    "connected": "{{port}} に接続しています。",
+    "disconnected": "{{port}} が接続されていません。再び接続すると自動的につながります。",
+    "failed": "{{port}} を開けませんでした。別のアプリケーションが使用している可能性があります。",
+    "noPorts": "MIDI 入力が見つかりません。キーボードを接続すると、ここに表示されます。",
+    "refresh": "更新",
+    "activity": "ノートの動き",
+    "nothingArmed": "録音待機のトラックがないため、キーボードの音を鳴らす場所がありません。トラックを録音待機にすると聞こえます。",
+    "unsaved": "この選択を保存できなかったため、Wavelyne を閉じるまでの間だけ有効です。"
   }
 }

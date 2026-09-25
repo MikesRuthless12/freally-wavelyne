@@ -91,7 +91,7 @@
 //!
 //! ## ⛔ What every row has to survive
 //!
-//! `plugin/src/synth/pack.rs` renders every instrument × every variation in every
+//! `library/src/slot.rs` renders every instrument × every variation in every
 //! genre. Mike's instruction was that **no expansion instrument may sound like one
 //! he has already authored, or like one in another pack** — and that is not a new
 //! gate. It is exactly what `sweep(genre)` already asserts, over all 1648

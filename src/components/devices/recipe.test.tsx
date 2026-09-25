@@ -18,6 +18,9 @@ import { DeviceRecipe } from './DeviceRecipe';
 
 const LINE = 'wavelyne:1:hilt:MTAwLDAuNw';
 
+/** The device's line, as the rack would fetch it. */
+const loadLine = (): Promise<string | undefined> => Promise.resolve(LINE);
+
 function preview(overrides: Partial<RecipePreview> = {}): RecipePreview {
   return {
     typeId: 'hilt',
@@ -33,9 +36,21 @@ function preview(overrides: Partial<RecipePreview> = {}): RecipePreview {
 
 describe('the recipe control', () => {
   it('shows the device its own line, selectable', async () => {
-    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    render(<DeviceRecipe load={loadLine} onPreview={vi.fn()} onApply={vi.fn()} />);
     await userEvent.click(screen.getByTestId('device-recipe-open'));
-    expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE);
+    await waitFor(() => expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE));
+  });
+
+  it('⛔ asks for the line only once it is opened', async () => {
+    // ▶ The rack used to ask `device_recipe` on every reply to a knob move,
+    // whether or not anybody had the recipe open — and nobody has, until they
+    // press it.
+    const load = vi.fn(loadLine);
+    render(<DeviceRecipe load={load} onPreview={vi.fn()} onApply={vi.fn()} />);
+    expect(load).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await waitFor(() => expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE));
+    expect(load).toHaveBeenCalled();
   });
 
   it('applies nothing until the preview has been read', async () => {
@@ -45,7 +60,7 @@ describe('the recipe control', () => {
     const onApply = vi.fn();
     render(
       <DeviceRecipe
-        recipe={LINE}
+        load={loadLine}
         onPreview={vi.fn().mockResolvedValue(preview())}
         onApply={onApply}
       />,
@@ -65,7 +80,7 @@ describe('the recipe control', () => {
   it('lists what moves and leaves out what does not', async () => {
     render(
       <DeviceRecipe
-        recipe={LINE}
+        load={loadLine}
         onPreview={vi.fn().mockResolvedValue(preview())}
         onApply={vi.fn()}
       />,
@@ -87,7 +102,11 @@ describe('the recipe control', () => {
     // the line again.
     const said = 'that recipe sets Low Cut to 90000, and it goes from 20 to 2000';
     render(
-      <DeviceRecipe recipe={LINE} onPreview={vi.fn().mockResolvedValue(said)} onApply={vi.fn()} />,
+      <DeviceRecipe
+        load={loadLine}
+        onPreview={vi.fn().mockResolvedValue(said)}
+        onApply={vi.fn()}
+      />,
     );
     await userEvent.click(screen.getByTestId('device-recipe-open'));
     await userEvent.type(screen.getByTestId('device-recipe-input'), 'wavelyne:1:hilt:bad');
@@ -102,7 +121,7 @@ describe('the recipe control', () => {
     // button is under them, and what would be applied is something else.
     render(
       <DeviceRecipe
-        recipe={LINE}
+        load={loadLine}
         onPreview={vi.fn().mockResolvedValue(preview())}
         onApply={vi.fn()}
       />,
@@ -120,7 +139,7 @@ describe('the recipe control', () => {
     // does not match what it was dropped on is a thing to offer, not an error.
     render(
       <DeviceRecipe
-        recipe={LINE}
+        load={loadLine}
         onPreview={vi.fn().mockResolvedValue(preview({ matches: false, name: 'Temper' }))}
         onApply={vi.fn()}
       />,
@@ -138,7 +157,7 @@ describe('the recipe control', () => {
   it('says nothing would change rather than offering to change nothing', async () => {
     render(
       <DeviceRecipe
-        recipe={LINE}
+        load={loadLine}
         onPreview={vi
           .fn()
           .mockResolvedValue(
@@ -162,7 +181,7 @@ describe('the recipe control', () => {
     // change it.
     const readText = vi.fn();
     Object.assign(navigator, { clipboard: { readText, writeText: vi.fn() } });
-    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    render(<DeviceRecipe load={loadLine} onPreview={vi.fn()} onApply={vi.fn()} />);
     await userEvent.click(screen.getByTestId('device-recipe-open'));
     await userEvent.type(screen.getByTestId('device-recipe-input'), LINE);
     expect(readText).not.toHaveBeenCalled();
@@ -175,8 +194,9 @@ describe('the recipe control', () => {
     Object.assign(navigator, {
       clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
     });
-    render(<DeviceRecipe recipe={LINE} onPreview={vi.fn()} onApply={vi.fn()} />);
+    render(<DeviceRecipe load={loadLine} onPreview={vi.fn()} onApply={vi.fn()} />);
     await userEvent.click(screen.getByTestId('device-recipe-open'));
+    await waitFor(() => expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE));
     await userEvent.click(screen.getByTestId('device-recipe-copy'));
     expect(screen.getByTestId('device-recipe-line')).toHaveValue(LINE);
   });

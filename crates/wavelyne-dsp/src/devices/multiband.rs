@@ -217,8 +217,6 @@ struct BandSettings {
     down: f64,
     /// Upward ratio.
     up: f64,
-    /// The band's own trim, linear.
-    gain: f64,
     /// Whether it is heard at all.
     audible: bool,
 }
@@ -253,9 +251,9 @@ impl Strata {
             params: Params::new(spec),
             channels: [StrataChannel::default(), StrataChannel::default()],
             followers: [Follower::new(Detection::Rms, 0.01, 0.15, 48_000.0); BANDS],
-            gains: [Smoothed::new(1.0, 4.0); BANDS],
-            output: Smoothed::new(1.0, 4.0),
-            mix: Smoothed::new(1.0, 4.0),
+            gains: [Smoothed::glide(1.0); BANDS],
+            output: Smoothed::glide(1.0),
+            mix: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
             corners: [120.0, 800.0, 5_000.0],
             sample_rate: 48_000.0,
@@ -286,7 +284,6 @@ impl Strata {
             threshold: 0.0,
             down: 1.0,
             up: 1.0,
-            gain: 1.0,
             audible: true,
         }; BANDS];
         for (index, slot) in settings.iter_mut().enumerate() {
@@ -297,7 +294,6 @@ impl Strata {
                 threshold: self.params.get(base + band::THRESHOLD),
                 down: self.params.get(base + band::RATIO_DOWN),
                 up: self.params.get(base + band::RATIO_UP),
-                gain: self.gains[index].advance(),
                 // ⚠ Written against all three names rather than "not muted",
                 // so the three states are visibly exhaustive and a fourth
                 // added later cannot fall silently into the wrong one.
@@ -357,12 +353,23 @@ impl StockDevice for Strata {
                 self.params.get(base + band::RELEASE) / 1_000.0,
                 sample_rate,
             );
-            self.gains[index].jump(level::from_db(self.params.get(base + band::GAIN)));
+            self.gains[index].prepare(sample_rate);
+        }
+        self.output.prepare(sample_rate);
+        self.mix.prepare(sample_rate);
+        self.settle();
+        self.last_reduction_db = 0.0;
+    }
+
+    fn settle(&mut self) {
+        for (index, gain) in self.gains.iter_mut().enumerate() {
+            gain.jump(level::from_db(
+                self.params.get(band_base(index) + band::GAIN),
+            ));
         }
         self.output
             .jump(level::from_db(self.params.get(strata::OUTPUT)));
         self.mix.jump(self.params.get(strata::MIX) / 100.0);
-        self.last_reduction_db = 0.0;
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -402,13 +409,18 @@ impl StockDevice for Strata {
         self.output
             .set(level::from_db(self.params.get(strata::OUTPUT)));
         self.mix.set(self.params.get(strata::MIX) / 100.0);
-        let output = self.output.advance();
-        let mix = self.mix.advance();
 
         let mut deepest = 0.0_f64;
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let output = self.output.advance();
+            let mix = self.mix.advance();
+            let mut band_gains = [1.0_f64; BANDS];
+            for (slot, glide) in band_gains.iter_mut().zip(self.gains.iter_mut()) {
+                *slot = glide.advance();
+            }
             let bands = [
                 self.channels[0].split(left[index]),
                 self.channels[1].split(right[index]),
@@ -434,7 +446,8 @@ impl StockDevice for Strata {
                 if !setting.audible {
                     continue;
                 }
-                let gain = level::from_db(gain_db) * setting.gain;
+                // ⚠ The band's own trim, gliding per sample (CRD16).
+                let gain = level::from_db(gain_db) * band_gains[which];
                 for channel in 0..CHANNELS {
                     wet[channel] += bands[channel][which] * gain;
                 }

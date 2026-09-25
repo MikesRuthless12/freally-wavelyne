@@ -16,7 +16,7 @@ scope:
 
 | Surface | Why it matters |
 |---|---|
-| **`.wavelyne` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it |
+| **`.wavelyne` project files** | Arrive by download, by message, from a collaborator. ⚠ **Built and in scope from `v0.2.0`.** The reader never allocates from a length that came out of the file — it parses into slices of the bytes it was given — and every span is checked with `checked_add` against the real file length before anything reads it. ⛔ **And every value is checked once it is parsed, not only every length.** From 2026-09-25 an opened file — and a peer's snapshot, which is the same container — goes through the checks a local edit does: damage that cannot be repaired is refused by name, an out-of-range number is clamped rather than handed to the audio thread, a list out of order is sorted, and you are shown every change that was made. ⚠ Before that, a file carrying an automation value of 1000 played it at +60 dB, and a gain of 1000 dB became infinity on the audio thread |
 | **The crash-recovery journal** | A sidecar on disk beside your projects, so it is untrusted for the same reasons. ⚠ A journal that ends mid-record is *expected* rather than corrupt: that is what a crash looks like |
 | **Files DROPPED on the window** | ⚠ **In scope from `v0.4.0`.** The operating system hands Wavelyne the paths; the page is told only the file NAMES and what kind they are, and asks for the import by a track and a tick. ⛔ **No path ever crosses from the webview** — the rule `no_command_opens_a_path_from_the_page.rs` enforces, met by giving the drop command no path parameter at all. A dropped file is then read by the same bounded readers below |
 | **Audio files you import** | ⚠ **In scope from `v0.2.0`.** A `.wav` dragged in or picked from a folder was written by somebody else's software, and every length in its header is their number. ⛔ The reader never allocates from one: it walks the file in a fixed buffer, refuses a chunk that claims more bytes than the file holds, and errors rather than panicking on every shape a corrupt file can take. A `data` chunk that runs past the end is **clamped** rather than refused, because that is what an interrupted recording looks like and the audio that is there is still worth having |
@@ -25,8 +25,8 @@ scope:
 | **Recipe strings** | Pasted from Discord by design. ⚠ **In scope from Phase 7.** The line's length is checked **before anything is allocated**; the base64 is decoded into a buffer bounded by that check; an unknown device is refused **by name** rather than guessed at; and every value is checked against its own control's range and **refused rather than clamped**, because a clamp turns a corrupted line into a device that looks right and sounds wrong. ⛔ A `NaN` parses as a number and is refused too — one that reached a filter's state would silence the track for the rest of the session with nothing on the panel to say why. A recipe carries only numbers, so there is structurally nowhere to put a path, a sample or anything else from the sender's machine |
 | **Chain preset files** | ⚠ **In scope from Phase 7.** A whole rack, saved to a file and shared — so it arrives the same ways a project does. It is the **same container as `.wavelyne`** and inherits every rule this table's first row describes, plus its own: the device count is checked against the chain limit before anything is reserved for it, a version from a newer Wavelyne is refused by name, and a preset can never set a device's **latency** — that is what a device reports when it loads, and a file that could set it would let a stranger's preset misalign every track in your project |
 | **Room codes** | Pasted from anywhere. ⚠ **In scope from Phase 9.** A room code is a **compressed** string from a stranger in a chat window, which makes it the one untrusted input in this product where the decoder itself is the risk. ⛔ It is parsed **in a process of its own** — `wavelyne-room` — so a code that kills that decoder is a reconnect rather than your unsaved session. The length it claims to expand to is refused against a **64 KiB** ceiling **while it is still compressed**, and the decompressor is *also* given that limit, because the first number is one the sender chose. A code from a newer Wavelyne is refused **by name** rather than expanded and misread, and a checksum tells a half-copied code from a damaged one so you are told which |
-| **Peer messages** | Sent by another person over the internet, in real time. ⚠ **In scope from Phase 9.** ⛔⛔ **This is the most reachable untrusted parser in the product** — not because it is the most complex, but because a room relays: once three people are connected, a peer can put bytes in front of *your* parser without you ever having agreed to hear from them, because the host forwards on their behalf. ▶ So an envelope is parsed **in `wavelyne-room`**, the same process a room code is, and for the same reason. Its length is refused before it is split, the body before it is copied, and every peer id must be exactly sixteen lowercase hex characters. ⛔ A `hello` cannot be a `bye`, an `offer` cannot be sprayed at the whole room, and an envelope addressed to somebody this machine does not hold is **dropped rather than forwarded** — a relay that guessed would be an amplifier. ⛔ **Three malformed messages and the peer is disconnected**, and that counts a refusal at either layer: a bad envelope and a bad *operation* land in the same counter |
-| **Project operations from a peer** | ⚠ **In scope from Phase 9.** An operation is what actually changes your song, so a peer's is the one untrusted input that reaches the project model. ⛔ It is bounded at 256 KiB **before** the JSON parser is handed it, bounded again at 1,024 edits, and refused outright if it claims to come from **you** — accepting that would put a stranger's edit on your undo stack, so `Ctrl+Z` would take back a change you never made. ⚠ Applying it cannot corrupt the model: it goes through the same all-or-nothing `Project::apply` your own gestures do, and last-writer-wins decides conflicts by a total order both machines compute without talking |
+| **Peer messages** | Sent by another person over the internet, in real time. ⚠ **In scope from Phase 9.** ⛔⛔ **This is the most reachable untrusted parser in the product** — not because it is the most complex, but because a room relays: once three people are connected, a peer can put bytes in front of *your* parser without you ever having agreed to hear from them, because the host forwards on their behalf. ▶ So an envelope is parsed **in `wavelyne-room`**, the same process a room code is, and for the same reason. Its length is refused before it is split, the body before it is copied, and every peer id must be exactly sixteen lowercase hex characters. ⛔ A `hello` cannot be a `bye`, an `offer` cannot be sprayed at the whole room, and an envelope addressed to somebody this machine does not hold is **dropped rather than forwarded** — a relay that guessed would be an amplifier. ⛔ **A relayed `offer` or `answer` in the name of a peer this machine already holds is refused as forged**, in `wavelyne-room` and again in the page: that peer has a link of its own to speak on, so an offer in its name handed over by somebody else would give its seat to whoever relayed it. ⚠ Found by the security review of 2026-09-24 and fixed the next day. ⛔ **Three malformed messages and the peer is disconnected**, and that counts a refusal at either layer: a bad envelope and a bad *operation* land in the same counter |
+| **Project operations from a peer** | ⚠ **In scope from Phase 9.** An operation is what actually changes your song, so a peer's is the one untrusted input that reaches the project model. ⛔ It is bounded at 256 KiB **before** the JSON parser is handed it, bounded again at 1,024 edits, and refused outright if it claims to come from **you** — accepting that would put a stranger's edit on your undo stack, so `Ctrl+Z` would take back a change you never made. ⚠ Applying it cannot corrupt the model: it goes through the same all-or-nothing `Project::apply` your own gestures do, and last-writer-wins decides conflicts by a total order both machines compute without talking. ⛔⛔ **And it is stripped on the way in, exactly as every edit is on the way out:** a file path, the embedded and recorded flags, and a plugin's state blob are removed before it is applied. ⚠ Until 2026-09-25 only a whole snapshot was stripped on arrival, so a single live edit could name a file on your machine for Wavelyne to open |
 | **The command line** | ⚠ **In scope from `v0.2.0`.** Double-clicking a `.wavelyne` hands Wavelyne a path, and so does anything else that can launch a process. ⛔ It is accepted the same way a picker's result is — the operating system launching Wavelyne with a path *is* somebody choosing that file — and the path is then recorded, so the rule below about paths from the interface still holds. Anything that is not an existing file with the right extension is ignored rather than guessed at |
 
 Also in scope: the shared File Explorer's path handling, the plugin sandbox
@@ -102,6 +102,28 @@ refused. ⚠ A source-level gate holds it — a command that takes a path and
 reaches the disk must consult that record, and it is enforced by the call being
 there rather than by a list saying it should be.
 
+⛔⛔ **A path is read only if it names a file on this machine, and that is
+checked before anything touches the disk.** A project file, a peer and the page
+can all carry a path. Every reader of one checks first that it is an absolute
+path on a local drive, **before** any `canonicalize`, `metadata`, `exists` or
+open: the waveform cache, playback, the editors, clip conversion, the preview's
+roots, and the code that sends and receives takes in a room. ▶ On Windows each
+of those calls, given `\\server\share\x.wav`, is a network request that the
+operating system authenticates on its own — handing the server your login's
+NetNTLMv2 exchange — so a check made afterwards is made too late. UNC paths,
+the device namespace (`\\.\`, `\\?\`) and verbatim UNC paths are refused, and
+so is a relative path. ⚠ **Found by the security review of 2026-09-24:** a
+project file or a peer's edit could make hosting a room, or reading a take, do
+exactly that. The one exception is a folder you picked yourself in the native
+dialog: a sample library on a network share that you chose still browses, and
+nothing outside it is even resolved.
+
+⚠ **What that does not cover, said plainly:** on macOS and Linux the rule is
+*absolute*, so a network filesystem mounted into the tree (an automounted
+`/net/<host>/` path, for instance) looks like any other folder. And a local
+symbolic link or junction that points at a share is followed like any other
+link.
+
 ⚠ **A save writes beside your project, never through something already there.**
 The temporary file carries a random name and is created with `O_EXCL`, so a
 symbolic link planted where it would go is refused rather than followed — which
@@ -158,6 +180,32 @@ somebody else can write to.
   **neither half of that pair may change** — a connection cannot rename itself,
   and a fresh connection cannot claim somebody Wavelyne is already hearing from.
 
+  ▶ **Each peer also introduces its author directly, over its own connection,
+  when a link opens** — which is what lets a battle seat somebody before they
+  have made an edit. That introduction gets exactly the trust of a first
+  operation and no more: it binds the connection once, never renames it, and
+  cannot claim an identity another connection already holds. ⚠ Its message kind
+  is never relayed, so the room process refuses one that arrives from anybody
+  but the peer it names.
+
+  ⚠ **Corrected 2026-09-25: *"a fresh connection cannot claim somebody
+  Wavelyne is already hearing from"* was not fully true until then.** A relayed connection offer in the name of a
+  member this machine already held was answered, and the new connection
+  replaced the member's real one — so whoever relayed it *became* that member,
+  split-sheet credits, handed-over tracks and battle bars included. Such an
+  offer is now refused as forged, in the page and in `wavelyne-room`, and the
+  page will not replace a link it already holds.
+
+  ⛔ **An operation's id is its author's, and nobody else's** (2026-09-25). A
+  peer who reuses the id of an operation somebody else already made is refused
+  and takes a strike. ⚠ Until then an id was believed whoever sent it, so a peer
+  could reuse the id of *your* last edit, and your next `Ctrl+Z` would take back
+  *their* change while yours became impossible to undo.
+
+  ▶ **Rejoining is not an attack.** A producer whose old connection has not been
+  released yet, and who reconnects on a new one, is held rather than struck, and
+  is bound to their identity the moment the old connection goes.
+
   ⚠ **What that does not cover, said plainly rather than discovered later:** an
   identity Wavelyne has **never seen** is believed the first time it speaks. With no
   accounts there is nothing better available, and pretending otherwise would be
@@ -195,6 +243,12 @@ somebody else can write to.
   projects drift apart **silently**, which is the one failure this design exists
   to prevent. ⚠ So stalling the clock buys nothing, and there is no turn to
   claim or refuse to yield.
+
+  ⛔ **Anybody in the room may end a battle, and a battle is never saved into
+  the project file** (2026-09-25). Ending one only lifts restrictions, so there
+  is nothing to protect by refusing it. ⚠ Until then only the host could end
+  it, and it was saved, so a host who simply closed the window left every copy
+  of that project fencing every other producer's bars in every later room.
 
 - ⛔⛔ **Your camera and microphone are off until you press something, and
   Wavelyne refuses them by default** — new in Phase 9.5.
@@ -299,6 +353,22 @@ somebody else can write to.
 - **Every downloaded executable in CI is pinned to a release *and* checked
   against a SHA256.** A tag can be moved and a release asset can be replaced in
   place; a checksum cannot.
+- ⛔ **A pull request from a fork never runs on the self-hosted build
+  machine.** The Windows gates run on the owner's own computer, which also
+  holds the updater's signing key, and a fork's `package.json`, `build.rs` or
+  scripts would otherwise execute there. From 2026-09-25 that job is skipped for
+  any pull request whose branch does not live in this repository; pushes, tags
+  and manual runs are the owner's own.
+- ⚠ **Every `unsafe` in the workspace is on a list, and a test checks the list
+  against the tree.** The list is the comment beside `unsafe_code` in
+  `Cargo.toml`, and `the_unsafe_registry_is_complete` fails when a site is
+  missing from it. Each site crosses a boundary Rust cannot see across — the
+  audio thread, a C ABI or the operating system — and a new one is the owner's
+  decision, not an edit. ▶ The newest, approved on 2026-09-24:
+  `crates/wavelyne-audio/src/denormal.rs`, which turns on flush-to-zero and
+  denormals-are-zero on the threads that render audio. It is one read and one
+  write of a floating-point control register (MXCSR on x86, FPCR on ARM), which
+  Rust has no safe way to reach.
 - ⚠ **One thing that claim does *not* cover, said here rather than left to be
   discovered:** the Windows installer uses Tauri's `downloadBootstrapper` mode,
   so on a machine without the Edge WebView2 runtime it downloads Microsoft's

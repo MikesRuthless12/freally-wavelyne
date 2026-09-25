@@ -35,6 +35,13 @@ import { onSnapshot } from '../../state/meters';
 export interface Lit {
   readonly line: number;
   readonly syllable: number;
+  /**
+   * ⛔ **The last line whose start the playhead has passed**, or `-1` before the
+   * first. Equal to `line` inside a line; in a gap between two, the one just
+   * sung. ⚠ Where the prompter's column SITS, never what it lights — see
+   * `PrompterView`'s `anchor`.
+   */
+  readonly passed: number;
 }
 
 /**
@@ -50,14 +57,20 @@ export interface Lit {
  */
 export function litAt(lines: readonly LyricLine[], tick: number): Lit {
   let line = -1;
+  // ⛔⛔ **The line just sung, for the gaps.** ▶ `line` is `-1` between two lines
+  // — correctly, nothing is being sung — and the stage used to position itself
+  // at `Math.max(-1, 0)`: every instrumental break threw the prompter back to
+  // the FIRST line of the song. ⚠ The seam keeps the sheet sorted by start, so
+  // the last line starting at or before the tick is the one just sung; `line`
+  // keeps its old rule exactly — the FIRST line containing the tick.
+  let passed = -1;
   for (let index = 0; index < lines.length; index += 1) {
     const found = lines[index];
-    if (found !== undefined && tick >= found.startTick && tick < found.endTick) {
-      line = index;
-      break;
-    }
+    if (found === undefined || found.startTick > tick) continue;
+    passed = index;
+    if (line < 0 && tick < found.endTick) line = index;
   }
-  if (line < 0) return { line: -1, syllable: -1 };
+  if (line < 0) return { line: -1, syllable: -1, passed };
   const syllables = lines[line]?.syllables ?? [];
   let syllable = -1;
   for (let index = 0; index < syllables.length; index += 1) {
@@ -66,7 +79,7 @@ export function litAt(lines: readonly LyricLine[], tick: number): Lit {
     if ((syllables[index]?.tick ?? 0) <= tick) syllable = index;
     else break;
   }
-  return { line, syllable };
+  return { line, syllable, passed };
 }
 
 /**
@@ -78,7 +91,7 @@ export function litAt(lines: readonly LyricLine[], tick: number): Lit {
  * keystroke in the line editor.
  */
 export function useLit(lines: readonly LyricLine[]): Lit {
-  const [lit, setLit] = useState<Lit>({ line: -1, syllable: -1 });
+  const [lit, setLit] = useState<Lit>({ line: -1, syllable: -1, passed: -1 });
   const held = useRef<readonly LyricLine[]>(lines);
   held.current = lines;
 
@@ -93,7 +106,9 @@ export function useLit(lines: readonly LyricLine[]): Lit {
       // would re-render sixty times a second with the transport stopped, because
       // `decodeSnapshot` builds a fresh `transport` on every read and
       // `Object.is` never matches.
-      setLit((was) => (was.line === at.line && was.syllable === at.syllable ? was : at));
+      setLit((was) =>
+        was.line === at.line && was.syllable === at.syllable && was.passed === at.passed ? was : at,
+      );
     });
   }, []);
 

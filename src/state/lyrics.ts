@@ -21,10 +21,9 @@ import { create } from 'zustand';
 
 import type { LyricEdit } from '../bindings/LyricEdit';
 import type { LyricView } from '../bindings/LyricView';
-import type { SeamState } from '../bindings/SeamState';
-import { callBackend, callBackendResult } from '../lib/backend';
+import { callBackend } from '../lib/backend';
 
-import { absorb } from './seam';
+import { commitSeam } from './commit';
 
 /** What the lane draws. */
 interface LyricStore {
@@ -74,21 +73,16 @@ export async function refreshLyrics(track: string | null): Promise<void> {
  * carry the sheet — see the module note.
  */
 export async function editLyrics(track: string, edit: LyricEdit): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState>('lyrics_edit', { track, edit });
-  if (error !== undefined) {
-    useLyrics.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
   // ⛔⛔ **THE REFUSAL IS CLEARED ON SUCCESS, AND IT WAS NOT.**
   //
   // ▶ Every sibling store does this and this one did not, so a refused lyric
   // edit stayed on screen through every later edit that worked — a sentence
   // about something that is no longer true, sitting under a lane that has since
   // changed. ⚠ `mixer` and `arrangement` escape the same omission only because
-  // `seam.ts` happens to clear those two specific stores; nothing clears this one.
-  useLyrics.setState({ problem: undefined });
-  absorb(value);
+  // `seam.ts` happens to clear those two specific stores; nothing clears this one
+  // but `commitSeam`, which hands `refuse` an `undefined` on success.
+  const landed = await commitSeam('lyrics_edit', { track, edit }, refuseLyrics);
+  if (!landed) return false;
   await refreshLyrics(track);
   return true;
 }
@@ -108,21 +102,23 @@ export async function importLyrics(
   fromTick: number,
   toTick: number,
 ): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState | null>('lyrics_import', {
-    track,
-    fromTick,
-    toTick,
-  });
-  if (error !== undefined) {
-    useLyrics.setState({ problem: error });
-    return false;
-  }
-  // ⚠ `null` is the producer cancelling the dialog, which is not a failure and
-  // must not draw one.
-  if (value === undefined || value === null) return false;
-  absorb(value);
+  // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This never
+  // cleared `problem` when an import worked, so the sentence about a `.lrc` it
+  // could not read sat under the words it just had. ⚠ `null` is the producer
+  // cancelling the dialog, which is not a failure and must not draw one —
+  // `commitSeam` answers `false` for it and clears nothing.
+  const landed = await commitSeam('lyrics_import', { track, fromTick, toTick }, refuseLyrics);
+  if (!landed) return false;
   await refreshLyrics(track);
   return true;
+}
+
+/**
+ * ⚠ **Where every lyric gesture shows a refusal — one function, not an arrow per
+ * call**, because `commitSeam` keeps its ordering per `refuse`.
+ */
+function refuseLyrics(problem: string | undefined): void {
+  useLyrics.setState({ problem });
 }
 
 /** Clears whatever was refused last. */

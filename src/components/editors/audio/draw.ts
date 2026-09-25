@@ -10,11 +10,13 @@
  */
 
 import type { AudioEditorView } from '../../../bindings/AudioEditorView';
+import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
 import type { WaveWindow } from '../../../bindings/WaveWindow';
 import type { Palette } from '../../arrangement/draw';
 
-import { frameToTick, tickToFrame, tickToX, type Span, type WaveLayout } from './layout';
+import { mergeByTick, type Span } from '../ticks';
+import { frameToTick, tickToFrame, tickToX, type WaveLayout } from './layout';
 
 /** How tall the waveform is, as a fraction of the canvas. */
 const WAVE_SHARE = 0.72;
@@ -35,8 +37,8 @@ export interface WavePaint {
   readonly selection: Span | undefined;
   /** Where the playhead is, in ticks from the start of the clip, or `null`. */
   readonly playheadTick: number | null;
-  /** The envelope as it is being drawn, over the committed one. */
-  readonly pending: ReadonlyMap<number, number>;
+  /** The envelope as it is being drawn, over the committed one, by tick. */
+  readonly pending: ReadonlyMap<number, EditorGainPoint>;
   /**
    * ⛔ **Where the hits are, in frames from the start of the clip** — transient
    * markers, carried from TASK-055A.
@@ -45,6 +47,12 @@ export interface WavePaint {
    * draws nothing and the other draws nothing *and* means the take is smooth.
    */
   readonly transients: readonly number[] | undefined;
+  /**
+   * ⛔ **The part of the clip an edge drag would KEEP**, in its own ticks, or
+   * `undefined` when no edge is held — IB5. ⚠ A fade drag needs no field of its
+   * own: the panel hands in a `view` with the dragged fade already applied.
+   */
+  readonly trim?: Span | undefined;
 }
 
 /** Paints the whole editor. */
@@ -61,6 +69,34 @@ export function paintWave(paint: WavePaint): void {
   paintSelection(paint);
   paintPlayhead(paint);
   paintEdges(paint);
+  paintTrim(paint);
+}
+
+/**
+ * ⛔ **What an edge drag would cut away, washed out while it is dragged** — IB5.
+ *
+ * ▶ The edges committed on release and drew nothing while they moved, so a
+ * producer trimmed blind. ⚠ The cut part is DIMMED rather than hidden, and the
+ * new edge is drawn where the release would put it — the same two numbers the
+ * commit sends (`layout.gripOutcome`).
+ */
+function paintTrim(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout, trim } = paint;
+  if (trim === undefined) return;
+  const left = tickToX(0, layout);
+  const right = tickToX(Math.max(view.lengthTicks, trim.toTick), layout);
+  const from = tickToX(trim.fromTick, layout);
+  const to = tickToX(trim.toTick, layout);
+  ctx.save();
+  ctx.fillStyle = colours.bg;
+  ctx.globalAlpha = 0.6;
+  if (from > left) ctx.fillRect(left, 0, from - left, height);
+  if (right > to) ctx.fillRect(to, 0, right - to, height);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colours.primary;
+  ctx.fillRect(Math.round(from), 0, 1, height);
+  ctx.fillRect(Math.round(to) - 1, 0, 1, height);
+  ctx.restore();
 }
 
 /**
@@ -110,7 +146,11 @@ function paintSamples(paint: WavePaint): void {
   if (read !== undefined && read.low.length > 0) {
     const columns = read.low.length;
     for (let x = 0; x < width; x += 1) {
-      const at = Math.floor((x / width) * columns);
+      // ⛔ CRS5: a reversed clip's window was read over the MIRRORED span (see
+      // `refreshWindow`), so its columns are drawn right to left — the same
+      // rule the peak path below follows, so the two zooms draw one clip.
+      const column = view.reversed ? width - 1 - x : x;
+      const at = Math.floor((column / width) * columns);
       const low = read.low[at] ?? 0;
       const high = read.high[at] ?? 0;
       const top = middle - high * reach;
@@ -162,6 +202,14 @@ function paintFades(paint: WavePaint): void {
     ctx.lineTo(tickToX(view.lengthTicks, layout), wave);
     ctx.stroke();
   }
+
+  // ⛔ **The two fade handles, in the top band where they are grabbed** —
+  // CRA13. A zero-length fade's handle sits on the edge, and a handle nobody
+  // can see is one nobody finds.
+  ctx.fillStyle = colours.border;
+  for (const tick of [view.fadeInTicks, view.lengthTicks - view.fadeOutTicks]) {
+    ctx.fillRect(Math.round(tickToX(tick, layout)) - 3, 0, 6, 6);
+  }
 }
 
 /**
@@ -172,16 +220,13 @@ function paintFades(paint: WavePaint): void {
  */
 function paintEnvelope(paint: WavePaint): void {
   const { ctx, height, colours, view, layout, pending } = paint;
-  const merged = new Map<number, number>();
-  for (const point of view.gainPoints) merged.set(point.tick, point.gain);
-  for (const [tick, gain] of pending) merged.set(tick, gain);
-  const drawn = [...merged.entries()].sort((a, b) => a[0] - b[0]);
+  const drawn = mergeByTick(view.gainPoints, pending);
   if (drawn.length === 0) return;
 
   ctx.strokeStyle = colours.signal;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  drawn.forEach(([tick, gain], at) => {
+  drawn.forEach(({ tick, gain }, at) => {
     const x = tickToX(tick, layout);
     const y = height - Math.min(1, Math.max(0, gain)) * (height - 4) - 2;
     if (at === 0) ctx.moveTo(x, y);

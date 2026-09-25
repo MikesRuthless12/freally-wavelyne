@@ -110,12 +110,12 @@ impl Stance {
             rotators: [Hilbert::new(); CHANNELS],
             folds: [LinkwitzRiley::default(), LinkwitzRiley::default()],
             blockers: [DcBlocker::default(); CHANNELS],
-            gain: Smoothed::new(1.0, 4.0),
-            balance_left: Smoothed::new(1.0, 4.0),
-            balance_right: Smoothed::new(1.0, 4.0),
-            width: Smoothed::new(1.0, 4.0),
-            mid: Smoothed::new(1.0, 4.0),
-            side: Smoothed::new(1.0, 4.0),
+            gain: Smoothed::glide(1.0),
+            balance_left: Smoothed::glide(1.0),
+            balance_right: Smoothed::glide(1.0),
+            width: Smoothed::glide(1.0),
+            mid: Smoothed::glide(1.0),
+            side: Smoothed::glide(1.0),
             meter: Correlation::new(0.3, 48_000.0),
             last_correlation: 0.0,
             meter_seconds: 0.3,
@@ -159,6 +159,20 @@ impl StockDevice for Stance {
         }
         self.meter_seconds = self.params.get(stance::METER_TIME) / 1_000.0;
         self.meter = Correlation::new(self.meter_seconds, sample_rate);
+        for glide in [
+            &mut self.gain,
+            &mut self.balance_left,
+            &mut self.balance_right,
+            &mut self.width,
+            &mut self.mid,
+            &mut self.side,
+        ] {
+            glide.prepare(sample_rate);
+        }
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.gain
             .jump(level::from_db(self.params.get(stance::GAIN)));
         let (left, right) = level::balance_gains(self.params.get(stance::BALANCE));
@@ -205,6 +219,9 @@ impl StockDevice for Stance {
         // ⛔ Skipped, not run at zero — see the module note.
         let rotating = degrees != 0.0;
         let radians = degrees.to_radians();
+        // ⚠ The angle is per block, so its `cos` and `sin` are too — they were
+        // taken per sample per channel inside `rotate`.
+        let (cos, sin) = (radians.cos(), radians.sin());
         let folding = self.folding();
         let blocking = self.params.on(stance::DC_FILTER);
 
@@ -237,19 +254,19 @@ impl StockDevice for Stance {
         self.side
             .set(level::from_db(self.params.get(stance::SIDE_TRIM)));
 
-        let gain = self.gain.advance();
-        let balance = [self.balance_left.advance(), self.balance_right.advance()];
-        let width = self.width.advance();
-        let mid_trim = self.mid.advance();
-        let side_trim = self.side.advance();
-        // ⛔ Skipped when it would be an identity — see the module note. The
-        // round trip is exact in real arithmetic and an ulp out in floating
-        // point, and an ulp is not "bit identical".
-        let matrixing = width != 1.0 || mid_trim != 1.0 || side_trim != 1.0;
-
         let frames = block.frames();
         let [left_lane, right_lane] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let gain = self.gain.advance();
+            let balance = [self.balance_left.advance(), self.balance_right.advance()];
+            let width = self.width.advance();
+            let mid_trim = self.mid.advance();
+            let side_trim = self.side.advance();
+            // ⛔ Skipped when it would be an identity — see the module note.
+            // The round trip is exact in real arithmetic and an ulp out in
+            // floating point, and an ulp is not "bit identical".
+            let matrixing = width != 1.0 || mid_trim != 1.0 || side_trim != 1.0;
             let source = [left_lane[index], right_lane[index]];
             // ⛔ **Swap first.** Everything after this — invert, balance, the
             // mid/side matrix — is about *sides*, and a producer who swapped
@@ -265,7 +282,7 @@ impl StockDevice for Stance {
 
             if rotating {
                 for (sample, rotator) in pair.iter_mut().zip(self.rotators.iter_mut()) {
-                    *sample = rotator.rotate(*sample, radians);
+                    *sample = rotator.rotate_by(*sample, cos, sin);
                 }
             }
 
@@ -533,6 +550,25 @@ mod tests {
         assert!(
             (right_peak - 0.5).abs() < 1e-9,
             "hard right cost the right side, which read {right_peak}"
+        );
+    }
+
+    #[test]
+    fn a_width_moved_and_moved_back_is_bit_exact_again() {
+        // ⛔ **The bypass asks whether Width IS 1.0**, and a glide back to
+        // 1.0 used to stop a few ulps short of it for ever — so once a
+        // producer had touched the control, `Stance` never went transparent
+        // again. See `a_glide_lands_exactly_on_its_target…` in `devices`.
+        let left = sine(1_000.0, 0.5, 48_000, GATE_RATE);
+        let right = sine(700.0, 0.3, 48_000, GATE_RATE);
+        let mut device = stance();
+        device.set_param(stance::WIDTH, 50.0);
+        let _ = render_stereo(device.as_mut(), &left[..4_800], &right[..4_800], 480);
+        device.set_param(stance::WIDTH, 100.0);
+        let (out_left, out_right) = render_stereo(device.as_mut(), &left, &right, 480);
+        assert!(
+            out_left[24_000..] == left[24_000..] && out_right[24_000..] == right[24_000..],
+            "a width moved to 50 % and back to 100 % was not a bypass again"
         );
     }
 

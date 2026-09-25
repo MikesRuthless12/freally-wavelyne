@@ -35,7 +35,7 @@
  * Wavelyne with a gradient, and that is deliberate.
  */
 
-import { useValueControl } from './gesture';
+import { useValueControl, type TypedUnits } from './gesture';
 
 /**
  * Where the scale marks sit, as a fraction of the travel from the bottom.
@@ -84,6 +84,11 @@ export interface FaderProps {
    * one so a control with a different law can put it where its own unity is.
    */
   readonly unity?: number;
+  /**
+   * ⛔ What a typed number means, when the value is not what the readout shows
+   * — the same prop, and the same rule, as the knob's. See `TypedUnits`.
+   */
+  readonly typed?: TypedUnits | undefined;
 }
 
 export function Fader({
@@ -97,6 +102,7 @@ export function Fader({
   onChange,
   testId,
   unity,
+  typed,
 }: FaderProps) {
   const { dragging, handlers, id, fraction, editor } = useValueControl({
     label,
@@ -106,6 +112,7 @@ export function Fader({
     defaultValue,
     step,
     onChange,
+    typed,
   });
 
   // ⛔ **The unity mark is drawn AT unity, not snapped to the nearest tick.**

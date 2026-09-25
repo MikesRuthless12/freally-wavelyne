@@ -98,6 +98,12 @@ fn silence_beside_a_tone_does_not_drag_the_integrated_figure_down() {
         meter.push([0.0, 0.0]);
     }
     let measured = meter.integrated_lufs();
+    // ⚠ **It reads −23.07, and −23.07 is the standard's answer.** BS.1770-4's
+    // gating blocks are 400 ms overlapped by 75 %, so three of them straddle
+    // the moment the tone stops — three quarters, a half and a quarter of it —
+    // and all three are over both gates. Their mean against 97 whole blocks
+    // is 0.985 of the tone's power: −0.066 dB, most of this tolerance, and not
+    // the absolute gate failing. The gate failing reads −26.
     assert!(
         (measured - -23.0).abs() <= 0.1,
         "silence dragged the integrated figure to {measured} LUFS; the absolute gate is not working"

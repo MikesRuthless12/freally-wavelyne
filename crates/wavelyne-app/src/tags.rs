@@ -169,6 +169,10 @@ pub fn roles_of(instrument: wavelyne_dsp::secretarium::FactoryInstrument) -> Vec
 /// ⚠ **`OnceLock`, not a `lazy_static` or a rebuild per call.** The taxonomy is
 /// compiled in and cannot change at run time, so the index is built on first ask
 /// and lives for the process.
+///
+/// ⚠ **What reads it now is [`families`].** The per-keystroke filter runs in
+/// the page — `keepTagged` — over the rows `preview::devices_in` sends with
+/// their tags already on them.
 fn index() -> &'static HashMap<String, Tags> {
     static INDEX: OnceLock<HashMap<String, Tags>> = OnceLock::new();
     INDEX.get_or_init(|| {
@@ -186,22 +190,6 @@ fn index() -> &'static HashMap<String, Tags> {
             })
             .collect()
     })
-}
-
-/// Every instrument's tags. ⚠ Order is the roster's, so the browser's list and
-/// this agree without a second sort.
-#[must_use]
-pub fn all() -> Vec<Tags> {
-    wavelyne_dsp::secretarium::all()
-        .into_iter()
-        .filter_map(|instrument| index().get(&instrument.id).cloned())
-        .collect()
-}
-
-/// One instrument's tags, or `None` for an id this build does not know.
-#[must_use]
-pub fn of(type_id: &str) -> Option<&'static Tags> {
-    index().get(type_id)
 }
 
 /// ⛔ **Every family that has at least one instrument in it**, in the
@@ -258,36 +246,22 @@ pub fn axes() -> Axes {
     }
 }
 
-/// ⛔⛔ **THE INTERSECTION, AND IT IS THE FEATURE.**
-///
-/// ▶ *"A single flat tag list cannot express 'a plucked instrument that works
-/// for chords', and that intersection is the entire point."*
-///
-/// **The rule, stated once so both axes cannot drift apart:**
-/// - **Within an axis, OR.** *Bass* + *Keys* means either — pressing a second
-///   family widens the answer, which is what a producer expects of a set of
-///   pills.
-/// - **Between the axes, AND.** *Keys* + *Chords* means a keyboard instrument
-///   that serves chords. ⛔ Making this an OR would return every keyboard **and**
-///   every chordal instrument, which is a longer list than no filter at all on
-///   one of the two axes — and it is the shape that makes people conclude the
-///   feature does not work.
-/// - **An empty axis is not a filter.** No families chosen means every family,
-///   not none. ⚠ The alternative is a screen that starts empty and stays empty
-///   until two separate discoveries have been made.
-#[must_use]
-pub fn matching(families: &[String], roles: &[Role]) -> Vec<Tags> {
-    all()
-        .into_iter()
-        .filter(|tags| families.is_empty() || families.contains(&tags.family))
-        .filter(|tags| roles.is_empty() || roles.iter().any(|role| tags.roles.contains(role)))
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    /// Every instrument's tags, in the roster's order — what the gates below
+    /// walk.
+    ///
+    /// ⚠ Test-only: the page filters the rows `preview::devices_in` sends it,
+    /// and the rule it filters by is `keepTagged` in the TypeScript.
+    fn all() -> Vec<Tags> {
+        wavelyne_dsp::secretarium::all()
+            .into_iter()
+            .filter_map(|instrument| index().get(&instrument.id).cloned())
+            .collect()
+    }
 
     #[test]
     fn every_instrument_is_tagged_on_both_axes() {
@@ -384,55 +358,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn the_intersection_narrows_more_than_either_axis_alone() {
-        // ⛔ **The feature, asserted as a feature.** Two axes that intersect
-        // must return fewer than either does on its own — otherwise the second
-        // one is decoration.
-        let keys_only = matching(&["Keys".to_owned()], &[]);
-        let chords_only = matching(&[], &[Role::Chords]);
-        let both = matching(&["Keys".to_owned()], &[Role::Chords]);
-
-        assert!(!both.is_empty(), "Keys + Chords found nothing at all");
-        assert!(
-            both.len() < keys_only.len() || both.len() < chords_only.len(),
-            "the intersection ({}) is no narrower than Keys ({}) or Chords ({}) alone",
-            both.len(),
-            keys_only.len(),
-            chords_only.len()
-        );
-        // ⚠ And it really is an intersection, not a union.
-        assert!(both.iter().all(|tags| tags.family == "Keys"));
-        assert!(both.iter().all(|tags| tags.roles.contains(&Role::Chords)));
-    }
-
-    #[test]
-    fn within_an_axis_a_second_pill_widens_rather_than_narrows() {
-        // ⚠ **OR within, AND between.** Pressing a second family must add
-        // instruments; a producer who presses Bass and then Keys and sees the
-        // list shrink to nothing has met a filter that does the opposite of
-        // what a set of pills says it does.
-        let bass = matching(&["Bass".to_owned()], &[]);
-        let both = matching(&["Bass".to_owned(), "Keys".to_owned()], &[]);
-
-        assert!(
-            both.len() > bass.len(),
-            "Bass + Keys ({}) is not wider than Bass alone ({})",
-            both.len(),
-            bass.len()
-        );
-    }
-
-    #[test]
-    fn an_empty_filter_is_every_instrument_rather_than_none() {
-        // ⚠ The alternative is a screen that starts empty and stays empty until
-        // the producer has made two separate discoveries.
-        assert_eq!(
-            matching(&[], &[]).len(),
-            wavelyne_dsp::secretarium::all().len()
-        );
-    }
-
     /// ⛔⛔ **TRAP 11 — THE STRING VOCABULARY.**
     ///
     /// ⚠ *"A typo in a role name costs that filter in total silence."* There is
@@ -472,15 +397,9 @@ mod tests {
         // that the filter is broken.
         for family in families() {
             assert!(
-                !matching(std::slice::from_ref(&family), &[]).is_empty(),
+                index().values().any(|tags| tags.family == family),
                 "the family pill `{family}` is drawn and matches nothing"
             );
         }
-    }
-
-    #[test]
-    fn an_unknown_id_is_answered_rather_than_guessed_at() {
-        assert!(of("factory.nonexistent").is_none());
-        assert!(of("factory.cello").is_some());
     }
 }

@@ -9,11 +9,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AudioEditorView } from '../../../bindings/AudioEditorView';
+import { spanBetween } from '../ticks';
 import {
   EDGE_GRAB,
+  FADE_CORNER,
   clampFade,
   gripAt,
-  spanBetween,
   tickToFrame,
   tickToX,
   xToTick,
@@ -33,6 +34,7 @@ function clip(over: Partial<AudioEditorView> = {}): AudioEditorView {
     looping: false,
     clipFrames: 96_000,
     sourceStartFrame: 0,
+    contentOffsetTicks: 0,
     sourceFrames: 480_000,
     sourceRate: 48_000,
     sessionRate: 48_000,
@@ -54,6 +56,9 @@ function clip(over: Partial<AudioEditorView> = {}): AudioEditorView {
 
 /** The whole clip across a thousand pixels. */
 const WHOLE: WaveLayout = { scrollTicks: 0, shownTicks: BAR, width: 1_000 };
+
+/** ⚠ A press below the fades' top band — see [[FADE_CORNER]]. */
+const BELOW = FADE_CORNER * 5;
 
 describe('where a tick lands', () => {
   it('puts the start at the left and the end at the right', () => {
@@ -94,15 +99,15 @@ describe('which sample a tick plays', () => {
 describe('what a press has hold of', () => {
   it('grabs the two edges', () => {
     const view = clip();
-    expect(gripAt(1, view, WHOLE).kind).toBe('start');
-    expect(gripAt(999, view, WHOLE).kind).toBe('end');
-    expect(gripAt(500, view, WHOLE).kind).toBe('surface');
+    expect(gripAt(1, BELOW, view, WHOLE).kind).toBe('start');
+    expect(gripAt(999, BELOW, view, WHOLE).kind).toBe('end');
+    expect(gripAt(500, BELOW, view, WHOLE).kind).toBe('surface');
   });
 
   it('grabs a fade handle where the fade ends', () => {
     const view = clip({ fadeInTicks: BAR / 4, fadeOutTicks: BAR / 4 });
-    expect(gripAt(250, view, WHOLE).kind).toBe('fadeIn');
-    expect(gripAt(750, view, WHOLE).kind).toBe('fadeOut');
+    expect(gripAt(250, BELOW, view, WHOLE).kind).toBe('fadeIn');
+    expect(gripAt(750, BELOW, view, WHOLE).kind).toBe('fadeOut');
   });
 
   it('⛔ gives the edge to the edge when a long fade reaches it', () => {
@@ -110,19 +115,29 @@ describe('what a press has hold of', () => {
     // pressing the very end of a clip means the end of the clip — so the edges
     // are tested first, and this is the assertion that says so.
     const view = clip({ fadeInTicks: BAR });
-    expect(gripAt(1_000 - EDGE_GRAB / 2, view, WHOLE).kind).toBe('end');
+    expect(gripAt(1_000 - EDGE_GRAB / 2, BELOW, view, WHOLE).kind).toBe('end');
   });
 
-  it('⛔ gives a zero-length fade no handle of its own', () => {
+  it('⛔ below the top band, a zero-length fade gives way to the edge', () => {
     // ⛔ A fade of zero sits exactly on the edge it starts from, so the edge
-    // wins and nothing else is needed. ⚠ An earlier version guarded this with
+    // wins BELOW the band. ⚠ An earlier version guarded this with
     // `fadeInTicks > 0` and asserted the guard — the assertion went GREEN with
     // the guard removed, because the ORDERING is what protects it. The guard is
     // gone and this is the claim that is actually load-bearing.
     const view = clip();
-    expect(gripAt(0, view, WHOLE).kind).toBe('start');
-    expect(gripAt(1_000, view, WHOLE).kind).toBe('end');
-    expect(gripAt(300, view, WHOLE).kind).toBe('surface');
+    expect(gripAt(0, BELOW, view, WHOLE).kind).toBe('start');
+    expect(gripAt(1_000, BELOW, view, WHOLE).kind).toBe('end');
+    expect(gripAt(300, BELOW, view, WHOLE).kind).toBe('surface');
+  });
+
+  it('⛔ CRA13 — the top band hands a zero-length fade its own handle', () => {
+    // ▶ Below the band the edge always won, so a fade could never be STARTED
+    // from this editor. The top corners are the fades', as in the arrangement.
+    const view = clip();
+    expect(gripAt(0, FADE_CORNER - 1, view, WHOLE).kind).toBe('fadeIn');
+    expect(gripAt(1_000, FADE_CORNER - 1, view, WHOLE).kind).toBe('fadeOut');
+    // ⚠ And the band is only a band: the middle of the top is still surface.
+    expect(gripAt(500, FADE_CORNER - 1, view, WHOLE).kind).toBe('surface');
   });
 });
 

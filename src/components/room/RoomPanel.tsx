@@ -43,6 +43,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { effectiveStun } from '../../lib/room/peer';
+import { useCopyText } from '../controls/useCopyText';
 import { usePreferences } from '../../state/preferences';
 import {
   joinWithCode,
@@ -71,7 +72,7 @@ import { Voice } from './Voice';
  */
 function Copyable({ code, testId }: { readonly code: string; readonly testId: string }) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyText();
 
   return (
     <>
@@ -91,18 +92,7 @@ function Copyable({ code, testId }: { readonly code: string; readonly testId: st
         className="wavelyne-button"
         data-testid={`${testId}-copy`}
         onClick={() => {
-          void navigator.clipboard
-            .writeText(code)
-            .then(() => {
-              setCopied(true);
-            })
-            .catch(() => {
-              // ⚠ **Not an error a producer needs to read** — the same
-              // judgement `DeviceRecipe` makes. The code is on screen and
-              // selectable; a clipboard the webview was not granted is a reason
-              // to select it by hand.
-              setCopied(false);
-            });
+          copy(code);
         }}
       >
         {copied ? t('room.copied') : t('room.copy')}
@@ -138,9 +128,16 @@ export function RoomPanel() {
   const takesTaken = useRoom((state) => state.takesTaken);
 
   // ⚠ Emptied only when the answer was actually taken — see `answerTaken`.
+  //
+  // ⛔⛔ **AND FOR EVERY JOINER, NOT ONLY THE FIRST.** ▶ `answerTaken` goes true
+  // on the first success and stays true for the rest of the room, so an effect
+  // watching it alone fired once: joiner two's answer sat in the box under the
+  // next code. ⚠ So it watches `code` too — a fresh code is made after every
+  // success (and a refusal never makes one), and an answer is a reply to ONE
+  // offer: once the code has changed, what is in the box can only be refused.
   useEffect(() => {
-    if (answerTaken) setTheirAnswer('');
-  }, [answerTaken]);
+    setTheirAnswer('');
+  }, [answerTaken, code]);
 
   // ⛔⛔ **WAKE THE SIDECAR AS THE PANEL OPENS.**
   //

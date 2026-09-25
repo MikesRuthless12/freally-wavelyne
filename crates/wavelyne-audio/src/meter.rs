@@ -220,6 +220,16 @@ pub struct Signals {
     /// duplication safe, not the claim that it does not exist. ▶ Found by
     /// `/code-review`.
     pub export_permille: u32,
+    /// ⛔⛔ **BUMPED WHEN ANY WINDOW WRITES THE PREFERENCES DOCUMENT** — CRS4/CRB3,
+    /// RC review of 2026-09-24, layout 8.
+    ///
+    /// ▶ Every window is its own webview with its own copy of the preferences,
+    /// read once at startup — so a theme chosen in the main window never reached
+    /// a detached one until it happened to be focused. ⚠ A window whose copy of
+    /// this differs re-reads the document, the way the seam counter makes it
+    /// re-read the project. It rides here for the reason every other counter
+    /// does: a Tauri event needs a capability this product does not grant.
+    pub prefs: u32,
 }
 
 /// ⛔ **What a drag of files is doing**, as it crosses the meter snapshot.
@@ -354,6 +364,59 @@ impl Meters {
     /// Three atomic read-modify-writes and a loop over the samples.
     pub fn write(&self, channel: usize, samples: &[f32]) {
         self.write_strided(channel, samples, 1, 0);
+    }
+
+    /// ⛔⛔ **Folds one STEREO strip into its slot** — IPA3. The audio thread;
+    /// allocates nothing.
+    ///
+    /// ▶ The graph used to meter lane 0 alone, so a track panned hard right
+    /// read −∞ and the master meter was a left-channel meter.
+    ///
+    /// ⚠ **One reading per strip, because the wire has one** (16 bytes a slot,
+    /// mirrored in `meterBridge.ts`). How the two lanes become it:
+    /// - **peak is the louder lane's** — a clip on either side is a clip, and
+    ///   the latch must see it;
+    /// - **RMS is the POWER AVERAGE of the two lanes**: `(ΣL² + ΣR²) / 2N`. A
+    ///   centred source reads exactly what the single-lane meter read, and
+    ///   under the constant-power pan law a source reads the SAME wherever it
+    ///   is panned — which is the law's whole promise. ⚠ Not the sum (a centred
+    ///   track would jump +3 dB) and not the louder lane (panning hard would
+    ///   raise the meter 3 dB while the loudness had not moved).
+    pub fn write_stereo(&self, channel: usize, left: &[f32], right: &[f32]) {
+        let Some(slot) = self.slots.get(channel) else {
+            self.overflowed.store(true, Ordering::Relaxed);
+            return;
+        };
+        self.high_water.fetch_max(channel + 1, Ordering::Relaxed);
+        let frames = left.len().max(right.len());
+        if frames == 0 {
+            return;
+        }
+        let mut peak = 0.0_f32;
+        let mut sum = 0.0_f64;
+        for &sample in left.iter().chain(right) {
+            // ⚠ The same NaN rule as `write_strided`: skipped, never folded.
+            if sample.is_nan() {
+                continue;
+            }
+            let magnitude = sample.abs();
+            if magnitude > peak {
+                peak = magnitude;
+            }
+            sum += f64::from(magnitude) * f64::from(magnitude);
+        }
+        slot.peak_bits.fetch_max(peak.to_bits(), Ordering::Relaxed);
+        // ⚠ Halved: the mean over two lanes, so `rms_of`'s divide by FRAMES
+        // gives the per-lane power average. See the note on `write_strided`
+        // for why this sum may wrap and why that bound is fine.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let scaled = (sum * 0.5 * SUM_SCALE) as u64;
+        slot.sum_squares.fetch_add(scaled, Ordering::Relaxed);
+        slot.frames
+            .fetch_add(u32::try_from(frames).unwrap_or(u32::MAX), Ordering::Relaxed);
+        if peak >= 1.0 {
+            slot.clipped.store(true, Ordering::Relaxed);
+        }
     }
 
     /// Folds one channel out of an **interleaved** block.
@@ -499,8 +562,10 @@ impl Meters {
     /// ⚠ 48 since layout 3, which added the playhead's seconds and the
     /// count-in's; 60 since layout 4's three cross-window counters; 76 since
     /// layout 5, which added the drag-and-drop courier — TASK-049; 84 since
-    /// layout 6's conversion progress — TASK-099A.
-    pub const HEADER_BYTES: usize = 96;
+    /// layout 6's conversion progress — TASK-099A; 96 since layout 7's export
+    /// courier — TASK-097A; 100 since layout 8's preferences counter — CRS4.
+    /// ⚠ Every header field before it kept its offset; only the channels moved.
+    pub const HEADER_BYTES: usize = 100;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -510,7 +575,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 7;
+    pub const LAYOUT_VERSION: u32 = 8;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -632,6 +697,8 @@ impl Meters {
         out[84..88].copy_from_slice(&signals.export_file.to_le_bytes());
         out[88..92].copy_from_slice(&signals.export_files.to_le_bytes());
         out[92..96].copy_from_slice(&signals.export_permille.to_le_bytes());
+        // ⛔ **The preferences counter** — CRS4, layout 8. See `Signals::prefs`.
+        out[96..100].copy_from_slice(&signals.prefs.to_le_bytes());
         Some(needed)
     }
 
@@ -654,13 +721,6 @@ impl Meters {
     /// away — which defeats the entire point of having one.
     pub fn clear_clip(&self, channel: usize) {
         if let Some(slot) = self.slots.get(channel) {
-            slot.clipped.store(false, Ordering::Relaxed);
-        }
-    }
-
-    /// Clears every latched clip indicator.
-    pub fn clear_all_clips(&self) {
-        for slot in &self.slots {
             slot.clipped.store(false, Ordering::Relaxed);
         }
     }
@@ -879,6 +939,45 @@ fn merge(held: Reading, fresh: Reading) -> Reading {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stereo_strip_reports_the_louder_lanes_peak() {
+        // ⛔ IPA3: all of it on the right, none on the left — a lane-0 meter
+        // read nothing.
+        let meters = Meters::new(2);
+        meters.write_stereo(0, &[0.0, 0.0, 0.0], &[0.1, -0.7, 0.3]);
+        let reading = meters.drain(0);
+        assert!((reading.peak - 0.7).abs() < 1e-6, "{}", reading.peak);
+        assert_eq!(reading.frames, 3, "frames are frames, not samples");
+    }
+
+    #[test]
+    fn a_stereo_strips_rms_is_the_power_average_of_its_lanes() {
+        // ⚠ `(ΣL² + ΣR²) / 2N`: a centred source (equal lanes) reads exactly
+        // what one lane reads, and moving all of its power to one side reads the
+        // same — the constant-power pan law's promise.
+        let meters = Meters::new(2);
+        meters.write_stereo(0, &[0.5; 64], &[0.5; 64]);
+        let centred = meters.drain(0).rms;
+        let hard = std::f32::consts::SQRT_2 * 0.5;
+        meters.write_stereo(0, &[0.0; 64], &[hard; 64]);
+        let panned = meters.drain(0).rms;
+        assert!((centred - 0.5).abs() < 1e-4, "centred read {centred}");
+        assert!(
+            (panned - centred).abs() < 1e-4,
+            "panned {panned}, centred {centred}"
+        );
+    }
+
+    #[test]
+    fn a_clip_on_the_right_lane_latches() {
+        let meters = Meters::new(2);
+        meters.write_stereo(0, &[0.2; 8], &[1.2; 8]);
+        assert!(
+            meters.drain(0).clipped,
+            "a right-channel overload never latched"
+        );
+    }
 
     #[test]
     fn a_block_reports_its_peak() {
@@ -1163,17 +1262,19 @@ mod tests {
                     export_file: 7,
                     export_files: 24,
                     export_permille: 333,
+                    // ⛔ Layout 8, CRS4. ⚠ Not a plausible zero.
+                    prefs: 41,
                 },
             )
             .expect("fits");
         assert_eq!(
-            written, 112,
-            "one channel is a 96-byte header plus 16 bytes"
+            written, 116,
+            "one channel is a 100-byte header plus 16 bytes"
         );
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &7_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &8_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1207,19 +1308,26 @@ mod tests {
         assert_eq!(&buffer[84..88], &7_u32.to_le_bytes(), "export file");
         assert_eq!(&buffer[88..92], &24_u32.to_le_bytes(), "export files");
         assert_eq!(&buffer[92..96], &333_u32.to_le_bytes(), "export permille");
+        // ⛔ Layout 8: the preferences counter — CRS4. A window whose copy
+        // differs re-reads the preferences another window wrote.
+        assert_eq!(
+            &buffer[96..100],
+            &41_u32.to_le_bytes(),
+            "preferences serial"
+        );
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[96..100], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[100..104], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[104..108], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[108..112], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[100..104], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[104..108], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[108..112], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[112..116], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x07, 0x00, 0x00, 0x00, // version
+                0x08, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -1239,6 +1347,7 @@ mod tests {
                 0x07, 0x00, 0x00, 0x00, // export file — 7
                 0x18, 0x00, 0x00, 0x00, // export files — 24
                 0x4d, 0x01, 0x00, 0x00, // export permille — 333
+                0x29, 0x00, 0x00, 0x00, // preferences serial — 41 (layout 8)
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames

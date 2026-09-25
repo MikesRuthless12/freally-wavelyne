@@ -27,7 +27,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { DevicePanelView } from '../../bindings/DevicePanelView';
 import type { PanelParam } from '../../bindings/PanelParam';
-import { Knob } from '../controls/Knob';
 import { Selector } from '../controls/Selector';
 import { Toggle } from '../controls/Toggle';
 
@@ -35,7 +34,7 @@ import { DeviceFace } from './DeviceFace';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
-import { travelFromValue, valueFromTravel } from './taper';
+import { ParamKnob } from './ParamKnob';
 
 export interface DevicePanelProps {
   readonly panel: DevicePanelView;
@@ -105,22 +104,10 @@ function Control({
   }
 
   return (
-    <Knob
+    <ParamKnob
+      param={param}
       label={label}
-      value={param.travel}
-      min={0}
-      max={1}
-      defaultValue={travelFromValue(param, param.default)}
-      // ⚠ A hundredth of the travel per arrow press, so a keyboard user can
-      // cross a control in a hundred presses rather than in two thousand.
-      step={0.01}
-      // ⛔ The readouts the BACKEND made, not ones this file could make. Both
-      // come from one formatter, so the fine one cannot contradict the coarse.
-      format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
-      // ⛔ § 3.3's detent, decided by the backend — see `PanelParam::detent`.
-      // ⚠ In TRAVEL, because that is what this knob's value is.
-      detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
-      onChange={(travel) => onParam(index, valueFromTravel(param, travel))}
+      onChange={(value) => onParam(index, value)}
       testId={`param-${param.id}`}
     />
   );

@@ -51,7 +51,7 @@ use ts_rs as _;
 use windows as _;
 
 use wavelyne_audio::graph::MAX_BLOCK_FRAMES;
-use wavelyne_audio::live::LiveNotes;
+use wavelyne_audio::live::{LiveNotes, Target};
 use wavelyne_audio::meter::Meters;
 use wavelyne_audio::midi::Message;
 use wavelyne_audio::mixer::{ChannelKind, Mixer, NoVoices, StockSlot};
@@ -64,19 +64,28 @@ const SPAN: u64 = 480;
 /// Frames per block.
 const FRAMES: usize = 256;
 
-/// A mixer with one track carrying an instrument, and **which channel index it
-/// landed on**.
+/// A mixer with one track carrying an instrument, and **the lane its live
+/// notes go to**.
 ///
-/// ⛔ **The index is asked for rather than assumed, and the first version of
+/// ⛔ **The lane is asked for rather than assumed, and the first version of
 /// this file assumed it.** `Mixer::new()` creates the MASTER at index 0, so a
 /// track added afterwards is index 1 — and a live note pushed to channel 0 goes
 /// to the master, which has no instrument, and is silent. ⚠ The test failed for
 /// exactly that reason and the code was right; hard-coding it would have made
 /// the next person debug the same thing.
+///
+/// ⛔⛔ **And asked of `Target`, the way the product asks — not of
+/// `Mixer::index_of`** (H2 item 1). This used the index directly, which is the
+/// one thing the product never did: `sync_arm` pushed `ChannelId.0`. In a fresh
+/// mixer the two are equal, so this file could not see the difference. A
+/// channel is now added and removed first, so the track's id and its position
+/// DISAGREE, and the lane comes from `Target::follow` and `Target::lane_of`.
 fn session() -> (Mixer, usize) {
     let mut mixer = Mixer::new();
     mixer.set_sample_rate(RATE);
+    let gone = mixer.add(ChannelKind::Track, "Gone");
     let track = mixer.add(ChannelKind::Track, "Keys");
+    assert!(mixer.remove(gone));
     match mixer.get_mut(track) {
         Some(strip) => {
             strip.notes = Some(0);
@@ -84,16 +93,29 @@ fn session() -> (Mixer, usize) {
                 StockSlot {
                     type_id: "crucible".to_owned(),
                     params: Vec::new(),
+                    key: None,
                 }
                 .into(),
             );
         }
         None => panic!("the channel that was just added is not there"),
     }
-    let Some(index) = mixer.index_of(track) else {
-        panic!("the channel that was just added has no index");
+    let target = Target::new(4);
+    target.follow(&mixer);
+    let Some(lane) = target.lane_of(track) else {
+        panic!("the channel that was just added has no lane");
     };
-    (mixer, index)
+    assert_eq!(
+        Some(lane),
+        mixer.index_of(track),
+        "the lane is not the position the graph drains"
+    );
+    assert_ne!(
+        usize::try_from(track.0).ok(),
+        Some(lane),
+        "the id and the lane agree, so this file cannot tell them apart"
+    );
+    (mixer, lane)
 }
 
 /// ⛔ **Render through the real plan**, with the live queue attached exactly as

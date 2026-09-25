@@ -387,7 +387,12 @@ pub fn derive_chapters(
 
         // ⛔ **Somebody else's edit IS the room**, and it is the only part of a
         // room that reaches the log at all.
-        if operation.author != author {
+        //
+        // ⛔ CRAPP12 — **an UNATTRIBUTED edit is nobody.** A template's tracks
+        // are committed as `AuthorId::nil()` (`Session::commit_unattributed`)
+        // before the producer touches anything, and every session opened from
+        // one drew a "Room opened" chapter at 00:00 with nobody else there.
+        if operation.author != author && !operation.author.is_nil() {
             note(ChapterCause::RoomOpened, &mut said);
         }
 
@@ -590,6 +595,9 @@ pub fn write(
     // the difference is the whole cost of the feature.
     let mut shadow = Project::new(project.author(), project.name(), project.created_at());
     let mut next = 0_usize;
+    // ⚠ **One raster for the whole export**, overwritten per frame — see
+    // [`Canvas::draw`].
+    let mut pixels = vec![0_u8; canvas.still.len()];
 
     for frame in 0..frames {
         // ⚠ The LAST frame lands exactly on `last`, so the final picture is the
@@ -608,7 +616,8 @@ pub fn write(
         }
 
         #[allow(clippy::cast_possible_truncation)]
-        writer.write_image_data(&canvas.draw(&shadow, through as f32))?;
+        canvas.draw(&mut pixels, &shadow, through as f32);
+        writer.write_image_data(&pixels)?;
     }
     writer.finish()?;
 
@@ -685,12 +694,20 @@ const CHAPTER: [u8; 3] = [0xf2, 0xc4, 0x5a];
 ///
 /// ⚠ Built once. The row rectangles, the tick-to-pixel scale and the chapter
 /// marks are all functions of the FINAL project — see the module header — so
-/// recomputing them 1 800 times would be 1 800 identical answers.
+/// recomputing them 1 800 times would be 1 800 identical answers. ⚠ And so is
+/// the picture they paint before a single clip is drawn — see `still`.
 struct Canvas {
     width: usize,
     height: usize,
     /// Where each track's row sits, by track id, as `(top, bottom)` rows.
-    rows: Vec<(wavelyne_project::id::TrackId, usize, usize, [u8; 3])>,
+    rows: Vec<Row>,
+    /// Whether the ribbon has to be painted again in every frame, after the
+    /// clips. See [`Self::draw`].
+    ribbon_again: bool,
+    /// ⛔ **The paper, every row and the ribbon's unfilled part, painted once.**
+    /// ⚠ Every frame starts as a copy of this, rather than repainting the same
+    /// few hundred thousand pixels from nothing 1 800 times.
+    still: Vec<u8>,
     /// The tick the x-axis ends at.
     end_tick: u64,
     /// The lane's left edge and width, in pixels.
@@ -717,6 +734,8 @@ impl Canvas {
 
         let tracks = project.tracks();
         let mut rows = Vec::with_capacity(tracks.len());
+        // ⚠ The lowest edge any row above this one reaches.
+        let mut reached = 0_usize;
         if !tracks.is_empty() {
             for (at, track) in tracks.iter().enumerate() {
                 let top = lane_y + lane_h * at / tracks.len();
@@ -726,8 +745,19 @@ impl Canvas {
                 // tracks in 300 px is one pixel each, and taking that pixel
                 // away would draw nothing at all.
                 let bottom = if bottom - top > 2 { bottom - 1 } else { bottom };
+                let bottom = bottom.max(top + 1);
                 let base = if at % 2 == 0 { ROW } else { ROW_ALT };
-                rows.push((track.id, top, bottom.max(top + 1), base));
+                rows.push(Row {
+                    id: track.id,
+                    top,
+                    bottom,
+                    base,
+                    // ⚠ More tracks than pixels puts two rows on one line, and
+                    // then a row's paint lands on the clips of the row above
+                    // it — so that row is painted again, in order, per frame.
+                    again: top < reached,
+                });
+                reached = reached.max(bottom);
             }
         }
 
@@ -741,35 +771,53 @@ impl Canvas {
             })
             .collect();
 
-        Self {
+        // ⚠ A clip is drawn inside its row's band, so the ribbon only has to
+        // be painted over the clips again when a row reaches down into it.
+        let ribbon_again = rows.iter().any(|row| row.bottom > ribbon_y);
+
+        let mut canvas = Self {
             width,
             height,
             rows,
+            ribbon_again,
+            still: Vec::new(),
             end_tick,
             lane_x,
             lane_w,
             ribbon_y,
             ribbon_h,
             chapter_marks,
-        }
-    }
-
-    /// One frame, as RGB rows.
-    fn draw(&self, project: &Project, through: f32) -> Vec<u8> {
-        let mut pixels = vec![0_u8; self.width * self.height * 3];
-        for chunk in pixels.chunks_exact_mut(3) {
+        };
+        let mut still = vec![0_u8; width * height * 3];
+        for chunk in still.chunks_exact_mut(3) {
             chunk.copy_from_slice(&BACKGROUND);
         }
+        for row in &canvas.rows {
+            canvas.paint_row(&mut still, row);
+        }
+        canvas.paint_ribbon(&mut still);
+        canvas.still = still;
+        canvas
+    }
 
-        for &(id, top, bottom, base) in &self.rows {
-            self.fill(
-                &mut pixels,
-                self.lane_x,
-                top,
-                self.lane_w,
-                bottom - top,
-                base,
-            );
+    /// One frame, as RGB rows, into `pixels`.
+    ///
+    /// ⛔ **The same picture, pixel for pixel, as painting every layer from
+    /// nothing** — the paper, then each row followed by its clips, then the
+    /// ribbon. `still` holds the layers that never change; a row whose paint
+    /// would land on an earlier row's clips is painted again here, in its
+    /// place, and so is the ribbon when a row reaches into it. Nothing else in
+    /// the still can be drawn over by a clip.
+    fn draw(&self, pixels: &mut [u8], project: &Project, through: f32) {
+        pixels.copy_from_slice(&self.still);
+
+        for row in &self.rows {
+            let &Row {
+                id, top, bottom, ..
+            } = row;
+            if row.again {
+                self.paint_row(pixels, row);
+            }
             let Some(track) = project.track(id) else {
                 // ⛔ **A track that does not exist YET still draws its row.**
                 // The geometry is the final project's, so an empty row is the
@@ -782,7 +830,7 @@ impl Canvas {
                 let from = self.column(clip.start_tick);
                 let to = self.column(clip.start_tick.saturating_add(clip.length_ticks));
                 self.fill(
-                    &mut pixels,
+                    pixels,
                     self.lane_x + from,
                     top,
                     // ⚠ At least one pixel: a sixteenth-note in a four-minute
@@ -796,18 +844,13 @@ impl Canvas {
             }
         }
 
-        self.fill(
-            &mut pixels,
-            self.lane_x,
-            self.ribbon_y,
-            self.lane_w,
-            self.ribbon_h,
-            RIBBON,
-        );
+        if self.ribbon_again {
+            self.paint_ribbon(pixels);
+        }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let filled = (f64::from(through) * self.lane_w as f64) as usize;
         self.fill(
-            &mut pixels,
+            pixels,
             self.lane_x,
             self.ribbon_y,
             filled.min(self.lane_w),
@@ -816,7 +859,7 @@ impl Canvas {
         );
         for &mark in &self.chapter_marks {
             self.fill(
-                &mut pixels,
+                pixels,
                 self.lane_x + mark,
                 self.ribbon_y,
                 (self.width / 320).max(2),
@@ -824,8 +867,30 @@ impl Canvas {
                 CHAPTER,
             );
         }
+    }
 
-        pixels
+    /// A row's empty band, across the whole lane.
+    fn paint_row(&self, pixels: &mut [u8], row: &Row) {
+        self.fill(
+            pixels,
+            self.lane_x,
+            row.top,
+            self.lane_w,
+            row.bottom - row.top,
+            row.base,
+        );
+    }
+
+    /// The ribbon's unfilled part.
+    fn paint_ribbon(&self, pixels: &mut [u8]) {
+        self.fill(
+            pixels,
+            self.lane_x,
+            self.ribbon_y,
+            self.lane_w,
+            self.ribbon_h,
+            RIBBON,
+        );
     }
 
     /// Which column a tick falls in.
@@ -852,6 +917,17 @@ impl Canvas {
             }
         }
     }
+}
+
+/// Where one track's row sits, in pixel rows.
+struct Row {
+    id: wavelyne_project::id::TrackId,
+    top: usize,
+    bottom: usize,
+    base: [u8; 3],
+    /// ⚠ Whether this row's band overlaps a row above it, so its paint has to
+    /// go down again in every frame, after that row's clips.
+    again: bool,
 }
 
 /// `0x00RRGGBB` as three bytes.

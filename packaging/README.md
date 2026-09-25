@@ -85,10 +85,12 @@ machine except the release runner, **including a contributor following
 `README.md`'s *Building from source***, the only way to run this product before
 `v1.0.0`.
 
-The release workflow turns it on with a config overlay instead:
+The release build turns it on with a config overlay instead. `npm run
+release:local` does this for you, and chooses the installers from the version —
+by hand it is:
 
 ```
-npm run tauri build -- --config src-tauri/tauri.updater.conf.json
+npm run tauri build -- --config src-tauri/tauri.updater.conf.json --bundles "$(node scripts/tauri-bundles.mjs)"
 ```
 
 ⛔ `src-tauri/tests/updater_signature.rs` fails if that flag is ever flipped to
@@ -111,16 +113,43 @@ step that recovers them.
 
 ## The release artifacts, and which of them the updater can use
 
+⛔ **This is Tauri v2's layout.** `src-tauri/tauri.updater.conf.json` sets
+`createUpdaterArtifacts: true`, and v2 answers that by **signing the installers
+themselves** — `bundle/nsis/` holds `*-setup.exe` and `*-setup.exe.sig` and
+nothing else. The `.nsis.zip` / `.msi.zip` / `.AppImage.tar.gz` archives this
+table used to list are v1's, written only under `"v1Compatible"`; with them in
+the table no manifest could ever have been built from a real release.
+`scripts/build-updater-manifest.test.mjs` reads the overlay and fails if the two
+ever disagree again.
+
 | File | A person installs it | The updater installs it |
 |---|---|---|
-| `*_x64-setup.exe` (NSIS) | ✅ | ⛔ — it uses the `.nsis.zip` beside it |
-| `*_x64-setup.nsis.zip` | — | ✅ **Windows** |
-| `*_x64_en-US.msi` | ✅ | ⛔ |
+| `*_x64-setup.exe` (NSIS) + `.sig` | ✅ | ✅ **Windows** — preferred |
+| `*_x64_en-US.msi` + `.sig` | ✅ | ✅ Windows, only when there is no NSIS build. ⚠ A pre-release (`1.0.0-rc`) cannot build an MSI at all — see below |
 | `*.dmg` | ✅ | ⛔ — it uses the `.app.tar.gz` |
-| `*.app.tar.gz` | — | ✅ **macOS, both architectures** |
-| `*.AppImage` | ✅ | ✅ **Linux** |
+| `*_universal.app.tar.gz` + `.sig` | — | ✅ **macOS, both architectures** — ⚠ see the naming note below |
+| `*.AppImage` + `.sig` | ✅ | ✅ **Linux** |
 | `*.deb` | ✅ | ⛔ — a package manager owns it |
 | `latest.json` | — | ⛔ **without this, nothing updates and nothing says so** |
+
+⛔⛔ **Every asset's name carries its version as `_<version>_`, and that is
+matched as a whole token.** `target/` is never emptied between builds, so the
+RC's installer is still there at `1.0.0` final. `release:upload` takes only
+files whose name carries `_1.0.0_` — not `_1.0.0-rc_`, not `_11.0.0_` — and
+`latest.json` refuses a platform with **more than one** candidate at the version
+rather than picking one by listing order. ⚠ **The macOS tarball is the
+exception Tauri makes:** it writes `Freally Wavelyne.app.tar.gz` with no version
+in it. Stage it (and its `.sig`) as `Freally Wavelyne_<version>_universal.app.tar.gz`
+before uploading, or the manifest builder will say it found nothing for macOS.
+
+⛔ **Which installers are built depends on the version.** MSI refuses a
+non-numeric pre-release (*"optional pre-release identifier in app version must
+be numeric-only"*), and `msi` comes first in `bundle.targets`, so it used to
+abort the bundling step before NSIS was attempted. `npm run release:local` and
+CI's `release` job both ask `scripts/tauri-bundles.mjs`: NSIS only while the
+version carries a suffix (`1.0.0-rc`, `1.0.0-b`), MSI and NSIS again at `1.0.0`.
+⚠ Pass `--bundles` the same way if you ever build the overlay by hand — the
+overlay's own `targets` is overridden by it.
 
 ⛔ **macOS is built `--target universal-apple-darwin`**, and that is load-bearing
 rather than a preference: a `.app.tar.gz` carries no architecture in its name, so

@@ -58,6 +58,15 @@
 //! writes `read` and `seen`. Neither ever touches the other's cursor, so there
 //! is no race to lose — and the callback's recovery is one store, which is what
 //! it must be.
+//!
+//! ⛔⛔ **A seek is also STAMPED — CRPA11.** The callback keeps a clock (every
+//! sample it has asked for) and the worker stamps each generation with the clock
+//! value its first sample belongs at. Whatever the callback asks for between the
+//! stamp and the audio arriving — the worker's lock, its disk, a dropout — is
+//! dropped from the front of the new audio rather than played late. ⚠ Without
+//! it every seek left the stream behind the notes by however long the worker
+//! took, and a loop that re-seeked on every wrap was 10–40 ms late on every
+//! repeat.
 
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
@@ -111,6 +120,15 @@ pub struct PlayRing {
     /// heard, and a number that only appears when it is bad is one nobody
     /// trusts when it is zero.
     starved: AtomicU64,
+    /// ⛔ **Every sample the callback has asked for, ever.** ⚠ The callback's.
+    /// See [`PlayRing::clock`].
+    clock: AtomicU64,
+    /// ⛔ **The callback clock the current generation's first sample belongs
+    /// at.** ⚠ The worker's, written before the generation it describes.
+    origin: AtomicU64,
+    /// ⛔ **Samples of this generation the timeline has already passed**, still
+    /// to be dropped. ⚠ The callback's.
+    behind: AtomicU64,
 }
 
 impl PlayRing {
@@ -130,6 +148,9 @@ impl PlayRing {
             seek_at: AtomicUsize::new(0),
             seen: AtomicU64::new(0),
             starved: AtomicU64::new(0),
+            clock: AtomicU64::new(0),
+            origin: AtomicU64::new(0),
+            behind: AtomicU64::new(0),
         }
     }
 
@@ -175,9 +196,46 @@ impl PlayRing {
     /// ⚠ **Nothing is cleared and no cursor of the callback's is touched.** The
     /// new generation tells the callback where the fresh audio starts, and the
     /// callback moves its own read cursor there. See the module note.
+    ///
+    /// ⚠ Stamped with the callback's clock NOW — the fresh audio belongs at the
+    /// moment of the seek. A worker that read the playhead earlier says so with
+    /// [`Self::seek_from`].
     pub fn seek(&self) {
+        self.seek_from(self.clock());
+    }
+
+    /// ⛔ **The callback's clock: every sample it has ever ASKED this ring for**,
+    /// delivered or not — CRPA11.
+    ///
+    /// ⚠ It advances exactly as the playhead does while the transport rolls,
+    /// because the callback asks for one block of every stream it plays per
+    /// block of the timeline. That is what makes it the ring's own measure of
+    /// *when*: the worker reads it beside the playhead, and a seek stamped with
+    /// it says which moment the fresh audio's first sample belongs to.
+    #[must_use]
+    pub fn clock(&self) -> u64 {
+        self.clock.load(Ordering::Acquire)
+    }
+
+    /// ⛔⛔ **A SEEK STAMPED WITH THE MOMENT IT WAS TRUE** — CRPA11, CRAPP8.
+    ///
+    /// `origin` is [`Self::clock`] as it stood when the worker read the
+    /// playhead this seek is going to. ▶ Between that read and the audio
+    /// landing the worker takes the project's lock, plans and decodes, and the
+    /// callback plays on the whole time — stale audio first, then silence. ⛔
+    /// Played from its first sample, the fresh audio was late by all of that,
+    /// for as long as nothing seeked again: 10–40 ms against the notes, every
+    /// locate, every loop change.
+    ///
+    /// ⚠ **The callback makes up the difference itself**, in `pop`: whatever
+    /// it has asked for since `origin` is dropped from the front of the new
+    /// audio. Nothing here touches the callback's cursors — see the module note.
+    pub fn seek_from(&self, origin: u64) {
+        self.origin.store(origin, Ordering::Relaxed);
         self.seek_at
-            .store(self.write.load(Ordering::Relaxed), Ordering::Release);
+            .store(self.write.load(Ordering::Relaxed), Ordering::Relaxed);
+        // ⚠ `Release` LAST: a callback that sees the new generation sees the
+        // cursor and the stamp that belong to it.
         self.generation.fetch_add(1, Ordering::Release);
     }
 
@@ -211,17 +269,47 @@ impl PlayRing {
     /// a caller that zeroed it first renders silence for an underrun rather than
     /// the previous block again.
     pub fn pop(&self, out: &mut [f32]) -> usize {
+        let clock = self.clock.load(Ordering::Relaxed);
         // ⛔ **The seek is honoured first.** Everything before this point in the
         // ring was written for a position the producer has left.
         let generation = self.generation.load(Ordering::Acquire);
         if generation != self.seen.load(Ordering::Relaxed) {
             self.seen.store(generation, Ordering::Relaxed);
             self.read
-                .store(self.seek_at.load(Ordering::Acquire), Ordering::Release);
+                .store(self.seek_at.load(Ordering::Relaxed), Ordering::Release);
+            // ⛔⛔ **AND THE TIME SINCE THE STAMP IS OWED** — CRPA11. Everything
+            // this callback has asked for since the worker read the playhead
+            // belongs to the timeline, not to the new audio's opening.
+            let origin = self.origin.load(Ordering::Relaxed);
+            self.behind
+                .store(clock.saturating_sub(origin), Ordering::Relaxed);
+        }
+        // ⚠ The clock moves by what was ASKED for, underrun or not: the
+        // timeline did not wait for the worker.
+        self.clock
+            .store(clock.wrapping_add(out.len() as u64), Ordering::Release);
+
+        let mut read = self.read.load(Ordering::Relaxed);
+        let mut available = self
+            .write
+            .load(Ordering::Acquire)
+            .wrapping_sub(read)
+            .min(self.slots.len());
+
+        // ⛔⛔ **WHAT THE TIMELINE HAS ALREADY PASSED IS DROPPED, NOT PLAYED
+        // LATE.** After a seek it is the time the worker spent getting here;
+        // after an underrun it is the dropout. Either way playing it now would
+        // put this stream behind the notes and every other track for as long as
+        // nothing seeked — a gap is a dropout, a delay is a mix out of time.
+        // ⚠ Samples, and whole frames because every caller asks in frames.
+        let behind = self.behind.load(Ordering::Relaxed);
+        if behind > 0 {
+            let skip = usize::try_from(behind).unwrap_or(usize::MAX).min(available);
+            read = read.wrapping_add(skip);
+            available -= skip;
+            self.behind.store(behind - skip as u64, Ordering::Relaxed);
         }
 
-        let read = self.read.load(Ordering::Relaxed);
-        let available = self.len();
         let taken = out.len().min(available);
         for (offset, slot) in out.iter_mut().take(taken).enumerate() {
             *slot = f32::from_bits(
@@ -230,10 +318,16 @@ impl PlayRing {
         }
         self.read.store(read.wrapping_add(taken), Ordering::Release);
         if taken < out.len() {
+            let short = (out.len() - taken) as u64;
             // ⚠ Counted, not smoothed. A worker that cannot keep up is a real
             // dropout and the number is how anybody finds out.
-            self.starved
-                .fetch_add((out.len() - taken) as u64, Ordering::Relaxed);
+            self.starved.fetch_add(short, Ordering::Relaxed);
+            // ⛔ And owed: when the audio for those samples arrives, the
+            // timeline has already gone past it.
+            self.behind.store(
+                self.behind.load(Ordering::Relaxed).saturating_add(short),
+                Ordering::Relaxed,
+            );
         }
         taken
     }
@@ -290,6 +384,14 @@ impl PlayerBank {
         for ring in &self.rings {
             ring.seek();
         }
+    }
+
+    /// ⛔ **Every stream's callback clock, by slot** — read beside the playhead
+    /// so a later seek can say which moment its audio belongs to. See
+    /// [`PlayRing::seek_from`]. ⚠ The worker's; it allocates.
+    #[must_use]
+    pub fn clocks(&self) -> Vec<u64> {
+        self.rings.iter().map(PlayRing::clock).collect()
     }
 
     /// ⛔ Every underrun since the bank was made, across every track.
@@ -433,6 +535,67 @@ mod tests {
                 assert!((sample - got).abs() < 1e-6, "out of order at {got}");
             }
         }
+    }
+
+    /// ⛔⛔ **CRPA11 / CRAPP8 — A SEEK IS STAMPED WITH WHEN IT WAS TRUE.**
+    ///
+    /// ▶ The worker reads the playhead, takes the project's lock, plans, and
+    /// only then abandons the ring and reads the file. Everything the callback
+    /// plays in between is time the timeline has moved on, and before the
+    /// stamp the fresh audio was then played from its first sample — late by
+    /// however long the lock and the disk took, for the rest of the pass.
+    #[test]
+    fn audio_that_arrives_after_a_seek_starts_where_the_playhead_now_is() {
+        let ring = PlayRing::new();
+        // ⚠ The worker reads the playhead: the consumer's clock is here.
+        let stamp = ring.clock();
+        ring.seek_from(stamp);
+        // The callback runs before the file has been read: two frames starve.
+        let mut early = [0.0_f32; 4];
+        assert_eq!(ring.pop(&mut early), 0);
+        // Now the fresh audio lands, starting at the stamped moment.
+        ring.push(&[1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0]);
+        let mut out = [0.0_f32; 4];
+        assert_eq!(ring.pop(&mut out), 4);
+        assert_eq!(
+            out,
+            [3.0, 3.0, 4.0, 4.0],
+            "the fresh audio played from its first frame, two frames late"
+        );
+    }
+
+    /// ⛔ **And stale audio the callback played after the stamp is made up for
+    /// too** — the lock the worker waited on is the same lateness as the disk.
+    #[test]
+    fn stale_audio_played_after_the_stamp_is_made_up_for() {
+        let ring = PlayRing::new();
+        ring.push(&[9.0; 8]);
+        // ⚠ The playhead is read here...
+        let stamp = ring.clock();
+        // ...the callback plays one stale frame while the worker plans...
+        let mut stale = [0.0_f32; 2];
+        assert_eq!(ring.pop(&mut stale), 2);
+        // ...and then the worker abandons it and pushes the new bar.
+        ring.seek_from(stamp);
+        ring.push(&[1.0, 1.0, 2.0, 2.0, 3.0, 3.0]);
+        let mut out = [0.0_f32; 2];
+        assert_eq!(ring.pop(&mut out), 2);
+        assert_eq!(out, [2.0, 2.0], "the new bar started one frame late");
+    }
+
+    /// ⛔ **A dropout is a gap, not a delay.** A stream locked to the timeline
+    /// that underran and then played on from where it stopped would be late by
+    /// the length of the dropout for as long as nothing seeked.
+    #[test]
+    fn an_underrun_is_skipped_rather_than_played_late() {
+        let ring = PlayRing::new();
+        ring.push(&[1.0, 1.0]);
+        let mut first = [0.0_f32; 4];
+        assert_eq!(ring.pop(&mut first), 2);
+        ring.push(&[2.0, 2.0, 3.0, 3.0]);
+        let mut next = [0.0_f32; 2];
+        assert_eq!(ring.pop(&mut next), 2);
+        assert_eq!(next, [3.0, 3.0], "everything after the dropout is late");
     }
 
     #[test]

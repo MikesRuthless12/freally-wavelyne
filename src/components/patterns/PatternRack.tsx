@@ -37,6 +37,7 @@ import { PatternChooser } from './PatternChooser';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
 import { playheadNow } from '../../state/meters';
 import { setCentreView } from '../../state/layout';
+import { useProject } from '../../state/project';
 import { openEditorFor } from '../editors/routing';
 import {
   addPattern,
@@ -45,6 +46,18 @@ import {
   refreshPatternRack,
   usePatternRack,
 } from '../../state/patternrack';
+
+/**
+ * ⛔ **The longest a pattern may be named, in UTF-16 code units** — what
+ * `maxLength` counts.
+ *
+ * ⚠ **Inside Rust's cap by construction.** `wavelyne_project::op::MAX_NAME_LEN`
+ * is **512 bytes** and `check_name` refuses a pattern past it; one code unit is
+ * at most 3 bytes of UTF-8, so 64 is at most 192 — no script can type a name
+ * the model refuses. ⚠ 64 is the product limit `MAX_TRACK_NAME_LEN` already
+ * sets for the names beside these: past it a name is an ellipsis in the chooser.
+ */
+const MAX_PATTERN_NAME_LEN = 64;
 
 /**
  * ⛔ **A NAME NOTHING ELSE IS USING.**
@@ -56,10 +69,20 @@ import {
  * that share one are not distinguishable in the only place a producer picks
  * between them.
  *
- * ⛔ **Counts forward, never back into a name just freed**, and it compares
- * the *rendered* name rather than parsing a number out of one — `newName` is
- * *Pattern {{number}}* in English and eighteen other things elsewhere, and a
- * parser for that is a locale bug waiting to be filed.
+ * ⛔⛔ **The highest number in use, plus one** — the rule the marker button
+ * already follows. ▶ This used to start at `patterns.length + 1` and step past
+ * taken names, while the comment here claimed it never counted back into a
+ * freed name: over *Pattern 1* and *Pattern 5* it minted *Pattern 3*, a name a
+ * producer had deleted, now on a different part. ⚠ What it does NOT promise:
+ * delete the HIGHEST and that number is free again — the next pattern takes
+ * it, because nothing in the project still holds it.
+ *
+ * ⚠ **The number is read against the rendered TEMPLATE, not guessed at the
+ * end of the name.**
+ * `newName` is *Pattern {{number}}* in English and eighteen other things
+ * elsewhere; rendering it around a marker gives this locale's own text either
+ * side of the number, so no language's word order is assumed. A name a
+ * producer typed by hand matches no template and does not move the count.
  *
  * ⚠ Terminates: each step rules out one taken name, and there are finitely
  * many.
@@ -68,13 +91,27 @@ function freshName(
   t: ReturnType<typeof useTranslation>['t'],
   patterns: readonly PatternRackPattern[],
 ): string {
+  const MARK = '\u0000';
+  const template = t('patterns.newName', { number: MARK });
+  const cut = template.indexOf(MARK);
+  const before = cut < 0 ? '' : template.slice(0, cut);
+  const after = cut < 0 ? '' : template.slice(cut + MARK.length);
+
+  let highest = 0;
+  if (cut >= 0) {
+    for (const { name } of patterns) {
+      if (!name.startsWith(before) || !name.endsWith(after)) continue;
+      const digits = name.slice(before.length, name.length - after.length);
+      if (/^\d+$/u.test(digits)) highest = Math.max(highest, Number(digits));
+    }
+  }
+
   const taken = new Set(patterns.map((one) => one.name));
-  let number = patterns.length + 1;
+  let number = highest + 1;
   while (taken.has(t('patterns.newName', { number }))) number += 1;
   return t('patterns.newName', { number });
 }
 
-/** The rows of the open pattern, and the tracks that could join it. */
 /**
  * ⛔⛔ **THE ROW'S STRIP: WHAT IT PLAYS, NOT JUST WHAT IT IS CALLED.**
  *
@@ -212,6 +249,7 @@ function placeRow(row: PatternRackRow): void {
  */
 function ignore(): void {}
 
+/** The rows of the open pattern, and the tracks that could join it. */
 function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
   const { t } = useTranslation();
   const view = usePatternRack((state) => state.view);
@@ -329,11 +367,19 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                   with its reverse and its gain envelope.
 
                   ⚠ Disabled with nothing in the row: there is no material to open,
-                  and a button that does nothing is worse than one not offered. */}
+                  and a button that does nothing is worse than one not offered.
+
+                  ⛔ **And disabled, with the reason, when the row's clip was
+                  DELETED.** ▶ The view still names the clip id and carries no
+                  content for it, so `row.clip === null` alone left *Edit* live and
+                  `openRow` returned early — the dead button this note forbids. */}
               <button
                 type="button"
                 className="wavelyne-button"
-                disabled={row.clip === null}
+                disabled={row.clip === null || row.clipContent === null}
+                title={
+                  row.clip !== null && row.clipContent === null ? t('patterns.clipGone') : undefined
+                }
                 data-testid={`pattern-row-open-${row.track}`}
                 aria-label={t('patterns.openRow', { name: row.name })}
                 onClick={() => {
@@ -433,10 +479,17 @@ export function PatternRack() {
   const open = usePatternRack((state) => state.open);
   const problem = usePatternRack((state) => state.problem);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // ⛔⛔ **RE-READ WHEN THE PROJECT MOVES, NOT ONLY ON MOUNT** — CR6. ▶ The
+  // rack was read once and after its own edits, so an undo, a redo, a peer's
+  // edit, an open or a track renamed in the mixer left it drawing a project
+  // that no longer existed. ⚠ Every absorb writes a NEW summary, so its
+  // identity moves exactly when the log does; `refreshPatternRack` keeps the
+  // open pattern when it still exists.
+  const summary = useProject((state) => state.summary);
 
   useEffect(() => {
     void refreshPatternRack();
-  }, []);
+  }, [summary]);
 
   // ⛔ **The four states, each drawn as itself** — Build Philosophy §9, and the
   // lesson TASK-142 recorded: a read still in flight and a project with no
@@ -524,6 +577,8 @@ export function PatternRack() {
             data-testid="pattern-rename-field"
             value={renaming}
             autoFocus
+            // ⛔ **Capped at the field** — see `MAX_PATTERN_NAME_LEN`.
+            maxLength={MAX_PATTERN_NAME_LEN}
             onChange={(event) => {
               setRenaming(event.target.value);
             }}
@@ -532,11 +587,19 @@ export function PatternRack() {
               // Wavelyne binds bare keys to the transport and a field that let
               // them through would start playback mid-rename.
               if (event.key === 'Enter') {
-                void editPatternRack({
-                  kind: 'renamePattern',
-                  pattern: current.id,
-                  name: renaming,
-                });
+                // ⛔ **An empty name is refused, and the old one kept** — the
+                // rule the track header's field follows. ▶ Rust takes any
+                // string, so `"   "` became a pattern with no name: a blank row
+                // in the only list a producer picks patterns from. ⚠ Unchanged
+                // commits nothing too, rather than an undo step that does nothing.
+                const wanted = renaming.trim().slice(0, MAX_PATTERN_NAME_LEN);
+                if (wanted !== '' && wanted !== current.name) {
+                  void editPatternRack({
+                    kind: 'renamePattern',
+                    pattern: current.id,
+                    name: wanted,
+                  });
+                }
                 setRenaming(null);
               }
               if (event.key === 'Escape') setRenaming(null);

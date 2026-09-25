@@ -1,0 +1,516 @@
+//! ⛔⛔ **A PROJECT THAT ARRIVES WHOLE IS HELD TO THE RULES AN OPERATION IS** —
+//! CRPA14 and IPA5, RC review of 2026-09-24.
+//!
+//! ▶ `Project::apply` checks every edit. ⚠ A project that arrives in ONE piece —
+//! an opened `.wavelyne`, a peer's snapshot, a journal's snapshot — was
+//! deserialised and handed straight to the session, and nothing in
+//! `Staged::check` ran: a fader at +1000 dB, an automation point at 1000 (+60 dB
+//! on the audio thread), a `NaN` device control, a tempo map of a million
+//! unsorted marks all went past every check the operation path has.
+//!
+//! ⛔ [`Project::validate`] is the whole-state twin of `Staged::check`, built
+//! from the SAME check functions so the two doors cannot disagree, and
+//! [`Project::repaired`] is what the manifest reader (and so every file open and
+//! every adopted snapshot) and the journal's snapshot reader run.
+//!
+//! # ⛔ The rule, stated once
+//!
+//! - **Refused** — structural damage with no repair that does not guess: an
+//!   entity filed under an id it does not carry, a clip on a track that is not
+//!   there, a count past its bound, a chain that is not `Note* Instrument?
+//!   Audio*`, overlapping comp regions, two lanes for one parameter or one
+//!   pitch, a name past its length, a zero PPQ or sample rate.
+//! - **Clamped, and reported** — a number outside its documented range, or not
+//!   a number at all, where the field has one obvious safe value: a fader, a
+//!   pan, a send, a clip gain, an automation or envelope point, a Kata stamp, a
+//!   DC offset, a tempo, a device control, a note's MIDI bytes, a take lane, a
+//!   comp crossfade. ⚠ Refusing would lose a producer's whole project over one
+//!   value an older build let through.
+//! - **Sorted, and reported** — a list whose only defect is its order: a tempo
+//!   map and a metre map (two marks on one tick keep the LATER one, which is
+//!   what `ops::set_tempo_map` does), a lane's points, an envelope, a controller
+//!   lane, a kit's lanes, a comp.
+//! - **Repaired, and reported, because THIS product wrote it** — a clip whose
+//!   source is gone (CRPA12: `ops::delete_take` removed audio a
+//!   copy still played — the clip becomes blank, which is what it already
+//!   sounded like), a track order that is not the tracks once each (CRPA2), and
+//!   a battle that could not run (CRB5). ⚠ Refusing those would punish a
+//!   producer for damage an earlier build did to their file.
+//!
+//! ⚠ **Not checked here, deliberately:** a pattern row naming a track or a clip
+//! that is gone — S1, review of 2026-09-25: it is a legal, inert state (a
+//! removal crossing a peer's rack edit makes one, and an undo of the removal
+//! brings it back to life), so it is neither refused nor stripped — and the
+//! two-hour ceiling (a slower tempo
+//! moves a clip past it with no edit to the clip — see `Staged::check_clip`),
+//! and a lyric sheet's link to its track (`ops::remove_track` never removed
+//! sheets, so an honest file can hold one; the lane simply does not draw it).
+
+use std::collections::BTreeSet;
+
+use super::{
+    check_chain, check_gain, check_identity, check_name, check_pan, check_tempo_map,
+    check_time_sig_map, check_track, normalised_order, ApplyError, Project, Staged, MAX_TEMPO,
+    MIN_TEMPO,
+};
+use crate::clip::ClipContent;
+use crate::id::TrackId;
+use crate::op::{MAX_GAIN_DB, MIN_GAIN_DB};
+
+/// ⚠ The tempo a mark that is not a number becomes — the one `Project::new`
+/// opens with.
+const SAFE_TEMPO: f64 = 120.0;
+
+impl Project {
+    /// ⛔⛔ **IS THIS WHOLE PROJECT ONE `apply` WOULD HAVE BUILT?** — CRPA14.
+    ///
+    /// Every rule in the module note's *refused* list, and every range the
+    /// *clamped* list names, checked over the whole state rather than one edit.
+    /// ⚠ Strict: a project [`Self::repaired`] has not seen may fail it on a value
+    /// that would have been clamped.
+    ///
+    /// # Errors
+    /// The first rule the project breaks, as the same [`ApplyError`] the
+    /// operation path would have given for it.
+    pub fn validate(&self) -> Result<(), ApplyError> {
+        if self.ppq == 0 || self.sample_rate == 0 {
+            return Err(ApplyError::OutOfRange {
+                what: "the project's clock".to_owned(),
+                detail: format!(
+                    "{} ticks per quarter note at {} Hz, and neither may be zero",
+                    self.ppq, self.sample_rate
+                ),
+            });
+        }
+        check_name(&self.name)?;
+        check_tempo_map(&self.tempo_map)?;
+        check_time_sig_map(&self.time_sig_map)?;
+        for marker in &self.markers {
+            check_name(&marker.name)?;
+        }
+        check_gain(self.master_gain_db)?;
+        check_pan(self.master_pan)?;
+        check_chain(&self.master_chain, TrackId::nil())?;
+
+        // ⛔ Exactly the tracks, once each — `tracks()` walks this list.
+        let listed: BTreeSet<TrackId> = self.track_order.iter().copied().collect();
+        if listed.len() != self.track_order.len()
+            || listed.len() != self.tracks.len()
+            || !self.tracks.keys().all(|id| listed.contains(id))
+        {
+            return Err(ApplyError::OutOfRange {
+                what: "the track order".to_owned(),
+                detail: "it does not name every track exactly once".to_owned(),
+            });
+        }
+        for (id, track) in &self.tracks {
+            check_identity(*id, track.id, "track")?;
+            check_track(track)?;
+        }
+        // ⛔⛔ **ONE DEVICE ID IS ONE DEVICE** — H1, review item 15. ▶ A hostile
+        // file carrying one id on two tracks (or twice in one chain) made two plan
+        // nodes share one plugin's voice. The same rule `Staged::check` keeps for
+        // an operation, over the whole project.
+        let mut devices = BTreeSet::new();
+        for device in self
+            .master_chain
+            .devices
+            .iter()
+            .chain(self.tracks.values().flat_map(|track| &track.chain.devices))
+        {
+            if !devices.insert(device.id) {
+                return Err(ApplyError::OutOfRange {
+                    what: "a device".to_owned(),
+                    detail: format!(
+                        "{} is in two places in this project, and one device cannot be",
+                        device.id
+                    ),
+                });
+            }
+        }
+
+        let view = Staged::new(self);
+        for (id, clip) in &self.clips {
+            view.check_clip(*id, clip, false)?;
+        }
+        for (id, source) in &self.midi_sources {
+            view.check_midi_source(*id, source)?;
+        }
+        for (id, source) in &self.audio_sources {
+            check_identity(*id, source.id, "set of samples")?;
+            check_name(&source.name)?;
+        }
+
+        check_list(
+            self.branches.iter().map(|branch| branch.id),
+            crate::rewind::MAX_BRANCHES,
+            "the branches",
+        )?;
+        for branch in &self.branches {
+            check_name(&branch.name)?;
+        }
+        check_list(
+            self.patterns.iter().map(|pattern| pattern.id),
+            crate::pattern::MAX_PATTERNS,
+            "the patterns",
+        )?;
+        for pattern in &self.patterns {
+            check_name(&pattern.name)?;
+            if !crate::pattern::is_valid(pattern) {
+                return Err(ApplyError::OutOfRange {
+                    what: "a pattern".to_owned(),
+                    detail: "it has too many rows, or two rows for one track".to_owned(),
+                });
+            }
+            // ⚠ S1: a row naming a track or clip that is gone is inert, not
+            // damage — see the module note.
+        }
+        check_list(
+            self.katas.iter().map(|kata| kata.id),
+            crate::kata::MAX_KATAS,
+            "the automation shapes",
+        )?;
+        for kata in &self.katas {
+            check_name(&kata.name)?;
+            if !crate::kata::is_valid(kata) {
+                return Err(ApplyError::OutOfRange {
+                    what: "an automation shape".to_owned(),
+                    detail: "its points are out of order, out of range, or too many".to_owned(),
+                });
+            }
+        }
+        check_list(
+            self.lyrics.iter().map(|lyrics| lyrics.id),
+            crate::lyrics::MAX_LYRIC_TRACKS,
+            "the lyric tracks",
+        )?;
+        for lyrics in &self.lyrics {
+            check_name(&lyrics.name)?;
+            if !crate::lyrics::is_valid(lyrics) {
+                return Err(ApplyError::OutOfRange {
+                    what: "a lyric track".to_owned(),
+                    detail: "its lines are out of order, overlapping, or too many".to_owned(),
+                });
+            }
+        }
+        if self.battle.as_ref().is_some_and(|arena| !arena.is_valid()) {
+            return Err(ApplyError::OutOfRange {
+                what: "a battle".to_owned(),
+                detail: "its order is empty or names somebody twice, or it cannot run".to_owned(),
+            });
+        }
+        Ok(())
+    }
+
+    /// ⛔⛔ **THIS PROJECT, CLAMPED, SORTED AND REPAIRED WHERE THE MODULE NOTE
+    /// SAYS SO — AND THEN VALIDATED.**
+    ///
+    /// Answers the project and one line per thing it changed, for the caller to
+    /// tell the producer. ⚠ An honest file changes nothing and says nothing.
+    ///
+    /// ⚠ **By value, not `&mut self`**: this is the last step of CONSTRUCTING a
+    /// project from bytes — a file, a snapshot — never an edit to one a session
+    /// holds. An edit is an `Operation`, and `tests/every_mutation_is_an_op.rs`
+    /// holds the line.
+    ///
+    /// # Errors
+    /// The structural damage [`Self::validate`] refuses.
+    pub fn repaired(mut self) -> Result<(Self, Vec<String>), ApplyError> {
+        let mut said = Repairs::default();
+        self.repair_header(&mut said);
+        self.repair_tracks(&mut said);
+        let clips_changed = self.repair_clips(&mut said);
+        self.repair_sources(&mut said);
+        if self.battle.as_ref().is_some_and(|arena| !arena.is_valid()) {
+            self.battle = None;
+            said.note("a battle that could not run was closed".to_owned());
+        }
+        if clips_changed {
+            // ⚠ A clip's source moved, so the per-source counts did.
+            self.reindex();
+        }
+        self.validate()?;
+        Ok((self, said.0))
+    }
+
+    fn repair_header(&mut self, said: &mut Repairs) {
+        if sort_marks(&mut self.tempo_map, |mark| mark.tick) {
+            said.note("the tempo map was out of order, or held two marks on one tick".to_owned());
+        }
+        for mark in &mut self.tempo_map {
+            let bpm = clamp_f64(mark.bpm, MIN_TEMPO, MAX_TEMPO, SAFE_TEMPO);
+            if bpm.to_bits() != mark.bpm.to_bits() {
+                said.note(format!("a tempo of {} BPM became {bpm}", mark.bpm));
+                mark.bpm = bpm;
+            }
+        }
+        if sort_marks(&mut self.time_sig_map, |mark| mark.tick) {
+            said.note(
+                "the time-signature map was out of order, or held two marks on one tick".to_owned(),
+            );
+        }
+        said.gain("the master fader", &mut self.master_gain_db);
+        said.pan("the master pan", &mut self.master_pan);
+        said.controls("the master chain", &mut self.master_chain);
+        let order = normalised_order(&self.track_order, &[], &self.tracks);
+        if order != self.track_order {
+            self.track_order = order;
+            said.note("the track order did not name every track once".to_owned());
+        }
+    }
+
+    fn repair_tracks(&mut self, said: &mut Repairs) {
+        for track in self.tracks.values_mut() {
+            let name = track.name.clone();
+            said.gain(&format!("{name}'s fader"), &mut track.gain_db);
+            said.pan(&format!("{name}'s pan"), &mut track.pan);
+            for send in &mut track.sends {
+                said.gain(&format!("a send on {name}"), &mut send.gain_db);
+            }
+            said.controls(&name, &mut track.chain);
+            for lane in &mut track.automation {
+                if sort_points(&mut lane.points, |point| point.tick) {
+                    said.note(format!("an automation lane on {name} was out of order"));
+                }
+                let mut clamped = false;
+                for point in &mut lane.points {
+                    clamped |= clamp_in_place(&mut point.value, 0.0, 1.0, 0.0);
+                    clamped |= clamp_in_place(
+                        &mut point.curve,
+                        -crate::automation::MAX_CURVE,
+                        crate::automation::MAX_CURVE,
+                        0.0,
+                    );
+                }
+                for stamp in &mut lane.stamps {
+                    clamped |= clamp_in_place(&mut stamp.amount, 0.0, 1.0, 0.0);
+                    clamped |= clamp_in_place(&mut stamp.offset, 0.0, 1.0, 0.0);
+                    clamped |= clamp_in_place(&mut stamp.variance, 0.0, 1.0, 0.0);
+                }
+                if clamped {
+                    said.note(format!(
+                        "an automation lane on {name} held values outside 0 to 1"
+                    ));
+                }
+            }
+            if sort_points(&mut track.comp, |region| region.from_tick) {
+                said.note(format!("the comp on {name} was out of order"));
+            }
+            if track.comp_crossfade_ticks > crate::takes::MAX_COMP_CROSSFADE {
+                track.comp_crossfade_ticks = crate::takes::MAX_COMP_CROSSFADE;
+                said.note(format!("the comp crossfade on {name} was too long"));
+            }
+            if sort_points(&mut track.drum_lanes, |lane| lane.pitch) {
+                said.note(format!("the kit lanes on {name} were out of order"));
+            }
+        }
+    }
+
+    /// ⚠ Answers whether any clip's SOURCE changed, so the index is rebuilt.
+    fn repair_clips(&mut self, said: &mut Repairs) -> bool {
+        let mut sources_changed = false;
+        for clip in self.clips.values_mut() {
+            let name = clip.name.clone();
+            said.gain(&format!("the clip {name}'s gain"), &mut clip.gain_db);
+            if clamp_in_place(&mut clip.dc_offset, -1.0, 1.0, 0.0) {
+                said.note(format!("the clip {name}'s DC offset was out of range"));
+            }
+            if sort_points(&mut clip.gain_points, |point| point.tick) {
+                said.note(format!("the clip {name}'s envelope was out of order"));
+            }
+            let mut clamped = false;
+            for point in &mut clip.gain_points {
+                clamped |= clamp_in_place(&mut point.gain, 0.0, 1.0, 1.0);
+            }
+            if clamped {
+                said.note(format!(
+                    "the clip {name}'s envelope held values outside 0 to 1"
+                ));
+            }
+            let last_lane = crate::takes::MAX_TAKE_LANES.saturating_sub(1);
+            if clip.take_lane > last_lane {
+                clip.take_lane = last_lane;
+                said.note(format!("the clip {name} sat on a take lane past the last"));
+            }
+            if let ClipContent::Audio {
+                transpose_semis, ..
+            }
+            | ClipContent::Midi {
+                transpose_semis, ..
+            } = &mut clip.content
+            {
+                if *transpose_semis < -127 {
+                    *transpose_semis = -127;
+                    said.note(format!("the clip {name} was transposed past -127"));
+                }
+            }
+            // ⛔ CRPA12's legacy: a clip whose source is not in the file.
+            let present = match &clip.content {
+                ClipContent::Audio { source_id, .. } => self.audio_sources.contains_key(source_id),
+                ClipContent::Midi { source_id, .. } => self.midi_sources.contains_key(source_id),
+                ClipContent::Blank => true,
+            };
+            if !present {
+                clip.content = ClipContent::Blank;
+                sources_changed = true;
+                said.note(format!(
+                    "the clip {name} played audio that is not in the file; it is now blank"
+                ));
+            }
+        }
+        sources_changed
+    }
+
+    fn repair_sources(&mut self, said: &mut Repairs) {
+        for source in self.midi_sources.values_mut() {
+            let name = source.name.clone();
+            let mut clamped = false;
+            for note in source.notes.values_mut() {
+                clamped |= clamp_byte(&mut note.pitch, 0, 127);
+                clamped |= clamp_byte(&mut note.velocity, 1, 127);
+                clamped |= clamp_byte(&mut note.release_velocity, 0, 127);
+                clamped |= clamp_byte(&mut note.channel, 0, 15);
+                clamped |= clamp_byte(&mut note.chance, 0, crate::source::FULL_CHANCE);
+                clamped |= clamp_byte(&mut note.velocity_deviation, 0, 127);
+            }
+            for lane in &mut source.cc_lanes {
+                if sort_points(&mut lane.points, |point| point.tick) {
+                    said.note(format!("a controller lane in {name} was out of order"));
+                }
+                for point in &mut lane.points {
+                    clamped |= clamp_byte(&mut point.value, 0, 127);
+                }
+            }
+            if clamped {
+                said.note(format!("the pattern {name} held MIDI values out of range"));
+            }
+        }
+    }
+}
+
+/// ⛔ A list of whole values, one per id, and bounded.
+fn check_list<K: Ord>(
+    ids: impl Iterator<Item = K>,
+    max: usize,
+    what: &str,
+) -> Result<(), ApplyError> {
+    let mut seen = BTreeSet::new();
+    for id in ids {
+        if !seen.insert(id) {
+            return Err(ApplyError::OutOfRange {
+                what: what.to_owned(),
+                detail: "two of them share an id".to_owned(),
+            });
+        }
+    }
+    if seen.len() > max {
+        return Err(ApplyError::OutOfRange {
+            what: what.to_owned(),
+            detail: format!("{}, and a session holds at most {max}", seen.len()),
+        });
+    }
+    Ok(())
+}
+
+/// What a repair changed, one line each, for the producer.
+#[derive(Default)]
+struct Repairs(Vec<String>);
+
+impl Repairs {
+    fn note(&mut self, what: String) {
+        self.0.push(what);
+    }
+
+    /// A gain in dB, clamped to the fader's range; not a number is unity.
+    fn gain(&mut self, what: &str, slot: &mut f32) {
+        let was = *slot;
+        if clamp_in_place(slot, MIN_GAIN_DB, MAX_GAIN_DB, 0.0) {
+            self.note(format!("{what} at {was} dB became {slot} dB"));
+        }
+    }
+
+    /// A pan, clamped to the edges; not a number is the centre.
+    fn pan(&mut self, what: &str, slot: &mut f32) {
+        let was = *slot;
+        if clamp_in_place(slot, -1.0, 1.0, 0.0) {
+            self.note(format!("{what} at {was} became {slot}"));
+        }
+    }
+
+    /// ⛔ A device control that is not a number reaches the DSP as a
+    /// coefficient; it becomes zero. A finite control has no range this model
+    /// knows, so it is left alone.
+    fn controls(&mut self, what: &str, chain: &mut crate::track::DeviceChain) {
+        let mut changed = false;
+        for device in &mut chain.devices {
+            for value in &mut device.params {
+                if !value.is_finite() {
+                    *value = 0.0;
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.note(format!("a device control on {what} was not a number"));
+        }
+    }
+}
+
+/// Clamps a real into `lo..=hi`, and a non-number to `safe`. Answers whether
+/// it moved.
+fn clamp_in_place(slot: &mut f32, lo: f32, hi: f32, safe: f32) -> bool {
+    let next = if slot.is_finite() {
+        slot.clamp(lo, hi)
+    } else {
+        safe
+    };
+    let moved = next.to_bits() != slot.to_bits();
+    *slot = next;
+    moved
+}
+
+fn clamp_f64(value: f64, lo: f64, hi: f64, safe: f64) -> f64 {
+    if value.is_finite() {
+        value.clamp(lo, hi)
+    } else {
+        safe
+    }
+}
+
+fn clamp_byte(slot: &mut u8, lo: u8, hi: u8) -> bool {
+    let next = (*slot).clamp(lo, hi);
+    let moved = next != *slot;
+    *slot = next;
+    moved
+}
+
+/// ⚠ A stable sort by key, so points on one tick keep the order they had.
+/// Answers whether anything moved.
+fn sort_points<T, K: Ord + Copy>(list: &mut [T], key: impl Fn(&T) -> K) -> bool {
+    if list.windows(2).all(|pair| key(&pair[0]) <= key(&pair[1])) {
+        return false;
+    }
+    list.sort_by_key(key);
+    true
+}
+
+/// ⛔ **A map in tick order, one mark per tick, the LATER of two kept** — the
+/// rule `ops::set_tempo_map` applies to a producer's own edit. Answers whether
+/// anything changed.
+pub(crate) fn sort_marks<T>(marks: &mut Vec<T>, tick: impl Fn(&T) -> u64) -> bool {
+    if marks.windows(2).all(|pair| tick(&pair[0]) < tick(&pair[1])) {
+        return false;
+    }
+    // ⚠ Stable, so of two marks on one tick the one that came later in the
+    // list is still later — and is the one kept.
+    marks.sort_by_key(|mark| tick(mark));
+    let mut kept: Vec<T> = Vec::with_capacity(marks.len());
+    for mark in marks.drain(..) {
+        if kept.last().is_some_and(|last| tick(last) == tick(&mark)) {
+            kept.pop();
+        }
+        kept.push(mark);
+    }
+    *marks = kept;
+    true
+}

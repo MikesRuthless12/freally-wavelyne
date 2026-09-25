@@ -28,6 +28,7 @@
  * no explanation reads as something everybody was supposed to fill in.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { mediaSupport } from '../../lib/room/media';
@@ -56,6 +57,8 @@ export function CollaborationSection() {
   const update = usePreferences((state) => state.update);
   const contacted = useRoom((state) => state.contacted);
   const relayed = useRoom((state) => state.relayed);
+  // ⚠ The STUN box's text while it has focus, `null` otherwise — see the box.
+  const [draft, setDraft] = useState<string | null>(null);
 
   const patch = (change: Partial<typeof settings>) => {
     update({ collaboration: { ...settings, ...change } });
@@ -112,11 +115,26 @@ export function CollaborationSection() {
           rows={3}
           spellCheck={false}
           disabled={settings.stunDisabled}
-          value={asLines(settings.stun)}
+          // ⛔⛔ **THE RAW TEXT WHILE IT IS BEING TYPED.** This was
+          // `asLines(settings.stun)` — the stored list, re-joined — and the
+          // list drops empty lines, so the empty second line `Enter` makes was
+          // normalised away on the same keystroke: the caret jumped back to the
+          // end of the first server and a second one could not be started. ▶
+          // The draft is what is shown until the box is left; the list is still
+          // saved on every keystroke, so the "would be used" line stays live.
+          value={draft ?? asLines(settings.stun)}
           placeholder={asLines(STUN_SERVERS)}
           data-testid="stun-servers"
+          onFocus={() => {
+            setDraft(asLines(settings.stun));
+          }}
           onChange={(event) => {
+            setDraft(event.target.value);
             patch({ stun: asList(event.target.value) });
+          }}
+          onBlur={() => {
+            // ⚠ Normalised on the way out: trimmed, one server per line.
+            setDraft(null);
           }}
         />
       </div>

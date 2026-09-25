@@ -19,18 +19,30 @@
  * describes, and it is why the default is asserted rather than assumed.
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ArmedPanel } from '../../../bindings/ArmedPanel';
+import type { ChannelStrip } from '../../../bindings/ChannelStrip';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import '../../../i18n';
+import { callBackend } from '../../../lib/backend';
+import { pitchName } from '../../../lib/notes';
+import { actionFor } from '../../../lib/shortcuts';
+import { useMixer } from '../../../state/mixer';
+import { setDeviceParam } from '../../../state/plugins';
 import { DEFAULTS, resetPreferencesForTest, usePreferences } from '../../../state/preferences';
+
+vi.mock('../../../state/plugins', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  // ⚠ Replaced so what is asserted is WHICH DOOR a knob went through; the door's
+  // own coalescing and absorb are `setDeviceParam`'s tests.
+  setDeviceParam: vi.fn(() => Promise.resolve()),
+}));
 
 import { Keyboard } from './Keyboard';
 import { MacroRow } from './MacroRow';
-import { noteName } from './keys';
 
 /**
  * ⛔⛔ **WHAT THE BACKEND SAYS IS ON THE TRACK**, which every test below sets.
@@ -189,9 +201,9 @@ describe('the virtual keyboard', () => {
     // the landmark a player navigates by — `C4` on its own says where you are on
     // a board of any width, which is why the CSS always draws it and only shows
     // the rest once a key is wide enough.
-    expect(noteName(60)).toBe('C4');
-    expect(noteName(61)).toBe('C#4');
-    expect(noteName(36)).toBe('C2');
+    expect(pitchName(60)).toBe('C4');
+    expect(pitchName(61)).toBe('C#4');
+    expect(pitchName(36)).toBe('C2');
 
     await board();
     // The board opens at C2 across five octaves, so every C from C2 to C6 is on
@@ -255,6 +267,155 @@ describe('⛔ the board is absent where it would sound nothing', () => {
     onTrack.current = armed(true);
     await board();
     expect(screen.getByTestId('macro-row')).toBeInTheDocument();
+  });
+});
+
+/**
+ * ⛔⛔ **THE TYPING BED YIELDS TO A SHORTCUT** — CRA7.
+ *
+ * ▶ `B`, `V`, `P`, `F`, `G` and `Shift`+`V`/`C`/`D` are notes on the typing bed
+ * AND chords in the shortcut table, and both listen on the window. Which one
+ * won depended on which registered first: with the dispatcher first, the key
+ * did BOTH (the tool changed and a note sounded); with the board first, it
+ * `preventDefault`ed and the dispatcher's own `defaultPrevented` guard stood
+ * down, so the chord died whenever the keyboard was open.
+ *
+ * ⚠ **The stand-in dispatcher follows the real one's rule** — `actionFor`, then
+ * stand down on `defaultPrevented` — so each order is asserted as it happens in
+ * the app.
+ */
+describe('⛔ CRA7 — a letter that is a shortcut is the shortcut’s', () => {
+  const ran: string[] = [];
+  const stoodDown: string[] = [];
+  const dispatcher = (event: KeyboardEvent): void => {
+    const action = actionFor(event);
+    if (action === undefined) return;
+    if (event.defaultPrevented) {
+      stoodDown.push(action);
+      return;
+    }
+    event.preventDefault();
+    ran.push(action);
+  };
+
+  beforeEach(() => {
+    ran.length = 0;
+    stoodDown.length = 0;
+    vi.mocked(callBackend).mockClear();
+  });
+
+  afterEach(() => {
+    window.removeEventListener('keydown', dispatcher);
+  });
+
+  /** Every note the board asked to sound. */
+  const played = (): unknown[] =>
+    vi.mocked(callBackend).mock.calls.filter(([command]) => command === 'note_play');
+
+  it('⛔ with the dispatcher FIRST, the key does not also play a note', async () => {
+    window.addEventListener('keydown', dispatcher);
+    await board();
+    fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB' });
+    expect(ran).toEqual(['arrangement.blade']);
+    expect(played()).toEqual([]);
+  });
+
+  it('⛔ with the board FIRST, the shortcut still runs', async () => {
+    await board();
+    window.addEventListener('keydown', dispatcher);
+    fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB' });
+    expect(stoodDown).toEqual([]);
+    expect(ran).toEqual(['arrangement.blade']);
+    expect(played()).toEqual([]);
+  });
+
+  it('⛔ and a Shift chord is the chord’s too', async () => {
+    await board();
+    window.addEventListener('keydown', dispatcher);
+    fireEvent.keyDown(document.body, { key: 'V', code: 'KeyV', shiftKey: true });
+    expect(ran).toEqual(['editor.velocityLane']);
+    expect(played()).toEqual([]);
+  });
+
+  it('⚠ the negative control — a letter that is NOT a shortcut still plays', async () => {
+    await board();
+    window.addEventListener('keydown', dispatcher);
+    fireEvent.keyDown(document.body, { key: 'a', code: 'KeyA' });
+    expect(ran).toEqual([]);
+    expect(played()).toHaveLength(1);
+  });
+});
+
+/**
+ * ⛔⛔ **A MACRO KNOB IS A DEVICE PARAMETER, AND GOES THROUGH THAT DOOR** — SA3.
+ *
+ * ▶ The rack's four macro knobs called `device_set_param` straight from each
+ * pointer move: no `sendLatest`, so a drag's values raced each other to the
+ * lock and could land out of order, and no `absorb`, so Undo never lit and the
+ * unsaved dot never showed for a change that WAS in the project.
+ * `setDeviceParam` is the door the device panel and the cards already use.
+ */
+describe('⛔ SA3 — the macro knobs move the device the way the panel does', () => {
+  it('⛔ a macro turned on the rack goes through `setDeviceParam`', async () => {
+    const user = userEvent.setup();
+    vi.mocked(setDeviceParam).mockClear();
+    await board();
+    const knob = await screen.findByTestId('macro-macro_reverb');
+    knob.focus();
+    await user.keyboard('{ArrowUp}');
+    expect(setDeviceParam).toHaveBeenCalled();
+    const [track, device, index] = vi.mocked(setDeviceParam).mock.calls[0] ?? [];
+    expect([track, device, index]).toEqual(['track-1', 'device-1', 0]);
+  });
+});
+
+/**
+ * ⛔⛔ **GAIN AND PAN ARE THE STRIP'S, READ LIVE** — IB4.
+ *
+ * ▶ The two knobs drew from the `armed` snapshot, which was read once when the
+ * track was selected and never again. Moving the fader — or these knobs — left
+ * them where they were; the header says they are a VIEW over the mixer strip,
+ * and a view that does not follow what it views is a second opinion.
+ */
+describe('⛔ IB4 — the rack’s Gain and Pan follow the mixer strip', () => {
+  afterEach(() => {
+    useMixer.setState({ strips: [] });
+  });
+
+  it('⛔ draws the STRIP’s gain and pan, not the snapshot’s', () => {
+    useMixer.setState({
+      strips: [{ trackId: 'track-1', gainDb: -6, pan: 0.5 } as unknown as ChannelStrip],
+    });
+    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    expect(screen.getByTestId('macro-gain')).toHaveAttribute('aria-valuenow', '-6');
+    expect(screen.getByTestId('macro-pan')).toHaveAttribute('aria-valuenow', '0.5');
+  });
+
+  it('⛔ and moves when the strip moves', () => {
+    useMixer.setState({
+      strips: [{ trackId: 'track-1', gainDb: -6, pan: 0 } as unknown as ChannelStrip],
+    });
+    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    act(() => {
+      useMixer.setState({
+        strips: [{ trackId: 'track-1', gainDb: -12, pan: 0 } as unknown as ChannelStrip],
+      });
+    });
+    expect(screen.getByTestId('macro-gain')).toHaveAttribute('aria-valuenow', '-12');
+  });
+
+  /**
+   * ⛔ **CRB6, on the rack's pan too.** It is the mixer strip's pan, so it types
+   * the way the strip does: the editor opens on `50` for R50, not on `0.5`, and a
+   * typed `50` is R50 rather than the far right.
+   */
+  it('⛔ types the pan in the percentage it reads in', () => {
+    useMixer.setState({
+      strips: [{ trackId: 'track-1', gainDb: 0, pan: 0.5 } as unknown as ChannelStrip],
+    });
+    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    fireEvent.contextMenu(screen.getByTestId('macro-pan'));
+    expect(screen.getByRole('textbox')).toHaveValue('50');
   });
 });
 

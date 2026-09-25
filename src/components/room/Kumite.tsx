@@ -20,15 +20,22 @@
  * producer will notice it, so it is written down rather than discovered.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { barBeatAt } from '../../lib/bars';
 import { useArrangement } from '../../state/arrangement';
-import { refreshSchedule, startBattle, stopBattle, useKumite } from '../../state/kumite';
+import { startBattle, stopBattle, useKumite, whenBattleAnswers } from '../../state/kumite';
+import { useRoom } from '../../state/room';
+import { absorb } from '../../state/seam';
 
 import type { Member } from '../../state/room';
+
+// ⚠ A battle command answers with the whole seam, like every other edit —
+// `state/kumite.ts` cannot import the seam, so the landing is handed to it here.
+whenBattleAnswers((state) => {
+  absorb(state);
+});
 
 /** ⚠ A new project's metre, for a view that has not loaded yet. */
 const DEFAULT_METRE = [{ tick: 0, numerator: 4, denominator: 4 }];
@@ -39,24 +46,44 @@ const ROUNDS = 4;
 
 export function Kumite({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
-  const schedule = useKumite((state) => state.schedule);
+  // ⛔⛔ **THE ROOM'S ONE BATTLE, FROM THE PROJECT** — CRB5, RC review of
+  // 2026-09-24. ▶ This drew the schedule `kumite_start` answered on the machine
+  // that pressed Start, which was the only machine with a battle at all. ⚠ The
+  // battle is an operation now, and every window reads it off the arrangement
+  // view the seam already delivers — the same seats on every machine.
+  const battle = useArrangement((state) => state.view?.battle);
   const problem = useKumite((state) => state.problem);
+  const me = useRoom((state) => state.me);
+  const myAuthor = useRoom((state) => state.myAuthor);
+  const authors = useRoom((state) => state.authors);
   // ⚠ The project's own metre, so a turn's bar numbers agree with the ruler
   // drawn over the same timeline. Defaults are what a new project opens in.
   const ppq = useArrangement((state) => state.view?.ppq ?? 960);
   const metre = useArrangement((state) => state.view?.timeSigMap ?? DEFAULT_METRE);
 
-  // ⚠ Read once when the panel appears: Rust owns the schedule and every
-  // command answers with the whole of it, so there is nothing to poll.
-  useEffect(() => {
-    void refreshSchedule();
-  }, []);
-
   // ⛔ **A battle needs somebody to battle.** ▶ A Start button in a room of one
   // is a control that cannot succeed.
   if (members.length < 2) return null;
 
-  const running = schedule.length > 0;
+  const seats = battle?.seats ?? [];
+  const running = seats.length > 0;
+  // ⛔⛔ **Anybody may end a battle** (RC review, 2026-09-25). It used to be the
+  // host only, and a host who closed the window left a battle nobody could end —
+  // every other producer's bars fenced for good. Ending one only LIFTS
+  // restrictions, so the model accepts it from anyone and every producer is
+  // offered the button.
+
+  /**
+   * ⚠ **A seat names an AUTHOR; the roster knows CHANNELS.** This producer's
+   * own seat is theirs by `myAuthor`; everybody else's by the introduction Rust
+   * accepted. ⛔ Never a guess: an author with no channel here is "someone".
+   */
+  const holderOf = (author: string): Member | undefined => {
+    const channel = author === myAuthor ? me : authors.get(author);
+    return channel === null || channel === undefined
+      ? undefined
+      : members.find((member) => member.id === channel);
+  };
 
   return (
     <div className="wavelyne-kumite" data-testid="room-kumite">
@@ -74,8 +101,8 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
             {t('room.kumiteRule')}
           </p>
           <ol className="wavelyne-kumite-list">
-            {schedule.map((turn) => {
-              const holder = members.find((member) => member.id === turn.holder);
+            {seats.map((turn) => {
+              const holder = holderOf(turn.holder);
               return (
                 <li
                   key={String(turn.index)}
@@ -131,9 +158,12 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
             onClick={() => {
               // ⛔ **The roster order IS the turn order**, and it is fixed for
               // the whole battle — see `state/kumite.ts`. ⚠ Everybody in the
-              // room, this machine included: the host battles too.
+              // room, this machine included: the host battles too. `me` is how
+              // Rust knows which channel is this producer.
+              if (me === null) return;
               void startBattle(
                 members.map((member) => member.id),
+                me,
                 0,
                 BARS_PER_TURN,
                 ROUNDS,

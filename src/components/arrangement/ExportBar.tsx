@@ -28,14 +28,15 @@ import { useTranslation } from 'react-i18next';
 
 import { fileFraction, overallFraction, useExportOptions } from '../../state/exporting';
 
+import { percentOf } from './layout';
+import { ProgressBar } from './ProgressBar';
+
 export function ExportBar() {
   const { t } = useTranslation();
   const bouncing = useExportOptions((state) => state.bouncing);
 
   if (bouncing === null) return null;
 
-  const percentOf = (fraction: number) => Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
-  const overall = percentOf(overallFraction(bouncing));
   const file = percentOf(fileFraction(bouncing));
 
   return (
@@ -45,28 +46,11 @@ export function ExportBar() {
         {t('export.writing', { file: bouncing.file, files: bouncing.files })}
       </span>
 
-      {/*
-        ⛔ **A real `progressbar`, with its numbers on it.** A styled div is
-        invisible to a screen reader, and this is the one control in the feature
-        that says how long the wait is.
-      */}
-      <span
-        className="wavelyne-convert-track"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={overall}
-        aria-label={t('export.overall')}
-        data-testid="export-overall"
-      >
-        <span className="wavelyne-convert-fill" style={{ inlineSize: `${overall}%` }} />
-      </span>
-
-      {/* ⚠ **The number in words as well as in the bar** — Part D: never colour
-          or shape alone. */}
-      <span className="wavelyne-convert-percent">
-        {t('convert.percent', { percent: overall })}
-      </span>
+      <ProgressBar
+        percent={percentOf(overallFraction(bouncing))}
+        label={t('export.overall')}
+        testId="export-overall"
+      />
 
       {/* ⚠ **And this file's own**, quieter, because the overall figure is the
           one a producer is waiting on. */}

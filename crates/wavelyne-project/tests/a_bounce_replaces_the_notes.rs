@@ -19,8 +19,10 @@
 
 use wavelyne_project::clip::ClipContent;
 use wavelyne_project::convert::{midi_to_audio, midi_to_audio_replacing, Beside};
+use wavelyne_project::pattern::{Pattern, PatternRow};
 use wavelyne_project::project::Project;
 use wavelyne_project::source::{AudioSource, MidiSource};
+use wavelyne_project::sync::writes_a_place_twice;
 use wavelyne_project::track::{Track, TrackKind};
 use wavelyne_project::{ops, AudioSourceId, AuthorId, ClipId};
 
@@ -206,5 +208,83 @@ fn a_clip_that_is_not_there_is_refused_rather_than_ignored() {
     let (project, _) = session();
     assert!(
         midi_to_audio_replacing(&project, ClipId::new(), rendered(), Beside::NewTrack).is_err()
+    );
+}
+
+/// ⛔⛔ **TWO CLIPS ONE PATTERN PLAYS, BOUNCED AT ONCE, WRITE THE PATTERN ONCE**
+/// — final review of F1, 2026-09-25.
+///
+/// ▶ The bulk bounce planned `midi_to_audio_replacing` per clip against one
+/// unchanged snapshot, so each clip's removal wrote the WHOLE pattern: the
+/// second write named the first clip again, a row went on playing a clip that
+/// had left, and in a room `Sync::publish` refused to send the operation at all
+/// — the bounce applied here and reached nobody. ⚠ The command now plans the
+/// audio per clip and ONE removal for all of them; this is that composition,
+/// beside the old one as a control.
+#[test]
+fn two_clips_one_pattern_plays_are_bounced_in_one_write_to_it() {
+    let author = AuthorId::nil();
+    let mut project = Project::new(author, "Bounce", 0);
+    let mut clips = Vec::new();
+    let mut pattern = Pattern::new("Chorus");
+    for (at, name) in [(1, "Keys"), (4, "Bass")] {
+        let track = Track::new(TrackKind::Midi, name);
+        let track_id = track.id;
+        commit(&mut project, ops::add_track(track), at);
+        let source = MidiSource::empty(name, BAR);
+        let source_id = source.id;
+        commit(&mut project, ops::add_midi_source(source), at + 1);
+        let placed = commit(
+            &mut project,
+            ops::place_pattern(track_id, source_id, 0, BAR, name),
+            at + 2,
+        );
+        let clip = clip_of(&placed);
+        pattern.rows.push(PatternRow {
+            track: track_id,
+            clip: Some(clip),
+        });
+        clips.push(clip);
+    }
+    let pattern_id = pattern.id;
+    commit(&mut project, ops::add_pattern(pattern), 7);
+
+    // ⚠ The control: the old composition wrote the pattern twice.
+    let mut old = Vec::new();
+    for clip in &clips {
+        match midi_to_audio_replacing(&project, *clip, rendered(), Beside::NewTrack) {
+            Ok((_, edits)) => old.extend(edits),
+            Err(refusal) => panic!("the bounce was refused: {refusal:?}"),
+        }
+    }
+    assert!(
+        writes_a_place_twice(&old),
+        "the old composition no longer writes the pattern twice — this control is stale"
+    );
+
+    // ▶ What the command does now: the audio per clip, then one removal.
+    let mut edits = Vec::new();
+    for clip in &clips {
+        match midi_to_audio(&project, *clip, rendered(), Beside::NewTrack) {
+            Ok((_, share)) => edits.extend(share),
+            Err(refusal) => panic!("the bounce was refused: {refusal:?}"),
+        }
+    }
+    edits.extend(ops::remove_clips_from(&project, &clips).1);
+    assert!(
+        !writes_a_place_twice(&edits),
+        "the bounce writes one place twice, and a room refuses to send it"
+    );
+
+    commit(&mut project, (wavelyne_project::OpKind::AddClip, edits), 8);
+    for clip in &clips {
+        assert!(project.clip(*clip).is_none(), "a bounced MIDI clip stayed");
+    }
+    let Some(after) = project.pattern(pattern_id) else {
+        panic!("the pattern went with the clips");
+    };
+    assert!(
+        after.rows.iter().all(|row| row.clip.is_none()),
+        "a pattern row still plays a bounced clip: {after:?}"
     );
 }

@@ -35,7 +35,7 @@ use std::path::PathBuf;
 
 use wavelyne_host::clap::ClapDevice;
 use wavelyne_host::device::{
-    Activation, BusLayout, Device, DeviceError, EventList, PluginFormat, ProcessBlock,
+    copy_padded, Activation, BusLayout, Device, DeviceError, EventList, PluginFormat, ProcessBlock,
     TransportInfo,
 };
 use wavelyne_host::proto::{
@@ -59,6 +59,11 @@ enum Hosted {
     Clap(ClapDevice),
     /// A VST 3, over the `vst3` bindings.
     Vst3(Vst3Device),
+    /// ⚠ **A stand-in, for the tests alone** — no plugin is on a CI runner, and
+    /// the protocol still has to be driven with a state of whatever size a gate
+    /// needs (H1, item 2).
+    #[cfg(test)]
+    Fake(Box<dyn Device>),
 }
 
 impl Hosted {
@@ -67,6 +72,8 @@ impl Hosted {
         match self {
             Self::Clap(device) => device,
             Self::Vst3(device) => device,
+            #[cfg(test)]
+            Self::Fake(device) => device.as_mut(),
         }
     }
 
@@ -75,6 +82,8 @@ impl Hosted {
         match self {
             Self::Clap(device) => device,
             Self::Vst3(device) => device,
+            #[cfg(test)]
+            Self::Fake(device) => device.as_ref(),
         }
     }
 
@@ -83,6 +92,8 @@ impl Hosted {
         match self {
             Self::Clap(device) => device.open_editor(parent),
             Self::Vst3(device) => device.open_editor(parent),
+            #[cfg(test)]
+            Self::Fake(_) => Err(DeviceError::NoEditor("a stand-in has no window".to_owned())),
         }
     }
 
@@ -91,6 +102,8 @@ impl Hosted {
         match self {
             Self::Clap(device) => device.close_editor(),
             Self::Vst3(device) => device.close_editor(),
+            #[cfg(test)]
+            Self::Fake(_) => {}
         }
     }
 }
@@ -117,11 +130,13 @@ struct Sandboxed {
     /// that window belongs to another process, Windows attached the two input
     /// queues and the DAW froze. ⚠ Made on first open and kept, so closing and
     /// reopening an editor does not churn a window class.
-    // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-    // crate's, so `feature = "hosting"` here is always FALSE — which is why
-    // the sandbox's own window was never substituted and the plugin was
-    // still handed `0x0`. This binary is the only one that turns `hosting`
-    // on, so being on Windows is the whole condition.
+    ///
+    /// ⚠ **`#[cfg(windows)]` alone, here and at every use of this field.**
+    /// `hosting` is `wavelyne-host`'s feature, not this crate's, so
+    /// `feature = "hosting"` here is always FALSE — which is why the sandbox's
+    /// own window was never substituted and the plugin was still handed `0x0`.
+    /// This binary is the only one that turns `hosting` on, so being on Windows
+    /// is the whole condition.
     #[cfg(windows)]
     window: Option<wavelyne_host::hostwindow::PluginWindow>,
 }
@@ -136,11 +151,7 @@ impl Sandboxed {
             request: AudioMessage::default(),
             response: AudioMessage::default(),
             editor_parent: None,
-            // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-            // crate's, so `feature = "hosting"` here is always FALSE — which is why
-            // the sandbox's own window was never substituted and the plugin was
-            // still handed `0x0`. This binary is the only one that turns `hosting`
-            // on, so being on Windows is the whole condition.
+            // ⚠ `windows` alone — see the note on `Sandboxed::window`.
             #[cfg(windows)]
             window: None,
         }
@@ -234,7 +245,18 @@ impl Sandboxed {
                     return Some(failed("no plugin is loaded"));
                 };
                 Some(match hosted.device().save_state() {
+                    // ⛔ H1, review item 2: a state past the limit is REFUSED BY
+                    // NAME, and the sandbox carries on — `proto::encode_response`
+                    // makes the same refusal if one ever gets this far.
+                    Ok(state) if state.len() > wavelyne_host::device::MAX_STATE_BYTES => {
+                        ControlResponse::StateTooLarge {
+                            got: state.len() as u64,
+                        }
+                    }
                     Ok(state) => ControlResponse::State { state },
+                    Err(DeviceError::StateTooLarge { got }) => {
+                        ControlResponse::StateTooLarge { got: got as u64 }
+                    }
                     Err(error) => ControlResponse::Failed {
                         message: error.to_string(),
                     },
@@ -275,11 +297,7 @@ impl Sandboxed {
                 // ⚠ **Hidden, not destroyed.** The plugin may still hold the
                 // view; taking its window away underneath it is how a host
                 // crashes a plugin on close.
-                // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-                // crate's, so `feature = "hosting"` here is always FALSE — which is why
-                // the sandbox's own window was never substituted and the plugin was
-                // still handed `0x0`. This binary is the only one that turns `hosting`
-                // on, so being on Windows is the whole condition.
+                // ⚠ `windows` alone — see the note on `Sandboxed::window`.
                 #[cfg(windows)]
                 if let Some(window) = self.window.as_ref() {
                     window.hide();
@@ -297,17 +315,15 @@ impl Sandboxed {
     #[allow(unused_variables)]
     fn open_editor(&mut self, parent: u64) -> ControlResponse {
         // ⛔⛔ **INTO A WINDOW THIS PROCESS OWNS AND PUMPS.**
-        // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-        // crate's, so `feature = "hosting"` here is always FALSE — which is why
-        // the sandbox's own window was never substituted and the plugin was
-        // still handed `0x0`. This binary is the only one that turns `hosting`
-        // on, so being on Windows is the whole condition.
+        // ⚠ `windows` alone — see the note on `Sandboxed::window`.
+        // ⚠ The window's title, read once for both `show`s below.
+        #[cfg(windows)]
+        let name = self.device.as_ref().map_or_else(
+            || "Plugin".to_owned(),
+            |d| d.device_ref().descriptor().identity.name.clone(),
+        );
         #[cfg(windows)]
         let parent = {
-            let name = self.device.as_ref().map_or_else(
-                || "Plugin".to_owned(),
-                |d| d.device_ref().descriptor().identity.name.clone(),
-            );
             if self.window.is_none() {
                 self.window = wavelyne_host::hostwindow::PluginWindow::new(&name);
             }
@@ -341,17 +357,9 @@ impl Sandboxed {
             Ok((width, height)) => {
                 // ⚠ **Sized and shown only once the view is inside it**, so a
                 // producer never sees an empty frame appear first.
-                // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-                // crate's, so `feature = "hosting"` here is always FALSE — which is why
-                // the sandbox's own window was never substituted and the plugin was
-                // still handed `0x0`. This binary is the only one that turns `hosting`
-                // on, so being on Windows is the whole condition.
+                // ⚠ `windows` alone — see the note on `Sandboxed::window`.
                 #[cfg(windows)]
                 if let Some(window) = self.window.as_ref() {
-                    let name = self.device.as_ref().map_or_else(
-                        || "Plugin".to_owned(),
-                        |d| d.device_ref().descriptor().identity.name.clone(),
-                    );
                     window.show(width, height, &name);
                 }
                 ControlResponse::EditorOpened { width, height }
@@ -383,37 +391,38 @@ impl Sandboxed {
             }
         }
         for (index, channel) in self.inputs.iter_mut().enumerate() {
-            let valid = frames.min(channel.len());
-            match self.request.channel(index) {
-                Some(source) => {
-                    let end = valid.min(source.len());
-                    channel[..end].copy_from_slice(&source[..end]);
-                    channel[end..valid].fill(0.0);
-                }
-                None => channel[..valid].fill(0.0),
-            }
+            copy_padded(
+                channel,
+                self.request.channel(index).unwrap_or_default(),
+                frames,
+            );
         }
 
         self.events_out.clear();
         let mut latency = 0;
         {
-            let inputs: Vec<&[f32]> = self
-                .inputs
-                .iter()
-                .map(|channel| &channel[..frames.min(channel.len())])
-                .collect();
-            let mut outputs: Vec<&mut [f32]> = self
-                .outputs
-                .iter_mut()
-                .map(|channel| {
-                    let end = frames.min(channel.len());
-                    &mut channel[..end]
-                })
-                .collect();
+            // ⛔ **On the stack, not collected per block.** `allocate` caps both
+            // lists at `MAX_WIRE_CHANNELS`, so an array of that many slices
+            // holds every channel there can be, and a block costs no `Vec`.
+            let mut input_slots: [&[f32]; MAX_WIRE_CHANNELS as usize] =
+                [&[]; MAX_WIRE_CHANNELS as usize];
+            let mut inputs_used = 0;
+            for (slot, channel) in input_slots.iter_mut().zip(&self.inputs) {
+                *slot = &channel[..frames.min(channel.len())];
+                inputs_used += 1;
+            }
+            let mut output_slots: [&mut [f32]; MAX_WIRE_CHANNELS as usize] =
+                std::array::from_fn(|_| <&mut [f32]>::default());
+            let mut outputs_used = 0;
+            for (slot, channel) in output_slots.iter_mut().zip(self.outputs.iter_mut()) {
+                let end = frames.min(channel.len());
+                *slot = &mut channel[..end];
+                outputs_used += 1;
+            }
             let mut block = ProcessBlock {
                 frames,
-                inputs: &inputs,
-                outputs: &mut outputs,
+                inputs: &input_slots[..inputs_used],
+                outputs: &mut output_slots[..outputs_used],
                 events_in: &self.request.events,
                 events_out: &mut self.events_out,
                 transport: self.request.transport,
@@ -479,17 +488,18 @@ fn describe(device: &dyn Device) -> ControlResponse {
 /// window, which is what Windows requires. It drains what is pending and
 /// returns, so a plugin's interface never delays an audio block.
 fn run(source: &mut impl Read, sink: &mut impl Write) {
-    let mut sandbox = Sandboxed::new();
+    serve(Sandboxed::new(), source, sink);
+}
+
+/// ⚠ [`run`], over a sandbox the caller made — the seam the tests drive with a
+/// stand-in plugin loaded.
+fn serve(mut sandbox: Sandboxed, source: &mut impl Read, sink: &mut impl Write) {
     let mut buffer = Vec::new();
     let mut outgoing = Vec::new();
     loop {
         // ⚠ Before blocking on the pipe: anything the plugin's window has been
         // sent while we were busy gets drawn now rather than on the next frame.
-        // ⚠ **`windows` alone.** `hosting` is `wavelyne-host`'s feature, not this
-        // crate's, so `feature = "hosting"` here is always FALSE — which is why
-        // the sandbox's own window was never substituted and the plugin was
-        // still handed `0x0`. This binary is the only one that turns `hosting`
-        // on, so being on Windows is the whole condition.
+        // ⚠ `windows` alone — see the note on `Sandboxed::window`.
         #[cfg(windows)]
         wavelyne_host::hostwindow::pump();
 
@@ -499,14 +509,16 @@ fn run(source: &mut impl Read, sink: &mut impl Write) {
             Err(_) => return,
         };
         match kind {
-            FrameKind::ControlRequest => {
-                let request: ControlRequest = match proto::decode_control(&buffer) {
+            // ⛔ H1, review item 2: a state arrives as its own frame of raw
+            // bytes, and is answered like any other request.
+            FrameKind::ControlRequest | FrameKind::StateRequest => {
+                let request: ControlRequest = match proto::decode_request(kind, &mut buffer) {
                     Ok(request) => request,
                     Err(error) => {
                         let response = ControlResponse::Failed {
                             message: error.to_string(),
                         };
-                        if !send_control(sink, &response) {
+                        if !send_control(sink, response) {
                             return;
                         }
                         continue;
@@ -514,7 +526,7 @@ fn run(source: &mut impl Read, sink: &mut impl Write) {
                 };
                 match sandbox.control(request) {
                     Some(response) => {
-                        if !send_control(sink, &response) {
+                        if !send_control(sink, response) {
                             return;
                         }
                     }
@@ -537,7 +549,7 @@ fn run(source: &mut impl Read, sink: &mut impl Write) {
                         let response = ControlResponse::Failed {
                             message: error.to_string(),
                         };
-                        if !send_control(sink, &response) {
+                        if !send_control(sink, response) {
                             return;
                         }
                     }
@@ -545,17 +557,48 @@ fn run(source: &mut impl Read, sink: &mut impl Write) {
             }
             // ⚠ A supervisor sending a *response* is speaking the wrong half of
             // the protocol. Say so once and stop.
-            FrameKind::ControlResponse | FrameKind::ProcessResponse => return,
+            FrameKind::ControlResponse | FrameKind::ProcessResponse | FrameKind::StateResponse => {
+                return
+            }
         }
     }
 }
 
 /// Write one control response. `false` means the pipe is gone.
-fn send_control(sink: &mut impl Write, response: &ControlResponse) -> bool {
-    let Ok(payload) = proto::encode_control(response) else {
-        return false;
+///
+/// ⛔⛔ **AND ONLY THEN** — H1, review item 2. ▶ An answer that could not be
+/// ENCODED or FRAMED also answered `false`, and the loop took that as a closed
+/// pipe and exited: a state past ~19 MB (a JSON array of numbers, 3.6
+/// characters a byte) killed the producer's plugin on every Save. ⚠ A state
+/// now crosses as its own bytes and a state past the limit is refused by name
+/// (`proto::encode_response`); anything else that cannot be written is
+/// answered with a `Failed` naming why, and the sandbox carries on.
+fn send_control(sink: &mut impl Write, response: ControlResponse) -> bool {
+    let (kind, payload) = match proto::encode_response(response) {
+        Ok(framed) => framed,
+        Err(error) => {
+            let Ok(payload) = proto::encode_control(&ControlResponse::Failed {
+                message: error.to_string(),
+            }) else {
+                return false;
+            };
+            (FrameKind::ControlResponse, payload)
+        }
     };
-    proto::write_frame(sink, FrameKind::ControlResponse, &payload).is_ok()
+    match proto::write_frame(sink, kind, &payload) {
+        Ok(()) => true,
+        // ⚠ Refused before a byte was written, so the pipe is still whole and
+        // the supervisor is still waiting for an answer.
+        Err(ProtoError::FrameTooLarge { got, limit }) => {
+            let Ok(payload) = proto::encode_control(&ControlResponse::Failed {
+                message: format!("the answer was {got} bytes, and a frame holds at most {limit}"),
+            }) else {
+                return false;
+            };
+            proto::write_frame(sink, FrameKind::ControlResponse, &payload).is_ok()
+        }
+        Err(_) => false,
+    }
 }
 
 /// ⛔ **`--describe <format> <path>` — the SCANNER's throwaway process.**
@@ -760,6 +803,196 @@ mod tests {
         assert!(
             responses(&sink).is_empty(),
             "nothing after a wrong-half frame is answered"
+        );
+    }
+
+    /// ⚠ **A plugin whose state is whatever the gate needs** — see
+    /// [`Hosted::Fake`]. It records the size of every state it is handed.
+    struct Blob {
+        descriptor: wavelyne_host::device::DeviceDescriptor,
+        state: Vec<u8>,
+        loaded: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl Blob {
+        fn holding(state: Vec<u8>) -> (Self, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+            let loaded = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let blob = Self {
+                descriptor: wavelyne_host::device::DeviceDescriptor {
+                    identity: wavelyne_project::track::PluginIdentity {
+                        uid: "com.example.blob".into(),
+                        name: "Blob".into(),
+                        vendor: "Example".into(),
+                        version: "1".into(),
+                    },
+                    format: PluginFormat::Clap,
+                    path: String::new(),
+                    domain: wavelyne_project::track::Domain::Audio,
+                    has_editor: false,
+                    what_it_is: String::new(),
+                },
+                state,
+                loaded: std::sync::Arc::clone(&loaded),
+            };
+            (blob, loaded)
+        }
+    }
+
+    impl Device for Blob {
+        fn descriptor(&self) -> &wavelyne_host::device::DeviceDescriptor {
+            &self.descriptor
+        }
+        fn activate(&mut self, _: Activation) -> Result<(), DeviceError> {
+            Ok(())
+        }
+        fn deactivate(&mut self) {}
+        fn is_active(&self) -> bool {
+            false
+        }
+        fn params(&self) -> &[wavelyne_host::device::ParamInfo] {
+            &[]
+        }
+        fn param_value(&self, id: wavelyne_host::device::ParamId) -> Result<f64, DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn set_param(
+            &mut self,
+            id: wavelyne_host::device::ParamId,
+            _: f64,
+        ) -> Result<(), DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn format_param(&mut self, _: wavelyne_host::device::ParamId, _: f64) -> Option<String> {
+            None
+        }
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+        fn bus_layout(&self) -> &BusLayout {
+            static EMPTY: std::sync::OnceLock<BusLayout> = std::sync::OnceLock::new();
+            EMPTY.get_or_init(BusLayout::default)
+        }
+        fn set_bus_layout(&mut self, _: &BusLayout) -> Result<(), DeviceError> {
+            Err(DeviceError::BusLayoutRefused)
+        }
+        fn save_state(&mut self) -> Result<Vec<u8>, DeviceError> {
+            Ok(self.state.clone())
+        }
+        fn load_state(&mut self, state: &[u8]) -> Result<(), DeviceError> {
+            self.loaded
+                .store(state.len(), std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        }
+        fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+            block.silence_outputs();
+        }
+        fn fault(&self) -> Option<DeviceError> {
+            None
+        }
+    }
+
+    /// A sandbox with a stand-in loaded, answering `state` when asked.
+    fn holding(state: Vec<u8>) -> (Sandboxed, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        let (blob, loaded) = Blob::holding(state);
+        let mut sandbox = Sandboxed::new();
+        sandbox.device = Some(Hosted::Fake(Box::new(blob)));
+        (sandbox, loaded)
+    }
+
+    /// Every answer on the wire, whichever frame kind carried it.
+    fn every_answer(wire: &[u8]) -> Vec<ControlResponse> {
+        let mut source = wire;
+        let mut buffer = Vec::new();
+        let mut out = Vec::new();
+        while let Ok(kind) = proto::read_frame(&mut source, &mut buffer) {
+            if let Ok(response) = proto::decode_response(kind, &mut buffer) {
+                out.push(response);
+            }
+        }
+        out
+    }
+
+    /// ⛔⛔ **A STATE NEAR THE LIMIT IS ANSWERED, AND THE SANDBOX LIVES** — H1,
+    /// review item 2.
+    ///
+    /// ▶ The state crossed as a JSON array of numbers, about 3.6 characters a
+    /// byte, so anything past ~19 MB overflowed `MAX_FRAME_BYTES`; the write
+    /// failed, `send_control` answered `false`, and the loop RETURNED — Save
+    /// killed the producer's plugin.
+    #[test]
+    fn a_state_near_the_limit_is_answered_and_the_sandbox_lives() {
+        let near = wavelyne_host::device::MAX_STATE_BYTES - 7;
+        let (sandbox, _) = holding(vec![0x5A; near]);
+        let mut wire = framed(&ControlRequest::SaveState);
+        wire.extend(framed(&ControlRequest::Ping));
+
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        serve(sandbox, &mut source, &mut sink);
+
+        let answers = every_answer(&sink);
+        assert_eq!(
+            answers.len(),
+            2,
+            "the sandbox exited instead of answering a state of {near} bytes: {} answers",
+            answers.len()
+        );
+        match &answers[0] {
+            ControlResponse::State { state } => assert_eq!(state.len(), near),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(answers[1], ControlResponse::Pong);
+    }
+
+    /// ⛔⛔ **A STATE PAST THE LIMIT IS REFUSED BY NAME, AND THE SANDBOX
+    /// LIVES** — H1, review item 2: `Failed{StateTooLarge}`, never an exit.
+    #[test]
+    fn a_state_past_the_limit_is_refused_by_name_and_the_sandbox_lives() {
+        let past = wavelyne_host::device::MAX_STATE_BYTES + 1;
+        let (sandbox, _) = holding(vec![0; past]);
+        let mut wire = framed(&ControlRequest::SaveState);
+        wire.extend(framed(&ControlRequest::Ping));
+
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        serve(sandbox, &mut source, &mut sink);
+
+        assert_eq!(
+            every_answer(&sink),
+            vec![
+                ControlResponse::StateTooLarge { got: past as u64 },
+                ControlResponse::Pong
+            ],
+            "a plugin whose state is past the limit took its sandbox down"
+        );
+    }
+
+    /// ⛔ **AND A STATE AT THE LIMIT GOES IN WHOLE** — the other direction,
+    /// with a plugin there to take it.
+    #[test]
+    fn a_state_at_the_limit_reaches_the_plugin_whole() {
+        let (sandbox, loaded) = holding(Vec::new());
+        let size = wavelyne_host::device::MAX_STATE_BYTES;
+        let (kind, payload) = proto::encode_request(ControlRequest::LoadState {
+            state: vec![0x33; size],
+        })
+        .expect("a state at the limit is sendable");
+        let mut wire = Vec::new();
+        proto::write_frame(&mut wire, kind, &payload).expect("writes");
+        wire.extend(framed(&ControlRequest::Ping));
+
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        serve(sandbox, &mut source, &mut sink);
+
+        assert_eq!(
+            every_answer(&sink),
+            vec![ControlResponse::Ok, ControlResponse::Pong]
+        );
+        assert_eq!(
+            loaded.load(std::sync::atomic::Ordering::SeqCst),
+            size,
+            "the plugin was handed something other than the state"
         );
     }
 

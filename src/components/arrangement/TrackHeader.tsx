@@ -31,21 +31,13 @@ import {
   setMonitor,
   setMute,
 } from '../../state/mixer';
-import { useMixer } from '../../state/seam';
+import { useArrangement, useMixer } from '../../state/seam';
 import { holderOf, useTakeover } from '../../state/takeover';
 import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
 import { clampTrackHeight, hexOf } from './layout';
 
-/**
- * The colours a track may be recoloured to.
- *
- * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
- * every one of these is checked for contrast in both themes, so a recoloured
- * project is still readable on somebody else's display. A free picker is how a
- * producer chooses a colour that is invisible in the light theme.
- */
 /**
  * ⚠ **The catalogue key for a kind**, as a lookup rather than an interpolated
  * key: `ArrangementTrack.kind` is a plain `string` over the wire, so a template
@@ -58,6 +50,14 @@ const KIND_LABEL: Record<string, 'mixer.kind.audio' | 'mixer.kind.midi' | 'mixer
   group: 'mixer.kind.group',
 };
 
+/**
+ * The colours a track may be recoloured to.
+ *
+ * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
+ * every one of these is checked for contrast in both themes, so a recoloured
+ * project is still readable on somebody else's display. A free picker is how a
+ * producer chooses a colour that is invisible in the light theme.
+ */
 const COLOURS = [
   0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
   0x0078_8296,
@@ -361,6 +361,26 @@ export function TrackHeader({
           const { signal } = control;
           const heightAt = (at: PointerEvent): number =>
             clampTrackHeight(Math.round(was + (at.clientY - start)));
+          // ⛔⛔ **THE HEIGHT THE PROJECT HAS, PUT BACK ON THE ELEMENT** — CRA16.
+          //
+          // ▶ The drag writes the height straight onto the header, over the
+          // one React rendered. A landed edit re-renders it; a REFUSED one
+          // re-rendered nothing, so the header stayed at the dragged height
+          // while the project — and the canvas row beside it — kept the old
+          // one. And the cancel path used `removeProperty`, which strips
+          // React's own inline height and leaves a row sized by its content.
+          // ⚠ So both end by writing what the STORE says now, which is exactly
+          // what React renders: the new height when the edit landed, the old
+          // one when it did not.
+          const settle = (): void => {
+            const now = useArrangement
+              .getState()
+              .view?.tracks.find((each) => each.id === track.id)?.height;
+            target.parentElement?.style.setProperty(
+              'height',
+              `${now === undefined ? was : clampTrackHeight(now)}px`,
+            );
+          };
 
           target.addEventListener(
             'pointermove',
@@ -374,9 +394,11 @@ export function TrackHeader({
             (ended: PointerEvent) => {
               control.abort();
               const wanted = heightAt(ended);
-              if (wanted !== was) {
-                void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
+              if (wanted === was) {
+                settle();
+                return;
               }
+              void edit({ do: 'setTrackHeight', track: track.id, height: wanted }).then(settle);
             },
             { signal },
           );
@@ -391,7 +413,7 @@ export function TrackHeader({
             'pointercancel',
             () => {
               control.abort();
-              target.parentElement?.style.removeProperty('height');
+              settle();
             },
             { signal },
           );

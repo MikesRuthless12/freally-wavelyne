@@ -19,6 +19,8 @@
  * | **The tokens** | the site's colours drifting from `src/styles/tokens.css` |
  * | **The generated parts** | delegated to `build-docs-site.mjs --check` |
  * | **Nothing internal is published** | any file git would publish under `docs/` that is not part of the site |
+ * | **No control characters** | a C0 control (bar TAB, LF, CR), DEL or U+FFFD in `CHANGELOG.md`, `README.md`, `SECURITY.md`, `docs/*.html`, `docs/*.js` or `docs/i18n/*.json` |
+ * | **One of each id** | an `id` that occurs twice on one page — a link, or a search result, that lands on the wrong section |
  *
  * ⛔ **No warnings.** Every finding is a failure, because the alternative is a
  * list of warnings nobody reads on a page nobody in the project looks at.
@@ -29,6 +31,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ROOT } from './lib/files.mjs';
+import { HYGIENE_ROOT_FILES, duplicateIds, textHygiene } from './lib/text-hygiene.mjs';
 
 const DOCS = join(ROOT, 'docs');
 const PAGES = ['index.html', 'documentation.html', 'changelog.html', 'download.html'];
@@ -555,12 +558,56 @@ if (!DOWNLOADS_ARE_LIVE) {
   }
 }
 
+// ── 9. no control character reaches a stranger ─────────────────────────────
+
+/**
+ * ⛔⛔ **A BEL HAS ALREADY BEEN PUBLISHED ONCE — REVIEW, 2026-09-24 (CRH8).**
+ *
+ * ▶ A shell heredoc turned a written `\a` into U+0007 and it went out on the
+ * changelog. `markdown.mjs` strips NUL and nothing else, and no check anywhere
+ * looked at bytes. ⚠ The scan is `scripts/lib/text-hygiene.mjs`, unit tested
+ * with a planted BEL; this owns the verdict.
+ *
+ * ⛔ Anti-vacuity: the three root files are required to exist, each published
+ * directory is required to hold something, and the count read is compared
+ * against a floor — a scan that reads nothing must not report clean.
+ */
+const hygiene = textHygiene(ROOT);
+for (const problem of hygiene.problems) fail(problem);
+const HYGIENE_FLOOR = HYGIENE_ROOT_FILES.length + PAGES.length + 1 + siteLocales.length;
+if (hygiene.scanned.length < HYGIENE_FLOOR) {
+  fail(
+    `⛔ the control-character scan read ${hygiene.scanned.length} file(s), expected at least ` +
+      `${HYGIENE_FLOOR} — it is not reading the site`,
+  );
+}
+
+// ── 10. one of each id, on every page ───────────────────────────────────────
+
+/**
+ * ⛔ **CRH7.** `docs/changelog.html` carried `id="fixed"` four times and
+ * `id="changed"` four times, so a link to the second landed on the first and
+ * `search-index.js` — built from these ids — sent those results to the wrong
+ * release. `markdown.mjs` now names every sub-heading after its release; this
+ * is what keeps every page, hand-written or generated, that way.
+ */
+for (const [name, source] of Object.entries(html)) {
+  const twice = duplicateIds(source);
+  if (twice.length > 0) {
+    fail(
+      `⛔ ${name} uses ${twice.length} id(s) more than once: ${twice.slice(0, 8).join(', ')}` +
+        `${twice.length > 8 ? ', …' : ''}. A link to the second lands on the first.`,
+    );
+  }
+}
+
 // ── report ──────────────────────────────────────────────────────────────────
 
 if (problems.length === 0) {
   process.stdout.write(
     `docs site: clean — ${PAGES.length} pages, ${siteLocales.length} locales, ` +
-      `${englishKeys.length} strings, ${siteRungs.length} rungs\n`,
+      `${englishKeys.length} strings, ${siteRungs.length} rungs, ` +
+      `${hygiene.scanned.length} files free of control characters\n`,
   );
   process.exit(0);
 }

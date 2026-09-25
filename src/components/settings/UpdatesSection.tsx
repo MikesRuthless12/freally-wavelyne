@@ -29,19 +29,15 @@
  * can do, and there is deliberately no markdown renderer here.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { hasBackend } from '../../lib/backend';
 import { useBuild } from '../../state/build';
 import { usePreferences } from '../../state/preferences';
-import {
-  checkForUpdates,
-  installUpdate,
-  loadUpdateEndpoint,
-  useUpdates,
-} from '../../state/updates';
-import { readableBytes, readableDate } from '../updates/format';
+import { checkForUpdates, loadUpdateEndpoint, useUpdates } from '../../state/updates';
+import { readableDate } from '../updates/format';
+import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from '../updates/UpdateOffer';
 
 export function UpdatesSection() {
   const { t } = useTranslation();
@@ -60,6 +56,18 @@ export function UpdatesSection() {
   }, []);
 
   const busy = phase.kind === 'checking' || phase.kind === 'installing';
+
+  // ⛔ **A failed INSTALL is said as one.** Every `failed` phase read *"The
+  // check did not finish"*, so a producer whose installer stopped was told
+  // their check had failed and pressed *Check* again for an update they had
+  // already found. ⚠ `failed` carries no reason of its own, so the phase just
+  // before it decides — adjusted during render, exactly as `UpdatePrompt` does.
+  const [previous, setPrevious] = useState(phase);
+  const [installFailed, setInstallFailed] = useState(false);
+  if (phase !== previous) {
+    setPrevious(phase);
+    setInstallFailed(phase.kind === 'failed' && previous.kind === 'installing');
+  }
 
   return (
     <div className="wavelyne-settings-group">
@@ -148,61 +156,22 @@ export function UpdatesSection() {
         // looks broken, and the reason is usually "no network", which the
         // producer can act on.
         <p className="wavelyne-field-description" role="alert" data-testid="updates-failed">
-          {t('updates.failed', { reason: phase.reason })}
+          {installFailed
+            ? t('updates.installFailed', { reason: phase.reason })
+            : t('updates.failed', { reason: phase.reason })}
         </p>
       )}
 
+      {/* ⚠ The same pieces the launch prompt draws — see `UpdateOffer`. */}
       {phase.kind === 'found' && (
         <div className="wavelyne-crash-notice" role="status" data-testid="updates-offer">
           <p className="wavelyne-field-label" data-testid="updates-offer-version">
             {t('updates.found', { version: phase.offer.version })}
           </p>
-          {/* ⚠ Dropped entirely when it will not parse — see `readableDate`.
-              The date is decoration beside the version; a line reading
-              "Invalid Date" is worse than no line. */}
-          {readableDate(phase.offer.date, 'date') !== null && (
-            <p className="wavelyne-field-description" data-testid="updates-offer-date">
-              {readableDate(phase.offer.date, 'date')}
-            </p>
-          )}
-          <p className="wavelyne-field-description" data-testid="updates-offer-size">
-            {/* ⚠ "The manifest says" rather than "it is". `latest.json` is not
-                signed — only the artifact it points at is — so the size is a
-                claim, and it is shown as one. */}
-            {phase.offer.declaredBytes === null
-              ? t('updates.sizeUnknown')
-              : t('updates.size', { size: readableBytes(phase.offer.declaredBytes) })}
-          </p>
-          {/* ⛔ Text, never markup. See the module header. */}
-          <p className="wavelyne-update-notes" data-testid="updates-offer-notes">
-            {phase.offer.notes === '' ? t('updates.noNotes') : phase.offer.notes}
-          </p>
-          <div className="wavelyne-crash-actions">
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
-              data-testid="updates-install"
-              disabled={busy}
-              onClick={() => {
-                void installUpdate();
-              }}
-            >
-              {t('updates.install')}
-            </button>
-            {/* ⚠ *Not now* is a real answer and it costs nothing: it puts the
-                panel back where it was without contacting anything. */}
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
-              data-testid="updates-not-now"
-              disabled={busy}
-              onClick={() => {
-                useUpdates.setState({ phase: { kind: 'idle' } });
-              }}
-            >
-              {t('updates.notNow')}
-            </button>
-          </div>
+          <OfferDate offer={phase.offer} testId="updates-offer-date" />
+          <OfferSize offer={phase.offer} testId="updates-offer-size" />
+          <OfferNotes offer={phase.offer} testId="updates-offer-notes" />
+          <OfferAnswers testId="updates" />
         </div>
       )}
 

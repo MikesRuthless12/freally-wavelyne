@@ -3013,6 +3013,7 @@ name = "wavelyne-hostproc"
 version = "1.0.0-rc"
 dependencies = [
  "wavelyne-host",
+ "wavelyne-project",
 ]
 
 [[package]]

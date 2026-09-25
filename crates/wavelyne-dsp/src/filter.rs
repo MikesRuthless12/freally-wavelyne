@@ -29,6 +29,37 @@
 
 use crate::complex::Complex;
 
+/// ⛔ **Below this, a feedback state is zero.**
+///
+/// ⚠ 1e-200 is four thousand decibels under full scale and a hundred orders of
+/// magnitude above the smallest normal `f64` (2.2e-308), so a state is flushed
+/// long before it can become subnormal and nothing anybody could hear is
+/// touched. See [`flush_denormal`].
+pub const FLUSH_BELOW: f64 = 1e-200;
+
+/// ⛔⛔ **A decaying feedback state goes to ZERO, not through the subnormals.**
+///
+/// ▶ **CRD20.** Every one-pole, state-variable integrator, DC blocker and delay
+/// network here multiplies its state by something under one on every sample of
+/// silence. In `f64` that reaches 1e-308 a few seconds into a quiet passage,
+/// and on x86 each operation on a subnormal costs of the order of a hundred
+/// normal ones — on the audio thread, in every device on every track that has
+/// just stopped. Setting FTZ/DAZ in the audio callback is the engine's job and
+/// is asked of it; this is the guard in the loops this crate owns, and it is
+/// one compare.
+///
+/// ⚠ A NaN is left alone: `abs() < x` is false for it, so a NaN still shows up
+/// where it happened rather than being quietly zeroed.
+#[must_use]
+#[inline]
+pub fn flush_denormal(value: f64) -> f64 {
+    if value.abs() < FLUSH_BELOW {
+        0.0
+    } else {
+        value
+    }
+}
+
 /// What a band does to the spectrum.
 ///
 /// ⚠ Each variant is one triple of output mixing coefficients over the same
@@ -393,8 +424,10 @@ impl Svf {
         let v3 = input - self.ic2;
         let v1 = a1.mul_add(self.ic1, a2 * v3);
         let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
-        self.ic1 = 2.0f64.mul_add(v1, -self.ic1);
-        self.ic2 = 2.0f64.mul_add(v2, -self.ic2);
+        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
+        // see [`flush_denormal`].
+        self.ic1 = flush_denormal(2.0f64.mul_add(v1, -self.ic1));
+        self.ic2 = flush_denormal(2.0f64.mul_add(v2, -self.ic2));
 
         m2.mul_add(v2, m0.mul_add(input, m1 * v1))
     }
@@ -412,8 +445,10 @@ impl Svf {
         let v3 = input - self.ic2;
         let v1 = a1.mul_add(self.ic1, a2 * v3);
         let v2 = a3.mul_add(v3, a2.mul_add(self.ic1, self.ic2));
-        self.ic1 = 2.0f64.mul_add(v1, -self.ic1);
-        self.ic2 = 2.0f64.mul_add(v2, -self.ic2);
+        // ⛔ Flushed: a decaying integrator goes to zero, not subnormal —
+        // see [`flush_denormal`].
+        self.ic1 = flush_denormal(2.0f64.mul_add(v1, -self.ic1));
+        self.ic2 = flush_denormal(2.0f64.mul_add(v2, -self.ic2));
 
         Taps {
             low: v2,
@@ -896,8 +931,18 @@ impl Hilbert {
     /// unit-modulus multiply on the analytic signal, so `cos` against `sin` on
     /// a quadrature pair is exactly it.
     pub fn rotate(&mut self, input: f64, radians: f64) -> f64 {
+        self.rotate_by(input, radians.cos(), radians.sin())
+    }
+
+    /// ⛔ **The same rotation, with its `cos` and `sin` already taken.**
+    ///
+    /// ⚠ For a caller that rotates every sample by an angle that only moves
+    /// per block — `Stance` — so the two transcendentals are paid once a block
+    /// rather than once a sample per channel. The same arithmetic as
+    /// [`Self::rotate`], so the same bits.
+    pub fn rotate_by(&mut self, input: f64, cos: f64, sin: f64) -> f64 {
         let (in_phase, quadrature) = self.process(input);
-        radians.cos().mul_add(in_phase, radians.sin() * quadrature)
+        cos.mul_add(in_phase, sin * quadrature)
     }
 }
 
@@ -967,7 +1012,8 @@ impl OnePole {
 
     /// One sample through.
     pub fn process(&mut self, input: f64) -> f64 {
-        self.z = self.a.mul_add(self.z - input, input);
+        // ⛔ Flushed — see [`flush_denormal`].
+        self.z = flush_denormal(self.a.mul_add(self.z - input, input));
         self.z
     }
 }
@@ -1016,7 +1062,9 @@ impl DcBlocker {
 
     /// One sample through.
     pub fn process(&mut self, input: f64) -> f64 {
-        let output = self.r.mul_add(self.y1, input - self.x1);
+        // ⛔ Flushed — see [`flush_denormal`]. The pole sits a few hertz from
+        // one, so this is the slowest-decaying state in the crate.
+        let output = flush_denormal(self.r.mul_add(self.y1, input - self.x1));
         self.x1 = input;
         self.y1 = output;
         output
@@ -1034,8 +1082,10 @@ impl DcBlocker {
 /// is the flattering meter [`crate::level`] exists to not be.
 ///
 /// ⛔ **Do not reach for this to build a device.** If a device needs a filter,
-/// it needs a [`Band`]. `tests/one_filter_core.rs` asserts that nothing outside
-/// `level.rs` constructs one.
+/// it needs a [`Band`]. ⚠ **Nothing enforces that** — there is no
+/// `tests/one_filter_core.rs`, whatever this used to say. Today `level.rs` is
+/// the only thing outside this module that constructs one, and a grep for
+/// `Biquad::new` is the whole of the check.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Biquad {
     /// Feed-forward coefficients, already divided by `a0`.
@@ -1069,8 +1119,9 @@ impl Biquad {
     /// One sample through.
     pub fn process(&mut self, input: f64) -> f64 {
         let output = self.b[0].mul_add(input, self.s1);
-        self.s1 = self.b[1].mul_add(input, self.s2) - self.a[0] * output;
-        self.s2 = self.b[2].mul_add(input, -(self.a[1] * output));
+        // ⛔ Flushed — see [`flush_denormal`].
+        self.s1 = flush_denormal(self.b[1].mul_add(input, self.s2) - self.a[0] * output);
+        self.s2 = flush_denormal(self.b[2].mul_add(input, -(self.a[1] * output)));
         output
     }
 
@@ -1486,5 +1537,66 @@ mod tests {
     fn a_zero_time_one_pole_follows_instantly() {
         let mut pole = OnePole::from_time(0.0, RATE);
         assert!((pole.process(0.75) - 0.75).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_decaying_state_goes_to_zero_rather_than_through_the_subnormals() {
+        // ⛔⛔ **CRD20 — A TAIL THAT DECAYS FOR LONG ENOUGH REACHES THE
+        // SUBNORMALS, AND ON x86 A SUBNORMAL COSTS A HUNDRED TIMES A NORMAL.**
+        //
+        // ▶ Every one of these is a feedback loop that multiplies its state
+        // by something below one on every sample of silence. In `f64` that
+        // takes a few seconds of quiet to reach 1e-308, and from there the
+        // arithmetic crawls until the value finally rounds to zero — on the
+        // audio thread, after a track stops. FTZ/DAZ in the callback is the
+        // audio engine's to set; these are the loops this crate owns, and
+        // each flushes itself.
+        let mut pole = OnePole::new(100.0, RATE);
+        pole.process(1.0);
+        let mut svf = Svf::new(Band::low_pass(200.0, 0.707), RATE);
+        svf.process(1.0);
+        let mut resonant = Svf::new(Band::band_pass(100.0, 8.0), RATE);
+        resonant.process(1.0);
+        let mut blocker = DcBlocker::new(5.0, RATE);
+        blocker.process(1.0);
+        // ⚠ Twenty seconds: a 5 Hz blocker's pole is 0.99935, so it takes
+        // about fifteen to fall past `FLUSH_BELOW` — the slowest state here.
+        for sample in 0..960_000 {
+            pole.process(0.0);
+            svf.process(0.0);
+            resonant.process(0.0);
+            blocker.process(0.0);
+            for (name, value) in [
+                ("one-pole", pole.z),
+                ("svf ic1", svf.ic1),
+                ("svf ic2", svf.ic2),
+                ("resonant ic1", resonant.ic1),
+                ("resonant ic2", resonant.ic2),
+                ("dc blocker y1", blocker.y1),
+                ("dc blocker x1", blocker.x1),
+            ] {
+                assert!(
+                    !value.is_subnormal(),
+                    "the {name} state was subnormal ({value:e}) after {sample} samples of silence"
+                );
+            }
+        }
+        // ⚠ And it is ZERO at the end, not merely small.
+        assert_eq!(pole.z, 0.0);
+        assert_eq!(svf.ic1, 0.0);
+        assert_eq!(blocker.y1, 0.0);
+    }
+
+    #[test]
+    fn the_flush_does_not_touch_a_signal_anybody_could_hear() {
+        // ⚠ The presence half: a flush that also zeroed a quiet signal would
+        // be a gate with the wrong name. −300 dB is still passed.
+        let mut pole = OnePole::new(1_000.0, RATE);
+        let tiny = 1e-15;
+        let mut out = 0.0;
+        for _ in 0..4_800 {
+            out = pole.process(tiny);
+        }
+        assert!((out - tiny).abs() < tiny * 1e-6, "{out:e}");
     }
 }

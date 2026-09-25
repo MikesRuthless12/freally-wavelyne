@@ -40,6 +40,7 @@ import { isTyping } from '../../lib/shortcuts';
 import { useMixer } from '../../state/seam';
 
 import { ChannelStripView } from './ChannelStrip';
+import { freshTrackName } from './trackName';
 
 /** What *Add track* offers. ⚠ Audio and MIDI are different things to a project. */
 const KINDS = ['audio', 'midi', 'group'] as const;
@@ -215,10 +216,19 @@ export function MixerRack() {
           data-testid="mixer-add-track"
           data-hint={t('hints.addTrack')}
           onClick={() => {
-            // ⚠ Named by position, which is what every DAW does and what a
+            // ⚠ Named by number, which is what every DAW does and what a
             // producer immediately renames. An untitled strip is one nobody can
             // refer to out loud in a session.
-            void addTrack(kind, t('mixer.newTrack', { number: order.length + 1 }));
+            // ⛔ **Past the highest number in use, not the count** — by count,
+            // deleting Track 2 of three made the next one a second "Track 3".
+            // See `freshTrackName`.
+            void addTrack(
+              kind,
+              freshTrackName(
+                t,
+                strips.filter((strip) => strip.trackId !== null).map((strip) => strip.name),
+              ),
+            );
           }}
         >
           {t('mixer.addTrack')}

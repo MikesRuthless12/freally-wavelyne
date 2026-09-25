@@ -113,14 +113,6 @@ export interface Shortcut {
 }
 
 /**
- * ⛔ **`Mod+1…5` is derived from the region order, not transcribed from it.**
- * The digit a user presses is the region's index in `PANEL_IDS`, which is also
- * the order `PANELS` draws the titlebar row in — so the row they see and the
- * numbers they press cannot come apart. Written out by hand, reordering the
- * regions left both files individually correct and the product wrong, with
- * nothing to fail.
- */
-/**
  * ⛔ **The roll's view toggles**, as one list.
  *
  * ⚠ **Here rather than inline in the dispatcher**, so `toggleRollView`'s
@@ -140,6 +132,12 @@ export const ROLL_TOGGLES = [
 export type RollToggle = (typeof ROLL_TOGGLES)[number];
 
 export const SHORTCUTS: readonly Shortcut[] = [
+  // ⛔ **`Mod+1…5` is derived from the region order, not transcribed from it.**
+  // The digit a user presses is the region's index in `PANEL_IDS`, which is also
+  // the order `PANELS` draws the titlebar row in — so the row they see and the
+  // numbers they press cannot come apart. Written out by hand, reordering the
+  // regions left both files individually correct and the product wrong, with
+  // nothing to fail.
   ...PANEL_IDS.map((id, index): Shortcut => ({
     id: `panel.${id}`,
     chord: `Mod+${index + 1}`,
@@ -179,7 +177,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // binds them this way, and the two places they would otherwise clash — a text
   // field, and a control that uses them for its own minimum and maximum — are
   // both already handled: `isTyping` guards the first and `defaultPrevented`
-  // guards the second. See `App`.
+  // guards the second. See `lib/useShortcuts.ts`.
   // ⛔ **The blade, and the way back** — TASK-061, FR-020. § F-09 gives it
   // `B`; `V` is what every DAW gives the pointer, and ⚠ § F-09 also says the
   // tool must never be left selected after a momentary use, so there has to be
@@ -310,9 +308,40 @@ export function useChords(): Readonly<Record<ShortcutId, string>> {
  */
 export function conflictFor(chord: string, exclude: ShortcutId): ShortcutId | undefined {
   const overrides = usePreferences.getState().shortcuts;
+  // ⛔ **Compared in one spelling** — CRB8. A binding stored as `'Mod+ '` by a
+  // build older than [[normaliseChord]] and a chord captured as `'Mod+Space'`
+  // are the same keystroke, and a string comparison called them no conflict.
+  const wanted = normaliseChord(chord);
   return SHORTCUTS.find(
-    (shortcut) => shortcut.id !== exclude && (overrides[shortcut.id] ?? shortcut.chord) === chord,
+    (shortcut) =>
+      shortcut.id !== exclude &&
+      normaliseChord(overrides[shortcut.id] ?? shortcut.chord) === wanted,
   )?.id;
+}
+
+/**
+ * ⛔⛔ **ONE SPELLING PER KEYSTROKE: THE SPACE BAR IS `Space`, NEVER `' '`** —
+ * CRB8.
+ *
+ * ▶ The table writes play/pause as `Space`, and [[chordFromEvent]] turned the
+ * same key into a literal `' '`. So Settings ▸ Shortcuts could bind the space
+ * bar to anything: [[conflictFor]] compared `' '` with `'Space'`, saw two
+ * different strings and let it through — and the new owner stole play/pause,
+ * because [[actionFor]] answers with the first match and [[matchesChord]]
+ * matched both.
+ *
+ * ⚠ Everything else passes through unchanged, so this is safe to call on any
+ * chord, stored or captured.
+ */
+export function normaliseChord(chord: string): string {
+  const { mod, alt, shift, key } = parseChord(chord);
+  if (key !== ' ') return chord;
+  const parts: string[] = [];
+  if (mod) parts.push('Mod');
+  if (alt) parts.push('Alt');
+  if (shift) parts.push('Shift');
+  parts.push('Space');
+  return parts.join('+');
 }
 
 /** Remaps an action. Returns the conflicting action, and changes nothing, if there is one. */
@@ -352,7 +381,11 @@ export function chordFromEvent(event: KeyboardEvent | React.KeyboardEvent): stri
   // `matchesChord` matches by `code`: on a French layout the unshifted "1"
   // produces "&", and binding "&" would make the chord unpressable.
   const digit = /^Digit([0-9])$/.exec(event.code);
-  parts.push(digit?.[1] ?? (key.length === 1 ? key.toUpperCase() : key));
+  // ⛔ **The space bar is captured as the word the table uses** — CRB8, see
+  // [[normaliseChord]]. A literal `' '` passed the conflict check against
+  // play/pause's `Space` and stole it.
+  const space = key === ' ' || event.code === 'Space';
+  parts.push(digit?.[1] ?? (space ? 'Space' : key.length === 1 ? key.toUpperCase() : key));
   return parts.join('+');
 }
 
@@ -433,7 +466,9 @@ export function matchesChord(event: KeyboardEvent, chord: string): boolean {
   // settings list and unwritable in a chord string — `'Mod+ '` is indexable by
   // nobody. The table spells it `Space` and the two are reconciled HERE, once,
   // rather than in every reader.
-  if (key === 'Space') return event.key === ' ' || event.code === 'Space';
+  // ⛔ A stored `' '` from before [[normaliseChord]] is the same keystroke, and
+  // is matched by the same rule — CRB8.
+  if (key === 'Space' || key === ' ') return event.key === ' ' || event.code === 'Space';
   return event.key.toLowerCase() === key.toLowerCase();
 }
 
@@ -452,7 +487,7 @@ export function isTyping(target: EventTarget | null): boolean {
  * Which action, if any, this key event asks for.
  *
  * ⚠ Deliberately a pure function rather than a hook. The dispatcher is one
- * `useEffect` in `App`, and everything interesting about the matching is
+ * `useEffect` in `useShortcuts`, and everything interesting about the matching is
  * testable without rendering anything.
  */
 export function actionFor(event: KeyboardEvent): ShortcutId | undefined {

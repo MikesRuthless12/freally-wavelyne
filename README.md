@@ -79,6 +79,14 @@ allocation, lock or syscall in the callback — enforced by a counting allocator
 armed around the callback rather than by inspection. The shell and the sound are
 the two halves of the `v0.1.0` rung.
 
+⚠ **MIDI input was a promise until 2026-09-25**: the driver was built and
+nothing ever opened a port. It is real now. Pick a keyboard in *Settings ▸
+MIDI* and it plays the armed track and records into takes, exactly as the
+on-screen keyboard does — notes, velocity and the sustain pedal, with a note
+released on the track it was played on, and every note stopped if the keyboard
+is unplugged. ⛔ **Pitch bend, the mod wheel and pressure are to follow**; they
+are dropped today rather than half-played.
+
 **Done — it keeps your work.** The `.wavelyne` project file, the operation log
 every change goes through, unlimited per-author undo, save and open with a
 session history, a default session `New Project` opens, and crash recovery to
@@ -221,6 +229,20 @@ clip plays through them, so printing them would apply them twice.
 all** and tells you how many hits it could not read a pitch from. A melody your
 recording does not contain would be worse than an honest refusal.
 
+**Done — the session leaves as ordinary files.** *File ▸ Export companion
+folder…* writes a full-length stem per track, a MIDI file per part, the same
+parts again in one type-1 `.mid`, a tempo map and a README, so a collaborator
+without Wavelyne drops the stems at bar 1 and they line up. Everything is
+rendered in the format, depth and **sample rate you chose** in *Settings ▸
+Export*, with the song's tempo map and its volume automation in the audio.
+⚠ An export can be up to **ten minutes long at any sample rate**, and one the
+machine cannot hold in memory is refused before anything is written.
+⛔ **Your VST 3 and CLAP plugins are not in it yet** — Wavelyne's own devices
+are, hosted plugins are not — and the README in the folder says so rather than
+leaving a collaborator to guess. ⚠ Until 2026-09-25 an export played only the
+notes at the very start of the song and always came out at 48 kHz; the
+changelog has the rest.
+
 ✅ **The room opens.** Press *Create a room code*, send the code to somebody,
 paste the code they send back, and you are in the same session — with a roster,
 their pointer moving on your arrangement, chat, and your edits landing on each
@@ -236,11 +258,11 @@ four-person room is three exchanges rather than six.
 ⛔ **Your undo is yours.** `Ctrl+Z` takes back your last change and never
 somebody else's, even while their edits are arriving.
 
-⚠ **One thing is missing and it matters:** a person joining does **not** receive
-your project. Until that lands, both machines have to open the same `.wavelyne` file
-before the edits mean the same thing — so the room works today between two copies
-of one song, not as a way to hand somebody a song. That is the next piece of work
-and this paragraph will go when it is done.
+✅ **A person joining receives your project** (TASK-106A), cleaned on the way
+out and checked on the way in: a sample reaches them as a named reference they
+can go and buy, never as the file. ⚠ Corrected on 2026-09-25 — this paragraph
+went on saying the opposite long after it was built. So did the next one about
+the split sheet and video, which Phase 9.5 built.
 
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
@@ -250,13 +272,12 @@ that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
 (`Track Replay`). One needs the producer's sample library, which is the File
 Explorer's job (`Folder Kit`). One plays external hardware over a MIDI port, and
-Wavelyne has no MIDI port yet (`Hardware Instrument`). The analyser and the gain-reduction trace are not
+Wavelyne has MIDI input but no MIDI output yet (`Hardware Instrument`). The analyser and the gain-reduction trace are not
 live — the curve is real and calibrated, the moving needle is not built. **A
 sampler cannot be rendered to audio yet**, because nothing carries the file you
 chose into the device; converting a pattern on a sampler track is **refused by
-name** rather than handed back as silence. And **a joiner does not receive your
-project** — see above — with no split sheet and no video yet. The ladder is in
-the changelog.
+name** rather than handed back as silence. **An export leaves out your VST 3
+and CLAP plugins**, and says so in the folder. The ladder is in the changelog.
 
 ## What it is
 
@@ -294,7 +315,9 @@ nothing anybody can switch off.
 - **Recipe strings**: a device's settings as one line you can paste into a chat,
   and a whole rack saved as a file that still loads on a machine missing one of
   its plugins
-- Audio recording and MIDI keyboard input on Windows, macOS and Linux
+- Audio recording, and a hardware MIDI keyboard on Windows, macOS and Linux —
+  notes, velocity and the sustain pedal, with pitch bend, the mod wheel and
+  pressure to follow
 - A File Explorer with a full-width waveform preview strip, and **drag a file
   straight out of Explorer or Finder onto the timeline** — MIDI onto MIDI
   tracks, audio onto audio tracks, the wrong kind refused rather than silently

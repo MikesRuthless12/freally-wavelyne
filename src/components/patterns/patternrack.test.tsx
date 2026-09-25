@@ -54,6 +54,7 @@ vi.mock('react-i18next', () => ({
 
 const { PatternRack } = await import('./PatternRack');
 const { resetPatternRackForTest, usePatternRack } = await import('../../state/patternrack');
+const { useProject } = await import('../../state/project');
 
 /** A rack with one pattern, two rows, and a spare track to add. */
 function aRack(): PatternRackView {
@@ -303,6 +304,148 @@ describe('⛔ the pattern rack', () => {
 
     const names = ['Pattern 1', 'Pattern 3'];
     expect(names).not.toContain(edited()?.name);
+  });
+
+  /**
+   * ⛔ **Counts on from the highest number in use, never back into a gap.**
+   *
+   * ▶ The comment on `freshName` said so and the code did not: it started from
+   * `patterns.length + 1`, so over *Pattern 1* and *Pattern 5* it minted
+   * *Pattern 3* — a name a producer deleted, now on a different part.
+   */
+  it('⛔ names a new pattern after the highest number in use, not into a gap', async () => {
+    reply.view = {
+      ...aRack(),
+      patterns: [
+        { id: 'pattern-1', name: 'Pattern 1', rows: [] },
+        { id: 'pattern-5', name: 'Pattern 5', rows: [] },
+      ],
+    };
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-add'));
+    await waitFor(() => {
+      expect(edited()).toBeDefined();
+    });
+    expect(edited()?.name).toBe('Pattern 6');
+  });
+
+  /**
+   * ⛔⛔ **THE RACK FOLLOWS THE PROJECT, NOT ONLY ITS OWN EDITS.**
+   *
+   * ▶ CR6: the rack was read once on mount and after its own edits — so an
+   * undo, a redo, a peer's edit, a project opened or a track renamed in the
+   * mixer left it drawing a project that no longer existed.
+   */
+  it('⛔⛔ re-reads when the project moves, and keeps the open pattern', async () => {
+    await open();
+    expect(screen.getByTestId('pattern-open')).toHaveValue('Verse');
+
+    // Somebody else's edit: the pattern is renamed, and a new one lands FIRST —
+    // so "keep the open one" cannot be passed by falling back to `patterns[0]`.
+    const renamed = aRack();
+    const verse = renamed.patterns[0];
+    if (verse === undefined) throw new Error('the fixture lost its pattern');
+    reply.view = {
+      ...renamed,
+      patterns: [
+        { id: 'pattern-0', name: 'Intro', rows: [] },
+        { ...verse, name: 'Hook' },
+      ],
+    };
+    asks.length = 0;
+
+    act(() => {
+      // ⚠ What every absorb does — undo, redo, a peer's operation, an open.
+      useProject.setState({
+        summary: {
+          name: 'Untitled',
+          path: null,
+          dirty: true,
+          readOnly: false,
+          trackCount: 4,
+          clipCount: 3,
+          patternCount: 2,
+          canUndo: true,
+          canRedo: false,
+          undoLabelKey: null,
+          redoLabelKey: null,
+          operations: 7,
+          flushIntervalMs: 3000,
+        },
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('pattern-open'), 'the rack was not re-read').toHaveValue('Hook');
+    });
+    expect(usePatternRack.getState().open).toBe('pattern-1');
+  });
+
+  /**
+   * ⛔ **A row whose clip was deleted cannot offer to open it.** ▶ The view
+   * still names the clip id and has no content for it, so *Edit* was live and
+   * `openRow` returned early — a button that did nothing, with nothing saying
+   * why.
+   */
+  it('⛔ a row whose clip is gone has no live Edit, and says why', async () => {
+    const view = aRack();
+    const verse = view.patterns[0];
+    if (verse === undefined) throw new Error('the fixture lost its pattern');
+    reply.view = {
+      ...view,
+      patterns: [
+        {
+          ...verse,
+          rows: verse.rows.map((row) =>
+            row.track === 'track-drums'
+              ? {
+                  ...row,
+                  clip: 'clip-deleted',
+                  clipName: null,
+                  clipContent: null,
+                  sketch: [],
+                  source: null,
+                  lengthTicks: null,
+                }
+              : row,
+          ),
+        },
+      ],
+    };
+    await open();
+    const edit = screen.getByTestId('pattern-row-open-track-drums');
+    expect(edit, 'Edit is live over a clip that no longer exists').toBeDisabled();
+    expect(edit).toHaveAttribute('title', 'patterns.clipGone');
+  });
+
+  /**
+   * ⛔ **An empty name is refused, not committed.** ▶ Rust takes any string it
+   * is given, so `"   "` became a pattern with no name — a blank row in the only
+   * list a producer picks patterns from.
+   */
+  it('⛔ refuses an empty name and keeps the old one', async () => {
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-rename'));
+    const field = await screen.findByTestId('pattern-rename-field');
+    fireEvent.change(field, { target: { value: '   ' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await Promise.resolve();
+    expect(edited(), 'an empty name was committed').toBeUndefined();
+    expect(screen.getByTestId('pattern-open')).toHaveValue('Verse');
+  });
+
+  it('⛔ caps the name at the field, and trims what it commits', async () => {
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-rename'));
+    const field = await screen.findByTestId('pattern-rename-field');
+    expect(field, 'the rename field has no length cap').toHaveAttribute('maxLength', '64');
+
+    fireEvent.change(field, { target: { value: '  Chorus  ' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => {
+      expect(edited()).toBeDefined();
+    });
+    expect(edited()?.name).toBe('Chorus');
   });
 
   /**

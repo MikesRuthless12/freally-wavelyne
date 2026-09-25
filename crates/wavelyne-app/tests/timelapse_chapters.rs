@@ -207,6 +207,26 @@ fn the_first_device_in_a_chain_is_a_chapter() {
     );
 }
 
+/// ⛔ **CRAPP12 — an UNATTRIBUTED edit is nobody, not a guest.** A template's
+/// tracks are committed as `AuthorId::nil()` (`Session::commit_unattributed`)
+/// before the producer touches anything, so every session opened from one
+/// showed a "Room opened" chapter at 00:00 with nobody else there.
+#[test]
+fn an_unattributed_edit_does_not_open_a_room() {
+    let mut take = Take::new();
+    take.commit_as(
+        AuthorId::nil(),
+        ops::add_track(Track::new(TrackKind::Audio, "From the template")),
+    );
+    let midi = Track::new(TrackKind::Midi, "Keys");
+    take.commit(ops::add_track(midi));
+    assert!(
+        !take.causes().contains(&ChapterCause::RoomOpened),
+        "⛔ a template's unattributed edit was drawn as somebody joining: {:?}",
+        take.causes()
+    );
+}
+
 #[test]
 fn somebody_elses_edit_opens_the_room_chapter() {
     let mut take = scripted();

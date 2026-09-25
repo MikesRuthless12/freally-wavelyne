@@ -28,8 +28,11 @@
 //! 1. ⛔ **`Sandbox::spawn` appears exactly once in `main.rs`**, inside
 //!    `load_device`. A second call site is a second place that would have to
 //!    remember to report the latency, and one of them will not.
-//! 2. ⛔ **`load_device` calls `chain::set_latency`.** That is the write-back,
-//!    and it is what makes the compensation real rather than arithmetic.
+//! 2. ⛔ **`load_device` keeps the reported latency
+//!    (`Session::keep_device_latency`).** That is the write-back, and it is
+//!    what makes the compensation real rather than arithmetic. ⚠ It was
+//!    `chain::set_latency` committed as an operation until H1 (review item 5):
+//!    a broadcast, producer-owned whole-track commit on every load.
 //! 3. ⛔ **Every command that can put a plugin into a chain calls
 //!    `load_device`.** Adding one, reloading one and opening one's window are
 //!    all moments a plugin's reported latency can change.
@@ -98,10 +101,11 @@ fn loading_a_plugin_writes_its_latency_back_into_the_project() {
     let source = source();
     let load = body(&source, "load_device");
     assert!(
-        load.contains("chain::set_latency"),
-        "⛔ `load_device` does not call `chain::set_latency`. The plugin's reported delay never \
-         reaches the project, so `Mixer::to_graph` compensates for nothing — and `pdc.rs`, the \
-         `Delay` node and the null test all stay green while it does."
+        load.contains("keep_device_latency("),
+        "⛔ `load_device` never keeps the plugin's reported latency (`keep_device_latency`). The \
+         plugin's reported delay never reaches the project, so `Mixer::to_graph` compensates \
+         for nothing — and `pdc.rs`, the `Delay` node and the null test all stay green while it \
+         does."
     );
     assert!(
         load.contains("latency_samples()"),

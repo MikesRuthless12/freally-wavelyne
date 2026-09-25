@@ -13,8 +13,8 @@
  * that and owning it twice is how the two stop agreeing.
  */
 
-import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
@@ -156,5 +156,125 @@ describe('UpdatePrompt', () => {
       kind: 'installing',
       reason: 'pressed',
     });
+  });
+});
+
+/**
+ * ⛔⛔ **CR8 — A FAILED INSTALL VANISHED.** Only `found` and `installing` drew
+ * anything, so when `update_install` failed the phase became `failed` and the
+ * dialog the producer had just pressed *Install* in simply went away — no
+ * reason, no sign it had not worked. The next launch offered it again with
+ * nothing learned.
+ */
+describe('a launch install that fails', () => {
+  it('⛔⛔ stays on screen and says why', () => {
+    useUpdates.setState({ phase: { kind: 'installing', reason: 'launch' } });
+    render(<UpdatePrompt />);
+
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'failed', reason: 'the signature did not verify' } });
+    });
+
+    expect(
+      screen.getByTestId('update-prompt'),
+      'the dialog vanished with the failure',
+    ).toBeTruthy();
+    expect(screen.getByTestId('update-prompt-failed').textContent).toContain(
+      'the signature did not verify',
+    );
+    expect(screen.getByTestId('update-prompt-failed')).toHaveAttribute('role', 'alert');
+    // ⚠ Where focus LANDS: the Install button it was on is gone, and a modal
+    // with focus nowhere is one the keyboard cannot leave.
+    expect(document.activeElement).toBe(screen.getByTestId('update-prompt-close'));
+  });
+
+  it('⛔ closes on its Close button, and on Escape', () => {
+    useUpdates.setState({ phase: { kind: 'installing', reason: 'launch' } });
+    const { unmount } = render(<UpdatePrompt />);
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'failed', reason: 'disk full' } });
+    });
+    fireEvent.click(screen.getByTestId('update-prompt-close'));
+    expect(screen.queryByTestId('update-prompt')).toBeNull();
+    unmount();
+
+    useUpdates.setState({ phase: { kind: 'installing', reason: 'launch' } });
+    render(<UpdatePrompt />);
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'failed', reason: 'disk full' } });
+    });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByTestId('update-prompt')).toBeNull();
+  });
+
+  it('⚠ does not put a modal over a failure nobody asked the prompt about', () => {
+    // A *pressed* check or install failing is drawn inline in Settings, where
+    // the producer is looking. A scrim over that is the interruption the module
+    // header forbids.
+    useUpdates.setState({ phase: { kind: 'installing', reason: 'pressed' } });
+    render(<UpdatePrompt />);
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'failed', reason: 'offline' } });
+    });
+    expect(screen.queryByTestId('update-prompt')).toBeNull();
+  });
+});
+
+/**
+ * ⛔⛔ **SB4 — IT HAND-ROLLED HALF OF `useModalKeys`.** It moved focus to itself
+ * and stopped there: no trap, and nothing stopping the application's shortcut
+ * dispatcher — so `Space` over the offer started playback behind the scrim.
+ */
+describe('UpdatePrompt is a modal, and behaves like one', () => {
+  it('⛔ puts focus on the first control when it opens', () => {
+    useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+    render(<UpdatePrompt />);
+    expect(document.activeElement).toBe(screen.getByTestId('update-prompt-install'));
+  });
+
+  it('⛔⛔ wraps Tab from the last control back to the first', () => {
+    useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+    render(<UpdatePrompt />);
+    const last = screen.getByTestId('update-prompt-not-now');
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByTestId('update-prompt-install'));
+  });
+
+  it('⛔⛔ does not let Space reach the application behind it', () => {
+    const behind = vi.fn();
+    window.addEventListener('keydown', behind);
+    try {
+      useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+      render(<UpdatePrompt />);
+      fireEvent.keyDown(screen.getByTestId('update-prompt-install'), { key: ' ', code: 'Space' });
+      expect(
+        behind,
+        'Space reached the window — the transport would have started',
+      ).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener('keydown', behind);
+    }
+  });
+
+  it('⚠ Escape on an offer is "Not now"', () => {
+    useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+    render(<UpdatePrompt />);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(useUpdates.getState().phase.kind).toBe('idle');
+  });
+
+  it('⚠ keeps the keyboard inside while installing, where there is nothing to press', () => {
+    useUpdates.setState({ phase: { kind: 'found', offer: OFFER, reason: 'launch' } });
+    render(<UpdatePrompt />);
+    act(() => {
+      useUpdates.setState({ phase: { kind: 'installing', reason: 'launch' } });
+    });
+    // ⛔ The Install button focus was on has gone. Focus on <body> is focus
+    // outside the dialog, where every key reaches the application.
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+    // ⚠ And an install cannot be walked away from with Escape.
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(useUpdates.getState().phase.kind).toBe('installing');
   });
 });

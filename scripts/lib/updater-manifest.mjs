@@ -23,24 +23,35 @@
  */
 
 /**
- * ⛔ **The updatable artifact per platform, and nothing else.**
+ * ⛔ **The updatable artifact per platform, and nothing else — in TAURI v2's
+ * layout.**
  *
- * ⚠ **A release carries far more files than these.** The MSI, the NSIS `.exe`
- * and the `.deb` are what a *person* downloads and installs by hand; the
- * updater can only replace a running installation from the specific archive
- * Tauri produces for it. Putting an `.msi` in the manifest would hand the
- * updater a file it cannot install, which fails on the producer's machine
- * rather than here.
+ * ⛔⛔ **This table said `.nsis.zip` / `.msi.zip` / `.AppImage.tar.gz` until
+ * 2026-09-24, and no manifest could ever have been built from a real release.**
+ * ▶ Those are Tauri **v1**'s updater bundles, which v2 writes only under
+ * `createUpdaterArtifacts: "v1Compatible"`. `src-tauri/tauri.updater.conf.json`
+ * says `true`, and v2 answers `true` by **signing the installers themselves**:
+ * `bundle/nsis/` holds `*-setup.exe` and `*-setup.exe.sig` and nothing else,
+ * `bundle/msi/` the same for `.msi`, `bundle/appimage/` an `.AppImage` and its
+ * `.sig`. The macOS bundle is the one that is still an archive, `.app.tar.gz`.
+ * ⚠ `build-updater-manifest.test.mjs` reads the overlay and fails if it stops
+ * saying `true`, so this table and that flag cannot drift apart again.
  *
- * ⚠ Order matters within a platform: the first match wins. Windows can produce
- * both an NSIS and an MSI updater archive, and NSIS is the one
- * `installMode: "passive"` in `tauri.conf.json` describes.
+ * ⚠ **A release still carries files the updater never uses.** The `.dmg` and
+ * the `.deb` are what a *person* installs by hand; putting one in the manifest
+ * would hand the updater a file it cannot install, which fails on the
+ * producer's machine rather than here.
+ *
+ * ⚠ **Order matters within a platform: the first suffix with a match wins.**
+ * NSIS before MSI, because NSIS is the installer `installMode: "passive"` in
+ * `tauri.conf.json` describes — and because a pre-release cannot build an MSI
+ * at all, so preferring NSIS keeps an RC and its final on the same installer.
  */
 export const UPDATABLE = Object.freeze({
-  'windows-x86_64': ['.nsis.zip', '.msi.zip'],
+  'windows-x86_64': ['-setup.exe', '.msi'],
   'darwin-x86_64': ['.app.tar.gz'],
   'darwin-aarch64': ['.app.tar.gz'],
-  'linux-x86_64': ['.AppImage.tar.gz', '.AppImage'],
+  'linux-x86_64': ['.AppImage'],
 });
 
 /**
@@ -75,21 +86,177 @@ export const REQUIRED_PLATFORMS = Object.freeze([
 ]);
 
 /**
- * Picks the updatable artifact for one platform out of a flat file listing.
+ * ⛔⛔ **DOES THIS FILE NAME BELONG TO EXACTLY THIS VERSION?**
+ *
+ * ▶ Tauri puts the version between two underscores in every name it writes:
+ * `Freally Wavelyne_1.0.0-rc_x64-setup.exe`, `…_1.0.0_x64_en-US.msi`,
+ * `freally-wavelyne_1.0.0_amd64.AppImage`. So the version is matched as the
+ * whole token `_<version>_` — a plain substring test, with no regex to escape.
+ *
+ * ⛔ **It replaced a squash-and-`includes`**, in `release-upload.mjs`, that
+ * deleted `-`, `_` and spaces from both sides first. `1.0.0` then "matched"
+ * `1.0.0-rc`, `1.0.0-rc.2`, `1.0.0-b` and `11.0.0`, and `1.0.1` matched
+ * `1.0.10` — so the upload at `1.0.0` final would have swept the RC's
+ * installers onto the release page beside it. The underscores are what make
+ * `1.0.0` stop short of `-rc` and `11.0.0` start too early.
+ *
+ * ⚠ **The macOS tarball is the exception, and it is refused rather than
+ * guessed about.** Tauri writes `Freally Wavelyne.app.tar.gz` with no version
+ * at all, so it is staged under a versioned name before upload — see
+ * `packaging/README.md`. An unversioned one is a file nothing can date.
+ *
+ * @param {string} name a bare file name
+ * @param {string} version a semver, without a leading `v`
+ */
+export function carriesVersion(name, version) {
+  if (typeof version !== 'string' || version === '') return false;
+  return String(name).includes(`_${version}_`);
+}
+
+/**
+ * ⛔ **The platforms a published `latest.json` is verified against.**
+ *
+ * ▶ Every key the manifest describes, plus `windows-x86_64` as a floor. ⚠ The
+ * floor is the point: a manifest that lost its Windows entry must not be able
+ * to verify itself as "a release that never covered Windows". And an unknown
+ * key is KEPT, so that the verify refuses it by name instead of skipping it.
+ *
+ * ⛔ Why not the release's own `--platforms`? Because that was a dispatch input
+ * to a workflow that has finished; `verify-downloads.yml` runs later, on a
+ * release event, and what survives on the page is the manifest.
+ *
+ * @param {unknown} manifest the parsed `latest.json`
+ * @returns {string[]}
+ */
+export function declaredPlatforms(manifest) {
+  const floor = ['windows-x86_64'];
+  const platforms =
+    typeof manifest === 'object' && manifest !== null
+      ? /** @type {Record<string, unknown>} */ (manifest).platforms
+      : undefined;
+  if (typeof platforms !== 'object' || platforms === null) return floor;
+  return [...floor, ...Object.keys(platforms).filter((key) => !floor.includes(key))];
+}
+
+/**
+ * ⛔⛔ **THE CHANGELOG SECTION FOR EXACTLY THIS VERSION — THE NOTES A PRODUCER
+ * READS BEFORE AGREEING TO INSTALL.**
+ *
+ * ▶ It was `awk '$0 ~ "^## \\[?" v "\\]?"'` inside `release.yml`: a PREFIX
+ * match, with the version's dots as regex wildcards and both brackets
+ * optional. So `1.0.0` took the `## [1.0.0-rc]` section (the RC's notes shown
+ * for the final), `1.0.1` took `## [1.0.10]`, and a version with no section at
+ * all only printed a warning and published empty notes — which § F-32 requires
+ * a producer to be shown.
+ *
+ * ⚠ **The heading is compared as text, not as a pattern:** the line is exactly
+ * `## [<version>]`, or that followed by a space and anything (the Keep a
+ * Changelog date — `## [1.0.0] — 2026-10-15`). There is nothing to escape
+ * because nothing is a regex.
+ *
+ * ⛔ **Every refusal is a problem, and the caller fails on any.** No section,
+ * an empty section, and a version with two sections are all releases whose
+ * notes nobody chose.
+ *
+ * @param {string} changelog the whole of `CHANGELOG.md`
+ * @param {string} version a semver, without a leading `v`
+ * @returns {{ notes: string, problems: string[] }}
+ */
+export function releaseNotes(changelog, version) {
+  const heading = `## [${version}]`;
+  const lines = String(changelog).split(/\r?\n/);
+  const starts = [];
+  lines.forEach((line, index) => {
+    const text = line.trimEnd();
+    if (text === heading || text.startsWith(`${heading} `)) starts.push(index);
+  });
+
+  if (starts.length === 0) {
+    return {
+      notes: '',
+      problems: [
+        `⛔⛔ CHANGELOG.md has no "${heading}" section. The notes are what a producer reads ` +
+          'before agreeing to install, and this release would ship without any. Rename ' +
+          '"## [Unreleased]" to it (with the date) before releasing.',
+      ],
+    };
+  }
+  if (starts.length > 1) {
+    return {
+      notes: '',
+      problems: [
+        `⛔ CHANGELOG.md has "${heading}" more than once (lines ${starts.map((at) => at + 1).join(', ')}). ` +
+          'Which one a producer is shown must not be decided by which comes first.',
+      ],
+    };
+  }
+
+  const out = [];
+  for (const line of lines.slice(starts[0] + 1)) {
+    // ⚠ The next level-2 heading ends the section; `###` does not start with
+    // `## ` and so stays inside it, which is where the subsections belong.
+    if (line.startsWith('## ')) break;
+    out.push(line);
+  }
+  const notes = out.join('\n').trim();
+  if (notes === '') {
+    return {
+      notes,
+      problems: [
+        `⛔⛔ CHANGELOG.md's "${heading}" section is empty. A producer would be shown nothing.`,
+      ],
+    };
+  }
+  return { notes, problems: [] };
+}
+
+/**
+ * ⛔⛔ **Picks THE updatable artifact for one platform AT ONE VERSION — or
+ * refuses.**
+ *
+ * ▶ It used to take the first file with the right suffix, in `readdir` order,
+ * with no version in the question. `target/` is never emptied between builds,
+ * so at `1.0.0` final the RC's `-setup.exe` sat beside the final's — and
+ * whichever the filesystem listed first went into `latest.json`. ⚠ Pointing
+ * `"version": "1.0.0"` at the RC is not a loud failure: it downloads,
+ * verifies, installs the RC, and offers "1.0.0" again on the next launch, for
+ * ever.
+ *
+ * ⛔ **Exactly one or a refusal.** Two candidates at one version and one suffix
+ * — an arm64 build beside the x64 one, the same file staged twice, a leftover
+ * from before a rename — is a folder nobody can reason about, and choosing by
+ * listing order is the defect this replaced. It THROWS, and `buildManifest`
+ * turns the throw into one more problem in its list.
  *
  * @param {readonly {name: string, size: number}[]} files every file in the release
  * @param {string} platform one of {@link REQUIRED_PLATFORMS}
+ * @param {string} version the version being released — required
  * @returns {{name: string, size: number} | undefined}
  */
-export function artifactFor(files, platform) {
+export function artifactFor(files, platform, version) {
+  if (typeof version !== 'string' || version.trim() === '') {
+    throw new TypeError(
+      `artifactFor(${platform}) was not told the version. A pick without one is the ` +
+        'readdir-order pick that could put an RC in a final manifest.',
+    );
+  }
   const suffixes = UPDATABLE[platform];
   if (suffixes === undefined) return undefined;
   for (const suffix of suffixes) {
-    // ⚠ `.AppImage` is a suffix of nothing else, but `.zip` would match
-    // `.msi.zip` **and** `.nsis.zip` — so the suffixes are the full compound
-    // extension and the match is an exact `endsWith`, never a substring.
-    const found = files.find((file) => file.name.endsWith(suffix) && !file.name.endsWith('.sig'));
-    if (found !== undefined) return found;
+    // ⚠ The suffixes are whole compound extensions matched with `endsWith`:
+    // `-setup.exe` is not a suffix of `-setup.exe.sig`, and `.AppImage` is not
+    // one of the v1 `.AppImage.tar.gz`.
+    const candidates = files.filter(
+      (file) => file.name.endsWith(suffix) && carriesVersion(file.name, version),
+    );
+    if (candidates.length > 1) {
+      throw new Error(
+        `⛔⛔ MORE THAN ONE ${platform} ARTIFACT AT ${version}: ` +
+          `${candidates.map((file) => file.name).join(', ')}. Choosing one by listing order is ` +
+          'how a manifest points at the wrong build. Remove all but the one this release is.',
+      );
+    }
+    if (candidates.length === 1) return candidates[0];
   }
   return undefined;
 }
@@ -132,7 +299,7 @@ export function buildManifest({
   //
   // ⛔ **This became load-bearing on 2026-09-17.** The release workflow stopped
   // building on three runners: the owner signs locally on Windows and uploads a
-  // draft, so a `.app.tar.gz` and an `.AppImage.tar.gz` **cannot exist**. The
+  // draft, so a `.app.tar.gz` and an `.AppImage` **cannot exist**. The
   // manifest step demanded all four and exited 1 on every run, so the draft
   // could never be finished at all.
   //
@@ -173,8 +340,20 @@ export function buildManifest({
   // ⚠ **Known names only.** A misspelt one is already a problem above, and
   // walking it here reads `UPDATABLE[undefined]` and throws — a refusal that
   // arrives as a stack trace instead of the sentence it was written to say.
-  for (const platform of covering.filter((name) => REQUIRED_PLATFORMS.includes(name))) {
-    const artifact = artifactFor(files, platform);
+  // ⚠ **And only with a version**, which `artifactFor` now requires: without
+  // one there is nothing to pick BY, and the missing version is already the
+  // problem reported above.
+  const pickable = typeof version === 'string' && version.trim() !== '';
+  for (const platform of covering.filter((name) => pickable && REQUIRED_PLATFORMS.includes(name))) {
+    let artifact;
+    try {
+      artifact = artifactFor(files, platform, version);
+    } catch (error) {
+      // ⛔ Two candidates is a refusal, and it joins the list rather than
+      // ending it — every problem at once, per this function's contract.
+      problems.push(error instanceof Error ? error.message : String(error));
+      continue;
+    }
 
     // ⚠ **No "optional platform" branch, because there is no optional
     // platform.** There was one for about ten minutes and it was a hole: a
@@ -182,10 +361,22 @@ export function buildManifest({
     // perfectly valid manifest that no Mac could ever use. Every platform in
     // the list is required, and a shorter list is the honest way to drop one.
     if (artifact === undefined) {
+      // ⚠ Name what WAS there at another version. "Nothing found" beside a
+      // folder full of installers sends the reader looking for a path problem;
+      // "only 1.0.0-rc was found" says the build that was asked for never ran.
+      const elsewhere = files
+        .filter(
+          (file) =>
+            UPDATABLE[platform].some((suffix) => file.name.endsWith(suffix)) &&
+            !carriesVersion(file.name, version),
+        )
+        .map((file) => file.name);
       problems.push(
-        `⛔⛔ NO UPDATABLE ARTIFACT FOR ${platform}. Expected a file ending in ` +
-          `${UPDATABLE[platform].join(' or ')}. Everybody on that platform would be told ` +
-          '"no update available" for ever, with nothing anywhere reporting it.',
+        `⛔⛔ NO UPDATABLE ARTIFACT FOR ${platform} AT ${version}. Expected a file ending in ` +
+          `${UPDATABLE[platform].join(' or ')} whose name carries _${version}_. Everybody on ` +
+          'that platform would be told "no update available" for ever, with nothing anywhere ' +
+          'reporting it.' +
+          (elsewhere.length > 0 ? ` ⚠ Found only other versions: ${elsewhere.join(', ')}.` : ''),
       );
       continue;
     }
@@ -264,8 +455,20 @@ export function verifyManifest(manifest, published, expected = REQUIRED_PLATFORM
   // four. ▶ A release built on one machine can legitimately cover one
   // platform — see `buildManifest` — and verifying it against the full list
   // would fail every such release for the three it never claimed.
-  // ⚠ The expectation is still passed IN rather than read off the manifest:
-  // checking a document against itself is not a check.
+  // ⚠ The expectation is passed IN. `verify-downloads.yml` derives it from the
+  // manifest's own keys through `declaredPlatforms`, which is only a check
+  // because of the Windows floor there and the refusal just below.
+  //
+  // ⛔ **An unknown name is refused, not filtered.** It was filtered silently,
+  // so a manifest key like `windows-x86-64` passed straight through a verify
+  // that had been told to expect it — a platform Tauri will never look up.
+  const strangers = expected.filter((name) => !REQUIRED_PLATFORMS.includes(name));
+  if (strangers.length > 0) {
+    problems.push(
+      `⛔ not a platform this updater knows: ${strangers.join(', ')}. ` +
+        `The names are exactly ${REQUIRED_PLATFORMS.join(', ')}.`,
+    );
+  }
   for (const platform of expected.filter((name) => REQUIRED_PLATFORMS.includes(name))) {
     const entry = /** @type {Record<string, unknown>} */ (platforms)[platform];
     if (entry === undefined) {
@@ -285,6 +488,21 @@ export function verifyManifest(manifest, published, expected = REQUIRED_PLATFORM
           'back to plain HTTP, and the updater refuses one.',
       );
     }
+    const name =
+      typeof record.url === 'string' ? decodeURIComponent(record.url.split('/').pop() ?? '') : '';
+
+    // ⛔⛔ **THE FILE IS OF THE VERSION THE MANIFEST ANNOUNCES.** ▶ CR2, read
+    // back off the page: `"version": "1.0.0"` pointing at the RC's installer
+    // downloads, verifies, installs the RC, and offers "1.0.0" again on the
+    // next launch, for ever. ⚠ It needs no asset list, so it runs in both modes.
+    if (name !== '' && typeof doc.version === 'string' && !carriesVersion(name, doc.version)) {
+      problems.push(
+        `⛔⛔ ${platform}'s url names "${name}", which is not a ${doc.version} build — its name ` +
+          `does not carry _${doc.version}_. Installing it would leave the updater offering ` +
+          `${doc.version} again on every launch.`,
+      );
+    }
+
     // ⛔ The URL has to point at something that is actually on the release.
     // ⚠ This is the check that catches a publish step which uploaded the
     // manifest and then failed uploading an installer — the exact failure that
@@ -301,8 +519,7 @@ export function verifyManifest(manifest, published, expected = REQUIRED_PLATFORM
     // which is worse than a missing check: the one message that must always mean
     // something meant nothing four times out of four, on the run a person does
     // by hand before a release.
-    if (typeof record.url === 'string' && published.length > 0) {
-      const name = decodeURIComponent(record.url.split('/').pop() ?? '');
+    if (published.length > 0) {
       if (name !== '' && !published.includes(name)) {
         problems.push(
           `⛔⛔ ${platform}'s url names "${name}", which is NOT among the published assets. ` +

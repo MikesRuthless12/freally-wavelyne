@@ -190,11 +190,25 @@ pub enum Kind {
     /// and route it. ▶ Two crates parsing the same bytes would be two places for
     /// the bound to differ.
     Op,
+    /// ⛔⛔ **WHICH AUTHOR THIS PEER IS** — CRB5, RC review of 2026-09-24.
+    /// Addressed to one peer, body is the sender's `AuthorId`.
+    ///
+    /// ▶ A Kumite battle seats AUTHORS, because it is project state every
+    /// machine holds and a channel id is only one machine's name for somebody.
+    /// ⚠ The only way a channel's author was ever learned was its first
+    /// operation, so a host could not seat anybody who had joined and not yet
+    /// edited — which is everybody, at the moment a battle starts.
+    ///
+    /// ⛔ **Direct only**, like everything else that asserts something about its
+    /// sender: it binds the channel it arrives on, exactly as a first operation
+    /// does (`wavelyne_project::sync::Sync::introduce`), and relaying one would
+    /// let any member say who somebody else is.
+    Author,
 }
 
 impl Kind {
     /// Every kind, so a test can sweep them and a `match` cannot go stale.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Hello,
         Self::Offer,
         Self::Answer,
@@ -206,6 +220,7 @@ impl Kind {
         Self::Snapshot,
         Self::Packs,
         Self::Take,
+        Self::Author,
     ];
 
     /// Its name on the wire.
@@ -223,6 +238,7 @@ impl Kind {
             Self::Snapshot => "snapshot",
             Self::Packs => "packs",
             Self::Take => "take",
+            Self::Author => "author",
         }
     }
 
@@ -262,9 +278,12 @@ impl Kind {
             // saying `hello` must be a broadcast.
             Self::Hello => Routing::Either,
             Self::Bye | Self::Chat | Self::Cursor | Self::Op | Self::Packs => Routing::Room,
-            Self::Offer | Self::Answer | Self::Roster | Self::Snapshot | Self::Take => {
-                Routing::Peer
-            }
+            Self::Offer
+            | Self::Answer
+            | Self::Roster
+            | Self::Snapshot
+            | Self::Take
+            | Self::Author => Routing::Peer,
         }
     }
 }
@@ -315,7 +334,9 @@ impl Kind {
             | Self::Op
             | Self::Snapshot
             | Self::Packs
-            | Self::Take => false,
+            | Self::Take
+            // ⛔ `author` asserts *"this is who I am"* — CRB5. See `Kind::Author`.
+            | Self::Author => false,
         }
     }
 }
@@ -494,6 +515,30 @@ impl Envelope {
             // everybody holds everybody — and a missed chat line is better than
             // three copies of every line.
             return Route::Mine;
+        }
+        // ⛔⛔ **A RELAYED OFFER OR ANSWER NAMING A PEER THIS MACHINE ALREADY
+        // HOLDS IS SOMEBODY ELSE SPEAKING FOR THEM** — SEC-R2, security review
+        // of 2026-09-24, the sidecar half.
+        //
+        // ▶ `offer` and `answer` have to stay relayable — they are how two
+        // peers who cannot reach each other are introduced. ⚠ But a peer this
+        // machine holds DIRECTLY has a channel of its own to say anything on,
+        // so an offer in its name handed over by somebody else is not
+        // introduction: answering it hands the member's seat to whoever relayed
+        // it — their split-sheet credit, their Takeover scope, their Kumite bars,
+        // their chat colour. ▶ The page refuses the same thing (`relay.ts`
+        // `takeOffer`, `room.ts` `alreadyHere`); this is the rule written once
+        // where every route is decided, so neither copy can drift from it.
+        //
+        // ⚠ Only for one addressed HERE: an envelope this machine merely
+        // forwards is judged by its recipient, who knows whom it holds. A strike
+        // against `via`, like every other [`Route::Forged`].
+        if matches!(self.kind, Kind::Offer | Kind::Answer)
+            && self.to == me
+            && via != self.from
+            && members.contains(&self.from)
+        {
+            return Route::Forged;
         }
         if self.is_broadcast() {
             // ⛔ Heard second-hand. Act on it, repeat it to nobody.
@@ -1055,6 +1100,55 @@ mod tests {
             body: "grace".to_owned(),
         };
         assert_eq!(hello.route(A, &members, B), Route::Mine);
+    }
+
+    /// ⛔⛔ **SEC-R2 — AN OFFER OR ANSWER IN A HELD MEMBER'S NAME, HANDED OVER BY
+    /// SOMEBODY ELSE, IS FORGED.** ▶ Answering it would replace the member's
+    /// link with one to whoever relayed it: their credit, their scope, their
+    /// bars. ⚠ And the same envelope from a peer this machine does NOT hold yet
+    /// is ordinary introduction and must still be taken.
+    #[test]
+    fn a_relayed_offer_in_a_held_members_name_is_forged() {
+        for kind in [Kind::Offer, Kind::Answer] {
+            let claimed = Envelope {
+                from: C.to_owned(),
+                to: A.to_owned(),
+                kind,
+                body: "v=0".to_owned(),
+            };
+            // ⛔ A holds C directly; B hands over something in C's name.
+            assert_eq!(
+                claimed.route(A, &ids(&[B, C]), B),
+                Route::Forged,
+                "⛔ {kind:?} in a held member's name was taken from somebody else"
+            );
+            // ✅ C saying it on C's own channel is C.
+            assert_eq!(claimed.route(A, &ids(&[B, C]), C), Route::Mine);
+            // ✅ A peer A does not hold yet, introduced by B: the mesh forming.
+            assert_eq!(
+                claimed.route(A, &ids(&[B]), B),
+                Route::Mine,
+                "{kind:?} from a stranger could no longer introduce them"
+            );
+        }
+    }
+
+    /// ⛔⛔ **CRB5 — `author` says who the sender is, so it is direct only and
+    /// addressed.** ▶ A relayed one would let any member say who somebody else
+    /// is, and bind that channel to the lie on the receiving machine.
+    #[test]
+    fn an_introduction_may_not_be_relayed() {
+        assert!(!Kind::Author.relayable());
+        assert_eq!(Kind::Author.routing(), Routing::Peer);
+        assert_eq!(Kind::from_name("author"), Some(Kind::Author));
+        let introduced = Envelope {
+            from: C.to_owned(),
+            to: A.to_owned(),
+            kind: Kind::Author,
+            body: "00000000-0000-4000-8000-000000000001".to_owned(),
+        };
+        assert_eq!(introduced.route(A, &ids(&[B, C]), B), Route::Forged);
+        assert_eq!(introduced.route(A, &ids(&[B, C]), C), Route::Mine);
     }
 
     /// ⛔ Exactly four kinds are direct-only, and they are the four that assert

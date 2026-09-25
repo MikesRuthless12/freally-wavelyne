@@ -401,7 +401,6 @@ pub enum Target {
         /// Which one.
         id: AudioSourceId,
     },
-    /// A whole note, inside a pattern.
     /// ⛔ **One controller lane of a pattern** — TASK-055, FR-021.
     ///
     /// ⛔ **The grain is the CONTROLLER, not the pattern and not the point.**
@@ -477,6 +476,30 @@ pub enum Target {
         /// Which of its controls, by index.
         index: u32,
     },
+    /// ⛔⛔ **EVERY CONTROL OF ONE DEVICE — ITS WHOLE LIST, AND NOTHING ELSE ON
+    /// THE TRACK.** Review of 2026-09-25 (R3, item 3).
+    ///
+    /// ▶ A device saved before its controls were written — a factory
+    /// instrument from before CRAPP5, any stock device from before Phase 7 —
+    /// has a SHORT list, and the model cannot know the defaults that complete
+    /// it. The app completed it with a whole-TRACK write (`EditTrack`): the
+    /// first knob drag was two undo steps (the first to a value nobody chose),
+    /// and in a room the whole-track snapshot overwrote a peer's concurrent
+    /// rename, bypass or other device's edit by last-writer-wins.
+    ///
+    /// ⛔ **The grain is the DEVICE's list**, the entity [`Self::DeviceParam`]
+    /// sits inside — so last-writer-wins covers exactly one device's controls
+    /// and never the track around them. It is written only as the first edit of
+    /// a knob gesture that completes a short list (`chain::set_param_completing`),
+    /// whose later frames coalesce into it — see `OperationLog::append_coalescing`.
+    ///
+    /// ⚠ A [`Value::Params`]; anything else lands nowhere, like the knob's own.
+    DeviceParams {
+        /// Which track's chain.
+        track: TrackId,
+        /// Which device in it.
+        device: DeviceId,
+    },
     /// ⛔ **One branch of the session** — TASK-063, FR-024.
     ///
     /// ⛔ **A branch DISCARDS NOTHING.** § F-10: *"Never silently discard the
@@ -545,6 +568,92 @@ pub enum Target {
         /// Which field.
         field: NoteField,
     },
+    /// ⛔⛔ **THE ROOM'S BATTLE** — CRB5, RC review of 2026-09-24.
+    ///
+    /// ▶ A Kumite battle existed only on the machine that pressed Start, so the
+    /// room disagreed about which clips landed. ⛔ It is an edit now, carrying
+    /// [`crate::kumite::Arena`], and it syncs like a fader move. A
+    /// [`Value::Absent`] closes it.
+    ///
+    /// ⚠ **One target, not one per turn**: the turn order is one decision the
+    /// host made, and a peer winning half of it would be a battle nobody chose.
+    Battle,
+}
+
+impl Target {
+    /// ⛔⛔ **THE WHOLE ENTITY THIS TARGET IS A PART OF, IF ANY** — CRPA8.
+    ///
+    /// ▶ Last-writer-wins used to key on the exact target, so a whole-track
+    /// write and a fader move on the same track never met: two peers each kept
+    /// whichever arrived last and the room diverged for good. ⛔ A write to a
+    /// whole entity covers every field inside it, so `Sync` compares a target
+    /// against every ancestor this answers — see `Sync::admit` for the rule.
+    ///
+    /// ⚠ **Exhaustive, with no `_` arm**, so a new target does not compile until
+    /// somebody has said what it sits inside.
+    #[must_use]
+    pub const fn parent(&self) -> Option<Self> {
+        match *self {
+            Self::TrackField { id, .. } => Some(Self::Track { id }),
+            // ⛔ R3: a control sits inside its device's list, which sits inside
+            // the track — so a completion covers the knobs of ONE device.
+            Self::DeviceParam { track, device, .. } => Some(Self::DeviceParams { track, device }),
+            Self::DeviceParams { track, .. }
+            | Self::Automation { track, .. }
+            | Self::DrumLane { track, .. } => Some(Self::Track { id: track }),
+            Self::ClipField { id, .. } => Some(Self::Clip { id }),
+            Self::MidiSourceField { id, .. } => Some(Self::MidiSource { id }),
+            Self::CcLane { source, .. } | Self::Note { source, .. } => {
+                Some(Self::MidiSource { id: source })
+            }
+            Self::NoteField { source, id, .. } => Some(Self::Note { source, id }),
+            // ⚠ The one scalar in the header that lives INSIDE a compound one:
+            // `Tempo` is the first mark of the `TempoMap`.
+            Self::ProjectField {
+                field: ProjectField::Tempo,
+            } => Some(Self::ProjectField {
+                field: ProjectField::TempoMap,
+            }),
+            Self::ProjectField { .. }
+            | Self::Track { .. }
+            | Self::Clip { .. }
+            | Self::MidiSource { .. }
+            | Self::AudioSource { .. }
+            | Self::Branch { .. }
+            | Self::Kata { .. }
+            | Self::Pattern { .. }
+            | Self::Lyrics { .. }
+            | Self::Battle => None,
+        }
+    }
+
+    /// ⛔ **Whether a producer DRAGS this** — the one kind of target whose
+    /// frames may be merged into one undo step.
+    ///
+    /// ▶ CRPA15/IPA2: coalescing was decided by [`OpKind`] alone, and
+    /// [`OpKind::Mix`] covers the mute, solo, arm and monitor buttons as well as
+    /// the fader — so *mute, then unmute* merged into one operation that changes
+    /// nothing, and after a reopen two decisions were a single no-op. ⛔ A click
+    /// is a decision; a drag is a stream of frames of one decision.
+    #[must_use]
+    pub const fn is_continuous(&self) -> bool {
+        matches!(
+            self,
+            Self::TrackField {
+                field: TrackField::GainDb | TrackField::Pan,
+                ..
+            } | Self::DeviceParam { .. }
+                // ⚠ R3: only ever the first frame of a knob drag — see the variant.
+                | Self::DeviceParams { .. }
+                | Self::ClipField {
+                    field: ClipField::GainDb,
+                    ..
+                }
+                | Self::ProjectField {
+                    field: ProjectField::MasterGainDb | ProjectField::MasterPan,
+                }
+        )
+    }
 }
 
 /// What lives at a [`Target`].
@@ -608,6 +717,10 @@ pub enum Value {
     Settings(Box<ProjectSettings>),
     /// A device chain.
     Chain(Box<DeviceChain>),
+    /// ⛔ **Every control of one device** — see [`Target::DeviceParams`].
+    Params(Vec<f64>),
+    /// ⛔ The room's battle — see [`Target::Battle`].
+    Battle(Box<crate::kumite::Arena>),
 }
 
 impl Value {
@@ -729,7 +842,11 @@ impl Value {
             // that is NOT being made here is silently sharing something the
             // producer would not have offered; a `.wavelyne`'s words are the thing
             // being worked on, not a possession that came with it.
+            // ⛔ **A battle crosses whole** — CRB5. ⚠ It is authors, ticks and a
+            // count: nothing on a disk, nothing opaque, nobody else's bytes.
+            // And it has to cross, or the room is back to one machine's rules.
             Self::Absent
+            | Self::Battle(_)
             | Self::Bool(_)
             | Self::Int(_)
             | Self::Real(_)
@@ -749,6 +866,8 @@ impl Value {
             | Self::TempoMap(_)
             | Self::TimeSigMap(_)
             | Self::Markers(_)
+            // ⚠ R3: numbers a producer set on a knob — nothing on a disk.
+            | Self::Params(_)
             | Self::Settings(_) => self.clone(),
         }
     }
@@ -767,11 +886,15 @@ impl Operation {
     ///
     /// ⚠ Both halves of an edit are stripped. `before` is what was there, and
     /// on a *replace* that is somebody's other sample.
+    ///
+    /// ⛔⛔ **And a third place, the one that was missing — SEC-R1:**
+    /// `Sync::admit` applies this to every operation a PEER sends, the moment
+    /// it is parsed. Stripping only on the way out binds nobody but a peer
+    /// running this build honestly.
     #[must_use]
     pub fn shared(&self) -> Self {
-        Self {
-            edits: self
-                .edits
+        self.with_edits(
+            self.edits
                 .iter()
                 .map(|edit| Edit {
                     target: edit.target,
@@ -779,7 +902,27 @@ impl Operation {
                     after: edit.after.shared(),
                 })
                 .collect(),
-            ..self.clone()
+        )
+    }
+
+    /// ⚠ **This operation with other edits** — every other field copied, the
+    /// edits not.
+    ///
+    /// ▶ `Self { edits, ..self.clone() }` cloned every edit — for a whole-track
+    /// edit, a whole track twice over — and dropped them on the spot. ⛔ The
+    /// fields are named rather than defaulted from a clone, so a field added to
+    /// `Operation` fails to compile here instead of being silently carried or
+    /// dropped by whoever strips an operation to share it.
+    #[must_use]
+    pub(crate) fn with_edits(&self, edits: Vec<Edit>) -> Self {
+        Self {
+            id: self.id,
+            author: self.author,
+            lamport: self.lamport,
+            kind: self.kind,
+            edits,
+            timestamp: self.timestamp,
+            undoes: self.undoes,
         }
     }
 }

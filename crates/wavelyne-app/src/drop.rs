@@ -28,9 +28,9 @@
 
 use wavelyne_project::op::{Edit, OpKind, Target, Value};
 use wavelyne_project::ops;
-use wavelyne_project::source::{MidiSource, Note};
+use wavelyne_project::source::MidiSource;
 use wavelyne_project::track::TrackKind;
-use wavelyne_project::{AudioSource, NoteId, Project, Track, TrackId};
+use wavelyne_project::{AudioSource, Project, Track, TrackId};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -276,7 +276,9 @@ pub fn plan(
     let mut at = start_tick;
 
     for landing in landings {
-        let length_ticks = ticks_for(project, at, landing.seconds());
+        // ⚠ A clip is never zero long; the floor is the LENGTH's, not the
+        // conversion's — see `ticks_for`.
+        let length_ticks = ticks_for(project, at, landing.seconds()).max(1);
         let track_id = match onto {
             Onto::Track(id) => id,
             Onto::NewTrack => {
@@ -347,30 +349,21 @@ fn pattern_from(
         // ⚠ **Never zero.** A zero-length note is refused on apply, and a note
         // shorter than one tick is a note that was played, not an error.
         let length = ticks_for(project, start_tick.saturating_add(start), note.duration).max(1);
-        let id = NoteId::new();
-        source.notes.insert(
-            id,
-            Note {
-                id,
-                start_tick: start,
-                length_ticks: length,
-                pitch: note.key.min(127),
-                // ⚠ A zero-velocity note is a note-OFF and never reaches here —
-                // `smf::read` pairs those away — but the model refuses one, so
-                // the floor is stated rather than assumed.
-                velocity: note.velocity.clamp(1, 127),
-                release_velocity: 64,
-                channel: 0,
-                // ⛔ **An imported or recorded note plays every time, at the
-                // velocity it was played at.** B5-2's chance and B5-3's
-                // deviation are things a producer ADDS afterwards; a file
-                // reader that invented either would be rewriting somebody
-                // else's performance.
-                chance: wavelyne_project::source::FULL_CHANCE,
-                velocity_deviation: 0,
-                author: project.author(),
-            },
+        // ⛔ **An imported or recorded note plays every time, at the velocity
+        // it was played at** — `ops::note`'s defaults. B5-2's chance and B5-3's
+        // deviation are things a producer ADDS afterwards; a file reader that
+        // invented either would be rewriting somebody else's performance.
+        let made = ops::note(
+            project.author(),
+            start,
+            length,
+            note.key.min(127),
+            // ⚠ A zero-velocity note is a note-OFF and never reaches here —
+            // `smf::read` pairs those away — but the model refuses one, so the
+            // floor is stated rather than assumed.
+            note.velocity.clamp(1, 127),
         );
+        source.notes.insert(made.id, made);
     }
     source
 }
@@ -429,14 +422,18 @@ pub fn must_be_copied_in(path: &std::path::Path) -> bool {
 /// ⚠ **Measured from where it lands rather than from zero**, because a tempo
 /// map means the same number of seconds is a different number of ticks in
 /// different bars.
+///
+/// ⛔ CRAPP13 — **zero seconds is zero ticks.** This floored every answer at one
+/// tick — a rule for LENGTHS — and it is also asked for where a note STARTS, so
+/// the downbeat of every dropped `.mid` landed a tick late. The floor lives at
+/// the two call sites that want a length.
 fn ticks_for(project: &Project, from: u64, seconds: f64) -> u64 {
     if !seconds.is_finite() || seconds <= 0.0 {
-        return 1;
+        return 0;
     }
     let at = project.seconds_at(from);
     wavelyne_project::timeline::tick_at(at + seconds, project.ppq(), project.tempo_map())
         .saturating_sub(from)
-        .max(1)
 }
 
 /// ⛔ **Reads one dropped file into something the planner can place.**
@@ -448,6 +445,17 @@ fn ticks_for(project: &Project, from: u64, seconds: f64) -> u64 {
 /// ⚠ **The decode is here and the placement is in `wavelyne-app`**, so the rules
 /// about what may land where can be tested without a file on a disk.
 pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
+    landing_in(path, crate::imports_dir)
+}
+
+/// [`landing_for`], taking a `%TEMP%` file into the folder `imports` names —
+/// so the copy's lifetime can be tested against a scratch folder rather than a
+/// producer's real Imports. ⚠ A closure, because asking for the real folder
+/// creates it, and a drop that copies nothing must not.
+fn landing_in(
+    path: &std::path::Path,
+    imports: impl FnOnce() -> Option<std::path::PathBuf>,
+) -> Result<Landing, String> {
     // ⛔⛔ **A FILE THE SYSTEM MAY DELETE IS TAKEN IN BEFORE IT IS READ.**
     //
     // ▶ Owner report, 2026-09-05: *"when i dragged audio stems onto 'Freally
@@ -466,13 +474,36 @@ pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
     // works for the rest of the session and is silent on the next open, which
     // is the worst of both. ▶ `must_be_copied_in` carries why
     // the rule is exactly this narrow.
-    let taken;
-    let path = if must_be_copied_in(path) {
-        taken = take_in(path)?;
-        taken.as_path()
-    } else {
-        path
-    };
+    //
+    // ⛔⛔ **ONLY AUDIO IS TAKEN IN, AND A COPY THAT DOES NOT LAND GOES** —
+    // review item 15, 2026-09-25.
+    //
+    // ▶ Two leaks. **A `.mid` was copied too**, and a MIDI drop's notes are
+    // read into the project right here — no clip ever names the file again —
+    // so every `%TEMP%` MIDI drop left a copy in Imports that nothing read and
+    // nothing removed. ⛔ **And a file that failed its scan kept its copy**:
+    // this returned the scan's error, and `arrangement_drop`'s clean-up only
+    // knows the landings that SUCCEEDED, so the failing file's full-size copy
+    // was referenced by nothing, for ever.
+    let dropped = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    if !must_be_copied_in(path) || kind_of(&dropped) != DropKind::Audio {
+        return read_landing(path);
+    }
+    let dir = imports().ok_or_else(|| "this machine has no writable imports folder".to_owned())?;
+    let taken = take_in_to(&dir, path)?;
+    read_landing(&taken).inspect_err(|_| {
+        // ⚠ `take_in_to` claimed this name with `create_new`, so it is a file
+        // this drop made and nothing else can be using.
+        let _ = std::fs::remove_file(&taken);
+    })
+}
+
+/// ⛔ **Reads one file** — the one dropped, or the copy [`landing_in`] took of
+/// it — into something the planner can place.
+fn read_landing(path: &std::path::Path) -> Result<Landing, String> {
     let name = path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
@@ -557,18 +588,19 @@ pub fn landing_for(path: &std::path::Path) -> Result<Landing, String> {
 ///
 /// ⚠ **The stem is rebuilt from the file's own, never used as given.** The name
 /// arrives from a drag — which is to say from another program — and it is about
-/// to become a path component. `sanitise` keeps letters, digits and the three
-/// separators a producer would recognise and turns everything else into `_`, so
-/// `..\..\autoexec` is a filename rather than a traversal. ⛔ The extension is
-/// taken from `kind_of`'s own answer rather than from the string, so a file
-/// called `kick.wav.exe` cannot become one here.
+/// to become a path component. `takewire::safe_stem` keeps letters in any
+/// script, digits, spaces, hyphens and underscores and turns everything else
+/// into a space, so `..\..\autoexec` is a filename rather than a traversal.
+/// ⛔ The extension is taken from `kind_of`'s own answer rather than from the
+/// string, so a file called `kick.wav.exe` cannot become one here.
 ///
 /// ⚠ **The counter is what makes two drops of `kick.wav` two files.** Overwriting
 /// would silently repoint an earlier clip at later audio.
-fn take_in(path: &std::path::Path) -> Result<std::path::PathBuf, String> {
-    let dir = crate::imports_dir()
-        .ok_or_else(|| "this machine has no writable imports folder".to_owned())?;
-
+///
+/// ⚠ Into the folder the caller names — [`landing_in`] hands it Imports — so
+/// the failure paths can be tested against a scratch folder rather than a
+/// producer's real imports.
+fn take_in_to(dir: &std::path::Path, path: &std::path::Path) -> Result<std::path::PathBuf, String> {
     let stem = path
         .file_stem()
         .map(|stem| stem.to_string_lossy().into_owned())
@@ -616,19 +648,18 @@ fn take_in(path: &std::path::Path) -> Result<std::path::PathBuf, String> {
             .open(&candidate)
         {
             Ok(mut file) => {
-                let bytes = std::fs::read(path).map_err(|error| {
-                    format!(
-                        "{} could not be read: {error}",
-                        path.file_name().unwrap_or_default().to_string_lossy()
-                    )
-                })?;
-                use std::io::Write as _;
-                file.write_all(&bytes).map_err(|error| {
-                    format!("{} could not be written: {error}", candidate.display())
-                })?;
-                file.flush().map_err(|error| {
-                    format!("{} could not be written: {error}", candidate.display())
-                })?;
+                let copied = copy_into(&mut file, path, &candidate);
+                // ⛔⛔ IA8 — **A COPY THAT FAILED LEAVES NOTHING BEHIND.** The
+                // name was claimed by `create_new`; a read or a write that then
+                // failed left the empty or partial file in Imports, referenced
+                // by nothing, under the name the next drop of the same sample
+                // would have had. ⚠ Closed before it is removed — Windows will
+                // not delete a file that is still open.
+                drop(file);
+                if let Err(error) = copied {
+                    let _ = std::fs::remove_file(&candidate);
+                    return Err(error);
+                }
                 return Ok(candidate);
             }
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -643,6 +674,40 @@ fn take_in(path: &std::path::Path) -> Result<std::path::PathBuf, String> {
     Err(format!(
         "there are already a thousand imports called {sanitised} — rename the file"
     ))
+}
+
+/// ⛔ **The bytes of `from`, streamed into a file [`take_in_to`] just claimed.**
+///
+/// ⚠ **Streamed, not read whole.** A dropped stem can be hundreds of megabytes,
+/// and holding all of it to write it straight back out bought nothing. ⚠ By hand
+/// rather than `io::copy`, so a failed read and a failed write still say which
+/// they were.
+fn copy_into(
+    file: &mut std::fs::File,
+    from: &std::path::Path,
+    candidate: &std::path::Path,
+) -> Result<(), String> {
+    use std::io::{Read as _, Write as _};
+    let unreadable = |error: std::io::Error| {
+        format!(
+            "{} could not be read: {error}",
+            from.file_name().unwrap_or_default().to_string_lossy()
+        )
+    };
+    let unwritable =
+        |error: std::io::Error| format!("{} could not be written: {error}", candidate.display());
+    let mut source = std::fs::File::open(from).map_err(unreadable)?;
+    let mut buffer = vec![0_u8; 64 * 1024];
+    loop {
+        let read = match source.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(read) => read,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(unreadable(error)),
+        };
+        file.write_all(&buffer[..read]).map_err(unwritable)?;
+    }
+    file.flush().map_err(unwritable)
 }
 
 /// ⚠ Whether a clip is what this module put there — used by the tests below and
@@ -887,6 +952,148 @@ mod tests {
         assert_eq!(note.length_ticks, ppq * 2, "the tempo was not applied");
         assert_eq!(note.pitch, 60);
         assert_eq!(note.velocity, 100);
+    }
+
+    /// ⛔ **CRAPP13 — a note at the very start of a file lands on the very
+    /// start of the pattern.** `ticks_for` answered one tick for zero seconds
+    /// (a floor meant for LENGTHS), so every dropped `.mid` began a tick late
+    /// and its downbeat sat off the grid.
+    #[test]
+    fn a_note_at_zero_seconds_lands_on_tick_zero() {
+        let mut project = a_project();
+        let track = midi_track(&mut project);
+        let gesture = plan(&project, &[mid("One", 1.0)], Onto::Track(track), 0).expect("midi");
+        project.commit(gesture, 0).expect("it applies");
+        let source = project.midi_sources().next().expect("the pattern");
+        let note = source.notes.values().next().expect("the note");
+        assert_eq!(
+            note.start_tick, 0,
+            "⛔ the downbeat landed on tick {}",
+            note.start_tick
+        );
+        // ⚠ And a length still never reaches zero.
+        assert!(note.length_ticks >= 1);
+    }
+
+    /// ⛔⛔ **IA8 — A COPY THAT FAILS LEAVES NOTHING BEHIND.** `create_new`
+    /// claimed the name, the read or the write failed, and the empty or partial
+    /// file stayed in Imports — a file nothing refers to, under the name the
+    /// next drop of that sample would have had.
+    #[test]
+    fn a_copy_that_fails_leaves_no_file_behind() {
+        let dir = std::env::temp_dir().join("wavelyne-drop-take-in-fails");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch");
+        // ⚠ A source that cannot be opened: the claim succeeds, the read fails.
+        let gone = dir.join("never-existed").join("Kick.wav");
+        let refused = take_in_to(&dir, &gone);
+        assert!(refused.is_err(), "a missing file was copied: {refused:?}");
+        let left: Vec<_> = std::fs::read_dir(&dir)
+            .expect("lists")
+            .flatten()
+            .filter(|entry| entry.path().is_file())
+            .map(|entry| entry.file_name())
+            .collect();
+        assert!(left.is_empty(), "⛔ a failed copy left {left:?} in Imports");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two scratch folders under `%TEMP%` — where a drop comes FROM, so
+    /// `must_be_copied_in` says yes, and a stand-in for Imports.
+    fn scratch_pair(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+        let root =
+            std::env::temp_dir().join(format!("wavelyne-drop-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let from = root.join("from");
+        let imports = root.join("imports");
+        std::fs::create_dir_all(&from).expect("scratch");
+        std::fs::create_dir_all(&imports).expect("scratch");
+        (from, imports)
+    }
+
+    fn files_in(dir: &std::path::Path) -> Vec<std::ffi::OsString> {
+        std::fs::read_dir(dir)
+            .expect("lists")
+            .flatten()
+            .filter(|entry| entry.path().is_file())
+            .map(|entry| entry.file_name())
+            .collect()
+    }
+
+    /// ⛔⛔ **Review item 15 — A `%TEMP%` FILE THAT FAILS ITS SCAN LEAVES NO
+    /// COPY.** `landing_for` copied the file into Imports BEFORE the scan, then
+    /// returned the scan's error — and the caller's clean-up only knew the
+    /// landings that had SUCCEEDED, so the failing file's full-size copy stayed
+    /// in Imports, referenced by nothing, for ever.
+    #[test]
+    fn a_temp_file_that_fails_its_scan_leaves_no_copy() {
+        let (from, imports) = scratch_pair("scan-fails");
+        let broken = from.join("Broken.wav");
+        std::fs::write(&broken, b"this is not a RIFF file at all").expect("writes");
+        assert!(must_be_copied_in(&broken), "the fixture is not in %TEMP%");
+
+        let refused = landing_in(&broken, || Some(imports.clone()));
+
+        assert!(refused.is_err(), "a file that is not audio landed");
+        let left = files_in(&imports);
+        assert!(
+            left.is_empty(),
+            "⛔ a refused drop left {left:?} in Imports"
+        );
+        let _ = std::fs::remove_dir_all(from.parent().expect("root"));
+    }
+
+    /// ⛔⛔ **Review item 15 — A `%TEMP%` `.mid` IS NOT COPIED AT ALL.** Its
+    /// notes are read into the project on the spot and no clip ever names the
+    /// file, so the copy in Imports was never read again and never removed.
+    #[test]
+    fn a_temp_midi_file_is_read_without_a_copy() {
+        let (from, imports) = scratch_pair("midi");
+        let song = wavelyne_explorer::smf::OutSong {
+            ppq: 960,
+            tempo: vec![(0, 120.0)],
+            time_sig: vec![(0, 4, 4)],
+            tracks: vec![wavelyne_explorer::smf::OutTrack {
+                name: "Verse".to_owned(),
+                notes: vec![wavelyne_explorer::smf::OutNote {
+                    start_tick: 0,
+                    length_ticks: 480,
+                    pitch: 60,
+                    velocity: 100,
+                }],
+            }],
+        };
+        let verse = from.join("Verse.mid");
+        std::fs::write(&verse, wavelyne_explorer::smf::write(&song)).expect("writes");
+        assert!(must_be_copied_in(&verse), "the fixture is not in %TEMP%");
+
+        let landed = landing_in(&verse, || Some(imports.clone()));
+
+        assert!(
+            matches!(landed, Ok(Landing::Midi { .. })),
+            "the MIDI file did not land: {landed:?}"
+        );
+        let left = files_in(&imports);
+        assert!(
+            left.is_empty(),
+            "⛔ a MIDI drop left {left:?} in Imports, which nothing will ever read"
+        );
+        let _ = std::fs::remove_dir_all(from.parent().expect("root"));
+    }
+
+    /// ⚠ And a copy that works is the file, whole.
+    #[test]
+    fn a_copy_that_works_is_the_whole_file() {
+        let dir = std::env::temp_dir().join("wavelyne-drop-take-in-works");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch");
+        let from = dir.join("from");
+        std::fs::create_dir_all(&from).expect("scratch");
+        let original = from.join("Snare.wav");
+        std::fs::write(&original, vec![7_u8; 200_000]).expect("writes");
+        let taken = take_in_to(&dir, &original).expect("copies");
+        assert_eq!(std::fs::read(&taken).expect("reads"), vec![7_u8; 200_000]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

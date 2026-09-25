@@ -243,6 +243,27 @@ pub fn to_store(current: WindowGeometry, stored: Option<WindowGeometry>) -> Wind
     }
 }
 
+/// ⛔ **What to write on close — [`to_store`]'s rule, and nothing while
+/// minimised** — CRAPP18.
+///
+/// ▶ Windows parks a minimised window at `(-32000, -32000)` with a sliver of a
+/// size, and that rectangle was saved as the geometry. The next launch found it
+/// on no display, fell back to the first-run default, and the window the
+/// producer had arranged was gone. ⚠ Minimised says nothing about where the
+/// window should open, so what was stored is kept — and with nothing stored,
+/// nothing is written.
+#[must_use]
+pub fn geometry_to_save(
+    current: WindowGeometry,
+    stored: Option<WindowGeometry>,
+    minimized: bool,
+) -> Option<WindowGeometry> {
+    if minimized {
+        return stored;
+    }
+    Some(to_store(current, stored))
+}
+
 /// The keys in `preferences.json` that **Rust** owns.
 ///
 /// ⛔ One owner per key is the whole rule. `window` is the geometry, saved on
@@ -320,14 +341,7 @@ pub fn geometry_in(document: &str) -> Option<WindowGeometry> {
 /// replaced rather than refused. The alternative is a window that can never
 /// remember its position again, on a file the user cannot see to repair.
 pub fn merge_geometry(document: Option<&str>, geometry: WindowGeometry) -> Option<String> {
-    let mut value = document
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
-        .filter(serde_json::Value::is_object)
-        .unwrap_or_else(|| serde_json::json!({}));
-
-    let encoded = serde_json::to_value(geometry).ok()?;
-    value.as_object_mut()?.insert("window".to_owned(), encoded);
-    serde_json::to_string_pretty(&value).ok()
+    crate::prefs::merge_key(document, "window", serde_json::to_value(geometry).ok()?)
 }
 
 /// Which window a **second** launch of Wavelyne should bring to the front.
@@ -791,6 +805,35 @@ mod tests {
         };
         assert_eq!(to_store(on_screen, Some(SAVED)), on_screen);
         assert_eq!(to_store(on_screen, None), on_screen);
+    }
+
+    /// ⛔⛔ **CRAPP18 — QUITTING MINIMISED KEEPS WHAT WAS STORED.** Windows
+    /// parks a minimised window at `(-32000, -32000)` with a sliver of a size,
+    /// and that was saved as the geometry — so the next launch found it on no
+    /// display, fell back to the first-run default, and the arranged window was
+    /// gone.
+    #[test]
+    fn quitting_minimised_does_not_store_the_parked_rectangle() {
+        let parked = WindowGeometry {
+            x: -32_000,
+            y: -32_000,
+            width: 160,
+            height: 28,
+            maximized: false,
+        };
+        assert_eq!(
+            geometry_to_save(parked, Some(SAVED), true),
+            Some(SAVED),
+            "⛔ the minimised window's parking spot was saved over the real one"
+        );
+        // ⚠ With nothing stored there is nothing worth writing.
+        assert_eq!(geometry_to_save(parked, None, true), None);
+        // ⚠ And not minimised is exactly the old rule.
+        let on_screen = geometry(42, 84);
+        assert_eq!(
+            geometry_to_save(on_screen, Some(SAVED), false),
+            Some(on_screen)
+        );
     }
 
     #[test]

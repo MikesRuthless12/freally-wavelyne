@@ -39,7 +39,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use wavelyne_dsp::secretarium::{self, Instrument};
+use wavelyne_dsp::secretarium::{self, FactoryInstrument, Instrument};
 use wavelyne_synth::engine::SynthEngine;
 
 /// ⚠ 44.1 kHz mono 16-bit: a demonstration clip, not a master. Stereo would
@@ -65,8 +65,34 @@ const PEAK: f32 = 0.891; // −1 dBFS.
 /// ⚠ **So the local table is gone rather than kept beside it.** Two answers to
 /// "how long is a one-shot" is how the browser's clips and the plugin's stop
 /// agreeing, and the family one is strictly the coarser of the two.
+///
+/// ⛔⛔ **And then the upstream deleted `render_time()`** — `Freally MIDI
+/// Master` commit `c93c9d15` (its whole-tree simplify, 2026-09-24) removed it as
+/// dead code, because nothing on *its* side called it any more. `taxonomy.rs`
+/// is byte-gated (`the_factory_library_is_not_forked`), so it cannot come back
+/// there. ▶ It lives here now, **value for value what the upstream held**, so
+/// every one-shot bakes to the same audio it did before the re-import. ⚠ This
+/// is the only reader of these numbers; if the upstream ever reintroduces an
+/// answer, delete this and call that.
 fn shape(instrument: &Instrument) -> (f32, f32) {
-    instrument.instrument.render_time()
+    render_time(instrument.instrument)
+}
+
+/// `(hold, ring)` in seconds, per instrument — the table `factory::taxonomy`
+/// carried until upstream `c93c9d15`.
+fn render_time(instrument: FactoryInstrument) -> (f32, f32) {
+    use FactoryInstrument::*;
+    match instrument {
+        Kick | Snare | Clap | Rimshot | Shaker | HiHat => (0.05, 0.95),
+        OpenHat | Tom | Cowbell | Percussion => (0.15, 1.35),
+        Cymbal | Impact => (0.1, 2.9),
+        Riser | Downlifter | Sweep => (3.0, 1.0),
+        Drone | Atmosphere | Texture | DronePad | EvolvingPad => (4.0, 2.0),
+        Pluck | PluckBass | PluckLead | Kalimba | Glockenspiel | MusicBox => (0.3, 1.7),
+        Bell | Chime | Vibraphone | Marimba | Steelpan => (0.5, 2.5),
+        WarmPad | StringPad | ChoirPad | GlassPad | Strings | Choir => (2.5, 2.0),
+        _ => (1.2, 1.3),
+    }
 }
 
 fn main() {

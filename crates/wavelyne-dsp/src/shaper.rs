@@ -220,8 +220,14 @@ impl Shaper {
 ///
 /// ⚠ **Asymmetry is what makes even harmonics**, which is the whole audible
 /// difference between a valve stage and a diode pair. It is applied before the
-/// shaper and removed after, so the device's output has no DC — see
-/// [`crate::filter::DcBlocker`], which every such device also runs.
+/// shaper and its RESTING value removed after, so silence stays silence.
+/// ⚠ **That is not "no DC".** Under signal an asymmetric curve leaves a
+/// signal-dependent offset this cannot remove — the mean of a curve over a
+/// moving signal is not the curve at its mean — which is what a
+/// [`crate::filter::DcBlocker`] is for; see
+/// `bias_makes_even_harmonics_and_leaves_no_offset`. ⚠ And no device calls
+/// this: the devices with a Bias control subtract their own resting value
+/// inline. It stands as the reference that test measures.
 #[must_use]
 pub fn with_bias(shaper: &mut Shaper, x: f64, bias: f64) -> f64 {
     shaper.process(x + bias) - shaper.curve().evaluate(bias)

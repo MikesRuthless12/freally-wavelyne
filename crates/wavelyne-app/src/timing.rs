@@ -22,7 +22,7 @@
 //! project's tracks. Nothing here reads the engine back.
 
 use wavelyne_audio::transport::{
-    TempoMap, TempoPoint, TimeSignature, TimeSignatureMap, Timing, MAX_BPM, MIN_BPM,
+    LoopRegion, TempoMap, TempoPoint, TimeSignature, TimeSignatureMap, Timing, MAX_BPM, MIN_BPM,
 };
 use wavelyne_project::project::{Project, TempoCurve, TimeSigMark};
 
@@ -45,6 +45,28 @@ pub fn timing_of(project: &Project) -> Timing {
     Timing {
         tempo: tempo_of(project),
         signatures: signatures_of(project),
+        loop_region: Some(loop_of(project)),
+    }
+}
+
+/// ⛔⛔ **THE LOOP BRACE, WHICH HAD NO CROSSING AT ALL.**
+///
+/// ▶ `Transport::set_loop` was called by tests and by nothing else, so the
+/// ruler's loop region drew, saved, undid and synced — and the transport played
+/// straight through it. ⚠ It rides the timing handover because it changes on the
+/// same path (a committed edit) and must reach the audio thread without
+/// allocating; `retime` already compares and publishes this struct.
+///
+/// ⚠ **Always `Some`, with `enabled` carried as it is.** Switching the brace off
+/// is then a change `retime` sees and hands over, rather than a `None` that
+/// could equally mean "nothing said". The transport refuses a span whose end is
+/// not past its start — see `Transport::swap_timing`.
+fn loop_of(project: &Project) -> LoopRegion {
+    let span = project.loop_span();
+    LoopRegion {
+        start: span.start,
+        end: span.end,
+        enabled: span.enabled,
     }
 }
 
@@ -56,13 +78,28 @@ fn tempo_of(project: &Project) -> TempoMap {
     // first mark is *not* at tick 0 would otherwise play its opening bars at
     // 120 BPM before jumping — which reads as the file being corrupt.
     let mut map = TempoMap::new(marks.first().map_or(120.0, |mark| mark.bpm));
-    for mark in marks {
+    for (at, mark) in marks.iter().enumerate() {
+        // ⛔⛔ **IPA1 — THE CURVE BELONGS TO THE SEGMENT, AND THE TWO SIDES FILE
+        // IT UNDER DIFFERENT ENDS.** The project's `Linear` on a mark means
+        // *"ramp FROM the previous mark TO this one"* (`timeline::tempo_at`
+        // reads `right.curve`); the transport's `Linear` on a point means
+        // *"ramp FROM this point TO the next"* (`TempoMap::bpm_at`). Copied
+        // across unchanged, every ramp played one segment late — flat through
+        // the bars the producer drew it over, then ramping after the mark
+        // towards the one after — and the playhead, the metronome and every
+        // tempo-synced device disagreed with the ruler by up to a second. So a
+        // point takes the curve of the mark AFTER it, and the last point, with
+        // nothing to ramp to, holds.
+        let ramps_on = marks
+            .get(at + 1)
+            .is_some_and(|next| next.curve == TempoCurve::Linear);
         map.set(TempoPoint {
             tick: mark.tick,
             bpm: mark.bpm.clamp(MIN_BPM, MAX_BPM),
-            curve: match mark.curve {
-                TempoCurve::Linear => wavelyne_audio::transport::TempoCurve::Linear,
-                TempoCurve::Instant => wavelyne_audio::transport::TempoCurve::Instant,
+            curve: if ramps_on {
+                wavelyne_audio::transport::TempoCurve::Linear
+            } else {
+                wavelyne_audio::transport::TempoCurve::Instant
             },
         });
     }
@@ -168,11 +205,85 @@ mod tests {
         assert_eq!(timing.tempo.points().len(), 2);
         assert!((timing.tempo.bpm_at(0) - 100.0).abs() < f64::EPSILON);
         assert!((timing.tempo.bpm_at(1920) - 140.0).abs() < f64::EPSILON);
-        assert_eq!(
-            timing.tempo.points()[1].curve,
-            wavelyne_audio::transport::TempoCurve::Linear,
-            "the curve is a wire value and it must not be dropped in translation"
+        // ⛔⛔ **THE RAMP IS NOT DROPPED, AND IT IS IN THE RIGHT SEGMENT.**
+        //
+        // ▶ This asserted `points()[1].curve == Linear`, which is the IPA1
+        // defect written down as the expected answer: the project's `Linear`
+        // on a mark means *"ramps FROM the previous mark"*, the transport's on
+        // a point means *"ramps TO the next one"*, so a curve copied across
+        // unchanged ramped from 1920 onwards — past the last point, where
+        // there is nothing to ramp to — and the accelerando the producer drew
+        // over bars 1–2 played as a flat 100 and a step. ⚠ The claim that
+        // matters is the tempo half-way through the ramp.
+        assert!(
+            (timing.tempo.bpm_at(960) - 120.0).abs() < 1e-9,
+            "half-way through the ramp the engine plays {} BPM",
+            timing.tempo.bpm_at(960)
         );
+    }
+
+    /// ⛔⛔ **IPA1 — THE ENGINE'S CLOCK AND THE PROJECT'S CLOCK AGREE MID-RAMP.**
+    ///
+    /// ▶ The ruler, the clips and every frame conversion in `wavelyne-app` use
+    /// `wavelyne_project::timeline`; the playhead and the audio thread use the
+    /// transport's map. With the ramp a segment late, the two disagreed by up to
+    /// a second over a four-bar rallentando — the playhead ran ahead of the
+    /// audio it was drawn over.
+    #[test]
+    fn the_playhead_seconds_match_the_projects_seconds_through_a_ramp() {
+        let mut project = project();
+        let marks = vec![
+            wavelyne_project::project::TempoMark {
+                tick: 0,
+                bpm: 120.0,
+                curve: TempoCurve::Instant,
+            },
+            // ⚠ A four-bar rallentando to 60, then 60 holds.
+            wavelyne_project::project::TempoMark {
+                tick: 7_680 * 2,
+                bpm: 60.0,
+                curve: TempoCurve::Linear,
+            },
+        ];
+        commit(&mut project, ops::set_tempo_map(marks.clone()));
+        let timing = timing_of(&project);
+        for tick in [960, 3_840, 7_680, 11_520, 15_360, 19_200] {
+            let engine = timing.tempo.seconds_at(tick);
+            let drawn = wavelyne_project::timeline::seconds_at(tick, project.ppq(), &marks);
+            assert!(
+                (engine - drawn).abs() < 1e-6,
+                "at tick {tick} the playhead says {engine:.6} s and the ruler {drawn:.6} s"
+            );
+            let bpm = timing.tempo.bpm_at(tick);
+            let drawn_bpm = wavelyne_project::timeline::tempo_at(tick, &marks);
+            assert!(
+                (bpm - drawn_bpm).abs() < 1e-6,
+                "at tick {tick} the engine plays {bpm} BPM and the project says {drawn_bpm}"
+            );
+        }
+    }
+
+    /// ⛔⛔ **THE LOOP BRACE CROSSES WITH THE TIMING** — it had no crossing at
+    /// all, so the ruler's loop region never looped anything.
+    #[test]
+    fn the_loop_brace_crosses_on_and_off() {
+        let mut project = project();
+        commit(&mut project, ops::set_loop(1_920, 7_680, true));
+        assert_eq!(
+            timing_of(&project).loop_region,
+            Some(wavelyne_audio::transport::LoopRegion {
+                start: 1_920,
+                end: 7_680,
+                enabled: true,
+            }),
+            "the loop the producer switched on never reached the engine"
+        );
+
+        // ⚠ Off is carried rather than dropped, so switching it off is a change
+        // `retime` sees and hands over.
+        commit(&mut project, ops::set_loop(1_920, 7_680, false));
+        let off = timing_of(&project).loop_region;
+        assert_eq!(off.map(|region| region.enabled), Some(false));
     }
 
     #[test]

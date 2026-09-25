@@ -227,6 +227,7 @@ fn notes_move_transpose_and_change_velocity_through_the_seam() {
             moves: vec![NoteMove {
                 note: first.clone(),
                 start_tick: 240,
+                pitch: None,
             }],
         },
         4,

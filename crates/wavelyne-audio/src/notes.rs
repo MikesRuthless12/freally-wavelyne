@@ -38,13 +38,14 @@
 //! is the only caller of [`NoteRing::push`], the callback the only caller of
 //! [`NoteRing::drain_until`].
 //!
-//! # What is at the end of it today
+//! # What is at the end of it
 //!
-//! ⛔ **Nothing that makes a sound, and that is the plan.** Phase 7's
-//! instruments are what a producer will hear. What this does today is keep the
-//! count of notes that are sounding — which is real state, is what an instrument
-//! will voice, and is the only thing that can prove the stream is alive. ⚠ A
-//! ring nobody drains is trap 10 with a lock-free queue in front of it.
+//! ⛔ **An instrument.** Since Phase 7 the graph's `NodeKind::Instrument` drains
+//! each track's ring and hands the events to the instrument on that strip, which
+//! is what a producer hears. ⚠ The ring also keeps the count of notes that are
+//! sounding — real state, drained even from a track with no instrument on it,
+//! and the only thing that can prove the stream is alive. A ring nobody drains
+//! is trap 10 with a lock-free queue in front of it.
 
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
@@ -60,6 +61,15 @@ pub const RING_EVENTS: usize = 1 << 12;
 
 /// ⛔ **The highest note number MIDI has.**
 pub const MAX_PITCH: u8 = 127;
+
+/// ⛔⛔ **AN EVENT THAT BELONGS TO WHATEVER PASS IS PLAYING** — R1 (review
+/// item 1). See [`NoteRing::push_lap`].
+///
+/// ⚠ What [`NoteRing::push`] stamps, and what [`NoteRing::drain_until`]
+/// drains as: a caller that knows nothing of loops — a bounce, a test, the
+/// worker before it has followed a transport — keeps exactly the behaviour it
+/// had.
+pub const ANY_LAP: u64 = u64::MAX;
 
 /// ⛔ **One thing that happens to a note, at a TIMELINE frame.**
 ///
@@ -160,6 +170,28 @@ pub struct NoteRing {
     /// never on cannot drive the count negative — which is exactly what a seek
     /// mid-note would otherwise do.
     down: [AtomicU32; 4],
+    /// ⛔⛔ **WHICH PASS OF THE LOOP EACH EVENT BELONGS TO** — R1 (review
+    /// item 1), beside `frames` and `words`.
+    ///
+    /// ▶ The worker has to push the loop's START before the transport wraps to
+    /// it — pushed after, the first notes of every repeat are late or gone —
+    /// and those events have SMALLER subticks than the pre-wrap ones queued in
+    /// front of them. By subtick alone the pre-wrap drain would take them early
+    /// and the post-wrap drain could never reach past the pre-wrap leftovers.
+    /// So each event names its pass — the transport's own count of wraps,
+    /// `Transport::laps` — and a span drains only its own: an earlier pass is
+    /// over and skipped, a later one waits. See [`Self::drain_lap`].
+    laps: Box<[AtomicU64]>,
+    /// ⛔⛔ **PITCHES OWED A NOTE-OFF** — R1 (review item 8), a bitmap like
+    /// `down`.
+    ///
+    /// ▶ A seek, a loop wrap and a rolling locate each leave the notes the
+    /// ARRANGEMENT started without their offs, and CRPA4 answered with an
+    /// all-notes-off — which also cut every key the producer was holding on the
+    /// keyboard or a MIDI port, on every wrap of a loop. Those pitches are
+    /// released by name instead, from what this ring itself had down; the
+    /// all-off is kept for Stop. See [`Self::release`].
+    releasing: [AtomicU32; 4],
 }
 
 impl NoteRing {
@@ -170,9 +202,12 @@ impl NoteRing {
         frames.resize_with(RING_EVENTS, || AtomicU64::new(0));
         let mut words = Vec::with_capacity(RING_EVENTS);
         words.resize_with(RING_EVENTS, || AtomicU64::new(0));
+        let mut laps = Vec::with_capacity(RING_EVENTS);
+        laps.resize_with(RING_EVENTS, || AtomicU64::new(ANY_LAP));
         Self {
             frames: frames.into_boxed_slice(),
             words: words.into_boxed_slice(),
+            laps: laps.into_boxed_slice(),
             mask: RING_EVENTS - 1,
             write: AtomicUsize::new(0),
             read: AtomicUsize::new(0),
@@ -187,6 +222,12 @@ impl NoteRing {
                 AtomicU32::new(0),
                 AtomicU32::new(0),
             ],
+            releasing: [
+                AtomicU32::new(0),
+                AtomicU32::new(0),
+                AtomicU32::new(0),
+                AtomicU32::new(0),
+            ],
         }
     }
 
@@ -194,7 +235,19 @@ impl NoteRing {
     ///
     /// Returns how many were taken; fewer means the ring was full, which is
     /// counted by [`Self::dropped`] rather than hidden.
+    ///
+    /// ⚠ Stamped [`ANY_LAP`]: they belong to whatever pass is playing.
     pub fn push(&self, events: &[NoteEvent]) -> usize {
+        self.push_lap(events, ANY_LAP)
+    }
+
+    /// ⛔⛔ **Pushes events that belong to one pass of the loop** — R1 (review
+    /// item 1). `lap` is the transport's count of wraps at that pass
+    /// (`Transport::laps`), or [`ANY_LAP`].
+    ///
+    /// ⚠ Within one call the events are in subtick order; across calls the
+    /// passes must not go backwards. The worker keeps both.
+    pub fn push_lap(&self, events: &[NoteEvent], lap: u64) -> usize {
         let write = self.write.load(Ordering::Relaxed);
         let read = self.read.load(Ordering::Acquire);
         let room = RING_EVENTS - (write - read).min(RING_EVENTS);
@@ -202,6 +255,8 @@ impl NoteRing {
         for (at, event) in events.iter().take(taken).enumerate() {
             let slot = (write + at) & self.mask;
             self.frames[slot].store(event.at_subtick, Ordering::Relaxed);
+            // ⚠ Stored before the `Release` of the cursor, like the other two.
+            self.laps[slot].store(lap, Ordering::Relaxed);
             // ⚠ `frame: 0`, because the timeline frame rides beside the word
             // rather than inside it — `pack`'s own frame field is 32 bits and a
             // session is longer than that many frames.
@@ -238,7 +293,25 @@ impl NoteRing {
     /// Returns how many were written into `out`. Events past it stay for the
     /// next span, which is what keeps a note on its beat when a block covers a
     /// loop point or a tempo change.
+    ///
+    /// ⚠ **After a seek, what the ring had down is released first** — CRPA4,
+    /// by pitch since R1; see [`Self::drain_lap`].
     pub fn drain_until(&self, until_subtick: u64, out: &mut [NoteEvent]) -> usize {
+        self.drain_lap(until_subtick, ANY_LAP, out)
+    }
+
+    /// ⛔⛔ **Takes every event of pass `lap` up to `until_subtick`** — R1
+    /// (review item 1). ⚠ The callback only.
+    ///
+    /// An event of an EARLIER pass is skipped: that pass is over, and the wrap
+    /// that ended it released whatever it left sounding. An event of a LATER
+    /// pass waits, whatever its subtick. [`ANY_LAP`] on either side matches
+    /// everything.
+    ///
+    /// ⚠ **Any note-offs owed come first**, at subtick 0 — before any span, so
+    /// frame 0 — see [`Self::release`]. A seek owes one for every pitch the
+    /// ring had down.
+    pub fn drain_lap(&self, until_subtick: u64, lap: u64, out: &mut [NoteEvent]) -> usize {
         // ⛔ **A seek is one store**, and it is the first thing checked — the
         // events already in the ring are for a bar the producer has left.
         let generation = self.generation.load(Ordering::Acquire);
@@ -249,14 +322,30 @@ impl NoteRing {
             // ⚠ **And everything sounding stops.** A note that was on when the
             // playhead moved has no *off* coming — the stuck note every DAW has
             // shipped at least once.
-            self.silence();
+            // ⛔⛔ **AND THE INSTRUMENT IS TOLD** — CRPA4. ▶ Clearing this
+            // ring's count reached no voice, so the voices a seek abandoned
+            // kept ringing. ⛔ R1 (review item 8): told BY PITCH, not with an
+            // all-off, which also cut the keys the producer was holding.
+            self.release();
         }
+        let mut taken = self.emit_releases(out);
 
         let write = self.write.load(Ordering::Acquire);
         let mut read = self.read.load(Ordering::Relaxed);
-        let mut taken = 0;
         while read < write && taken < out.len() {
             let slot = read & self.mask;
+            let belongs = self.laps[slot].load(Ordering::Relaxed);
+            if lap != ANY_LAP && belongs != ANY_LAP {
+                if belongs < lap {
+                    // ⚠ A pass that is over. Nothing of it sounds any more — the
+                    // wrap released it — so it is stepped over, not applied.
+                    read += 1;
+                    continue;
+                }
+                if belongs > lap {
+                    break;
+                }
+            }
             let at = self.frames[slot].load(Ordering::Relaxed);
             if at > until_subtick {
                 break;
@@ -301,6 +390,43 @@ impl NoteRing {
         } else if self.down[word].fetch_and(!bit, Ordering::Relaxed) & bit != 0 {
             self.sounding.fetch_sub(1, Ordering::Relaxed);
         }
+    }
+
+    /// ⛔⛔ **Owes a note-off to every pitch this ring has down** — R1 (review
+    /// item 8). ⚠ The callback only; the next drain writes them first.
+    ///
+    /// ▶ For a loop wrap and a rolling locate — `RenderPlan::set_span` — and a
+    /// seek. Each leaves the notes the ARRANGEMENT started without their offs.
+    /// ⛔ It releases nothing else: a key held by hand never passed through
+    /// this ring, so it keeps sounding across the wrap, which is the point.
+    pub fn release(&self) {
+        for (down, owed) in self.down.iter().zip(&self.releasing) {
+            owed.fetch_or(down.swap(0, Ordering::Relaxed), Ordering::Relaxed);
+        }
+        self.sounding.store(0, Ordering::Relaxed);
+    }
+
+    /// Writes the owed note-offs into `out`, at subtick 0, as many as fit.
+    /// ⚠ What does not fit stays owed for the next drain.
+    fn emit_releases(&self, out: &mut [NoteEvent]) -> usize {
+        let mut written = 0;
+        for (index, owed) in self.releasing.iter().enumerate() {
+            let mut bits = owed.load(Ordering::Relaxed);
+            while bits != 0 && written < out.len() {
+                let bit = bits.trailing_zeros();
+                bits &= bits - 1;
+                // ⚠ Four words of 32: the pitch is at most 127.
+                #[allow(clippy::cast_possible_truncation)]
+                let pitch = (index * 32 + bit as usize) as u8;
+                out[written] = NoteEvent::off(0, pitch);
+                written += 1;
+            }
+            owed.store(bits, Ordering::Relaxed);
+            if written >= out.len() {
+                break;
+            }
+        }
+        written
     }
 
     /// Everything down comes up. ⚠ See [`Message::AllNotesOff`].
@@ -521,15 +647,89 @@ mod tests {
         ring.push(&[off(1_000, 60)]);
         ring.seek();
         ring.push(&[on(0, 72)]);
-        assert_eq!(ring.drain_until(10, &mut out), 1);
+        // ⛔ CRPA4: a release leads, so the INSTRUMENT drops the abandoned
+        // voice too — the counters alone did not reach it. ⚠ R1 (review item
+        // 8): by PITCH, not an all-off — this assertion expected
+        // `AllNotesOff`, which also cut every key held by hand.
+        assert_eq!(ring.drain_until(10, &mut out), 2);
         assert_eq!(
-            note_of(out[0]),
+            out[0],
+            off(0, 60),
+            "a seek did not tell the instrument to let go of what it was playing"
+        );
+        assert_eq!(
+            note_of(out[1]),
             Some(72),
             "the abandoned events were played"
         );
         assert_eq!(ring.sounding(), 1, "the old note is still sounding");
         assert!(!ring.is_down(60));
         assert!(ring.is_down(72));
+    }
+
+    /// ⛔⛔ **R1 (review item 1) — AN EVENT OF A LATER PASS WAITS FOR ITS PASS,
+    /// AND ONE OF A PASS THAT IS OVER IS STEPPED OVER.**
+    ///
+    /// ▶ The loop start is pushed before the wrap reaches it, behind the end of
+    /// the pass still playing — so its subticks are SMALLER than the events in
+    /// front of it. By subtick alone the pre-wrap drain would take it early.
+    #[test]
+    fn an_event_of_a_later_pass_waits_for_its_pass() {
+        let ring = NoteRing::new();
+        let mut out = [on(0, 0); 8];
+        ring.push_lap(&[on(900, 60), off(950, 60)], 4);
+        ring.push_lap(&[on(10, 62)], 5);
+        // Pass 4, to its end: the loop start's note is ahead of it, not due.
+        assert_eq!(ring.drain_lap(999, 4, &mut out), 2);
+        assert_eq!(
+            ring.drain_lap(999, 4, &mut out),
+            0,
+            "the next pass played early"
+        );
+        // Pass 5 begins: its note is due.
+        assert_eq!(ring.drain_lap(20, 5, &mut out), 1);
+        assert_eq!(out[0], on(10, 62));
+
+        // ⚠ A pass the transport has already left is stepped over, and never
+        // struck.
+        ring.push_lap(&[on(900, 64)], 5);
+        ring.push_lap(&[on(30, 65)], 6);
+        assert_eq!(ring.drain_lap(40, 6, &mut out), 1);
+        assert_eq!(out[0], on(30, 65));
+        assert!(!ring.is_down(64), "a note from a pass that is over sounded");
+    }
+
+    /// ⛔⛔ **R1 (review item 8) — A RELEASE LETS GO OF WHAT THE RING HAD DOWN,
+    /// BY PITCH, AND OF NOTHING ELSE.**
+    #[test]
+    fn a_release_lets_go_of_what_the_ring_had_down_by_pitch() {
+        let ring = NoteRing::new();
+        let mut out = [on(0, 0); 8];
+        ring.push(&[on(0, 60), on(0, 64), on(0, 67)]);
+        assert_eq!(ring.drain_until(10, &mut out), 3);
+        ring.release();
+        assert_eq!(ring.sounding(), 0);
+        // ⚠ Two at a time: what does not fit is still owed next time.
+        let mut two = [on(0, 0); 2];
+        assert_eq!(ring.drain_until(20, &mut two), 2);
+        assert_eq!(two, [off(0, 60), off(0, 64)]);
+        assert_eq!(ring.drain_until(30, &mut two), 1);
+        assert_eq!(two[0], off(0, 67));
+        assert_eq!(
+            ring.drain_until(40, &mut two),
+            0,
+            "a release was owed twice"
+        );
+    }
+
+    #[test]
+    fn a_ring_with_no_room_still_seeks_without_panicking() {
+        // ⚠ The all-off takes the first slot; a caller that handed an empty
+        // buffer gets nothing rather than an index past the end.
+        let ring = NoteRing::new();
+        ring.push(&[on(0, 60)]);
+        ring.seek();
+        assert_eq!(ring.drain_until(10, &mut []), 0);
     }
 
     #[test]

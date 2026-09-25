@@ -596,9 +596,19 @@
     "clipMute": "كتم هذا المقطع",
     "clipUnmute": "إلغاء كتم هذا المقطع",
     "effects": "المؤثرات: {{effects}}",
-    "heard": "تم العثور على {{count}} نغمة",
+    "heard_zero": "تم العثور على {{count}} نغمة",
+    "heard_one": "تم العثور على {{count}} نغمة",
+    "heard_two": "تم العثور على {{count}} نغمتين",
+    "heard_few": "تم العثور على {{count}} نغمات",
+    "heard_many": "تم العثور على {{count}} نغمة",
+    "heard_other": "تم العثور على {{count}} نغمة",
     "hearing": "جارٍ إيجاد النغمات…",
-    "makeUnique": "جعله فريدًا ({{count}} مواضع)",
+    "makeUnique_zero": "جعله فريدًا ({{count}} موضع)",
+    "makeUnique_one": "جعله فريدًا ({{count}} موضع)",
+    "makeUnique_two": "جعله فريدًا ({{count}} موضعان)",
+    "makeUnique_few": "جعله فريدًا ({{count}} مواضع)",
+    "makeUnique_many": "جعله فريدًا ({{count}} موضعًا)",
+    "makeUnique_other": "جعله فريدًا ({{count}} موضع)",
     "menu": "إجراءات المقطع",
     "percent": "{{percent}}٪",
     "reading": "جارٍ قراءة المقطع…",
@@ -608,7 +618,12 @@
     "through": "عبر {{voice}}",
     "toAudio": "تصيير إلى صوت",
     "toMidi": "تحويل إلى MIDI",
-    "unpitched": "{{count}} ضربة بلا طبقة صوتية مقروءة",
+    "unpitched_zero": "{{count}} ضربة بلا طبقة صوتية مقروءة",
+    "unpitched_one": "{{count}} ضربة بلا طبقة صوتية مقروءة",
+    "unpitched_two": "{{count}} ضربتان بلا طبقة صوتية مقروءة",
+    "unpitched_few": "{{count}} ضربات بلا طبقة صوتية مقروءة",
+    "unpitched_many": "{{count}} ضربة بلا طبقة صوتية مقروءة",
+    "unpitched_other": "{{count}} ضربة بلا طبقة صوتية مقروءة",
     "writing": "جارٍ حفظ الصوت…"
   },
   "countIn": {
@@ -680,7 +695,9 @@
     "renameGroup": "إعادة تسمية هذه المجموعة",
     "switchOff": "إيقاف التشغيل",
     "switchOn": "التشغيل",
-    "ungroup": "إلغاء التجميع"
+    "ungroup": "إلغاء التجميع",
+    "addToGroup": "أضف المحدد",
+    "addToGroupHint": "يضيف الأجهزة المحددة إلى هذه المجموعة"
   },
   "editor": {
     "acrossClips_few": "عبر {{count}} مقاطع",
@@ -796,7 +813,12 @@
     "scaleLock": "القفل على المفتاح",
     "scaleLockWhy": "كل نغمة ترسمها أو تعزفها تقع ضمن سلّم الجلسة. لا تُنقل مسارات الإيقاع أبدًا — فالنغمة هناك صوت.",
     "shadowSize": "محفوظ {{megabytes}} ميغابايت",
-    "shadowTakes": "{{count}} لقطات ظل",
+    "shadowTakes_zero": "{{count}} لقطة ظل",
+    "shadowTakes_one": "{{count}} لقطة ظل",
+    "shadowTakes_two": "{{count}} لقطتا ظل",
+    "shadowTakes_few": "{{count}} لقطات ظل",
+    "shadowTakes_many": "{{count}} لقطة ظل",
+    "shadowTakes_other": "{{count}} لقطة ظل",
     "silence": "إسكات",
     "slip": "تبدأ المادة عند",
     "slipHint": "يُزلق الصوت داخل المقطع دون تحريكه",
@@ -902,7 +924,8 @@
     },
     "writes": "ما الذي يُكتب",
     "writesNothing": "لم يُحدَّد شيء — لن تُكتب أي ملفات.",
-    "writing": "جارٍ كتابة الملف {{file}} من {{files}}"
+    "writing": "جارٍ كتابة الملف {{file}} من {{files}}",
+    "rateCapped": "لا يتجاوز {{format}} ‏{{rate}} Hz، لذا يُصيَّر هذا التصدير بمعدل {{rate}} Hz."
   },
   "folders": {
     "filter": "تصفية هذا المجلد",
@@ -998,17 +1021,29 @@
   "history": {
     "branchFromHere": "تفرّع من هنا",
     "branchName": "تفرّع عند {{lamport}}",
-    "moments": "{{count}} لحظات",
+    "moments_zero": "{{count}} لحظة",
+    "moments_one": "{{count}} لحظة",
+    "moments_two": "{{count}} لحظتان",
+    "moments_few": "{{count}} لحظات",
+    "moments_many": "{{count}} لحظة",
+    "moments_other": "{{count}} لحظة",
     "noEngine": "‏Wavelyne لا يشغّل محرك الصوت، لذا لا يمكن قراءة الجلسة.",
     "nothingYet": "لم يحدث شيء في هذه الجلسة بعد. أجرِ تعديلاً وسيظهر هنا.",
     "reading": "جارٍ قراءة الجلسة…",
     "returnToNow": "العودة إلى الآن",
     "scrub": "تصفح الجلسة",
     "sessionRewind": "إرجاع الجلسة",
-    "undoToHere": "تراجع إلى هنا"
+    "undoToHere": "تراجع إلى هنا",
+    "branchFailed": "لم يُنشأ التفرّع: {{reason}}",
+    "undoToHereUnavailable": "غير متاح بعد — لا يستطيع ‏Wavelyne حتى الآن التراجع إلى لحظة مختارة. «تفرّع من هنا» يحتفظ بهذه اللحظة دون أن تفقد شيئًا."
   },
   "kits": {
-    "pads": "{{count}} وسادة"
+    "pads_zero": "{{count}} وسادة",
+    "pads_one": "{{count}} وسادة",
+    "pads_two": "{{count}} وسادتان",
+    "pads_few": "{{count}} وسادات",
+    "pads_many": "{{count}} وسادة",
+    "pads_other": "{{count}} وسادة"
   },
   "language": {
     "label": "اللغة"
@@ -1029,7 +1064,12 @@
     "show": "كلمات الأغنية",
     "snapshotClear": "امسح كلمات التسجيل المحدد",
     "snapshotSet": "اربط التسجيل المحدد بهذه الكلمات",
-    "snapshots": "عدد التسجيلات على هذه الكلمات: {{count}}",
+    "snapshots_zero": "{{count}} تسجيل على هذه الكلمات",
+    "snapshots_one": "{{count}} تسجيل على هذه الكلمات",
+    "snapshots_two": "{{count}} تسجيلان على هذه الكلمات",
+    "snapshots_few": "{{count}} تسجيلات على هذه الكلمات",
+    "snapshots_many": "{{count}} تسجيلًا على هذه الكلمات",
+    "snapshots_other": "{{count}} تسجيل على هذه الكلمات",
     "split": "قسّم هذا السطر إلى مقاطع",
     "start": "إضافة كلمات"
   },
@@ -1079,7 +1119,12 @@
     "radarBand": "تداخل حول {{hz}} هرتز",
     "radarBehind": "تأخر التحليل؛ هذه الأرقام قديمة بلحظة.",
     "radarCost": "يُظهر المسارين المتداخلين في النطاق الترددي نفسه. يستهلك المعالج أثناء تشغيله.",
-    "radarDropped": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_zero": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_one": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_two": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_few": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_many": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
+    "radarDropped_other": "تحتوي هذه الجلسة على مسارات أكثر مما يراقبه الرادار ({{count}}). الباقي غير معروض.",
     "radarNote": "حساب تداخل بين طاقات نطاقي مسارين. لا شيء هنا تنبؤ.",
     "radarNothing": "لا يوجد تداخل.",
     "radarSlot": "الفتحة {{slot}}",
@@ -1088,7 +1133,9 @@
     "removeTrackNamed": "إزالة {{track}}",
     "renameTrack": "إعادة تسمية {{channel}}",
     "solo": "إفراد {{channel}}",
-    "trackKind": "النوع"
+    "trackKind": "النوع",
+    "inputMissing": "المدخل {{number}} (غير موجود في هذا الجهاز)",
+    "inputMissingHint": "يستمع هذا المسار إلى المدخل {{number}}، وهو غير موجود في الجهاز المفتوح. سيسجّل صمتًا حتى تختار مدخلًا آخر."
   },
   "op": {
     "addClip": "إضافة مقطع",
@@ -1153,7 +1200,8 @@
     "removeRow": "إزالة {{name}}",
     "rename": "إعادة تسمية",
     "rowEmpty": "لا شيء بعد",
-    "search": "البحث عن الأنماط"
+    "search": "البحث عن الأنماط",
+    "clipGone": "حُذف المقطع الذي كان يعزفه هذا الصف. اختر مقطعًا آخر من القائمة."
   },
   "places": {
     "audioEffects": "مؤثرات صوتية",
@@ -1224,8 +1272,18 @@
     "recentEmpty": "لا شيء بعد. ستظهر هنا المشاريع التي تفتحها أو تحفظها.",
     "recentMissing": "لم يعد في مكانه",
     "recoveryAccept": "استعد عملي",
-    "recoveryBody": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييرًا على {{name}} ويمكن استرجاعها.",
-    "recoveryBodyUnsaved": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييرًا من جلسة لم تُحفظ قط، ويمكن استرجاعها.",
+    "recoveryBody_zero": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير على {{name}}.",
+    "recoveryBody_one": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير على {{name}} ويمكن استرجاعه.",
+    "recoveryBody_two": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييران على {{name}} ويمكن استرجاعهما.",
+    "recoveryBody_few": "لم يُغلق Wavelyne بشكل سليم. سُجِّلت {{count}} تغييرات على {{name}} ويمكن استرجاعها.",
+    "recoveryBody_many": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييرًا على {{name}} ويمكن استرجاعها.",
+    "recoveryBody_other": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير على {{name}} ويمكن استرجاعها.",
+    "recoveryBodyUnsaved_zero": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير من جلسة لم تُحفظ قط.",
+    "recoveryBodyUnsaved_one": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير من جلسة لم تُحفظ قط، ويمكن استرجاعه.",
+    "recoveryBodyUnsaved_two": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييران من جلسة لم تُحفظ قط، ويمكن استرجاعهما.",
+    "recoveryBodyUnsaved_few": "لم يُغلق Wavelyne بشكل سليم. سُجِّلت {{count}} تغييرات من جلسة لم تُحفظ قط، ويمكن استرجاعها.",
+    "recoveryBodyUnsaved_many": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغييرًا من جلسة لم تُحفظ قط، ويمكن استرجاعها.",
+    "recoveryBodyUnsaved_other": "لم يُغلق Wavelyne بشكل سليم. سُجِّل {{count}} تغيير من جلسة لم تُحفظ قط، ويمكن استرجاعها.",
     "recoveryDiscard": "تجاهل",
     "recoveryTitle": "هناك عمل غير محفوظ من المرة السابقة",
     "recoveryUntouched": "مشروعك المحفوظ لم يتغيّر. لن يُكتب شيء حتى تحفظ.",
@@ -1260,7 +1318,6 @@
   "regions": {
     "arrangement": "الترتيب",
     "arrangementHint": "الخط الزمني — كل مسار ومقطع ومسار أتمتة في المشروع.",
-    "pending": "لا شيء هنا بعد — {{region}} قيد الإنشاء.",
     "prompter": "شاشة التلقين",
     "prompterHint": "الكلمات بحجم يمكن قراءته، مرتبطة برأس التشغيل — لشاشة المغني."
   },
@@ -1398,7 +1455,23 @@
       "unknown": "تعذّر فتح الميكروفون، والسبب ليس مما يعرفه هذا الإصدار.",
       "unsupported": "لا يستطيع أي ميكروفون هنا تلبية ما تحتاجه الغرفة."
     },
-    "you": "أنت"
+    "you": "أنت",
+    "cameraProblem": {
+      "inUse": "برنامج آخر يستخدم الكاميرا. أغلقه ثم أعد المحاولة.",
+      "noDevice": "لم يُعثر على كاميرا في هذا الجهاز.",
+      "refused": "رُفض وصول Wavelyne إلى الكاميرا. اسمح به ثم اضغط على الكاميرا مرة أخرى.",
+      "unavailable": "لا يستطيع هذا الإصدار الوصول إلى الكاميرا إطلاقًا. المشكلة في التطبيق المثبَّت، لا في جهازك.",
+      "unknown": "تعذّر فتح الكاميرا، والسبب ليس مما يعرفه هذا الإصدار.",
+      "unsupported": "لا تستطيع أي كاميرا هنا تلبية ما تحتاجه الغرفة."
+    },
+    "screenProblem": {
+      "inUse": "تعذّر التقاط شاشتك. قد يكون برنامج آخر يمنع ذلك — أغلقه ثم أعد المحاولة.",
+      "noDevice": "لم تكن هناك شاشة أو نافذة لمشاركتها.",
+      "refused": "أُلغيت مشاركة الشاشة أو رُفضت. اسمح بها ثم اضغط على مشاركة شاشتك مرة أخرى.",
+      "unavailable": "لا يستطيع هذا الإصدار مشاركة الشاشة إطلاقًا. المشكلة في التطبيق المثبَّت، لا في جهازك.",
+      "unknown": "تعذّرت مشاركة شاشتك، والسبب ليس مما يعرفه هذا الإصدار.",
+      "unsupported": "لا يمكن مشاركة شاشتك بالشكل الذي تحتاجه الغرفة."
+    }
   },
   "sessionCard": {
     "clips_few": "{{count}} مقاطع",
@@ -1434,7 +1507,12 @@
     "collaboration": "التعاون",
     "conflict": "هذا هو اختصار {{action}} بالفعل.",
     "credits": "الشكر",
-    "creditsBuildOnly": "و{{count}} أخرى أدوات بناء فقط لا تصل إلى التطبيق المثبَّت.",
+    "creditsBuildOnly_zero": "و{{count}} أدوات بناء فقط.",
+    "creditsBuildOnly_one": "و{{count}} آخر مجرد أداة بناء لا تصل إلى التطبيق المثبَّت.",
+    "creditsBuildOnly_two": "و{{count}} آخران مجرد أداتي بناء لا تصلان إلى التطبيق المثبَّت.",
+    "creditsBuildOnly_few": "و{{count}} أخرى أدوات بناء فقط لا تصل إلى التطبيق المثبَّت.",
+    "creditsBuildOnly_many": "و{{count}} أخرى أدوات بناء فقط لا تصل إلى التطبيق المثبَّت.",
+    "creditsBuildOnly_other": "و{{count}} أخرى أدوات بناء فقط لا تصل إلى التطبيق المثبَّت.",
     "creditsFailed": "تعذّرت قراءة قائمة المكوّنات.",
     "creditsKindAsset": "الأعمال الفنية والأصول",
     "creditsKindCodec": "برامج ترميز الصوت",
@@ -1443,14 +1521,18 @@
     "creditsKindNpm": "حزم npm",
     "creditsKindSdk": "حِزم تطوير الإضافات",
     "creditsLoading": "جارٍ قراءة قائمة المكوّنات…",
-    "creditsShipped": "{{count}} مكوّنًا مُضمَّنة في Freally Wavelyne — جميعها مجانية وبرخص متساهلة.",
+    "creditsShipped_zero": "{{count}} مكوّن مُضمَّن في Freally Wavelyne.",
+    "creditsShipped_one": "{{count}} مكوّن مُضمَّن في Freally Wavelyne — مجاني وبرخصة متساهلة.",
+    "creditsShipped_two": "{{count}} مكوّنان مُضمَّنان في Freally Wavelyne — كلاهما مجاني وبرخصة متساهلة.",
+    "creditsShipped_few": "{{count}} مكوّنات مُضمَّنة في Freally Wavelyne — جميعها مجانية وبرخص متساهلة.",
+    "creditsShipped_many": "{{count}} مكوّنًا مُضمَّنة في Freally Wavelyne — جميعها مجانية وبرخص متساهلة.",
+    "creditsShipped_other": "{{count}} مكوّن مُضمَّنة في Freally Wavelyne — جميعها مجانية وبرخص متساهلة.",
     "export": "التصدير",
     "general": "عام",
     "language": "اللغة",
     "languageDescription": "لغة الواجهة. الإنجليزية أولًا ثم البقية أبجديًا.",
     "midi": "MIDI",
     "noBackend": "لا يعمل داخل التطبيق",
-    "notYet": "لا شيء لضبطه هنا بعد — هنا ستكون إعدادات {{section}}.",
     "plugins": "الإضافات",
     "pressAKey": "اضغط مفتاحًا…",
     "privacy": "بلا حساب وبلا قياس عن بُعد. لا يتصل Wavelyne إلا حين تطلب ذلك — غرفة تفتحها، أو فحص تحديث طلبته.",
@@ -1550,7 +1632,12 @@
     "resume": "استئناف",
     "sampleRate": "{{rate}} كيلوهرتز",
     "unknownDevice": "جهاز الصوت",
-    "xruns": "{{count}} انقطاعات"
+    "xruns_zero": "{{count}} انقطاع",
+    "xruns_one": "{{count}} انقطاع",
+    "xruns_two": "{{count}} انقطاعان",
+    "xruns_few": "{{count}} انقطاعات",
+    "xruns_many": "{{count}} انقطاعًا",
+    "xruns_other": "{{count}} انقطاع"
   },
   "tags": {
     "clear": "مسح عوامل التصفية",
@@ -1654,12 +1741,29 @@
     "notNow": "ليس الآن",
     "privacy": "لا يبحث Wavelyne عن التحديثات إلا حين تضغط الزر أدناه، أو عند بدء التشغيل إذا فعّلت ذلك. يطلب ملفًا واحدًا ولا يرسل شيئًا عنك ولا عن هذا الجهاز ولا عن مشاريعك.",
     "size": "تقول القائمة إن حجم التنزيل {{size}}.",
-    "sizeUnknown": "لا تذكر القائمة حجم التنزيل."
+    "sizeUnknown": "لا تذكر القائمة حجم التنزيل.",
+    "installFailedTitle": "لم يُثبَّت التحديث",
+    "installFailed": "توقّف المثبّت: {{reason}}",
+    "close": "إغلاق"
   },
   "window": {
     "close": "إغلاق",
     "maximize": "تكبير",
     "minimize": "تصغير",
     "restore": "استعادة لأسفل"
+  },
+  "midi": {
+    "input": "مدخل MIDI",
+    "inputDescription": "لوحة المفاتيح أو وحدة التحكم التي تعزف المسار المسلَّح، تمامًا مثل لوحة المفاتيح الافتراضية.",
+    "none": "لا شيء",
+    "missing": "{{port}} (غير موصول)",
+    "connected": "{{port}} متصل.",
+    "disconnected": "{{port}} غير موصول. سيعاد الاتصال به تلقائيًا عند توصيله من جديد.",
+    "failed": "تعذّر فتح {{port}}. ربما يستخدمه تطبيق آخر.",
+    "noPorts": "لم يُعثر على أي مدخل MIDI. صِل لوحة مفاتيح وستظهر هنا.",
+    "refresh": "تحديث",
+    "activity": "نشاط النوتات",
+    "nothingArmed": "لا يوجد مسار مسلَّح، لذا لا مكان تعزف فيه لوحة المفاتيح. سلِّح مسارًا لتسمعها.",
+    "unsaved": "تعذّر حفظ هذا الاختيار، لذا يسري فقط حتى إغلاق Wavelyne."
   }
 }

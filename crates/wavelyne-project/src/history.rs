@@ -46,6 +46,13 @@ pub struct History {
     undone: HashMap<AuthorId, Vec<OpId>>,
     /// Every operation, by id, so a step can be built without a scan.
     by_id: HashMap<OpId, Operation>,
+    /// ⛔ **The stamp each operation last began to stand at** — S1, review of
+    /// 2026-09-25 (item 10). ▶ Its own stamp, its newest frame's for a drag,
+    /// and the REDO's for one that was undone and redone: a redo puts the
+    /// original back on the stack with its original, older stamp, so
+    /// *"Undo to here"* read a change redone after the moment as older than
+    /// it and left it standing. See [`Self::stood_since`].
+    since: HashMap<OpId, u64>,
 }
 
 impl History {
@@ -74,6 +81,53 @@ impl History {
     /// 3. an undo **of an undo** — that is a redo, so the original edit stands
     ///    again and there is nothing left to redo.
     pub fn observe(&mut self, operation: &Operation) {
+        // ⛔⛔ **A BATTLE IS NOBODY'S UNDO STEP** — F1, final review of
+        // 2026-09-25 (B #2).
+        //
+        // ▶ Since S1 anybody may END a battle, and the close was an ordinary
+        // step on the closer's stack. ⚠ Its undo writes the host's arena back
+        // under the closer's name, which `Project::apply` refuses
+        // (`NotTheHost`, and rightly: nobody opens a battle as somebody else) —
+        // so `Ctrl+Z` stopped there for good and every earlier step became
+        // unreachable. ⛔ Opening and ending one are Start and End, the panel's
+        // own controls; neither is on anybody's stack, nor is an undo of one
+        // that an older log still holds.
+        if operation
+            .edits
+            .iter()
+            .any(|edit| edit.target == crate::op::Target::Battle)
+        {
+            return;
+        }
+        // ⛔⛔ **AN ID SEEN BEFORE IS THE SAME ENTRY, NEWER** — IPA2, RC review of
+        // 2026-09-24.
+        //
+        // ▶ A fader drag merges every frame into the FIRST frame's operation in
+        // the log, and `Project::commit_as` now hands back that merged
+        // operation — same id, oldest `before`, newest `after` — for every frame.
+        // ⚠ This used to push an entry per call, which is exactly how a drag was
+        // one undo step per frame in the session and one after a reopen. ▶ So a
+        // repeat replaces what is held for the id and moves no stack: the entry
+        // is already standing where the first frame put it, and the undo it
+        // builds now reverses the whole drag.
+        //
+        // ⛔⛔ **BUT ONLY ITS OWN AUTHOR'S** — S1, review of 2026-09-25 (item 2).
+        // ▶ An id is chosen by its sender, and this replaced the held entry
+        // whoever sent it: a peer's edit sent under this producer's id became
+        // what this producer's `Ctrl+Z` reversed, and their own change could no
+        // longer be undone — across a reopen too, because `from_log` replays
+        // the log. ⚠ Somebody else's operation under an id that is taken is
+        // held nowhere and on nobody's stack: undo never reaches it.
+        if let Some(held) = self.by_id.get_mut(&operation.id) {
+            if held.author == operation.author {
+                held.clone_from(operation);
+                // ⚠ A drag going on stands from its newest frame.
+                if let Some(since) = self.since.get_mut(&operation.id) {
+                    *since = (*since).max(operation.lamport);
+                }
+            }
+            return;
+        }
         self.by_id.insert(operation.id, operation.clone());
 
         let Some(reversed) = operation.undoes else {
@@ -81,6 +135,7 @@ impl History {
                 .entry(operation.author)
                 .or_default()
                 .push(operation.id);
+            self.since.insert(operation.id, operation.lamport);
             return;
         };
 
@@ -97,6 +152,8 @@ impl History {
                     .entry(operation.author)
                     .or_default()
                     .push(original);
+                // ⛔ S1, item 10: it stands again from THIS moment.
+                self.since.insert(original, operation.lamport);
             }
         } else {
             // An undo. The edit stops standing and this becomes redoable.
@@ -141,6 +198,16 @@ impl History {
     pub fn peek_undo(&self, author: AuthorId) -> Option<&Operation> {
         let id = self.standing.get(&author)?.last()?;
         self.by_id.get(id)
+    }
+
+    /// ⛔ **The stamp an operation last began to stand at** — S1, review of
+    /// 2026-09-25 (item 10). ▶ For one that was undone and then redone, the
+    /// REDO's stamp — the moment it came back — not its own older one. ⚠ What
+    /// *"Undo to here"* must compare against the moment; `None` for an id this
+    /// history does not hold as standing work.
+    #[must_use]
+    pub fn stood_since(&self, id: OpId) -> Option<u64> {
+        self.since.get(&id).copied()
     }
 
     /// The operation the next redo would restore, without doing it.
@@ -195,7 +262,7 @@ impl History {
         // ⛔ Applied before it is observed. If `apply` refuses — a peer removed
         // the track this undo would have renamed — the history must not have
         // moved, or the next undo would reverse the wrong operation.
-        let applied = project.apply(&inverse)?;
+        let applied = project.apply_owned(inverse)?;
         project.record(applied.clone());
         self.observe(&applied);
         Ok(Step {
@@ -386,6 +453,48 @@ mod tests {
         assert_eq!(
             rebuilt.peek_undo(author).map(|op| op.id),
             history.peek_undo(author).map(|op| op.id)
+        );
+    }
+
+    /// ⛔⛔ **A PEER REUSING MY OPERATION ID CANNOT TAKE MY `Ctrl+Z`** — S1,
+    /// review of 2026-09-25 (item 2).
+    ///
+    /// ▶ `observe` treated a repeated id as a drag going on and REPLACED the
+    /// held entry, whoever sent it. A peer's edit sent under this producer's id
+    /// became what this producer's undo reversed, and their own change could no
+    /// longer be undone — and the log kept it that way across a reopen.
+    #[test]
+    fn a_peer_reusing_my_operation_id_cannot_take_my_undo() {
+        let (mut project, me) = project();
+        let mut history = History::new();
+        let track = crate::track::Track::new(TrackKind::Audio, "Drums");
+        let id = track.id;
+        let mine = project.commit(ops::add_track(track), 1).unwrap().unwrap();
+        history.observe(&mine);
+
+        let them = AuthorId::new();
+        let stamp = project.next_stamp();
+        let (kind, edits) = ops::rename_track(id, "Theirs");
+        let mut theirs = Operation::new(them, stamp, kind, edits, 2);
+        theirs.id = mine.id;
+        let theirs = project.accept(&theirs).unwrap();
+        history.observe(&theirs);
+
+        let peeked = |history: &History| {
+            history
+                .peek_undo(me)
+                .map(|operation| (operation.author, operation.kind))
+        };
+        assert_eq!(
+            peeked(&history),
+            Some((me, crate::op::OpKind::AddTrack)),
+            "⛔⛔ this producer's Ctrl+Z now reverses a change somebody else made"
+        );
+        let rebuilt = History::from_log(project.log().operations());
+        assert_eq!(
+            peeked(&rebuilt),
+            Some((me, crate::op::OpKind::AddTrack)),
+            "⛔⛔ and the log carries the hijack across a reopen"
         );
     }
 

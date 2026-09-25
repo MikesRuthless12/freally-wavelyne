@@ -311,6 +311,29 @@ fn a_root_full_of_packs_is_fingerprinted_pack_by_pack() {
     );
 }
 
+/// ⚠ `prints_under` is `packs_under` followed by `roster`, walked once.
+#[test]
+fn prints_under_is_packs_under_with_each_roster() {
+    let library = scratch("prints/Samples");
+    build(&library.join("Pack A"), &[0.9, -0.9, 0.0]);
+    build(&library.join("Pack B"), &[0.1, 0.2, 0.3]);
+    let Ok(()) = std::fs::create_dir_all(library.join("Empty")) else {
+        panic!("the fixture directory could not be made");
+    };
+    write_wav(&library.join("loose.wav"), &[0.4, 0.4]);
+
+    let separately: Vec<(PathBuf, pack::Print)> = pack::packs_under(&library)
+        .into_iter()
+        .filter_map(|pack| pack::roster(&pack).map(|print| (pack, print)))
+        .collect();
+    assert_eq!(
+        separately.len(),
+        3,
+        "the root and its two packs: {separately:?}"
+    );
+    assert_eq!(pack::prints_under(&library), separately);
+}
+
 /// ⚠ A root that holds samples directly is itself a pack.
 #[test]
 fn a_root_that_is_itself_a_pack_is_one() {

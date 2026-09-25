@@ -25,7 +25,7 @@
 //! - **Neither models air absorption per reflection.** One filter on the whole
 //!   early field, not one per path.
 
-use crate::delay::DelayLine;
+use crate::delay::{AllPass, DelayLine};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
 use crate::envelope::{Detection, Follower};
@@ -174,7 +174,7 @@ impl Toll {
             fast: Follower::new(Detection::Peak, TOLL_FAST_S, TOLL_HOLD_S, 48_000.0),
             previous: 0.0,
             cut: [Svf::default(); CHANNELS],
-            mix: Smoothed::new(0.5, 4.0),
+            mix: Smoothed::glide(0.5),
             sample_rate: 48_000.0,
             modes: [Mode::default(); MAX_MODES],
         }
@@ -231,9 +231,14 @@ impl StockDevice for Toll {
         self.sample_rate = sample_rate;
         self.fast = Follower::new(Detection::Peak, TOLL_FAST_S, TOLL_HOLD_S, sample_rate);
         self.previous = 0.0;
-        self.mix.jump(self.params.get(toll::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.settle();
         self.build();
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(toll::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -268,7 +273,6 @@ impl StockDevice for Toll {
             );
         }
         self.mix.set(self.params.get(toll::MIX) / 100.0);
-        let mix = self.mix.advance();
         // ⚠ **Divided by the root of the mode count**, so turning the Modes
         // control up makes the object denser rather than louder — sixty-four
         // resonators summed raw is sixty-four times a strike.
@@ -278,6 +282,8 @@ impl StockDevice for Toll {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             let dry = [left[index], right[index]];
             let loudest = dry[0].abs().max(dry[1].abs());
             // ⛔⛔ **THE INPUT'S TRANSIENT RESIDUE IS THE BEATER.**
@@ -366,8 +372,21 @@ const IMAGE_SOURCES: usize = 6;
 /// The speed of sound, in metres per second.
 const SPEED_OF_SOUND: f64 = 343.0;
 
-/// The longest pre-delay, in samples at any rate this ships at.
-const VAULT_PREDELAY_SAMPLES: usize = 1 << 15;
+/// ⛔ How far `Vault`'s input diffusers hold back at full Diffusion.
+const VAULT_DIFFUSION: f64 = 0.75;
+
+/// ⛔ **`Vault`'s input diffusers' lengths, in samples at 48 kHz** — mutually
+/// prime, and short: 9.5 ms together, under the default pre-delay, so the
+/// tank can be fed that much sooner and the late field still starts where the
+/// pre-delay and the tank put it. See `Vault::process`.
+const VAULT_DIFFUSER_SAMPLES: [f64; 4] = [61.0, 89.0, 131.0, 173.0];
+
+/// ⛔ **What the late field is fed at**, whatever the Diffusion.
+///
+/// ⚠ The old Diffusion control was a gain on this, `0.5 + 0.5·d` — the bug:
+/// diffusion is a smear, not a level. What is kept is its level at the
+/// default 70 %, so a saved room is as loud as it was.
+const VAULT_LATE_LEVEL: f64 = 0.85;
 
 /// `Vault` — the reverb computed from a room.
 pub(crate) struct Vault {
@@ -377,6 +396,12 @@ pub(crate) struct Vault {
     params: Params,
     /// The pre-delay, per channel.
     predelay: Vec<DelayLine>,
+    /// ⛔ **The input diffusers, per channel** — what the Diffusion control
+    /// moves. See `Vault::process`.
+    diffusers: Vec<[AllPass; 4]>,
+    /// ⛔ How late the diffusers make a sample, as a pure delay — which the
+    /// late path's read of the pre-delay is shortened by.
+    diffuser_delay: f64,
     /// The early reflections, per channel.
     early: Vec<DelayLine>,
     /// The air's absorption, per channel.
@@ -394,9 +419,11 @@ impl Vault {
             tank: Fdn::new(48_000.0),
             params: Params::new(spec),
             predelay: Vec::new(),
+            diffusers: Vec::new(),
+            diffuser_delay: 0.0,
             early: Vec::new(),
             air: [Svf::default(); CHANNELS],
-            mix: Smoothed::new(0.25, 4.0),
+            mix: Smoothed::glide(0.25),
             sample_rate: 48_000.0,
         }
     }
@@ -455,14 +482,28 @@ impl StockDevice for Vault {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.tank = Fdn::new(sample_rate);
+        // ⛔ Sized from the rate — CRD20, see `reverb::MAX_PREDELAY_S`.
         self.predelay = (0..CHANNELS)
-            .map(|_| DelayLine::new(VAULT_PREDELAY_SAMPLES))
+            .map(|_| DelayLine::new(super::reverb::predelay_capacity(sample_rate)))
             .collect();
+        let scale = sample_rate / 48_000.0;
+        let lengths = VAULT_DIFFUSER_SAMPLES.map(|length| (length * scale).round().max(1.0));
+        self.diffusers = (0..CHANNELS)
+            .map(|_| core::array::from_fn(|index| AllPass::new(lengths[index], 0.0)))
+            .collect();
+        // ⚠ Each all-pass reads before it writes, so a length of `n` is
+        // `n + 1` samples late at a coefficient of zero.
+        self.diffuser_delay = lengths.iter().map(|length| length + 1.0).sum();
         // ⚠ A room's longest first-order path at the largest dimension the
         // controls offer.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reserve = (60.0 * 1.34 / SPEED_OF_SOUND * sample_rate) as usize + 64;
         self.early = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(vault::MIX) / 100.0);
     }
 
@@ -484,6 +525,9 @@ impl StockDevice for Vault {
         for line in &mut self.predelay {
             line.reset();
         }
+        for stage in self.diffusers.iter_mut().flatten() {
+            stage.reset();
+        }
         for line in &mut self.early {
             line.reset();
         }
@@ -493,7 +537,10 @@ impl StockDevice for Vault {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        if self.predelay.len() < CHANNELS || self.early.len() < CHANNELS {
+        if self.predelay.len() < CHANNELS
+            || self.early.len() < CHANNELS
+            || self.diffusers.len() < CHANNELS
+        {
             return;
         }
         let images = self.images();
@@ -517,6 +564,15 @@ impl StockDevice for Vault {
         let predelay = self.params.get(vault::PREDELAY) / 1_000.0 * self.sample_rate;
         let early_late = self.params.get(vault::EARLY_LATE) / 100.0;
         let diffusion = self.params.get(vault::DIFFUSION) / 100.0;
+        // ⛔⛔ **Diffusion SMEARS the input; it used to turn it down.** It was
+        // `0.5 + 0.5·d` on what entered the tank — a gain — so the control made
+        // the late field quieter and changed nothing about its shape. It is now
+        // how far four input all-passes hold back, which is what diffusion is:
+        // at zero an impulse arrives as the tank's discrete taps, at full as a
+        // burst.
+        for stage in self.diffusers.iter_mut().flatten() {
+            stage.set_gain(diffusion * VAULT_DIFFUSION);
+        }
         let width = self.params.get(vault::WIDTH_PERCENT) / 100.0;
         for channel in 0..CHANNELS {
             self.air[channel].set(
@@ -525,11 +581,12 @@ impl StockDevice for Vault {
             );
         }
         self.mix.set(self.params.get(vault::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             let dry = [left[index], right[index]];
             let mut into = [0.0_f64; CHANNELS];
             let mut reflections = [0.0_f64; CHANNELS];
@@ -554,7 +611,21 @@ impl StockDevice for Vault {
                         (seconds * self.sample_rate).clamp(1.0, self.early[channel].max_delay());
                     reflections[channel] += self.early[channel].read(position) * gain;
                 }
-                into[channel] = delayed * diffusion.mul_add(0.5, 0.5);
+                // ⛔⛔ **The late path reads the pre-delay SOONER, by exactly
+                // what the diffusers hold it back.** An all-pass at a
+                // coefficient of zero is a pure delay of its own length, and
+                // they sat in front of the tank at every setting: a 38 ms gap
+                // between the early reflections and the tail that no control
+                // asked for. ⚠ A pre-delay shorter than the diffusers cannot
+                // be shortened by them; the late field then starts as close
+                // as they allow.
+                let mut smeared = self.predelay[channel]
+                    .read((predelay - self.diffuser_delay).max(1.0))
+                    * VAULT_LATE_LEVEL;
+                for stage in &mut self.diffusers[channel] {
+                    smeared = stage.process(smeared);
+                }
+                into[channel] = smeared;
             }
             let late = self.tank.process(into, 0.0, 0.0);
             for channel in 0..CHANNELS {
@@ -562,11 +633,11 @@ impl StockDevice for Vault {
                     early_late.mul_add(late[channel] - reflections[channel], reflections[channel]);
                 into[channel] = self.air[channel].process(wet);
             }
-            // ⚠ The width matrix every reverb here shares.
-            let mid = (into[0] + into[1]) * 0.5;
-            let side = (into[0] - into[1]) * 0.5 * width;
-            left[index] = mix.mul_add(mid + side - dry[0], dry[0]);
-            right[index] = mix.mul_add(mid - side - dry[1], dry[1]);
+            // ⚠ The width matrix every reverb here shares — the same function,
+            // not a copy of it.
+            let spread = super::reverb::widen(into, width);
+            left[index] = mix.mul_add(spread[0] - dry[0], dry[0]);
+            right[index] = mix.mul_add(spread[1] - dry[1], dry[1]);
         }
     }
 }
@@ -752,6 +823,171 @@ mod tests {
         // ⛔ A pre-delay is not latency, and a resonator has none.
         for type_id in ["toll", "vault"] {
             assert_eq!(device(type_id).latency_samples(), 0, "{type_id}");
+        }
+    }
+
+    #[test]
+    fn a_room_at_its_defaults_lets_a_bass_note_die_away() {
+        // ⛔⛔ **CRD2 in `Vault`.** Its low decay comes from the absorption —
+        // 1.52 at the default 35 % — and the tank fed that back as a DC gain
+        // on every pass, so the default room ran a bass note to infinity.
+        let mut vault = device("vault");
+        vault.set_param(vault::MIX, 100.0);
+        let second = GATE_RATE as usize;
+        let mut input = vec![0.0_f64; second * 6];
+        for (index, slot) in input.iter_mut().take(2_400).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 100.0 * index as f64 / GATE_RATE;
+            *slot = 0.5 * phase.sin();
+        }
+        let output = render(vault.as_mut(), &input, 480);
+        let sums: Vec<f64> = output
+            .chunks(second)
+            .map(|chunk| chunk.iter().map(|s| s * s).sum::<f64>())
+            .collect();
+        assert!(sums.iter().all(|sum| sum.is_finite()), "{sums:?}");
+        for pair in sums.windows(2) {
+            assert!(pair[1] < pair[0], "the room's tail grew: {sums:?}");
+        }
+    }
+
+    /// Where `output`'s first non-zero sample is, from `from` on.
+    fn first_sound(output: &[f64], from: usize) -> usize {
+        output
+            .iter()
+            .skip(from)
+            .position(|sample| sample.abs() > 1e-15)
+            .map_or(usize::MAX, |at| at + from)
+    }
+
+    #[test]
+    fn the_late_field_arrives_when_the_tank_says_at_every_diffusion() {
+        // ⛔⛔ **The Diffusion all-passes were a 38 ms delay in front of the
+        // tank at EVERY setting.** An all-pass at a coefficient of zero is a
+        // pure delay of its own length, and four of them sat between the
+        // pre-delay and the late field: a gap opened between the early
+        // reflections and the tail that no control asked for. The tank is
+        // fed that much sooner, so at Diffusion 0 the late field starts
+        // exactly where the pre-delay and the tank put it.
+        let spec = registry::find("vault").expect("in the roster");
+        let mut vault = Vault::new(spec);
+        vault.prepare(GATE_RATE, 480);
+        vault.set_param(vault::DIFFUSION, 0.0);
+        vault.set_param(vault::EARLY_LATE, 100.0);
+        vault.set_param(vault::MIX, 100.0);
+        vault.settle();
+        // ⚠ One silent block, so the tank is set up as the controls say.
+        let _ = render(&mut vault, &[0.0; 480], 480);
+
+        // The tank's own first answer to an impulse.
+        let mut tank = vault.tank.clone();
+        tank.reset();
+        let tank_first = (0..24_000)
+            .position(|n| {
+                let input = if n == 0 { 1.0 } else { 0.0 };
+                tank.process([input, input], 0.0, 0.0)[0].abs() > 1e-15
+            })
+            .expect("the tank answered");
+
+        vault.reset();
+        let mut input = vec![0.0_f64; 24_000];
+        input[0] = 1.0;
+        let output = render(&mut vault, &input, 480);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let predelay = (vault.params.get(vault::PREDELAY) / 1_000.0 * GATE_RATE).round() as usize;
+        let arrived = first_sound(&output, 1);
+        assert_eq!(
+            arrived,
+            predelay + tank_first,
+            "the late field arrived at {arrived}, where the pre-delay and the tank put it at {}",
+            predelay + tank_first
+        );
+    }
+
+    #[test]
+    fn diffusion_smears_the_input_rather_than_turning_it_down() {
+        // ⛔ **Vault's Diffusion was an input GAIN** — `0.5 + 0.5·d` on what
+        // entered the tank — so the control made the late field quieter and
+        // changed nothing about its shape. Diffusion is how smeared the input
+        // is before the tank: at zero an impulse arrives as discrete taps and
+        // at full it arrives as a burst.
+        let peakiness = |diffusion: f64| -> f64 {
+            let mut vault = device("vault");
+            vault.set_param(vault::DIFFUSION, diffusion);
+            vault.set_param(vault::EARLY_LATE, 100.0);
+            vault.set_param(vault::MIX, 100.0);
+            vault.set_param(vault::PREDELAY, 0.0);
+            // ⚠ Three settles in, so the Mix has arrived, and the window
+            // starts the sample AFTER the impulse: a dry leak through a mix
+            // still gliding is one spike, and it is the same spike at every
+            // diffusion — the first version of this test measured that.
+            let at = SETTLE * 3;
+            let mut input = vec![0.0_f64; at + 12_000];
+            input[at] = 1.0;
+            let output = render(vault.as_mut(), &input, 480);
+            let tail = &output[at + 1..at + 7_200];
+            let peak = tail.iter().fold(0.0_f64, |w, s| w.max(s.abs()));
+            let rms = (tail.iter().map(|s| s * s).sum::<f64>() / tail.len() as f64).sqrt();
+            peak / rms.max(1e-30)
+        };
+        let dry = peakiness(0.0);
+        let smeared = peakiness(100.0);
+        assert!(
+            smeared < dry * 0.8,
+            "full diffusion left the late field as peaky as none ({smeared:.2} against {dry:.2})"
+        );
+    }
+
+    #[test]
+    fn a_long_pre_delay_is_a_long_pre_delay_at_every_rate() {
+        // ⛔ **CRD20** in `Vault`: its pre-delay line was 32 768 samples at
+        // every rate, 170 ms at 192 kHz against a control that offers 250.
+        let arrival = |rate: f64, predelay_ms: f64| -> f64 {
+            let mut vault = registry::build("vault", rate, 512).expect("built");
+            vault.set_param(vault::MIX, 100.0);
+            vault.set_param(vault::PREDELAY, predelay_ms);
+            let context = crate::device::Context {
+                sample_rate: rate,
+                rolling: true,
+                ..crate::device::Context::default()
+            };
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let (impulse_at, frames) = ((rate * 0.25) as usize, (rate * 0.9) as usize);
+            let block = 512;
+            let mut scratch = vec![0.0_f64; block * CHANNELS];
+            let mut at = 0;
+            while at < frames {
+                scratch.fill(0.0);
+                if (at..at + block).contains(&impulse_at) {
+                    scratch[impulse_at - at] = 1.0;
+                    scratch[block + impulse_at - at] = 1.0;
+                }
+                {
+                    let (head, rest) = scratch.split_at_mut(block);
+                    let mut frame = Block {
+                        lanes: [&mut head[..], &mut rest[..]],
+                        notes: &[],
+                        context,
+                    };
+                    vault.process(&mut frame);
+                }
+                if at > impulse_at {
+                    if let Some(offset) = scratch[..block].iter().position(|s| s.abs() > 1e-6) {
+                        #[allow(clippy::cast_precision_loss)]
+                        return (at + offset - impulse_at) as f64 / rate;
+                    }
+                }
+                at += block;
+            }
+            f64::INFINITY
+        };
+        for rate in [48_000.0, 192_000.0] {
+            let moved = arrival(rate, 250.0) - arrival(rate, 50.0);
+            assert!(
+                (moved - 0.2).abs() < 0.002,
+                "at {rate} Hz, 200 ms more pre-delay moved the first arrival by {:.1} ms",
+                moved * 1_000.0
+            );
         }
     }
 }

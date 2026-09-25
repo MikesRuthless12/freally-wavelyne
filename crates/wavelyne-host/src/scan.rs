@@ -728,7 +728,8 @@ mod tests {
         for _ in 0..FAILURES_BEFORE_BLOCK {
             index.record_failure(
                 ours,
-                "plugin not found: /Wavelyne/wavelyne-hostproc.exe: The system cannot                  find the file specified. (os error 2)",
+                "plugin not found: /Wavelyne/wavelyne-hostproc.exe: The system cannot \
+                 find the file specified. (os error 2)",
             );
             // ⚠ A plugin that genuinely crashed the scanner. It keeps its block.
             index.record_failure(theirs, "the scanner exited with SIGSEGV");
@@ -739,11 +740,13 @@ mod tests {
         assert_eq!(index.forgive_host_failures(), 1);
         assert!(
             !index.is_blocked(ours),
-            "a plugin blocked because OUR sandbox binary was missing is still              set aside, so packaging it fixed nothing a producer can see"
+            "a plugin blocked because OUR sandbox binary was missing is still set aside, so \
+             packaging it fixed nothing a producer can see"
         );
         assert!(
             index.is_blocked(theirs),
-            "a plugin that crashed the scanner had its block forgiven too,              which makes the blocklist useless"
+            "a plugin that crashed the scanner had its block forgiven too, which makes the \
+             blocklist useless"
         );
     }
 

@@ -62,7 +62,12 @@ fn a_device(domain: Domain, name: &str) -> Device {
         domain,
         enabled: true,
         state: Vec::new(),
-        params: Vec::new(),
+        // ⚠ **Eight controls, where it held none** — CRAPP5, RC review of
+        // 2026-09-24. A single-control write past a device's list is refused
+        // now rather than padded with zeros (see
+        // `a_control_past_the_list_is_refused_not_padded.rs`), and every case
+        // in this file is about a turn of a control the device HAS.
+        params: vec![0.0; 8],
         samples: Vec::new(),
         group: None,
         preset_name: None,
@@ -209,16 +214,30 @@ fn undo_puts_the_control_back_where_it_was() {
     // this is the assertion that the new target did not quietly become
     // one-directional.
     let (mut project, track, device, _) = session();
+    let before = project.log().operations().len();
     turn(&mut project, track, device, 3, 0.25, 40);
-
+    // ⛔⛔ **TWO SEPARATE TURNS OF ONE CONTROL, SECONDS APART, ARE TWO UNDO
+    // STEPS** — S1, review of 2026-09-25 (item 9).
+    //
+    // ▶ This test used to turn a DIFFERENT control in between, so the second
+    // turn would be a gesture of its own. ⚠ That dodged the defect it should
+    // have caught: coalescing had no time boundary at all, so two deliberate
+    // turns of one knob — a minute apart, or either side of a save and reopen —
+    // merged into ONE undo step, and Ctrl+Z took back both. The dodge is gone;
+    // the second turn comes five seconds later, as a producer's would.
     let operation = {
         let found = project.track(track).expect("the track is there");
         let gesture = chain::set_param(found, device, 3, 0.9).expect("the control exists");
-        match project.commit(gesture, 41) {
+        match project.commit(gesture, 40 + 5_000) {
             Ok(Some(op)) => op,
             other => panic!("the second turn did not commit: {other:?}"),
         }
     };
+    assert_eq!(
+        project.log().operations().len() - before,
+        2,
+        "⛔⛔ two separate turns of one control merged into one undo step"
+    );
 
     let value = |project: &Project| {
         project

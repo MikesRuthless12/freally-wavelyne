@@ -27,22 +27,25 @@
  * drawing anything: the chapter list, the frame count and the session's length.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ChapterCause } from '../../bindings/ChapterCause';
 import type { FrameSize } from '../../bindings/FrameSize';
+import type { TimelapsePlan } from '../../bindings/TimelapsePlan';
 import {
   closeTimelapse,
   exportTimelapse,
   setTimelapseOptions,
   useTimelapse,
 } from '../../state/timelapse';
+import { Selector } from '../controls/Selector';
 import { useModalKeys } from '../motion/useModal';
 
 /**
  * ⛔ **A record, not a template literal.** An eighth chapter cause must be a
  * compile error here, not a raw key rendered into a chapter list — the same
- * rule `SCALE_KEYS` follows in `drawCard`, for the same reason. ⚠ The keys are
+ * rule `SCALE_KEYS` follows in `lib/notes`, for the same reason. ⚠ The keys are
  * `ChapterCause::label_key`'s in Rust, and `timelapse_chapters.rs` holds all
  * eighteen catalogues to that list.
  */
@@ -72,8 +75,23 @@ function stamp(seconds: number): string {
 export function Timelapse() {
   const { t } = useTranslation();
   const open = useTimelapse((state) => state.open);
-  const plan = useTimelapse((state) => state.plan);
+  const held = useTimelapse((state) => state.plan);
   const options = useTimelapse((state) => state.options);
+
+  // ⛔⛔ **A REOPENED DIALOG SHOWED THE LAST SESSION'S PLAN.** `openTimelapse`
+  // re-reads, but the store keeps the previous `plan` until the reply lands —
+  // so reopening drew the frame count and chapters of whatever session it was
+  // last opened on, with Export enabled over them. ▶ The plan held at the
+  // moment the dialog opens belongs to the LAST opening; it is treated as "not
+  // arrived yet" until a newer one replaces it. ⚠ Adjusted during render, so
+  // the stale plan is never painted even for one frame.
+  const [wasOpen, setWasOpen] = useState(open);
+  const [stale, setStale] = useState<TimelapsePlan | null>(null);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setStale(open ? held : null);
+  }
+  const plan = held !== null && held === stale ? null : held;
   const working = useTimelapse((state) => state.working);
   const report = useTimelapse((state) => state.report);
   const problem = useTimelapse((state) => state.problem);
@@ -128,71 +146,44 @@ export function Timelapse() {
             </p>
           ) : (
             <>
-              <div className="wavelyne-field-row">
-                <span className="wavelyne-field-text">
-                  <span className="wavelyne-field-label" id="timelapse-length-label">
-                    {t('timelapse.length')}
-                  </span>
-                </span>
-                <select
-                  aria-labelledby="timelapse-length-label"
-                  data-testid="timelapse-length"
-                  value={options.seconds}
-                  onChange={(event) => {
-                    void setTimelapseOptions({ seconds: Number(event.target.value) });
-                  }}
-                >
-                  {LENGTHS.map((seconds) => (
-                    <option key={seconds} value={seconds}>
-                      {t('timelapse.seconds', { count: seconds })}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* ⛔ SB9: the product's `Selector`, three times. These were bare
+                  `<select>`s — the platform's unstyled default inside a dialog
+                  whose every other control is the product's own. */}
+              <Selector
+                label={t('timelapse.length')}
+                value={String(options.seconds)}
+                options={LENGTHS.map((seconds) => ({
+                  value: String(seconds),
+                  label: t('timelapse.seconds', { count: seconds }),
+                }))}
+                onChange={(seconds) => {
+                  void setTimelapseOptions({ seconds: Number(seconds) });
+                }}
+                testId="timelapse-length"
+              />
 
-              <div className="wavelyne-field-row">
-                <span className="wavelyne-field-text">
-                  <span className="wavelyne-field-label" id="timelapse-rate-label">
-                    {t('timelapse.rate')}
-                  </span>
-                </span>
-                <select
-                  aria-labelledby="timelapse-rate-label"
-                  data-testid="timelapse-rate"
-                  value={options.fps}
-                  onChange={(event) => {
-                    void setTimelapseOptions({ fps: Number(event.target.value) });
-                  }}
-                >
-                  {RATES.map((fps) => (
-                    <option key={fps} value={fps}>
-                      {fps}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Selector
+                label={t('timelapse.rate')}
+                value={String(options.fps)}
+                options={RATES.map((fps) => ({ value: String(fps), label: String(fps) }))}
+                onChange={(fps) => {
+                  void setTimelapseOptions({ fps: Number(fps) });
+                }}
+                testId="timelapse-rate"
+              />
 
-              <div className="wavelyne-field-row">
-                <span className="wavelyne-field-text">
-                  <span className="wavelyne-field-label" id="timelapse-size-label">
-                    {t('timelapse.size')}
-                  </span>
-                </span>
-                <select
-                  aria-labelledby="timelapse-size-label"
-                  data-testid="timelapse-size"
-                  value={options.size}
-                  onChange={(event) => {
-                    void setTimelapseOptions({ size: event.target.value as FrameSize });
-                  }}
-                >
-                  {SIZES.map((size) => (
-                    <option key={size} value={size}>
-                      {size === 'small' ? t('timelapse.sizeSmall') : t('timelapse.sizeLarge')}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Selector<FrameSize>
+                label={t('timelapse.size')}
+                value={options.size}
+                options={SIZES.map((size) => ({
+                  value: size,
+                  label: size === 'small' ? t('timelapse.sizeSmall') : t('timelapse.sizeLarge'),
+                }))}
+                onChange={(size) => {
+                  void setTimelapseOptions({ size });
+                }}
+                testId="timelapse-size"
+              />
 
               <label className="wavelyne-card-toggle">
                 <input

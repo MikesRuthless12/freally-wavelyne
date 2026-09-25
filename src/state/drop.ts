@@ -24,12 +24,12 @@
 
 import { callBackendResult } from '../lib/backend';
 import { DROP_DROPPED, DROP_NONE, type MeterSnapshot } from '../lib/meterBridge';
+import { commitSeam, type Refuse } from './commit';
 import { onSnapshot } from './meters';
 
 import type { DropCandidate } from '../bindings/DropCandidate';
 import type { DropKind } from '../bindings/DropKind';
 import type { DropOffer } from '../bindings/DropOffer';
-import type { SeamState } from '../bindings/SeamState';
 
 export type { DropCandidate, DropKind };
 
@@ -237,17 +237,24 @@ export async function dismissDrop(): Promise<void> {
  * module note.
  *
  * `track` is `null` for empty ground, which makes a track of the file's kind.
+ *
+ * ⛔ **Answers whether it landed, and keeps a refusal through `refuse`** —
+ * DRIFT, code review 2026-09-24. It THREW the backend's sentence for the caller
+ * to catch — the one spelling of *keep the refusal* that could not tell a stale
+ * success from a new one. It is `commitSeam` now, whose rule is in
+ * `state/commit.ts`. ⚠ `null` — a drag that had already gone — is `false` and
+ * clears nothing.
  */
 export async function landDrop(
   track: string | null,
   startTick: number,
-): Promise<SeamState | null | undefined> {
-  const { value, error } = await callBackendResult<SeamState | null>('arrangement_drop', {
-    track,
-    startTick: Math.max(0, Math.round(startTick)),
-  });
-  if (error !== undefined) throw new Error(error);
-  return value;
+  refuse: Refuse,
+): Promise<boolean> {
+  return commitSeam(
+    'arrangement_drop',
+    { track, startTick: Math.max(0, Math.round(startTick)) },
+    refuse,
+  );
 }
 
 /** ⚠ Test seam: forgets the drag, the way a fresh window has none. */

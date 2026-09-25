@@ -10,7 +10,8 @@
  *
  * ⚠ **No item was invented.** Each one calls a function the keyboard already
  * calls — `PROJECT_ACTIONS` in `useShortcuts`, the editor gesture set through
- * [`runFromMenu`], `togglePanel`, `openAt`. This project's signature defect is a
+ * [`runFromMenu`], `scrollToStart`/`scrollToEnd`/`setTool`, `togglePanel`,
+ * `openAt`. This project's signature defect is a
  * mechanism with no caller; a menu is the easiest place in a product to ship its
  * mirror image, **a caller with no mechanism**, and it looks identical to a
  * working feature until somebody presses it.
@@ -24,10 +25,12 @@
  */
 import { useTranslation } from 'react-i18next';
 
-import { useSettingsOpen, togglePanel } from '../../state/layout';
+import { scrollToEnd, scrollToStart, setTool } from '../../state/arrangement';
+import { PANELS, useSettingsOpen, togglePanel } from '../../state/layout';
 import { addTrack } from '../../state/mixer';
 import { redo, undo, useProject } from '../../state/project';
 import { useMixer } from '../../state/seam';
+import { freshTrackName } from '../mixer/trackName';
 import { Menu, MenuItem } from './Menu';
 import { useGesture } from './useGesture';
 import { runFromMenu } from './menuFocus';
@@ -75,14 +78,20 @@ export function MenuBar() {
   const openSettingsAt = useSettingsOpen((state) => state.openAt);
   const summary = useProject((state) => state.summary);
   const gesture = useGesture();
-  const strips = useMixer((state) => state.strips);
 
-  // ⚠ Named by position, exactly as `MixerRack`'s own button names it — a track
-  // added from the menu must be indistinguishable from one added from the rack.
-  // ⛔ The master strip is not a track, so it does not count toward the number.
+  // ⚠ Named by the same rule as `MixerRack`'s own button — a track added from
+  // the menu must be indistinguishable from one added from the rack.
+  // ⛔ **Past the highest number in use, not the count.** By count, deleting
+  // Track 2 of three made the next one a second "Track 3". See `freshTrackName`.
+  // ⛔ The master strip is not a track, so its name is not a candidate.
+  // ⚠ Read at the press rather than subscribed: nothing in the bar draws the
+  // strips, so a subscription re-rendered all six menus on every mixer change.
   const addTrackNamed = (kind: 'audio' | 'midi' | 'group') => {
-    const count = strips.filter((strip) => strip.trackId !== null).length;
-    void addTrack(kind, t('mixer.newTrack', { number: count + 1 }));
+    const names = useMixer
+      .getState()
+      .strips.filter((strip) => strip.trackId !== null)
+      .map((strip) => strip.name);
+    void addTrack(kind, freshTrackName(t, names));
   };
 
   return (
@@ -158,18 +167,19 @@ export function MenuBar() {
       <Menu id="view" label={t('menu.view')} hint={t('hints.viewMenu')}>
         {(act) => (
           <>
-            <MenuItem onSelect={act(() => togglePanel('explorer'))} testId="menu-view-explorer">
-              {t('panels.explorer')}
-            </MenuItem>
-            <MenuItem onSelect={act(() => togglePanel('editor'))} testId="menu-view-editor">
-              {t('panels.editor')}
-            </MenuItem>
-            <MenuItem onSelect={act(() => togglePanel('mixer'))} testId="menu-view-mixer">
-              {t('panels.mixer')}
-            </MenuItem>
-            <MenuItem onSelect={act(() => togglePanel('room'))} testId="menu-view-room">
-              {t('panels.room')}
-            </MenuItem>
+            {/* ⚠ From `PANELS`, the table `PanelButtons` draws from, so the
+                menu and the titlebar row cannot disagree about which regions
+                there are. The rack is not a toggle: it swaps with the
+                arrangement in the centre — see `setCentreView`. */}
+            {PANELS.filter((panel) => panel.id !== 'patterns').map((panel) => (
+              <MenuItem
+                key={panel.id}
+                onSelect={act(() => togglePanel(panel.id))}
+                testId={`menu-view-${panel.id}`}
+              >
+                {t(panel.labelKey)}
+              </MenuItem>
+            ))}
             <hr className="wavelyne-menu-rule" />
             <MenuItem
               onSelect={act(() => openSettingsAt('appearance'))}
@@ -187,7 +197,7 @@ export function MenuBar() {
       {/* ⛔ **Adds a track by KIND, which is the only thing the menu can know.**
           ⚠ The mixer's own button reads its `Kind` picker; a menu has no picker,
           so it names the kind in the item instead of guessing one. Both call the
-          same `addTrack`, and both name the new strip by position — `mixer.newTrack`
+          same `addTrack`, and both name the new strip through `freshTrackName`
           — so a track added from either place is indistinguishable from the other. */}
       <Menu id="track" label={t('menu.track')} hint={t('hints.trackMenu')}>
         {(act) => (
@@ -209,23 +219,26 @@ export function MenuBar() {
         )}
       </Menu>
 
+      {/* ⛔⛔ **THE FUNCTIONS THE KEYS CALL, NOT `runFromMenu`.** ▶ CRB2: all four
+          went through `runFromMenu('arrangement.*')`, and `commandFor` knows only
+          the `editor.*` EDIT set — so each answered `undefined` and did nothing,
+          while the menu drew four working items. ⚠ `useShortcuts` handles these
+          chords outside the edit set for the same reason: moving the view and
+          choosing a tool are not edits over a selection. */}
       <Menu id="transport" label={t('menu.transport')} hint={t('hints.transportMenu')}>
         {(act) => (
           <>
-            <MenuItem onSelect={act(() => runFromMenu('arrangement.home'))} testId="menu-home">
+            <MenuItem onSelect={act(scrollToStart)} testId="menu-home">
               {t('shortcuts.arrangement.home')}
             </MenuItem>
-            <MenuItem onSelect={act(() => runFromMenu('arrangement.end'))} testId="menu-end">
+            <MenuItem onSelect={act(scrollToEnd)} testId="menu-end">
               {t('shortcuts.arrangement.end')}
             </MenuItem>
             <hr className="wavelyne-menu-rule" />
-            <MenuItem
-              onSelect={act(() => runFromMenu('arrangement.pointer'))}
-              testId="menu-pointer"
-            >
+            <MenuItem onSelect={act(() => setTool('pointer'))} testId="menu-pointer">
               {t('shortcuts.arrangement.pointer')}
             </MenuItem>
-            <MenuItem onSelect={act(() => runFromMenu('arrangement.blade'))} testId="menu-blade">
+            <MenuItem onSelect={act(() => setTool('blade'))} testId="menu-blade">
               {t('shortcuts.arrangement.blade')}
             </MenuItem>
           </>

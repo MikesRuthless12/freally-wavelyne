@@ -151,6 +151,11 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
   const lines = view?.lyrics?.lines ?? [];
   const lit = useLit(lines);
   const focus = focusedLine(lines, lit.line, view?.punch ?? null);
+  // ⛔ **Where the column sits, which is not what it lights.** In a gap between
+  // two lines nothing is sung (`focus` is `-1`) and the stage used to fall back
+  // to line 0 — the top of the song — on every instrumental break. It stays on
+  // the line just sung instead; see `Lit.passed`.
+  const anchor = focus >= 0 ? focus : lit.passed;
 
   useEffect(() => {
     // ⛔ **The stage reads the words for itself, and that is what makes the
@@ -167,10 +172,24 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
   // window's way back is its own ⇲ button, and the inline lane's is the toolbar
   // toggle that opened it; an `Esc` that closed a window would be a keystroke
   // with a different meaning on each display.
+  //
+  // ⛔⛔ **SB16 — AND THE `Esc` IS THE PROMPTER'S ALONE.** ▶ This listener put the
+  // prompter away and let the key go on to the window's shortcut dispatcher,
+  // where `Escape` is `editor.clearSelection` — so closing the prompter also
+  // threw away the producer's arrangement selection. ⚠ `preventDefault` is the
+  // stand-down that dispatcher already honours for editor chords (`if
+  // (event.defaultPrevented) return`), and this document listener runs before
+  // its window one. ⚠ Still on the DOCUMENT rather than the layer's own
+  // `onKeyDown`: the floating layer never takes focus, so a layer handler would
+  // hear no `Esc` at all with focus on the arrangement — a prompter that could
+  // not be put away from the keyboard, which is the trap this exists to avoid.
+  // ⚠ And an `Esc` something else already claimed — a menu, a modal — is theirs.
   useEffect(() => {
     if (mode !== 'floating') return;
     const listener = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') dismissFloatingPrompter();
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      dismissFloatingPrompter();
     };
     document.addEventListener('keydown', listener);
     return () => {
@@ -214,6 +233,7 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
             mode={mode}
             lines={lines}
             focus={focus}
+            anchor={anchor}
             syllable={litSyllable}
             rest={rest}
             settings={settings}
@@ -226,6 +246,7 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
           mode={mode}
           lines={lines}
           focus={focus}
+          anchor={anchor}
           syllable={litSyllable}
           rest={rest}
           settings={settings}
@@ -253,6 +274,7 @@ function Stage({
   mode,
   lines,
   focus,
+  anchor,
   syllable,
   rest,
   settings,
@@ -260,6 +282,8 @@ function Stage({
   mode: PrompterMode;
   lines: readonly LyricLine[];
   focus: number;
+  /** The line the column is positioned on — `focus`, or in a gap the line just sung. */
+  anchor: number;
   syllable: number;
   rest: string;
   settings: PrompterSettings;
@@ -270,7 +294,7 @@ function Stage({
   // hundred lines would otherwise put three hundred elements at 64 px into the
   // document, all but five of them off screen — the same reason the arrangement
   // virtualises its track headers.
-  const at = Math.max(focus, 0);
+  const at = Math.max(anchor, 0);
   const from = Math.max(0, at - CONTEXT_LINES);
   const shown = lines.slice(from, at + CONTEXT_LINES + 1);
 

@@ -12,8 +12,9 @@ import '../../../i18n';
 
 import type { ArrangementClip } from '../../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../../bindings/ArrangementTrack';
+import { spanBetween } from '../ticks';
 import { CompLanes } from './CompLanes';
-import { chosenAt, clipsOn, lanesOf, spanBetween } from './layout';
+import { chosenAt, clipsOn, lanesOf } from './layout';
 import { resetArrangementForTest, useArrangement } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
 

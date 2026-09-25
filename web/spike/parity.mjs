@@ -12,7 +12,7 @@
  * here is whether the compiled code computes the same numbers, and a browser
  * adds an `AudioWorklet`, a device clock and a rendering deadline to a question
  * that has none of those in it. The browser measures the *voice count*, which is
- * `web/spike/worklet.html`.
+ * `web/spike/index.html` and `worklet.js`, served by `serve.mjs`.
  *
  * Run: `node web/spike/parity.mjs [voices] [blocks]`
  */

@@ -56,17 +56,46 @@
 //! battle's whole gesture. ⚠ Entity ownership by first-writer stamp is the
 //! extension that would close this, and it is **not** built here.
 //!
-//! # ⛔ A BATTLE, LIKE A GRANT, BINDS ONLY THE MACHINE THAT HOLDS IT
+//! # ⛔⛔ A BATTLE IS AN OPERATION NOW — CRB5, RC review of 2026-09-24
 //!
-//! ⚠ Nothing decodes a `Battle` off the wire into an enforcing row — see
-//! [`crate::takeover`]'s header for the same rule and the same reason. ▶ The
-//! announcement a peer receives tells their screen what is happening; their own
-//! [`Battle`] is started by their own machine agreeing to it.
+//! ⚠ **This header used to say the opposite**: *"a battle, like a grant, binds
+//! only the machine that holds it … their own [`Battle`] is started by their
+//! own machine agreeing to it."* ▶ Nothing ever did the agreeing. The battle
+//! existed on the ONE machine that pressed Start: there, a peer's clip in
+//! somebody else's bars was refused; everywhere else it landed — so the room
+//! disagreed about the arrangement for good — and every machine that did build
+//! a turn order built it from its own roster, in its own order.
+//!
+//! ⛔ **So the battle is project state, written by an operation like every other
+//! change** — [`Arena`], through `Target::Battle` and `ops::open_battle` — and
+//! it reaches every machine the way a fader move does. The turn order is the one
+//! the operation carries, so it is the same everywhere by construction. ▶ It is
+//! keyed by [`AuthorId`] rather than by [`PeerId`] because a channel id is this
+//! machine's name for a peer and an author is everybody's: `Sync::admit` has
+//! already bound the operation's author to the channel it arrived on (see
+//! `crate::peer`), so comparing authors is comparing channels.
+//!
+//! ⚠ **An arena names its own writer as host** — `Project::apply` refuses one
+//! opened *as* somebody else.
+//!
+//! ⛔⛔ **AND ANYBODY MAY CLOSE IT** — S1, review of 2026-09-25. ▶ Only the host
+//! could, and only by an explicit Leave: a host who quit or crashed left every
+//! later room on that project refusing everybody else's clips in those bars,
+//! and nobody could end it or start another. ⚠ Closing only removes a
+//! restriction. Two opens at once are two writes to one target and resolve by
+//! stamp; the arena never judges what was made before it opened — an
+//! operation stamped below the open's Lamport value (`Sync::admit`); and a
+//! file never keeps one
+//! (`Project::without_battle`) — a battle belongs to a room.
+//!
+//! ⚠ [`Battle`] — the per-machine, channel-keyed table — is kept for the callers
+//! that still build one; `Sync::admit` consults both, and a machine that never
+//! starts a local one pays nothing for it.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-use crate::id::ClipId;
-use crate::op::{ClipField, Operation, Target, Value};
+use crate::id::{AuthorId, ClipId};
+use crate::op::{ClipField, Edit, Operation, Target, Value};
 use crate::peer::PeerId;
 
 /// ⛔ **The most turns a battle may have**, so a hostile or fat-fingered
@@ -242,66 +271,263 @@ impl Battle {
         if !self.running() {
             return Verdict::Free;
         }
+        verdict_over(&operation.edits, clips, |from_tick, to_tick| {
+            touched(
+                self.origin,
+                self.ticks_per_turn,
+                self.turns(),
+                from_tick,
+                to_tick,
+                |tick| self.holder_of(tick).map(|holder| holder == from),
+            )
+        })
+    }
+}
 
-        let mut seen = Verdict::Free;
-        for edit in &operation.edits {
-            // ⛔ **Both sides of the edit.** ▶ Dragging a clip *out of* somebody
-            // else's window is as much a write to that window as dropping one
-            // in, and an operation that only checked `after` would let a peer
-            // delete every clip in a turn that is not theirs.
-            for span in spans_of(edit, clips) {
-                let (from_tick, to_tick) = match span {
-                    Some(span) => span,
-                    // ⛔⛔ **A CLIP EDIT WITH NO DECIDABLE WINDOW.** ⚠ Refused
-                    // **and named** rather than silently allowed — the same
-                    // choice `takeover::Verdict::Unscopable` makes, for the same
-                    // reason: a permission that fails open is not a permission.
-                    None => return Verdict::Unplaceable,
-                };
-                match self.touched(from_tick, to_tick, from) {
-                    Verdict::Free => {}
-                    Verdict::Yours => seen = Verdict::Yours,
-                    refused => return refused,
-                }
+/// ⛔ **The whole-operation walk both kinds of battle share.**
+///
+/// ⚠ One loop, so the channel-keyed [`Battle`] and the synced [`Arena`] cannot
+/// disagree about which windows an edit touches — the defect two copies of it
+/// would have waiting for them.
+fn verdict_over(
+    edits: &[Edit],
+    clips: &dyn ClipSpans,
+    touched: impl Fn(u64, u64) -> Verdict,
+) -> Verdict {
+    let mut seen = Verdict::Free;
+    for edit in edits {
+        // ⛔ **Both sides of the edit.** ▶ Dragging a clip *out of* somebody
+        // else's window is as much a write to that window as dropping one in,
+        // and an operation that only checked `after` would let a peer delete
+        // every clip in a turn that is not theirs.
+        for span in spans_of(edit, clips) {
+            let (from_tick, to_tick) = match span {
+                Some(span) => span,
+                // ⛔⛔ **A CLIP EDIT WITH NO DECIDABLE WINDOW.** ⚠ Refused **and
+                // named** rather than silently allowed — the same choice
+                // `takeover::Verdict::Unscopable` makes, for the same reason: a
+                // permission that fails open is not a permission.
+                None => return Verdict::Unplaceable,
+            };
+            match touched(from_tick, to_tick) {
+                Verdict::Free => {}
+                Verdict::Yours => seen = Verdict::Yours,
+                refused => return refused,
             }
         }
-        seen
+    }
+    seen
+}
+
+/// ⛔ Whether every window this span overlaps belongs to the writer.
+///
+/// `mine(tick)` answers for the window that begins at `tick`: `None` for a tick
+/// nobody owns, `Some(true)` for the writer's own, `Some(false)` for somebody
+/// else's.
+///
+/// ⚠ **A clip may straddle a boundary**, so this walks the windows rather than
+/// testing the start tick. ▶ Testing only the start would let a peer place one
+/// very long clip in their own first bar and cover the whole battle with it,
+/// which is the obvious way to win and is not a feature.
+fn touched(
+    origin: u64,
+    ticks_per_turn: u64,
+    turns: u64,
+    from_tick: u64,
+    to_tick: u64,
+    mine: impl Fn(u64) -> Option<bool>,
+) -> Verdict {
+    if ticks_per_turn == 0 || turns == 0 {
+        return Verdict::Free;
+    }
+    // ⚠ A zero-length clip still sits somewhere, so the range is at least the
+    // tick it starts on.
+    let last = to_tick.max(from_tick.saturating_add(1)) - 1;
+    let first_turn = from_tick.saturating_sub(origin) / ticks_per_turn;
+    let last_turn = last.saturating_sub(origin) / ticks_per_turn;
+
+    let mut seen = Verdict::Free;
+    // ⛔ `turns` is a COUNT; the last valid index is one below it. ⚠ An inclusive
+    // range to `turns` ran one iteration past the arena — and the guard below
+    // then evaluated `origin + (turns + 1) * ticks_per_turn`, the one sum
+    // `start()` deliberately did **not** prove fits in a `u64`. ▶ A peer's clip
+    // with a far-future `start_tick` reaches exactly there.
+    for turn in first_turn..=last_turn.min(turns.saturating_sub(1)) {
+        let tick = origin + turn.saturating_mul(ticks_per_turn);
+        // ⚠ Skip windows the span does not actually reach — the first turn
+        // index is a floor, so a span starting before the origin lands on turn
+        // 0 without touching it.
+        if tick + ticks_per_turn <= from_tick || tick > last {
+            continue;
+        }
+        match mine(tick) {
+            None => {}
+            Some(true) => seen = Verdict::Yours,
+            Some(false) => return Verdict::NotYourBars,
+        }
+    }
+    seen
+}
+
+/// ⛔⛔ **A BATTLE AS PROJECT STATE — THE ONE EVERY MACHINE IN THE ROOM HOLDS** —
+/// CRB5.
+///
+/// ▶ Written by `ops::open_battle` through `Target::Battle`, applied by
+/// `Project::apply` like any other edit, so it reaches every peer, the journal,
+/// the file and a joiner's snapshot by the doors everything else already uses.
+/// See the module header for why it is keyed by [`AuthorId`].
+///
+/// ⚠ **The windows are in TICKS, resolved once by whoever opened the battle** —
+/// the same rule [`Battle::start`] follows and for the same reason: a metre
+/// change mid-battle must move nobody's window.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Arena {
+    /// ⛔ **Who opened it.** `Project::apply` refuses an arena that names
+    /// anybody but its own writer. ⚠ S1: anybody may close it.
+    #[ts(type = "string")]
+    pub host: AuthorId,
+    /// ⛔ **The turn order, exactly as the host gave it.** ▶ Canonical because it
+    /// travels inside the operation: every machine reads the same list, so
+    /// nothing is sorted, negotiated or rebuilt from a local roster.
+    #[ts(type = "string[]")]
+    pub order: Vec<AuthorId>,
+    /// Where the first turn begins, in ticks.
+    #[ts(type = "number")]
+    pub origin: u64,
+    /// How long one turn is, in ticks.
+    #[ts(type = "number")]
+    pub ticks_per_turn: u64,
+    /// How many times the order repeats.
+    pub rounds: u32,
+}
+
+/// ⛔ **One window of an [`Arena`]**, for the ruler and the panel.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Seat {
+    /// Which turn this is, counting from zero.
+    #[ts(type = "number")]
+    pub index: u64,
+    /// ⛔ Who may place clips here.
+    #[ts(type = "string")]
+    pub holder: AuthorId,
+    /// Where the window begins, in ticks. Inclusive.
+    #[ts(type = "number")]
+    pub from_tick: u64,
+    /// Where it ends, in ticks. ⚠ Exclusive.
+    #[ts(type = "number")]
+    pub to_tick: u64,
+}
+
+impl Arena {
+    /// ⛔ **Whether this arena could work** — the rule [`Battle::start`] applies,
+    /// applied to a value that arrives from a peer or a file.
+    ///
+    /// ⚠ An empty order, a zero-length turn, zero rounds, more than
+    /// [`MAX_TURNS`], an author named twice, or an arena whose last tick does
+    /// not fit a `u64` — each makes [`Self::holder_of`] meaningless rather than
+    /// merely odd.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        let turns = self.turns();
+        if self.order.is_empty()
+            || self.ticks_per_turn == 0
+            || turns == 0
+            || turns > MAX_TURNS
+            || self.order.len() as u64 > MAX_TURNS
+        {
+            return false;
+        }
+        // ⛔ One seat per author: a name twice in the order is two answers to
+        // "which turn is theirs" that the panel would draw as one person.
+        let mut seen = std::collections::BTreeSet::new();
+        if !self.order.iter().all(|author| seen.insert(*author)) {
+            return false;
+        }
+        turns
+            .checked_mul(self.ticks_per_turn)
+            .and_then(|span| self.origin.checked_add(span))
+            .is_some()
     }
 
-    /// ⛔ Whether every window this span overlaps is this channel's.
-    ///
-    /// ⚠ **A clip may straddle a boundary**, so this walks the windows rather
-    /// than testing the start tick. ▶ Testing only the start would let a peer
-    /// place one very long clip in their own first bar and cover the whole
-    /// battle with it, which is the obvious way to win and is not a feature.
-    fn touched(&self, from_tick: u64, to_tick: u64, from: &PeerId) -> Verdict {
-        // ⚠ A zero-length clip still sits somewhere, so the range is at least
-        // the tick it starts on.
-        let last = to_tick.max(from_tick.saturating_add(1)) - 1;
-        let first_turn = from_tick.saturating_sub(self.origin) / self.ticks_per_turn;
-        let last_turn = last.saturating_sub(self.origin) / self.ticks_per_turn;
+    /// How many turns in total.
+    #[must_use]
+    pub fn turns(&self) -> u64 {
+        u64::from(self.rounds).saturating_mul(self.order.len() as u64)
+    }
 
-        let mut seen = Verdict::Free;
-        // ⛔ `turns()` is a COUNT; the last valid index is one below it. ⚠ An
-        // inclusive range to `turns()` ran one iteration past the arena — and the
-        // guard below then evaluated `origin + (turns() + 1) * ticks_per_turn`,
-        // the one sum `start()` deliberately did **not** prove fits in a `u64`.
-        // ▶ A peer's clip with a far-future `start_tick` reaches exactly there.
-        for turn in first_turn..=last_turn.min(self.turns().saturating_sub(1)) {
-            let tick = self.origin + turn.saturating_mul(self.ticks_per_turn);
-            // ⚠ Skip windows the span does not actually reach — the first turn
-            // index is a floor, so a span starting before the origin lands on
-            // turn 0 without touching it.
-            if tick + self.ticks_per_turn <= from_tick || tick > last {
-                continue;
-            }
-            match self.holder_of(tick) {
-                None => {}
-                Some(holder) if holder == from => seen = Verdict::Yours,
-                Some(_) => return Verdict::NotYourBars,
-            }
+    /// ⛔ **Who owns the window this tick falls in** — `None` outside the arena,
+    /// which is free for everybody, as it is for [`Battle::holder_of`].
+    #[must_use]
+    pub fn holder_of(&self, tick: u64) -> Option<AuthorId> {
+        if self.order.is_empty() || self.ticks_per_turn == 0 || tick < self.origin {
+            return None;
         }
-        seen
+        let turn = (tick - self.origin) / self.ticks_per_turn;
+        if turn >= self.turns() {
+            return None;
+        }
+        self.order
+            .get((turn % self.order.len() as u64) as usize)
+            .copied()
+    }
+
+    /// ⛔ Every window, in order, for the ruler and the panel.
+    #[must_use]
+    pub fn schedule(&self) -> Vec<Seat> {
+        if !self.is_valid() {
+            return Vec::new();
+        }
+        (0..self.turns())
+            .filter_map(|index| {
+                let from_tick = self.origin + index * self.ticks_per_turn;
+                self.order
+                    .get((index % self.order.len() as u64) as usize)
+                    .map(|holder| Seat {
+                        index,
+                        holder: *holder,
+                        from_tick,
+                        to_tick: from_tick + self.ticks_per_turn,
+                    })
+            })
+            .collect()
+    }
+
+    /// ⛔⛔ **MAY THIS AUTHOR MAKE THESE EDITS?** — the question `Sync::admit`
+    /// asks of a peer, and the one the application must ask of its OWN gesture
+    /// before committing it, or the gesture lands here and is refused on every
+    /// other machine.
+    ///
+    /// ⚠ Takes the edits rather than an `Operation`, because a local gesture is
+    /// checked before it has been stamped — minting a Lamport value to ask
+    /// permission would spend one on something that may never happen.
+    #[must_use]
+    pub fn verdict_for(&self, author: AuthorId, edits: &[Edit], clips: &dyn ClipSpans) -> Verdict {
+        if !self.is_valid() {
+            return Verdict::Free;
+        }
+        verdict_over(edits, clips, |from_tick, to_tick| {
+            touched(
+                self.origin,
+                self.ticks_per_turn,
+                self.turns(),
+                from_tick,
+                to_tick,
+                |tick| self.holder_of(tick).map(|holder| holder == author),
+            )
+        })
+    }
+
+    /// ⛔ [`Self::verdict_for`] of an operation, by the author it carries.
+    ///
+    /// ⚠ The author is trustworthy HERE only because `Sync::admit` has already
+    /// bound it to the channel the operation arrived on.
+    #[must_use]
+    pub fn verdict(&self, operation: &Operation, clips: &dyn ClipSpans) -> Verdict {
+        self.verdict_for(operation.author, &operation.edits, clips)
     }
 }
 
@@ -314,6 +540,20 @@ pub trait ClipSpans {
     /// Where a clip starts and ends, in ticks, or `None` if this machine has
     /// never seen it.
     fn span_of_clip(&self, clip: ClipId) -> Option<(u64, u64)>;
+
+    /// ⛔⛔ **The battle every machine in the room holds, if one is open** —
+    /// CRB5.
+    ///
+    /// ⚠ **A provided method on this trait, and that is deliberate.**
+    /// `sync::Permissions` is built by struct literal in the application, so a
+    /// new field there would break the seam; the project is ALREADY handed in
+    /// as `clips`, so the synced battle rides the reference that is already
+    /// there, and `Sync::admit` reads it with no change at the call site. ▶ A
+    /// lookup that knows no project — a two-line map in a gate — answers `None`,
+    /// which is *no battle*.
+    fn arena(&self) -> Option<&Arena> {
+        None
+    }
 }
 
 /// ⛔⛔ **THE WINDOWS ONE EDIT TOUCHES, PREFERRING THE OPERATION'S OWN BYTES.**

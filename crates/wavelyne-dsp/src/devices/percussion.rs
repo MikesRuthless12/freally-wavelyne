@@ -34,7 +34,7 @@ use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice, TimedNote};
 use crate::devices::{Params, Smoothed};
 use crate::filter::{Band, DcBlocker, OnePole, Svf};
 use crate::level;
-use crate::modal::{plate_ratio, Bank, Mode, MAX_MODES, MEMBRANE_RATIOS};
+use crate::modal::{plate_ratio, pole_radius, Bank, Mode, MAX_MODES, MEMBRANE_RATIOS};
 use crate::oversample::Oversampler;
 use crate::rng;
 use crate::shaper::{Curve, Shaper};
@@ -198,12 +198,28 @@ pub(crate) struct Skin {
     dice: rng::Stream,
     /// Where each clap burst is, in samples from now.
     claps: [f64; CLAP_BURSTS],
+    /// ⛔ **How hard the clap was struck**, for its bursts — CRD18.
+    clap_force: f64,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
-    /// The modes, rebuilt when a control moves. ⚠ Scratch, not state.
+    /// ⛔ **The membrane's modes, less their frequencies** — laid out once a
+    /// block by [`Skin::prime`]; [`Skin::build`] fills in the frequencies.
     modes: [Mode; MAX_MODES],
+    /// ⛔ Each mode's pole radius, solved once a block — see [`Skin::prime`].
+    radii: [f64; MAX_MODES],
+    /// How many membrane modes the model has.
+    count: usize,
+    /// The Tune control, read once a block.
+    tune_hz: f64,
+    /// The shell mode's decay, once a block.
+    shell_decay: f64,
+    /// And its pole radius.
+    shell_radius: f64,
+    /// ⚠ The bend the object was last built at, as bits, or `None` once
+    /// [`Skin::prime`] has laid in new controls.
+    built_at: Option<u64>,
 }
 
 impl Skin {
@@ -222,28 +238,43 @@ impl Skin {
             blocker: DcBlocker::new(15.0, 48_000.0),
             dice: rng::stream(0, "drum/skin"),
             claps: [-1.0; CLAP_BURSTS],
-            output: Smoothed::new(1.0, 4.0),
+            clap_force: 0.0,
+            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
             modes: [Mode::default(); MAX_MODES],
+            radii: [0.0; MAX_MODES],
+            count: 0,
+            tune_hz: 55.0,
+            shell_decay: 0.0,
+            shell_radius: 0.0,
+            built_at: None,
         }
     }
 
-    /// ⛔ **Lay in the object the controls describe.**
-    fn build(&mut self, bend_semitones: f64) {
+    /// ⛔ **Lay out everything about the object that the bend does not move** —
+    /// once a block, since the controls cannot move inside one.
+    ///
+    /// ▶ **The bend retunes the drum every sample it is sweeping**, and with the
+    /// default 12 semitones that is every sample for as long as the envelope is
+    /// above zero. The modes' decays, their strike levels and their pole radii
+    /// do not depend on the pitch, so they are solved here — a `sin` and a
+    /// `powf` per mode per BLOCK — and [`Self::build`] is left with only what
+    /// the pitch does move. ⚠ Every value is the expression `build` used to
+    /// evaluate per sample, so the drum is the same to the bit.
+    fn prime(&mut self) {
         let model = self.params.index_at(skin::MODEL);
-        let tune = self.params.get(skin::TUNE) * (bend_semitones / 12.0).exp2();
         let decay = self.params.get(skin::DECAY);
         let strike = self.params.get(skin::STRIKE) / 100.0;
 
-        let count = match model {
+        self.count = match model {
             // ⚠ A kick's high modes are damped by the front head and the
             // stuffing; a tom's are not, which is most of the difference.
             SKIN_KICK => 8,
             SKIN_SNARE | SKIN_TOM => 16,
             _ => 0,
         };
-        for index in 0..count {
-            let ratio = MEMBRANE_RATIOS[index.min(MEMBRANE_RATIOS.len() - 1)];
+        for index in 0..self.count {
             // ⛔ **Where it is struck decides which modes are excited.** A hit
             // in the middle drives the symmetric modes and misses the rest; a
             // rim shot drives everything. It is a Bessel argument in the real
@@ -254,27 +285,57 @@ impl Skin {
                 .sin()
                 .abs();
             let excited = 0.25 + 0.75 * position;
+            // ⚠ Higher modes die faster — the air and the head both damp short
+            // wavelengths more, which is why a drum's attack is bright and its
+            // tail is not.
+            #[allow(clippy::cast_precision_loss)]
+            let decay_s = decay / (1.0 + index as f64 * 0.35);
             self.modes[index] = Mode {
-                freq_hz: tune * ratio,
-                // ⚠ Higher modes die faster — the air and the head both damp
-                // short wavelengths more, which is why a drum's attack is
-                // bright and its tail is not.
+                freq_hz: 0.0,
+                decay_s,
                 #[allow(clippy::cast_precision_loss)]
-                decay_s: decay / (1.0 + index as f64 * 0.35),
                 amplitude: excited / (1.0 + index as f64 * 0.25),
             };
+            self.radii[index] = pole_radius(decay_s, self.sample_rate);
         }
-        self.membrane.set(&self.modes[..count], self.sample_rate);
+        self.tune_hz = self.params.get(skin::TUNE);
+        self.shell_decay = decay * 0.6;
+        self.shell_radius = pole_radius(self.shell_decay, self.sample_rate);
+        self.built_at = None;
+    }
+
+    /// ⛔ **Lay in the object the controls describe**, at `bend_semitones`.
+    ///
+    /// ⚠ Only the frequencies are solved here; the rest is [`Self::prime`]'s.
+    /// ⚠ **A bend the object is already built at is not built again.** Once the
+    /// sweep has decayed to nothing it sits at one value for good, and
+    /// re-solving the same coefficients every sample of a ringing drum was the
+    /// same numbers over and over.
+    fn build(&mut self, bend_semitones: f64) {
+        let bits = bend_semitones.to_bits();
+        if self.built_at == Some(bits) {
+            return;
+        }
+        self.built_at = Some(bits);
+        let tune = self.tune_hz * (bend_semitones / 12.0).exp2();
+        for (index, mode) in self.modes.iter_mut().take(self.count).enumerate() {
+            mode.freq_hz = tune * MEMBRANE_RATIOS[index.min(MEMBRANE_RATIOS.len() - 1)];
+        }
+        self.membrane.set_solved(
+            &self.modes[..self.count],
+            &self.radii[..self.count],
+            self.sample_rate,
+        );
 
         // ⛔ **The shell is one air mode**, a Helmholtz resonance in the drum's
         // body — see the module note on what is not modelled.
-        let shell_hz = (tune * 0.55).max(20.0);
         let shell = [Mode {
-            freq_hz: shell_hz,
-            decay_s: decay * 0.6,
+            freq_hz: (tune * 0.55).max(20.0),
+            decay_s: self.shell_decay,
             amplitude: 1.0,
         }];
-        self.shell.set(&shell, self.sample_rate);
+        self.shell
+            .set_solved(&shell, &[self.shell_radius], self.sample_rate);
     }
 }
 
@@ -286,9 +347,15 @@ impl StockDevice for Skin {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.blocker = DcBlocker::new(15.0, sample_rate);
+        self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(skin::LEVEL)));
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.output
+            .jump(level::from_db(self.params.get(skin::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -314,6 +381,7 @@ impl StockDevice for Skin {
         self.drive.reset();
         self.blocker.reset();
         self.claps = [-1.0; CLAP_BURSTS];
+        self.clap_force = 0.0;
         // ⛔ **The generator goes back to its start**, so the same parameters
         // render the same drum — § 2 asks for byte-identical output and a
         // stream that carried on from wherever it was would not give it.
@@ -338,10 +406,10 @@ impl StockDevice for Skin {
         let drive = level::from_db(self.params.get(skin::DRIVE));
         self.output
             .set(level::from_db(self.params.get(skin::LEVEL)));
-        let output = self.output.advance();
 
         // ⚠ A hard beater is a short contact — 0.4 ms — and a soft one is 6.
         let contact = (6.0 - hardness * 5.6) / 1_000.0 * self.sample_rate;
+        self.prime();
         self.colour.set(
             Band::band_pass(
                 if model == SKIN_CLAP { 1_400.0 } else { 3_500.0 },
@@ -385,6 +453,8 @@ impl StockDevice for Skin {
                             for (slot, offset) in self.claps.iter_mut().zip(CLAP_OFFSETS) {
                                 *slot = offset / 1_000.0 * self.sample_rate;
                             }
+                            // ⛔ Kept for the bursts — see below.
+                            self.clap_force = force;
                             self.noise.strike(force, 0.02, self.sample_rate);
                         } else {
                             self.beater.strike(force, contact);
@@ -409,15 +479,8 @@ impl StockDevice for Skin {
                         self.noise.reset();
                         self.claps = [-1.0; CLAP_BURSTS];
                     }
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -427,7 +490,8 @@ impl StockDevice for Skin {
             }
 
             // ⛔ **The bend retunes the object while it rings.** The modes keep
-            // their state, so the drum bends rather than restarting.
+            // their state, so the drum bends rather than restarting. ⚠ Only the
+            // frequencies are re-solved per sample — see `Skin::prime`.
             let bent = self.bend.process();
             if bend_st.abs() > 1e-6 {
                 self.build(bent);
@@ -446,7 +510,12 @@ impl StockDevice for Skin {
                     }
                 }
                 if struck {
-                    self.noise.strike(0.9, 0.09, self.sample_rate);
+                    // ⛔ **CRD18: at the strike's own force.** Every burst
+                    // struck at a fixed 0.9 — and the first lands on the strike
+                    // itself, overwriting the velocity it had just set — so a
+                    // clap played softly was exactly as loud as one played hard.
+                    self.noise
+                        .strike(0.9 * self.clap_force, 0.09, self.sample_rate);
                 }
                 voice = self.colour.process(self.dice.bipolar()) * self.noise.process();
             } else {
@@ -470,7 +539,13 @@ impl StockDevice for Skin {
             } else {
                 voice
             };
-            let out = self.blocker.process(shaped) * output;
+            // ⛔⛔ **SD13: THE OUTPUT GLIDES PER SAMPLE, IN SECONDS.** It was a
+            // time constant of four BLOCKS, stepped once a block — so a saved
+            // Level came back gliding from the default over 40 ms at 480
+            // frames and 4 samples at one, and the drum depended on the host's
+            // block size (`tests/instruments_hold_their_shape.rs`). ⚠ `settle`
+            // puts it where its control is after a build.
+            let out = self.blocker.process(shaped) * self.output.advance();
             left[index] = out;
             right[index] = out;
         }
@@ -541,8 +616,20 @@ pub(crate) struct Bronze {
     tilt: Svf,
     /// The noise generator.
     dice: rng::Stream,
-    /// Where the pedal was last block, so a move can be heard.
+    /// ⛔ **Where the pedal IS**, `0.0 ..= 1.0` — ramping toward the control
+    /// at the Closure rate.
+    ///
+    /// ⚠ **Handed to `build`, never written into the control.** The ramp used
+    /// to be stored into `Pedal Depth` itself and read back out through it —
+    /// ×100 then ÷100 every sample, a round trip that walks the control by an
+    /// ulp at a time, and a block start that read the TARGET mid-ramp.
     pedal: f64,
+    /// ⛔ **The coupling's current pull**, held between rebuilds and across
+    /// blocks — see `Bronze::process`.
+    detune: f64,
+    /// ⛔ **Frames since the device started**, so the coupling rebuild falls
+    /// every 64 frames of the SESSION rather than of each block.
+    clock: u64,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -564,14 +651,18 @@ impl Bronze {
             tilt: Svf::default(),
             dice: rng::stream(0, "drum/bronze"),
             pedal: 0.0,
-            output: Smoothed::new(1.0, 4.0),
+            detune: 0.0,
+            clock: 0,
+            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
             modes: [Mode::default(); MAX_MODES],
         }
     }
 
-    /// ⛔ **The plate the controls describe.** `detune` is the coupling's pull.
-    fn build(&mut self, detune: f64) {
+    /// ⛔ **The plate the controls describe.** `detune` is the coupling's pull,
+    /// `pedal` where the pedal is — see `Bronze::pedal`.
+    fn build(&mut self, detune: f64, pedal: f64) {
         let size_cm = self.params.get(bronze::SIZE);
         let spread = self.params.get(bronze::SPREAD) / 100.0;
         let (brightness, decay_scale) = ALLOYS
@@ -580,7 +671,6 @@ impl Bronze {
             .unwrap_or((1.0, 1.0));
         let decay = self.params.get(bronze::DECAY) * decay_scale;
         let strike = self.params.get(bronze::STRIKE) / 100.0;
-        let pedal = self.params.get(bronze::PEDAL) / 100.0;
         let model = self.params.index_at(bronze::MODEL);
 
         // ⛔ **A bigger plate is lower.** The fundamental of a free plate goes as
@@ -617,9 +707,15 @@ impl StockDevice for Bronze {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.shimmer = OnePole::from_time(0.08, sample_rate);
+        self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(bronze::LEVEL)));
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.output
+            .jump(level::from_db(self.params.get(bronze::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -642,6 +738,8 @@ impl StockDevice for Bronze {
         self.cut.reset();
         self.tilt.reset();
         self.pedal = 0.0;
+        self.detune = 0.0;
+        self.clock = 0;
         self.dice = rng::stream(0, "drum/bronze");
     }
 
@@ -660,7 +758,6 @@ impl StockDevice for Bronze {
         );
         self.output
             .set(level::from_db(self.params.get(bronze::LEVEL)));
-        let output = self.output.advance();
 
         // ⛔ **A pedal move takes the time the Closure control says**, and it is
         // real: § 2 asks for the open-to-closed move to complete within 8 ms
@@ -689,7 +786,13 @@ impl StockDevice for Bronze {
         let mut next_note = 0;
         let mut moving = (pedal - self.pedal).abs() > 1e-6;
 
-        self.build(0.0);
+        // ⛔ **At the pull the coupling had reached**, not at zero. The block
+        // used to start with `build(0.0)` — every block snapped the plate back
+        // in tune for up to 64 frames, a retune at the host's period.
+        if coupling <= 0.0 {
+            self.detune = 0.0;
+        }
+        self.build(self.detune, self.pedal);
         for index in 0..frames {
             while next_note < notes.len() && notes[next_note].frame as usize <= index {
                 let event = notes[next_note];
@@ -705,15 +808,8 @@ impl StockDevice for Bronze {
                         self.plate.reset();
                         self.wash.reset();
                     }
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -729,28 +825,34 @@ impl StockDevice for Bronze {
                     self.pedal = pedal;
                     moving = false;
                 }
-                self.params.set(bronze::PEDAL, self.pedal * 100.0);
-                self.build(0.0);
+                self.build(self.detune, self.pedal);
             }
 
             let force = self.stick.process() + self.dice.bipolar() * self.wash.process();
             let rung = self.plate.process(force);
             // ⛔ **Amplitude-dependent detune: the shimmer.** A cymbal's modes
             // push each other about as it moves, so a loud strike is sharp and
-            // settles. ⚠ Rebuilt once per block rather than per sample — see
-            // the module note on what this is and is not.
+            // settles. ⚠ Rebuilt every 64 samples rather than every sample —
+            // see the module note on what this is and is not.
+            //
+            // ⛔⛔ **Every 64 frames of the SESSION, on a clock that runs across
+            // blocks.** It was `index % 64`, counted from the top of each
+            // block: at 480 frames the plate was rebuilt at 0, 64 … 448 and
+            // then again 32 frames later at the next block's 0 — so where the
+            // retunes fell, and what the cymbal sounded like, depended on the
+            // host's period (`tests/instruments_hold_their_shape.rs`).
             let moved = self.shimmer.process(rung.abs());
-            if coupling > 0.0 && index % 64 == 0 {
-                self.build(moved * coupling * 0.02);
+            if coupling > 0.0 && self.clock.is_multiple_of(64) {
+                self.detune = moved * coupling * 0.02;
+                self.build(self.detune, self.pedal);
             }
+            self.clock = self.clock.wrapping_add(1);
 
-            let out = self.tilt.process(self.cut.process(rung)) * output;
+            // ⛔ SD13: per sample — see `Skin::process`.
+            let out = self.tilt.process(self.cut.process(rung)) * self.output.advance();
             left[index] = out;
             right[index] = out;
         }
-        // ⚠ The pedal control is left where the producer put it, not where the
-        // ramp got to.
-        self.params.set(bronze::PEDAL, pedal * 100.0);
     }
 }
 
@@ -778,7 +880,7 @@ mod sideband {
     pub(super) const LEVEL_C: usize = 7;
     /// D's.
     pub(super) const LEVEL_D: usize = 8;
-    /// How much D modulates itself.
+    /// How much A modulates itself — see `Sideband::process` for why A.
     pub(super) const FEEDBACK: usize = 9;
     /// How far the pitch sweeps.
     pub(super) const BEND: usize = 10;
@@ -862,7 +964,8 @@ impl Sideband {
             oversampler: Oversampler::new(SIDEBAND_OVERSAMPLE, 1),
             scratch: Vec::new(),
             note: 60.0,
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -882,9 +985,15 @@ impl StockDevice for Sideband {
         self.sample_rate = sample_rate;
         self.oversampler = Oversampler::new(SIDEBAND_OVERSAMPLE, max_block.max(1));
         self.scratch = vec![0.0; max_block.max(1)];
+        self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(sideband::LEVEL)));
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.output
+            .jump(level::from_db(self.params.get(sideband::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -896,8 +1005,12 @@ impl StockDevice for Sideband {
     }
 
     fn latency_samples(&self) -> u32 {
+        // ⛔ **The way DOWN only.** The voice is synthesised at the high rate
+        // rather than sent up to it, so the interpolators are never in its path
+        // — the decimators' group delay is all of its lateness.
+        // `tests/instruments_play_what_they_are_told.rs` measures it.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let samples = self.oversampler.latency_samples().round().max(0.0) as u32;
+        let samples = self.oversampler.kernel_latency_samples().round().max(0.0) as u32;
         samples
     }
 
@@ -940,8 +1053,30 @@ impl StockDevice for Sideband {
         let bend_time = self.params.get(sideband::BEND_TIME) / 1_000.0;
         self.output
             .set(level::from_db(self.params.get(sideband::LEVEL)));
-        let output = self.output.advance();
-        let attack_step = 1.0 / (attack_s * self.sample_rate).max(1.0);
+
+        // ⛔⛔ **SYNTHESISED AT THE OVERSAMPLED RATE — SD11, EXTENSIONS.**
+        //
+        // ▶ **The oversampler did nothing useful.** The operators ran at the
+        // SESSION rate and the finished block was then sent up and straight
+        // back down: every sideband above Nyquist had already folded before
+        // the filters saw it, and all they added was 48 samples of delay. FM
+        // at a 7:1 ratio and full index is mostly sidebands above Nyquist; § 2
+        // holds them 72 dB below the carrier, and only synthesising them at a
+        // rate that can carry them and THEN decimating does that.
+        //
+        // ⚠ Everything that moves per sample — the envelopes, the attack, the
+        // phases — is solved for the high rate, so every time the panel states
+        // is the time it gets.
+        let factor = self.oversampler.factor().max(1);
+        #[allow(clippy::cast_precision_loss)]
+        let rate = self.sample_rate * factor as f64;
+        let attack_step = 1.0 / (attack_s * rate).max(1.0);
+        // ⚠ White noise at the high rate keeps only 1/factor of its power
+        // through the decimators; √factor puts the bed back where the panel's
+        // Noise control says it is.
+        #[allow(clippy::cast_precision_loss)]
+        let noise = noise * (factor as f64).sqrt();
+        let voices = f64::from(heard.count_ones()).max(1.0);
 
         let frames = block.frames();
         // ⛔⛔ **THE SLICE, NOT A COPY OF IT.**
@@ -959,95 +1094,108 @@ impl StockDevice for Sideband {
         // chord; see `no_stock_device_allocates_while_it_is_processing`.
         let notes: &[TimedNote] = block.notes;
         let taken = frames.min(self.scratch.len());
-        for sample in &mut self.scratch[..taken] {
+        let Self {
+            phase,
+            last,
+            envelope,
+            attack,
+            bend,
+            dice,
+            oversampler,
+            scratch,
+            note: sounding,
+            ..
+        } = self;
+        for sample in &mut scratch[..taken] {
             *sample = 0.0;
         }
 
         let mut next_note = 0;
-        for index in 0..taken {
-            while next_note < notes.len() && notes[next_note].frame as usize <= index {
-                let event = notes[next_note];
-                next_note += 1;
-                match event.message {
-                    NoteMessage::On { note, velocity } => {
-                        self.note = f64::from(note);
-                        self.envelope.strike(
-                            f64::from(velocity),
-                            decay_s.max(0.005),
-                            self.sample_rate,
-                        );
-                        self.bend
-                            .strike(bend_st, bend_time.max(0.001), self.sample_rate);
-                        self.attack = 0.0;
-                        // ⛔ **The phases go back to zero on every strike**, so
-                        // the same note renders the same hit. A free-running FM
-                        // percussion voice sounds different every time for a
-                        // reason nobody set.
-                        self.phase = [0.0; OPERATORS];
-                        self.last = [0.0; OPERATORS];
+        let _ = oversampler.run(&mut scratch[..taken], |up| {
+            for (index, sample) in up.iter_mut().enumerate() {
+                // ⚠ **Notes at their own BASE frame**, on the first of its
+                // high-rate samples — the same frame they were given.
+                if index % factor == 0 {
+                    let frame = index / factor;
+                    while next_note < notes.len() && notes[next_note].frame as usize <= frame {
+                        let event = notes[next_note];
+                        next_note += 1;
+                        match event.message {
+                            NoteMessage::On { note, velocity } => {
+                                *sounding = f64::from(note);
+                                envelope.strike(f64::from(velocity), decay_s.max(0.005), rate);
+                                bend.strike(bend_st, bend_time.max(0.001), rate);
+                                *attack = 0.0;
+                                // ⛔ **The phases go back to zero on every
+                                // strike**, so the same note renders the same
+                                // hit. A free-running FM percussion voice
+                                // sounds different every time for a reason
+                                // nobody set.
+                                *phase = [0.0; OPERATORS];
+                                *last = [0.0; OPERATORS];
+                            }
+                            NoteMessage::Off { .. } => {}
+                            NoteMessage::AllOff => envelope.reset(),
+                            // ⛔ **MPE expression is not a note event**, and it
+                            // is listed rather than `_` — see
+                            // `NoteMessage::is_expression`.
+                            // ⚠ **Ignored.** This engine has no per-note
+                            // expression input; what matters is only that it
+                            // does not mistake one for a note.
+                            NoteMessage::Pressure { .. }
+                            | NoteMessage::Timbre { .. }
+                            | NoteMessage::Bend { .. } => {}
+                        }
                     }
-                    NoteMessage::Off { .. } => {}
-                    NoteMessage::AllOff => {
-                        self.envelope.reset();
-                    }
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
-                    // ⚠ **Ignored.** This engine has no per-note expression input; what
-                    // matters is only that it does not mistake one for a note.
-                    NoteMessage::Pressure { .. }
-                    | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {}
                 }
-            }
 
-            self.attack = (self.attack + attack_step).min(1.0);
-            let amplitude = self.envelope.process() * self.attack;
-            let base = Self::hertz(self.note + self.bend.process());
+                *attack = (*attack + attack_step).min(1.0);
+                let amplitude = envelope.process() * *attack;
+                let base = Self::hertz(*sounding + bend.process());
 
-            let mut voice = 0.0;
-            for op in 0..OPERATORS {
-                let modulator = routing[op];
-                let modulation = if modulator >= OPERATORS {
-                    if op == OPERATORS - 1 {
-                        // ⚠ The last operator is the one that feeds itself, and
-                        // through one sample of delay — which is what makes it
+                let mut voice = 0.0;
+                for op in 0..OPERATORS {
+                    let modulator = routing[op];
+                    let modulation = if modulator < OPERATORS {
+                        last[modulator]
+                    } else if op == 0 {
+                        // ⛔⛔ **FEEDBACK IS OPERATOR A's — CRD18.** It was
+                        // D's, and only when D had no modulator: in five of the
+                        // eight algorithms — the default among them — C or B
+                        // drives D, so the Feedback knob turned and changed
+                        // nothing. A is the one operator no algorithm
+                        // modulates, so its loop is live in all eight. ⚠
+                        // Through one sample of delay, which is what makes it
                         // stable at all.
-                        self.last[op] * feedback
+                        last[0] * feedback
                     } else {
                         0.0
+                    };
+                    let step = base * ratios[op] / rate;
+                    phase[op] = (phase[op] + step).fract();
+                    let angle = core::f64::consts::TAU * (phase[op] + modulation);
+                    last[op] = angle.sin() * levels[op];
+                    if heard & (1 << op) != 0 {
+                        voice += last[op];
                     }
-                } else {
-                    self.last[modulator]
-                };
-                let step = base * ratios[op] / self.sample_rate;
-                self.phase[op] = (self.phase[op] + step).fract();
-                let angle = core::f64::consts::TAU * (self.phase[op] + modulation);
-                self.last[op] = angle.sin() * levels[op];
-                if heard & (1 << op) != 0 {
-                    voice += self.last[op];
                 }
+                *sample = dice.bipolar().mul_add(noise, voice / voices) * amplitude;
             }
-            #[allow(clippy::cast_precision_loss)]
-            let voices = f64::from(heard.count_ones()).max(1.0);
-            self.scratch[index] = (voice / voices + self.dice.bipolar() * noise) * amplitude;
-        }
-
-        // ⛔ **Oversampled, because FM at a 7:1 ratio and full index is mostly
-        // sidebands above Nyquist.** § 2 holds them 72 dB below the carrier.
-        let _ = self.oversampler.run(&mut self.scratch[..taken], |_| {});
+        });
 
         let [left, right] = &mut block.lanes;
         for index in 0..taken {
-            let out = self.scratch[index] * output;
+            // ⛔ SD13: per sample — see `Skin::process`.
+            let out = self.scratch[index] * self.output.advance();
             left[index] = out;
             right[index] = out;
+        }
+        // ⚠ A block longer than `prepare` promised is silence past what was
+        // rendered, never whatever the buffer held.
+        for lane in [left, right] {
+            for sample in lane.iter_mut().skip(taken) {
+                *sample = 0.0;
+            }
         }
     }
 }
@@ -1338,15 +1486,36 @@ mod tests {
         // self-modulating operator at unity is a noise generator that never
         // comes back, and a control that could reach it is one that can break a
         // session.
-        let mut sideband = device("sideband");
-        sideband.set_param(sideband::FEEDBACK, 95.0);
-        sideband.set_param(sideband::LEVEL_D, 0.0);
-        sideband.set_param(sideband::DECAY, 8_000.0);
-        sideband.set_param(sideband::LEVEL, 0.0);
-        let out = strike(sideband.as_mut(), 60, 480_000);
-        let peak = out.iter().fold(0.0_f64, |worst, s| worst.max(s.abs()));
-        assert!(peak.is_finite(), "the loop produced something infinite");
-        assert!(peak < 4.0, "ten seconds of full feedback reached {peak}");
+        //
+        // ⛔ **CRD18: this used to run at the default algorithm only — where
+        // the loop was switched off.** Feedback was D's and only live when D
+        // had no modulator, which in algorithm 1 it does; so this proved a
+        // loop that was not running was stable. It is A's now and live in all
+        // eight, so all eight are held to it — and
+        // `sidebands_feedback_moves_every_algorithm` proves the knob moves each.
+        for algorithm in 0..ALGORITHMS.len() {
+            let mut sideband = device("sideband");
+            #[allow(clippy::cast_precision_loss)]
+            sideband.set_param(sideband::ALGORITHM, algorithm as f64);
+            sideband.set_param(sideband::FEEDBACK, 95.0);
+            sideband.set_param(sideband::LEVEL_A, 0.0);
+            sideband.set_param(sideband::LEVEL_D, 0.0);
+            sideband.set_param(sideband::DECAY, 8_000.0);
+            sideband.set_param(sideband::LEVEL, 0.0);
+            let out = strike(sideband.as_mut(), 60, 480_000);
+            let peak = out.iter().fold(0.0_f64, |worst, s| worst.max(s.abs()));
+            assert!(
+                peak.is_finite(),
+                "algorithm {} produced something infinite",
+                algorithm + 1
+            );
+            assert!(
+                peak < 4.0,
+                "ten seconds of full feedback on algorithm {} reached {peak}",
+                algorithm + 1
+            );
+            assert!(peak > 1e-3, "algorithm {} made no sound", algorithm + 1);
+        }
     }
 
     #[test]

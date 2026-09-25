@@ -8,14 +8,540 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
-## [Unreleased]
+## [1.0.0-rc] — 2026-09-25
 
-**The beta's machinery** (Phase 11) is at the top, then **faces, voices, turns
+**The release-candidate review of 24–25 September 2026** is at the top: one
+new feature, the defects the review found, and what now sounds different in a
+saved project. Below it come the 19 September fixes, then **the beta's
+machinery** (Phase 11), then **faces, voices, turns
 and credits** (Phase 9.5), then **the room**
 (Phase 9), then **the writing tools** (Phase 8),
 **Wavelyne's own devices** (Phase 7), **plugin hosting**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
+
+### Added — a hardware MIDI keyboard plays and records
+
+⛔⛔ **Nothing in Wavelyne had ever opened a MIDI port.** The driver code was
+built and tested and nothing called it, while the README, the roadmap and the
+first-run story all said *"play the MIDI keyboard → sound"* and Settings ▸ MIDI
+said the feature was not there yet. It is there now.
+
+- **Settings ▸ MIDI lists your inputs. Pick one** and it plays the armed track
+  exactly as the on-screen keyboard does, and records into takes the same way.
+  A dot lights when notes arrive, and the section says so when no track is
+  armed.
+- **What it carries:** notes with their velocity, the sustain pedal, and the
+  panic messages (*All Notes Off* and *All Sound Off*), so a keyboard's panic
+  button stops everything.
+- ⚠ **The pedal is held by Wavelyne, not by the instrument.** No instrument
+  here reads a pedal, so Wavelyne holds the note-offs until the pedal lifts.
+  It works the same on every instrument, and a recorded take keeps each note
+  for as long as it was heard, not only as long as the key was down.
+- ⛔ **Not carried yet, and not faked:** pitch bend, the mod wheel and other
+  controllers, channel pressure, polyphonic aftertouch and program change. The
+  instruments can take bend and pressure; the live path from a keyboard to them
+  cannot yet. Pitch bend, the mod wheel and pressure are to follow after 1.0.
+- **Unplug it mid-note and the note stops.** The MIDI library reports no
+  plug or unplug events, so Wavelyne checks once a second while a port is
+  chosen: a keyboard that has gone releases every note it was holding and the
+  section says *not plugged in*. Plug it back in and it reconnects by name.
+- **The choice is remembered** in `midi.json`, beside `audio.json`, and the
+  port is reopened at startup before the window appears. Started with the
+  keyboard unplugged, Wavelyne opens normally and says so.
+- **A port another application is holding says so**, *could not be opened*,
+  with the driver's own reason, and connects once the port is free.
+- ⚠ **Known limit:** an unplug and replug inside the same one-second check can
+  leave the port showing *connected* while nothing sounds. Choosing the port
+  again fixes it.
+
+**Two on-screen keyboard defects, fixed on the way** because both kinds of
+keyboard now share one path:
+
+- **Arming another track while holding a key sent the release to the new
+  track**, so the note on the old one sounded until Wavelyne was restarted. A
+  note is now released on the track it was played on.
+- ***All notes off* emptied the whole note queue**, throwing away the other
+  keyboard's pending releases with it.
+
+### Fixed — the release-candidate review
+
+▶ **`/simplify`, `/code-review` and `/security-review` over the whole tree once
+more, then about a dozen fix passes.** Hundreds of defects were fixed, each with a
+test that was watched failing first wherever the tooling allowed. The worst are
+first. *Changed*, further down, lists what now sounds or behaves differently in
+a project you already have.
+
+**The worst of it**
+
+- ⛔⛔ **In the application you install, arrangement clips, MIDI clips and
+  automation never reached the engine, and had not since 27 August.**
+  `main.rs` called Tauri's `Builder::setup` twice, and a second call
+  **replaces** the first rather than adding to it. The first one started the
+  playback worker, the Masking Radar and the loudness meter, so none of the
+  three ran. Every test passed, because no test ran the builder. There is
+  one setup now, and a gate (`the_builder_has_one_setup.rs`) refuses a second.
+- ⛔⛔ **Every export played only the notes at the very start of the song.** The
+  offline render never moved its own transport. A companion-folder export
+  carried the notes at the first tick with no note-offs, its volume automation
+  frozen and its tempo-synced devices running at 120. Exports now play the
+  whole song with its tempo map and its volume automation, and audio clips no
+  longer run dry part-way through.
+- ⛔⛔ **Reopening a project left every VST 3 and CLAP plugin silent, and a
+  plugin's own settings were never saved at all.** Hosted plugins were loaded
+  only when you added one or opened its window. They now load after every
+  open, undo, redo, chain-preset load and peer update. Each plugin's state is
+  captured before every save and restored when the project opens.
+- ⛔ **Effects restarted fifty times a second while the transport rolled.** The
+  playback worker rebuilt the whole render plan every 20 ms whether or not
+  anything had changed, and every rebuild reset every stock device. Reverb
+  tails were cut, compressors started over, held voices dropped, and each
+  device glided back from its default settings. Now a plan is rebuilt only when
+  something in it changed, and a rebuild carries the running devices across
+  instead of replacing them.
+- ⛔ **The loop region never looped.** The ruler drew it and the project saved
+  it, but nothing told the transport. Playback now wraps at the loop end, and
+  clip audio no longer runs past the loop end and then plays late.
+- ⛔ **Undo, redo, opening a project and a peer's edit did not redraw the other
+  windows.** The piano roll, the audio editor, an open device panel and every
+  detached window went on showing the state from before, and a second trim
+  worked out from a stale view could overwrite the first. Every change now moves
+  one counter that every window listens to.
+- ⛔ **After File ▸ Open, the crash-recovery offer never appeared, and the next
+  Save deleted the journal it would have offered.** It is now offered whenever
+  a project opens, and Save keeps the journal until you answer.
+- ⛔ **The security holes**, next.
+
+**Security**
+
+- **A peer's live edit could name a file on your machine**, which Wavelyne
+  would then open. Snapshots from a peer were cleaned on the way in; single
+  edits were not. Every inbound edit now has its file paths and plugin state
+  stripped, exactly as outgoing ones always did.
+- **A network path in a project file or in a peer's edit could leak your
+  Windows login hash** when you hosted a room or read a take, because Windows
+  signs in to a network share on its own. Every reader now checks that a path
+  is a file on a local drive **before** any filesystem call, and refuses network
+  shares and device paths outright.
+- **A room member could take over another member's identity** by relaying a
+  connection offer in their name, and with it their credits, the tracks handed
+  to them and their Kumite bars. It is refused in the page and again in the room
+  process.
+- **An opened project, or a peer's snapshot, reached the audio thread
+  unchecked.** An automation value of 1000 was +60 dB, and a gain of 1000 dB
+  became infinity. Both are now validated when they arrive. Damage that cannot
+  be repaired is refused, out-of-range numbers are clamped, and you are told
+  what was changed.
+- **Each peer now introduces itself directly** when a link opens, which is what
+  lets a battle seat everybody. That introduction binds the link once, never
+  renames it, and cannot claim somebody another link already speaks for.
+- **A pull request from a fork no longer runs on the self-hosted Windows build
+  machine**, which holds the updater's signing key.
+
+**Playback and the engine**
+
+- **Stuck notes on Stop, on a jump of the playhead and at the loop wrap.** All
+  notes are released at each of those now, and a drum lane muted while a note
+  was sounding no longer leaves it held.
+- **A note device's own delay was not compensated**, so a part through Tread
+  played late by exactly that delay.
+- **The playhead drifted from the audio through a tempo ramp**, which was
+  computed one segment late. A short locate moved the playhead and left the
+  audio where it was.
+- **Repitched clips clicked** where the file was read in chunks. **Reversed
+  clips stuttered** past the end of their file. A fade-out was measured wrongly
+  across a tempo change. A trim before bar 1, or on a repitched clip, read the
+  wrong part of the file, and the tail of a split read from the head of the take.
+- **A reused mixer slot played the previous track's leftovers.**
+- **Meters and loudness read the left channel only.** A track panned hard right
+  showed nothing, and the loudness figures ignored the right side. Both sides
+  are measured now.
+- **Denormal numbers are now flushed** on the threads that render, live and
+  offline, so a long decay fading towards silence can no longer spike the
+  processor. ⚠ It needed one new `unsafe` site, `denormal.rs`, reviewed and
+  approved by the owner; `SECURITY.md` lists it.
+- **A second preview could start part-way through, or not at all.**
+
+**Export**
+
+- **Muted tracks leaked into the master mix.**
+- **After a track was deleted or reordered, exported parts landed on the wrong
+  channels.**
+- **Exporting disturbed live playback.** It used the session's own audio
+  streams, so stems could carry live audio, and Play started from the wrong
+  place afterwards. An export now renders from streams of its own.
+- **The sample rate you chose was ignored.** Everything was rendered and
+  written at 48 kHz; it now renders at the chosen rate.
+- **AIFF files claimed twice their sample rate**, so other software played them
+  an octave up. AIFF-C float files now carry a complete header.
+- **24-bit FLAC was scaled and dithered wrongly.**
+- **Exported `.mid` files cut off repeated notes in other DAWs.** A note's
+  start was written before the previous note's end on the same tick.
+- ⚠ **Exports are still rendered without VST 3 and CLAP plugins.** See *Still
+  open*.
+
+**Recording**
+
+- **A 44.1 kHz input under a 48 kHz output recorded with gaps**, about 8% of the
+  take silent. The input now opens at the output's rate, or is converted.
+- **A take's latency varied** with how long the input had been open.
+- **Count-in and punch takes landed up to a buffer late**, and the block at the
+  punch-out was dropped. A MIDI punch kept notes played before the punch-in.
+- **A dropped file whose copy failed left a partial file in *Imports*.**
+- Onset detection's minimum gap between notes was one analysis step too long.
+
+**Plugins**
+
+- **Knob moves in a VST 3 plugin's own window never reached the sound**, and
+  parameter changes past 512 in one block were dropped.
+- **Undoing a device removal brings back its sound as it was.**
+- **Removing a track closes its plugin processes**, and a new or opened project
+  releases the previous one's.
+- **A crashed or hung plugin could freeze the application.** A faulted plugin
+  is now stopped before Wavelyne waits on it, and no lock is held while one
+  starts. A fault in a plugin's control connection is now reported.
+- **A plugin you located by hand was never added to the index**, and a rescan
+  undid unblocks and located plugins added while it ran.
+- **A plugin that changes its own latency** now gets a new, compensated plan.
+- **File dialogs ran on the main thread** (open, save, save as, chain presets,
+  *Locate…*, adding a plugin folder, choosing a preview folder, importing lyrics
+  and audio) and could deadlock the window. They all run off it now.
+
+**The editors**
+
+- **Dragging a note's end edge now changes its length**, and dragging its start
+  moves the start and keeps the end, as one undo step.
+- **A diagonal note drag, and a diagonal copy-drag, are each one undo step**,
+  and a `Ctrl`/`Alt` drag copies instead of moving.
+- **The automation lane under a clip that is not at bar 1 drew and wrote its
+  points at bar 1.** It now works in the clip's real place. Under a drum kit it
+  no longer follows the hidden piano roll's scroll, and *Save as Kata* and
+  *Stamp* cover the clip's own span.
+- **Silencing a span inside a quiet gain envelope swelled the audio around
+  it.** Splitting, cutting or left-trimming a clip now keeps its gain envelope
+  where the audio is.
+- **Transient markers on a split or trimmed clip showed hits the clip does not
+  play.** A trim from the audio editor keeps an earlier trim's offset, in a
+  detached editor window too. The audio editor no longer draws a stale window
+  after a zoom, or a reversed clip forwards at sample zoom.
+- **In the arrangement**, a selected clip scrolled out of view was dropped in
+  the wrong place by a move or copy, and a left trim could run past the start of
+  the audio and pull it early. A trim or fade previewed the whole selection
+  while only the grabbed clip changed; the preview now shows exactly what the
+  release does. A gesture the operating system cancelled was committed rather
+  than abandoned.
+- **The drum grid's click-and-sweep worked only in the test browser**, and a
+  right-click no longer toggles a cell.
+- **Typing a value into a knob**: 6 dB now means 6 dB, not full travel, and 50 in
+  a pan box no longer means R100.
+- **The on-screen keyboard and a shortcut on the same letter both fired.**
+  Arrow keys in the browser list and on the ruler fell through to nudging the
+  arrangement.
+- **Transport ▸ Home, End, Pointer and Blade did nothing.**
+- **Tabbing out of a lyric line wiped its syllable timing.** A lyric line
+  dropped exactly on another line's start is no longer refused.
+- **The Pattern Rack** refreshes after undo, redo and a peer's edit, and the
+  pattern chooser opens on the current pattern.
+- **Arabic**: the scrollbar, the splitter, the lyric lane and the session card
+  were mirrored wrongly.
+- **Every sentence with a number in it has plural forms** in all eighteen
+  languages.
+- **Smaller ones:** the `.mid` preview's playhead ran at double speed; a dropped
+  `.mid` whose first note is at zero landed one tick late; a CC-lane sweep
+  zig-zagged; a zero-length fade handle could not be grabbed; a track-height drag
+  stayed misaligned after a refusal; 32-bit integer WAVs, and 24-bit audio in a
+  32-bit container, drew and played as full-scale noise.
+
+**Devices and instruments**
+
+- **Turning a knob on a factory instrument (Cello, Sub Bass and the rest)
+  turned it into a default Wavetable synth**, and undo did not bring it back.
+  Factory instruments now open a panel, show their sound-knob row, and copy a
+  recipe that names them.
+- **Chamber and Vault were unstable at their default settings.** Their Low
+  Decay control could make the reverb grow without limit. *Freeze* now neither
+  fades nor grows.
+- **The Quench de-esser was always working**, not only on the esses.
+- **Relay's repeats drifted later with every echo**, Sparks clicked at its
+  defaults, Gild clicked between blocks, and Ceiling set one gain per block.
+  The shared oversampler glitched at block boundaries at the default buffer
+  size, which touched every drive, amp and saturator.
+- **Feedback could run away** in Shoal and Relay and latch the track into
+  silence.
+- **Controls that did nothing now do something:** Guard's Grid Bias, Vault's
+  Diffusion, Coil's Tension across its whole range, Foil's Driver Position,
+  Wear's Medium and Ceiling's Oversample.
+- **Also corrected:** Lantern's Halve and Flush, Rein at a zero or moving echo
+  time, Comb through zero, Strand's threshold, and the dry signal in Cleave and
+  Strand, which was not delayed to match the processed one.
+- **No more stuck notes** from Scatter, Turn, Hone, Stack, Approach, Hold,
+  Tread, Runner or Revoice, and note devices now play the same whatever the
+  audio buffer size.
+- **Hammer** sounds at Hold 0 and no longer doubles in level on a retrigger; **a
+  stolen sampler voice fades** instead of clicking; Skin's clap follows
+  velocity; Sideband's Feedback works on all eight algorithms; Armory no longer
+  crashes above note 127. Every instrument's glides are now smooth whatever the
+  buffer size.
+- **The curves on the device cards** were measured while the device was still
+  gliding, so they were wrong.
+
+**Rooms and sessions**
+
+- **A Kumite battle existed only on the machine that pressed Start.** Peers'
+  clips in their own bars were dropped without a word, and the turn order could
+  differ between machines. A battle is part of the project now, started and
+  stopped by the host, and the same on every machine.
+- **Takes:** a take you already hold no longer counts against the host; takes
+  arriving together are no longer lost; a transfer no longer causes dropouts;
+  a half-written take file is removed.
+- **Every message on a link this machine had offered was handled twice.**
+- **The microphone could stay live while its button said it was off**, after
+  another capture was stopped. Push-to-talk also fired while you typed in a
+  text field.
+- **Session Rewind** froze the application while it replayed. *Undo to here*
+  undid one step and now undoes to the point; *Return to now* restores the live
+  arrangement; a branch that fails says so.
+- **The Split Sheet** names your own row, refreshes when another peer joins,
+  and no longer credits a template's scaffolding to anybody.
+- **Edits that could break a session:** a whole track-order write could drop
+  tracks; deleting a track or a clip left pattern rows pointing at nothing, so
+  every later rack gesture on that pattern was refused; a take still used on
+  another track could be deleted; two machines could disagree for good when one
+  edited a whole track while the other edited something inside it; a clip moved
+  onto a track somebody else holds was checked against the wrong track.
+- **An edit made just after saving did not mark the project unsaved**, and a
+  quick edit could merge into an undo or redo.
+- **Parts of a file written by a newer Wavelyne now survive a save.**
+- **Rejoining a room** no longer appends to the last session's journal.
+- A timelapse of a session started from a template no longer opens with a
+  bogus *Room opened* chapter; the connection check no longer reports a
+  symmetric NAT that is not there; a fifth peer can no longer join.
+
+**Windows and settings**
+
+- **Detached windows overwrote each other's settings.** Settings are now written
+  one key at a time, under one lock, and every window rereads them.
+- **Quitting while minimised lost the window's position and size.**
+- **Two crash reports written at the same moment overwrote each other.**
+- **The recovery journal is flushed when Wavelyne quits**, when you stop, and
+  when a take lands.
+- *Yes, check at startup* on the first-run question was silently refused, and a
+  failed update install vanished without a word.
+- Binding `Space` in Settings ▸ Shortcuts stole Play; an error screen replaced
+  the title bar so the window could not be closed; a window could stay
+  unscaled after a drag interrupted mid-way.
+
+**The updater and release tooling**
+
+- **Windows would have had no update manifest at all.** The release script
+  looked for installer names Tauri 2 does not produce.
+- **`1.0.0` would have matched the `1.0.0-rc` installers**, so the final
+  release's manifest could have pointed at the release candidate for ever.
+- **A release-candidate tag could not build its installer**, because MSI
+  refuses a pre-release version. A pre-release now builds NSIS only.
+- **Release notes were cut out by a prefix match**, so `1.0.0` would have taken
+  the release candidate's notes, and missing notes only warned. It is now
+  exactly this version's section, and a miss fails the release.
+- **Gates that could not fail, or ran nowhere:** CI's parity check lacked its
+  WebAssembly target; the download check failed every Windows-only release;
+  end-to-end tests in two files could not fail; running the end-to-end tests
+  rewrote the docs screenshots; the published changelog page carried duplicate
+  section ids. A new gate refuses control characters in the changelog and the
+  docs.
+
+**Found by reviewing the fixes themselves**
+
+⚠ Every fix above was reviewed again after it landed. Those reviews found real
+regressions in the fixes, and several older defects the first pass had missed.
+All of them are fixed here.
+
+- ⛔⛔ **After a track was removed or a project was opened, the on-screen
+  keyboard, a MIDI keyboard and the piano roll's note preview played the wrong
+  track or nothing at all, and recording captured nothing.** Live notes were
+  addressed by a channel's id while the engine reads them by its position, and
+  the two agree only until the first track is removed. Notes now find their
+  track by position, re-read after every change, and a key held while a track
+  is removed is released on its own track.
+- ⛔ **With the loop on, the MIDI notes at the loop start were dropped on every
+  repeat after the first.** Audio clips were fine. Note scheduling now knows
+  the loop.
+- ⛔ **Room edits that touched several things at once could land differently on
+  different machines, for good and silently** (moving two clips while someone
+  recoloured one, or deleting a track while someone edited its pattern). Each
+  edit inside an operation is now resolved on its own, and a new gate replays
+  three machines through every arrival order.
+- ⛔ **A peer could take over your `Ctrl+Z`** by reusing the id of your last
+  edit. An id already held by somebody else is now refused, and it costs them.
+- ⛔ **Saving could crash a plugin whose settings were larger than about 19 MB,
+  and every save stored another full copy of the track in the project file**,
+  so files grew without limit. Plugin settings now travel as bytes and are kept
+  once in the saved file: never in the undo history, never in the room.
+- **Plugins:**
+  - A plugin that refuses its saved settings no longer has its defaults saved
+    over yours.
+  - Latency a plugin reports no longer marks a project changed, adds an undo
+    step, or wipes a collaborator's plugin settings.
+  - A plugin that is slow once is no longer treated as crashed, and one that
+    answers instantly is no longer mistaken for a stalled one and reloaded.
+  - Undo and redo bring plugins back with the settings they had, including
+    when a collaborator deleted the track and undid it, and when the plugin
+    was missing at the time.
+  - VST 3 preset changes that move more than 128 parameters all reach the
+    sound, and a plugin is no longer restarted every block. A VST 3 restart no
+    longer throws away the other changes the plugin announced during it.
+  - Plugins follow the audio device's sample rate.
+  - File dialogs belong to the main window and open one at a time. Save As
+    refuses if the project was edited or replaced while the dialog was up, and
+    Open is no longer refused because a collaborator edited meanwhile.
+- **Playback and recording:**
+  - Unplugging and resuming the audio device, or changing tempo while playing,
+    no longer leaves the audio out of step with the playhead.
+  - Tracks compensated for a plugin's latency no longer drop out whenever the
+    mix is rebuilt or the loop wraps.
+  - Keys you are holding are no longer cut when the loop wraps or the playhead
+    moves.
+  - Notes played during the count-in no longer pile onto the take's first
+    beat. A note played just ahead of the downbeat (within a block or 30 ms)
+    is kept and lands on it.
+  - A slightly late input callback no longer leaves gaps in a recording, and
+    input monitoring no longer drops out for a few milliseconds whenever the
+    input backlog is trimmed.
+  - Notes with a Chance setting no longer repeat the same pattern after you
+    move the playhead as the next loop pass would have.
+  - Multichannel interfaces no longer swap inputs after an overflow.
+  - High sample-rate inputs no longer alias into a lower-rate session.
+- **Export:**
+  - MP3 above 48 kHz failed after the whole song had rendered. MP3 is now
+    written at 48 kHz, and Settings ▸ Export says so.
+  - An export that is refused now tells you why under the File menu; it used
+    to fail in silence.
+  - A look-ahead device no longer makes an export start late and lose its end.
+  - MIDI in an export no longer drifts early after a tempo change or ramp.
+  - **The Dither switch was ignored:** every 16- and 24-bit export was dithered
+    even with it off. It is honoured now, and stems carry independent dither.
+  - Files dragged in from a temporary folder no longer leave copies in Imports.
+  - The Loudness panel no longer calls every figure "incomplete" at 88.2 kHz
+    and above.
+- **Rooms and sessions:**
+  - Anybody can end a Kumite battle, including one whose host left, and a
+    battle is never saved into the project file; two Starts at once resolve to
+    one battle.
+  - Joining a room on a project you also have on disk no longer deletes that
+    project's crash recovery.
+  - "Undo to here" in a room sends every undo to the other producers, and takes
+    back changes you redid after that moment.
+  - A take cut off by a crash lands the next time it is sent.
+  - Crash recovery keeps a collaborator's fader drag your own edit interrupted.
+  - Opening a project inside a room no longer lets older peer edits overwrite
+    it; rejoining a room no longer costs you a strike.
+  - Two separate turns of one knob are two undo steps, not one.
+  - Detached windows no longer undo each other's panel sizes, shortcuts or
+    export settings.
+  - File ▸ New no longer offers to recover the session you just left.
+  - A knob you turn on a device a collaborator is dragging keeps its value on
+    every machine, and a fader or knob dragged away and back to where it
+    started reaches the room instead of costing you a strike.
+  - A track or take deleted while a collaborator recolours or fades one of its
+    clips is gone on every machine, and undoing a delete while a collaborator
+    changes the same clip brings it back on every machine.
+  - Bouncing several MIDI clips to audio at once reaches the other producers,
+    and a pattern that played two of them no longer goes on naming one.
+  - Ending a battle somebody else started no longer stops `Ctrl+Z` working,
+    and a guest leaving the room no longer ends the host's battle for everyone.
+  - A producer who rejoins keeps the edits they made while reconnecting, their
+    name and battle seat come back as soon as their old link goes, and a second
+    person claiming their identity can no longer take it over.
+  - A peer's refused edit no longer lets this machine reuse its stamp, and
+    accepting crash recovery inside a room no longer lets older peer edits
+    overwrite the recovered work.
+- **Editors:**
+  - The first knob drag on an older project's instrument (a factory Cello, say)
+    is one undo step, and in a room it no longer overwrites a collaborator's
+    edits on that track.
+  - Under the drum grid, the automation lane lines up with the steps.
+  - A lyric line dropped exactly on another line's start is placed after it,
+    and nothing else moves.
+  - WAV files whose format header names something other than plain PCM or
+    float are refused with a message instead of played as noise.
+  - A pattern row whose clip was removed shows no clip, rather than a nameless
+    one that cannot be opened.
+- **MIDI input:** keys played while a track with nowhere to play is armed are
+  refused rather than saved up and played later all at once; two identical
+  keyboards can both be chosen; Settings ▸ MIDI no longer stalls behind a slow
+  driver.
+
+### Changed — what sounds different in a saved project
+
+⚠ **A project saved before this build can sound different when you open it.**
+Each of these is a correction, and several move levels by a few decibels, so
+check a mix you care about.
+
+- **Recording ignores the loop.** While you record, the loop is off, for audio
+  and MIDI alike, and the take runs straight through past the loop end. The loop
+  still applies to playback. Before, each pass of a looped recording was
+  written back to back, and the MIDI take disagreed with the audio one.
+- **An export can be up to ten minutes long at any sample rate.** It is refused
+  up front, with a reason, if the machine does not have the memory to hold it.
+  Before this build the limit was ten minutes at 48 kHz, and exports ignored
+  the rate you chose.
+- **Ceiling's latency is 100 samples at its defaults (it was 72)**, and the
+  Oversample selector now changes it. What Ceiling declares is its look-ahead
+  plus its detector's own delay, so plugin-delay compensation lines it up.
+- **Comb:** through-zero is on by default, and the sweep centre is one Delay
+  step lower.
+- **Coil's Tension** now maps 0 to 1.92 (was 1.2) and 1 to 0.75 (was 1.0); 0.5 is
+  unchanged.
+- **Wear, Spool and Oxide:** the 6 Hz component now answers Flutter rather than
+  Wow. Wear's Vinyl and Converter media are new sounds; Tape is unchanged.
+- **Sparks:** grains are now clean Hann windows when the cloud is sparse and
+  at the defaults, so the grain shape changes even if you never touched it.
+- **Guard** opens only within its Grid Bias of a note.
+- **Vise, Weld, Parry, Peen and Guard:** the sidechain is filtered before it is
+  measured, so the effective thresholds move by several decibels.
+- **Quench** de-esses by different amounts.
+- **Edge:** Attack and Release are now four times slower, as labelled.
+- **Triode, Rasp, Shear and Fold:** bass and sag change at high oversampling.
+  **Furnace:** the sag timing changes.
+- **Chamber, Foil, Coil, Vault and Baffle:** the reverb's output taps change,
+  so level and stereo image move. **Vault**'s late field now starts at the
+  pre-delay, and its diffusers are shorter.
+- **Shoal** has less feedback when Voices is above 1. **Rein**'s drive now fades in
+  with its amount.
+- **Relay's** repeats land on time, and only the echoes going round again pass
+  through its new feedback limiter, so a hot input is not saturated. **Spool's**
+  extra heads repeat at the times they are set to.
+- **Sideband** now oversamples four times for real and declares 24 samples of
+  latency. **Hammer** no longer doubles in level on a retrigger, and **Skin**'s
+  clap follows velocity.
+- **Integrated LUFS** readings change: the gating now uses 400 ms blocks with 75%
+  overlap, as the standard says.
+- **Exports are no longer dithered unless Dither is on.** The switch was
+  ignored before, so a 16- or 24-bit export made with an earlier build carried
+  dither you did not ask for.
+- **Recording and input monitoring are about 5 ms later** at a 10 ms audio
+  period. The input now keeps a small margin so a slightly late callback cannot
+  leave a gap in a take; the latency is constant.
+
+### Still open
+
+- ⚠ **Exports are rendered without VST 3 and CLAP plugins** (TASK-098). The
+  README in every export folder says so. Fixing it needs an offline render to
+  get a plugin instance of its own, which is a design decision rather than a
+  defect.
+- ⚠ **A MIDI keyboard's pitch bend, mod wheel and pressure** are not carried
+  yet. Notes, velocity and the sustain pedal are. A hardware note sounds at the
+  start of the audio block that receives it, and recorded takes are not yet
+  compensated for input and output latency.
+- ⚠ **Plugin settings are stored in the project file as a list of numbers**,
+  about three and a half times their size, and crash recovery restores them as
+  they were at the last save.
+- ⚠ **Four rare races in a room can still leave machines different:** a clip
+  placed on a track at the same instant a collaborator deletes that track; an
+  edit made in the moment a Kumite battle opens, before its sender saw the
+  battle; a knob on an older instrument turned by one producer that reaches a
+  third machine ahead of the first knob move that prepared it; and a clip whose
+  delete is undone while a collaborator recolours it, which comes back
+  everywhere but can keep the recolour on some machines only.
 
 ### Added — a pattern can finally reach the timeline
 

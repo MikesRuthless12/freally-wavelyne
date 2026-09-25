@@ -32,7 +32,7 @@ use crate::filter::Svf;
 use crate::level;
 use crate::oversample::Oversampler;
 use crate::rng;
-use crate::sample::{read_scaled, SampleData, SampleRack};
+use crate::sample::{read_scaled_pair_wrapped, SampleData, SampleRack, Wrap};
 use crate::shaper::{Curve, Shaper};
 
 use wavelyne_synth::engine::SynthEngine;
@@ -128,11 +128,12 @@ mod crucible {
     pub(super) const ENGINE: usize = 0;
     /// Portamento.
     ///
-    /// ⚠ **There is no Bend Range control and that is on purpose.** Nothing
-    /// delivers pitch bend to a device yet — `NoteMessage` carries note-ons,
-    /// note-offs and an all-off — so a bend range knob would turn and do
-    /// nothing. That is the control-less feature Phase Gate 4 found four of,
-    /// and it arrives with the message that gives it something to scale.
+    /// ⚠ **There is no Bend Range control and that is on purpose.** Per-note
+    /// bend does reach a device now — `NoteMessage::Bend`, in semitones — but
+    /// `Crucible` ignores it: the imported engine has no per-note expression
+    /// input (see the expression arm in `process`), so a bend range knob would
+    /// turn and do nothing. That is the control-less feature Phase Gate 4
+    /// found four of, and it arrives when the engine can be bent.
     pub(super) const GLIDE: usize = 1;
     /// Output.
     pub(super) const OUTPUT: usize = 2;
@@ -159,7 +160,8 @@ impl Crucible {
             engine: SynthEngine::new(48_000.0),
             left: Vec::new(),
             right: Vec::new(),
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             loaded: usize::MAX,
             pinned: None,
             authored: Authored::default(),
@@ -318,36 +320,55 @@ impl Crucible {
         // pitch and the cutoff by different amounts, and a depth on the LFO
         // itself could not express that.
         //
-        // ⚠ **The route is found and moved, or added once.** Pushing a new one
-        // every block would grow the matrix without bound — on the audio thread,
-        // which is where this crate allocates nothing.
+        // ⚠ **The route is found and moved — never added here.** ⛔ SD15: it
+        // used to be pushed from this function, which runs in `process`: a
+        // `Vec` growing on the audio thread the first block after the knob
+        // moved. `route_pitch` adds it where the knob moves, off the thread.
         if engine == EngineKind::Wavetable {
             const MAX_LFO_DEPTH: f64 = 0.35;
             #[allow(clippy::cast_possible_truncation)]
             let amount = (pitch * MAX_LFO_DEPTH) as f32;
-            match patch
+            // ⚠ No route is nothing to move: `route_pitch` has not been asked
+            // for one, because the knob is at zero.
+            if let Some(route) = patch
                 .mod_matrix
                 .iter_mut()
                 .find(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch)
             {
-                Some(route) => {
-                    route.amount = amount;
-                    route.enabled = pitch > 0.0;
-                }
-                // ⚠ Only when the producer has actually asked for some: a patch
-                // nobody has turned the knob on keeps the matrix it shipped
-                // with, rather than gaining a route at zero that its own editor
-                // would then show.
-                None if pitch > 0.0 => {
-                    patch.mod_matrix.push(ModRoute::new(
-                        ModSource::Lfo1,
-                        ModDest::OscAPitch,
-                        amount,
-                    ));
-                }
-                None => {}
+                route.amount = amount;
+                route.enabled = pitch > 0.0;
             }
         }
+    }
+
+    /// ⛔⛔ **THE PITCH MACRO'S ROUTE, MADE WHERE THE KNOB MOVES** — SD15.
+    ///
+    /// ▶ Called from `set_param` and `prepare`, off the audio thread, so the
+    /// one `push` this device ever does is never in the callback. ⚠ Only when
+    /// the producer has actually asked for some: a patch nobody has turned the
+    /// knob on keeps the matrix it shipped with, rather than gaining a route at
+    /// zero that its own editor would then show.
+    fn route_pitch(&mut self) {
+        let pitch = self.params.get(crucible::PITCH);
+        if self.engine.patch.engine != EngineKind::Wavetable || pitch <= 0.0 {
+            return;
+        }
+        let routed = self
+            .engine
+            .patch
+            .mod_matrix
+            .iter()
+            .any(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch);
+        if !routed {
+            self.engine.patch_mut().mod_matrix.push(ModRoute::new(
+                ModSource::Lfo1,
+                ModDest::OscAPitch,
+                0.0,
+            ));
+        }
+        // ⚠ And its depth written now, so the patch agrees with the panel
+        // before the first block rather than after it.
+        self.apply_macros();
     }
 }
 
@@ -364,9 +385,11 @@ impl StockDevice for Crucible {
         self.left = vec![0.0; max_block.max(1)];
         self.right = vec![0.0; max_block.max(1)];
         self.loaded = usize::MAX;
+        self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(crucible::OUTPUT)));
         self.load_engine();
+        self.route_pitch();
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -376,6 +399,15 @@ impl StockDevice for Crucible {
         if index == crucible::ENGINE {
             self.load_engine();
         }
+        // ⛔ And the Pitch macro's route is made here — see `route_pitch`.
+        if matches!(index, crucible::ENGINE | crucible::PITCH) {
+            self.route_pitch();
+        }
+    }
+
+    fn settle(&mut self) {
+        self.output
+            .jump(level::from_db(self.params.get(crucible::OUTPUT)));
     }
 
     fn param(&self, index: usize) -> f64 {
@@ -389,7 +421,14 @@ impl StockDevice for Crucible {
     }
 
     fn reset(&mut self) {
-        self.engine.all_notes_off();
+        // ⛔ **Emptied, not released.** `reset` is "empty every buffer", and
+        // `all_notes_off` is a release — into the engine's own reverb and delay,
+        // which it never emptied, so a reset instrument went on sounding the
+        // tail of whatever it played before. ⚠ `SynthEngine::reset` rebuilds
+        // those two and so allocates: `reset` is called off the audio thread
+        // (a preset recall, an audition, a gate between settings), never by the
+        // callback.
+        self.engine.reset();
         self.left.fill(0.0);
         self.right.fill(0.0);
     }
@@ -423,25 +462,16 @@ impl StockDevice for Crucible {
         for note in block.notes {
             let at = (note.frame as usize).min(frames);
             if at > rendered {
-                let count = at - rendered;
                 self.engine
                     .process(&mut self.left[rendered..at], &mut self.right[rendered..at]);
-                let _ = count;
                 rendered = at;
             }
             match note.message {
                 NoteMessage::On { note, velocity } => self.engine.note_on(note, velocity),
                 NoteMessage::Off { note } => self.engine.note_off(note),
                 NoteMessage::AllOff => self.engine.all_notes_off(),
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
+                // ⛔ **MPE expression is not a note event**, and it is listed rather
+                // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored.** This engine has no per-note expression input; what
                 // matters is only that it does not mistake one for a note.
                 NoteMessage::Pressure { .. }
@@ -458,10 +488,20 @@ impl StockDevice for Crucible {
 
         self.output
             .set(level::from_db(self.params.get(crucible::OUTPUT)));
-        let output = self.output.advance();
         // ▶ **The engine's own stereo pair, kept as a pair.**
+        //
+        // ⛔⛔ **SD13: THE OUTPUT GLIDES PER SAMPLE, IN SECONDS.** It was the
+        // old per-block smoother — a time constant of four BLOCKS, stepped
+        // once a block here and in five other instruments, and stepped once a
+        // SAMPLE in the five samplers, where "four blocks" became four samples
+        // and a Level drag zippered. A saved Level came back gliding from the
+        // default over 40 ms at 480 frames and 4 samples at one, so every
+        // instrument's output depended on the host's block size
+        // (`tests/instruments_hold_their_shape.rs`). ⚠ And `settle` puts it
+        // where its control is after a build, so it does not glide at all.
         let [out_left, out_right] = &mut block.lanes;
         for index in 0..frames {
+            let output = self.output.advance();
             out_left[index] = f64::from(self.left[index]) * output;
             out_right[index] = f64::from(self.right[index]) * output;
         }
@@ -542,7 +582,8 @@ impl Flint {
             params: Params::new(spec),
             rack: SampleRack::new(spec.samples.len()),
             pool: sampler::Pool::new(MAX_SAMPLER_VOICES, 48_000.0),
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -622,6 +663,8 @@ impl Flint {
             },
             filter,
             choke: 0,
+            // ⚠ A melodic sampler holds until its note-off.
+            hold_s: None,
         })
     }
 }
@@ -644,6 +687,12 @@ impl StockDevice for Flint {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.pool.prepare(MAX_SAMPLER_VOICES, sample_rate);
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(flint::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(flint::LEVEL)));
     }
@@ -702,15 +751,8 @@ impl StockDevice for Flint {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -787,16 +829,6 @@ pub(crate) struct Hammer {
     oversampler: Oversampler,
     /// One block of scratch for the drive, sized at `prepare`.
     scratch: Vec<f64>,
-    /// ⛔ **The note being held, and how many frames are left of the hold.**
-    ///
-    /// ▶ **A drum envelope is attack, HOLD, decay — and `Adsr` has no hold
-    /// stage.** The first version released the voice in the same frame it
-    /// struck it, which set the release running from a level the attack had not
-    /// reached yet: the device rendered **silence**, and the retrigger gate
-    /// caught it by asserting something sounded. ⚠ Holding the note for `Hold`
-    /// frames and releasing it then gives a true plateau out of the envelope
-    /// this crate already has, rather than a second envelope type.
-    holding: Option<(u8, u64)>,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -816,8 +848,8 @@ impl Hammer {
             shaper: Shaper::new(Curve::Tanh),
             oversampler: Oversampler::new(HAMMER_OVERSAMPLE, 1),
             scratch: Vec::new(),
-            holding: None,
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -833,8 +865,13 @@ impl StockDevice for Hammer {
         self.pool.prepare(2, sample_rate);
         self.oversampler = Oversampler::new(HAMMER_OVERSAMPLE, max_block.max(1));
         self.scratch = vec![0.0; max_block.max(1)];
-        self.holding = None;
         self.shaper.reset();
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(hammer::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(hammer::LEVEL)));
     }
@@ -868,7 +905,6 @@ impl StockDevice for Hammer {
         self.pool.reset();
         self.oversampler.reset();
         self.shaper.reset();
-        self.holding = None;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -937,6 +973,14 @@ impl StockDevice for Hammer {
                                     sustain: 1.0,
                                     release_s: self.params.get(hammer::DECAY) / 1_000.0,
                                 },
+                                // ⛔⛔ **CRD8: THE HOLD IS THE VOICE'S, AND IT
+                                // STARTS WHEN THE ATTACK ENDS.** It used to be
+                                // counted here from the strike and released
+                                // BEFORE the voice rendered — at Hold zero the
+                                // release ran from a closed envelope and the
+                                // drum was silent, and a short hold cut a slow
+                                // attack off halfway up. See `Voice::hold`.
+                                hold_s: Some(self.params.get(hammer::HOLD) / 1_000.0),
                                 filter: if cutoff >= 19_900.0
                                     && self.params.index_at(hammer::FILTER_TYPE) == 1
                                 {
@@ -954,31 +998,30 @@ impl StockDevice for Hammer {
                                 },
                                 choke: 0,
                             };
-                            self.pool.note_on(&strike);
+                            // ⛔⛔ **CRD18: ONE PAD, ONE VOICE — A RETRIGGER
+                            // REPLACES THE HIT.** The second hit used to take
+                            // the pool's other voice while the first went on
+                            // sustaining under it, its release never scheduled
+                            // because the one hold counter had been handed to
+                            // the new note: two hits of a sustained sample
+                            // summed 6 dB up for as long as it lasted. Every
+                            // hit still sounding now fades out under the new
+                            // one, over the pool's steal fade.
+                            self.pool.fade_all();
                             // ⛔ **Held, then released** — a drum does not stop
-                            // when the key does, so the release is scheduled
-                            // rather than waiting for a note-off that a drum
-                            // machine never sends.
-                            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                            let hold =
-                                (self.params.get(hammer::HOLD) * self.sample_rate / 1_000.0) as u64;
-                            self.holding = Some((note, hold));
+                            // when the key does, so the voice releases itself
+                            // after its hold rather than waiting for a note-off
+                            // that a drum machine never sends.
+                            self.pool.note_on(&strike);
                         }
                     }
                     NoteMessage::Off { .. } => {}
-                    NoteMessage::AllOff => {
-                        self.pool.reset();
-                        self.holding = None;
-                    }
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **Released, not reset.** An all-off is a transport
+                    // stop; `reset` killed every voice in one sample, a click
+                    // at full level on every stop and every locate.
+                    NoteMessage::AllOff => self.pool.all_off(),
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -986,16 +1029,6 @@ impl StockDevice for Hammer {
                     | NoteMessage::Bend { .. } => {}
                 }
                 next += 1;
-            }
-            // ⚠ The hold runs down in frames, so it is the same length at every
-            // block size — a countdown per block would round to the block.
-            if let Some((note, left)) = self.holding {
-                if left == 0 {
-                    self.pool.note_off(note);
-                    self.holding = None;
-                } else {
-                    self.holding = Some((note, left - 1));
-                }
             }
             let (left, right) = self.pool.render();
             self.scratch[frame] = (left + right) * 0.5 * drive;
@@ -1076,7 +1109,8 @@ impl Bench {
             params: Params::new(spec),
             rack: SampleRack::new(spec.samples.len()),
             pool: sampler::Pool::new(PADS * VOICES_PER_PAD, 48_000.0),
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -1101,6 +1135,12 @@ impl StockDevice for Bench {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.pool.prepare(PADS * VOICES_PER_PAD, sample_rate);
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(bench::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(bench::LEVEL)));
     }
@@ -1182,6 +1222,8 @@ impl StockDevice for Bench {
                                     },
                                     filter: None,
                                     choke,
+                                    // ⚠ A pad rings to the end of its sample.
+                                    hold_s: None,
                                 };
                                 self.pool.note_on(&strike);
                             }
@@ -1191,16 +1233,10 @@ impl StockDevice for Bench {
                     // when the key comes up, and a rack that honoured the off
                     // would cut every sample short on a staccato part.
                     NoteMessage::Off { .. } => {}
-                    NoteMessage::AllOff => self.pool.reset(),
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **Released, not reset** — see `Hammer`'s all-off.
+                    NoteMessage::AllOff => self.pool.all_off(),
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -1287,13 +1323,22 @@ pub(crate) struct Filings {
     /// Where the cloud is reading, in source frames.
     head: f64,
     /// ⛔ The seeded stream. Every scatter is drawn from it.
-    dice: rng::Stream,
-    /// ⛔ **How many draws have been made**, so a re-render can reproduce them.
     ///
     /// ▶ § 2: *"same seed renders bit-identical audio across runs and
     /// machines."* ⚠ A stream is only reproducible from a known starting point,
     /// so `reset` re-seeds rather than carrying on — otherwise a second render
     /// of the same bar would draw different numbers.
+    dice: rng::Stream,
+    /// ⛔⛔ **WHICH SEED `dice` WAS DRAWN FROM — SD17.**
+    ///
+    /// ▶ **It used to be re-seeded at the top of EVERY BLOCK**, so every
+    /// block's first draw was the same number. At 40 grains a second there is
+    /// at most one grain a 480-frame block, so every grain drew the same
+    /// scatter: Spray, Pitch Spray and Pan Spray moved the whole cloud by one
+    /// fixed amount and scattered nothing. ⚠ Now it is re-seeded only when the
+    /// seed changes, or on `reset` — which is what reproducibility needs.
+    seeded: Option<u64>,
+    /// The cloud's low-pass, one per channel.
     filter: [Svf; 2],
     /// Whether the filter does anything.
     filtered: bool,
@@ -1313,12 +1358,14 @@ impl Filings {
             until_next: 0.0,
             head: 0.0,
             dice: rng::stream(0, "grain"),
+            seeded: None,
             filter: [
                 Svf::new(Band::low_pass(20_000.0, 0.707), 48_000.0),
                 Svf::new(Band::low_pass(20_000.0, 0.707), 48_000.0),
             ],
             filtered: false,
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -1382,7 +1429,7 @@ impl Filings {
     /// ⚠ **A cloud that is full simply does not start another.** Stealing would
     /// cut a grain mid-envelope, which is a click — and at 200 grains a second
     /// nobody can hear the one that did not begin.
-    fn sow(&mut self, frames: f64) {
+    fn sow(&mut self) {
         let Some(data) = self.rack.get(0) else {
             return;
         };
@@ -1395,7 +1442,11 @@ impl Filings {
             return;
         };
 
-        let spray = self.params.get(filings::SPRAY) * self.sample_rate / 1_000.0;
+        // ⛔ **In the SOURCE's frames** — CRD18. The head and every grain's
+        // position are source frames; scaling the spray by the session's rate
+        // made it reach 8.8 % too far on a 44.1 kHz clip and twice as far on a
+        // 24 kHz one. See `Armory::strike` for the same slip.
+        let spray = self.params.get(filings::SPRAY) * data.source_rate() / 1_000.0;
         let size = self.params.get(filings::SIZE) * self.sample_rate / 1_000.0;
         let semitones = self.params.get(filings::PITCH);
         let cents = self.params.get(filings::PITCH_SPRAY);
@@ -1421,7 +1472,6 @@ impl Filings {
             pan_right,
             active: true,
         };
-        let _ = frames;
     }
 }
 
@@ -1435,8 +1485,15 @@ impl StockDevice for Filings {
         self.grains = [Grain::default(); MAX_GRAINS];
         self.until_next = 0.0;
         self.head = 0.0;
+        self.seeded = None;
         self.filter[0].set(Band::low_pass(20_000.0, 0.707), sample_rate);
         self.filter[1].set(Band::low_pass(20_000.0, 0.707), sample_rate);
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(filings::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(filings::LEVEL)));
     }
@@ -1453,6 +1510,7 @@ impl StockDevice for Filings {
         let _replaced = self.rack.set(slot, sample);
         self.grains = [Grain::default(); MAX_GRAINS];
         self.head = 0.0;
+        self.seeded = None;
     }
 
     fn latency_samples(&self) -> u32 {
@@ -1463,6 +1521,8 @@ impl StockDevice for Filings {
         self.grains = [Grain::default(); MAX_GRAINS];
         self.until_next = 0.0;
         self.head = 0.0;
+        // ⚠ Re-seeded on the next block, so a rewound bar draws the same cloud.
+        self.seeded = None;
         self.filter[0].reset();
         self.filter[1].reset();
     }
@@ -1472,12 +1532,17 @@ impl StockDevice for Filings {
         if frames == 0 {
             return;
         }
-        // ⛔ **Re-seeded from the project and this device's own number.** One
+        // ⛔ **Seeded from the project and this device's own number.** One
         // re-rolls every seeded device together, the other re-rolls just this
-        // cloud — see `ProjectSettings::seed`.
+        // cloud — see `ProjectSettings::seed`. ⛔ SD17: only when that seed
+        // CHANGES — see `Filings::seeded`.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let own = self.params.get(filings::SEED) as u64;
-        self.dice = rng::stream(block.context.seed ^ own, "grain");
+        let seed = block.context.seed ^ own;
+        if self.seeded != Some(seed) {
+            self.dice = rng::stream(seed, "grain");
+            self.seeded = Some(seed);
+        }
 
         self.output
             .set(level::from_db(self.params.get(filings::LEVEL)));
@@ -1533,8 +1598,7 @@ impl StockDevice for Filings {
             self.until_next -= 1.0;
             if self.until_next <= 0.0 {
                 self.until_next += per_grain;
-                #[allow(clippy::cast_precision_loss)]
-                self.sow(frames as f64);
+                self.sow();
             }
 
             let mut left = 0.0;
@@ -1563,10 +1627,21 @@ impl StockDevice for Filings {
                 // and it is what makes a texture hold up when a producer sprays
                 // across the whole clip rather than a safe middle.
                 let read = grain.position.rem_euclid(length);
-                let sample_l = read_scaled(data.lane(0), read, ratio) * envelope;
-                let sample_r = read_scaled(data.lane(1), read, ratio) * envelope;
-                left += sample_l * grain.pan_left;
-                right += sample_r * grain.pan_right;
+                // ⚠ Both lanes in one read: the kernel's weights are the same
+                // for both, and solving them twice was half the grain's cost.
+                // ⛔ **And the kernel's taps wrap too** — the source is a
+                // circle, so a read near either end takes its neighbours from
+                // the other end rather than from silence (CRD20's loop dip).
+                #[allow(clippy::cast_possible_truncation)]
+                let circle = Wrap::Forward {
+                    from: 0,
+                    to: length as i64,
+                    lapped: true,
+                };
+                let (sample_l, sample_r) =
+                    read_scaled_pair_wrapped(data.lane(0), data.lane(1), read, ratio, circle);
+                left += sample_l * envelope * grain.pan_left;
+                right += sample_r * envelope * grain.pan_right;
 
                 grain.position += grain.step;
                 grain.age += 1.0;
@@ -1703,7 +1778,8 @@ impl Armory {
             map: vec![Cell::default(); ARMORY_AXIS * ARMORY_AXIS].into_boxed_slice(),
             cursor: [0; ARMORY_ZONES],
             bands: (ARMORY_ZONES, 1),
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         };
         made.rebuild_map();
@@ -1905,7 +1981,10 @@ impl Armory {
         // nothing goes back to the file.
         let start_ms = self.params.get(armory::START)
             + self.params.get(armory::START_MOD) * f64::from(velocity);
-        let start = (start_ms * self.sample_rate / 1_000.0).clamp(0.0, frames - 2.0);
+        // ⛔ **In the SAMPLE's frames** — CRD18. The start is a place in the
+        // file, and the file's frames are at the file's rate: scaled by the
+        // session's, a 44.1 kHz multisample started 8.8 % too far in.
+        let start = (start_ms * data.source_rate() / 1_000.0).clamp(0.0, frames - 2.0);
 
         let cutoff = self.params.get(armory::CUTOFF);
         let filter_env = self.params.get(armory::FILTER_ENV) / 100.0;
@@ -1951,6 +2030,8 @@ impl Armory {
             },
             filter,
             choke: 0,
+            // ⚠ A multisample holds until its note-off.
+            hold_s: None,
         })
     }
 }
@@ -1964,9 +2045,15 @@ impl StockDevice for Armory {
         self.sample_rate = sample_rate;
         self.pool.prepare(MAX_SAMPLER_VOICES, sample_rate);
         self.cursor = [0; ARMORY_ZONES];
+        self.output.prepare(sample_rate);
         self.output
             .jump(level::from_db(self.params.get(armory::LEVEL)));
         self.rebuild_map();
+    }
+
+    fn settle(&mut self) {
+        self.output
+            .jump(level::from_db(self.params.get(armory::LEVEL)));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -2026,6 +2113,11 @@ impl StockDevice for Armory {
                 let event = block.notes[next_note];
                 next_note += 1;
                 match event.message {
+                    // ⛔ **A note past the map is not played.** A `u8` reaches
+                    // 255 and the map is 128 keys: it indexed past the end and
+                    // panicked on the audio thread. A transposing note device
+                    // or a corrupt file is all it takes.
+                    NoteMessage::On { note, .. } if usize::from(note) >= ARMORY_AXIS => {}
                     NoteMessage::On { note, velocity } => {
                         // ⛔ **One index, no search.** § 2's *"branch-free and
                         // O(1)"* — the arithmetic that decided this was done
@@ -2058,15 +2150,8 @@ impl StockDevice for Armory {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
                     // matters is only that it does not mistake one for a note.
                     NoteMessage::Pressure { .. }
@@ -2144,6 +2229,9 @@ struct MusterPlayer {
     gain: f64,
     /// Its own attack offset, in seconds.
     attack: f32,
+    /// ⛔ **The attack its patch was built with**, which the offset is ADDED
+    /// to — see `Muster::process` for the `max` it replaced.
+    authored_attack: f32,
     /// Where it sits in the image.
     pan: (f64, f64),
     /// The ring that holds it back.
@@ -2184,6 +2272,7 @@ impl Muster {
                     detune: 0.0,
                     gain: 1.0,
                     attack: 0.0,
+                    authored_attack: 0.0,
                     pan: (
                         core::f64::consts::FRAC_1_SQRT_2,
                         core::f64::consts::FRAC_1_SQRT_2,
@@ -2196,7 +2285,8 @@ impl Muster {
                 })
                 .collect(),
             drawn: None,
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -2229,7 +2319,14 @@ impl Muster {
         // ⛔ **One stream, drawn in a fixed order**, so the same seed gives the
         // same section on every machine — the same rule `Filings` follows.
         let mut dice = rng::stream(project_seed ^ own, "section");
-        let count = self.players.len();
+        // ⛔ **The fan spans the players that SOUND, not the pool.** It was
+        // spread across all twelve slots whatever `Players` said, so a section
+        // of two put its second player 1/11 of the way across and Width and
+        // Timing Spread barely moved a small section at all. ⚠ Every slot is
+        // still drawn, in the same order, so a player's offsets do not depend
+        // on which draw comes first.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let count = (self.params.get(muster::PLAYERS) as usize).clamp(2, self.players.len());
         for (index, player) in self.players.iter_mut().enumerate() {
             // ⚠ **The first player is the reference.** A section where every
             // player is late has no anchor, and the part a producer wrote would
@@ -2239,7 +2336,7 @@ impl Muster {
             // reference, at one they fan out evenly.
             #[allow(clippy::cast_precision_loss)]
             let place = if count > 1 {
-                index as f64 / (count as f64 - 1.0)
+                (index as f64 / (count as f64 - 1.0)).min(1.0)
             } else {
                 0.0
             };
@@ -2310,6 +2407,7 @@ impl StockDevice for Muster {
                 // ⛔ **Its voices built here**, off the audio thread — see
                 // `SynthEngine::prime`, and `Crucible` for what it cost not to.
                 player.engine.prime();
+                player.authored_attack = player.engine.patch.amp_env.attack;
                 player.built = true;
             } else {
                 player.built = false;
@@ -2322,6 +2420,12 @@ impl StockDevice for Muster {
         }
         self.drawn = None;
         self.draw(0);
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(muster::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(muster::LEVEL)));
     }
@@ -2334,9 +2438,14 @@ impl StockDevice for Muster {
         if index == muster::ENGINE {
             let wanted = self.params.index_at(muster::ENGINE);
             if let Some(kind) = EngineKind::ALL.get(wanted) {
-                for player in &mut self.players {
+                // ⚠ **Only the players that are built.** A dormant one is
+                // built for the new engine by the loop below if `Players` ever
+                // reaches it; priming twelve for a section of four was the cost
+                // `prepare` exists to avoid.
+                for player in self.players.iter_mut().filter(|player| player.built) {
                     player.engine.patch_mut().engine = *kind;
                     player.engine.prime();
+                    player.authored_attack = player.engine.patch.amp_env.attack;
                 }
             }
         }
@@ -2359,6 +2468,7 @@ impl StockDevice for Muster {
                 player.engine = SynthEngine::new(rate32);
                 player.engine.patch_mut().engine = kind;
                 player.engine.prime();
+                player.authored_attack = player.engine.patch.amp_env.attack;
                 player.built = true;
             }
         }
@@ -2394,7 +2504,12 @@ impl StockDevice for Muster {
 
     fn reset(&mut self) {
         for player in &mut self.players {
-            player.engine.all_notes_off();
+            // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only a
+            // player that has an engine worth emptying: a dormant one never
+            // rendered, and rebuilding its reverb is work for nothing.
+            if player.built {
+                player.engine.reset();
+            }
             player.ring.fill(0.0);
             player.ring_right.fill(0.0);
             player.cursor = 0;
@@ -2440,7 +2555,12 @@ impl StockDevice for Muster {
                 // `OscParams::pitch_semitones`, which divides it by a hundred.
                 patch.osc_a.fine = player.detune as f32;
                 patch.osc_b.fine = player.detune as f32;
-                patch.amp_env.attack = patch.amp_env.attack.max(player.attack);
+                // ⛔ **The patch's attack PLUS the player's offset.** It was
+                // `attack.max(offset)`, written back into the same field every
+                // block: a patch whose own attack outran the offsets got no
+                // spread at all, and the max was a ratchet — turning Attack
+                // Spread down never brought a player's attack back.
+                patch.amp_env.attack = player.authored_attack + player.attack;
             }
         }
 
@@ -2474,7 +2594,12 @@ impl StockDevice for Muster {
             }
         }
 
-        let output = self.output.advance();
+        // ⚠ **Divided by the square root of the count**, so a section of
+        // twelve is not twelve times louder than one player. Uncorrelated
+        // sources add in power, which is what these are once they are detuned
+        // and offset. Per block: the count cannot move inside one.
+        #[allow(clippy::cast_precision_loss)]
+        let share = 1.0 / (players as f64).sqrt();
         let [out_left, out_right] = &mut block.lanes;
         for index in 0..take {
             let mut left = 0.0;
@@ -2501,12 +2626,8 @@ impl StockDevice for Muster {
                 left += heard_left * player.gain * player.pan.0;
                 right += heard_right * player.gain * player.pan.1;
             }
-            // ⚠ **Divided by the square root of the count**, so a section of
-            // twelve is not twelve times louder than one player. Uncorrelated
-            // sources add in power, which is what these are once they are
-            // detuned and offset.
-            #[allow(clippy::cast_precision_loss)]
-            let share = 1.0 / (players as f64).sqrt();
+            // ⛔ SD13: per sample — see `Crucible::process`.
+            let output = self.output.advance();
             out_left[index] = left * share * output;
             out_right[index] = right * share * output;
         }
@@ -2581,7 +2702,8 @@ impl Quiver {
                     right: vec![0.0; 1],
                 })
                 .collect(),
-            output: Smoothed::new(1.0, 4.0),
+            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -2669,8 +2791,6 @@ impl StockDevice for Quiver {
 
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        #[allow(clippy::cast_possible_truncation)]
-        let rate = sample_rate as f32;
         for chain in &mut self.chains {
             // ⚠ Not constructed here — `load_engines` builds the ones that can
             // sound, which at the defaults is one of eight.
@@ -2679,8 +2799,13 @@ impl StockDevice for Quiver {
             chain.left = vec![0.0; max_block.max(1)];
             chain.right = vec![0.0; max_block.max(1)];
         }
-        let _ = rate;
         self.load_engines();
+        self.output.prepare(sample_rate);
+        self.output
+            .jump(level::from_db(self.params.get(quiver::LEVEL)));
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(quiver::LEVEL)));
     }
@@ -2703,8 +2828,10 @@ impl StockDevice for Quiver {
     }
 
     fn reset(&mut self) {
-        for chain in &mut self.chains {
-            chain.engine.all_notes_off();
+        // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only the
+        // chains that have an engine: an unbuilt one never rendered.
+        for chain in self.chains.iter_mut().filter(|chain| chain.built) {
+            chain.engine.reset();
         }
     }
 
@@ -2773,17 +2900,22 @@ impl StockDevice for Quiver {
             }
         }
 
-        let output = self.output.advance();
+        // ⚠ Each chain's gain, once a block — eight `powf` a frame for controls
+        // that cannot move inside one.
+        let gains: [f64; quiver::CHAINS] = core::array::from_fn(|index| {
+            let first = quiver::CHAIN + index * quiver::PER_CHAIN;
+            level::from_db(self.params.get(first + quiver::OF_GAIN))
+        });
         let [out_left, out_right] = &mut block.lanes;
         for frame in 0..take {
             let mut left = 0.0;
             let mut right = 0.0;
-            for (index, chain) in self.chains.iter().enumerate() {
-                let first = quiver::CHAIN + index * quiver::PER_CHAIN;
-                let gain = level::from_db(self.params.get(first + quiver::OF_GAIN));
+            for (chain, gain) in self.chains.iter().zip(gains) {
                 left += f64::from(chain.left[frame]) * gain;
                 right += f64::from(chain.right[frame]) * gain;
             }
+            // ⛔ SD13: per sample — see `Crucible::process`.
+            let output = self.output.advance();
             out_left[frame] = left * output;
             out_right[frame] = right * output;
         }
@@ -3247,50 +3379,65 @@ mod tests {
         // old hit had reached to wherever the new one starts. The pool fades the
         // previous voice out under the new one; without that this is a tick on
         // every fast hi-hat.
+        //
+        // ⛔⛔ **CRD18: THIS GATE USED TO MEASURE THE SUM, AND THE SUM WAS
+        // FLAT BECAUSE THE BUG MADE IT FLAT.** It took first differences of
+        // the output from eight frames after the retrigger — where the first
+        // hit went on sustaining under the second, never released, so two
+        // constants summed to one flat line 6 dB up and the gate read "no
+        // click". ⚠ What it measures now is the running tail itself: the
+        // render with both hits minus the render of the second hit alone is
+        // exactly what the first hit did when the second arrived — and a click
+        // is a SECOND difference, a step rather than a slope.
         let frames = 1 << 15;
         // ⚠ A DC-ish source, so a discontinuity is unmistakable and is not
         // confused with a waveform's own slope.
         let lane = vec![0.7_f32; frames];
         let data = Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE));
-
-        let mut device = registry::build("hammer", GATE_RATE, 512).expect("built");
-        device.load_sample(0, Some(data));
-        device.set_param(hammer::ATTACK, 0.0);
-        device.set_param(hammer::HOLD, 1_000.0);
-        device.set_param(hammer::DECAY, 1_000.0);
+        let pad = || {
+            let mut device = registry::build("hammer", GATE_RATE, 512).expect("built");
+            device.load_sample(0, Some(Arc::clone(&data)));
+            device.set_param(hammer::ATTACK, 0.0);
+            device.set_param(hammer::HOLD, 1_000.0);
+            device.set_param(hammer::DECAY, 1_000.0);
+            device
+        };
 
         // ⚠ **Both hits in the FIRST block**, because `play_stereo` delivers
         // notes to block zero only — a second hit at frame 2 048 would simply
         // never arrive, and the gate would be measuring one hit.
-        let notes = [
-            hit(60, 1.0),
-            TimedNote {
-                frame: 200,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 1.0,
-                },
+        let retrigger = TimedNote {
+            frame: 200,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
             },
-        ];
-        let played = play(device.as_mut(), &notes, 8_192);
+        };
+        let both = play(pad().as_mut(), &[hit(60, 1.0), retrigger], 8_192);
+        let alone = play(pad().as_mut(), &[retrigger], 8_192);
+        let tail: Vec<f64> = both.iter().zip(&alone).map(|(a, b)| a - b).collect();
 
-        // ⛔ The largest single-sample step after the retrigger. A click IS a
-        // step. ⚠ From frame 208, so the strike itself — which is a legitimate
-        // onset — is not measured as a click.
         let mut worst = 0.0_f64;
-        for pair in played[208..6_144].windows(2) {
-            worst = worst.max((pair[1] - pair[0]).abs());
+        for three in tail[190..2_048].windows(3) {
+            worst = worst.max((three[2] - 2.0 * three[1] + three[0]).abs());
         }
-        let db = crate::level::to_db(worst);
+        let db = crate::level::to_db(worst.max(1e-12));
         assert!(
             db < -72.0,
-            "the retrigger stepped by {db:.1} dBFS, over the -72 dB ceiling"
+            "the retrigger stepped the running tail by {db:.1} dBFS, over the -72 dB ceiling"
         );
-        // ⛔ **The presence half**: a device that made no sound has no steps.
-        let peak = played.iter().fold(0.0_f64, |top, x| top.max(x.abs()));
+        // ⛔ **The presence halves**: the tail was sounding when the second
+        // hit came, and it is gone once the fade is — a first hit that went on
+        // under the second has no steps either.
         assert!(
-            peak > 0.05,
-            "nothing sounded — the ceiling is trivially met"
+            tail[199] > 0.6,
+            "the first hit was not sounding: {}",
+            tail[199]
+        );
+        assert!(
+            tail[200 + 480].abs() < 1e-6,
+            "the first hit is still sounding 10 ms after the retrigger: {}",
+            tail[200 + 480]
         );
     }
 
@@ -3554,8 +3701,9 @@ mod tests {
         // renders is reproducible only from its own starting point, so the
         // second bounce of the same bar would draw different numbers than the
         // first — bit-identical between two *fresh* devices, and different
-        // every time the transport was rewound. ⚠ `process` re-seeds per
-        // block, so a rewind cannot drift.
+        // every time the transport was rewound. ⚠ `reset` re-seeds, so a
+        // rewind cannot drift — and `process` does NOT, which is SD17: see
+        // `filingss_spray_scatters_every_grain_and_not_the_whole_cloud`.
         let mut device = cloud(flat_source(1 << 16));
         device.set_param(filings::SPRAY, 500.0);
         let first = play(device.as_mut(), &[], 8_192);
@@ -3645,7 +3793,16 @@ mod tests {
                 GATE_RATE,
             ))),
         );
-        ramping.set_param(filings::POSITION, 90.0);
+        // ⛔ **No scatter, and half-way up the ramp** — SD17. This read the
+        // ramp at 90 % with the default 50 ms Spray, and passed only because
+        // Spray did nothing: the generator was re-seeded every block, so every
+        // grain took the same offset. With the grains genuinely scattered, a
+        // cloud at 90 % of a ramp peaks within 0.05 of DC's level by
+        // arithmetic, not by a normaliser — so the presence half measured
+        // nothing. At 50 % the ramp's own level is unmistakable, and the
+        // assertion below is unchanged.
+        ramping.set_param(filings::SPRAY, 0.0);
+        ramping.set_param(filings::POSITION, 50.0);
         let sloped = play(ramping.as_mut(), &[], 32_768);
         let top = sloped[9_600..].iter().fold(0.0_f64, |t, x| t.max(x.abs()));
         assert!(
@@ -4409,6 +4566,209 @@ mod tests {
             both > alone * 2.0,
             "a second chain at unity added {:.2}× rather than doubling",
             both / alone
+        );
+    }
+
+    // ───────────────────────────────────────────────────────────────────────
+    // ⛔ Wave-2 fixes — each of these failed on the code it was written against
+    // ───────────────────────────────────────────────────────────────────────
+
+    /// ⛔ **A sample recorded at 24 kHz**, so a start or a spray counted in the
+    /// session's frames lands at twice the place it should.
+    fn half_rate_source(frames: usize) -> Arc<SampleData> {
+        let lane = vec![0.25_f32; frames];
+        Arc::new(SampleData::from_lanes(lane.clone(), lane, 24_000.0))
+    }
+
+    #[test]
+    fn armorys_sample_start_is_counted_in_the_samples_own_frames() {
+        // ⛔ **CRD18.** `Sample Start` is milliseconds INTO THE FILE, and the
+        // file's frames are at the file's rate. It was multiplied by the
+        // session's, so a 44.1 kHz multisample started 8.8 % too far in and a
+        // 24 kHz one twice as far.
+        let mut device = Armory::new(registry::find("armory").expect("in the roster"));
+        device.prepare(GATE_RATE, 256);
+        device.set_param(armory::START, 100.0);
+        device.load_sample(0, Some(half_rate_source(96_000)));
+        let strike = device
+            .strike(0, 0, 60, 1.0, 1.0)
+            .expect("a zone with a sample in it");
+        assert!(
+            (strike.start - 2_400.0).abs() < 1e-6,
+            "100 ms into a 24 kHz sample is frame 2 400, not {}",
+            strike.start
+        );
+    }
+
+    #[test]
+    fn filingss_spray_is_counted_in_the_sources_own_frames() {
+        // ⛔ **CRD18, the same slip in `Filings`.** The head and every grain's
+        // position are in SOURCE frames; the spray was scaled by the session's
+        // rate, so on a 24 kHz clip a 1 s spray reached two seconds.
+        let mut device = Filings::new(registry::find("filings").expect("in the roster"));
+        device.prepare(GATE_RATE, 256);
+        device.set_param(filings::SPRAY, 1_000.0);
+        device.load_sample(0, Some(half_rate_source(240_000)));
+        device.head = 120_000.0;
+        let mut widest = 0.0_f64;
+        for _ in 0..2_000 {
+            device.grains = [Grain::default(); MAX_GRAINS];
+            device.sow();
+            widest = widest.max((device.grains[0].position - 120_000.0).abs());
+        }
+        assert!(
+            widest <= 24_000.0 + 1e-6,
+            "a 1 s spray on a 24 kHz clip reached {widest:.0} frames — past one second of it"
+        );
+        assert!(
+            widest > 20_000.0,
+            "the presence half: the spray only reached {widest:.0} frames"
+        );
+    }
+
+    #[test]
+    fn filingss_spray_scatters_every_grain_and_not_the_whole_cloud() {
+        // ⛔⛔ **SD17: THE GENERATOR WAS RE-SEEDED EVERY BLOCK.** Every block's
+        // first draw was therefore the same number, and at 40 grains a second
+        // there is at most one grain a block — so every grain drew the same
+        // Spray, Pitch Spray and Pan Spray, and the cloud moved by one fixed
+        // amount and scattered nothing. ⚠ Read back as where each grain
+        // started: position less the distance it has travelled.
+        //
+        // ▶ `forget` puts the old behaviour back — the seed forgotten before
+        // every block, which is exactly what `process` used to do — so the
+        // test shows in one run both that the fix scatters and that the old
+        // code could not.
+        let sown = |forget: bool| -> Vec<f64> {
+            let mut device = Filings::new(registry::find("filings").expect("in the roster"));
+            device.prepare(GATE_RATE, 256);
+            device.load_sample(0, Some(flat_source(1 << 17)));
+            device.set_param(filings::SPRAY, 500.0);
+            let mut starts: Vec<f64> = Vec::new();
+            for _ in 0..60 {
+                if forget {
+                    device.seeded = None;
+                }
+                let _ = play(&mut device, &[], 256);
+                for grain in device.grains.iter().filter(|grain| grain.active) {
+                    let start = grain.age.mul_add(-grain.step, grain.position);
+                    if starts.iter().all(|seen| (seen - start).abs() > 0.5) {
+                        starts.push(start);
+                    }
+                }
+            }
+            starts
+        };
+        let starts = sown(false);
+        assert!(
+            starts.len() >= 8,
+            "sixty blocks sowed grains at only {} distinct places: {starts:?}",
+            starts.len()
+        );
+        // ⛔ **The presence half: re-seeded per block, the cloud is ONE
+        // place** — the defect this test exists for, reproduced.
+        let old = sown(true);
+        assert!(
+            old.len() <= 1,
+            "re-seeding every block still scattered to {} places, so the gate above could not have caught SD17",
+            old.len()
+        );
+    }
+
+    #[test]
+    fn the_pitch_macros_route_is_added_off_the_audio_thread() {
+        // ⛔⛔ **SD15: `mod_matrix.push` ran in `process`.** The Pitch macro's
+        // route was added the first block after the knob moved — a `Vec` that
+        // grows, on the audio thread. The allocation gate warms every device up
+        // before it arms, so it never saw it. ⚠ The route is now made where
+        // the knob moves, and `process` only ever finds it.
+        let mut device = Crucible::new(registry::find("crucible").expect("in the roster"));
+        device.prepare(GATE_RATE, 256);
+        assert_eq!(device.engine.patch.engine, EngineKind::Wavetable);
+        device.set_param(crucible::PITCH, 50.0);
+        let routed = |device: &Crucible| {
+            device.engine.patch.mod_matrix.iter().any(|route| {
+                route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch && route.enabled
+            })
+        };
+        assert!(
+            routed(&device),
+            "moving the Pitch macro left its route for `process` to push"
+        );
+        let length = device.engine.patch.mod_matrix.len();
+        let capacity = device.engine.patch.mod_matrix.capacity();
+        let _ = play(&mut device, &[hit(60, 1.0)], 512);
+        assert_eq!(device.engine.patch.mod_matrix.len(), length);
+        assert_eq!(
+            device.engine.patch.mod_matrix.capacity(),
+            capacity,
+            "`process` grew the modulation matrix"
+        );
+    }
+
+    /// A `Muster` of `players`, prepared, with its controls as the panel
+    /// leaves them otherwise.
+    fn section(players: f64) -> Muster {
+        let mut device = Muster::new(registry::find("muster").expect("in the roster"));
+        device.set_param(muster::PLAYERS, players);
+        device.prepare(GATE_RATE, 256);
+        device
+    }
+
+    #[test]
+    fn a_musters_attack_spread_adds_to_the_patch_and_comes_back_down() {
+        // ⛔ **The latent Muster defect: `attack.max(offset)`, every block.**
+        // A MAX rather than a sum means a patch whose own attack is longer than
+        // the offsets gets no spread at all, and a max written back into the
+        // same field every block is a ratchet — turning Attack Spread down
+        // again never brought a player's attack back.
+        let mut device = section(4.0);
+        device.set_param(muster::ATTACK_SPREAD, 200.0);
+        let _ = play(&mut device, &[], 256);
+        // ⚠ The first player is the reference and takes no offset.
+        let authored = device.players[0].engine.patch.amp_env.attack;
+        for (index, player) in device.players.iter().enumerate().take(4).skip(1) {
+            let attack = player.engine.patch.amp_env.attack;
+            assert!(
+                (attack - (authored + player.attack)).abs() < 1e-6,
+                "player {index}'s attack is {attack}, not the patch's {authored} plus its \
+                 offset {}",
+                player.attack
+            );
+        }
+        device.set_param(muster::ATTACK_SPREAD, 0.0);
+        let _ = play(&mut device, &[], 256);
+        for (index, player) in device.players.iter().enumerate().take(4) {
+            let attack = player.engine.patch.amp_env.attack;
+            assert!(
+                (attack - authored).abs() < 1e-6,
+                "with no spread, player {index} kept an attack of {attack} rather than {authored}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_small_section_fans_across_the_whole_width() {
+        // ⛔ **The latent Muster defect: dormant players held the fan.** The
+        // offsets were spread across all twelve slots whatever `Players` said,
+        // so a section of two put its second player 1/11 of the way across —
+        // Width and Timing Spread barely moved a small section at all.
+        let mut device = section(2.0);
+        device.set_param(muster::WIDTH, 100.0);
+        device.set_param(muster::TIMING, 60.0);
+        let (left, right) = level::pan_gains(-1.0);
+        let pan = device.players[1].pan;
+        assert!(
+            (pan.0 - left).abs() < 1e-9 && (pan.1 - right).abs() < 1e-9,
+            "the second of two players sits at {pan:?}, not at the edge of the image"
+        );
+        // ⚠ Its lateness is 70–100 % of the whole spread, per `draw`.
+        let floor = 0.7 * 60.0 * GATE_RATE / 1_000.0;
+        #[allow(clippy::cast_precision_loss)]
+        let late = device.players[1].late as f64;
+        assert!(
+            late >= floor - 1.0,
+            "the second of two players is {late} frames late, under {floor}"
         );
     }
 }

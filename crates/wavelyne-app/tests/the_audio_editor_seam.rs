@@ -294,6 +294,100 @@ fn silencing_a_span_writes_four_points_rather_than_two() {
     );
 }
 
+/// ⛔⛔ **CRAPP9 — THE EDGES OF A SILENCE HOLD THE ENVELOPE THAT WAS THERE.**
+///
+/// ▶ Both edge points were written at unity, so silencing one word of a take
+/// whose envelope sat at 0.3 swelled the audio either side of it up to full
+/// level — about +10 dB — and back down.
+#[test]
+fn a_silence_inside_a_quiet_envelope_does_not_swell_the_audio_around_it() {
+    let (mut project, id) = session(SESSION_RATE);
+    apply(
+        &mut project,
+        &AudioEditorEdit::DrawEnvelope {
+            clip: id.to_string(),
+            points: vec![
+                EditorGainPoint { tick: 0, gain: 0.3 },
+                EditorGainPoint {
+                    tick: 3840,
+                    gain: 0.3,
+                },
+            ],
+        },
+        3,
+    );
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 960,
+            to_tick: 1920,
+        },
+        4,
+    );
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    let at = |tick: u64| {
+        view.gain_points
+            .iter()
+            .find(|point| point.tick == tick)
+            .map(|point| point.gain)
+    };
+    assert_eq!(
+        at(959),
+        Some(0.3),
+        "the edge before the silence was written at {:?}, not the envelope's 0.3",
+        at(959)
+    );
+    assert_eq!(at(1921), Some(0.3), "the edge after it was {:?}", at(1921));
+    // ⚠ And the envelope's own ends survive.
+    assert_eq!(at(0), Some(0.3));
+    assert_eq!(at(3840), Some(0.3));
+}
+
+/// ⚠ A ramp is read AT the edge, not rounded to either end of it.
+#[test]
+fn a_silence_on_a_ramp_holds_the_ramp_at_its_edges() {
+    let (mut project, id) = session(SESSION_RATE);
+    apply(
+        &mut project,
+        &AudioEditorEdit::DrawEnvelope {
+            clip: id.to_string(),
+            points: vec![
+                EditorGainPoint { tick: 0, gain: 0.0 },
+                EditorGainPoint {
+                    tick: 4000,
+                    gain: 1.0,
+                },
+            ],
+        },
+        3,
+    );
+    apply(
+        &mut project,
+        &AudioEditorEdit::Silence {
+            clip: id.to_string(),
+            from_tick: 1001,
+            to_tick: 1999,
+        },
+        4,
+    );
+    let view = match audio_view(&project, &id.to_string(), SESSION_RATE) {
+        Ok(view) => view,
+        Err(error) => panic!("{error}"),
+    };
+    let edge = |tick: u64| {
+        view.gain_points
+            .iter()
+            .find(|point| point.tick == tick)
+            .map_or(f32::NAN, |point| point.gain)
+    };
+    assert!((edge(1000) - 0.25).abs() < 1e-6, "before: {}", edge(1000));
+    assert!((edge(2000) - 0.5).abs() < 1e-6, "after: {}", edge(2000));
+}
+
 #[test]
 fn a_second_silence_keeps_the_first_rather_than_replacing_it() {
     // ⚠ Silencing two words of a vocal is two gestures, and the second must

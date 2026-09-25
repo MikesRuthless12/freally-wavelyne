@@ -7,7 +7,15 @@
 #
 # Raising this is a deliberate act: bump the version, run `npm run ci:local` to
 # green, and say so in CHANGELOG.md.
+#
+# ⛔⛔ `targets` is what makes the `parity` gate runnable anywhere but here.
+# `web/spike/probe.mjs` builds `wasm32-unknown-unknown` and exits 1 when the
+# target is missing — and `ci.yml`'s `supply chain` job runs `parity` on a fresh
+# hosted runner that had never been told to install it (CRH1, 2026-09-24). Listed
+# here, rustup installs it alongside the pinned compiler wherever the toolchain
+# is installed, rather than on the machines somebody remembered to set up.
 [toolchain]
 channel = "1.97.1"
 components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
 profile = "minimal"

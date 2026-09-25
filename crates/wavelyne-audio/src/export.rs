@@ -120,6 +120,49 @@ impl Format {
         matches!(self, Self::Wav | Self::Aiff | Self::Flac)
     }
 
+    /// ⛔⛔ **THE HIGHEST SAMPLE RATE THE FORMAT CAN HOLD**, or `None` for no
+    /// limit this product reaches.
+    ///
+    /// ▶ Review item 7, 2026-09-25: MPEG-1 Layer III tops out at 48 kHz and
+    /// `rusty_mp3` refuses anything above it — so once IA6 made exports render
+    /// at the chosen rate, every MP3 export at 88.2 kHz or more rendered the
+    /// whole song and then failed at the encoder. ⚠ One answer, asked by the
+    /// renderer (which renders an MP3 at this rate), by [`Plan::preflight`]
+    /// (which refuses above it before anything is written) and by the picker
+    /// (which says so beside the rate).
+    #[must_use]
+    pub const fn max_rate(self) -> Option<u32> {
+        match self {
+            Self::Mp3 => Some(48_000),
+            Self::Wav | Self::Aiff | Self::Flac | Self::Ogg => None,
+        }
+    }
+
+    /// ⛔ **The depth actually WRITTEN when `depth` is asked for.**
+    ///
+    /// ⚠ FLAC stores integers: float asked of it is written at 24 bits —
+    /// see [`flac_bits`]. Every other format writes what it is asked.
+    #[must_use]
+    pub const fn written_depth(self, depth: Depth) -> Depth {
+        match (self, depth) {
+            (Self::Flac, Depth::Float32) => Depth::Int24,
+            _ => depth,
+        }
+    }
+
+    /// ⛔⛔ **WHETHER DITHER DOES ANYTHING FOR THIS FORMAT AT `depth`.**
+    ///
+    /// ⚠ Asked of the depth WRITTEN, not of the picker's label — review item
+    /// 16, 2026-09-25: a FLAC asked for as float throws bits away at 24, and
+    /// the question asked of "32-bit float" said no, so the dither the encoder
+    /// was written to apply there was unreachable. ⚠ Never for a lossy format:
+    /// it re-quantises to its own representation, and noise aimed at a bit
+    /// depth it does not have is noise for nothing.
+    #[must_use]
+    pub const fn dithers_at(self, depth: Depth) -> bool {
+        self.lossless() && self.written_depth(depth).takes_dither()
+    }
+
     /// The extension, without the dot.
     #[must_use]
     pub const fn extension(self) -> &'static str {
@@ -275,6 +318,16 @@ pub enum ExportError {
     },
     /// The producer asked for a range with nothing in it.
     EmptyRange,
+    /// ⛔ **The format cannot hold this rate** — see [`Format::max_rate`].
+    /// ⚠ Raised before rendering, like every other refusal here.
+    RateTooHigh {
+        /// The format asked for.
+        format: Format,
+        /// The rate asked for.
+        rate: u32,
+        /// The most it can hold.
+        max: u32,
+    },
     /// ⚠ Cancelled. **Nothing was left behind** — see [`write`].
     Cancelled,
     /// Anything the filesystem raised on the way.
@@ -292,6 +345,11 @@ impl std::fmt::Display for ExportError {
                 write!(out, "there is not enough room — {needed} bytes are needed")
             }
             Self::EmptyRange => write!(out, "that range has nothing in it"),
+            Self::RateTooHigh { format, rate, max } => write!(
+                out,
+                "{} cannot hold {rate} Hz — {max} Hz is the most it carries",
+                format.extension().to_uppercase()
+            ),
             Self::Cancelled => write!(out, "the export was cancelled"),
             Self::Io(why) => write!(out, "{why}"),
         }
@@ -335,16 +393,6 @@ impl Plan {
         to - from
     }
 
-    /// How many bytes the finished file will be.
-    #[must_use]
-    pub fn bytes_of(&self, frames: usize) -> u64 {
-        let payload =
-            self.frames_of(frames) as u64 * u64::from(self.channels) * self.depth.bytes() as u64;
-        // ⚠ Plus a header, generously — the exact size differs per format and
-        // this number is for a "will it fit" question, not for seeking.
-        payload + 512
-    }
-
     /// ⛔⛔ **EVERYTHING THAT CAN REFUSE, CHECKED BEFORE A SINGLE FRAME IS
     /// RENDERED.**
     ///
@@ -364,6 +412,17 @@ impl Plan {
     pub fn preflight(&self, frames: usize) -> Result<Progress, ExportError> {
         if !self.format.available() {
             return Err(ExportError::Unavailable(self.format));
+        }
+        // ⛔ Review item 7: a rate the encoder will refuse is refused HERE,
+        // before a frame is written, rather than by the encoder at the end.
+        if let Some(max) = self.format.max_rate() {
+            if self.sample_rate > max {
+                return Err(ExportError::RateTooHigh {
+                    format: self.format,
+                    rate: self.sample_rate,
+                    max,
+                });
+            }
         }
         let writing = self.frames_of(frames);
         if writing == 0 {
@@ -519,8 +578,9 @@ fn write_into(
     .map_err(|error| ExportError::Io(error.to_string()))?;
 
     // ⚠ **Dither state lives outside the loop**, because a per-frame generator
-    // reseeded each time is not noise, it is a pattern.
-    let mut noise = Dither::new(plan.dither && plan.depth.takes_dither());
+    // reseeded each time is not noise, it is a pattern. ⛔ And it is seeded
+    // by THIS file — see `Dither::for_file`.
+    let mut noise = Dither::for_file(plan.dither && plan.depth.takes_dither(), &plan.path);
     let mut progress = Progress {
         done: 0,
         total: writing as u64,
@@ -550,6 +610,15 @@ fn write_into(
         progress.done = (end - from) as u64;
         on_progress(progress);
         at = end;
+    }
+    // ⛔ **An odd-length chunk is padded to an even one** — review item 16.
+    // RIFF and IFF chunks are both even-aligned: without the byte a reader
+    // that walks the chunks lands one short of whatever follows. ⚠ Latent —
+    // the product writes stereo, and 24-bit stereo is always even — and a
+    // writer should not depend on who calls it. The headers count it.
+    if payload % 2 == 1 {
+        out.write_all(&[0])
+            .map_err(|error| ExportError::Io(error.to_string()))?;
     }
 
     out.flush()
@@ -646,15 +715,8 @@ fn encode_flac(
     use flacenc::component::BitRepr;
     use flacenc::error::Verify;
 
-    // ⛔ **FLAC is integer-only.** Float is not a thing it can store, so a
-    // request for 32-bit float becomes 24-bit — the deepest it does — rather
-    // than a refusal. ⚠ Said out loud here because a producer who asked for
-    // float and got 24 deserves the reason to exist somewhere.
-    let bits = match plan.depth {
-        Depth::Int16 => 16,
-        Depth::Int24 | Depth::Float32 => 24,
-    };
-    let scale = f32::from(i16::MAX) * if bits == 16 { 1.0 } else { 256.0 };
+    let bits = flac_bits(plan.depth);
+    let mut quantiser = FlacQuantiser::new(plan);
 
     let mut pcm: Vec<i32> = Vec::with_capacity(samples.len());
     for chunk in samples.chunks(CODEC_CHUNK * channels) {
@@ -662,8 +724,7 @@ fn encode_flac(
             return Err(ExportError::Cancelled);
         }
         for sample in chunk {
-            #[allow(clippy::cast_possible_truncation)]
-            pcm.push((sample * scale).round().clamp(-scale, scale - 1.0) as i32);
+            pcm.push(quantiser.next(*sample));
         }
         progress.done = (pcm.len() / channels) as u64;
         on_progress(*progress);
@@ -684,6 +745,50 @@ fn encode_flac(
     out.write_all(sink.as_slice())
         .map_err(|error| ExportError::Io(error.to_string()))?;
     Ok(ExportUnit)
+}
+
+/// ⛔ **FLAC is integer-only.** Float is not a thing it can store, so a request
+/// for 32-bit float becomes 24-bit — the deepest it does — rather than a
+/// refusal. ⚠ Said out loud here because a producer who asked for float and got
+/// 24 deserves the reason to exist somewhere.
+const fn flac_bits(depth: Depth) -> usize {
+    match depth {
+        Depth::Int16 => 16,
+        Depth::Int24 | Depth::Float32 => 24,
+    }
+}
+
+/// ⛔ **Float to FLAC's integers, one sample at a time.**
+///
+/// ⛔⛔ **CRPA22: THROUGH THE WAV PATH'S OWN [`quantise`] AND [`Dither`].** It
+/// had its own arithmetic, and it was wrong twice: the 24-bit scale was
+/// `32 767 × 256 = 8 388 352` rather than `8 388 607`, so no 24-bit FLAC could
+/// reach full scale and the same mix as WAV and as FLAC did not null — and the
+/// producer's dither setting was never read. One quantiser means one answer.
+struct FlacQuantiser {
+    scale: f32,
+    noise: Dither,
+}
+
+impl FlacQuantiser {
+    fn new(plan: &Plan) -> Self {
+        let bits = flac_bits(plan.depth);
+        let scale = if bits == 16 { 32_767.0 } else { 8_388_607.0 };
+        // ⚠ **By the bits actually WRITTEN.** Float asked of FLAC is written at
+        // 24 bits, which throws bits away — the one thing dither is for — so
+        // [`Depth::takes_dither`] is asked of the depth FLAC writes, not of the
+        // label the picker showed.
+        let written = Format::Flac.written_depth(plan.depth);
+        Self {
+            scale,
+            noise: Dither::for_file(plan.dither && written.takes_dither(), &plan.path),
+        }
+    }
+
+    #[allow(clippy::cast_possible_truncation)]
+    fn next(&mut self, sample: f32) -> i32 {
+        quantise(sample, &mut self.noise, self.scale) as i32
+    }
 }
 
 /// ⛔ **Ogg Vorbis** — packets from `rusty_vorbis`, framed by [`OggStream`].
@@ -1032,11 +1137,40 @@ struct Dither {
     state: u32,
 }
 
+/// The generator's start when nothing better is known. ⚠ Never zero: xorshift
+/// stays at zero for ever from zero.
+const DITHER_SEED: u32 = 0x2545_F491;
+
 impl Dither {
+    /// ⚠ From the one fixed seed — the gates' generator. A file is dithered
+    /// through [`Self::for_file`].
+    #[cfg(test)]
     const fn new(on: bool) -> Self {
         Self {
             on,
-            state: 0x2545_F491,
+            state: DITHER_SEED,
+        }
+    }
+
+    /// ⛔⛔ **A GENERATOR OF THIS FILE'S OWN** — review item 16, 2026-09-25.
+    ///
+    /// ▶ Every file started from the one constant, so every stem of an export
+    /// carried the SAME noise, sample for sample. Summed on somebody's mixer,
+    /// thirty-two stems' dither added coherently — 30 dB of it where
+    /// independent noise adds 15 — a noise floor the producer never had.
+    ///
+    /// ⚠ **Seeded from the file's path** (FNV-1a), not from a clock: stems have
+    /// different paths, so their noise is independent, and the same export to
+    /// the same place is the same bytes — a bounce stays reproducible.
+    fn for_file(on: bool, path: &Path) -> Self {
+        let mut hash: u32 = 0x811C_9DC5;
+        for byte in path.to_string_lossy().bytes() {
+            hash ^= u32::from(byte);
+            hash = hash.wrapping_mul(0x0100_0193);
+        }
+        Self {
+            on,
+            state: if hash == 0 { DITHER_SEED } else { hash },
         }
     }
 
@@ -1067,9 +1201,12 @@ fn write_wav_header(out: &mut impl Write, plan: &Plan, payload: usize) -> io::Re
     // ⛔ 1 is PCM, 3 is IEEE float. A 24-bit file tagged as float opens as
     // noise in half the software that reads it.
     let tag: u16 = if plan.depth == Depth::Float32 { 3 } else { 1 };
+    // ⚠ The RIFF size counts the `data` chunk's pad byte; `data`'s own size
+    // does not — see the pad in `write_into`.
+    let pad = payload & 1;
 
     out.write_all(b"RIFF")?;
-    out.write_all(&payload.saturating_add(36).to_le_bytes())?;
+    out.write_all(&payload.saturating_add(36 + pad).to_le_bytes())?;
     out.write_all(b"WAVE")?;
     out.write_all(b"fmt ")?;
     out.write_all(&16_u32.to_le_bytes())?;
@@ -1092,19 +1229,34 @@ fn write_aiff_header(
 ) -> io::Result<()> {
     let payload = frames * channels * plan.depth.bytes();
     let ssnd = u32::try_from(payload + 8).unwrap_or(u32::MAX);
-    let comm: u32 = 18;
-    let form = 4 + (8 + comm) + (8 + ssnd);
+    let float = plan.depth == Depth::Float32;
+    // ⛔⛔ **CRPA3: AN AIFF-C `COMM` IS NOT AN AIFF `COMM`.** After the rate it
+    // carries a compression type and a Pascal-string name, and the file carries
+    // an `FVER`. This wrote AIFF's 18-byte `COMM` and no `FVER` into an `AIFC`,
+    // which a strict reader refuses and a lenient one reads four bytes of
+    // `SSND` as the compression type.
+    let name_bytes = u32::try_from(pstring_len(AIFC_FLOAT_NAME)).unwrap_or(0);
+    let comm: u32 = if float { 18 + 4 + name_bytes } else { 18 };
+    let fver: u32 = if float { 8 + 4 } else { 0 };
+    // ⚠ `FORM` counts `SSND`'s pad byte; `SSND`'s own size does not — see the
+    // pad in `write_into`.
+    let pad = u32::from(payload % 2 == 1);
+    let form = (4 + fver + 8 + comm + 8 + pad).saturating_add(ssnd);
 
     out.write_all(b"FORM")?;
     out.write_all(&form.to_be_bytes())?;
     // ⛔ **`AIFC` for float, `AIFF` for integer.** Float samples are an AIFF-C
     // extension; writing them into a plain `AIFF` produces a file that some
     // software opens as silence and some refuses.
-    out.write_all(if plan.depth == Depth::Float32 {
-        b"AIFC"
-    } else {
-        b"AIFF"
-    })?;
+    out.write_all(if float { b"AIFC" } else { b"AIFF" })?;
+
+    if float {
+        // ⚠ The AIFF-C version stamp, which the specification requires and
+        // Apple's own reader checks: version 1, `0xA2805140`.
+        out.write_all(b"FVER")?;
+        out.write_all(&4_u32.to_be_bytes())?;
+        out.write_all(&AIFC_VERSION_1.to_be_bytes())?;
+    }
 
     out.write_all(b"COMM")?;
     out.write_all(&comm.to_be_bytes())?;
@@ -1112,6 +1264,12 @@ fn write_aiff_header(
     out.write_all(&u32::try_from(frames).unwrap_or(u32::MAX).to_be_bytes())?;
     out.write_all(&plan.depth.bits().to_be_bytes())?;
     out.write_all(&extended80(f64::from(plan.sample_rate)))?;
+    if float {
+        // ⛔ `fl32` — 32-bit IEEE float, big-endian, the type Core Audio and
+        // libsndfile both write and read.
+        out.write_all(b"fl32")?;
+        write_pstring(out, AIFC_FLOAT_NAME)?;
+    }
 
     out.write_all(b"SSND")?;
     out.write_all(&ssnd.to_be_bytes())?;
@@ -1121,12 +1279,41 @@ fn write_aiff_header(
     Ok(())
 }
 
+/// The AIFF-C version stamp for version 1 — the only version there is.
+const AIFC_VERSION_1: u32 = 0xA280_5140;
+
+/// The human-readable name of the `fl32` compression type.
+const AIFC_FLOAT_NAME: &[u8] = b"32-bit floating point";
+
+/// ⚠ **A Pascal string's size on disk**: a count byte, the bytes, and a pad
+/// byte when that total is odd — IFF chunks are even-aligned within.
+const fn pstring_len(text: &[u8]) -> usize {
+    let raw = 1 + text.len();
+    raw + (raw & 1)
+}
+
+fn write_pstring(out: &mut impl Write, text: &[u8]) -> io::Result<()> {
+    out.write_all(&[u8::try_from(text.len()).unwrap_or(u8::MAX)])?;
+    out.write_all(text)?;
+    if (1 + text.len()) & 1 == 1 {
+        out.write_all(&[0])?;
+    }
+    Ok(())
+}
+
 /// ⛔ **AIFF stores its sample rate as an 80-bit IEEE 754 extended float**, a
 /// format nothing else in this product uses and nothing in Rust provides.
 ///
 /// ⚠ Written out by hand: sign, a 15-bit exponent biased by 16 383, and a
 /// 64-bit mantissa **with its leading 1 explicit** — which is the part that is
 /// different from every other float and the part that is got wrong.
+///
+/// ⛔⛔ **CRPA3: AND IT WAS GOT WRONG.** The mantissa was normalised into
+/// `[0.5, 1)` and then written as though it were `[1, 2)` — so the exponent
+/// was one too high and every AIFF claimed TWICE its rate: 44.1 kHz as 88.2,
+/// played an octave up at double speed by every other program. The old gate
+/// decoded with the same off-by-one and passed. ▶ Normalised into `[1, 2)`
+/// here, where bit 63 of the mantissa IS the explicit leading 1.
 fn extended80(value: f64) -> [u8; 10] {
     let mut out = [0_u8; 10];
     if value <= 0.0 {
@@ -1134,16 +1321,16 @@ fn extended80(value: f64) -> [u8; 10] {
     }
     let mut exponent = 16_383_i32;
     let mut mantissa = value;
-    while mantissa >= 1.0 {
+    while mantissa >= 2.0 {
         mantissa /= 2.0;
         exponent += 1;
     }
-    while mantissa < 0.5 {
+    while mantissa < 1.0 {
         mantissa *= 2.0;
         exponent -= 1;
     }
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let bits = (mantissa * 2.0_f64.powi(64)) as u64;
+    let bits = (mantissa * 2.0_f64.powi(63)) as u64;
     out[0..2].copy_from_slice(&(exponent as u16).to_be_bytes());
     out[2..10].copy_from_slice(&bits.to_be_bytes());
     out
@@ -1634,6 +1821,14 @@ mod tests {
         // ⛔ **The leading 1 is EXPLICIT in an 80-bit extended**, unlike every
         // other float, and that is the part that gets written wrong — giving a
         // file that plays at half speed or twice it.
+        //
+        // ⛔⛔ **CRPA3: THIS GATE DECODED WITH THE ENCODER'S OWN BUG.** It read
+        // the mantissa as `m / 2⁶⁴` — a fraction in `[0.5, 1)` — which is
+        // exactly the mistake the encoder made, so a file every other program
+        // played at double speed round-tripped here. The explicit integer bit
+        // is bit 63: the significand is `m / 2⁶³`, in `[1, 2)`. Changed with
+        // the fix, and `the_aiff_sample_rate_is_these_exact_bytes` now holds
+        // the encoding against the specification's bytes rather than itself.
         let bytes = extended80(48_000.0);
         let exponent = u16::from_be_bytes([bytes[0], bytes[1]]);
         let mantissa = u64::from_be_bytes([
@@ -1641,11 +1836,201 @@ mod tests {
         ]);
         #[allow(clippy::cast_precision_loss)]
         let value =
-            (mantissa as f64 / 2.0_f64.powi(64)) * 2.0_f64.powi(i32::from(exponent) - 16_383);
+            (mantissa as f64 / 2.0_f64.powi(63)) * 2.0_f64.powi(i32::from(exponent) - 16_383);
         assert!(
             (value - 48_000.0).abs() < 1.0,
             "48 kHz round-tripped as {value}"
         );
+    }
+
+    /// ⛔⛔ **CRPA3: THE RATE, BYTE FOR BYTE, AGAINST THE SPECIFICATION.**
+    ///
+    /// ▶ The round-trip test above decoded with the same off-by-one the encoder
+    /// had, so it passed over files every other program played an octave up at
+    /// double speed. These are the bytes Apple's own files carry.
+    #[test]
+    fn the_aiff_sample_rate_is_these_exact_bytes() {
+        assert_eq!(
+            extended80(44_100.0),
+            [0x40, 0x0E, 0xAC, 0x44, 0, 0, 0, 0, 0, 0],
+            "44.1 kHz"
+        );
+        assert_eq!(
+            extended80(48_000.0),
+            [0x40, 0x0E, 0xBB, 0x80, 0, 0, 0, 0, 0, 0],
+            "48 kHz"
+        );
+        assert_eq!(
+            extended80(96_000.0),
+            [0x40, 0x0F, 0xBB, 0x80, 0, 0, 0, 0, 0, 0],
+            "96 kHz"
+        );
+        assert_eq!(
+            extended80(22_050.0),
+            [0x40, 0x0D, 0xAC, 0x44, 0, 0, 0, 0, 0, 0],
+            "22.05 kHz"
+        );
+    }
+
+    /// Walks an IFF `FORM`'s chunks: `(id, offset of the body, body length)`.
+    fn iff_chunks(bytes: &[u8]) -> Vec<([u8; 4], usize, usize)> {
+        let mut out = Vec::new();
+        let mut at = 12;
+        while at + 8 <= bytes.len() {
+            let id = [bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]];
+            let size =
+                u32::from_be_bytes([bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]])
+                    as usize;
+            out.push((id, at + 8, size));
+            // ⚠ IFF chunks are padded to an even length.
+            at += 8 + size + (size & 1);
+        }
+        out
+    }
+
+    /// ⛔⛔ **CRPA3: AN AIFF-C IS NOT AN AIFF WITH A DIFFERENT FORM TYPE.**
+    ///
+    /// ▶ Its `COMM` carries a compression type and a Pascal-string name after
+    /// the rate, and the file carries an `FVER`. The writer emitted the 18-byte
+    /// AIFF `COMM` and no `FVER`, which a strict reader refuses and a lenient
+    /// one reads four bytes of `SSND` as the compression type.
+    #[test]
+    fn an_aifc_float_file_carries_fver_and_the_full_comm() {
+        let path = scratch("aifc-structure.aiff");
+        let plan = plan(path.clone(), Format::Aiff, Depth::Float32);
+        let frames = 100;
+        write(&plan, &tone(frames), &never(), |_| {}).expect("wrote");
+        let bytes = std::fs::read(&path).expect("read");
+
+        assert_eq!(&bytes[0..4], b"FORM");
+        assert_eq!(&bytes[8..12], b"AIFC");
+        let form = u32::from_be_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+        assert_eq!(form, bytes.len() - 8, "the FORM size is not the file");
+
+        let chunks = iff_chunks(&bytes);
+        let ids: Vec<&[u8; 4]> = chunks.iter().map(|(id, _, _)| id).collect();
+        assert_eq!(ids, vec![b"FVER", b"COMM", b"SSND"], "chunk order");
+
+        let (_, fver, fver_len) = chunks[0];
+        assert_eq!(fver_len, 4);
+        assert_eq!(
+            &bytes[fver..fver + 4],
+            &0xA280_5140_u32.to_be_bytes(),
+            "FVER is not AIFC version 1"
+        );
+
+        let (_, comm, comm_len) = chunks[1];
+        let name = b"32-bit floating point";
+        assert_eq!(
+            comm_len,
+            18 + 4 + 1 + name.len(),
+            "the COMM chunk is AIFF's"
+        );
+        assert_eq!(&bytes[comm..comm + 2], &2_u16.to_be_bytes(), "channels");
+        assert_eq!(
+            &bytes[comm + 2..comm + 6],
+            &(frames as u32).to_be_bytes(),
+            "frames"
+        );
+        assert_eq!(&bytes[comm + 6..comm + 8], &32_u16.to_be_bytes(), "bits");
+        assert_eq!(&bytes[comm + 8..comm + 18], &extended80(48_000.0));
+        assert_eq!(&bytes[comm + 18..comm + 22], b"fl32", "compression type");
+        assert_eq!(usize::from(bytes[comm + 22]), name.len(), "pstring count");
+        assert_eq!(&bytes[comm + 23..comm + 23 + name.len()], name);
+
+        let (_, ssnd, ssnd_len) = chunks[2];
+        assert_eq!(ssnd_len, 8 + frames * 2 * 4);
+        assert_eq!(ssnd + ssnd_len, bytes.len(), "the audio is not last");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⚠ The integer AIFF keeps its 18-byte `COMM` and needs no `FVER`, and its
+    /// `FORM` size is the file's.
+    #[test]
+    fn an_integer_aiff_keeps_the_plain_comm() {
+        for depth in [Depth::Int16, Depth::Int24] {
+            let path = scratch(&format!("aiff-plain-{}.aiff", depth.bits()));
+            let plan = plan(path.clone(), Format::Aiff, depth);
+            write(&plan, &tone(100), &never(), |_| {}).expect("wrote");
+            let bytes = std::fs::read(&path).expect("read");
+            let form = u32::from_be_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+            assert_eq!(form, bytes.len() - 8, "at {} bits", depth.bits());
+            let chunks = iff_chunks(&bytes);
+            let ids: Vec<&[u8; 4]> = chunks.iter().map(|(id, _, _)| id).collect();
+            assert_eq!(ids, vec![b"COMM", b"SSND"], "at {} bits", depth.bits());
+            assert_eq!(chunks[0].2, 18, "at {} bits", depth.bits());
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+
+    /// ⛔⛔ **CRPA22: FLAC's 24-BIT SCALE IS WAV'S 24-BIT SCALE.**
+    ///
+    /// ▶ It was `32 767 × 256 = 8 388 352`, not `8 388 607`: every 24-bit FLAC
+    /// came out 0.0003 dB quiet and could never reach full scale, and the same
+    /// mix exported as WAV and as FLAC did not null.
+    #[test]
+    fn a_24_bit_flac_quantises_exactly_as_a_24_bit_wav() {
+        let flac = plan(scratch("flac-scale.flac"), Format::Flac, Depth::Int24);
+        let mut quantiser = FlacQuantiser::new(&flac);
+        let mut none = Dither::new(false);
+        for sample in [1.0_f32, 0.5, -0.25, 0.123_456, -1.0] {
+            #[allow(clippy::cast_possible_truncation)]
+            let wav = quantise(sample, &mut none, 8_388_607.0) as i32;
+            assert_eq!(quantiser.next(sample), wav, "{sample} at 24 bits");
+        }
+        let mut quantiser = FlacQuantiser::new(&flac);
+        assert_eq!(quantiser.next(1.0), 8_388_607, "full scale is not reached");
+        // ⚠ Symmetric about zero, as WAV's is; only an over reaches the one
+        // extra negative code, and it clamps there rather than wrapping.
+        assert_eq!(quantiser.next(-1.0), -8_388_607);
+        assert_eq!(quantiser.next(-1.5), -8_388_608);
+        assert_eq!(quantiser.next(1.5), 8_388_607);
+
+        let flac16 = plan(scratch("flac-scale16.flac"), Format::Flac, Depth::Int16);
+        let mut quantiser = FlacQuantiser::new(&flac16);
+        assert_eq!(quantiser.next(1.0), 32_767);
+        assert_eq!(quantiser.next(-1.0), -32_767);
+        assert_eq!(quantiser.next(-1.5), -32_768);
+    }
+
+    /// ⛔⛔ **CRPA22: A FLAC HONOURS DITHER, AS A WAV DOES.** It was ignored
+    /// outright: the checkbox did nothing for one of the three lossless formats.
+    #[test]
+    fn dither_changes_a_16_bit_flac() {
+        let mut a = plan(scratch("fd16-off.flac"), Format::Flac, Depth::Int16);
+        a.dither = false;
+        let mut b = plan(scratch("fd16-on.flac"), Format::Flac, Depth::Int16);
+        b.dither = true;
+
+        write(&a, &tone(4_000), &never(), |_| {}).expect("wrote");
+        write(&b, &tone(4_000), &never(), |_| {}).expect("wrote");
+
+        assert_ne!(
+            std::fs::read(&a.path).expect("read"),
+            std::fs::read(&b.path).expect("read"),
+            "dither was asked for on a 16-bit FLAC and changed nothing"
+        );
+        let _ = std::fs::remove_file(&a.path);
+        let _ = std::fs::remove_file(&b.path);
+    }
+
+    /// ⚠ **Float asked of FLAC is 24-bit, which THROWS BITS AWAY** — so dither,
+    /// when asked for, applies there too. It is the rule `takes_dither` states
+    /// about the bits actually written, not about the label on the picker.
+    #[test]
+    fn a_flac_dithers_by_the_depth_it_actually_writes() {
+        let mut off = plan(scratch("fdf-off.flac"), Format::Flac, Depth::Float32);
+        off.dither = false;
+        let mut on = off.clone();
+        on.dither = true;
+        let mut quiet_off = FlacQuantiser::new(&off);
+        let mut quiet_on = FlacQuantiser::new(&on);
+        let differs = (0..1_000).any(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let sample = (n as f32 * 0.01).sin() * 1e-4;
+            quiet_off.next(sample) != quiet_on.next(sample)
+        });
+        assert!(differs, "a float-asked FLAC ignored dither at 24 bits");
     }
 
     #[test]
@@ -1711,6 +2096,123 @@ mod tests {
         );
         let _ = std::fs::remove_file(&a.path);
         let _ = std::fs::remove_file(&b.path);
+    }
+
+    /// ⛔⛔ **Review item 16 — EVERY FILE GETS ITS OWN DITHER.**
+    ///
+    /// ▶ The generator started from one constant, so every stem of an export
+    /// carried the SAME noise, sample for sample: summed on somebody's mixer,
+    /// thirty-two stems' dither added coherently — 30 dB of it where it should
+    /// have been 15 — which is a noise floor the producer never had.
+    #[test]
+    fn two_files_do_not_carry_the_same_dither() {
+        let mut a = plan(scratch("seed-a.wav"), Format::Wav, Depth::Int16);
+        a.dither = true;
+        let mut b = plan(scratch("seed-b.wav"), Format::Wav, Depth::Int16);
+        b.dither = true;
+        // ⚠ Silence, so every non-zero code in the file IS the dither.
+        let silence = vec![0.0_f32; 2 * 2_000];
+        write(&a, &silence, &never(), |_| {}).expect("wrote");
+        write(&b, &silence, &never(), |_| {}).expect("wrote");
+        let first = std::fs::read(&a.path).expect("read");
+        let second = std::fs::read(&b.path).expect("read");
+        assert!(
+            first[44..].iter().any(|byte| *byte != 0),
+            "the fixture carries no dither at all, so this proves nothing"
+        );
+        assert_ne!(
+            first[44..],
+            second[44..],
+            "⛔ two stems carry identical dither, which sums coherently"
+        );
+        let _ = std::fs::remove_file(&a.path);
+        let _ = std::fs::remove_file(&b.path);
+    }
+
+    /// ⛔ **Review item 7 — AN MP3 ABOVE 48 kHz IS REFUSED BEFORE ANYTHING IS
+    /// WRITTEN**, not by the encoder at the end. ⚠ The renderer renders an MP3
+    /// at [`Format::max_rate`], so the product never gets here; this is the
+    /// encoder's own lock.
+    #[test]
+    fn an_mp3_above_its_rate_is_refused_before_a_frame_is_written() {
+        let path = scratch("fast.mp3");
+        let mut fast = plan(path.clone(), Format::Mp3, Depth::Int16);
+        fast.sample_rate = 96_000;
+        assert_eq!(
+            fast.preflight(1_000),
+            Err(ExportError::RateTooHigh {
+                format: Format::Mp3,
+                rate: 96_000,
+                max: 48_000
+            })
+        );
+        assert!(!path.exists(), "the refusal left a file behind");
+        // ⚠ And 48 kHz is fine — the limit is the format's, not a guess.
+        fast.sample_rate = 48_000;
+        assert!(fast.preflight(1_000).is_ok());
+        // ⚠ Nothing else has a limit this product reaches.
+        for format in [Format::Wav, Format::Aiff, Format::Flac, Format::Ogg] {
+            assert_eq!(format.max_rate(), None, "{}", format.extension());
+        }
+    }
+
+    /// ⛔ **Review item 16 — dither is asked of the depth WRITTEN.**
+    #[test]
+    fn dither_is_asked_of_the_depth_actually_written() {
+        assert!(
+            Format::Flac.dithers_at(Depth::Float32),
+            "FLAC writes float at 24"
+        );
+        assert!(!Format::Wav.dithers_at(Depth::Float32));
+        assert!(!Format::Aiff.dithers_at(Depth::Float32));
+        assert!(Format::Wav.dithers_at(Depth::Int16));
+        assert!(
+            !Format::Mp3.dithers_at(Depth::Int16),
+            "a lossy format never"
+        );
+        assert_eq!(Format::Flac.written_depth(Depth::Float32), Depth::Int24);
+        assert_eq!(Format::Wav.written_depth(Depth::Float32), Depth::Float32);
+    }
+
+    /// ⛔ **And the same for WAV**: a mono 24-bit file with an odd number of
+    /// frames has an odd `data` chunk, which RIFF pads the same way.
+    #[test]
+    fn an_odd_length_wav_data_chunk_is_padded() {
+        let path = scratch("odd-data.wav");
+        let mut mono = plan(path.clone(), Format::Wav, Depth::Int24);
+        mono.channels = 1;
+        write(&mono, &[0.25, -0.25, 0.5], &never(), |_| {}).expect("wrote");
+        let bytes = std::fs::read(&path).expect("read");
+        let riff = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+        assert_eq!(riff, bytes.len() - 8, "the RIFF size is not the file");
+        let data = u32::from_le_bytes([bytes[40], bytes[41], bytes[42], bytes[43]]) as usize;
+        assert_eq!(data, 9, "the data size counts the pad byte");
+        assert_eq!(bytes.len(), 44 + 9 + 1, "the pad byte is missing");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ **Review item 16 — AN ODD-LENGTH `SSND` IS PADDED.** IFF chunks are
+    /// even-aligned; a mono 24-bit file with an odd number of frames has an odd
+    /// payload, and without the pad byte a reader that walks chunks lands one
+    /// byte short of whatever follows. ⚠ Latent — the product writes stereo —
+    /// and a writer should not depend on that.
+    #[test]
+    fn an_odd_length_ssnd_is_padded_to_an_even_file() {
+        let path = scratch("odd-ssnd.aiff");
+        let mut mono = plan(path.clone(), Format::Aiff, Depth::Int24);
+        mono.channels = 1;
+        write(&mono, &[0.25, -0.25, 0.5], &never(), |_| {}).expect("wrote");
+        let bytes = std::fs::read(&path).expect("read");
+        let form = u32::from_be_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+        assert_eq!(form, bytes.len() - 8, "the FORM size is not the file");
+        assert_eq!(bytes.len() % 2, 0, "⛔ the file ends on an odd byte");
+        let chunks = iff_chunks(&bytes);
+        let (id, ssnd, ssnd_len) = chunks[chunks.len() - 1];
+        assert_eq!(&id, b"SSND");
+        // ⚠ The chunk's size excludes the pad; the walk includes it.
+        assert_eq!(ssnd_len, 8 + 3 * 3, "the SSND size counts the pad byte");
+        assert_eq!(ssnd + ssnd_len + 1, bytes.len(), "the pad byte is missing");
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

@@ -669,3 +669,49 @@ fn sources_of(document: &serde_json::Value) -> Vec<&serde_json::Map<String, serd
 fn _unused() -> PathBuf {
     PathBuf::from(BOUGHT)
 }
+
+/// ⛔⛔ **AND ON THE WAY IN: THE FOURTH DOOR** — SEC-R1, RC review of 2026-09-24.
+///
+/// ▶ Every case above strips what LEAVES this machine, or a snapshot arriving.
+/// ⚠ `Sync::admit` handed a peer's live operation to the project exactly as the
+/// sender wrote it, so a modified client planted a `path` naming a file on THIS
+/// disk and `recorded: true`. ▶ Built with `serde_json` directly, because
+/// `publish` strips and the point is a sender that did not.
+#[test]
+fn a_peers_operation_is_stripped_on_the_way_in() {
+    let mut planted = recorded();
+    planted.path = Some(BOUGHT.to_owned());
+    let id = planted.id;
+    let (kind, edits) = ops::add_audio_source(planted);
+    let hostile = wavelyne_project::op::Operation::new(AuthorId::new(), 1, kind, edits, 0);
+    let raw = serde_json::to_string(&hostile).expect("an operation serialises");
+    assert!(
+        raw.contains("miken") && raw.contains("\"recorded\":true"),
+        "the fixture lost its plant"
+    );
+
+    let mut guest = Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    guest.set_sharing(true);
+    let admission = guest
+        .admit(&PeerId::new("thehostchannel"), &raw)
+        .expect("a peer's operation is admitted");
+    admission.operation.expect("and applied");
+
+    let landed = guest
+        .project()
+        .audio_source(id)
+        .expect("the source landed under its own id");
+    assert_eq!(
+        landed.path, None,
+        "⛔⛔ a peer's operation planted a PATH on this machine"
+    );
+    assert!(
+        !landed.recorded,
+        "⛔⛔ a peer's source claims THIS machine recorded it"
+    );
+    assert!(
+        !landed.embedded,
+        "⛔ a peer's source promised audio no room carries"
+    );
+    assert_eq!(landed.sha256, [3_u8; 32], "⚠ the hash is what crosses");
+}

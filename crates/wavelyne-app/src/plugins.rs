@@ -37,7 +37,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use wavelyne_host::device::PluginFormat;
+use wavelyne_host::device::{DeviceDescriptor, PluginFormat};
 use wavelyne_host::identity::{self, Resolution};
 use wavelyne_host::paths::{PathError, PluginFolder, ScanPaths};
 use wavelyne_host::scan::{self, PluginIndex, ScanProgress};
@@ -320,13 +320,23 @@ impl PluginScan {
                         }
                     },
                 );
+                // ⛔⛔ **SETTLED, NOT SWAPPED — CRT6.** The walk started from a
+                // copy of the blocklist and the index taken when it began, and
+                // replacing the live index with its result wholesale undid a
+                // *Try again* pressed during the scan and wiped a plugin
+                // *Locate…* had put in. See [`settle`].
+                let settled = match scan.index.lock() {
+                    Ok(mut slot) => {
+                        let settled = settle(found, &previous, &slot);
+                        slot.clone_from(&settled);
+                        settled
+                    }
+                    Err(_) => found,
+                };
                 // ⛔ **Written to disk before the flag drops**, so a *Rescan*
                 // that starts the instant this one ends cannot read a
                 // half-written cache.
-                finished(&found);
-                if let Ok(mut slot) = scan.index.lock() {
-                    *slot = found;
-                }
+                finished(&settled);
                 if let Ok(mut slot) = scan.progress.lock() {
                     *slot = None;
                 }
@@ -340,6 +350,124 @@ impl PluginScan {
         }
         started
     }
+
+    /// ⛔⛔ **A PLUGIN THE PRODUCER POINTED AT BY HAND** — CRT4, *Locate…*.
+    ///
+    /// ▶ `device_locate` verified the file and committed the rebound device —
+    /// and never told the scan, so `identity::resolve` still found nothing: the
+    /// card stayed *Missing* and *Open* still refused, over a file the producer
+    /// had just pointed at and Wavelyne had just described.
+    ///
+    /// ⚠ **Three things, each for a reason:**
+    ///
+    /// - Any entry for the same plugin in the same format is **replaced**, not
+    ///   joined: `resolve` takes the first format-and-uid match, so a stale
+    ///   entry at the old path would keep winning.
+    /// - A block on the file is **lifted**. It has just described cleanly,
+    ///   and a blocked file is one the next walk skips — which would drop it.
+    /// - Its folder joins the user's own **when no folder already walked holds
+    ///   it**, so the next *Rescan* finds it again rather than settling it
+    ///   away as gone. ⚠ A full folder list, or a folder already listed, is not
+    ///   a failure: the entry is in the index either way, and the caller
+    ///   persists both.
+    pub fn insert_located(&self, path: &std::path::Path, found: &[DeviceDescriptor]) {
+        if found.is_empty() {
+            return;
+        }
+        let display = path.display().to_string();
+        // ⚠ A key the file system would not give is zeros — conservatively
+        // stale, so the next walk describes the file again rather than trusting
+        // an entry it cannot match.
+        let key = scan::CacheKey::read(path).unwrap_or_else(|| scan::CacheKey {
+            path: display.clone(),
+            modified: 0,
+            size: 0,
+        });
+        if let Ok(mut index) = self.index.lock() {
+            index.plugins.retain(|existing| {
+                !found.iter().any(|descriptor| {
+                    same_plugin(&existing.descriptor, descriptor)
+                        || existing.descriptor.path == descriptor.path
+                })
+            });
+            index
+                .plugins
+                .extend(found.iter().map(|descriptor| scan::ScannedPlugin {
+                    descriptor: descriptor.clone(),
+                    key: key.clone(),
+                }));
+            index.unblock(&display);
+        }
+        let walked = self
+            .paths
+            .lock()
+            .map(|paths| paths.to_scan())
+            .unwrap_or_default();
+        // ⚠ `walk` lists a folder at depth 0 and descends to `MAX_SCAN_DEPTH`,
+        // so a file is reached when it is at most one more component down.
+        let reached = walked.iter().any(|folder| {
+            path.strip_prefix(folder)
+                .is_ok_and(|rest| rest.components().count() <= scan::MAX_SCAN_DEPTH + 1)
+        });
+        if !reached {
+            if let Some(folder) = path.parent() {
+                let _ = self.add_folder(folder);
+            }
+        }
+    }
+}
+
+/// The same plugin, for the index's purposes: the pair `identity::resolve`
+/// matches on first.
+fn same_plugin(a: &DeviceDescriptor, b: &DeviceDescriptor) -> bool {
+    a.format == b.format && a.identity.uid == b.identity.uid
+}
+
+/// ⛔⛔ **WHAT A FINISHED WALK LEAVES IN THE INDEX** — CRT6.
+///
+/// ▶ The walk runs from `previous` — a copy of the index, blocklist and all,
+/// taken when it started — and its result used to REPLACE the live index
+/// wholesale. So a *Try again* pressed during the scan was reverted the moment
+/// it finished, and a plugin *Locate…* put in during it was wiped.
+///
+/// ⚠ **The walk's answer wins for everything it was asked about**, because a
+/// plugin that has genuinely gone must go. What survives from `live` is
+/// exactly what changed while the walk ran:
+///
+/// - an entry that is in neither `previous` nor `found` arrived mid-walk —
+///   *Locate…* — and is kept, replacing the walk's entry for the same plugin
+///   as [`PluginScan::insert_located`] would have;
+/// - a block that was in `previous` and is gone from `live` was lifted
+///   mid-walk, and stays lifted.
+fn settle(mut found: PluginIndex, previous: &PluginIndex, live: &PluginIndex) -> PluginIndex {
+    let lifted: Vec<&str> = previous
+        .blocked
+        .iter()
+        .map(|entry| entry.path.as_str())
+        .filter(|path| !live.blocked.iter().any(|entry| entry.path == *path))
+        .collect();
+    found
+        .blocked
+        .retain(|entry| !lifted.contains(&entry.path.as_str()));
+
+    let same_entry = |a: &scan::ScannedPlugin, b: &scan::ScannedPlugin| {
+        a.descriptor.identity.uid == b.descriptor.identity.uid
+            && a.descriptor.path == b.descriptor.path
+    };
+    let arrived: Vec<scan::ScannedPlugin> = live
+        .plugins
+        .iter()
+        .filter(|plugin| !previous.plugins.iter().any(|old| same_entry(plugin, old)))
+        .filter(|plugin| !found.plugins.iter().any(|new| same_entry(plugin, new)))
+        .cloned()
+        .collect();
+    for plugin in arrived {
+        found
+            .plugins
+            .retain(|existing| !same_plugin(&existing.descriptor, &plugin.descriptor));
+        found.plugins.push(plugin);
+    }
+    found
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -831,6 +959,19 @@ pub fn device_from(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Devi
     }
 }
 
+/// ⛔ **How many devices Wavelyne itself offers.**
+///
+/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the 75 named
+/// devices; Secretarium's 1,648 instruments are a separate catalogue precisely
+/// so they do not go through the 75-device gate suite — see
+/// `wavelyne_dsp::secretarium`. A gate that counted only the first would go green
+/// the day the second stopped being merged, which is how the whole roster was
+/// unreachable once already.
+#[must_use]
+pub fn own_device_count() -> usize {
+    wavelyne_dsp::registry::ALL.len() + wavelyne_dsp::secretarium::catalogue().len()
+}
+
 /// ⛔ **Wavelyne's own devices, as the browser needs to see them.**
 ///
 /// ▶ Every entry in `registry::ALL`, including the twenty-one that are declared
@@ -842,27 +983,14 @@ pub fn device_from(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Devi
 /// no file: a stock device lives in this binary. Nothing reads either for a
 /// stock entry — `describe_one` refuses to scan one by name — and
 /// [`PluginScan::scanned`] keeps them out of the cache that would.
-/// ⛔ **How many devices Wavelyne itself offers.**
-///
-/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the 75 named
-/// devices; Secretarium's 197 instruments are a separate catalogue precisely so
-/// they do not go through the 75-device gate suite — see
-/// `wavelyne_dsp::secretarium`. A gate that counted only the first would go green
-/// the day the second stopped being merged, which is how the whole roster was
-/// unreachable once already.
-#[must_use]
-pub fn own_device_count() -> usize {
-    wavelyne_dsp::registry::ALL.len() + wavelyne_dsp::secretarium::catalogue().len()
-}
-
 #[must_use]
 fn stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
     // ⛔⛔ **BUILT ONCE FOR THE LIFE OF THE PROCESS.**
     //
     // ⚠ **Wavelyne's own roster is a property of the BUILD.** It cannot change
-    // while the application runs, and it was being reconstructed — two hundred
-    // and seventy-two `ScannedPlugin`s, six owned `String`s each — on **every**
-    // read of the index. The settings panel polls that index every 250 ms while
+    // while the application runs, and it was being reconstructed — one thousand
+    // seven hundred and twenty-three `ScannedPlugin`s, six owned `String`s each
+    // — on **every** read of the index. The settings panel polls that index every 250 ms while
     // a scan runs, and the browser now re-reads it as the scan streams, so what
     // used to be a startup cost became a per-poll one.
     //
@@ -913,7 +1041,7 @@ fn build_stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
         .collect()
 }
 
-/// ⛔⛔ **SECRETARIUM'S 197, SO THEY CAN BE PUT ON A TRACK.**
+/// ⛔⛔ **SECRETARIUM'S INSTRUMENTS, SO THEY CAN BE PUT ON A TRACK.**
 ///
 /// ▶ Owner: *"go ahead and finish wiring all 197 so i can play them"*. They
 /// were listed in the browser and **could not be added to anything**:
@@ -921,7 +1049,7 @@ fn build_stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
 /// clicking *Add* on `Violin` answered *"no scanned plugin has the id bowed.0"*.
 ///
 /// ⚠ **Not in `registry::ALL`, deliberately.** The gate suite builds every
-/// entry there at four block sizes; 197 more devices that differ by one integer
+/// entry there at four block sizes; 1,648 more devices that differ by one integer
 /// would multiply that for nothing. They are one device — `Crucible`, the
 /// imported engine — with the engine *and the kind inside it* pinned, and
 /// `registry::build` dispatches their ids.
@@ -957,7 +1085,7 @@ fn secretarium_plugins() -> impl Iterator<Item = wavelyne_host::scan::ScannedPlu
 /// ⚠ `wavelyne_dsp` and `wavelyne_project` each have their own and neither depends on
 /// the other — `wavelyne-dsp/tests/domains_agree.rs` holds them in step, and this
 /// is the seam where a value crosses.
-const fn domain_of(domain: wavelyne_dsp::device::Domain) -> Domain {
+pub(crate) const fn domain_of(domain: wavelyne_dsp::device::Domain) -> Domain {
     match domain {
         wavelyne_dsp::device::Domain::Note => Domain::Note,
         wavelyne_dsp::device::Domain::Instrument => Domain::Instrument,
@@ -973,9 +1101,13 @@ fn stock_defaults(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Vec<f
     if descriptor.format != PluginFormat::Stock {
         return Vec::new();
     }
-    wavelyne_dsp::registry::find(&descriptor.identity.uid)
-        .map(wavelyne_dsp::device::DeviceSpec::defaults)
-        .unwrap_or_default()
+    // ⛔⛔ CRAPP5 / IA5 — **what the built device holds, the factory library's
+    // included.** This asked `registry::find`, which misses every `factory.*`
+    // id, so the 1,648 instruments were added with NO params — and the first
+    // knob turn `resize`d the list with zeros, writing Engine 0: a Cello became
+    // a default Wavetable, and undo put back only the knob. See
+    // `panel::defaults_of`, which answers without priming a `Crucible`.
+    crate::panel::defaults_of(&descriptor.identity.uid)
 }
 
 /// ⛔ **One empty place per sample slot**, and none for a hosted plugin.
@@ -1131,7 +1263,7 @@ mod browser {
             state.index.plugins.len(),
             crate::plugins::own_device_count(),
             "a default scan has found nothing, so the panel should hold exactly \
-             the roster: the 75 named devices AND Secretarium's 197 instruments"
+             the roster: the 75 named devices AND Secretarium's 1,648 instruments"
         );
     }
 
@@ -1637,6 +1769,112 @@ mod tests {
             .find(|folder| folder.path == standard)
             .expect("still listed");
         assert!(!row.enabled);
+    }
+
+    /// ⛔⛔ **CRT6 — AN UNBLOCK MADE WHILE A SCAN RAN IS NOT UNDONE WHEN IT
+    /// FINISHES.**
+    ///
+    /// ▶ The walk copies the blocklist when it starts and the finished index
+    /// replaced the live one wholesale — so *Try again* pressed during a scan
+    /// was silently reverted the moment the scan ended.
+    #[test]
+    fn an_unblock_made_while_a_scan_ran_is_not_undone_when_it_finishes() {
+        let mut previous = PluginIndex::default();
+        for _ in 0..wavelyne_host::scan::FAILURES_BEFORE_BLOCK {
+            previous.record_failure("/plugins/Flaky.clap", "crashed");
+            previous.record_failure("/plugins/Broken.clap", "crashed");
+        }
+        // The walk started from `previous` and skipped both as blocked.
+        let found = PluginIndex {
+            plugins: Vec::new(),
+            blocked: previous.blocked.clone(),
+        };
+        // While it ran, the producer pressed *Try again* on one of them.
+        let mut live = previous.clone();
+        assert!(live.unblock("/plugins/Flaky.clap"));
+
+        let settled = settle(found, &previous, &live);
+        assert!(
+            !settled.is_blocked("/plugins/Flaky.clap"),
+            "the unblock pressed during the scan was undone when it finished"
+        );
+        assert!(
+            settled.is_blocked("/plugins/Broken.clap"),
+            "a block nobody touched must survive"
+        );
+    }
+
+    /// ⛔ **CRT4 × CRT6 — A PLUGIN LOCATED WHILE A SCAN RAN SURVIVES IT**, and
+    /// one that has genuinely gone does not.
+    #[test]
+    fn a_plugin_located_while_a_scan_ran_survives_it() {
+        let previous = index_of(vec![descriptor("Old", "old", PluginFormat::Clap)]);
+        let found = index_of(vec![descriptor("New", "new", PluginFormat::Clap)]);
+        // The live index during the walk: old ∪ what the walk pushed ∪ what
+        // *Locate…* put in.
+        let mut live = previous.clone();
+        live.plugins.extend(found.plugins.iter().cloned());
+        live.plugins
+            .extend(index_of(vec![descriptor("Located", "located", PluginFormat::Vst3)]).plugins);
+
+        let settled = settle(found, &previous, &live);
+        let uids: Vec<&str> = settled
+            .plugins
+            .iter()
+            .map(|plugin| plugin.descriptor.identity.uid.as_str())
+            .collect();
+        assert!(uids.contains(&"new"), "{uids:?}");
+        assert!(
+            uids.contains(&"located"),
+            "a plugin located during the scan was wiped when it finished: {uids:?}"
+        );
+        assert!(
+            !uids.contains(&"old"),
+            "a plugin that is gone stayed: {uids:?}"
+        );
+    }
+
+    /// ⛔⛔ **CRT4 — *LOCATE…* PUTS THE FILE IN THE INDEX.**
+    ///
+    /// ▶ `device_locate` committed the rebound device and never told the scan,
+    /// so `identity::resolve` still found nothing: the card stayed *Missing*
+    /// and *Open* still refused, over a file the producer had just pointed at.
+    /// ⚠ And a stale entry for the same plugin elsewhere is replaced, or
+    /// `resolve` would keep finding the old path first.
+    #[test]
+    fn a_located_plugin_is_in_the_index_and_replaces_a_stale_entry() {
+        let mut stale = descriptor("Rev", "rev", PluginFormat::Clap);
+        stale.path = "/old/place/Rev.clap".to_owned();
+        let scan = PluginScan::restored(ScanPaths::default(), index_of(vec![stale]));
+
+        let at = std::env::temp_dir()
+            .join("wavelyne-located")
+            .join("Rev.clap");
+        let mut located = descriptor("Rev", "rev", PluginFormat::Clap);
+        located.path = at.display().to_string();
+        scan.insert_located(&at, &[located]);
+
+        let scanned = scan.scanned();
+        let matches: Vec<&str> = scanned
+            .plugins
+            .iter()
+            .filter(|plugin| plugin.descriptor.identity.uid == "rev")
+            .map(|plugin| plugin.descriptor.path.as_str())
+            .collect();
+        assert_eq!(
+            matches,
+            vec![at.display().to_string().as_str()],
+            "the located file is not the one the index resolves to"
+        );
+        // ⚠ And the folder is walked from now on, so a rescan finds it again.
+        let parent = at.parent().map(|dir| dir.display().to_string());
+        assert!(
+            scan.paths()
+                .folders()
+                .iter()
+                .any(|folder| Some(&folder.path) == parent.as_ref()),
+            "the located plugin's folder is not scanned, so the next rescan forgets it"
+        );
     }
 
     #[test]

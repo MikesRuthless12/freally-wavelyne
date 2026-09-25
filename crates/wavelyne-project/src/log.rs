@@ -16,6 +16,17 @@ use ts_rs::TS;
 use crate::id::AuthorId;
 use crate::op::{Edit, Operation};
 
+/// ⛔⛔ **THE LONGEST PAUSE INSIDE ONE DRAG, IN MILLISECONDS** — S1, review of
+/// 2026-09-25 (item 9).
+///
+/// ▶ Coalescing had no boundary in time at all: two separate turns of one knob
+/// — a minute apart, or either side of a save and a reopen — merged into ONE
+/// undo step, and `Ctrl+Z` took back both decisions. ⚠ Nothing on the wire
+/// marks where a drag ends, so the gap between frames does: a pointer moving
+/// sends frames tens of milliseconds apart, and a second held longer than this
+/// without moving is where one gesture stops and the next begins.
+pub const COALESCE_WINDOW_MS: u64 = 1_000;
+
 /// ⛔ **A Lamport clock. The only thing that orders the log.**
 ///
 /// ⚠ Not a wall clock, and the difference is the whole point: a wall clock is
@@ -177,22 +188,59 @@ impl OperationLog {
     ///
     /// ⚠ It also moves the clock past the operation's own stamp, so a replayed
     /// log leaves the clock where the session left it rather than at zero.
+    ///
+    /// ⛔⛔ **A LATER FRAME OF THE LAST OPERATION MERGES INTO IT** — IPA2, RC
+    /// review of 2026-09-24. ▶ A coalesced drag keeps ONE id for all its frames
+    /// (see [`Self::append_coalescing`]), and every frame is broadcast and
+    /// journalled as it happens — so a peer, and a crash recovery, receive the
+    /// same id several times with a newer `after` each time. Pushed as-is, that
+    /// was one log entry per frame with the same id: a log that disagreed with
+    /// the one that sent it, and an id `History` could not tell apart. ⚠ Merged
+    /// the way a local frame is — the older `before`, the newer `after` — so the
+    /// receiving log holds exactly the operation the sender's does.
     pub fn append(&mut self, operation: Operation) {
         self.clock.observe(operation.lamport);
+        if let Some(previous) = self.operations.last_mut() {
+            // ⚠ The very same operation twice is a duplicate delivery, not a
+            // second thing that happened.
+            if *previous == operation {
+                return;
+            }
+            if previous.id == operation.id && mergeable(previous, &operation) {
+                merge(previous, &operation);
+                return;
+            }
+        }
         self.operations.push(operation);
     }
 
     /// Merges an operation into the one before it, when the gesture allows.
     ///
-    /// ⛔ **Only [`OpKind::coalesces`], only the same author, and only when the
-    /// two touch the same targets.** A fader drag emits an operation per frame
-    /// and undoing it one frame at a time is not a feature — but two *different*
-    /// faders moved in sequence are two gestures, and merging them would make
-    /// one undo press move a control the producer never touched.
+    /// ⛔ **Only [`OpKind::coalesces`], only the same author, only a continuous
+    /// target, and only when the two touch the same targets.** A fader drag
+    /// emits an operation per frame and undoing it one frame at a time is not a
+    /// feature — but two *different* faders moved in sequence are two gestures,
+    /// and merging them would make one undo press move a control the producer
+    /// never touched.
+    ///
+    /// ⛔⛔ **And never into, or out of, an undo** — CRPA16. ▶ An undo keeps the
+    /// kind of what it reversed, so the undo of a fader move is `OpKind::Mix` by
+    /// the same author on the same target — and the next frame of a NEW drag
+    /// was merged into it: the undo's `after` became the new drag's value, so
+    /// the log claimed the undo had put the fader where the producer later
+    /// dragged it, and a redo "restored" a value nobody had undone.
+    ///
+    /// ⛔⛔ **And never a click** — CRPA15. ▶ `OpKind::Mix` also covers mute,
+    /// solo, arm and monitor. Mute-then-unmute merged into one operation whose
+    /// `before` and `after` were both *unmuted*: two decisions became one no-op
+    /// in the file. Only a target a producer DRAGS coalesces — see
+    /// [`crate::op::Target::is_continuous`].
     ///
     /// ⚠ The merged operation keeps the **older** `before` and the **newer**
     /// `after`, which is what makes one undo return the fader to where the drag
-    /// started rather than to one frame ago.
+    /// started rather than to one frame ago. ⚠ It keeps the older ID too, so
+    /// every later frame is announced — to `History`, the journal and the room —
+    /// as the one operation it now is; [`crate::Project::commit_as`] returns it.
     ///
     /// Returns `true` when the operation was merged rather than appended.
     pub fn append_coalescing(&mut self, operation: Operation) -> bool {
@@ -202,16 +250,11 @@ impl OperationLog {
             .filter(|previous| {
                 previous.kind.coalesces()
                     && previous.kind == operation.kind
-                    && previous.author == operation.author
-                    && same_targets(previous, &operation)
+                    // ⛔ S1, item 9: frames of ONE drag, not two drags.
+                    && previous.timestamp.abs_diff(operation.timestamp) <= COALESCE_WINDOW_MS
+                    && mergeable(previous, &operation)
             })
-            .map(|previous| {
-                for (slot, incoming) in previous.edits.iter_mut().zip(&operation.edits) {
-                    slot.after = incoming.after.clone();
-                }
-                previous.lamport = operation.lamport;
-                previous.timestamp = operation.timestamp;
-            })
+            .map(|previous| merge(previous, &operation))
             .is_some();
 
         self.clock.observe(operation.lamport);
@@ -219,6 +262,26 @@ impl OperationLog {
             self.operations.push(operation);
         }
         merged
+    }
+
+    /// ⛔⛔ **WHERE THE LOG STANDS, AS SOMETHING A SAVE CAN REMEMBER** — CRPA15.
+    ///
+    /// ▶ The application decided *"are there unsaved changes"* by comparing
+    /// `len()` against the length at the last save. ⚠ A drag that coalesces
+    /// changes the last operation IN PLACE: the length does not move, so a fader
+    /// dragged after a save left no unsaved marker, and quitting lost it
+    /// silently. ⛔ This moves on every append AND every merge — a merge always
+    /// carries a newer Lamport stamp — so comparing marks is the question the
+    /// length only pretended to answer.
+    #[must_use]
+    pub fn mark(&self) -> LogMark {
+        LogMark {
+            len: self.operations.len(),
+            last: self
+                .operations
+                .last()
+                .map(|operation| (operation.id, operation.lamport)),
+        }
     }
 
     /// Everything up to and including a stamp — what Session Rewind scrubs to.
@@ -229,13 +292,79 @@ impl OperationLog {
     }
 }
 
-/// Whether two operations address exactly the same places, in the same order.
-fn same_targets(a: &Operation, b: &Operation) -> bool {
-    a.edits.len() == b.edits.len()
-        && a.edits
-            .iter()
-            .zip(&b.edits)
+/// ⛔ **What [`OperationLog::mark`] answers** — enough to tell whether anything
+/// has been recorded since, including a merge into the last operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LogMark {
+    /// How many operations there were.
+    len: usize,
+    /// The last one's id and stamp. ⚠ The stamp is what moves on a merge.
+    last: Option<(crate::id::OpId, u64)>,
+}
+
+/// Whether two runs of edits address exactly the same places, in the same order.
+fn same_targets(a: &[Edit], b: &[Edit]) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b)
             .all(|(left, right): (&Edit, &Edit)| left.target == right.target)
+}
+
+/// ⛔⛔ **WHERE IN `previous` A LATER FRAME LANDS** — the index of the edit its
+/// first edit merges into, or `None` when it does not belong to `previous`.
+///
+/// ▶ `0` for the ordinary case: a frame addresses exactly what the drag's first
+/// frame did. ⛔ R3, review of 2026-09-25: the first frame of a knob drag on a
+/// device whose list was never written COMPLETES that list —
+/// `[DeviceParams{t,d}, DeviceParam{t,d,i}]` (`chain::set_param_completing`) —
+/// and every later frame, the list now full, is `[DeviceParam{t,d,i}]` alone.
+/// Those land at `1`, so the whole drag is ONE operation and one press of undo
+/// puts the device back as it was saved. ⚠ Only a control of THAT device, and
+/// only the control the completion was for: a different knob turned next is a
+/// different gesture.
+///
+/// ⛔⛔ **THE MERGED OPERATION NEVER GOES TO THE ROOM** — F1, final review of
+/// 2026-09-25. Re-sent at every frame's newer stamp, the completion it carries
+/// covered a collaborator's knob on the same device turned after they had seen
+/// it, and it snapped back. The room is sent each frame alone — see
+/// `crate::project::Committed` — and a peer's [`OperationLog::append`] lands it
+/// here exactly as the local frame did.
+fn landing(previous: &Operation, incoming: &Operation) -> Option<usize> {
+    if same_targets(&previous.edits, &incoming.edits) {
+        return Some(0);
+    }
+    let (first, rest) = previous.edits.split_first()?;
+    let completes = matches!(first.target, crate::op::Target::DeviceParams { .. })
+        && same_targets(rest, &incoming.edits)
+        && incoming.edits.iter().all(|edit| {
+            matches!(edit.target, crate::op::Target::DeviceParam { .. })
+                && edit.target.parent() == Some(first.target)
+        });
+    completes.then_some(1)
+}
+
+/// ⛔ **Whether `incoming` may be merged into `previous` at all** — the rules
+/// both merge paths share. See [`OperationLog::append_coalescing`].
+fn mergeable(previous: &Operation, incoming: &Operation) -> bool {
+    previous.author == incoming.author
+        // ⛔ CRPA16: never into an undo, never an undo into anything.
+        && previous.undoes.is_none()
+        && incoming.undoes.is_none()
+        && !incoming.edits.is_empty()
+        // ⛔ CRPA15: a drag, never a click.
+        && incoming.edits.iter().all(|edit| edit.target.is_continuous())
+        && landing(previous, incoming).is_some()
+}
+
+/// The older `before`, the newer `after`, the newer stamp — for the edits the
+/// frame lands on (see [`landing`]).
+fn merge(previous: &mut Operation, incoming: &Operation) {
+    let from = landing(previous, incoming).unwrap_or(0);
+    for (slot, arriving) in previous.edits.iter_mut().skip(from).zip(&incoming.edits) {
+        slot.after = arriving.after.clone();
+    }
+    previous.lamport = incoming.lamport;
+    previous.timestamp = incoming.timestamp;
 }
 
 #[cfg(test)]
@@ -323,6 +452,38 @@ mod tests {
         assert_eq!(only.edits[0].before, Value::Real(0.0));
         assert_eq!(only.edits[0].after, Value::Real(-4.0));
         assert_eq!(only.lamport, 4);
+    }
+
+    /// ⛔⛔ **TWO DRAGS OF ONE FADER, SECONDS APART, ARE TWO GESTURES** — S1,
+    /// review of 2026-09-25 (item 9).
+    ///
+    /// ▶ Coalescing asked only *"same author, same kind, same continuous
+    /// target?"*, so a second, separate drag of the same fader — a minute
+    /// later, or after a save and a reopen — merged into the first, and one
+    /// press of `Ctrl+Z` took back both decisions.
+    #[test]
+    fn two_drags_of_one_fader_seconds_apart_are_two_gestures() {
+        let author = AuthorId::new();
+        let track = TrackId::new();
+        let mut log = OperationLog::new(author);
+        let mut first = fader(author, 1, track, 0.0, -1.0);
+        first.timestamp = 1_000;
+        log.append_coalescing(first);
+        // ⚠ The same drag going on, a frame later: still one gesture.
+        let mut frame = fader(author, 2, track, -1.0, -2.0);
+        frame.timestamp = 1_016;
+        assert!(
+            log.append_coalescing(frame),
+            "⛔ a drag's own frame split off"
+        );
+
+        let mut again = fader(author, 3, track, -2.0, -6.0);
+        again.timestamp = 1_016 + 5_000;
+        assert!(
+            !log.append_coalescing(again),
+            "⛔⛔ a separate drag five seconds later merged into the first"
+        );
+        assert_eq!(log.len(), 2);
     }
 
     #[test]

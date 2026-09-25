@@ -17,19 +17,36 @@ import { useEffect, useRef, useState } from 'react';
 
 import { parseTyped } from './gesture';
 
+/**
+ * How the editor closed. ⛔ A KEY hands the keyboard back to the control; a
+ * BLUR means focus already went where the producer clicked, and pulling it
+ * back would steal it.
+ */
+export type ClosedBy = 'key' | 'blur';
+
 export function TypedValue({
   label,
   value,
+  parse,
   onCommit,
   onCancel,
 }: {
   label: string;
+  /** ⚠ In the units the readout shows — the caller converts. See `TypedUnits`. */
   value: number;
-  onCommit: (value: number) => void;
-  onCancel: () => void;
+  /** ⚠ The readout's own spelling (`L50`), tried before a plain number. */
+  parse?: ((text: string) => number | null) | undefined;
+  onCommit: (value: number, closedBy: ClosedBy) => void;
+  onCancel: (closedBy: ClosedBy) => void;
 }) {
   const [text, setText] = useState(() => String(Math.round(value * 1000) / 1000));
   const field = useRef<HTMLInputElement>(null);
+  /**
+   * ⛔ **Closed once.** Enter commits and the caller unmounts the field — and a
+   * webview that fires `blur` on the removed, still-focused field would commit
+   * a second time, as a blur, and the keyboard would not come back.
+   */
+  const closed = useRef(false);
 
   useEffect(() => {
     // ⚠ Selected, not merely focused: the point of typing a value is to replace
@@ -38,13 +55,21 @@ export function TypedValue({
     field.current?.select();
   }, []);
 
-  const commit = () => {
-    const parsed = parseTyped(text);
+  const commit = (closedBy: ClosedBy) => {
+    if (closed.current) return;
+    closed.current = true;
+    const parsed = parse?.(text) ?? parseTyped(text);
     if (parsed === null) {
-      onCancel();
+      onCancel(closedBy);
       return;
     }
-    onCommit(parsed);
+    onCommit(parsed, closedBy);
+  };
+
+  const cancel = () => {
+    if (closed.current) return;
+    closed.current = true;
+    onCancel('key');
   };
 
   return (
@@ -63,12 +88,14 @@ export function TypedValue({
         // `window`, and although `isTyping` already spares text fields, a
         // control that swallows its own keys cannot be wrong about it later.
         event.stopPropagation();
-        if (event.key === 'Enter') commit();
-        if (event.key === 'Escape') onCancel();
+        if (event.key === 'Enter') commit('key');
+        if (event.key === 'Escape') cancel();
       }}
       // ⚠ Committing on blur rather than cancelling: a user who types a value
       // and clicks away meant the value. Cancelling would silently discard it.
-      onBlur={commit}
+      onBlur={() => {
+        commit('blur');
+      }}
     />
   );
 }

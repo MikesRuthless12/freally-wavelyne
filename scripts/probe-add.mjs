@@ -13,29 +13,19 @@
  * about which stage is slow and reads the number off each one.
  *
  * ⚠ **The timings come from the binary's stderr**, printed by `device_add_now`.
- * `driveShippedApp` spawns with `stdio: 'ignore'`, which throws them away — so
- * this spawns the process itself, with a pipe.
+ * `driveShippedApp`'s default `stdio: 'ignore'` would throw them away — so this
+ * asks it for pipes.
  *
  * Run: `node scripts/probe-add.mjs`
  */
 
-import { execFileSync, spawn } from 'node:child_process';
-
-import { chromium } from '@playwright/test';
-
-import { shippedExe, waitForDebugger } from './lib/shipped-app.mjs';
+import { driveShippedApp, maximise } from './lib/shipped-app.mjs';
 
 const PORT = 9228;
 
 async function main() {
-  const exe = shippedExe();
-  console.log(`  launching ${exe}`);
-  const child = spawn(exe, [], {
+  const { page, child, kill } = await driveShippedApp(PORT, {
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
   });
 
   /** ⚠ Every `[add]` line, in order. Everything else the process says is noise. */
@@ -48,23 +38,9 @@ async function main() {
   child.stdout.on('data', take);
   child.stderr.on('data', take);
 
-  let browser;
   try {
-    await waitForDebugger(PORT);
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-    const context = browser.contexts()[0];
-    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForSelector('[data-testid="transport-play"]', { timeout: 40_000 });
-
     // ⚠ Maximise, or the explorer is collapsed and there is no Add button.
-    await page.evaluate(async () => {
-      const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
-      if (invoke && !(await invoke('window_is_maximized', {}))) {
-        await invoke('window_toggle_maximize', {});
-      }
-    });
-    await page.waitForTimeout(1200);
+    await maximise(page);
 
     // ⚠ A MIDI track, or the add is refused before it costs anything.
     const track = await page.evaluate(() => {
@@ -128,17 +104,7 @@ async function main() {
     console.log('    - if the stages add up to far LESS than the round trip, the');
     console.log('      time is not in this function at all — it is in getting to it.');
   } finally {
-    try {
-      browser?.close();
-    } catch {
-      /* already gone */
-    }
-    try {
-      child.kill();
-      execFileSync('taskkill', ['/F', '/T', '/PID', String(child.pid)], { stdio: 'ignore' });
-    } catch {
-      /* already gone */
-    }
+    kill();
   }
 }
 

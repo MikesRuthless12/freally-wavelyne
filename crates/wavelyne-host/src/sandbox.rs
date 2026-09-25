@@ -17,12 +17,13 @@
 //!    [`DeviceError::TimedOut`]; the audio path never waits at all, because it
 //!    never reads synchronously.
 //!
-//! 3. ⛔ **`process` neither blocks nor allocates in the steady state.** It
-//!    reads the *previous* block's answer from a bounded channel with
+//! 3. ⛔ **`process` neither blocks, allocates nor frees in the steady state.**
+//!    It reads the *previous* block's answer from a bounded channel with
 //!    `try_recv`, writes this block's request to a bounded channel with
-//!    `try_send`, and takes its scratch from a pool the writer thread refills.
-//!    Every one of those three is non-blocking by construction, so a sandbox
-//!    that has stopped answering costs one device's silence and nothing else.
+//!    `try_send`, takes its scratch from a pool the writer thread refills, and
+//!    hands the answer it played back to a pool the reader thread decodes into.
+//!    Every one of those is non-blocking by construction, so a sandbox that has
+//!    stopped answering costs one device's silence and nothing else.
 //!
 //! ## ⛔ One block behind, and why the number is told the truth
 //!
@@ -64,7 +65,8 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use crate::device::{
-    Activation, BusLayout, Device, DeviceDescriptor, DeviceError, ParamId, ParamInfo, ProcessBlock,
+    copy_padded, Activation, BusLayout, Device, DeviceDescriptor, DeviceError, ParamId, ParamInfo,
+    ProcessBlock,
 };
 use crate::proto::{
     self, AudioMessage, ControlRequest, ControlResponse, FrameKind, ProtoError, MAX_WIRE_CHANNELS,
@@ -84,6 +86,23 @@ pub const DEFAULT_WATCHDOG: Duration = Duration::from_secs(10);
 /// project — but not zero: a plugin writes its preferences and releases its
 /// licence seat on the way out, and a `TerminateProcess` skips both.
 const SHUTDOWN_GRACE: Duration = Duration::from_millis(500);
+
+/// ⛔ **How long `shutdown` waits for its own threads once the child is gone**
+/// — CRT1.
+///
+/// ⚠ Normally they have already ended: the child's stdout closing ends the
+/// reader. This bound is for the case where something else holds that pipe
+/// open — a grandchild that inherited it — and a thread still running then is
+/// detached rather than waited on for ever.
+const THREAD_JOIN_BOUND: Duration = Duration::from_millis(200);
+
+/// Sleep until every thread has finished or `deadline` passes, whichever is
+/// first. ⚠ Never blocks past the deadline — see [`Sandbox::shutdown`].
+fn wait_for_threads(threads: &[JoinHandle<()>], deadline: std::time::Instant) {
+    while !threads.iter().all(JoinHandle::is_finished) && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
 
 /// How many blocks may be in flight towards the sandbox at once.
 ///
@@ -116,13 +135,6 @@ pub struct Sandbox {
     /// crossed the pipe would be a round trip per frame of a knob drag, and a
     /// `&self` reader cannot use the control channel anyway.
     values: HashMap<ParamId, f64>,
-    /// ⛔ **The block being sent, reused.**
-    ///
-    /// ⚠ It was a fresh `AudioMessage` per block, which allocated its `events`
-    /// and its `samples` ninety-four times a second on the thread that feeds
-    /// the audio thread — while this module's own header claimed `process`
-    /// "neither blocks nor allocates in the steady state". Reusing it is what
-    /// makes that sentence true.
     /// ⛔⛔ **THE AUDIO HALF, UNTIL SOMEBODY TAKES IT.**
     ///
     /// ⚠ **`Some` means this sandbox is still processing its own blocks**, which
@@ -132,10 +144,37 @@ pub struct Sandbox {
     voice: Option<SandboxVoice>,
     /// ⚠ Shared with the voice. See [`SandboxState`].
     state: Arc<SandboxState>,
-    /// ⚠ The control half's own fault. The voice keeps its own; `state.faulted`
-    /// is the union of the two.
+    /// ⚠ The control half's own fault, remembered by `record`. The voice keeps
+    /// its own. **Both set a flag in `state`**, so [`SandboxState::is_faulted`]
+    /// is the union of the two halves.
+    ///
+    /// ⛔⛔ **IT2 — `record` used to keep a control-half fault to itself.** A
+    /// watchdog timeout or a pipe `control` found closed was visible here and
+    /// through `Device::fault`, and NOT through `is_faulted` — the one flag
+    /// `load_device` asks before it reuses a sandbox. So a plugin that hung on
+    /// *Open* was reused for ever, and every later *Open* and *Reload* answered
+    /// the stored error instead of starting it again.
     fault: Option<DeviceError>,
     watchdog: Duration,
+    /// ⛔ **How many answers the child still owes** — one per control request
+    /// the watchdog gave up on (H1, review item 7).
+    ///
+    /// ⚠ The child answers every request, in order, however late. Counting what
+    /// it still owes is what lets [`Self::recover`] tell the late answers from
+    /// the answer to its own ping, and what stops a late answer being taken for
+    /// the answer to the NEXT request — which is how a `save_state` once got
+    /// somebody else's `Failed`.
+    owed: usize,
+    /// ⚠ Set when a recovery was tried and the child still did not answer: the
+    /// plugin is hung rather than slow, and every later call fails at once
+    /// rather than waiting out the watchdog again. A fresh sandbox is the fix.
+    hopeless: bool,
+    /// ⛔ **The test seam between a request going out and the wait for its
+    /// answer** — final review B, item 6. A test holds the control thread here
+    /// until the child's answer is already waiting, which is the race a fast
+    /// plugin wins in the field and a test could otherwise only hope for.
+    #[cfg(test)]
+    on_sent: Option<Box<dyn FnMut() + Send>>,
 }
 
 /// ⛔⛔ **WHAT BOTH HALVES HAVE TO SEE, AND IT IS ATOMICS BECAUSE ONE OF THEM
@@ -159,7 +198,16 @@ pub struct Sandbox {
 pub struct SandboxState {
     active: AtomicBool,
     latency: AtomicU32,
+    /// ⛔ **The control half's fault** — a watchdog timeout or a closed pipe.
+    ///
+    /// ⚠ H1, review item 7: **its own flag, so it can be CLEARED** when a plugin
+    /// that was merely slow answers again (`Sandbox::recover`). ⛔ The voice's
+    /// fault is a separate flag that nothing clears: a pipe the audio half found
+    /// closed is a dead child, and no ping brings that back.
     faulted: AtomicBool,
+    /// ⛔ **The voice's fault** — the pipe closed under the audio thread. Never
+    /// cleared: a fresh sandbox is a fresh state.
+    voice_faulted: AtomicBool,
     /// ⛔ **The block this design runs behind**, republished on activation.
     ///
     /// ⚠ **Shared rather than held by the control half alone**, because both
@@ -176,6 +224,7 @@ impl Default for SandboxState {
             active: AtomicBool::new(false),
             latency: AtomicU32::new(0),
             faulted: AtomicBool::new(false),
+            voice_faulted: AtomicBool::new(false),
             block: AtomicU32::new(0),
         }
     }
@@ -205,12 +254,21 @@ impl SandboxState {
         self.latency.load(Ordering::Relaxed)
     }
 
-    /// ⚠ **Whether either half has faulted.** The *message* stays with the half
-    /// that produced it — carrying a `String` across would mean allocating on
-    /// the audio thread to report that something went wrong on it.
+    /// ⚠ **Whether either half has faulted** — the voice on the audio thread,
+    /// or the control half on a watchdog timeout or a closed pipe (IT2: the
+    /// second used to be missing). The *message* stays with the half that
+    /// produced it — carrying a `String` across would mean allocating on the
+    /// audio thread to report that something went wrong on it.
     #[must_use]
     pub fn is_faulted(&self) -> bool {
-        self.faulted.load(Ordering::Relaxed)
+        self.faulted.load(Ordering::Relaxed) || self.voice_faulted.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **Whether the AUDIO half found the child gone** — the one fault no
+    /// recovery can clear. See [`Sandbox::recover`].
+    #[must_use]
+    pub fn voice_is_faulted(&self) -> bool {
+        self.voice_faulted.load(Ordering::Relaxed)
     }
 }
 
@@ -235,7 +293,20 @@ pub struct SandboxVoice {
     writer: Option<SyncSender<Outbound>>,
     returned: Receiver<Vec<u8>>,
     audio: Receiver<AudioMessage>,
-    /// The block being sent, reused — see [`Sandbox::request`]'s note.
+    /// ⛔ **Every answer, handed back to the reader thread once it is played.**
+    ///
+    /// ⚠ The same pool `returned` is for the payload buffers, running the other
+    /// way: the reader decodes into a message it took from here instead of
+    /// cloning one per block, so an answer is never allocated on the reader
+    /// thread and never freed on this one.
+    spent: SyncSender<AudioMessage>,
+    /// ⛔ **The block being sent, reused.**
+    ///
+    /// ⚠ It was a fresh `AudioMessage` per block, which allocated its `events`
+    /// and its `samples` ninety-four times a second on the thread that renders
+    /// — while this module's own header claimed `process` "neither blocks nor
+    /// allocates in the steady state". Reusing it is what makes that sentence
+    /// true.
     request: AudioMessage,
     outstanding: bool,
     dropped_blocks: u64,
@@ -382,9 +453,10 @@ impl SandboxVoice {
     /// is the request sent last callback; `latency_samples` declares that block
     /// so PDC compensates for it. ▶ See the module header.
     ///
-    /// ⛔ **Neither blocks nor allocates in the steady state.** The request
-    /// message and the payload buffer are both reused — the buffer comes back
-    /// from the writer thread through `returned` — and a full pipe is a counted
+    /// ⛔ **Neither blocks, allocates nor frees in the steady state.** The
+    /// request message and the payload buffer are both reused — the buffer
+    /// comes back from the writer thread through `returned` — the answer goes
+    /// back to the reader thread through `spent`, and a full pipe is a counted
     /// dropped block rather than a wait.
     pub fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
         if self.fault.is_some() || !self.state.is_active() {
@@ -403,6 +475,12 @@ impl SandboxVoice {
                         .store(response.latency_samples, Ordering::Relaxed);
                     write_response(&response, block);
                     self.outstanding = false;
+                    // ⛔ **Handed back, never dropped here** — dropping it
+                    // would free its two buffers on the audio thread. ⚠ The
+                    // pool is sized so this cannot find it full (see
+                    // `connect`); only a reader thread that has already gone,
+                    // which is a dead sandbox, makes it fail.
+                    let _ = self.spent.try_send(response);
                 }
                 Err(mpsc::TryRecvError::Empty) => {
                     // ⛔ **The plugin is late: silence for this block, counted,
@@ -523,7 +601,7 @@ impl SandboxVoice {
     /// ⚠ Records a fault here **and** flags it for the control half, which
     /// cannot see this one's message.
     fn faulted(&mut self, error: DeviceError) {
-        self.state.faulted.store(true, Ordering::Relaxed);
+        self.state.voice_faulted.store(true, Ordering::Relaxed);
         self.fault = Some(error);
     }
 }
@@ -610,10 +688,16 @@ impl Sandbox {
         let (audio_tx, audio) = mpsc::sync_channel(IN_FLIGHT_BLOCKS);
         let (write_tx, write_rx) = mpsc::sync_channel::<Outbound>(IN_FLIGHT_BLOCKS);
         let (return_tx, returned) = mpsc::sync_channel::<Vec<u8>>(IN_FLIGHT_BLOCKS + 2);
+        // ⛔ **The answers' pool.** ⚠ Sized to every message that can exist at
+        // once — `IN_FLIGHT_BLOCKS` queued, one the reader is decoding into, one
+        // the voice is playing — so the voice's hand-back never finds it full.
+        // The reader makes a new message only when it holds none and the pool is
+        // empty, which is the one moment that ceiling can be reached.
+        let (spent_tx, spent) = mpsc::sync_channel::<AudioMessage>(IN_FLIGHT_BLOCKS + 2);
 
         let reader = thread::Builder::new()
             .name("wavelyne-sandbox-read".to_owned())
-            .spawn(move || read_loop(from_child, &control_tx, &audio_tx))
+            .spawn(move || read_loop(from_child, &control_tx, &audio_tx, &spent))
             .ok();
 
         let writer = thread::Builder::new()
@@ -639,6 +723,7 @@ impl Sandbox {
                 writer: Some(write_tx),
                 returned,
                 audio,
+                spent: spent_tx,
                 request: AudioMessage::default(),
                 outstanding: false,
                 dropped_blocks: 0,
@@ -649,6 +734,10 @@ impl Sandbox {
             state,
             fault: None,
             watchdog,
+            owed: 0,
+            hopeless: false,
+            #[cfg(test)]
+            on_sent: None,
         }
     }
 
@@ -689,7 +778,7 @@ impl Sandbox {
         path: &Path,
         uid: &str,
     ) -> Result<(), DeviceError> {
-        let response = self.control(&ControlRequest::Load {
+        let response = self.control(ControlRequest::Load {
             format,
             path: path.display().to_string(),
             uid: uid.to_owned(),
@@ -718,43 +807,167 @@ impl Sandbox {
     }
 
     /// Send one control request and wait for its answer, or the watchdog.
-    fn control(&mut self, request: &ControlRequest) -> Result<ControlResponse, DeviceError> {
+    ///
+    /// ⚠ **By value**: a state is handed straight to its frame rather than
+    /// copied — see [`proto::encode_request`].
+    fn control(&mut self, request: ControlRequest) -> Result<ControlResponse, DeviceError> {
         if let Some(fault) = self.fault.clone() {
-            return Err(fault);
-        }
-        let payload = proto::encode_control(request)
-            .map_err(|error| DeviceError::Crashed(error.to_string()))?;
-        self.send(FrameKind::ControlRequest, payload)?;
-
-        // ⛔ **Anything already waiting is drained first.**
-        //
-        // ⛔ The sandbox answers a malformed *block* on the CONTROL channel —
-        // it has no other way to say so — and this is a strict send-then-receive
-        // pair. An unsolicited frame therefore offset every later exchange by
-        // one: the next `save_state` received the stale `Failed`, latched
-        // `Crashed`, and the plugin's state was dropped from the saved project.
-        // ⚠ Draining is right rather than lossy: what is drained is by
-        // definition an answer to a request nobody is waiting for.
-        while let Ok(stale) = self.control.try_recv() {
-            if let Ok(ControlResponse::Failed { message }) = stale {
-                // ⚠ Not silent. It is a real failure about a real block, and
-                // the counter is what a producer sees.
-                if let Some(voice) = self.voice.as_mut() {
-                    voice.late_blocks = voice.late_blocks.saturating_add(1);
-                }
-                let _ = message;
+            // ⛔⛔ H1, review item 7: **a timeout is a question, not a verdict.**
+            // A plugin that was slow once — an editor that took eleven seconds
+            // to draw, a sampler loading its state — used to be dead for good:
+            // Save skipped it and the next reconcile killed and reloaded it with
+            // older state, while its voice was still sounding.
+            if !self.recover() {
+                return Err(fault);
             }
         }
+        // ⛔ H1, review item 2: a state crosses as its own bytes, never as JSON.
+        // ⚠ A refusal here is the REQUEST's, before anything is written, so it
+        // is not the sandbox's fault and latches nothing.
+        let (kind, payload) = proto::encode_request(request).map_err(|error| match error {
+            ProtoError::FrameTooLarge { got, .. } => DeviceError::StateTooLarge { got },
+            other => DeviceError::Crashed(other.to_string()),
+        })?;
+        // ⛔⛔ **WHAT IS ALREADY WAITING IS TAKEN BEFORE THE REQUEST GOES, NEVER
+        // AFTER** — final review B, item 6. ▶ This drained AFTER `send`, and a
+        // plugin that answered at once — the ordinary case — had its answer
+        // taken as stale. The wait then ran out the watchdog and counted an
+        // answer as owed that the child never owed; the recovery that followed
+        // took its own `Pong` for that one and gave the plugin up as hung, and
+        // the next reconcile killed a healthy plugin and reloaded it with older
+        // state. ⚠ Nothing is owed by the time a call gets here — `recover`
+        // answers `true` only with every owed answer taken — so the first answer
+        // after this `send` is this request's.
+        self.drain_stale();
+        self.send(kind, payload)?;
+        self.sent();
 
         match self.control.recv_timeout(self.watchdog) {
             Ok(Ok(response)) => Ok(response),
             Ok(Err(error)) => Err(self.record(DeviceError::Crashed(error.to_string()))),
-            Err(mpsc::RecvTimeoutError::Timeout) => Err(self.record(DeviceError::TimedOut {
-                millis: self.watchdog.as_millis().min(u128::from(u64::MAX)) as u64,
-            })),
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                // ⚠ The child still owes this answer, and will send it.
+                self.owed = self.owed.saturating_add(1);
+                Err(self.record(DeviceError::TimedOut {
+                    millis: self.watchdog.as_millis().min(u128::from(u64::MAX)) as u64,
+                }))
+            }
             Err(mpsc::RecvTimeoutError::Disconnected) => Err(self.record(DeviceError::Crashed(
                 "the sandbox closed the connection".to_owned(),
             ))),
+        }
+    }
+
+    /// ⚠ The test seam — see [`Self::on_sent`]. Nothing in a shipped build.
+    fn sent(&mut self) {
+        #[cfg(test)]
+        if let Some(hook) = self.on_sent.as_mut() {
+            hook();
+        }
+    }
+
+    /// ⛔ **Take every frame already waiting on the control channel.**
+    ///
+    /// ⛔ **Only ever BEFORE a request is sent** (final review B, item 6): after
+    /// it, the answer to that request may already be here.
+    ///
+    /// ⛔ The sandbox answers a malformed *block* on the CONTROL channel — it has
+    /// no other way to say so — and a control call is a strict send-then-receive
+    /// pair. An unsolicited frame therefore offset every later exchange by one:
+    /// the next `save_state` received the stale `Failed`, latched `Crashed`, and
+    /// the plugin's state was dropped from the saved project. ⚠ Draining is right
+    /// rather than lossy: what is here is by definition an answer to a request
+    /// nobody is waiting for — a late one the child owed ([`Self::owed`]), or an
+    /// unsolicited `Failed` about a block, which the counter reports.
+    fn drain_stale(&mut self) {
+        while let Ok(stale) = self.control.try_recv() {
+            if self.owed > 0 {
+                self.owed -= 1;
+                continue;
+            }
+            if let Ok(ControlResponse::Failed { .. }) = stale {
+                // ⚠ Not silent. It is a real failure about a real block, and the
+                // counter is what a producer sees.
+                if let Some(voice) = self.voice.as_mut() {
+                    voice.late_blocks = voice.late_blocks.saturating_add(1);
+                }
+            }
+        }
+    }
+
+    /// ⛔⛔ **A PLUGIN THAT TIMED OUT, ASKED AGAIN — AND FORGIVEN IF IT
+    /// ANSWERS** — H1, review item 7.
+    ///
+    /// ▶ After IT2 every watchdog timeout latched the sandbox faulted and
+    /// nothing cleared it: a slow editor open or state round trip left the
+    /// voice SOUNDING while Save skipped the plugin (the file kept stale
+    /// settings) and the next reconcile killed it and reloaded older state.
+    ///
+    /// ⛔ **Only a timeout is recoverable.** A closed pipe is a dead child, and a
+    /// voice that found its pipe closed is the same verdict from the audio side.
+    /// ⚠ **One attempt per timeout**: the late answers are taken, one `Ping`
+    /// goes, and the child has one watchdog to answer everything it owes and
+    /// then the ping. A child that still does not is hung, not slow, and every
+    /// later call fails at once (the `hopeless` field) until a fresh sandbox
+    /// replaces it.
+    ///
+    /// Answers whether the sandbox is healthy now.
+    pub fn recover(&mut self) -> bool {
+        if self.fault.is_none() && !self.state.is_faulted() {
+            return true;
+        }
+        if self.hopeless
+            || self.state.voice_is_faulted()
+            || !matches!(self.fault, Some(DeviceError::TimedOut { .. }))
+        {
+            return false;
+        }
+        // ⛔ Before the ping goes, never after — final review B, item 6: a child
+        // that pongs at once must have its `Pong` read by the loop below, not
+        // drained here as one more late answer.
+        self.drain_stale();
+        let Ok(payload) = proto::encode_control(&ControlRequest::Ping) else {
+            return false;
+        };
+        let sent = self.writer.as_ref().is_some_and(|writer| {
+            writer
+                .send(Outbound {
+                    kind: FrameKind::ControlRequest,
+                    payload,
+                })
+                .is_ok()
+        });
+        if !sent {
+            self.hopeless = true;
+            return false;
+        }
+        self.sent();
+        let deadline = std::time::Instant::now() + self.watchdog;
+        loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            match self.control.recv_timeout(left) {
+                // ⚠ An answer the child owed from before — the one the watchdog
+                // gave up on. Taken and dropped: nobody is waiting for it now.
+                Ok(Ok(_)) if self.owed > 0 => self.owed -= 1,
+                Ok(Ok(ControlResponse::Pong)) => {
+                    self.fault = None;
+                    self.state.faulted.store(false, Ordering::Relaxed);
+                    return true;
+                }
+                // ⚠ An unsolicited answer about a block, between the late ones
+                // and the pong. Counted, as `drain_stale` counts it.
+                Ok(Ok(_)) => {
+                    if let Some(voice) = self.voice.as_mut() {
+                        voice.late_blocks = voice.late_blocks.saturating_add(1);
+                    }
+                }
+                Ok(Err(_)) | Err(_) => {
+                    // ⚠ The ping is owed now as well — see `owed`.
+                    self.owed = self.owed.saturating_add(1);
+                    self.hopeless = true;
+                    return false;
+                }
+            }
         }
     }
 
@@ -775,11 +988,20 @@ impl Sandbox {
     ///
     /// ⚠ The first one wins and it never clears itself. FR-042's card greys out
     /// and stays greyed until *Reload*; a fault that cleared on the next block
-    /// that happened to work would be a card that flickers.
+    /// that happened to work would be a card that flickers. ⛔ The one way out
+    /// short of a fresh sandbox is [`Self::recover`], for a TIMEOUT the child
+    /// then answered (H1, review item 7) — a question it replied to, not a block
+    /// that happened to work.
     fn record(&mut self, error: DeviceError) -> DeviceError {
         if self.fault.is_none() {
             self.fault = Some(error.clone());
         }
+        // ⛔⛔ **IT2 — AND LATCHED WHERE BOTH HALVES LOOK.** Without this the
+        // shared flag stayed false over a hung control half, `load_device`
+        // reused the corpse, and the device could never be opened again short
+        // of deleting it. ⚠ The voice latches its own flag from the audio
+        // side, which nothing clears — a fresh sandbox is a fresh state.
+        self.state.faulted.store(true, Ordering::Relaxed);
         error
     }
 
@@ -863,7 +1085,7 @@ impl Sandbox {
     /// # Errors
     /// Whatever the sandbox reports, including a plugin that has no editor.
     pub fn open_editor(&mut self, parent: u64) -> Result<(i32, i32), DeviceError> {
-        match self.control(&ControlRequest::OpenEditor { parent })? {
+        match self.control(ControlRequest::OpenEditor { parent })? {
             ControlResponse::EditorOpened { width, height } => Ok((width, height)),
             ControlResponse::Failed { message } => Err(DeviceError::Crashed(message)),
             other => Err(DeviceError::Crashed(format!("{other:?}"))),
@@ -875,7 +1097,7 @@ impl Sandbox {
     /// # Errors
     /// Whatever the sandbox reports.
     pub fn close_editor(&mut self) -> Result<(), DeviceError> {
-        self.control(&ControlRequest::CloseEditor).map(|_| ())
+        self.control(ControlRequest::CloseEditor).map(|_| ())
     }
 
     /// ⛔ **Is it alive?** The watchdog's own question — `prd.md` § 12.
@@ -887,7 +1109,7 @@ impl Sandbox {
     /// # Errors
     /// [`DeviceError::TimedOut`] or [`DeviceError::Crashed`].
     pub fn ping(&mut self) -> Result<(), DeviceError> {
-        match self.control(&ControlRequest::Ping)? {
+        match self.control(ControlRequest::Ping)? {
             ControlResponse::Pong => Ok(()),
             other => Err(DeviceError::Crashed(format!("{other:?}"))),
         }
@@ -898,13 +1120,29 @@ impl Sandbox {
         self.sample_rate.unwrap_or(48_000.0)
     }
 
+    /// ⛔ **The rate this plugin is running at**, or `None` while it is not
+    /// active — so a host whose engine changed rate can tell which plugins to
+    /// activate again (H1, review item 16).
+    #[must_use]
+    pub fn activated_rate(&self) -> Option<f64> {
+        if self.state.is_active() {
+            self.sample_rate
+        } else {
+            None
+        }
+    }
+
     /// Close the pipes and wait for the child.
     ///
     /// ⚠ Idempotent, and it is called from [`Drop`] as well as by hand: a
     /// sandbox left running after its device is removed is a plugin's window
     /// still on the screen and a core still busy.
     pub fn shutdown(&mut self) {
-        if self.writer.is_some() && self.fault.is_none() {
+        // ⛔ **Either half.** A voice that found the pipe closed and a control
+        // call that hit the watchdog are the same verdict: nothing on the other
+        // end is going to exit politely.
+        let faulted = self.fault.is_some() || self.state.is_faulted();
+        if self.writer.is_some() && !faulted {
             let _ = proto::encode_control(&ControlRequest::Shutdown)
                 .map(|payload| self.send(FrameKind::ControlRequest, payload));
         }
@@ -925,9 +1163,35 @@ impl Sandbox {
         self.voice = None;
         self.writer = None;
 
-        // ⛔ **The threads are joined BEFORE the child is waited on.** The
-        // writer thread owns the child's stdin, so until it has ended the pipe
-        // is still open — and a `try_wait` before that always answered
+        // ⛔⛔ **CRT1 — A FAULTED CHILD IS KILLED FIRST, AND NOTHING BELOW WAITS
+        // WITHOUT A BOUND.**
+        //
+        // ▶ This joined the reader thread before anything touched the child —
+        // and the reader is blocked on a pipe only the child can close. A plugin
+        // that hung in its constructor hit the 10 s watchdog inside
+        // `Sandbox::spawn`, whose `?` dropped the sandbox, whose `Drop` joined
+        // that reader **for ever** — while `load_device` held `plugins.hosted`,
+        // so the next `device_remove` froze the application's main thread.
+        //
+        // ⚠ A faulted sandbox gets no grace: the watchdog has already waited
+        // `DEFAULT_WATCHDOG` for it, and a closed pipe has nobody to be polite
+        // to.
+        let grace = if faulted {
+            Duration::ZERO
+        } else {
+            SHUTDOWN_GRACE
+        };
+        let deadline = std::time::Instant::now() + grace;
+        if faulted {
+            if let Some(mut child) = self.child.take() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+
+        // ⛔ **The threads are given the grace BEFORE the child is waited on.**
+        // The writer thread owns the child's stdin, so until it has ended the
+        // pipe is still open — and a `try_wait` before that always answered
         // `Ok(None)`, so **every unload was a `TerminateProcess`**. A plugin
         // killed that way never writes its preferences and never releases a
         // licence seat, and the `Shutdown` frame queued above was often killed
@@ -942,9 +1206,7 @@ impl Sandbox {
         if voice_is_elsewhere {
             self.threads.clear();
         } else {
-            for handle in self.threads.drain(..) {
-                let _ = handle.join();
-            }
+            wait_for_threads(&self.threads, deadline);
         }
 
         if let Some(mut child) = self.child.take() {
@@ -953,7 +1215,6 @@ impl Sandbox {
             // closed stdin still has to be killed — a process nobody can see is
             // worse than an ungraceful exit — but it is the last resort rather
             // than the only one.
-            let deadline = std::time::Instant::now() + SHUTDOWN_GRACE;
             loop {
                 match child.try_wait() {
                     Ok(Some(_)) => break,
@@ -966,6 +1227,18 @@ impl Sandbox {
                         break;
                     }
                 }
+            }
+        }
+
+        // ⛔ **With the child gone the threads end on their own** — its stdout
+        // closed ends the reader, and the dropped senders end the writer. ⚠ But
+        // a grandchild that inherited the pipe can hold it open, and a test's
+        // stand-in pipe has no child at all, so the join is still bounded:
+        // whatever has not finished by then is DETACHED, never waited on.
+        wait_for_threads(&self.threads, std::time::Instant::now() + THREAD_JOIN_BOUND);
+        for handle in self.threads.drain(..) {
+            if handle.is_finished() {
+                let _ = handle.join();
             }
         }
     }
@@ -986,7 +1259,7 @@ impl Device for Sandbox {
         if !activation.is_plausible() {
             return Err(DeviceError::ImplausibleActivation(activation));
         }
-        match self.control(&ControlRequest::Activate { activation })? {
+        match self.control(ControlRequest::Activate { activation })? {
             ControlResponse::Ok => {
                 self.block_frames = activation.max_block_frames;
                 // ⛔ Published where the VOICE can read it too — see
@@ -1021,7 +1294,7 @@ impl Device for Sandbox {
             // voice must stop sending before the child is told to stop
             // answering, or the last request has nobody to reply to it.
             self.state.active.store(false, Ordering::Relaxed);
-            let _ = self.control(&ControlRequest::Deactivate);
+            let _ = self.control(ControlRequest::Deactivate);
             if let Some(voice) = self.voice.as_mut() {
                 voice.rearm();
             }
@@ -1063,7 +1336,7 @@ impl Device for Sandbox {
             return Err(DeviceError::ReadOnlyParam(id));
         }
         let clamped = normalized.clamp(0.0, 1.0);
-        self.control(&ControlRequest::SetParam {
+        self.control(ControlRequest::SetParam {
             id,
             normalized: clamped,
         })?;
@@ -1072,7 +1345,7 @@ impl Device for Sandbox {
     }
 
     fn format_param(&mut self, id: ParamId, normalized: f64) -> Option<String> {
-        match self.control(&ControlRequest::FormatParam { id, normalized }) {
+        match self.control(ControlRequest::FormatParam { id, normalized }) {
             Ok(ControlResponse::ParamText { text }) => text,
             // ⚠ A failure here is not worth a card going grey — the caller
             // formats the plain value with its unit and the producer sees a
@@ -1097,7 +1370,7 @@ impl Device for Sandbox {
     }
 
     fn set_bus_layout(&mut self, layout: &BusLayout) -> Result<(), DeviceError> {
-        match self.control(&ControlRequest::SetBusLayout {
+        match self.control(ControlRequest::SetBusLayout {
             layout: layout.clone(),
         })? {
             ControlResponse::Ok => {
@@ -1109,7 +1382,7 @@ impl Device for Sandbox {
     }
 
     fn save_state(&mut self) -> Result<Vec<u8>, DeviceError> {
-        match self.control(&ControlRequest::SaveState)? {
+        match self.control(ControlRequest::SaveState)? {
             ControlResponse::State { state } => {
                 // ⛔ Bounded on the way IN as well as on the way out. The blob
                 // came from somebody else's code.
@@ -1118,6 +1391,12 @@ impl Device for Sandbox {
                 }
                 Ok(state)
             }
+            // ⛔ H1, review item 2: the sandbox said so and kept running. ⚠ Not
+            // a fault — the plugin is healthy and the project keeps the state it
+            // already holds.
+            ControlResponse::StateTooLarge { got } => Err(DeviceError::StateTooLarge {
+                got: usize::try_from(got).unwrap_or(usize::MAX),
+            }),
             ControlResponse::Failed { message } => Err(DeviceError::Crashed(message)),
             other => Err(DeviceError::Crashed(format!("{other:?}"))),
         }
@@ -1127,10 +1406,13 @@ impl Device for Sandbox {
         if state.len() > crate::device::MAX_STATE_BYTES {
             return Err(DeviceError::StateTooLarge { got: state.len() });
         }
-        match self.control(&ControlRequest::LoadState {
+        match self.control(ControlRequest::LoadState {
             state: state.to_vec(),
         })? {
             ControlResponse::Ok => Ok(()),
+            ControlResponse::StateTooLarge { got } => Err(DeviceError::StateTooLarge {
+                got: usize::try_from(got).unwrap_or(usize::MAX),
+            }),
             _ => Err(DeviceError::StateRefused),
         }
     }
@@ -1157,15 +1439,7 @@ impl Device for Sandbox {
 fn write_response(response: &AudioMessage, block: &mut ProcessBlock<'_, '_>) {
     let frames = block.frames;
     for (index, channel) in block.outputs.iter_mut().enumerate() {
-        let end = frames.min(channel.len());
-        match response.channel(index) {
-            Some(source) => {
-                let copied = end.min(source.len());
-                channel[..copied].copy_from_slice(&source[..copied]);
-                channel[copied..end].fill(0.0);
-            }
-            None => channel[..end].fill(0.0),
-        }
+        copy_padded(channel, response.channel(index).unwrap_or_default(), frames);
     }
     for event in &response.events {
         block.events_out.push(*event);
@@ -1173,27 +1447,45 @@ fn write_response(response: &AudioMessage, block: &mut ProcessBlock<'_, '_>) {
 }
 
 /// The reader thread: one frame at a time, routed by kind.
+///
+/// ⛔ **Answers are decoded into messages the voice handed back** through
+/// `spent`, never cloned: a clone per block was two fresh buffers here and two
+/// frees on the audio thread when the voice dropped them.
 fn read_loop(
     mut source: impl Read,
     control: &mpsc::Sender<Result<ControlResponse, ProtoError>>,
     audio: &SyncSender<AudioMessage>,
+    spent: &Receiver<AudioMessage>,
 ) {
     let mut buffer = Vec::new();
-    let mut message = AudioMessage::default();
+    // ⚠ A message this thread already holds — one the queue refused, or one a
+    // malformed frame did not fill — so it is used again rather than dropped.
+    let mut spare: Option<AudioMessage> = None;
     loop {
         match proto::read_frame(&mut source, &mut buffer) {
-            Ok(FrameKind::ControlResponse) => {
-                let decoded = proto::decode_control::<ControlResponse>(&buffer);
+            // ⛔ H1, review item 2: a state answers as its own frame of raw bytes.
+            Ok(kind @ (FrameKind::ControlResponse | FrameKind::StateResponse)) => {
+                let decoded = proto::decode_response(kind, &mut buffer);
                 if control.send(decoded).is_err() {
                     return;
                 }
             }
             Ok(FrameKind::ProcessResponse) => {
+                let mut message = spare
+                    .take()
+                    .or_else(|| spent.try_recv().ok())
+                    .unwrap_or_default();
                 if message.decode_into(&buffer).is_ok() {
                     // ⚠ `try_send`, not `send`. A reader thread that blocks on a
                     // full queue is a reader thread that stops noticing the pipe
                     // has closed, which is the one thing it is for.
-                    let _ = audio.try_send(message.clone());
+                    if let Err(TrySendError::Full(refused) | TrySendError::Disconnected(refused)) =
+                        audio.try_send(message)
+                    {
+                        spare = Some(refused);
+                    }
+                } else {
+                    spare = Some(message);
                 }
             }
             Ok(other) => {
@@ -1232,14 +1524,9 @@ fn write_loop(mut sink: impl Write, queue: &Receiver<Outbound>, returns: &SyncSe
 /// the two apart means naming the binary in one place rather than two.
 pub const HOST_BINARY: &str = "wavelyne-hostproc";
 
-/// ⛔ **The name of the sandbox binary on this platform.**
-const HOSTPROC_NAME: &str = if cfg!(windows) {
-    "wavelyne-hostproc.exe"
-} else {
-    "wavelyne-hostproc"
-};
-
-/// Where `wavelyne-hostproc` could be, given a directory to start from.
+/// Where one of this application's own sidecar binaries could be, given a
+/// directory to start from. `binary` is its name without a platform's
+/// extension.
 ///
 /// ⚠ **Two places, and the second is not a fallback for a broken install.**
 /// Beside the application is where the bundler puts it. One level *up* is where
@@ -1248,33 +1535,41 @@ const HOSTPROC_NAME: &str = if cfg!(windows) {
 /// the real binary without an environment variable, and a test that needs an
 /// environment variable to find the thing it is testing is a test that quietly
 /// stops testing it.
+///
+/// ⛔ **One lookup for every sidecar.** `wavelyne-room`'s supervisor in
+/// `src-tauri` carried a line-for-line copy of this and of [`sidecar_binary`].
 #[must_use]
-pub fn hostproc_candidates(directory: &Path) -> Vec<PathBuf> {
-    let mut candidates = vec![directory.join(HOSTPROC_NAME)];
+pub fn sidecar_candidates(directory: &Path, binary: &str) -> Vec<PathBuf> {
+    let name = if cfg!(windows) {
+        format!("{binary}.exe")
+    } else {
+        binary.to_owned()
+    };
+    let mut candidates = vec![directory.join(&name)];
     if let Some(parent) = directory.parent() {
-        candidates.push(parent.join(HOSTPROC_NAME));
+        candidates.push(parent.join(&name));
     }
     candidates
 }
 
-/// ⛔ **Where `wavelyne-hostproc` is.**
+/// ⛔ **Where one of this application's own sidecar binaries is.**
 ///
-/// ⚠ [`HOSTPROC_ENV`] wins outright when it is set — that is what a
-/// conformance run and a packaged layout that moved the binary both need.
+/// ⚠ The environment variable `env` wins outright when it is set — that is
+/// what a conformance run and a packaged layout that moved the binary both
+/// need. ⛔ Read once, here, and never written by Wavelyne.
 ///
 /// # Errors
-/// [`DeviceError::NotFound`] when this process cannot say where it is, which is
-/// a broken installation rather than a broken plugin.
-pub fn hostproc_binary() -> Result<PathBuf, DeviceError> {
-    if let Some(override_path) = std::env::var_os(HOSTPROC_ENV) {
+/// A sentence when this process cannot say where it is, which is a broken
+/// installation rather than anything a producer did.
+pub fn sidecar_binary(binary: &str, env: &str) -> Result<PathBuf, String> {
+    if let Some(override_path) = std::env::var_os(env) {
         return Ok(PathBuf::from(override_path));
     }
-    let exe = std::env::current_exe()
-        .map_err(|error| DeviceError::NotFound(format!("current executable: {error}")))?;
+    let exe = std::env::current_exe().map_err(|error| format!("current executable: {error}"))?;
     let directory = exe
         .parent()
-        .ok_or_else(|| DeviceError::NotFound("the executable has no directory".to_owned()))?;
-    let candidates = hostproc_candidates(directory);
+        .ok_or_else(|| "the executable has no directory".to_owned())?;
+    let candidates = sidecar_candidates(directory, binary);
     Ok(candidates
         .iter()
         .find(|candidate| candidate.exists())
@@ -1282,6 +1577,24 @@ pub fn hostproc_binary() -> Result<PathBuf, DeviceError> {
         // ⚠ The first candidate, so the error names where a shipped
         // application would have looked rather than where a test would.
         .unwrap_or_else(|| candidates[0].clone()))
+}
+
+/// Where `wavelyne-hostproc` could be, given a directory to start from — see
+/// [`sidecar_candidates`].
+#[must_use]
+pub fn hostproc_candidates(directory: &Path) -> Vec<PathBuf> {
+    sidecar_candidates(directory, HOST_BINARY)
+}
+
+/// ⛔ **Where `wavelyne-hostproc` is.**
+///
+/// ⚠ [`HOSTPROC_ENV`] wins outright when it is set — see [`sidecar_binary`].
+///
+/// # Errors
+/// [`DeviceError::NotFound`] when this process cannot say where it is, which is
+/// a broken installation rather than a broken plugin.
+pub fn hostproc_binary() -> Result<PathBuf, DeviceError> {
+    sidecar_binary(HOST_BINARY, HOSTPROC_ENV).map_err(DeviceError::NotFound)
 }
 
 /// What a sandbox describes itself as before it has loaded anything.
@@ -1536,6 +1849,463 @@ mod tests {
         assert!(voice.fault().is_some());
     }
 
+    // -- A control half that faulted, and a child that never answers --------
+
+    /// ⚠ **A pipe from a child that has stopped answering.** `read` blocks until
+    /// the test drops the sender — which is what a hung plugin's stdout does
+    /// until the process is killed.
+    struct Silent(mpsc::Receiver<()>);
+
+    impl Read for Silent {
+        fn read(&mut self, _into: &mut [u8]) -> std::io::Result<usize> {
+            let _ = self.0.recv();
+            Ok(0)
+        }
+    }
+
+    /// ⛔⛔ **IT2 — A CONTROL-HALF FAULT IS A FAULT BOTH HALVES CAN SEE.**
+    ///
+    /// ▶ `record()` kept a watchdog timeout to itself, so `state().is_faulted()`
+    /// — the one flag `load_device` asks before it reuses a sandbox — said
+    /// *healthy* about a plugin that had just hung. Every later *Open* and
+    /// *Reload* reused the corpse and answered the stored error for ever.
+    #[test]
+    fn a_control_call_that_timed_out_is_a_fault_the_shared_state_reports() {
+        let (hold, silent) = mpsc::channel::<()>();
+        let mut sandbox = Sandbox::connect(
+            Silent(silent),
+            std::io::sink(),
+            None,
+            Duration::from_millis(50),
+        );
+        let answered = sandbox.ping();
+        let faulted = sandbox.state().is_faulted();
+        // ⚠ The child "dies" before the sandbox is dropped, so this test cannot
+        // hang on the CRT1 defect — that one has its own gate below.
+        drop(hold);
+        drop(sandbox);
+
+        assert!(
+            matches!(answered, Err(DeviceError::TimedOut { .. })),
+            "{answered:?}"
+        );
+        assert!(
+            faulted,
+            "a watchdog timeout on the control half left `is_faulted` false, so `load_device` \
+             reuses a hung sandbox and every Open answers the stored error"
+        );
+    }
+
+    /// ⚠ **A child that answers everything — the first request LATE.** Driven
+    /// over a real `std::io::pipe`, so the sandbox's own threads and channels
+    /// carry every frame.
+    fn a_slow_then_healthy_child(first_delay: Duration) -> Sandbox {
+        let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let mut first = true;
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                let Ok(request) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                if std::mem::take(&mut first) {
+                    std::thread::sleep(first_delay);
+                }
+                let answer = match request {
+                    ControlRequest::Ping => ControlResponse::Pong,
+                    ControlRequest::SaveState => ControlResponse::State {
+                        state: b"alive".to_vec(),
+                    },
+                    ControlRequest::OpenEditor { .. } => ControlResponse::EditorOpened {
+                        width: 640,
+                        height: 480,
+                    },
+                    ControlRequest::Shutdown => return,
+                    _ => ControlResponse::Ok,
+                };
+                let Ok((kind, payload)) = proto::encode_response(answer) else {
+                    return;
+                };
+                if proto::write_frame(&mut child_out, kind, &payload).is_err() {
+                    return;
+                }
+            }
+        });
+        Sandbox::connect(from_child, to_child, None, Duration::from_millis(100))
+    }
+
+    /// ⛔⛔ **ONE SLOW ANSWER DOES NOT MARK A HEALTHY PLUGIN DEAD FOR GOOD** —
+    /// H1, review item 7.
+    ///
+    /// ▶ After IT2 every control-call timeout latched the sandbox faulted, and
+    /// nothing ever cleared it. A slow editor open or state round trip (over the
+    /// watchdog) left the voice SOUNDING — while the next Save skipped the
+    /// plugin (the file kept stale settings) and the next reconcile killed it
+    /// and reloaded older state.
+    #[test]
+    fn one_slow_answer_does_not_mark_a_healthy_plugin_dead_for_good() {
+        within("a slow answer, then a save", Duration::from_secs(5), || {
+            let mut sandbox = a_slow_then_healthy_child(Duration::from_millis(300));
+            let answered = sandbox.open_editor(0);
+            assert!(
+                matches!(answered, Err(DeviceError::TimedOut { .. })),
+                "{answered:?}"
+            );
+            // The late answer lands; the plugin is fine.
+            std::thread::sleep(Duration::from_millis(400));
+
+            let saved = sandbox.save_state();
+            assert_eq!(
+                saved,
+                Ok(b"alive".to_vec()),
+                "one answer that came after the watchdog marked a healthy plugin dead for good"
+            );
+            assert!(
+                !sandbox.state().is_faulted(),
+                "the plugin answered and is still reported faulted — the next reconcile kills it"
+            );
+        });
+    }
+
+    // -- A child that answers at once (final review B, item 6) ---------------
+
+    /// ⚠ **The child's stdout, one whole frame at a time — and it says when the
+    /// sandbox's reader has taken the last one.** The reader asks for more bytes
+    /// only once it has decoded a frame and handed it to the control channel, so
+    /// that request is proof the answer is already waiting there.
+    struct Frames {
+        frames: mpsc::Receiver<Vec<u8>>,
+        pending: Vec<u8>,
+        at: usize,
+        served: bool,
+        taken: mpsc::Sender<()>,
+    }
+
+    impl Read for Frames {
+        fn read(&mut self, into: &mut [u8]) -> std::io::Result<usize> {
+            if self.at == self.pending.len() {
+                if std::mem::take(&mut self.served) {
+                    let _ = self.taken.send(());
+                }
+                match self.frames.recv() {
+                    Ok(frame) => {
+                        self.pending = frame;
+                        self.at = 0;
+                    }
+                    Err(_) => return Ok(0),
+                }
+            }
+            let count = into.len().min(self.pending.len() - self.at);
+            into[..count].copy_from_slice(&self.pending[self.at..self.at + count]);
+            self.at += count;
+            self.served = true;
+            Ok(count)
+        }
+    }
+
+    /// ⚠ **A child that answers every request the moment it arrives** — except
+    /// the first, when `hold` is given, which waits until the test lets it go.
+    /// Also answers a receiver that ticks once per answer the sandbox's reader
+    /// has handed to the control channel.
+    fn an_instant_child(hold: Option<mpsc::Receiver<()>>) -> (Sandbox, mpsc::Receiver<()>) {
+        let (answers, frames) = mpsc::channel::<Vec<u8>>();
+        let (taken_tx, taken) = mpsc::channel();
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let mut hold = hold;
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                let Ok(request) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                if let Some(release) = hold.take() {
+                    let _ = release.recv();
+                }
+                let answer = match request {
+                    ControlRequest::Ping => ControlResponse::Pong,
+                    ControlRequest::SaveState => ControlResponse::State {
+                        state: b"alive".to_vec(),
+                    },
+                    ControlRequest::OpenEditor { .. } => ControlResponse::EditorOpened {
+                        width: 640,
+                        height: 480,
+                    },
+                    ControlRequest::Shutdown => return,
+                    _ => ControlResponse::Ok,
+                };
+                let Ok((kind, payload)) = proto::encode_response(answer) else {
+                    return;
+                };
+                let mut frame = Vec::new();
+                if proto::write_frame(&mut frame, kind, &payload).is_err()
+                    || answers.send(frame).is_err()
+                {
+                    return;
+                }
+            }
+        });
+        let from_child = Frames {
+            frames,
+            pending: Vec::new(),
+            at: 0,
+            served: false,
+            taken: taken_tx,
+        };
+        let sandbox = Sandbox::connect(from_child, to_child, None, Duration::from_millis(200));
+        (sandbox, taken)
+    }
+
+    /// ⛔⛔ **AN ANSWER THAT IS ALREADY WAITING IS THE ANSWER** — final review
+    /// B, item 6.
+    ///
+    /// ▶ `control` drained the channel AFTER sending. A plugin that answered
+    /// before the drain ran — the ordinary case for a fast plugin — had its
+    /// answer thrown away as stale: the call waited out the watchdog, said
+    /// TimedOut, and counted an answer as owed that the child never owed. ⚠ The
+    /// seam holds the control thread until the answer IS waiting, so the race a
+    /// fast plugin wins in the field is won here every time.
+    #[test]
+    fn an_answer_that_arrives_at_once_is_never_counted_owed_or_timed_out() {
+        within(
+            "a child that answers at once",
+            Duration::from_secs(5),
+            || {
+                let (mut sandbox, taken) = an_instant_child(None);
+                sandbox.on_sent = Some(Box::new(move || {
+                    let _ = taken.recv_timeout(Duration::from_secs(2));
+                }));
+
+                let saved = sandbox.save_state();
+                assert_eq!(
+                    saved,
+                    Ok(b"alive".to_vec()),
+                    "an answer that arrived at once was drained as stale and the call timed out"
+                );
+                assert_eq!(
+                    sandbox.owed, 0,
+                    "an answer the child had already given was counted as owed"
+                );
+                assert!(
+                sandbox.fault.is_none() && !sandbox.state().is_faulted(),
+                "a plugin that answered at once was marked faulted — the next reconcile kills it"
+            );
+                assert_eq!(sandbox.ping(), Ok(()), "the next call is out of step");
+                assert_eq!(sandbox.owed, 0);
+            },
+        );
+    }
+
+    /// ⛔⛔ **AND A RECOVERY THAT IS ANSWERED AT ONCE FORGIVES THE PLUGIN** —
+    /// final review B, item 6, `recover`'s half.
+    ///
+    /// ▶ One request really does time out (the child holds it) and its answer
+    /// lands late; from then on everything is answered at once. The recovery
+    /// must take the late answer as the owed one and its own `Pong` as the pong
+    /// — and the request that follows must get ITS answer, not lose it to a
+    /// drain. ⚠ Before the fix the save that follows timed out, and the plugin
+    /// was faulted again.
+    #[test]
+    fn a_recovery_answered_at_once_forgives_the_plugin_and_owes_nothing() {
+        within(
+            "a late answer, then everything answered at once",
+            Duration::from_secs(5),
+            || {
+                let (release, hold) = mpsc::channel();
+                let (mut sandbox, taken) = an_instant_child(Some(hold));
+                let answered = sandbox.open_editor(0);
+                assert!(
+                    matches!(answered, Err(DeviceError::TimedOut { .. })),
+                    "{answered:?}"
+                );
+                assert_eq!(sandbox.owed, 1, "the answer the watchdog gave up on");
+                // The late answer lands, and is waiting before anything else goes.
+                release.send(()).expect("the child is holding its answer");
+                taken
+                    .recv_timeout(Duration::from_secs(2))
+                    .expect("the late answer reached the control channel");
+                sandbox.on_sent = Some(Box::new(move || {
+                    let _ = taken.recv_timeout(Duration::from_secs(2));
+                }));
+
+                let saved = sandbox.save_state();
+                assert_eq!(
+                    saved,
+                    Ok(b"alive".to_vec()),
+                    "a plugin that answered its recovery at once was faulted again"
+                );
+                assert_eq!(sandbox.owed, 0, "the recovery left an answer owed");
+                assert!(
+                    !sandbox.hopeless && sandbox.fault.is_none() && !sandbox.state().is_faulted(),
+                    "a plugin that answered everything is still reported faulted"
+                );
+            },
+        );
+    }
+
+    /// ⛔⛔ **CRT1 — A SANDBOX THAT STOPPED ANSWERING IS DROPPED WITHOUT WAITING
+    /// FOR IT.**
+    ///
+    /// ▶ `shutdown` joined the reader thread before anything killed the child,
+    /// and the reader is blocked on a pipe only the child can close. A load that
+    /// hit the 10 s watchdog therefore hung for ever inside `Sandbox::spawn`'s
+    /// own `?` — while `load_device` held `plugins.hosted`, so the next
+    /// `device_remove` froze the application's main thread.
+    #[test]
+    fn a_sandbox_that_stopped_answering_is_dropped_without_waiting_for_it() {
+        within(
+            "dropping a sandbox whose child stopped answering",
+            Duration::from_secs(5),
+            || {
+                let (hold, silent) = mpsc::channel::<()>();
+                let mut sandbox = Sandbox::connect(
+                    Silent(silent),
+                    std::io::sink(),
+                    None,
+                    Duration::from_millis(50),
+                );
+                checkpoint!("asking a child that will never answer");
+                assert!(sandbox.ping().is_err());
+                checkpoint!("dropping it while the child is still silent");
+                drop(sandbox);
+                checkpoint!("dropped");
+                drop(hold);
+            },
+        );
+    }
+
+    /// ⛔⛔ **CRT1, WITH A REAL PROCESS — A HUNG CHILD IS KILLED, NOT WAITED
+    /// FOR.**
+    ///
+    /// ⚠ The child here writes nothing and ignores its stdin closing, which is
+    /// what a plugin stuck in its own constructor looks like from outside.
+    #[test]
+    fn a_hung_child_is_killed_rather_than_waited_for() {
+        within("shutting down a hung child", Duration::from_secs(8), || {
+            let mut command = if cfg!(windows) {
+                let mut command = Command::new("cmd");
+                command.args(["/C", "ping -n 30 127.0.0.1 >NUL"]);
+                command
+            } else {
+                let mut command = Command::new("sleep");
+                command.arg("30");
+                command
+            };
+            let mut child = match command
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .spawn()
+            {
+                Ok(child) => child,
+                Err(error) => panic!("a stand-in for a hung plugin could not start: {error}"),
+            };
+            let (Some(stdout), Some(stdin)) = (child.stdout.take(), child.stdin.take()) else {
+                panic!("the stand-in has no pipes");
+            };
+            let mut sandbox =
+                Sandbox::connect(stdout, stdin, Some(child), Duration::from_millis(100));
+            checkpoint!("asking a child that is asleep");
+            assert!(sandbox.ping().is_err());
+            checkpoint!("dropping it — before the fix this waited out the child's thirty seconds");
+            drop(sandbox);
+            checkpoint!("dropped");
+        });
+    }
+
+    // -- The answers' pool: nothing the voice plays is freed on its thread --
+
+    /// ⛔ **THE READER DECODES INTO A MESSAGE THE VOICE HANDED BACK.**
+    ///
+    /// It used to clone one per block — two fresh buffers on the reader thread,
+    /// and two frees on the audio thread when the voice dropped them. The proof
+    /// is the buffer itself: the samples arrive in the allocation that was put
+    /// in the pool, not in a new one.
+    #[test]
+    fn the_reader_decodes_into_a_message_from_the_pool() {
+        let answer = AudioMessage {
+            frames: 4,
+            channels: 1,
+            samples: vec![0.25; 4],
+            ..AudioMessage::default()
+        };
+        let mut payload = Vec::new();
+        answer.encode_into(&mut payload);
+        let mut wire = Vec::new();
+        proto::write_frame(&mut wire, FrameKind::ProcessResponse, &payload).expect("writes");
+
+        let pooled = AudioMessage {
+            samples: Vec::with_capacity(64),
+            ..AudioMessage::default()
+        };
+        let pooled_at = pooled.samples.as_ptr();
+        let (spent_tx, spent) = mpsc::sync_channel(IN_FLIGHT_BLOCKS + 2);
+        spent_tx.send(pooled).expect("pools");
+        let (control_tx, _control) = mpsc::channel();
+        let (audio_tx, audio) = mpsc::sync_channel(IN_FLIGHT_BLOCKS);
+
+        read_loop(wire.as_slice(), &control_tx, &audio_tx, &spent);
+
+        let received = audio.try_recv().expect("the answer was queued");
+        assert_eq!(received.samples, vec![0.25; 4]);
+        assert_eq!(
+            received.samples.as_ptr(),
+            pooled_at,
+            "the reader allocated a fresh message instead of reusing the pooled one"
+        );
+    }
+
+    /// ⛔ **AND THE VOICE HANDS IT BACK RATHER THAN DROPPING IT** — the other
+    /// half. A message dropped inside `process` is two frees on the audio
+    /// thread.
+    #[test]
+    fn a_played_answer_goes_back_to_the_pool() {
+        let (_return_tx, returned) = mpsc::sync_channel(IN_FLIGHT_BLOCKS + 2);
+        let (audio_tx, audio) = mpsc::sync_channel(IN_FLIGHT_BLOCKS);
+        let (spent, pool) = mpsc::sync_channel(IN_FLIGHT_BLOCKS + 2);
+        let answer = AudioMessage {
+            frames: 4,
+            channels: 1,
+            samples: vec![0.25; 4],
+            ..AudioMessage::default()
+        };
+        let answer_at = answer.samples.as_ptr();
+        audio_tx.send(answer).expect("queues");
+        let state = Arc::new(SandboxState::default());
+        state.active.store(true, Ordering::Relaxed);
+        let mut voice = SandboxVoice {
+            writer: None,
+            returned,
+            audio,
+            spent,
+            request: AudioMessage::default(),
+            outstanding: true,
+            dropped_blocks: 0,
+            late_blocks: 0,
+            fault: None,
+            state,
+        };
+
+        let mut left = vec![0.0_f32; 4];
+        let mut events_out = crate::device::EventList::new();
+        let mut outputs: Vec<&mut [f32]> = vec![&mut left];
+        let mut block = crate::device::ProcessBlock {
+            frames: 4,
+            inputs: &[],
+            outputs: &mut outputs,
+            events_in: &[],
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        voice.process(&mut block);
+
+        assert_eq!(left, vec![0.25; 4], "the answer was not played");
+        let back = pool
+            .try_recv()
+            .expect("the played answer was dropped instead of handed back");
+        assert_eq!(back.samples.as_ptr(), answer_at);
+    }
+
     /// RUN A CLOSURE WITH A DEADLINE, AND FAIL RATHER THAN HANG.
     ///
     /// The split's own bug was a `join` that never returned, inside `Drop` -
@@ -1582,7 +2352,9 @@ mod tests {
     fn the_sandbox_binary_is_looked_for_beside_the_application_and_one_level_up() {
         let candidates = hostproc_candidates(Path::new("/app/target/debug/deps"));
         assert_eq!(candidates.len(), 2);
-        assert!(candidates[0].ends_with(HOSTPROC_NAME));
+        assert!(candidates[0]
+            .file_name()
+            .is_some_and(|name| name.to_string_lossy().starts_with(HOST_BINARY)));
         assert!(
             candidates[1].to_string_lossy().contains("debug"),
             "the second is where cargo puts the real binary: {:?}",
@@ -1598,10 +2370,15 @@ mod tests {
 
     #[test]
     fn the_binary_name_carries_the_platforms_extension() {
+        let candidates = sidecar_candidates(Path::new("/app"), HOST_BINARY);
+        let name = candidates[0]
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if cfg!(windows) {
-            assert!(HOSTPROC_NAME.ends_with(".exe"));
+            assert_eq!(name, format!("{HOST_BINARY}.exe"));
         } else {
-            assert!(!HOSTPROC_NAME.contains('.'));
+            assert_eq!(name, HOST_BINARY);
         }
     }
 }

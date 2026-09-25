@@ -76,7 +76,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 
 use crate::id::{ClipId, TrackId};
-use crate::op::{Operation, Target};
+use crate::op::{Edit, Operation, Target, Value};
 use crate::peer::PeerId;
 
 /// ⛔ **What one peer has been handed.**
@@ -247,52 +247,59 @@ impl Grants {
 
         let mut seen = Verdict::Free;
         for edit in &operation.edits {
-            match track_of(&edit.target, tracks) {
-                Scope::On(track) => {
-                    if !confined.is_empty() {
-                        // ⛔ Rule 2 — **any** track they hold, not one of them.
-                        if !confined.contains(&track) {
+            // ⛔ CRPA7: every track the edit touches — for a moved clip, the one
+            // it lands on AND the one it leaves. Each has to pass.
+            for scope in scopes_of(edit, tracks) {
+                match scope {
+                    Scope::On(track) => {
+                        if !confined.is_empty() {
+                            // ⛔ Rule 2 — **any** track they hold, not one of them.
+                            if !confined.contains(&track) {
+                                return Verdict::Outside;
+                            }
+                            seen = Verdict::Held;
+                            continue;
+                        }
+                        if let Some(grant) = self.by_track.get(&track) {
+                            // ⛔ **TWO REASONS, ONE OUTCOME.**
+                            //
+                            // ▶ **Rule 1** — the grant is live and this is not
+                            // its holder. ⚠ `confined` was `None`, so the
+                            // comparison has already been made and cannot be
+                            // forgotten here.
+                            //
+                            // ▶ **Or revoked, and the holder is still writing.**
+                            // § F-02: *"in-flight operations from the holder
+                            // AFTER the revoke Lamport stamp are rejected."* ⚠ A
+                            // revoke is instant and authoritative: the owner may
+                            // be editing this track right now, and a late write
+                            // from the person they just took it from would
+                            // clobber them.
+                            if grant.live_at(stamp) || &grant.holder == from {
+                                return Verdict::Outside;
+                            }
+                        }
+                    }
+                    // ⛔⛔ **AN EDIT THAT CANNOT BE PLACED ON A TRACK.** ▶ A
+                    // `MidiSource` is shared across placements, so this could be
+                    // inside a grant and there is no way to tell. ⚠ Refused
+                    // **and named** rather than silently allowed — owner's
+                    // decision, 2026-09-09.
+                    //
+                    // ⚠ Only while a grant is LIVE at this stamp: once
+                    // everything is revoked, ordinary note editing must work
+                    // again.
+                    Scope::Unresolvable => {
+                        if any_live {
+                            return Verdict::Unscopable;
+                        }
+                    }
+                    Scope::NotATrack => {
+                        // ⚠ A confined holder does not get the project's own
+                        // fields either: renaming the song is not inside a track.
+                        if !confined.is_empty() {
                             return Verdict::Outside;
                         }
-                        seen = Verdict::Held;
-                        continue;
-                    }
-                    if let Some(grant) = self.by_track.get(&track) {
-                        // ⛔ **TWO REASONS, ONE OUTCOME.**
-                        //
-                        // ▶ **Rule 1** — the grant is live and this is not its
-                        // holder. ⚠ `confined` was `None`, so the comparison has
-                        // already been made and cannot be forgotten here.
-                        //
-                        // ▶ **Or revoked, and the holder is still writing.**
-                        // § F-02: *"in-flight operations from the holder AFTER
-                        // the revoke Lamport stamp are rejected."* ⚠ A revoke is
-                        // instant and authoritative: the owner may be editing
-                        // this track right now, and a late write from the person
-                        // they just took it from would clobber them.
-                        if grant.live_at(stamp) || &grant.holder == from {
-                            return Verdict::Outside;
-                        }
-                    }
-                }
-                // ⛔⛔ **AN EDIT THAT CANNOT BE PLACED ON A TRACK.** ▶ A
-                // `MidiSource` is shared across placements, so this could be
-                // inside a grant and there is no way to tell. ⚠ Refused **and
-                // named** rather than silently allowed — owner's decision,
-                // 2026-09-09.
-                //
-                // ⚠ Only while a grant is LIVE at this stamp: once everything is
-                // revoked, ordinary note editing must work again.
-                Scope::Unresolvable => {
-                    if any_live {
-                        return Verdict::Unscopable;
-                    }
-                }
-                Scope::NotATrack => {
-                    // ⚠ A confined holder does not get the project's own fields
-                    // either: renaming the song is not inside a track.
-                    if !confined.is_empty() {
-                        return Verdict::Outside;
                     }
                 }
             }
@@ -353,6 +360,25 @@ impl Grants {
             Scope::Unresolvable | Scope::NotATrack => None,
         }
     }
+
+    /// ⛔⛔ **Every track one edit touches, for the owner lock** — CRPA7.
+    ///
+    /// ▶ [`Self::track_of_edit`] takes a TARGET, so for a whole-clip write it can
+    /// only answer the track the clip sits on now — and the owner lock had the
+    /// same hole the peer check had: a producer dragging a clip INTO a track they
+    /// had handed away was scoped by the track it left. ⚠ This takes the edit,
+    /// and for a moved clip answers the track it lands on as well; the owner
+    /// lock must refuse if ANY of them is held.
+    #[must_use]
+    pub fn tracks_of_edit(&self, edit: &Edit, tracks: &dyn TrackLookup) -> Vec<TrackId> {
+        scopes_of(edit, tracks)
+            .into_iter()
+            .filter_map(|scope| match scope {
+                Scope::On(track) => Some(track),
+                Scope::Unresolvable | Scope::NotATrack => None,
+            })
+            .collect()
+    }
 }
 
 /// ⛔ **Something that can say which track a clip sits on.**
@@ -363,6 +389,59 @@ impl Grants {
 pub trait TrackLookup {
     /// The track a clip is on, or `None` if this machine has never seen it.
     fn track_of_clip(&self, clip: ClipId) -> Option<TrackId>;
+
+    /// ⛔⛔ **What stands at a target on this machine now** — CRPA8.
+    ///
+    /// ▶ `Sync::admit` rebases an incoming whole-entity write onto the fields a
+    /// newer write has already decided, and it needs this machine's values for
+    /// them. ⚠ **A provided method on this trait, deliberately**:
+    /// `sync::Permissions` is built by struct literal in the application, so a
+    /// new field there would break the seam, while the project is already
+    /// handed in here as `tracks`. ▶ A lookup that knows no project answers
+    /// `None`, and the incoming write lands as it was sent.
+    fn current(&self, _target: &Target) -> Option<Value> {
+        None
+    }
+
+    /// ⛔⛔ **Whether this machine's project would take the operation** — S1,
+    /// review of 2026-09-25 (items 1 and 8).
+    ///
+    /// ▶ `Sync::admit` asks this BEFORE it records an operation as written, so
+    /// one the project will refuse decides no last-writer-wins race and grows
+    /// no table. ⚠ A provided method for the reason [`Self::current`] is one;
+    /// a lookup that knows no project answers yes, and the caller's own
+    /// `apply` is then the only judge — exactly as before.
+    ///
+    /// # Errors
+    /// The refusal `Project::apply` would give.
+    fn admissible(&self, _operation: &Operation) -> Result<(), crate::project::ApplyError> {
+        Ok(())
+    }
+}
+
+/// ⛔⛔ **EVERY TRACK ONE EDIT TOUCHES** — CRPA7, RC review of 2026-09-24.
+///
+/// ▶ A whole-clip write is how a clip MOVES between tracks, and the track it
+/// lands on is in its own `after`. ⚠ `track_of` answered only the track the
+/// clip sits on now, so a clip dragged INTO a handed-over track by somebody else
+/// was scoped by the track it left; a confined holder dragging one OUT to a
+/// track they do not hold was `Held`; and a holder could not place a NEW clip on
+/// their own track at all — this machine had never seen it, so the edit was
+/// `Unscopable`. ⛔ So a whole-clip write names both: the track in its `after`,
+/// and — when this machine knows the clip — the track it sits on now.
+fn scopes_of(edit: &Edit, tracks: &dyn TrackLookup) -> Vec<Scope> {
+    match (&edit.target, &edit.after) {
+        (Target::Clip { id }, Value::Clip(clip)) => {
+            let mut scopes = vec![Scope::On(clip.track_id)];
+            if let Some(here) = tracks.track_of_clip(*id) {
+                if here != clip.track_id {
+                    scopes.push(Scope::On(here));
+                }
+            }
+            scopes
+        }
+        (target, _) => vec![track_of(target, tracks)],
+    }
 }
 
 fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
@@ -370,12 +449,14 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         Target::Track { id } | Target::TrackField { id, .. } => Scope::On(*id),
         Target::DrumLane { track, .. }
         | Target::Automation { track, .. }
-        | Target::DeviceParam { track, .. } => Scope::On(*track),
+        | Target::DeviceParam { track, .. }
+        | Target::DeviceParams { track, .. } => Scope::On(*track),
 
         // ⚠ **A clip DOES resolve** — `Clip::track_id` is on the clip itself, so
         // this is a map lookup rather than a scan. ▶ An unknown clip is
         // unresolvable rather than free: a peer naming a clip this machine has
-        // never seen must not thereby escape a grant.
+        // never seen must not thereby escape a grant. ⚠ A whole-clip write
+        // carrying the clip is resolved by `scopes_of` before it reaches here.
         Target::Clip { id } | Target::ClipField { id, .. } => match tracks.track_of_clip(*id) {
             Some(track) => Scope::On(track),
             None => Scope::Unresolvable,
@@ -399,6 +480,10 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         // tracks are not in conflict, and making them contend would be the
         // performance surface's rule leaking into the writing one.
         | Target::Pattern { .. }
-        | Target::Lyrics { .. } => Scope::NotATrack,
+        | Target::Lyrics { .. }
+        // ⛔ **The room's battle belongs to no track** — CRB5. ⚠ So a confined
+        // holder cannot open or close one: running the room is not inside the
+        // track they were handed.
+        | Target::Battle => Scope::NotATrack,
     }
 }

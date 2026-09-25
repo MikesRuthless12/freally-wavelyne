@@ -53,6 +53,7 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
         StockSlot {
             type_id: "crucible".to_owned(),
             params: Vec::new(),
+            key: None,
         }
         .into(),
     );
@@ -96,6 +97,7 @@ fn an_arpeggiator_in_front_of_an_instrument_changes_what_it_plays() {
     let arpeggiated = render(vec![StockSlot {
         type_id: "runner".to_owned(),
         params: Vec::new(),
+        key: None,
     }
     .into()]);
 
@@ -122,6 +124,7 @@ fn a_note_device_this_build_does_not_have_is_not_a_broken_chain() {
     let played = render(vec![StockSlot {
         type_id: "a-note-device-from-2027".to_owned(),
         params: Vec::new(),
+        key: None,
     }
     .into()]);
     assert!(played > 1e-4, "an unknown note device silenced the track");
@@ -146,7 +149,89 @@ fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
     let played = render(vec![StockSlot {
         type_id: type_id.to_owned(),
         params: Vec::new(),
+        key: None,
     }
     .into()]);
     assert!(played > 1e-4, "{type_id} silenced the track");
+}
+
+#[test]
+fn a_note_devices_declared_latency_is_compensated() {
+    // ⛔⛔ CRD3. `Tread` holds every note back by its maximum shift and DECLARES
+    // it, so the graph can pull the part forward again. The graph took the
+    // number and threw it away (`if let Some((device, _))`), so a part through
+    // `Tread` played up to 250 ms late against every other track.
+    //
+    // ⚠ Watched red (2026-09-24): with the chain's latency dropped again the
+    // plan carries no compensation at all — `total_delay_frames` is 0.
+    let Some(spec) = wavelyne_dsp::registry::find("tread") else {
+        panic!("Tread is not in the registry");
+    };
+    let mut params: Vec<f64> = spec.params.iter().map(|param| param.default).collect();
+    let Some(shift) = spec.params.iter().position(|param| param.id == "max_shift") else {
+        panic!("Tread has no maximum-shift control to set");
+    };
+    params[shift] = 50.0;
+    let declared = match wavelyne_dsp::registry::build("tread", 48_000.0, MAX_BLOCK_FRAMES) {
+        Some(mut device) => {
+            for (index, value) in params.iter().enumerate() {
+                device.set_param(index, *value);
+            }
+            u64::from(device.latency_samples())
+        }
+        None => panic!("Tread does not build"),
+    };
+    assert!(declared > 0, "the fixture's Tread declares no latency");
+
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let keys = mixer.add(ChannelKind::Track, "Keys");
+    let vox = mixer.add(ChannelKind::Track, "Vox");
+    match mixer.get_mut(keys) {
+        Some(strip) => {
+            strip.notes = Some(0);
+            strip.instrument = Some(
+                StockSlot {
+                    type_id: "crucible".to_owned(),
+                    params: Vec::new(),
+                    key: None,
+                }
+                .into(),
+            );
+            strip.notes_chain = vec![StockSlot {
+                type_id: "tread".to_owned(),
+                params,
+                key: None,
+            }
+            .into()];
+        }
+        None => panic!("the strip was not made"),
+    }
+    match mixer.get_mut(vox) {
+        Some(strip) => {
+            strip.input = Some(0);
+            strip.monitor = true;
+        }
+        None => panic!("the strip was not made"),
+    }
+    let Ok(plan) = mixer.to_graph(MAX_BLOCK_FRAMES, &mut NoVoices) else {
+        panic!("the render plan does not build");
+    };
+    let compensated = plan.total_delay_frames();
+    assert!(
+        compensated > 0,
+        "the part through Tread plays {declared} frames late and nothing compensates it"
+    );
+    // ⛔ R1: EVERY line levelled against the part is EXACTLY what Tread
+    // declared. ⚠ `compensated % declared == 0` passed a plan that
+    // compensated twice or three times over on one path, which is a part
+    // pulled forward by the same distance it was late — and the total cannot
+    // say which: the paths levelled against the keys (the vox into the master,
+    // and each strip's own silent input) add up to a multiple either way.
+    let lines: Vec<u64> = plan.delay_lines().map(u64::from).collect();
+    assert!(!lines.is_empty(), "no compensation line was built");
+    assert!(
+        lines.iter().all(|line| *line == declared),
+        "the compensation lines {lines:?} are not each what Tread declared ({declared})"
+    );
 }

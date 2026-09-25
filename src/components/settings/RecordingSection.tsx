@@ -24,50 +24,40 @@
  * machine must not silently start counting them in.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { COUNT_IN_CHOICES, countInFor } from '../../state/countIn';
 import { usePreferences } from '../../state/preferences';
 import { setCountIn } from '../../state/transport';
+import { Selector } from '../controls/Selector';
 
 export function RecordingSection() {
   const { t } = useTranslation();
   const chosen = usePreferences((state) => state.countIn);
   const update = usePreferences((state) => state.update);
 
-  // ⛔ **Pushed to the engine on every change and on mount.** The preference is
-  // read from disk at startup, and an engine that never heard about it would
-  // count in by nothing while the picker said four bars.
-  useEffect(() => {
-    const choice = countInFor(chosen);
-    void setCountIn(choice.mode, choice.amount);
-  }, [chosen]);
-
   return (
     <div className="wavelyne-settings-group">
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="count-in">
-            {t('recording.countIn')}
-          </label>
-          <span className="wavelyne-field-description">{t('recording.countInDescription')}</span>
-        </span>
-        <select
-          id="count-in"
-          value={chosen}
-          data-testid="count-in"
-          onChange={(event) => {
-            update({ countIn: event.target.value });
-          }}
-        >
-          {COUNT_IN_CHOICES.map((choice) => (
-            <option key={choice.id} value={choice.id}>
-              {t(`countIn.${choice.id}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* ⛔ SB9: the product's `Selector`. A bare `<select>` here rendered as
+          the platform's unstyled default beside every other picker. */}
+      <Selector
+        label={t('recording.countIn')}
+        description={t('recording.countInDescription')}
+        value={chosen}
+        options={COUNT_IN_CHOICES.map((choice) => ({
+          value: choice.id,
+          label: t(`countIn.${choice.id}`),
+        }))}
+        onChange={(id) => {
+          update({ countIn: id });
+          // ⛔ **Pushed to the engine on every change.** The stored choice
+          // reaches it at startup from `main.tsx`; this is the other half, so
+          // the engine never counts in by something the picker does not say.
+          const choice = countInFor(id);
+          void setCountIn(choice.mode, choice.amount);
+        }}
+        testId="count-in"
+      />
     </div>
   );
 }

@@ -316,6 +316,17 @@
   font-weight: 600;
 }
 
+/*
+ * ⚠ **The log's scroll sentinel** — an empty `<li>` the newest line is brought
+ * into view by. It is an item only because a `<ul>` holds nothing else: no
+ * marker, no height, nothing a producer can see.
+ */
+.wavelyne-chat-foot {
+  list-style: none;
+  height: 0;
+  overflow: hidden;
+}
+
 .wavelyne-chat-entry {
   display: flex;
   gap: var(--space-2);

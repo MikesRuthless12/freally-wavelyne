@@ -8647,6 +8647,35 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     Some(device)
 }
 
+/// ⛔⛔ **[`build`], with the saved controls applied and SETTLED before a sample
+/// is heard** — CRD16.
+///
+/// ▶ **The door a caller with saved values should use.** [`build`] prepares a
+/// device at its defaults, and a caller that then applies the saved values
+/// through `set_param` gets a device that GLIDES from the defaults to them over
+/// its first blocks — a +12 dB makeup that comes back twelve decibels low,
+/// a mix that fades in, every time the graph is rebuilt. This applies
+/// `params` — `(index, value)` pairs, as `set_param` takes them — and then
+/// asks the device to [`StockDevice::settle`], so every smoothed control
+/// starts where its control is.
+///
+/// ⚠ Off the audio thread, like [`build`]: it allocates, and `set_param`
+/// may too (an instrument loading an engine).
+#[must_use]
+pub fn build_with(
+    type_id: &str,
+    params: &[(usize, f64)],
+    sample_rate: f64,
+    max_block: usize,
+) -> Option<Box<dyn StockDevice>> {
+    let mut device = build(type_id, sample_rate, max_block)?;
+    for (index, value) in params {
+        device.set_param(*index, *value);
+    }
+    device.settle();
+    Some(device)
+}
+
 #[cfg(test)]
 mod face_tests {
     use super::ALL;

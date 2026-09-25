@@ -81,6 +81,7 @@ export function PatternChooser({ patterns, open, onOpen }: PatternChooserProps) 
 
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   const current = patterns.find((one) => one.id === open) ?? null;
   const shown = useMemo(
@@ -95,6 +96,30 @@ export function PatternChooser({ patterns, open, onOpen }: PatternChooserProps) 
   useEffect(() => {
     setActive((was) => (was >= shown.length ? Math.max(0, shown.length - 1) : was));
   }, [shown.length]);
+
+  // ⛔ **The active option is scrolled into view** — CR9. Focus never moves (see
+  // the header), so the browser has no reason to scroll the list itself: with
+  // more patterns than the list is tall, the arrows walked the active row out of
+  // sight while `aria-activedescendant` went on naming it. ⚠ `nearest`, so a row
+  // already visible does not jump the list.
+  useEffect(() => {
+    if (!expanded) return;
+    list.current
+      ?.querySelector<HTMLElement>('[data-active="true"]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [expanded, active, shown]);
+
+  /**
+   * ⛔ **Opens on the pattern that is open**, not on the first — CR9. ▶ With
+   * the 40th of 50 open, the list used to start at the top, so `↓` walked from
+   * *Pattern 1* and `Enter` took a pattern the producer was not looking at.
+   */
+  const reveal = (): void => {
+    setExpanded(true);
+    if (typed !== null) return;
+    const at = patterns.findIndex((one) => one.id === open);
+    setActive(Math.max(0, at));
+  };
 
   /** Closes, and forgets the search so the field states the truth again. */
   const dismiss = (): void => {
@@ -147,7 +172,7 @@ export function PatternChooser({ patterns, open, onOpen }: PatternChooserProps) 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!expanded) {
-        setExpanded(true);
+        reveal();
         return;
       }
       if (shown.length === 0) return;
@@ -199,14 +224,20 @@ export function PatternChooser({ patterns, open, onOpen }: PatternChooserProps) 
           setExpanded(true);
           setActive(0);
         }}
-        onFocus={() => {
-          setExpanded(true);
+        onFocus={reveal}
+        // ⛔ **A press on the field opens it even when it already has focus** —
+        // CR10. ▶ Taking a pattern closes the list and leaves focus here, so
+        // the next press fired no `focus` and nothing opened; the only way back
+        // was to click away and return.
+        onClick={() => {
+          if (!expanded) reveal();
         }}
         onKeyDown={onKeyDown}
       />
 
       {expanded && (
         <ul
+          ref={list}
           className="wavelyne-combobox-list"
           id={listId}
           role="listbox"

@@ -17,6 +17,9 @@
 
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
+
+import type { BlockedPlugin } from '../../bindings/BlockedPlugin';
 
 import { refreshPlugins, startScan, unblock, usePlugins } from '../../state/plugins';
 import { setPreviewFilter, usePreview } from '../../state/preview';
@@ -24,9 +27,20 @@ import { setPreviewFilter, usePreview } from '../../state/preview';
 import { Browser } from './Browser';
 import { PreviewPlayer } from './PreviewPlayer';
 
+/** What nothing blocked looks like before the first answer arrives. */
+const NONE_BLOCKED: readonly BlockedPlugin[] = [];
+
 export function ExplorerPanel() {
   const { t } = useTranslation();
-  const state = usePlugins((store) => store.state);
+  // ⛔ **The two things drawn here, not the whole `PluginsState`.** The state —
+  // the plugin index with it — is replaced on every 250 ms poll of a scan, and
+  // a subscriber to all of it re-rendered this panel, and the browser inside it,
+  // on every poll whether or not the progress had moved. ⚠ Compared shallowly,
+  // because each poll decodes a fresh object with the same numbers in it: the
+  // progress field by field, and the blocked list while it is empty — which is
+  // almost always.
+  const scanning = usePlugins(useShallow((store) => store.state?.scanning ?? null));
+  const blocked = usePlugins(useShallow((store) => store.state?.index.blocked ?? NONE_BLOCKED));
   const problem = usePlugins((store) => store.problem);
   const filter = usePreview((store) => store.filter);
   const loaded = usePlugins((store) => store.loaded);
@@ -54,9 +68,6 @@ export function ExplorerPanel() {
       </p>
     );
   }
-
-  const scanning = state?.scanning ?? null;
-  const blocked = state?.index.blocked ?? [];
 
   return (
     <section

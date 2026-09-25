@@ -18,27 +18,65 @@
  * `include` was `src/**` alone, so a test written beside a script would have
  * been green by never running — this project's signature defect, aimed at its
  * own suite. The `scripts/**` entry there is part of this task.
+ *
+ * ## ⛔⛔ THE FIXTURES ARE TAURI v2's NAMES, AND FOR A YEAR THEY WERE v1's
+ *
+ * ▶ Review, 2026-09-24 (CR1): the suffix table and every fixture here said
+ * `.nsis.zip` / `.msi.zip` / `.AppImage.tar.gz` — the **v1** updater layout.
+ * `src-tauri/tauri.updater.conf.json` sets `createUpdaterArtifacts: true`, and
+ * Tauri v2 answers that by **signing the installers themselves**:
+ * `bundle/nsis/` holds a `*-setup.exe` and a `*-setup.exe.sig` and nothing
+ * else. So `artifactFor(files, 'windows-x86_64')` found nothing in a real
+ * build, no `latest.json` could ever be written — and this file was green the
+ * whole time, because its fixtures described the same imaginary layout the code
+ * did. ⚠ The last `describe` below reads the overlay, so the table and the
+ * config can no longer disagree in silence.
  */
+
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import {
   REQUIRED_PLATFORMS,
+  UPDATABLE,
   artifactFor,
   buildManifest,
+  carriesVersion,
+  declaredPlatforms,
+  releaseNotes,
   verifyManifest,
 } from './lib/updater-manifest.mjs';
 
-/** A complete, healthy release — the control every case below departs from. */
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** The version every fixture below is built at. */
+const VERSION = '1.0.0';
+
+/**
+ * A complete, healthy release — the control every case below departs from.
+ *
+ * ⚠ Tauri v2's own names, with one exception said out loud: Tauri writes the
+ * macOS tarball as `Freally Wavelyne.app.tar.gz`, with **no version in it**,
+ * and a release page cannot tell that file from last year's. So the tarball is
+ * staged under a versioned name before it is uploaded — see
+ * `packaging/README.md` — and `artifactFor` refuses one that is not.
+ */
 const COMPLETE = [
-  { name: 'Freally Wavelyne_1.0.0b_x64-setup.nsis.zip', size: 84_000_000 },
-  { name: 'Freally Wavelyne_1.0.0b_x64-setup.nsis.zip.sig', size: 200 },
-  { name: 'Freally Wavelyne_1.0.0b_x64_en-US.msi', size: 88_000_000 },
-  { name: 'Freally Wavelyne.app.tar.gz', size: 79_000_000 },
-  { name: 'Freally Wavelyne.app.tar.gz.sig', size: 200 },
-  { name: 'freally-wavelyne_1.0.0b_amd64.AppImage', size: 92_000_000 },
-  { name: 'freally-wavelyne_1.0.0b_amd64.AppImage.sig', size: 200 },
-  { name: 'freally-wavelyne_1.0.0b_amd64.deb', size: 76_000_000 },
+  { name: 'Freally Wavelyne_1.0.0_x64-setup.exe', size: 84_000_000 },
+  { name: 'Freally Wavelyne_1.0.0_x64-setup.exe.sig', size: 200 },
+  { name: 'Freally Wavelyne_1.0.0_x64_en-US.msi', size: 88_000_000 },
+  { name: 'Freally Wavelyne_1.0.0_x64_en-US.msi.sig', size: 200 },
+  { name: 'Freally Wavelyne_1.0.0_universal.app.tar.gz', size: 79_000_000 },
+  { name: 'Freally Wavelyne_1.0.0_universal.app.tar.gz.sig', size: 200 },
+  { name: 'Freally Wavelyne_1.0.0_universal.dmg', size: 81_000_000 },
+  { name: 'freally-wavelyne_1.0.0_amd64.AppImage', size: 92_000_000 },
+  { name: 'freally-wavelyne_1.0.0_amd64.AppImage.sig', size: 200 },
+  { name: 'freally-wavelyne_1.0.0_amd64.deb', size: 76_000_000 },
 ];
 
 function signaturesFrom(files) {
@@ -48,11 +86,11 @@ function signaturesFrom(files) {
 
 function build(files, overrides = {}) {
   return buildManifest({
-    version: '1.0.0b',
-    notes: 'The first beta.',
+    version: VERSION,
+    notes: 'The first release.',
     pubDate: '2026-09-11T20:00:00.000Z',
     baseUrl: (name) =>
-      `https://github.com/FreallyProducts/freally-wavelyne/releases/download/v1.0.0b/${encodeURIComponent(name)}`,
+      `https://github.com/FreallyProducts/freally-wavelyne/releases/download/v1.0.0/${encodeURIComponent(name)}`,
     files,
     signatureOf: signaturesFrom(files),
     ...overrides,
@@ -84,10 +122,10 @@ describe('building latest.json', () => {
   });
 
   it('⛔⛔ refuses when ONE signature is missing, naming the file', () => {
-    const missing = COMPLETE.filter((file) => !file.name.endsWith('.nsis.zip.sig'));
+    const missing = COMPLETE.filter((file) => !file.name.endsWith('-setup.exe.sig'));
     const { manifest, problems } = build(missing);
     expect(manifest).toBeUndefined();
-    expect(problems.join('\n')).toContain('nsis.zip.sig');
+    expect(problems.join('\n')).toContain('x64-setup.exe.sig');
   });
 
   it('⛔⛔ refuses when a required platform has no artifact at all', () => {
@@ -99,9 +137,9 @@ describe('building latest.json', () => {
 
   it('⛔⛔ serves BOTH Macs from the one universal artifact, at the same URL', () => {
     // ⛔ This is the assertion that makes the universal build load-bearing
-    // rather than incidental. A `.app.tar.gz` carries no architecture in its
-    // name, so both Darwin keys point at the same file — correct for
-    // `--target universal-apple-darwin`, and a silent disaster for anything
+    // rather than incidental. A `.app.tar.gz` carries no architecture Tauri
+    // can be asked about, so both Darwin keys point at the same file — correct
+    // for `--target universal-apple-darwin`, and a silent disaster for anything
     // else: an Apple-silicon-only build would install on an Intel Mac and
     // refuse to launch, with the update having "succeeded".
     //
@@ -126,10 +164,10 @@ describe('building latest.json', () => {
   });
 
   it("⛔⛔ refuses a version carrying the tag's leading v", () => {
-    // ⛔ The quietest possible break: `v1.0.0b` parses, publishes, and never
-    // compares as newer than the running `1.0.0b`, so no installation is ever
+    // ⛔ The quietest possible break: `v1.0.0` parses, publishes, and never
+    // compares as newer than the running `1.0.0`, so no installation is ever
     // offered anything and nothing reports a fault.
-    const { manifest, problems } = build(COMPLETE, { version: 'v1.0.0b' });
+    const { manifest, problems } = build(COMPLETE, { version: 'v1.0.0' });
     expect(manifest).toBeUndefined();
     expect(problems.join('\n')).toContain('that is the TAG');
   });
@@ -139,8 +177,8 @@ describe('building latest.json', () => {
    *
    * ▶ The release workflow stopped building on three runners on 2026-09-17:
    * the owner signs locally on Windows and uploads a draft, so `.app.tar.gz`
-   * and `.AppImage.tar.gz` **cannot exist**. ⛔ The manifest step demanded all
-   * four and exited 1 on every run — the draft could never be finished at all,
+   * and `.AppImage` **cannot exist**. ⛔ The manifest step demanded all four
+   * and exited 1 on every run — the draft could never be finished at all,
    * which is a release pipeline that cannot release.
    *
    * ⚠ `REQUIRED_PLATFORMS` ends *"a shorter list is the honest way to drop
@@ -149,7 +187,7 @@ describe('building latest.json', () => {
    */
   it('⛔⛔ builds a Windows-only release when the release says it is Windows-only', () => {
     const windowsOnly = COMPLETE.filter(
-      (file) => file.name.includes('nsis') || file.name.includes('.msi'),
+      (file) => file.name.includes('x64-setup') || file.name.includes('.msi'),
     );
     const { manifest, problems } = build(windowsOnly, { platforms: ['windows-x86_64'] });
 
@@ -164,7 +202,7 @@ describe('building latest.json', () => {
    */
   it('⛔ still refuses the same release when it claims to cover everything', () => {
     const windowsOnly = COMPLETE.filter(
-      (file) => file.name.includes('nsis') || file.name.includes('.msi'),
+      (file) => file.name.includes('x64-setup') || file.name.includes('.msi'),
     );
     const { problems } = build(windowsOnly);
     expect(problems.join(' ')).toContain('darwin-aarch64');
@@ -207,25 +245,130 @@ describe('building latest.json', () => {
   });
 
   it('⛔ never picks an installer the updater cannot install', () => {
-    // ⚠ An `.msi` and a `.deb` are what a *person* installs by hand. Handing
+    // ⚠ A `.dmg` and a `.deb` are what a *person* installs by hand. Handing
     // one to the updater fails on the producer's machine, after the download.
     const onlyHandInstallers = COMPLETE.filter(
-      (file) => file.name.endsWith('.msi') || file.name.endsWith('.deb'),
+      (file) => file.name.endsWith('.dmg') || file.name.endsWith('.deb'),
     );
     for (const platform of REQUIRED_PLATFORMS) {
-      expect(artifactFor(onlyHandInstallers, platform)).toBeUndefined();
+      expect(artifactFor(onlyHandInstallers, platform, VERSION)).toBeUndefined();
     }
   });
 
-  it('⛔ tells a .msi.zip from a .nsis.zip rather than matching bare .zip', () => {
-    const both = [
-      { name: 'App_x64_en-US.msi.zip', size: 10 },
-      { name: 'App_x64-setup.nsis.zip', size: 20 },
-    ];
+  it('⛔ prefers the NSIS installer, and takes the MSI only when it is alone', () => {
     // ⚠ NSIS first: `installMode: "passive"` in `tauri.conf.json` describes the
-    // NSIS installer, so a manifest that pointed at the MSI would promise a
-    // behaviour the configuration does not deliver.
-    expect(artifactFor(both, 'windows-x86_64').name).toBe('App_x64-setup.nsis.zip');
+    // NSIS installer, and a pre-release cannot build an MSI at all — so the
+    // manifest must not change installer between an RC and its final.
+    expect(artifactFor(COMPLETE, 'windows-x86_64', VERSION)?.name).toBe(
+      'Freally Wavelyne_1.0.0_x64-setup.exe',
+    );
+    const msiOnly = COMPLETE.filter((file) => !file.name.includes('-setup.exe'));
+    expect(artifactFor(msiOnly, 'windows-x86_64', VERSION)?.name).toBe(
+      'Freally Wavelyne_1.0.0_x64_en-US.msi',
+    );
+  });
+
+  it('⛔⛔ does not pick the v1 updater layout, which this build never writes', () => {
+    // ▶ CR1. `.nsis.zip`, `.msi.zip` and `.AppImage.tar.gz` are what Tauri v1
+    // (and v2's `"v1Compatible"`) produce. The overlay says `true`, so a folder
+    // holding only these is a folder holding a leftover — never this release.
+    const v1 = [
+      { name: 'Freally Wavelyne_1.0.0_x64-setup.nsis.zip', size: 10 },
+      { name: 'Freally Wavelyne_1.0.0_x64_en-US.msi.zip', size: 10 },
+      { name: 'freally-wavelyne_1.0.0_amd64.AppImage.tar.gz', size: 10 },
+    ];
+    expect(artifactFor(v1, 'windows-x86_64', VERSION)).toBeUndefined();
+    expect(artifactFor(v1, 'linux-x86_64', VERSION)).toBeUndefined();
+  });
+});
+
+/**
+ * ⛔⛔ **THE VERSION IS PART OF THE NAME, AND IT IS MATCHED AS A WHOLE TOKEN.**
+ *
+ * ▶ Review, 2026-09-24 (CR2). `release-upload.mjs` picked what to upload with
+ * `squash(name).includes(squash(version))`, where `squash` deletes `-`, `_`,
+ * spaces — so `1.0.0` "matched" every one of `1.0.0-rc`, `1.0.0-rc.2`,
+ * `1.0.0-b` and `11.0.0`, and `1.0.1` matched `1.0.10`. ⚠ And `artifactFor`
+ * checked no version at all: the first `-setup.exe` in `readdir` order won. At
+ * `1.0.0` final, with the RC installer still in `target/` beside it, the
+ * manifest could have pointed every Windows installation at the RC — for ever,
+ * because the RC is older and the updater would offer it again on every launch.
+ *
+ * ⚠ Tauri's names put the version between two `_`:
+ * `Freally Wavelyne_1.0.0-rc_x64-setup.exe`. So the version is matched as
+ * exactly `_<version>_`, which no longer or shorter version can satisfy.
+ */
+describe('carriesVersion — the version as a delimited token', () => {
+  const at = (version) => `Freally Wavelyne_${version}_x64-setup.exe`;
+
+  it('matches the version it was built at', () => {
+    expect(carriesVersion(at('1.0.0'), '1.0.0')).toBe(true);
+    expect(carriesVersion(at('1.0.0-rc'), '1.0.0-rc')).toBe(true);
+    expect(carriesVersion(at('1.0.0-rc.2'), '1.0.0-rc.2')).toBe(true);
+    expect(carriesVersion('freally-wavelyne_1.0.0_amd64.AppImage.sig', '1.0.0')).toBe(true);
+  });
+
+  it('⛔⛔ does not take a pre-release of the same version for the release', () => {
+    for (const other of ['1.0.0-rc', '1.0.0-rc.2', '1.0.0-b']) {
+      expect(carriesVersion(at(other), '1.0.0'), `1.0.0 matched ${other}`).toBe(false);
+    }
+  });
+
+  it('⛔⛔ does not take a longer version that happens to contain this one', () => {
+    expect(carriesVersion(at('11.0.0'), '1.0.0'), '1.0.0 matched 11.0.0').toBe(false);
+    expect(carriesVersion(at('1.0.10'), '1.0.1'), '1.0.1 matched 1.0.10').toBe(false);
+    expect(carriesVersion(at('1.0.0-rc.2'), '1.0.0-rc'), '1.0.0-rc matched 1.0.0-rc.2').toBe(false);
+  });
+
+  it('⛔ does not treat a dot as a wildcard', () => {
+    expect(carriesVersion(at('1x0x0'), '1.0.0')).toBe(false);
+  });
+});
+
+describe('artifactFor — this version, exactly one', () => {
+  it('⛔⛔ takes the final over the RC when both are in the folder', () => {
+    // ▶ The RC is listed FIRST on purpose: that is `readdir` order for
+    // `…_1.0.0-rc_…` beside `…_1.0.0_…` on some filesystems, and the first
+    // match used to win.
+    const both = [
+      { name: 'Freally Wavelyne_1.0.0-rc_x64-setup.exe', size: 1 },
+      { name: 'Freally Wavelyne_1.0.0_x64-setup.exe', size: 2 },
+    ];
+    expect(artifactFor(both, 'windows-x86_64', '1.0.0')?.name).toBe(
+      'Freally Wavelyne_1.0.0_x64-setup.exe',
+    );
+  });
+
+  it('⛔⛔ finds nothing when only an older build is there', () => {
+    const stale = [{ name: 'Freally Wavelyne_1.0.0-rc_x64-setup.exe', size: 1 }];
+    expect(artifactFor(stale, 'windows-x86_64', '1.0.0')).toBeUndefined();
+  });
+
+  it('⛔⛔ refuses rather than choosing between two candidates', () => {
+    // ⚠ Two x64 installers at one version is a folder nobody can reason about:
+    // an arm64 build beside it, or the same file staged twice. Picking one by
+    // `readdir` order is the defect this replaced.
+    const two = [
+      { name: 'Freally Wavelyne_1.0.0_x64-setup.exe', size: 1 },
+      { name: 'Freally Ronin_1.0.0_x64-setup.exe', size: 2 },
+    ];
+    expect(() => artifactFor(two, 'windows-x86_64', '1.0.0')).toThrow(/more than one/i);
+  });
+
+  it('⛔ reports the ambiguity as a problem, alongside every other one', () => {
+    const doubled = [...COMPLETE, { name: 'Freally Ronin_1.0.0_x64-setup.exe', size: 2 }];
+    const { manifest, problems } = build(doubled);
+    expect(manifest).toBeUndefined();
+    expect(problems.join('\n')).toMatch(/more than one/i);
+  });
+
+  it('⛔ names the stale build it saw, so the reader knows why nothing matched', () => {
+    const stale = [
+      { name: 'Freally Wavelyne_1.0.0-rc_x64-setup.exe', size: 1 },
+      { name: 'Freally Wavelyne_1.0.0-rc_x64-setup.exe.sig', size: 1 },
+    ];
+    const { problems } = build(stale, { platforms: ['windows-x86_64'] });
+    expect(problems.join('\n')).toContain('Freally Wavelyne_1.0.0-rc_x64-setup.exe');
   });
 });
 
@@ -269,7 +412,7 @@ describe('verifying a published latest.json', () => {
   it('⛔⛔ fails when the manifest points at a file that was never uploaded', () => {
     // ⛔ The release step that uploads the manifest and then fails uploading an
     // installer. Everything looks published; nothing can be installed.
-    const withoutTheInstaller = publishedNames.filter((name) => !name.endsWith('.nsis.zip'));
+    const withoutTheInstaller = publishedNames.filter((name) => !name.endsWith('x64-setup.exe'));
     expect(verifyManifest(sound, withoutTheInstaller).join('\n')).toContain(
       'NOT among the published assets',
     );
@@ -302,5 +445,191 @@ describe('verifying a published latest.json', () => {
     // assets would have nothing to copy.
     const withoutSig = publishedNames.filter((name) => !name.endsWith('.AppImage.sig'));
     expect(verifyManifest(sound, withoutSig).join('\n')).toContain('.sig');
+  });
+
+  it('⛔⛔ fails a platform whose file is not of the version the manifest announces', () => {
+    // ▶ CR2, read back off the release page: `"version": "1.0.0"` pointing at
+    // the RC's installer publishes, verifies its signature and installs — the
+    // RC — and the updater offers "1.0.0" again on the next launch, for ever.
+    const mixed = structuredClone(sound);
+    mixed.platforms['windows-x86_64'].url = mixed.platforms['windows-x86_64'].url.replace(
+      '_1.0.0_',
+      '_1.0.0-rc_',
+    );
+    expect(verifyManifest(mixed, []).join('\n')).toContain('1.0.0-rc');
+  });
+});
+
+/**
+ * ⛔ **Which platforms a PUBLISHED release is checked against.**
+ *
+ * ▶ Review, 2026-09-24 (CRH3): `verify-downloads.yml` ran `--verify` with no
+ * `--platforms`, so it required all four — and every release this project can
+ * actually make is Windows-only, so it was red on every one of them. ⚠ The
+ * release's own declaration is the dispatch input of a workflow that has
+ * finished; what survives on the page is the manifest. So the manifest's own
+ * keys are checked in full, and Windows is a floor that a manifest cannot
+ * narrow itself out of.
+ */
+describe('declaredPlatforms', () => {
+  it('reads the platforms the manifest describes, with Windows as a floor', () => {
+    expect(declaredPlatforms({ platforms: { 'windows-x86_64': {} } })).toEqual(['windows-x86_64']);
+    expect(declaredPlatforms({ platforms: { 'linux-x86_64': {} } })).toEqual([
+      'windows-x86_64',
+      'linux-x86_64',
+    ]);
+  });
+
+  it('⛔ keeps a key the updater does not know, so the verify refuses it by name', () => {
+    expect(declaredPlatforms({ platforms: { 'windows-x86-64': {} } })).toContain('windows-x86-64');
+  });
+
+  it('⛔ still demands Windows from a manifest that describes nothing', () => {
+    expect(declaredPlatforms(undefined)).toEqual(['windows-x86_64']);
+    expect(declaredPlatforms({ platforms: {} })).toEqual(['windows-x86_64']);
+  });
+});
+
+/**
+ * ⛔⛔ **THE NOTES A PRODUCER READS BEFORE AGREEING TO INSTALL.**
+ *
+ * ▶ Review, 2026-09-24 (CRH16): `release.yml` cut them out of CHANGELOG.md with
+ * `awk '$0 ~ "^## \\[?" v "\\]?"'` — a PREFIX match with the version's dots as
+ * regex wildcards. So `1.0.0` took the `## [1.0.0-rc]` section, `1.0.1` took
+ * `## [1.0.10]`, and a missing section only warned: the manifest shipped with
+ * empty notes, which § F-32 requires a producer to be shown.
+ */
+describe('releaseNotes — the section for exactly this version', () => {
+  const CHANGELOG = [
+    '# Changelog',
+    '',
+    '## [Unreleased]',
+    '',
+    'Nothing yet.',
+    '',
+    '## [1.0.10] — 2026-12-01',
+    '',
+    'Ten.',
+    '',
+    '## [1.0.0-rc] — 2026-09-30',
+    '',
+    '### Added',
+    '',
+    '- The release candidate.',
+    '',
+    '## [1.0.0] — 2026-10-15',
+    '',
+    '### Fixed',
+    '',
+    '- The final.',
+    '',
+    '## [0.1.0] — 2026-08-25',
+    '',
+    'Old.',
+  ].join('\n');
+
+  it('takes the section, its subsections, and nothing after it', () => {
+    const { notes, problems } = releaseNotes(CHANGELOG, '1.0.0-rc');
+    expect(problems).toEqual([]);
+    expect(notes).toContain('### Added');
+    expect(notes).toContain('The release candidate.');
+    expect(notes).not.toContain('The final.');
+  });
+
+  it('⛔⛔ does not take the RC section for the final', () => {
+    const { notes } = releaseNotes(CHANGELOG, '1.0.0');
+    expect(notes).toContain('The final.');
+    expect(notes).not.toContain('The release candidate.');
+  });
+
+  it('⛔⛔ does not take 1.0.10 for 1.0.1, and says there is no section', () => {
+    const { notes, problems } = releaseNotes(CHANGELOG, '1.0.1');
+    expect(notes).toBe('');
+    expect(problems.join('\n')).toContain('## [1.0.1]');
+  });
+
+  it('⛔ does not read a dot as "any character"', () => {
+    const { notes } = releaseNotes('## [1x0x0]\n\nWrong.\n', '1.0.0');
+    expect(notes).toBe('');
+  });
+
+  it('⛔ refuses a section that is there and empty', () => {
+    const { problems } = releaseNotes('## [2.0.0]\n\n## [1.0.0]\n\nOld.\n', '2.0.0');
+    expect(problems.join('\n')).toMatch(/empty/i);
+  });
+
+  it('⛔ refuses a version with two sections, rather than choosing one', () => {
+    const { problems } = releaseNotes('## [2.0.0]\n\nA.\n\n## [2.0.0]\n\nB.\n', '2.0.0');
+    expect(problems.join('\n')).toMatch(/twice|more than once/i);
+  });
+});
+
+/**
+ * ⛔⛔ **AND THE CLI FAILS OVER EMPTY NOTES INSTEAD OF WARNING.** Driven as a
+ * process, because the refusal is the exit code and a warning on stderr is
+ * exactly what nobody reads in a green run.
+ */
+describe('build-updater-manifest.mjs --build', () => {
+  const SCRIPT = join(ROOT, 'scripts', 'build-updater-manifest.mjs');
+
+  function run(notes) {
+    const dir = mkdtempSync(join(tmpdir(), 'wavelyne-manifest-'));
+    try {
+      writeFileSync(join(dir, 'Freally Wavelyne_1.0.0_x64-setup.exe'), 'x'.repeat(2048));
+      writeFileSync(join(dir, 'Freally Wavelyne_1.0.0_x64-setup.exe.sig'), 'RWTsignature');
+      writeFileSync(join(dir, 'notes.md'), notes);
+      const out = join(dir, 'out.json');
+      const done = spawnSync(
+        process.execPath,
+        [
+          SCRIPT,
+          '--build',
+          '--dir',
+          dir,
+          '--version',
+          '1.0.0',
+          '--notes-file',
+          join(dir, 'notes.md'),
+          '--platforms',
+          'windows-x86_64',
+          '--out',
+          out,
+        ],
+        { encoding: 'utf8' },
+      );
+      return done.status;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('writes a manifest when there are notes (the control)', () => {
+    expect(run('- A real note.\n')).toBe(0);
+  });
+
+  it('⛔⛔ exits non-zero when the notes are empty', () => {
+    expect(run('   \n')).not.toBe(0);
+  });
+});
+
+/**
+ * ⛔⛔ **THE SUFFIX TABLE AND THE CONFIG THAT DECIDES THE LAYOUT, SIDE BY SIDE.**
+ *
+ * ▶ CR1 was possible because nothing connected them. `true` in the overlay
+ * means v2's signed installers; `"v1Compatible"` means v1's zips. If the
+ * overlay ever changes, this fails and names the table that has to change too.
+ */
+describe('the suffix table matches the overlay', () => {
+  it('⛔⛔ describes the layout `createUpdaterArtifacts: true` actually produces', () => {
+    const overlay = JSON.parse(
+      readFileSync(join(ROOT, 'src-tauri', 'tauri.updater.conf.json'), 'utf8'),
+    );
+    expect(
+      overlay.bundle.createUpdaterArtifacts,
+      'the overlay no longer says `true` — UPDATABLE in scripts/lib/updater-manifest.mjs ' +
+        'describes the v2 layout and must change with it',
+    ).toBe(true);
+    expect(UPDATABLE['windows-x86_64']).toEqual(['-setup.exe', '.msi']);
+    expect(UPDATABLE['linux-x86_64']).toEqual(['.AppImage']);
   });
 });

@@ -48,9 +48,13 @@ const CHECK_ONLY = process.argv.includes('--check');
  * lists they drifted immediately: seven identifiers were allowed here and
  * absent there, so a crate under `0BSD` passed the fast gate on every
  * `ci:local` run and failed the slow one at the phase gate.
+ *
+ * ⚠ Read once, into `DENY_TOML`, and both parsers below take the text — the
+ * allowlist was re-read and re-parsed once per `NPM_ONLY` entry.
  */
-function allowedFromDenyToml() {
-  const toml = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+const DENY_TOML = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+
+function allowedFromDenyToml(toml) {
   const block = /\[licenses\][\s\S]*?\nallow = \[([\s\S]*?)\n\]/.exec(toml);
   if (block === null) {
     throw new Error('deny.toml has no [licenses] allow list — this gate cannot run without it');
@@ -83,7 +87,8 @@ const NPM_ONLY = {
     "Wavelyne's own crates and the front-end package. Not third party.",
 };
 
-const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
+const ALLOWED_BY_DENY = allowedFromDenyToml(DENY_TOML);
+const ALLOWED = new Set([...ALLOWED_BY_DENY, ...Object.keys(NPM_ONLY)]);
 
 /**
  * ⛔⛔ **`deny.toml`'s PER-CRATE exceptions, which this gate must honour too.**
@@ -96,13 +101,12 @@ const ALLOWED = new Set([...allowedFromDenyToml(), ...Object.keys(NPM_ONLY)]);
  * *less* precise of two tools, which is exactly backwards.
  *
  * ⚠ Parsed rather than imported because this file reads `deny.toml` as text
- * already (see `allowedFromDenyToml`) and a TOML parser would be a dependency
- * for two lines.
+ * already (see `DENY_TOML`) and a TOML parser would be a dependency for two
+ * lines.
  *
  * @returns {Map<string, Set<string>>} crate name → the licences it alone may use
  */
-function exceptionsFromDenyToml() {
-  const toml = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+function exceptionsFromDenyToml(toml) {
   const block = /\nexceptions = \[([\s\S]*?)\]\s*\n/.exec(toml);
   const out = new Map();
   if (block === null) return out;
@@ -117,7 +121,7 @@ function exceptionsFromDenyToml() {
   return out;
 }
 
-const EXCEPTIONS = exceptionsFromDenyToml();
+const EXCEPTIONS = exceptionsFromDenyToml(DENY_TOML);
 
 /**
  * ⛔ Denied by name, with the reason. Matched against every identifier in a
@@ -497,7 +501,7 @@ const dependencies = [
 for (const [licence, reason] of Object.entries(NPM_ONLY)) {
   // ⛔ An extra that is now in deny.toml is a duplicate, and a duplicate is the
   // drift this gate was rewritten to remove.
-  if (allowedFromDenyToml().includes(licence)) {
+  if (ALLOWED_BY_DENY.includes(licence)) {
     fail(
       `NPM_ONLY still lists "${licence}", which deny.toml now allows too. Delete the entry — ` +
         'the whole point of parsing deny.toml is that the list exists once.',

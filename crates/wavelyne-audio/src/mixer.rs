@@ -41,6 +41,8 @@
 //! explicit. [`Mixer::to_graph`] builds from `parent`, so the tree shape is what
 //! makes this true rather than a rule the graph-builder follows.
 
+use std::collections::HashMap;
+
 use crate::graph::{BuildError, Built, GraphBuilder, NodeId, NodeKind, PanLaw, RenderPlan};
 
 /// A channel, stable across graph rebuilds.
@@ -153,6 +155,20 @@ pub struct StockSlot {
     pub type_id: String,
     /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
     pub params: Vec<f64>,
+    /// ⛔⛔ **THE PROJECT'S `DeviceId`, AS ITS SIXTEEN BYTES — what lets the
+    /// running device survive a rebuild** (ST1 / SPA5 / SP24).
+    ///
+    /// ▶ Every plan rebuild used to build every stock device from scratch, and a
+    /// plan is rebuilt on every fader move, every knob, every automation pass —
+    /// so every reverb tail, compressor envelope and held instrument voice was
+    /// reset fifty times a second while the transport rolled. With a key, the
+    /// builder hands the LIVE device on to the next plan instead — see
+    /// [`crate::rack`]'s header for the protocol.
+    ///
+    /// ⚠ **Per instance, like [`HostedSlot::key`]**: the same reverb twice on a
+    /// track is two tails. `None` is a slot nobody named (a test, a bounce), and
+    /// it is simply built fresh every time — which is what every slot was before.
+    pub key: Option<[u8; 16]>,
 }
 
 /// ⛔⛔ **A HOSTED PLUGIN ON A STRIP.**
@@ -186,7 +202,7 @@ pub struct HostedSlot {
     /// two numbers have to agree — count both and the track drags late by its
     /// own chain, count neither and it arrives early — and the only way to make
     /// two functions agree about a plugin is to have one of them decide.
-    /// [`Mixer::to_graph_hosting`] decides: it asks a loaded plugin what its
+    /// [`Mixer::to_graph`] decides: it asks a loaded plugin what its
     /// latency really is, and falls back to this when there is nothing to ask.
     ///
     /// ⚠ **A missing plugin still costs its samples**, which is what keeps a
@@ -256,10 +272,12 @@ pub trait Voices {
     fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn crate::rack::ForeignDevice>>;
 }
 
-/// ⛔ **Nobody's plugins** — what [`Mixer::to_graph`] uses.
+/// ⛔ **Nobody's plugins** — what a caller that owns no host passes to
+/// [`Mixer::to_graph`], saying so at the call site.
 ///
 /// ⚠ Every hosted slot becomes a missing-plugin placeholder, which is the right
-/// answer for a bounce, a test, or any caller that has no host to ask.
+/// answer for a test. A bounce passes it today only because it has no host to
+/// ask, and exports without the plugins for it — see [`Mixer::to_graph`].
 pub struct NoVoices;
 
 impl Voices for NoVoices {
@@ -269,7 +287,10 @@ impl Voices for NoVoices {
 }
 
 /// One mixer channel.
-#[derive(Clone, Debug)]
+///
+/// ⚠ `PartialEq` so the seam can tell a READ from an EDIT — ST1: a plan is
+/// rebuilt only when what it is built from has changed.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Channel {
     /// Stable identity.
     pub id: ChannelId,
@@ -347,8 +368,8 @@ pub struct Channel {
     ///
     /// ⚠ A slot into [`crate::notes::NoteBank`], and the same shape as
     /// [`Self::player`] for the same reasons: one node per track, the worker
-    /// walks the clips, the graph node drains the stream. ⛔ It makes no sound
-    /// until Phase 7's instruments are at the end of it — see
+    /// walks the clips, the graph node drains the stream. ⛔ It sounds through
+    /// the instrument at the end of it — see [`Self::instrument`] and
     /// [`crate::graph::NodeKind::Instrument`].
     pub notes: Option<u32>,
     /// ⛔ **How this channel's fader moves across the block** — TASK-058.
@@ -367,9 +388,6 @@ pub struct Channel {
     /// [`Channel::monitor`], and collapsing the two is how a producer tracking a
     /// loud source in a small room gets feedback the instant they arm.
     pub armed: bool,
-    /// ⛔ **How much delay this channel's device chain introduces**, in frames —
-    /// TASK-072.
-    ///
     /// ⛔ **The instrument on this strip**, if it has one — Phase 7.
     ///
     /// ⚠ **Separate from [`Self::chain`] because § 2.4a makes it separate.**
@@ -464,7 +482,9 @@ pub enum SoloMode {
 }
 
 /// The mixer.
-#[derive(Clone, Debug)]
+///
+/// ⚠ `PartialEq` for the reason [`Channel`] is.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Mixer {
     /// ⛔ **The rate the stock devices are built for** — Phase 7.
     ///
@@ -522,27 +542,11 @@ impl Mixer {
         Self {
             // ⚠ 48 kHz until the engine says otherwise — see `set_sample_rate`.
             sample_rate: 48_000.0,
+            // ⚠ Built on `Channel::track`, the one place a channel's defaults
+            // are written, so the master cannot start from different ones.
             channels: vec![Channel {
-                id: master,
                 kind: ChannelKind::Master,
-                name: "Master".to_owned(),
-                parent: None,
-                gain_db: UNITY_DB,
-                pan: 0.0,
-                mute: false,
-                solo: false,
-                notes_from: None,
-                input: None,
-                monitor: false,
-                armed: false,
-                player: None,
-                notes: None,
-                automation: None,
-                instrument: None,
-                notes_chain: Vec::new(),
-                chain: Vec::new(),
-                device_latency: 0,
-                sends: Vec::new(),
+                ..Channel::track(master, "Master")
             }],
             master,
             next_id: 1,
@@ -581,26 +585,9 @@ impl Mixer {
         let id = ChannelId(self.next_id);
         self.next_id += 1;
         self.channels.push(Channel {
-            id,
             kind,
-            name: name.into(),
             parent: Some(self.master),
-            gain_db: UNITY_DB,
-            pan: 0.0,
-            mute: false,
-            solo: false,
-            notes_from: None,
-            input: None,
-            monitor: false,
-            armed: false,
-            player: None,
-            notes: None,
-            automation: None,
-            instrument: None,
-            notes_chain: Vec::new(),
-            chain: Vec::new(),
-            device_latency: 0,
-            sends: Vec::new(),
+            ..Channel::track(id, name)
         });
         id
     }
@@ -872,13 +859,26 @@ impl Mixer {
 
     /// The position of a channel in [`Mixer::channels`], if it is there.
     ///
-    /// ⚠ A linear scan, but called once per edge during the build rather than
-    /// once per edge per iteration. Ids are dense in practice (they come from
-    /// `next_id`), so a map would be a `HashMap` to save a scan over a `Vec` —
-    /// which at these sizes is slower, not faster.
+    /// ⚠ A linear scan, which is right for one question. `to_graph` asks once
+    /// per edge and once per channel, so it looks channels up in
+    /// [`Self::positions`] instead: a scan per edge is O(N·E) over the rack.
     #[must_use]
     pub fn index_of(&self, id: ChannelId) -> Option<usize> {
         self.channels.iter().position(|channel| channel.id == id)
+    }
+
+    /// ⛔ **Every channel's position, by id, in one pass** — what `to_graph`
+    /// and `build_order` look a channel up in.
+    ///
+    /// ⚠ **The FIRST channel with an id wins**, which is the one
+    /// [`Self::index_of`] and [`Self::get`] find, so the map and the scans
+    /// cannot disagree even over a corrupt file that repeats an id.
+    fn positions(&self) -> HashMap<ChannelId, usize> {
+        let mut positions = HashMap::with_capacity(self.channels.len());
+        for (index, channel) in self.channels.iter().enumerate() {
+            positions.entry(channel.id).or_insert(index);
+        }
+        positions
     }
 
     /// The order channels must be built in so every contributor exists first.
@@ -897,12 +897,16 @@ impl Mixer {
     /// scheduler mutex for the whole of it. That stalls the device thread, which
     /// takes the same mixer lock every time it reopens.
     ///
+    /// ⚠ **And it was O(N·E), not O(N+E), until the lookups went through
+    /// `positions`**: every edge found its target with `index_of`, a scan.
+    /// Found by `/simplify`.
+    ///
     /// ⛔ **A `a_thousand_tracks_build_and_render` test existed and passed the
     /// whole time.** It built through `GraphBuilder` directly, where the sort was
     /// already linear — so it was measuring a different shape, exactly like the
     /// buffer-count claim this module had to correct earlier. The test below now
     /// goes through `Mixer::to_graph`.
-    fn build_order(&self) -> Option<Vec<ChannelId>> {
+    fn build_order(&self, positions: &HashMap<ChannelId, usize>) -> Option<Vec<ChannelId>> {
         let count = self.channels.len();
 
         // One pass to build the reverse adjacency and the in-degrees, instead of
@@ -914,7 +918,7 @@ impl Mixer {
             // A channel's output feeds its parent and every send destination, so
             // the channel must be built first and each destination gains one.
             let mut feed = |target: ChannelId| {
-                if let Some(target) = self.index_of(target) {
+                if let Some(&target) = positions.get(&target) {
                     consumers[index].push(target);
                     indegree[target] += 1;
                 }
@@ -938,7 +942,7 @@ impl Mixer {
             // `to_graph` reports `BuildError::Cycle` rather than choosing an
             // order and rendering one of them a block late for ever.
             if let Some(source) = channel.notes_from {
-                if let Some(source) = self.index_of(source) {
+                if let Some(&source) = positions.get(&source) {
                     consumers[source].push(index);
                     indegree[index] += 1;
                 }
@@ -986,6 +990,8 @@ impl Mixer {
             ChainSlot::Stock(stock) => Some(Built::Stock {
                 type_id: stock.type_id.as_str(),
                 params: stock.params.as_slice(),
+                // ⛔ ST1: the project's device id, so a rebuild carries it.
+                key: stock.key.map(crate::rack::DeviceKey),
             }),
             // ⚠ **The host decides what handing one over means.** The
             // application's answer shares a cell rather than moving the voice,
@@ -1027,7 +1033,32 @@ impl Mixer {
         max_frames: usize,
         voices: &mut dyn Voices,
     ) -> Result<RenderPlan, BuildError> {
-        let mut builder = GraphBuilder::new();
+        self.to_graph_carrying(max_frames, voices, crate::rack::Carry::none())
+    }
+
+    /// ⛔⛔ **THE RENDER PLAN, TAKING OVER THE DEVICES THAT ARE RUNNING** — ST1.
+    ///
+    /// ⚠ The same plan [`Self::to_graph`] builds, except that a stock device
+    /// `carry` lists — `Scheduler::carry()` of the scheduler this plan is going
+    /// to — is not built again: its slot takes the running one over at the
+    /// swap, tail, envelope and held voices intact. See `crate::rack`.
+    ///
+    /// ⛔ **Only the seam that publishes to the audio thread passes a real
+    /// `carry`.** A bounce, a freeze or a test that did would be reaching for
+    /// devices the live engine owns; they call `to_graph`, which carries
+    /// nothing.
+    ///
+    /// # Errors
+    /// Exactly [`Self::to_graph`]'s.
+    pub fn to_graph_carrying(
+        &self,
+        max_frames: usize,
+        voices: &mut dyn Voices,
+        carry: crate::rack::Carry,
+    ) -> Result<RenderPlan, BuildError> {
+        let mut builder = GraphBuilder::carrying(carry);
+        // ⚠ Every lookup below goes through this, built once — see `positions`.
+        let positions = self.positions();
 
         // ⛔⛔ **A NOTE BUS PER CHANNEL SOMEBODY ACTUALLY READS** — TASK-088C.
         //
@@ -1045,7 +1076,7 @@ impl Mixer {
             let Some(source) = channel.notes_from else {
                 continue;
             };
-            let Some(source) = self.index_of(source) else {
+            let Some(&source) = positions.get(&source) else {
                 continue;
             };
             if bus_of[source].is_none() {
@@ -1076,7 +1107,7 @@ impl Mixer {
         // than assumed.
         let capturing = self.channels.iter().position(|channel| channel.armed);
 
-        let Some(order) = self.build_order() else {
+        let Some(order) = self.build_order(&positions) else {
             return Err(BuildError::Cycle(
                 self.channels.iter().map(|c| NodeId(c.id.0)).collect(),
             ));
@@ -1104,16 +1135,16 @@ impl Mixer {
         // same way a parent levels its children.
         let mut taps_for: Vec<Vec<(NodeId, u32)>> = vec![Vec::new(); count];
         // ⛔ **How late each channel's output is** — TASK-072's arithmetic,
-        // done inline rather than through `pdc::compensate` because the node
-        // indices here are the mixer's and not the graph's. ⚠ The *rule* is the
-        // same one and `pdc`'s tests are what pin it down.
+        // levelled at each sum by `pdc::level` — the rule `pdc::compensate`
+        // applies too — rather than through `compensate` itself, because the
+        // node indices here are the mixer's and not the graph's.
         let mut channel_latency: Vec<u32> = vec![0; count];
 
         // Children grouped by parent, in one pass rather than a scan per channel.
         let mut children_of: Vec<Vec<usize>> = vec![Vec::new(); count];
         for (index, channel) in self.channels.iter().enumerate() {
             if let Some(parent) = channel.parent {
-                if let Some(parent) = self.index_of(parent) {
+                if let Some(&parent) = positions.get(&parent) {
                     children_of[parent].push(index);
                 }
             }
@@ -1125,12 +1156,10 @@ impl Mixer {
         let any_solo = self.any_solo();
 
         for id in order {
-            let Some(index) = self.index_of(id) else {
+            let Some(&index) = positions.get(&id) else {
                 continue;
             };
-            let Some(channel) = self.get(id) else {
-                continue;
-            };
+            let channel = &self.channels[index];
 
             // ⛔ Each input, with **how late it is**. See `channel_latency`.
             let mut inputs: Vec<(NodeId, u32)> = Vec::new();
@@ -1218,7 +1247,7 @@ impl Mixer {
                 // every other one. ⚠ Found by `/code-review`.
                 //
                 // ⛔ **The NOTE chain is deliberately not counted** — see
-                // `add_instrument_with_notes`: a note moved in time *is* the
+                // `GraphBuilder::add_instrument_routed`: a note moved in time *is* the
                 // effect, and delaying the track to undo it would be undoing the
                 // device. That asymmetry is intended, and this is not it.
                 let instrument = channel
@@ -1247,7 +1276,7 @@ impl Mixer {
                     // route to nothing, which is silence rather than a panic.
                     channel
                         .notes_from
-                        .and_then(|source| self.index_of(source))
+                        .and_then(|source| positions.get(&source).copied())
                         .and_then(|source| bus_of[source]),
                     // ⛔⛔ **AND WHETHER TO KEEP WHAT IT HEARS** — TASK-089.
                     //
@@ -1277,11 +1306,14 @@ impl Mixer {
             // with nothing land together. ⛔ This is the line whose absence
             // makes PDC a readout rather than a feature, and
             // `tests/plugin_delay_cancels.rs` is what proves it is here.
-            let arriving = inputs.iter().map(|(_, late)| *late).max().unwrap_or(0);
+            // ⚠ **One rule, in `pdc`**: the latest arrival, and what each input
+            // owes to meet it.
+            let mut owed: Vec<u32> = inputs.iter().map(|&(_, late)| late).collect();
+            let arriving = crate::pdc::level(&mut owed);
             let aligned: Vec<NodeId> = inputs
                 .iter()
-                .map(|&(node, late)| {
-                    let owed = arriving.saturating_sub(late);
+                .zip(owed)
+                .map(|(&(node, _), owed)| {
                     // ⚠ Zero is skipped rather than given a line of its own.
                     // `GraphBuilder::add_delay` will happily add one — a caller
                     // that wants the graph's shape to be independent of the
@@ -1335,13 +1367,18 @@ impl Mixer {
                 // what is coming on THIS track rather than on track zero's. See
                 // `NodeKind::Device::channel`.
                 let placed = match built {
-                    Built::Stock { type_id, params } => builder.add_stock_device(
+                    Built::Stock {
+                        type_id,
+                        params,
+                        key,
+                    } => builder.add_stock_device(
                         pre_node,
                         type_id,
                         params,
                         self.sample_rate,
                         max_frames,
                         channel_index,
+                        key,
                     ),
                     // ⛔⛔ **A HOSTED PLUGIN, IN THE SIGNAL PATH AT LAST.**
                     Built::Foreign(device) => {
@@ -1363,10 +1400,7 @@ impl Mixer {
             // `NodeKind::Gain::automation` for why it is an index at all.
             // ⛔ **The strip's own devices delay it**, and everything that
             // reads it downstream is levelled against that — see
-            // `channel_latency[index]` above. There is no node for the chain
-            // itself yet (Phase 7 puts stock devices here and a sandboxed
-            // plugin renders through `wavelyne-host`), so the delay is *declared*
-            // and the compensation is real even while the chain is not.
+            // `channel_latency[index]` above.
             // ⛔ **Measured, not declared, for anything the graph actually
             // runs.** `device_latency` carries what this graph does NOT render
             // — a sandboxed plugin, or a device this build does not have — and
@@ -1377,14 +1411,12 @@ impl Mixer {
                 .saturating_add(channel.device_latency)
                 .saturating_add(stock_latency);
 
+            // ⚠ Asked once per channel: the fader and every send below read it.
+            let audible = self.audible_with(id, any_solo);
             let curve = channel.automation.map(|curve| builder.add_curve(curve));
             let post_node = builder.add_metered(
                 NodeKind::Gain {
-                    gain: if self.audible_with(id, any_solo) {
-                        channel.gain()
-                    } else {
-                        0.0
-                    },
+                    gain: if audible { channel.gain() } else { 0.0 },
                     // ⛔ **THE STRIP'S OWN PAN, APPLIED AT ITS OWN FADER** —
                     // and until the graph had two lanes there was nowhere to
                     // put it. The comment below this function has said
@@ -1421,7 +1453,7 @@ impl Mixer {
                 // ⛔ A send from a silenced channel is silent. Without this a
                 // muted track still feeds the reverb bus, which is the bug where
                 // muting a track leaves its reverb tail playing.
-                let level = if self.audible_with(id, any_solo) {
+                let level = if audible {
                     db_to_linear(send.gain_db.clamp(MIN_FADER_DB, MAX_FADER_DB))
                 } else {
                     0.0
@@ -1439,13 +1471,13 @@ impl Mixer {
                     },
                     &[source],
                 );
-                if let Some(target) = self.index_of(send.to) {
+                if let Some(&target) = positions.get(&send.to) {
                     taps_for[target].push((tap, channel_latency[index]));
                 }
             }
         }
 
-        let Some(master_node) = self.index_of(self.master).and_then(|index| post[index]) else {
+        let Some(master_node) = positions.get(&self.master).and_then(|&index| post[index]) else {
             return Err(BuildError::NoOutput);
         };
 
@@ -1466,6 +1498,14 @@ impl Mixer {
         // be a filter designed at 48 kHz reporting itself as running at 96.
         let mut plan = builder.build(max_frames)?;
         plan.set_sample_rate(self.sample_rate);
+        // ⛔ **And how late its output is** — the master's levelled latency,
+        // from the one place the levelling happens. An offline render trims
+        // it from the front (review item 10, 2026-09-25).
+        plan.set_output_latency(
+            positions
+                .get(&self.master)
+                .map_or(0, |&index| channel_latency[index]),
+        );
         Ok(plan)
     }
 }

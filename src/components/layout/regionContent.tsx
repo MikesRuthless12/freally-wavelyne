@@ -9,10 +9,11 @@
  * worst possible failure for a feature whose entire point is that the detached
  * panel IS the panel.
  *
- * ⚠ **A function, not a component.** `Region` falls back to its honest empty
- * state on `children ?? …`, and a component element is never nullish — so a
- * `<RegionContent id="room" />` would render an empty fragment and take the
- * empty state away from every region that has not been built yet.
+ * ⚠ **A function, not a component** — a relic of `Region`'s old
+ * `children ?? …` placeholder, which a component element (never nullish) would
+ * have hidden. That placeholder is gone: `Region` requires its children, and
+ * the `never` arm at the bottom of this switch is what guarantees there are
+ * some.
  */
 
 import { Arrangement } from '../arrangement/Arrangement';
@@ -35,10 +36,14 @@ export function contentFor(id: DetachableId): React.ReactNode {
     // 2026-09-02: *"i want the arrangment view to be able to pop out ... i mean
     // detach from the app"*.
     //
-    // ⛔ **The same two components `AppFrame` puts in the region**, in the same
-    // order, because *"this is the same region, not a copy of it"* — a second
-    // arrangement would be the real timeline in one window and a stale near-copy
-    // in the other, which is the worst failure a detached view can have.
+    // ⛔ **`AppFrame` draws this arm too**, because *"this is the same region,
+    // not a copy of it"* — a second arrangement would be the real timeline in
+    // one window and a stale near-copy in the other, which is the worst failure
+    // a detached view can have.
+    //
+    // ⛔ **`SessionRewind` is a second timeline — of the SESSION, not the
+    // song.** It sits under the arrangement it rebuilds, collapsed until it is
+    // asked for — TASK-063, FR-024, § F-10.
     case 'arrangement':
       return (
         <>

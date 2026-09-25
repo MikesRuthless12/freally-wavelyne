@@ -15,6 +15,7 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { shallow } from 'zustand/shallow';
 
 import type { BrowseEntry } from '../bindings/BrowseEntry';
 import type { PreviewShape } from '../bindings/PreviewShape';
@@ -24,10 +25,9 @@ import type { Role } from '../bindings/Role';
 import type { Indexing } from '../bindings/Indexing';
 import type { MidiPreview } from '../bindings/MidiPreview';
 import type { MidiShape } from '../bindings/MidiShape';
-import { formatSeconds } from '../components/explorer/waveform';
 import { callBackend } from '../lib/backend';
 
-export { formatSeconds };
+export { formatSeconds } from '../lib/bars';
 
 /** What the panel is showing, and what it is playing. */
 interface PreviewStore {
@@ -211,7 +211,13 @@ export async function previewDevice(
   label: string,
   needsSample = false,
 ): Promise<void> {
+  // ⛔ **It claims the ticket as well**, found by reading 2026-09-24: without
+  // one, a slow `.wav` still in flight landed after this and put the file's
+  // label and waveform over the instrument that was sounding — and a slow
+  // refusal here wiped a file pressed after it. See `requested`.
+  const ticket = claim();
   const sounded = await callBackend<boolean>('preview_device', { typeId });
+  if (!current(ticket)) return;
   if (sounded !== true) {
     // ⛔⛔ **WHICH REFUSAL IT IS, FROM THE ROW THAT KNOWS.**
     //
@@ -229,7 +235,7 @@ export async function previewDevice(
     return;
   }
   usePreview.setState({ loaded: { label, kind: 'device' }, refusal: null });
-  await readShape();
+  await readShape(ticket);
 }
 
 /** ⛔ **Sound a file the producer browsed to.** */
@@ -276,12 +282,12 @@ export async function previewMidi(path: string, label: string): Promise<void> {
   usePreview.setState({
     loaded: { label, kind: 'midi', music: answer.seconds, clip: answer.shape },
     refusal: null,
+    // ⛔ **No waveform is fetched for a `.mid`** — TASK-093. It draws as a CLIP,
+    // and the waveform of the render is a picture of the piano rather than of
+    // the music. ⚠ The strip is cleared so a `.wav` selected before it does not
+    // leave its outline under the notes.
+    shape: EMPTY_SHAPE,
   });
-  // ⛔ **No waveform is fetched for a `.mid`** — TASK-093. It draws as a CLIP,
-  // and the waveform of the render is a picture of the piano rather than of the
-  // music. ⚠ The strip is cleared so a `.wav` selected before it does not leave
-  // its outline under the notes.
-  usePreview.setState({ shape: EMPTY_SHAPE });
 }
 
 /**
@@ -515,14 +521,31 @@ const POLL_MS = 33;
 let watchers = 0;
 let timer: ReturnType<typeof setInterval> | null = null;
 let lastGeneration = 0;
+/**
+ * ⚠ **One `preview_state` in flight at a time**, as `meters.ts`'s `reading`. A
+ * tick that lands while one is still out is skipped: the next read reports the
+ * same position or a later one, and two in flight could answer out of order.
+ */
+let polling = false;
 
 function start(): void {
   if (timer !== null) return;
   timer = setInterval(() => {
+    if (polling) return;
+    polling = true;
     void (async () => {
-      const state = await callBackend<PreviewState>('preview_state', {});
+      let state: PreviewState | undefined;
+      try {
+        state = await callBackend<PreviewState>('preview_state', {});
+      } finally {
+        polling = false;
+      }
       if (!state) return;
-      usePreview.setState({ state });
+      // ⚠ **Only when it changed.** Thirty reads a second of a player that is
+      // stopped, or of a readout that has not moved, were thirty store writes
+      // and thirty listener sweeps for the same seven fields. ▶ The rule
+      // `state/convert.ts` and `state/exporting.ts` follow on their channels.
+      if (!shallow(usePreview.getState().state, state)) usePreview.setState({ state });
       // ⛔ **A new sound needs a new waveform**, and the generation is the only
       // way to tell one that just started from the one already drawn — both are
       // at position zero.
@@ -564,18 +587,6 @@ export function usePreviewPolling(): void {
 export function progressOf(state: PreviewState): number {
   if (state.frames <= 0) return 0;
   return Math.min(1, Math.max(0, state.position / state.frames));
-}
-
-/** How long it has been playing, in seconds. */
-export function elapsedOf(state: PreviewState): number {
-  if (state.sampleRate <= 0) return 0;
-  return state.position / state.sampleRate;
-}
-
-/** How long the whole thing is, in seconds. */
-export function totalOf(state: PreviewState): number {
-  if (state.sampleRate <= 0) return 0;
-  return state.frames / state.sampleRate;
 }
 
 /**

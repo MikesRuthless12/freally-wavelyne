@@ -27,34 +27,37 @@
  * so the answer arrives on the launch they asked about rather than the next one.
  */
 
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { usePreferences } from '../../state/preferences';
+import { flushPreferences, usePreferences } from '../../state/preferences';
 import { checkAtLaunch } from '../../state/updates';
+import { useModalKeys } from '../motion/useModal';
 
 export function UpdateConsent() {
   const { t } = useTranslation();
   const asked = usePreferences((state) => state.updateCheckAsked);
   const update = usePreferences((state) => state.update);
-  const dialog = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!asked) dialog.current?.focus();
-  }, [asked]);
+  // ⛔⛔ **SB4 — BOTH HALVES BOUND.** This focused itself and did nothing else,
+  // so `Space` over the question started playback behind the scrim and `Tab`
+  // walked out into the titlebar. ⚠ No `onClose`: "no" is an answer that is
+  // recorded, and an `Esc` that closed without writing it would ask again at
+  // the next launch — see the second button.
+  const keys = useModalKeys<HTMLDivElement>(!asked);
 
   if (asked) return null;
 
   return (
     <div className="wavelyne-modal-scrim" data-testid="update-consent-scrim">
       <div
-        ref={dialog}
+        ref={keys.ref}
         role="dialog"
         aria-modal="true"
         aria-label={t('updates.askTitle')}
         tabIndex={-1}
         className="wavelyne-modal wavelyne-update-prompt"
         data-testid="update-consent"
+        onKeyDown={keys.onKeyDown}
       >
         <header className="wavelyne-modal-header" data-fluid-row>
           <h2 className="wavelyne-modal-title">{t('updates.askTitle')}</h2>
@@ -74,9 +77,17 @@ export function UpdateConsent() {
             data-testid="update-consent-yes"
             onClick={() => {
               update({ updateCheckAtLaunch: true, updateCheckAsked: true });
-              // ⚠ See the module header — the launch they consented to is this
-              // one. Rust re-reads the stored flag, so this cannot run ahead of
-              // the write above being the thing that permits it.
+              // ⛔⛔ **CRB7 — FLUSHED FIRST, OR THE CHECK IS REFUSED.** Rust's
+              // `may_check` reads the flag off DISK, and `update()` only
+              // schedules that write for 250 ms from now — so the check fired
+              // here met a flag that was still off, answered `refused`, and the
+              // producer who had just said yes saw nothing at all. ▶ The write
+              // is sent now, ahead of the check, and both ride the same ordered
+              // IPC queue (`preferences_write` is a synchronous command).
+              // ⚠ `flushPreferences` does not hand back the write's promise, so
+              // "sent first" is the strongest ordering available from here.
+              flushPreferences();
+              // ⚠ See the module header — the launch they consented to is this one.
               void checkAtLaunch();
             }}
           >

@@ -99,6 +99,111 @@ pub const MAX_BLOCK_EVENTS: usize = 512;
 pub const MAX_BUS_CHANNELS: u16 = 64;
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Parameter values waiting for the next block
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **PARAMETER VALUES WAITING FOR THE NEXT BLOCK** — IT4.
+///
+/// ▶ **Both plugin formats deliver a parameter to the PROCESSOR inside the
+/// block**, not beside it: VST 3 through `IParameterChanges`, CLAP through a
+/// `ParamValue` event. So a value set between blocks — by the host's
+/// `set_param`, or by a knob turned in the plugin's own window — has to wait
+/// somewhere for the next `process`. There was nowhere: CLAP's `set_param`
+/// wrote a number the processor never saw, and VST 3's editor edits piled up
+/// in a list that filled at 512 and then dropped every edit after it.
+///
+/// ⚠ **Coalescing, bounded and allocation-free.** Only the newest value of a
+/// parameter matters to a block that has not run yet, so a sweep of ten
+/// thousand steps on one knob is ONE entry. The capacity is reserved once and
+/// never grown; a value for a parameter beyond it is counted in
+/// [`Self::dropped`] rather than allocated for, and [`Self::drain`] keeps the
+/// capacity for the next block.
+#[derive(Debug)]
+pub struct PendingParams {
+    values: Vec<(ParamId, f64)>,
+    capacity: usize,
+    dropped: u64,
+}
+
+impl PendingParams {
+    /// Room for `capacity` distinct parameters. ⛔ Off the audio path: this is
+    /// the one allocation the queue ever makes.
+    #[must_use]
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self {
+            values: Vec::with_capacity(capacity),
+            capacity,
+            dropped: 0,
+        }
+    }
+
+    /// ⛔ **Queue a value — the newest one for a parameter wins.** Answers
+    /// `false` when the queue already holds `capacity` OTHER parameters, in
+    /// which case the value is counted and dropped rather than allocated for.
+    pub fn set(&mut self, id: ParamId, normalized: f64) -> bool {
+        if let Some(slot) = self.values.iter_mut().find(|(held, _)| *held == id) {
+            slot.1 = normalized;
+            return true;
+        }
+        if self.values.len() >= self.capacity {
+            self.dropped = self.dropped.saturating_add(1);
+            return false;
+        }
+        self.values.push((id, normalized));
+        true
+    }
+
+    /// ⛔ **Hand every queued value to `each`, oldest first, and empty the
+    /// queue — without giving its capacity back.** Allocation-free.
+    pub fn drain(&mut self, mut each: impl FnMut(ParamId, f64)) {
+        for (id, value) in &self.values {
+            each(*id, *value);
+        }
+        self.values.clear();
+    }
+
+    /// ⛔⛔ **Hand queued values to `each` until it says it could take no more
+    /// — and KEEP the rest for the next block** — H1, review item 10.
+    ///
+    /// ▶ `drain` cleared everything whatever the consumer did with it, and a
+    /// VST 3's block changes are a pool of 128: every value past it was lost
+    /// for good, so the card and the project disagreed with the sound. ⚠
+    /// Allocation-free: the values that stay are moved to the front in place.
+    pub fn drain_while(&mut self, mut each: impl FnMut(ParamId, f64) -> bool) {
+        let taken = self
+            .values
+            .iter()
+            .take_while(|(id, value)| each(*id, *value))
+            .count();
+        self.values.drain(..taken);
+    }
+
+    /// How many parameters are waiting.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.values.len()
+    }
+
+    /// Whether nothing is waiting.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.values.is_empty()
+    }
+
+    /// ⚠ The reserved room, which [`Self::drain`] never gives back.
+    #[must_use]
+    pub fn capacity(&self) -> usize {
+        self.values.capacity()
+    }
+
+    /// ⚠ How many values were refused because the queue was full, ever.
+    #[must_use]
+    pub fn dropped(&self) -> u64 {
+        self.dropped
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Activation
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -677,17 +782,30 @@ impl ProcessBlock<'_, '_> {
     pub fn passthrough(&mut self) {
         let frames = self.frames;
         for (index, channel) in self.outputs.iter_mut().enumerate() {
-            let end = frames.min(channel.len());
-            match self.inputs.get(index) {
-                Some(input) => {
-                    let copied = end.min(input.len());
-                    channel[..copied].copy_from_slice(&input[..copied]);
-                    channel[copied..end].fill(0.0);
-                }
-                None => channel[..end].fill(0.0),
-            }
+            copy_padded(
+                channel,
+                self.inputs.get(index).copied().unwrap_or_default(),
+                frames,
+            );
         }
     }
+}
+
+/// ⛔ **Copy up to `frames` of `source` into `target`, and zero the rest of the
+/// first `frames`.**
+///
+/// ⚠ Every channel crossing between a block and a plugin's own buffers is this
+/// one step, and it was written out at every crossing — the sandbox's answer,
+/// both directions of a CLAP and of a VST 3, the sandbox binary's inputs, and a
+/// bypass. ⛔ Both lengths are honoured: a `source` shorter than `frames` is
+/// padded with silence rather than read past, and nothing past `frames` or past
+/// the end of `target` is touched, because the buffers are longer than the
+/// block.
+pub fn copy_padded(target: &mut [f32], source: &[f32], frames: usize) {
+    let end = frames.min(target.len());
+    let copied = end.min(source.len());
+    target[..copied].copy_from_slice(&source[..copied]);
+    target[copied..end].fill(0.0);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -973,6 +1091,57 @@ pub trait Device {
     /// set it stays set until the device is reloaded, so a card that has greyed
     /// out does not flicker back on the next block that happened not to fail.
     fn fault(&self) -> Option<DeviceError>;
+}
+
+#[cfg(test)]
+mod pending_tests {
+    use super::{ParamId, PendingParams};
+
+    /// ⛔ **The newest value of a parameter wins, and a sweep is one entry.**
+    #[test]
+    fn a_sweep_on_one_knob_is_one_pending_value() {
+        let mut pending = PendingParams::with_capacity(4);
+        for step in 0..1_000_u32 {
+            assert!(pending.set(ParamId(3), f64::from(step)));
+        }
+        assert_eq!(pending.len(), 1);
+        let mut seen = Vec::new();
+        pending.drain(|id, value| seen.push((id, value)));
+        assert_eq!(seen, vec![(ParamId(3), 999.0)]);
+        assert!(pending.is_empty());
+    }
+
+    /// ⛔ **Bounded: a parameter past the capacity is counted, never grown
+    /// into** — and the ones already queued survive.
+    #[test]
+    fn a_full_queue_counts_what_it_refuses_rather_than_growing() {
+        let mut pending = PendingParams::with_capacity(2);
+        let reserved = pending.capacity();
+        assert!(pending.set(ParamId(1), 0.1));
+        assert!(pending.set(ParamId(2), 0.2));
+        assert!(
+            !pending.set(ParamId(3), 0.3),
+            "a third parameter fits in two"
+        );
+        assert!(
+            pending.set(ParamId(1), 0.9),
+            "an existing one still updates"
+        );
+        assert_eq!(pending.dropped(), 1);
+        assert_eq!(pending.capacity(), reserved, "the queue grew");
+    }
+
+    /// ⛔ **Draining keeps the allocation**, so the next value queued after a
+    /// block is not a `malloc`.
+    #[test]
+    fn draining_gives_nothing_back_to_the_allocator() {
+        let mut pending = PendingParams::with_capacity(8);
+        pending.set(ParamId(1), 0.5);
+        let before = pending.capacity();
+        pending.drain(|_, _| {});
+        pending.set(ParamId(2), 0.5);
+        assert_eq!(pending.capacity(), before);
+    }
 }
 
 #[cfg(test)]

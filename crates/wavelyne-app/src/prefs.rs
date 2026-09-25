@@ -34,13 +34,88 @@ pub fn flag_in(document: &str, key: &str) -> bool {
 /// turn it off.
 #[must_use]
 pub fn merge_flag(document: Option<&str>, key: &str, value: bool) -> Option<String> {
+    merge_key(document, key, value.into())
+}
+
+/// ⛔ **Puts one key into the document, leaving every other key alone** — the
+/// read-modify-write both [`merge_flag`] and `window::merge_geometry` are.
+///
+/// ⚠ A document that is not a JSON object is replaced rather than refused, for
+/// the reasons both of those give.
+pub(crate) fn merge_key(document: Option<&str>, key: &str, value: Value) -> Option<String> {
     let mut root = document
         .and_then(|text| serde_json::from_str::<Value>(text).ok())
         .filter(Value::is_object)
         .unwrap_or_else(|| serde_json::json!({}));
 
-    root.as_object_mut()?.insert(key.to_owned(), value.into());
+    root.as_object_mut()?.insert(key.to_owned(), value);
     serde_json::to_string_pretty(&root).ok()
+}
+
+/// ⛔⛔ **A WINDOW'S CHANGED KEYS, MERGED INTO THE DOCUMENT ON DISK ONE KEY AT A
+/// TIME** — CRS4/CRB3, RC review of 2026-09-24.
+///
+/// ▶ `preferences_write` REPLACED the file with what the page sent, keeping
+/// only Rust's own keys. Every window is its own webview holding its own copy,
+/// so a detached panel's write carried the theme it had read at launch and put
+/// it back over the one the producer had just chosen in the main window.
+///
+/// ⛔ **So a write is a patch now**: the keys it names are set, every key it
+/// does not name is left exactly as it is on disk, and Rust's own keys
+/// (`window`, `splashSeen`) are put back whatever the patch says — the rule
+/// `window::merge_preferences` holds. ⚠ Run it inside
+/// [`crate::store::update_document`], whose lock is what makes the read and
+/// the write one step.
+///
+/// ⚠ A patch that is not a JSON object is refused (`None`) — it came from our
+/// own page, so it is a bug, and overwriting a good file with it is worse than
+/// dropping the write. A document on disk that is not one is replaced.
+///
+/// ⛔⛔ **AN OBJECT INTO AN OBJECT GOES ONE LEVEL DEEPER** — #15, sync/session
+/// review of 2026-09-25. ▶ The splits, the panels, the shortcuts, the export
+/// defaults are each ONE key holding an object, so a window that dragged one
+/// split sent — and put back — its own copy of every other. The page now sends
+/// only the parts that moved, and a part is merged like a key: set if named,
+/// taken away if `null` (a shortcut put back to its default), left alone if not
+/// named. ⚠ One level and no further, and only where both sides are objects: a
+/// `null` at the top is a real value (`locale: null` follows the system), and
+/// `src/state/preferences.ts`'s `patched` is this same rule on the page's side.
+#[must_use]
+pub fn merge_patch(patch: &str, on_disk: Option<&str>) -> Option<String> {
+    let patch: Value = serde_json::from_str(patch).ok()?;
+    let patch = patch.as_object()?;
+    let mut root = on_disk
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .filter(Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+    let object = root.as_object_mut()?;
+    for (key, value) in patch {
+        let Value::Object(parts) = value else {
+            object.insert(key.clone(), value.clone());
+            continue;
+        };
+        // ⚠ A setting the file does not hold as an object yet starts empty.
+        let held = object
+            .entry(key.clone())
+            .and_modify(|held| {
+                if !held.is_object() {
+                    *held = serde_json::json!({});
+                }
+            })
+            .or_insert_with(|| serde_json::json!({}));
+        let Some(held) = held.as_object_mut() else {
+            continue;
+        };
+        for (part, next) in parts {
+            if next.is_null() {
+                held.remove(part);
+            } else {
+                held.insert(part.clone(), next.clone());
+            }
+        }
+    }
+    let merged = serde_json::to_string_pretty(&root).ok()?;
+    crate::window::merge_preferences(&merged, on_disk)
 }
 
 /// ⛔⛔ **THE EXPORT SETTINGS OUT OF THE PREFERENCES DOCUMENT.**
@@ -120,6 +195,125 @@ mod tests {
             let after = merge_flag(Some(broken), "splashSeen", true).expect("merged anyway");
             assert!(flag_in(&after, "splashSeen"), "for {broken:?}");
         }
+    }
+
+    /// ⛔⛔ **CRS4 — A WINDOW'S WRITE LEAVES EVERY KEY IT DID NOT CHANGE.** ▶ The
+    /// write used to replace the file, so a detached panel's copy of the theme
+    /// went back over the one just chosen in another window.
+    #[test]
+    fn a_patch_changes_only_the_keys_it_names() {
+        let on_disk = r#"{"theme":"dark","locale":"fr","window":{"x":1,"y":2,"width":3,"height":4,"maximized":false},"splashSeen":true}"#;
+        let merged = merge_patch(r#"{"splits":{"mixer":300}}"#, Some(on_disk)).expect("merged");
+        let value: Value = serde_json::from_str(&merged).expect("json");
+        assert_eq!(value["splits"]["mixer"], 300);
+        assert_eq!(
+            value["theme"], "dark",
+            "⛔ another window's theme was reverted"
+        );
+        assert_eq!(value["locale"], "fr");
+        assert_eq!(value["window"]["width"], 3);
+        assert_eq!(value["splashSeen"], true);
+    }
+
+    /// ⛔ Rust's own keys are Rust's, whatever a patch says about them.
+    #[test]
+    fn a_patch_cannot_overwrite_rusts_own_keys() {
+        let on_disk =
+            r#"{"window":{"x":1,"y":2,"width":3,"height":4,"maximized":false},"splashSeen":true}"#;
+        let merged = merge_patch(
+            r#"{"window":null,"splashSeen":false,"theme":"light"}"#,
+            Some(on_disk),
+        )
+        .expect("merged");
+        let value: Value = serde_json::from_str(&merged).expect("json");
+        assert_eq!(value["window"]["width"], 3);
+        assert_eq!(value["splashSeen"], true);
+        assert_eq!(value["theme"], "light");
+    }
+
+    /// ⚠ A patch that is not an object is a bug in our own page: refused, so the
+    /// good file stays.
+    #[test]
+    fn a_patch_that_is_not_an_object_is_refused() {
+        for broken in ["", "not json", "null", "[1,2]", "3"] {
+            assert_eq!(merge_patch(broken, Some("{}")), None, "for {broken:?}");
+        }
+        // ⚠ And a broken file under a good patch is replaced, not refused.
+        let merged = merge_patch(r#"{"theme":"dark"}"#, Some("not json")).expect("merged");
+        assert!(merged.contains("dark"));
+    }
+
+    /// ⛔⛔ **#15 — TWO WINDOWS CHANGING DIFFERENT PARTS OF ONE SETTING BOTH
+    /// KEEP THEIRS.** ▶ The splits, the panels, the shortcuts and the export
+    /// defaults are objects, and a patch naming one replaced the whole object:
+    /// a detached mixer dragging its own split put back the explorer's width
+    /// it had read at launch over the one the main window had just set.
+    #[test]
+    fn a_patch_to_one_part_of_a_setting_keeps_the_other_parts() {
+        let on_disk = r#"{
+            "panelSizes": {"explorer": 300, "mixer": 200},
+            "panels": {"mixer": true, "room": true},
+            "shortcuts": {"undo": "Mod+U", "redo": "Mod+R"},
+            "export": {"format": "wav", "depth": 24}
+        }"#;
+        // ⚠ The window changed ONE split, ONE panel, reset ONE shortcut (a
+        // `null` is a sub-key taken away) and changed ONE export default.
+        let patch = r#"{
+            "panelSizes": {"mixer": 420},
+            "panels": {"room": false},
+            "shortcuts": {"undo": null},
+            "export": {"depth": 16}
+        }"#;
+        let merged = merge_patch(patch, Some(on_disk)).expect("merged");
+        let value: Value = serde_json::from_str(&merged).expect("json");
+        assert_eq!(value["panelSizes"]["mixer"], 420);
+        assert_eq!(
+            value["panelSizes"]["explorer"], 300,
+            "⛔ another window's split was reverted"
+        );
+        assert_eq!(value["panels"]["room"], false);
+        assert_eq!(
+            value["panels"]["mixer"], true,
+            "⛔ another window's panel was reverted"
+        );
+        assert!(
+            value["shortcuts"].get("undo").is_none(),
+            "⛔ a shortcut put back to its default is still remapped"
+        );
+        assert_eq!(
+            value["shortcuts"]["redo"], "Mod+R",
+            "⛔ another window's shortcut was lost"
+        );
+        assert_eq!(value["export"]["depth"], 16);
+        assert_eq!(
+            value["export"]["format"], "wav",
+            "⛔ another window's export default was lost"
+        );
+    }
+
+    /// ⚠ One level, not all the way down, and a value that is not an object
+    /// still replaces: a `null` at the top is a real value (`locale: null`
+    /// means "follow the system"), and a setting the file does not have yet
+    /// arrives whole.
+    #[test]
+    fn a_nested_patch_goes_one_level_deep_and_no_further() {
+        let on_disk = r#"{"locale":"fr","export":{"writes":{"stems":true,"mix":true}}}"#;
+        let merged = merge_patch(
+            r#"{"locale":null,"export":{"writes":{"stems":false}},"prompter":{"size":64}}"#,
+            Some(on_disk),
+        )
+        .expect("merged");
+        let value: Value = serde_json::from_str(&merged).expect("json");
+        assert!(value["locale"].is_null());
+        assert!(value
+            .as_object()
+            .is_some_and(|root| root.contains_key("locale")));
+        // ⚠ `writes` is one value of `export`, and it is replaced whole.
+        assert_eq!(
+            value["export"]["writes"],
+            serde_json::json!({"stems": false})
+        );
+        assert_eq!(value["prompter"]["size"], 64);
     }
 
     #[test]

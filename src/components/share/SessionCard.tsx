@@ -23,6 +23,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { SessionCardFacts } from '../../bindings/SessionCardFacts';
+import { SCALE_KEYS } from '../../lib/notes';
 import { useProject } from '../../state/project';
 import { useRoom } from '../../state/room';
 import {
@@ -33,7 +35,7 @@ import {
 } from '../../state/sessionCard';
 import { useModalKeys } from '../motion/useModal';
 
-import { CARD_HEIGHT, CARD_WIDTH, SCALE_KEYS, drawSessionCard, fitsOnCard } from './drawCard';
+import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard, fitsOnCard } from './drawCard';
 
 import type { Card, Labels, Palette } from './drawCard';
 
@@ -57,9 +59,9 @@ function palette(): Palette {
 }
 
 export function SessionCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const open = useSessionCard((state) => state.open);
-  const facts = useSessionCard((state) => state.facts);
+  const held = useSessionCard((state) => state.facts);
   // ⚠ The project's own name, for the header — see the note beside it.
   const summary = useProject((state) => state.summary);
   const includeRoomCode = useSessionCard((state) => state.includeRoomCode);
@@ -78,6 +80,22 @@ export function SessionCard() {
   const codeFits = fitsOnCard(roomCode);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [copyRefused, setCopyRefused] = useState<string | null>(null);
+
+  // ⛔⛔ **A REOPENED CARD WAS THE LAST SESSION'S CARD.** `openSessionCard`
+  // re-reads, but the store keeps the previous `facts` until the reply lands —
+  // so reopening drew the last session's tempo and key onto the canvas, and one
+  // press of Save wrote that stale PNG to disk. ▶ The facts held at the moment
+  // the card opens belong to the LAST opening and are treated as not arrived
+  // yet; so is the last opening's Copy refusal. ⚠ Adjusted during render, so
+  // neither is painted even for one frame.
+  const [wasOpen, setWasOpen] = useState(open);
+  const [stale, setStale] = useState<SessionCardFacts | null>(null);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setStale(open ? held : null);
+    if (open) setCopyRefused(null);
+  }
+  const facts = held !== null && held === stale ? null : held;
 
   // ⛔⛔ **THE RETURN VALUE IS THE WHOLE MECHANISM.** This called the hook and
   // threw the result away, so neither the `ref` nor the `onKeyDown` was ever
@@ -111,9 +129,12 @@ export function SessionCard() {
       scale: t(SCALE_KEYS[facts.scaleKind]),
       tracks: t('sessionCard.tracks', { count: facts.tracks }),
       clips: t('sessionCard.clips', { count: facts.clips }),
+      // ⛔ CRB9: the words' own direction, stated to the canvas rather than
+      // inherited from `<html dir>` — see `drawSessionCard`.
+      direction: i18n.dir() === 'rtl' ? 'rtl' : 'ltr',
     };
     drawSessionCard(context, card, palette(), labels);
-  }, [open, facts, includeRoomCode, roomCode, codeFits, t]);
+  }, [open, facts, includeRoomCode, roomCode, codeFits, t, i18n]);
 
   if (!open) return null;
 
@@ -242,10 +263,14 @@ export function SessionCard() {
             all and rendered as bare text — they were `<button>` elements that
             did not look like buttons. */}
         <footer className="wavelyne-card-actions" data-fluid-row>
+          {/* ⛔ Disabled until this opening's facts are drawn. Before them the
+              canvas is blank or the last session's, and either is a PNG the
+              producer did not mean to post. */}
           <button
             type="button"
             className="wavelyne-dialog-button-primary"
             data-testid="session-card-save"
+            disabled={facts === null}
             onClick={save}
           >
             {t('sessionCard.save')}
@@ -254,6 +279,7 @@ export function SessionCard() {
             type="button"
             className="wavelyne-dialog-button"
             data-testid="session-card-copy"
+            disabled={facts === null}
             onClick={copy}
           >
             {t('sessionCard.copy')}

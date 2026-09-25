@@ -53,16 +53,3 @@ export function chosenAt(comp: readonly CompRegion[], tick: number): number | un
   const found = comp.find((region) => region.fromTick <= tick && tick < region.toTick);
   return found?.lane;
 }
-
-/** A span of the timeline, in ticks, whichever way it was dragged. */
-export interface Span {
-  readonly fromTick: number;
-  readonly toTick: number;
-}
-
-/** The span between two ticks, ordered. ⚠ `undefined` when it holds nothing. */
-export function spanBetween(a: number, b: number): Span | undefined {
-  const from = Math.max(0, Math.round(Math.min(a, b)));
-  const to = Math.max(0, Math.round(Math.max(a, b)));
-  return to > from ? { fromTick: from, toTick: to } : undefined;
-}

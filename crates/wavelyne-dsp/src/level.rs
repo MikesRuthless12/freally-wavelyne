@@ -186,6 +186,15 @@ pub struct LoudnessMeter {
 /// The channel weights BS.1770-4 gives a stereo pair.
 const CHANNEL_WEIGHTS: [f64; LOUDNESS_CHANNELS] = [1.0, 1.0];
 
+/// ⛔ **How many 100 ms blocks make one 400 ms gating block** — BS.1770-4's
+/// `T_g`, with the 75 % overlap that makes consecutive gating blocks start one
+/// 100 ms block apart. See [`LoudnessMeter::integrated_lufs`].
+const GATING_SUB_BLOCKS: usize = 4;
+
+/// The same, as the divisor of a mean.
+#[allow(clippy::cast_precision_loss)]
+const GATING_SUB_BLOCKS_F64: f64 = GATING_SUB_BLOCKS as f64;
+
 impl LoudnessMeter {
     /// A meter for `sample_rate`.
     #[must_use]
@@ -243,11 +252,27 @@ impl LoudnessMeter {
     }
 
     /// ⛔ **The integrated figure, both gates applied.**
+    ///
+    /// ⛔⛔ **CRD19 — THE GATES RUN OVER 400 ms BLOCKS OVERLAPPED BY 75 %**,
+    /// which is what BS.1770-4 §2.8 defines, not over the 100 ms blocks the
+    /// meter keeps. Each gating block is the mean of four consecutive 100 ms
+    /// blocks, stepping one at a time. ⚠ Gating the 100 ms blocks directly
+    /// throws away every silent 100 ms at the absolute gate and keeps only the
+    /// loud ones, so anything that stops and starts — speech, a drum part, a
+    /// tone that is on for 100 ms in every 400 — read up to six LU LOUDER than
+    /// the standard's answer. The relative gate had the same bias for the same
+    /// reason. Measured against the analytic case in
+    /// `the_integrated_gate_is_four_hundred_milliseconds_overlapped_by_three_quarters`.
     #[must_use]
     pub fn integrated_lufs(&self) -> f64 {
-        // Absolute gate: −70 LUFS.
-        let absolute: Vec<f64> = self
+        // ⛔ Only COMPLETE 400 ms blocks are gating blocks.
+        let gating: Vec<f64> = self
             .blocks
+            .windows(GATING_SUB_BLOCKS)
+            .map(|four| four.iter().sum::<f64>() / GATING_SUB_BLOCKS_F64)
+            .collect();
+        // Absolute gate: −70 LUFS.
+        let absolute: Vec<f64> = gating
             .iter()
             .copied()
             .filter(|power| Self::block_lufs(*power) > -70.0)
@@ -472,6 +497,40 @@ mod tests {
         assert!(
             (reading - expected).abs() < 0.3,
             "the intro moved the reading to {reading:.3}, expected about {expected:.3}"
+        );
+    }
+
+    #[test]
+    fn the_integrated_gate_is_four_hundred_milliseconds_overlapped_by_three_quarters() {
+        // ⛔⛔ **CRD19 — BS.1770-4 GATES 400 ms BLOCKS, NOT 100 ms ONES.**
+        //
+        // ▶ A 1 kHz tone that is on for 100 ms and off for 300 ms, over and
+        // over, at a level that reads −23 LUFS while it sounds. Every 400 ms
+        // gating block — wherever it starts on the 100 ms grid — holds
+        // exactly one 100 ms burst and 300 ms of silence, so every block is
+        // a quarter of the tone's power and the standard's answer is
+        // −23 + 10·log₁₀(¼) = **−29.02 LUFS**, analytically. Gating the
+        // 100 ms blocks instead throws the silent ones away at the absolute
+        // gate and answers −23 — six decibels louder than the programme.
+        let mut meter = LoudnessMeter::new(RATE);
+        let amplitude = from_db(-23.0);
+        let cycle = RATE as usize * 4 / 10;
+        let burst = RATE as usize / 10;
+        for n in 0..(RATE as usize * 20) {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 1_000.0 * n as f64 / RATE;
+            let sample = if n % cycle < burst {
+                amplitude * phase.sin()
+            } else {
+                0.0
+            };
+            meter.push([sample, sample]);
+        }
+        let expected = -23.0 + 10.0 * 0.25_f64.log10();
+        let reading = meter.integrated_lufs();
+        assert!(
+            (reading - expected).abs() < 0.1,
+            "read {reading:.3} LUFS, expected {expected:.3}"
         );
     }
 

@@ -2,7 +2,7 @@
 /**
  * ⛔⛔ **THE DOCS SITE'S GENERATED PARTS — TASK-130, TASK-131, TASK-132.**
  *
- * ▶ Three things on the site are derived from something else in the repository,
+ * ▶ Four things on the site are derived from something else in the repository,
  * and each of them is a place a public page could quietly stop matching the
  * product:
  *

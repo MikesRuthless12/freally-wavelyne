@@ -18,19 +18,20 @@
  * element is a layout pass.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
-import { barsBetween, formatSeconds, signatureAt, ticksPerBar } from '../../lib/bars';
+import { barsBetween, formatSeconds, signatureAt, ticksPerBar, ticksPerBeat } from '../../lib/bars';
 import {
   SUBTICKS_PER_TICK,
   edit,
+  gridAt,
   locateTick,
   setGestureInFlight,
   snapTick,
 } from '../../state/arrangement';
-import { playheadNow, usePlayheadPosition } from '../../state/meters';
+import { playheadNow, useSnapshotAttr } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
 
 import { prepareCanvas, readPalette, type Palette } from './draw';
@@ -59,7 +60,6 @@ function shortestLoop(view: ArrangementView, atTick: number): number {
   return Math.max(1, ticksPerBar(signatureAt(atTick, view.timeSigMap), view.ppq));
 }
 
-/** What the pointer is doing on the ruler. */
 /**
  * What the pointer is in the middle of doing on the ruler.
  *
@@ -71,11 +71,85 @@ function shortestLoop(view: ArrangementView, atTick: number): number {
 type Gesture =
   | { kind: 'none' }
   | { kind: 'scrub' }
-  | { kind: 'end' }
-  | { kind: 'loop-draw'; from: number }
-  | { kind: 'loop-start' }
-  | { kind: 'loop-end' }
-  | { kind: 'loop-move'; grabbedTick: number; start: number; end: number };
+  // ⛔ `at` is where the pointer is NOW, in unsnapped ticks — IB5. The frame
+  // reads it to draw the drag, and the release commits through the same
+  // [[outcomeOf]], so what is drawn is what lands.
+  | { kind: 'end'; at: number }
+  | { kind: 'loop-draw'; from: number; at: number }
+  | { kind: 'loop-start'; at: number }
+  | { kind: 'loop-end'; at: number }
+  | { kind: 'loop-move'; grabbedTick: number; start: number; end: number; at: number };
+
+/**
+ * ⛔ **Where a loop gesture leaves the brace.**
+ *
+ * ⛔ **The two ends can never cross.** Owner's requirement: dragging one
+ * handle past the other *"must not invert the loop — clamp at a one-bar
+ * minimum"*. Each handle is clamped against the room the other leaves, which
+ * is the same rule the clip fades follow.
+ */
+function loopAfter(
+  view: ArrangementView,
+  g: Gesture,
+  tick: number,
+  span: { start: number; end: number },
+): { start: number; end: number } | null {
+  const snapped = Math.max(0, snapTick(tick));
+  switch (g.kind) {
+    case 'loop-start': {
+      const shortest = shortestLoop(view, span.end);
+      return { start: Math.min(snapped, Math.max(0, span.end - shortest)), end: span.end };
+    }
+    case 'loop-end': {
+      const shortest = shortestLoop(view, span.start);
+      return { start: span.start, end: Math.max(snapped, span.start + shortest) };
+    }
+    case 'loop-move': {
+      // ⚠ Both ends by the same distance, so the length is untouched — and
+      // stopped at zero rather than dragged off the front of the timeline.
+      const moved = snapTick(g.start + (tick - g.grabbedTick));
+      const start = Math.max(0, moved);
+      return { start, end: start + (g.end - g.start) };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * ⛔⛔ **WHAT A RULER DRAG WOULD LEAVE, WITH THE POINTER AT `tick`** — one
+ * answer for the frame and the release (IB5).
+ *
+ * ▶ The loop handles, the connector and the end marker committed on release
+ * and drew nothing while they moved: the brace stayed where it was until the
+ * producer let go, so a loop was set by guessing. ⚠ The frame and `onPointerUp`
+ * both call this, for the rule `Timeline`'s preview follows — a drag drawn one
+ * way and committed another is a handle that lands somewhere it was not drawn.
+ */
+function outcomeOf(
+  view: ArrangementView,
+  g: Gesture,
+  tick: number,
+): { readonly loop?: { start: number; end: number }; readonly end?: number } | null {
+  const snapped = Math.max(0, snapTick(tick));
+  switch (g.kind) {
+    case 'end':
+      return { end: Math.max(1, snapped) };
+    case 'loop-draw': {
+      const start = Math.min(g.from, snapped);
+      const end = Math.max(g.from, snapped);
+      return end > start ? { loop: { start, end } } : null;
+    }
+    case 'loop-start':
+    case 'loop-end':
+    case 'loop-move': {
+      const loop = loopAfter(view, g, tick, view.loopSpan);
+      return loop === null ? null : { loop };
+    }
+    default:
+      return null;
+  }
+}
 
 export function Ruler() {
   const { t } = useTranslation();
@@ -83,7 +157,6 @@ export function Ruler() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
-  const [, redraw] = useState(0);
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THIS SURFACE IS WHY THE DOOR
@@ -123,16 +196,18 @@ export function Ruler() {
   const view = useArrangement((state) => state.view);
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
-  const position = usePlayheadPosition();
-  // ⛔ **Read inside the frame, not subscribed to.** `decodeSnapshot` builds a
-  // fresh `transport` object on every read, so `Object.is` never matches and a
-  // `usePlayhead()` subscriber re-renders sixty times a second — with the
-  // transport stopped and every field byte-identical. ⚠ Worse here than
-  // elsewhere: `playhead` was a dependency of the `frame` callback, and the
-  // effect that owns the `requestAnimationFrame` loop depends on `frame` — so
-  // every snapshot tore the loop down and registered a new one, sixty times a
-  // second, on top of a full React reconciliation. The canvas needs the value
-  // every frame; the component does not need to re-render for it.
+  // ⛔ **The playhead is never subscribed to here.** The canvas reads it inside
+  // the frame (`playheadNow`), and the slider's `aria-valuenow` is written
+  // straight from each snapshot. ⚠ A subscription re-rendered the whole ruler
+  // sixty times a second while rolling — and when the playhead was a dependency
+  // of `frame`, every snapshot also tore the `requestAnimationFrame` loop down
+  // and registered a new one.
+  useSnapshotAttr(box, 'aria-valuenow', (snapshot) =>
+    String(Math.round(snapshot.transport.position / SUBTICKS_PER_TICK)),
+  );
+  // ⛔ CRA14: and what a screen reader SAYS is where the playhead is, in the
+  // seconds Rust worked out over the tempo map — never the song's length.
+  useSnapshotAttr(box, 'aria-valuetext', (snapshot) => formatSeconds(snapshot.transport.seconds));
 
   const frame = useCallback((): void => {
     const element = canvas.current;
@@ -178,17 +253,24 @@ export function Ruler() {
       ctx.fillText(String(line.bar), x + 3, 3);
     }
 
+    // ⛔ IB5: the drag in flight, drawn where it is. See [[outcomeOf]].
+    const g = gesture.current;
+    const dragged = 'at' in g ? outcomeOf(view, g, g.at) : null;
+    const loop = dragged?.loop ?? view.loopSpan;
+    // ⚠ A brace being DRAWN is shown lit: the release turns it on.
+    const lit = g.kind === 'loop-draw' ? true : view.loopSpan.enabled;
+
     // ⛔ **The loop brace: two handles joined by a connector**, as the owner
     // drew it (2026-08-26). The connector is a control in its own right — drag
     // it and the whole loop slides, keeping its length; drag a handle and only
     // that end moves. See `onPointerDown`.
-    if (view.loopSpan.end > view.loopSpan.start) {
-      const x0 = tickToX(view.loopSpan.start, scrollTicks, pixelsPerTick);
-      const x1 = tickToX(view.loopSpan.end, scrollTicks, pixelsPerTick);
+    if (loop.end > loop.start) {
+      const x0 = tickToX(loop.start, scrollTicks, pixelsPerTick);
+      const x1 = tickToX(loop.end, scrollTicks, pixelsPerTick);
       ctx.fillStyle = colours.primary;
       // ⚠ Dimmed when off, because a brace a producer cannot see is one they
       // cannot grab — and it opens off.
-      ctx.globalAlpha = view.loopSpan.enabled ? 0.95 : 0.4;
+      ctx.globalAlpha = lit ? 0.95 : 0.4;
       ctx.fillRect(x0, 0, Math.max(2, x1 - x0), LOOP_BAR);
       // ⚠ The handles are drawn TALLER than the connector, so the two targets
       // read apart at a glance rather than by trial.
@@ -206,8 +288,9 @@ export function Ruler() {
       ctx.fillText(marker.name, x + 4, height * 0.5);
     }
 
-    // ⛔ The end of the timeline, and its handle.
-    const endTick = Math.max(view.lengthTicks, view.contentEndTicks);
+    // ⛔ The end of the timeline, and its handle — where the drag has it, while
+    // one is in flight (IB5).
+    const endTick = dragged?.end ?? Math.max(view.lengthTicks, view.contentEndTicks);
     const endX = Math.round(tickToX(endTick, scrollTicks, pixelsPerTick));
     if (endX >= -END_GRAB && endX <= width) {
       ctx.fillStyle = colours.textMuted;
@@ -281,7 +364,9 @@ export function Ruler() {
     const endTick = Math.max(view.lengthTicks, view.contentEndTicks);
     const endX = tickToX(endTick, scrollTicks, pixelsPerTick);
     if (Math.abs(x - endX) <= END_GRAB) {
-      setGesture({ kind: 'end' });
+      // ⚠ `at` starts ON the marker rather than under the pointer: a press that
+      // never moves must draw the marker exactly where it already is.
+      setGesture({ kind: 'end', at: endTick });
       return;
     }
 
@@ -310,11 +395,11 @@ export function Ruler() {
       }
 
       if (Math.abs(x - startX) <= LOOP_GRAB) {
-        setGesture({ kind: 'loop-start' });
+        setGesture({ kind: 'loop-start', at: loopStart });
         return;
       }
       if (Math.abs(x - endLoopX) <= LOOP_GRAB) {
-        setGesture({ kind: 'loop-end' });
+        setGesture({ kind: 'loop-end', at: loopEnd });
         return;
       }
       if (x > startX && x < endLoopX) {
@@ -325,6 +410,7 @@ export function Ruler() {
           grabbedTick: tick,
           start: loopStart,
           end: loopEnd,
+          at: tick,
         });
         return;
       }
@@ -333,84 +419,49 @@ export function Ruler() {
     // ⚠ `Alt` draws a NEW brace rather than locating, which is where Live puts
     // it and what a producer's other hand is already on.
     if (event.altKey) {
-      setGesture({ kind: 'loop-draw', from: snapTick(tick) });
+      setGesture({ kind: 'loop-draw', from: snapTick(tick), at: tick });
       return;
     }
     setGesture({ kind: 'scrub' });
     void locateTick(tick);
   };
 
+  // ⚠ The scrub acts while the pointer moves. The loop and end drags commit on
+  // release — and until then the pointer's tick is kept on the gesture, for the
+  // frame to draw the drag where it is (IB5).
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
     const g = gesture.current;
-    if (g.kind === 'none' || view === undefined) return;
-    const x = at(event);
+    if (view === undefined || g.kind === 'none') return;
+    const tick = xToTick(at(event), scrollTicks, pixelsPerTick);
     if (g.kind === 'scrub') {
-      void locateTick(Math.max(0, xToTick(x, scrollTicks, pixelsPerTick)));
+      void locateTick(Math.max(0, tick));
+      return;
     }
-    redraw((n) => n + 1);
-  };
-
-  /**
-   * ⛔ **Where a loop gesture leaves the brace.**
-   *
-   * ⛔ **The two ends can never cross.** Owner's requirement: dragging one
-   * handle past the other *"must not invert the loop — clamp at a one-bar
-   * minimum"*. Each handle is clamped against the room the other leaves, which
-   * is the same rule the clip fades follow.
-   */
-  const loopAfter = (
-    g: Gesture,
-    tick: number,
-    span: { start: number; end: number },
-  ): { start: number; end: number } | null => {
-    if (view === undefined) return null;
-    const snapped = Math.max(0, snapTick(tick));
-    switch (g.kind) {
-      case 'loop-start': {
-        const shortest = shortestLoop(view, span.end);
-        return { start: Math.min(snapped, Math.max(0, span.end - shortest)), end: span.end };
-      }
-      case 'loop-end': {
-        const shortest = shortestLoop(view, span.start);
-        return { start: span.start, end: Math.max(snapped, span.start + shortest) };
-      }
-      case 'loop-move': {
-        // ⚠ Both ends by the same distance, so the length is untouched — and
-        // stopped at zero rather than dragged off the front of the timeline.
-        const moved = snapTick(g.start + (tick - g.grabbedTick));
-        const start = Math.max(0, moved);
-        return { start, end: start + (g.end - g.start) };
-      }
-      default:
-        return null;
-    }
+    setGesture({ ...g, at: tick });
   };
 
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
     const was = gesture.current;
     setGesture({ kind: 'none' });
     if (view === undefined || was.kind === 'none' || was.kind === 'scrub') return;
-    const x = at(event);
-    const tick = Math.max(0, snapTick(xToTick(x, scrollTicks, pixelsPerTick)));
+    // ⛔ The same [[outcomeOf]] the frame drew the drag with.
+    const outcome = outcomeOf(view, was, xToTick(at(event), scrollTicks, pixelsPerTick));
+    if (outcome === null) return;
 
-    if (was.kind === 'end') {
+    if (outcome.end !== undefined) {
       // ⛔ **Refused with a sentence past two hours**, not clamped silently —
       // the model decides, and `state/arrangement` keeps the reason.
-      void edit({ do: 'setLength', ticks: Math.max(1, tick) });
+      void edit({ do: 'setLength', ticks: outcome.end });
       return;
     }
 
+    const span = outcome.loop;
+    if (span === undefined) return;
     if (was.kind === 'loop-draw') {
-      const start = Math.min(was.from, tick);
-      const end = Math.max(was.from, tick);
-      if (end > start) void edit({ do: 'setLoop', start, end, enabled: true });
+      void edit({ do: 'setLoop', start: span.start, end: span.end, enabled: true });
       return;
     }
-
-    const span = loopAfter(was, xToTick(x, scrollTicks, pixelsPerTick), view.loopSpan);
-    if (span === null || (span.start === view.loopSpan.start && span.end === view.loopSpan.end)) {
-      return;
-    }
+    if (span.start === view.loopSpan.start && span.end === view.loopSpan.end) return;
     // ⚠ **One operation for the whole drag**, like every other drag in the
     // arrangement — and it leaves the brace's on/off exactly as it found it.
     void edit({
@@ -421,7 +472,68 @@ export function Ruler() {
     });
   };
 
-  const seconds = view === undefined ? 0 : view.lengthSeconds;
+  /**
+   * ⛔⛔ **A CANCELLED DRAG IS ABANDONED, NOT COMMITTED** — IB2.
+   *
+   * ▶ This was `onPointerUp`, so a loop handle or the end marker the operating
+   * system took away — a touch turning into a scroll, a window losing capture —
+   * was committed wherever it happened to be. ⚠ Nothing is sent: the gesture is
+   * dropped and the capture handed back.
+   */
+  const onPointerCancel = (event: React.PointerEvent<HTMLDivElement>): void => {
+    setGesture({ kind: 'none' });
+    const element = event.currentTarget;
+    if (element.hasPointerCapture(event.pointerId)) {
+      element.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  /**
+   * ⛔⛔ **THE SLIDER ANSWERS ITS OWN KEYS** — CRA8.
+   *
+   * ▶ The ruler is a focusable `role="slider"` and had no key handler at all, so
+   * an arrow pressed on it fell through to the window's shortcuts and nudged the
+   * clips selected in the arrangement — a keyboard user moving the playhead
+   * moved their music instead. ⚠ **The arrows step the playhead to the next or
+   * previous line of the grid in force**, a beat when the snap is off; `Home`
+   * and `End` go to the start and the end of the timeline, as on any slider.
+   * ⛔ `stopPropagation`, so the window's dispatcher never sees a key this
+   * control took.
+   */
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (view === undefined) return;
+    const now = playheadNow();
+    const here = now === null ? 0 : now.position / SUBTICKS_PER_TICK;
+    const { grid, from } = gridAt(here);
+    const step =
+      grid > 0 ? grid : Math.max(1, ticksPerBeat(signatureAt(here, view.timeSigMap), view.ppq));
+    const origin = grid > 0 ? from : 0;
+    // ⚠ The line at or before the playhead — so → always lands on the NEXT line
+    // and ← on the previous one, from on a line or between two.
+    const below = origin + Math.floor((here - origin) / step) * step;
+    let target: number;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        target = below + step;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        target = below < here ? below : below - step;
+        break;
+      case 'Home':
+        target = 0;
+        break;
+      case 'End':
+        target = Math.max(view.lengthTicks, view.contentEndTicks);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    void locateTick(Math.max(0, target));
+  };
 
   return (
     <div
@@ -432,14 +544,20 @@ export function Ruler() {
       tabIndex={0}
       aria-label={t('arrangement.ruler')}
       aria-valuemin={0}
-      aria-valuenow={position === null ? 0 : Math.round(position / SUBTICKS_PER_TICK)}
+      // ⚠ Zero until the first snapshot; `useSnapshotAttr` writes it after that.
+      aria-valuenow={0}
       aria-valuemax={view === undefined ? 0 : Math.max(view.lengthTicks, view.contentEndTicks)}
-      aria-valuetext={formatSeconds(seconds)}
+      // ⛔ CRA14: where the PLAYHEAD is, in seconds — written from each snapshot
+      // beside `aria-valuenow`. ▶ It read the song's length, so a screen reader
+      // heard "five minutes" wherever the slider was. ⚠ A constant here, so
+      // React writes it once and never over the snapshot's value.
+      aria-valuetext={formatSeconds(0)}
       data-hint={t('hints.ruler')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onKeyDown={onKeyDown}
     >
       <canvas ref={canvas} className="wavelyne-arr-surface" />
     </div>

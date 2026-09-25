@@ -7,9 +7,20 @@
  * proves the check works is a tag that had to be wrong on purpose.
  */
 
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { tagOf, versionOf, versionProblems } from './lib/version.mjs';
+import {
+  bundlesFor,
+  hasPreRelease,
+  readVersions,
+  tagOf,
+  versionOf,
+  versionProblems,
+} from './lib/version.mjs';
 
 describe("versionOf — the owner's tag scheme", () => {
   // ⛔ The scheme, 2026-09-16: `v2.0.0b` and `v2.0.0RC` for a full version,
@@ -143,5 +154,110 @@ describe('versionProblems', () => {
   it('stops at the missing tag rather than comparing against nothing', () => {
     expect(versionProblems({ tag: '', npm: '1.0.0', cargo: '1.0.0' })).toHaveLength(1);
     expect(versionProblems({ tag: undefined, npm: '1.0.0', cargo: '1.0.0' })).toHaveLength(1);
+  });
+});
+
+/**
+ * ⛔⛔ **WHICH INSTALLERS A RELEASE BUILD ASKS FOR, FROM THE VERSION.**
+ *
+ * ▶ Review, 2026-09-24 (CRH4). Tauri refuses an MSI for a non-numeric
+ * pre-release, and `msi` is FIRST in `bundle.targets`, so CI's `release` job —
+ * a plain `npm run tauri:build` — aborted at `1.0.0-rc` before NSIS was even
+ * attempted. ⚠ And `release-local.mjs`'s header promised *"MSI returns by
+ * itself at 1.0.0 final"* over an overlay that pinned `["nsis"]` for every
+ * version, so the promise was false: the final would have shipped NSIS only.
+ */
+describe('bundlesFor — the installers a build asks for', () => {
+  const CONFIGURED = ['msi', 'nsis', 'dmg', 'appimage', 'deb'];
+
+  it('knows which versions carry a pre-release suffix', () => {
+    for (const version of ['1.0.0-rc', '1.0.0-rc.2', '1.0.0-b']) {
+      expect(hasPreRelease(version), version).toBe(true);
+    }
+    expect(hasPreRelease('1.0.0')).toBe(false);
+    // ⚠ Build metadata is not a pre-release: `+` is not `-`.
+    expect(hasPreRelease('1.0.0+build.7')).toBe(false);
+  });
+
+  it('⛔⛔ builds NSIS alone on Windows while the version has a suffix', () => {
+    for (const version of ['1.0.0-rc', '1.0.0-rc.2', '1.0.0-b']) {
+      expect(bundlesFor({ version, platform: 'win32', configured: CONFIGURED }), version).toEqual([
+        'nsis',
+      ]);
+    }
+  });
+
+  it('⛔⛔ brings the MSI back at the final, as the release header promises', () => {
+    expect(bundlesFor({ version: '1.0.0', platform: 'win32', configured: CONFIGURED })).toEqual([
+      'msi',
+      'nsis',
+    ]);
+  });
+
+  it("builds each other platform's own configured installers, untouched by the suffix", () => {
+    expect(bundlesFor({ version: '1.0.0-rc', platform: 'linux', configured: CONFIGURED })).toEqual([
+      'appimage',
+      'deb',
+    ]);
+    expect(bundlesFor({ version: '1.0.0-rc', platform: 'darwin', configured: CONFIGURED })).toEqual(
+      ['dmg'],
+    );
+  });
+
+  it('⛔ refuses a build that would bundle nothing, rather than succeeding at it', () => {
+    expect(() =>
+      bundlesFor({ version: '1.0.0-rc', platform: 'win32', configured: ['msi'] }),
+    ).toThrow(/nothing/i);
+    expect(() =>
+      bundlesFor({ version: '1.0.0', platform: 'sunos', configured: CONFIGURED }),
+    ).toThrow();
+  });
+});
+
+/**
+ * ⛔ **`readVersions` reads `[workspace.package]`, as its own header says.**
+ *
+ * ▶ Review, 2026-09-24 (CRH19). It took the first `^version =` ANYWHERE in
+ * `Cargo.toml`. Today the workspace table happens to be the first to carry one;
+ * a `[package]` table added above it would silently become "the version", and
+ * every release check would compare against a crate that is not the binary.
+ */
+describe('readVersions — the workspace version, not the first one', () => {
+  function workspace(cargoToml) {
+    const root = mkdtempSync(join(tmpdir(), 'wavelyne-version-'));
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ version: '1.0.0-rc' }));
+    writeFileSync(join(root, 'Cargo.toml'), cargoToml);
+    try {
+      return readVersions(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it('reads the version under [workspace.package] (the control)', () => {
+    expect(workspace('[workspace]\n\n[workspace.package]\nversion = "1.0.0-rc"\n').cargo).toBe(
+      '1.0.0-rc',
+    );
+  });
+
+  it('⛔⛔ ignores a version in a table above it', () => {
+    const toml = [
+      '[package]',
+      'name = "something-else"',
+      'version = "0.0.9"',
+      '',
+      '[workspace.package]',
+      'edition = "2024"',
+      'version = "1.0.0-rc"',
+      '',
+      '[workspace.dependencies]',
+      'serde = { version = "1" }',
+    ].join('\n');
+    expect(workspace(toml).cargo).toBe('1.0.0-rc');
+  });
+
+  it('⛔ ignores a version in a table below it when the workspace has none', () => {
+    const toml = '[workspace.package]\nedition = "2024"\n\n[profile.dev]\nversion = "9.9.9"\n';
+    expect(workspace(toml).cargo).toBeUndefined();
   });
 });

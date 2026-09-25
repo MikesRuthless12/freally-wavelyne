@@ -592,9 +592,11 @@
     "clipMute": "Mute this clip",
     "clipUnmute": "Unmute this clip",
     "effects": "Effects: {{effects}}",
-    "heard": "{{count}} notes found",
+    "heard_one": "{{count}} note found",
+    "heard_other": "{{count}} notes found",
     "hearing": "Finding the notes…",
-    "makeUnique": "Make unique ({{count}} placements)",
+    "makeUnique_one": "Make unique ({{count}} placement)",
+    "makeUnique_other": "Make unique ({{count}} placements)",
     "menu": "Clip actions",
     "percent": "{{percent}}%",
     "reading": "Reading the clip…",
@@ -604,7 +606,8 @@
     "through": "Through {{voice}}",
     "toAudio": "Render to audio",
     "toMidi": "Convert to MIDI",
-    "unpitched": "{{count}} hits had no pitch to read",
+    "unpitched_one": "{{count}} hit had no pitch to read",
+    "unpitched_other": "{{count}} hits had no pitch to read",
     "writing": "Saving the audio…"
   },
   "countIn": {
@@ -672,7 +675,9 @@
     "renameGroup": "Rename this group",
     "switchOff": "Switch off",
     "switchOn": "Switch on",
-    "ungroup": "Ungroup"
+    "ungroup": "Ungroup",
+    "addToGroup": "Add ticked",
+    "addToGroupHint": "Adds the ticked devices to this group"
   },
   "editor": {
     "acrossClips_one": "Across {{count}} clip",
@@ -784,7 +789,8 @@
     "scaleLock": "Lock to key",
     "scaleLockWhy": "Every note you draw or play lands in the session's scale. Drum tracks are never moved — there a pitch is a voice.",
     "shadowSize": "{{megabytes}} MB kept",
-    "shadowTakes": "{{count}} shadow takes",
+    "shadowTakes_one": "{{count}} shadow take",
+    "shadowTakes_other": "{{count}} shadow takes",
     "silence": "Silence",
     "slip": "Material starts at",
     "slipHint": "Slides the audio inside the clip without moving the clip",
@@ -890,7 +896,8 @@
     },
     "writes": "What to write",
     "writesNothing": "Nothing is selected, so a bounce would write no files.",
-    "writing": "Writing file {{file}} of {{files}}"
+    "writing": "Writing file {{file}} of {{files}}",
+    "rateCapped": "{{format}} goes no higher than {{rate}} Hz, so this export is rendered at {{rate}} Hz."
   },
   "folders": {
     "filter": "Filter this folder",
@@ -986,17 +993,21 @@
   "history": {
     "branchFromHere": "Branch from here",
     "branchName": "Branch at {{lamport}}",
-    "moments": "{{count}} moments",
+    "moments_one": "{{count}} moment",
+    "moments_other": "{{count}} moments",
     "noEngine": "Wavelyne is not running its audio engine, so the session cannot be read.",
     "nothingYet": "Nothing has happened in this session yet. Make an edit and it will appear here.",
     "reading": "Reading the session…",
     "returnToNow": "Return to now",
     "scrub": "Scrub the session",
     "sessionRewind": "Session Rewind",
-    "undoToHere": "Undo to here"
+    "undoToHere": "Undo to here",
+    "branchFailed": "The branch was not made: {{reason}}",
+    "undoToHereUnavailable": "Not available yet — Wavelyne cannot yet undo back to a chosen moment. Branch from here keeps this moment and loses nothing."
   },
   "kits": {
-    "pads": "{{count}} pads"
+    "pads_one": "{{count}} pad",
+    "pads_other": "{{count}} pads"
   },
   "language": {
     "label": "Language"
@@ -1017,7 +1028,8 @@
     "show": "Lyrics",
     "snapshotClear": "Clear the selected take's words",
     "snapshotSet": "Point the selected take at these words",
-    "snapshots": "{{count}} takes cut against these words",
+    "snapshots_one": "{{count}} take cut against these words",
+    "snapshots_other": "{{count}} takes cut against these words",
     "split": "Split this line into syllables",
     "start": "Add lyrics"
   },
@@ -1067,7 +1079,8 @@
     "radarBand": "Overlapping around {{hz}} Hz",
     "radarBehind": "The analysis fell behind; these numbers are a moment old.",
     "radarCost": "Shows which two tracks overlap in the same frequency band. Costs CPU while it is on.",
-    "radarDropped": "This session has more tracks than the radar watches ({{count}}). The rest are not shown.",
+    "radarDropped_one": "This session has more tracks than the radar watches ({{count}}). The rest are not shown.",
+    "radarDropped_other": "This session has more tracks than the radar watches ({{count}}). The rest are not shown.",
     "radarNote": "An overlap calculation between two tracks’ band energies. Nothing here is a prediction.",
     "radarNothing": "Nothing is overlapping.",
     "radarSlot": "Slot {{slot}}",
@@ -1076,7 +1089,9 @@
     "removeTrackNamed": "Remove {{track}}",
     "renameTrack": "Rename {{channel}}",
     "solo": "Solo {{channel}}",
-    "trackKind": "Kind"
+    "trackKind": "Kind",
+    "inputMissing": "Input {{number}} (not on this device)",
+    "inputMissingHint": "This track listens to input {{number}}, which the open device does not have. It records silence until you choose another input."
   },
   "op": {
     "addClip": "Add clip",
@@ -1141,7 +1156,8 @@
     "removeRow": "Remove {{name}}",
     "rename": "Rename",
     "rowEmpty": "Nothing yet",
-    "search": "Search patterns"
+    "search": "Search patterns",
+    "clipGone": "The clip this row played was deleted. Choose another from the list."
   },
   "places": {
     "audioEffects": "Audio Effects",
@@ -1212,8 +1228,10 @@
     "recentEmpty": "Nothing here yet. Projects you open or save will be listed.",
     "recentMissing": "not where it was",
     "recoveryAccept": "Recover my work",
-    "recoveryBody": "Wavelyne did not close cleanly. {{count}} changes to {{name}} were journalled and can be brought back.",
-    "recoveryBodyUnsaved": "Wavelyne did not close cleanly. {{count}} changes from a session that was never saved were journalled and can be brought back.",
+    "recoveryBody_one": "Wavelyne did not close cleanly. {{count}} change to {{name}} was journalled and can be brought back.",
+    "recoveryBody_other": "Wavelyne did not close cleanly. {{count}} changes to {{name}} were journalled and can be brought back.",
+    "recoveryBodyUnsaved_one": "Wavelyne did not close cleanly. {{count}} change from a session that was never saved was journalled and can be brought back.",
+    "recoveryBodyUnsaved_other": "Wavelyne did not close cleanly. {{count}} changes from a session that was never saved were journalled and can be brought back.",
     "recoveryDiscard": "Discard",
     "recoveryTitle": "There is unsaved work from last time",
     "recoveryUntouched": "Your saved project has not been changed. Nothing is written until you save.",
@@ -1248,7 +1266,6 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "The timeline — every track, clip and automation lane in the project.",
-    "pending": "Nothing here yet — {{region}} is still being built.",
     "prompter": "Prompter",
     "prompterHint": "The words at reading size, locked to the playhead — for the singer's own screen."
   },
@@ -1386,7 +1403,23 @@
       "unknown": "The microphone could not be opened, and the reason was not one this build recognises.",
       "unsupported": "No microphone here can do what a room needs."
     },
-    "you": "You"
+    "you": "You",
+    "cameraProblem": {
+      "inUse": "Another program is holding the camera. Close it and try again.",
+      "noDevice": "No camera was found on this computer.",
+      "refused": "Wavelyne was refused the camera. Allow it and press Camera again.",
+      "unavailable": "This build cannot reach a camera at all. That is a problem with the installed application, not with your computer.",
+      "unknown": "The camera could not be opened, and the reason was not one this build recognises.",
+      "unsupported": "No camera here can do what a room needs."
+    },
+    "screenProblem": {
+      "inUse": "Your screen could not be captured. Another program may be blocking it — close it and try again.",
+      "noDevice": "There was no screen or window to share.",
+      "refused": "Screen sharing was cancelled or refused. Allow it and press Share your screen again.",
+      "unavailable": "This build cannot share a screen at all. That is a problem with the installed application, not with your computer.",
+      "unknown": "Your screen could not be shared, and the reason was not one this build recognises.",
+      "unsupported": "Your screen cannot be shared in the form a room needs."
+    }
   },
   "sessionCard": {
     "clips_one": "{{count}} clip",
@@ -1414,7 +1447,8 @@
     "collaboration": "Collaboration",
     "conflict": "That is already the shortcut for {{action}}.",
     "credits": "Credits",
-    "creditsBuildOnly": "A further {{count}} are build tools that never reach the installed application.",
+    "creditsBuildOnly_one": "A further {{count}} is a build tool that never reaches the installed application.",
+    "creditsBuildOnly_other": "A further {{count}} are build tools that never reach the installed application.",
     "creditsFailed": "The component list could not be read.",
     "creditsKindAsset": "Artwork and assets",
     "creditsKindCodec": "Audio codecs",
@@ -1423,14 +1457,14 @@
     "creditsKindNpm": "npm packages",
     "creditsKindSdk": "Plug-in SDKs",
     "creditsLoading": "Reading the component list…",
-    "creditsShipped": "{{count}} components ship inside Freally Wavelyne — every one of them free of charge and permissively licensed.",
+    "creditsShipped_one": "{{count}} component ships inside Freally Wavelyne — free of charge and permissively licensed.",
+    "creditsShipped_other": "{{count}} components ship inside Freally Wavelyne — every one of them free of charge and permissively licensed.",
     "export": "Export",
     "general": "General",
     "language": "Language",
     "languageDescription": "The interface language. English first, the rest alphabetically.",
     "midi": "MIDI",
     "noBackend": "Not running in the app",
-    "notYet": "Nothing to set here yet — this is where {{section}} settings will live.",
     "plugins": "Plugins",
     "pressAKey": "Press a key…",
     "privacy": "No account and no telemetry. Wavelyne connects only when you ask it to — a room you open, or an update check you asked for.",
@@ -1530,7 +1564,8 @@
     "resume": "Resume",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "The audio device",
-    "xruns": "{{count}} dropouts"
+    "xruns_one": "{{count}} dropout",
+    "xruns_other": "{{count}} dropouts"
   },
   "tags": {
     "clear": "Clear filters",
@@ -1626,12 +1661,29 @@
     "notNow": "Not now",
     "privacy": "Wavelyne looks for updates only when you press the button below, or at launch if you switch that on. It asks for one file and sends nothing about you, this machine or your projects.",
     "size": "The list says the download is {{size}}.",
-    "sizeUnknown": "The list does not say how large the download is."
+    "sizeUnknown": "The list does not say how large the download is.",
+    "installFailedTitle": "The update was not installed",
+    "installFailed": "The installer stopped: {{reason}}",
+    "close": "Close"
   },
   "window": {
     "close": "Close",
     "maximize": "Maximise",
     "minimize": "Minimise",
     "restore": "Restore down"
+  },
+  "midi": {
+    "input": "MIDI input",
+    "inputDescription": "The keyboard or controller that plays the armed track, just like the virtual keyboard.",
+    "none": "None",
+    "missing": "{{port}} (not plugged in)",
+    "connected": "{{port}} is connected.",
+    "disconnected": "{{port}} is not plugged in. It reconnects by itself when it comes back.",
+    "failed": "{{port}} could not be opened. Another application may be using it.",
+    "noPorts": "No MIDI inputs found. Plug in a keyboard and it appears here.",
+    "refresh": "Refresh",
+    "activity": "Note activity",
+    "nothingArmed": "No track is armed, so the keyboard has nowhere to play. Arm a track to hear it.",
+    "unsaved": "This choice could not be saved, so it lasts only until Wavelyne closes."
   }
 }

@@ -383,6 +383,71 @@ fn a_trimmed_clip_finds_the_hits_it_plays_and_measures_them_from_its_own_start()
     assert!(found.len() < 4, "the trimmed-away hits were still found");
 }
 
+/// ⛔⛔ **IA4 — THE RIGHT HALF OF A SPLIT SCANS ITS OWN HALF.** A split, a cut
+/// and a trim from the left move `content_offset_ticks` and leave
+/// `source_start_frame` alone. The scan read the bare field, so the tail of a
+/// split take drew markers for the hits in its HEAD — hits it does not play.
+#[test]
+fn the_tail_of_a_split_take_finds_only_the_hits_it_plays() {
+    // Four hits over the first second; the clip is two bars (4 s at 120 BPM).
+    let (mut project, clip) = session_with("split", &|path| write_hits(path, 4, RATE as usize));
+    // ⚠ Cut at half a second (960 ticks at 120 BPM): the right half plays the
+    // file from 24 000 frames, past the first two hits.
+    let Some(split) = ops::split_clip(&project, clip, 960) else {
+        panic!("the split was refused");
+    };
+    let op = commit(&mut project, split, 3);
+    let tail = op
+        .edits
+        .iter()
+        .find_map(|edit| match &edit.target {
+            wavelyne_project::op::Target::Clip { id } if *id != clip => Some(*id),
+            _ => None,
+        })
+        .expect("the split made a right half");
+
+    let found = match transients(&project, &tail.to_string()) {
+        Ok(found) => found,
+        Err(error) => panic!("the scan refused: {error}"),
+    };
+    assert!(!found.is_empty(), "the tail found no hits at all");
+    assert!(
+        found.len() < 4,
+        "⛔ the tail of the split found {} hits — it scanned the head of the take: {found:?}",
+        found.len()
+    );
+    assert!(
+        found.iter().all(|frame| *frame < u64::from(RATE) / 2),
+        "the markers are not measured from the tail's own start: {found:?}"
+    );
+}
+
+#[test]
+fn the_head_of_a_split_take_finds_only_the_hits_it_plays() {
+    // ⛔⛔ Review of 2026-09-25 (item 7): the scan read from the clip's start to
+    // the end of the FILE, so the HEAD of a split answered with the tail's hits
+    // too — markers past its own end — and a short clip over a long take read
+    // up to ten minutes it does not play.
+    let (mut project, clip) =
+        session_with("split-head", &|path| write_hits(path, 4, RATE as usize));
+    let Some(split) = ops::split_clip(&project, clip, 960) else {
+        panic!("the split was refused");
+    };
+    commit(&mut project, split, 3);
+    // ⚠ The left half keeps the original id and plays the file's first half
+    // second: 24 000 frames, two of the four hits.
+    let played = u64::from(RATE) / 2;
+    let found = match transients(&project, &clip.to_string()) {
+        Ok(found) => found,
+        Err(error) => panic!("the scan refused: {error}"),
+    };
+    assert!(!found.is_empty(), "the head found no hits at all");
+    assert!(
+        found.iter().all(|frame| *frame < played),
+        "⛔ the head of the split found hits past its own end — it scanned the tail's: {found:?}"
+    );
+}
+
 #[test]
 fn a_take_with_no_hits_in_it_answers_with_none() {
     // ⚠ The other half: a detector that found hits in silence would put

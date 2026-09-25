@@ -119,6 +119,13 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     low-latency backend: `IAudioClient3`, an
                               #     event handle crossing to a render thread,
                               #     and `GetBuffer`/`ReleaseBuffer`.
+                              #   • `crates/wavelyne-audio/src/denormal.rs` —
+                              #     flush-to-zero and denormals-are-zero on the
+                              #     threads that render (CRD20): one read and one
+                              #     write of MXCSR (x86) or FPCR (aarch64), and
+                              #     nothing else. Rust has no safe way to reach
+                              #     either register. Approved by the owner as a
+                              #     new site, 2026-09-24.
                               #   • `crates/wavelyne-host/src/hostwindow.rs` — the
                               #     sandbox's own window and its message pump,
                               #     so a plugin's editor has somewhere to draw

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `npm run ci:local` — the sixteen gates, in CI's own environment.
+ * `npm run ci:local` — the gates, in CI's own environment.
  *
  * ⛔ **This is not "the tests I wrote pass".** It is every gate this project
  * relies on, run the way CI runs them, with `CI=true` set so the tools take
@@ -23,17 +23,19 @@
  * is for.
  *
  * Flags:
- *   `--slow`   also run `cargo deny` (minutes, and it wants the network)
+ *   `--slow`   also run the slow gates — `cargo deny` (minutes, and it wants the
+ *              network) and `parity` (the WASM/native numeric probe)
  *   `--only=`  comma-separated gate ids — how CI selects a job's share
  *   `--list`   print the gate ids and exit
  */
 
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { PLAYWRIGHT_JSON, flakyFrom, selectGates } from './lib/ci-plan.mjs';
+import { ROOT } from './lib/files.mjs';
+import { launch } from './lib/spawn.mjs';
+import { readVersions } from './lib/version.mjs';
 
 const argv = process.argv.slice(2);
 const RUN_SLOW = argv.includes('--slow');
@@ -63,7 +65,7 @@ const ENVIRONMENT = { ...process.env, CI: 'true', FORCE_COLOR: '1' };
  * shipping as mojibake inside the installer, passed CI green.
  *
  * ⛔ **An exclusion needs a REASON, which is why this is a map and not a
- * list.** `scripts/ciCoversEveryGate.test.mjs` requires every gate id here to be
+ * list.** `scripts/cicoverage.test.mjs` requires every gate id here to be
  * either selected by some `--only=` in `ci.yml` or named below — so the next one
  * left out is a red test rather than a green job.
  *
@@ -88,12 +90,11 @@ export const NOT_ON_CI = {
 };
 
 /**
-
- * ⚠ **Sixteen from Phase 6**: the plugin-host conformance harness joined, and
- * it is the only gate that drives a shipped BINARY rather than a library.
- *
  * The set. Order is deliberate: cheapest and most likely to fail first, so
  * a broken tree reports in seconds rather than after the e2e suite.
+ *
+ * ⚠ **The plugin-host conformance harness joined in Phase 6**, and it is the
+ * only gate that drives a shipped BINARY rather than a library.
  */
 const GATES = [
   // ⛔⛔ **FIRST, BECAUSE NOTHING IN `src-tauri` COMPILES WITHOUT IT.**
@@ -215,6 +216,12 @@ const GATES = [
     // renders, without making a second copy of a legal document.
   },
   { id: 'build', title: 'Front-end build', command: 'npm', args: ['run', '--silent', 'build'] },
+  // ⛔⛔ **`needs: ['build']` ON EVERY PLAYWRIGHT GATE — CRH11, 2026-09-24.**
+  // ▶ Playwright serves the BUILT front end, so `--only=e2e` on its own tested
+  // whatever `dist/` was on disk: the bundle from before the change being
+  // checked. A selection now gets `build` added in front, and says so.
+  // ⚠ `playwright: true` is what makes the runner read the JSON reporter's
+  // flaky count afterwards — CRH12.
   {
     id: 'e2e',
     title: 'Playwright e2e',
@@ -223,12 +230,16 @@ const GATES = [
     // spec was invisible to CI — green, and never run. See the comment on
     // `projects` in `playwright.config.ts`.
     args: ['playwright', 'test', '--project=e2e'],
+    needs: ['build'],
+    playwright: true,
   },
   {
     id: 'sweep',
     title: '18 locales × 2 themes',
     command: 'npx',
     args: ['playwright', 'test', '--project=sweep'],
+    needs: ['build'],
+    playwright: true,
   },
   {
     // ⛔⛔ **THE PUBLIC SITE — TASK-130 … TASK-132A.**
@@ -250,15 +261,19 @@ const GATES = [
     // is worse than no screenshot, and it is exactly what happens without this
     // gate."*
     //
-    // ⛔ `DOCS_SHOTS=check` is load-bearing. Without it the same command
-    // **rewrites** `docs/img/`, so the gate would pass by overwriting the thing
-    // it was meant to compare — and `ci:local` would mutate the working tree,
-    // which this repository has been bitten by once already.
+    // ⛔ `DOCS_SHOTS=check`, said out loud although it is now the default. It
+    // was load-bearing when write was the default (until 2026-09-24, CRH10):
+    // without it the same command **rewrote** `docs/img/`, so the gate would
+    // have passed by overwriting the thing it was meant to compare. ⚠ Kept
+    // explicit so that a future change of default cannot quietly turn this gate
+    // into a writer — `docsShotsMode` refuses anything but `check`/`write`.
     id: 'docs-shots',
     title: 'Documentation screenshots still match',
     command: 'npx',
     args: ['playwright', 'test', '--project=docs-shots'],
     env: { DOCS_SHOTS: 'check' },
+    needs: ['build'],
+    playwright: true,
   },
   {
     id: 'conformance',
@@ -326,47 +341,47 @@ if (ONLY !== undefined) {
 if (argv.includes('--list')) {
   for (const gate of GATES) {
     process.stdout.write(
-      `${gate.id.padEnd(14)} ${gate.title}${gate.slow === true ? '  (--slow)' : ''}\n`,
+      `${gate.id.padEnd(14)} ${gate.title}${gate.slow === true ? '  (--slow)' : ''}` +
+        `${gate.needs === undefined ? '' : `  (needs ${gate.needs.join(', ')})`}\n`,
     );
   }
   process.exit(0);
 }
 
 /**
- * Running a gate, on three operating systems, without either of the two traps.
- *
- * ⚠ **Trap one: `npm` and `npx` are `.cmd` shims on Windows**, and since the
- * CVE-2024-27980 fix Node refuses to spawn a `.bat` or `.cmd` at all without a
- * shell. Naming the extension does not help — it still will not run.
- *
- * ⚠ **Trap two: `shell: true` *with an args array* concatenates the arguments
- * unescaped** (Node deprecated it as DEP0190 for exactly that reason), so
- * `['--', '-D', 'warnings']` arrives as `-- -D warnings` and clippy reads
- * `warnings` as a separate argument. A gate that silently stops enforcing
- * anything is worse than one that fails.
- *
- * So: real executables (`cargo`, `node`) run with **no shell** and a real
- * argument array. Only the Windows shims go through a shell, and then as a
- * single string this function quotes itself.
+ * ⛔⛔ **A SELECTION RUNS WHAT ITS GATES NEED — CRH11.** `--only=e2e` used to
+ * run Playwright over whatever `dist/` was on disk. `selectGates` adds the
+ * prerequisite in `GATES` order, and the line below says so, so nobody reads a
+ * build in the table and wonders who asked for it.
  */
-const NODE_SHIMS = new Set(['npm', 'npx', 'yarn', 'pnpm']);
-const needsShell = (command) => process.platform === 'win32' && NODE_SHIMS.has(command);
-
-const quote = (argument) =>
-  /[\s"'&|<>^]/.test(argument) ? `"${argument.replace(/"/g, '\\"')}"` : argument;
-
-function launch(command, args, options) {
-  if (!needsShell(command)) return spawnSync(command, args, options);
-  return spawnSync([command, ...args].map(quote).join(' '), { ...options, shell: true });
+let plan;
+try {
+  plan = selectGates(GATES, ONLY);
+} catch (error) {
+  process.stderr.write(
+    `\n${error instanceof Error ? error.message : String(error)}\nNo gate ran.\n`,
+  );
+  process.exit(1);
 }
+for (const { id, for: dependents } of plan.added) {
+  process.stdout.write(
+    `▶ --only did not name ${id}; running it first, because ${dependents.join(', ')} ` +
+      `${dependents.length === 1 ? 'tests' : 'test'} its output — without it they would ` +
+      'check a stale build.\n',
+  );
+}
+
+// ⚠ Every gate is started through `launch` from `scripts/lib/spawn.mjs`, which
+// carries the two Windows traps it exists to avoid — `.cmd` shims that need a
+// shell, and DEP0190's unescaped `shell: true` + args array.
 
 /**
  * Is the executable on PATH? A missing tool is reported, never silently skipped.
  *
- * ⚠ Memoised by command name. Seventeen gates share four executables, and eight
- * of them are `npm`/`npx`, which go through a shell on Windows at ~300 ms a
- * spawn — 2.8 s of the runner's 2.9 s of overhead was asking the same four
- * questions fourteen times.
+ * ⚠ Memoised by command name. Every gate runs one of four executables, and the
+ * `npm`/`npx` ones go through a shell on Windows at ~300 ms a spawn — 2.8 s of
+ * the runner's 2.9 s of overhead was asking the same four questions once per
+ * gate.
  */
 const availability = new Map();
 function isAvailable(command) {
@@ -385,14 +400,15 @@ function isAvailable(command) {
  * release bug, and step 2 of THE END-TO-END RELEASE BUILD exists to catch it at
  * the worst possible moment. This catches it at the edit.
  *
- * ⚠ It is a pre-flight rather than a sixteenth gate: a tree whose own manifests
+ * ⚠ It is a pre-flight rather than one more gate: a tree whose own manifests
  * disagree about what it is should not get as far as running tests.
+ *
+ * ⚠ Both versions come from `readVersions` in `scripts/lib/version.mjs` — the
+ * reader `check-version.mjs` and `release-upload.mjs` use — so the edit-time
+ * check and the release-time one cannot disagree about what `Cargo.toml` says.
  */
 function preflight() {
-  const cargo = /^version = "([^"]+)"$/m.exec(
-    readFileSync(join(ROOT, 'Cargo.toml'), 'utf8').split('[workspace.package]')[1] ?? '',
-  )?.[1];
-  const npm = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  const { cargo, npm } = readVersions(ROOT);
   const tauri = JSON.parse(
     readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'),
   ).version;
@@ -424,8 +440,7 @@ if (versionProblems.length > 0) {
 const results = [];
 const startedAll = process.hrtime.bigint();
 
-for (const gate of GATES) {
-  if (ONLY !== undefined && !ONLY.includes(gate.id)) continue;
+for (const gate of plan.selected) {
   if (gate.slow === true && !RUN_SLOW && ONLY === undefined) {
     results.push({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
     continue;
@@ -439,6 +454,11 @@ for (const gate of GATES) {
   }
 
   process.stdout.write(`\n▶ ${gate.title}\n`);
+  // ⚠ A report left by an earlier run must never be read as this one's.
+  // Playwright empties `test-results/` when it starts, but not if it dies
+  // before starting — so the file is removed here, first.
+  const report = join(ROOT, PLAYWRIGHT_JSON);
+  if (gate.playwright === true) rmSync(report, { force: true });
   const started = process.hrtime.bigint();
   const run = launch(gate.command, gate.args, {
     cwd: ROOT,
@@ -451,11 +471,26 @@ for (const gate of GATES) {
     stdio: 'inherit',
   });
   const seconds = Number(process.hrtime.bigint() - started) / 1e9;
+  // ⛔⛔ **WHAT A GREEN PLAYWRIGHT RUN WAS HIDING — CRH12.** Under `CI` a test
+  // that fails and passes its retry counts as passed. `flakyFrom` answers
+  // `undefined`, never 0, when the report is missing — and that is said too.
+  const flaky =
+    gate.playwright === true
+      ? flakyFrom(existsSync(report) ? readFileSync(report, 'utf8') : undefined)
+      : undefined;
+  const notes = [
+    ...(run.status === 0 ? [] : [`exit ${run.status ?? 'signal'}`]),
+    ...(gate.playwright === true && flaky === undefined
+      ? [`flaky count unknown — no ${PLAYWRIGHT_JSON}`]
+      : []),
+    ...(flaky !== undefined && flaky > 0 ? [`(${flaky} flaky)`] : []),
+  ];
   results.push({
     ...gate,
     state: run.status === 0 ? 'passed' : 'failed',
     seconds,
-    ...(run.status === 0 ? {} : { note: `exit ${run.status ?? 'signal'}` }),
+    ...(gate.playwright === true ? { flaky } : {}),
+    ...(notes.length === 0 ? {} : { note: notes.join('  ') }),
   });
 }
 
@@ -488,11 +523,37 @@ process.stdout.write(
 );
 
 if (!RUN_SLOW && ONLY === undefined) {
-  process.stdout.write('\u26a0 cargo deny did not run. Before a phase gate: --slow\n');
+  process.stdout.write('\u26a0 cargo deny and parity did not run. Before a phase gate: --slow\n');
+}
+
+/**
+ * ⛔ **Printed under the verdict, whichever verdict it is.** A flaky test is
+ * not a failure and must not be allowed to read as nothing: the handoff's first
+ * method lesson is *"a green total can hide a flaky test"*.
+ */
+function flakyLines() {
+  const playwright = results.filter((r) => r.playwright === true && r.state !== 'skipped');
+  const flaky = playwright.filter((r) => typeof r.flaky === 'number' && r.flaky > 0);
+  const unknown = playwright.filter((r) => r.flaky === undefined);
+  const count = flaky.reduce((sum, r) => sum + r.flaky, 0);
+  if (count > 0) {
+    process.stdout.write(
+      `⚠ ${count} flaky — ${flaky.map((r) => `${r.id}: ${r.flaky}`).join(', ')}. They ` +
+        'passed only on their retry. Open playwright-report/ and fix them before trusting ' +
+        'this total.\n',
+    );
+  }
+  if (unknown.length > 0) {
+    process.stdout.write(
+      `⚠ the flaky count for ${unknown.map((r) => r.id).join(', ')} is UNKNOWN — ` +
+        `${PLAYWRIGHT_JSON} was not written. "None" was not measured.\n`,
+    );
+  }
 }
 
 if (failed.length > 0) {
   process.stdout.write(`\n⛔ ${failed.map((f) => f.id).join(', ')} — the tree is not green.\n`);
+  flakyLines();
   process.exit(1);
 }
 
@@ -501,3 +562,4 @@ process.stdout.write(
     '⚠ That is step 7, not step 11. A green local runner over an unpushed tree is\n' +
     '   not a closed phase — real GitHub CI on all three operating systems is.\n',
 );
+flakyLines();

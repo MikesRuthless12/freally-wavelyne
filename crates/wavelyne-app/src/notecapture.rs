@@ -19,8 +19,8 @@ use wavelyne_audio::capture::CapturedNote;
 use wavelyne_audio::midi::Message;
 use wavelyne_audio::transport::SUBTICKS_PER_TICK;
 use wavelyne_project::clip::{Clip, ClipContent};
-use wavelyne_project::id::{AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
-use wavelyne_project::ops::Gesture;
+use wavelyne_project::id::{AuthorId, ClipId, MidiSourceId, TrackId};
+use wavelyne_project::ops::{self, Gesture};
 use wavelyne_project::source::{MidiSource, Note};
 
 /// ⛔ **The shortest note a take can produce**, in ticks.
@@ -110,28 +110,23 @@ pub fn notes_from(
                 // ⛔ **A retrigger closes the first.** See the note above.
                 close(&mut sounding, &mut out, note, at, 0);
                 sounding.push((note, at, velocity, out.len()));
-                out.push(Note {
-                    id: NoteId::new(),
-                    start_tick: at,
+                // ⛔ **A note a producer just PLAYED sounds every time**, at the
+                // velocity their hands chose — `ops::note`'s defaults. B5-2 and
+                // B5-3 are things they add to it afterwards, never something a
+                // recorder invents on their behalf.
+                out.push(ops::note(
+                    author,
+                    at,
                     // ⚠ Filled in when the note-off arrives, or by the held
                     // sweep below.
-                    length_ticks: HELD,
-                    pitch: note,
+                    HELD,
+                    note,
                     // ⛔ **Never zero.** A velocity of zero is a note-off in
                     // MIDI, and `Note` says so: a take that recorded one would
                     // be a note that could not be heard and could not be
                     // explained.
-                    velocity: velocity.max(1),
-                    release_velocity: 64,
-                    channel: 0,
-                    // ⛔ **A note a producer just PLAYED sounds every time**, at
-                    // the velocity their hands chose. B5-2 and B5-3 are things
-                    // they add to it afterwards, never something a recorder
-                    // invents on their behalf.
-                    chance: wavelyne_project::source::FULL_CHANCE,
-                    velocity_deviation: 0,
-                    author,
-                });
+                    velocity.max(1),
+                ));
             }
             Message::NoteOff { note, velocity } => {
                 close(&mut sounding, &mut out, note, at, velocity);

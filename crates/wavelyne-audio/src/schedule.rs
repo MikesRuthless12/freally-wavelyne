@@ -79,9 +79,44 @@
 #![allow(unsafe_code)]
 
 use std::sync::atomic::{AtomicPtr, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use crate::graph::RenderPlan;
+
+/// ⛔⛔ **WHAT A PAYLOAD DOES AT THE TWO MOMENTS IT CHANGES HANDS** — ST1.
+///
+/// ▶ **Why the protocol grew a hook.** A render plan used to be a thing the
+/// audio thread simply swapped for the next one, and so every stock device in
+/// it — every reverb tail, every held voice — died at every swap. The running
+/// devices must be MOVED into the plan that replaces them, and there are exactly
+/// two places that can be done safely:
+///
+/// - [`Self::before_publish`] — the scheduler thread, inside [`Scheduler::publish`],
+///   before the new payload is visible. It may allocate and free. It is handed a
+///   payload that was published and never taken, if there is one, which is the
+///   only way a device built for a plan nobody heard survives to the next.
+/// - [`Self::take_over`] — **the audio thread**, inside
+///   [`AudioSide::take_pending`], with the payload being replaced. ⛔ It must not
+///   allocate, free or lock: pointer moves only.
+///
+/// ⚠ Both default to nothing, which is right for the transport's timing maps.
+pub trait Handover: Send + Sized {
+    /// ⛔ What the scheduler remembers about the last payload it published,
+    /// kept under its own lock, off the audio thread.
+    type Memory: Default + Send;
+
+    /// The scheduler thread, before `self` is posted. `displaced` was posted
+    /// earlier and never taken.
+    fn before_publish(&mut self, _displaced: Option<&mut Self>, _memory: &mut Self::Memory) {}
+
+    /// ⛔ **The audio thread**, as `self` replaces `old`. Allocates nothing.
+    fn take_over(&mut self, _old: &mut Self) {}
+}
+
+/// ⚠ The transport's maps are swapped whole by the engine; nothing is carried.
+impl Handover for crate::transport::Timing {
+    type Memory = ();
+}
 
 /// The two slots, shared between the two halves.
 #[derive(Debug)]
@@ -105,9 +140,13 @@ struct Slots<T> {
 }
 
 /// The scheduler's half. ⛔ Never touched from the audio thread.
+///
+/// ⚠ `memory` is a `Mutex` and that is allowed here and only here: nothing on
+/// the audio thread can reach a `Scheduler`.
 #[derive(Debug)]
-pub struct Scheduler<T> {
+pub struct Scheduler<T: Handover> {
     slots: Arc<Slots<T>>,
+    memory: Mutex<T::Memory>,
 }
 
 /// The audio thread's half. ⛔ Never touched from anywhere else.
@@ -132,7 +171,7 @@ pub struct AudioSide<T> {
 /// right that no input can reach it today and right that it costs nothing to
 /// close permanently.
 #[must_use]
-pub fn channel<T: Send>() -> (Scheduler<T>, AudioSide<T>) {
+pub fn channel<T: Handover>() -> (Scheduler<T>, AudioSide<T>) {
     let slots = Arc::new(Slots {
         incoming: AtomicPtr::new(std::ptr::null_mut()),
         outgoing: AtomicPtr::new(std::ptr::null_mut()),
@@ -142,6 +181,7 @@ pub fn channel<T: Send>() -> (Scheduler<T>, AudioSide<T>) {
     (
         Scheduler {
             slots: Arc::clone(&slots),
+            memory: Mutex::new(T::Memory::default()),
         },
         AudioSide {
             slots,
@@ -150,7 +190,7 @@ pub fn channel<T: Send>() -> (Scheduler<T>, AudioSide<T>) {
     )
 }
 
-impl<T> Scheduler<T> {
+impl<T: Handover> Scheduler<T> {
     /// Posts a plan for the audio thread to pick up at its next block.
     ///
     /// ⚠ **It replaces anything the audio thread has not taken yet**, and frees
@@ -158,17 +198,41 @@ impl<T> Scheduler<T> {
     /// dragging a fader that rebuilds the graph — and queueing them would mean
     /// the audio thread walking through a backlog of plans nobody wants any more.
     /// The newest plan is the only correct one.
-    pub fn publish(&self, plan: Box<T>) {
+    ///
+    /// ⛔⛔ **The untaken plan is taken back FIRST, and handed to the new one
+    /// before it is freed** — ST1. It may own devices built for it that the new
+    /// plan expects to inherit; freeing it before [`Handover::before_publish`]
+    /// ran would reset them. ⚠ Between the two swaps `incoming` is null, which
+    /// the audio thread reads as "nothing new" — never as a half-made plan.
+    pub fn publish(&self, mut plan: Box<T>) {
+        // ⛔ Safe for the reason `collect` is: `swap` handed this pointer to
+        // exactly one caller, and a plan still in `incoming` was never seen by
+        // the audio thread, which only ever *takes* from it.
+        let displaced = self
+            .slots
+            .incoming
+            .swap(std::ptr::null_mut(), Ordering::AcqRel);
+        let mut displaced = (!displaced.is_null()).then(|| unsafe { Box::from_raw(displaced) });
+        {
+            // ⚠ A poisoned lock is a scheduler that panicked mid-publish; the
+            // memory is still the best description there is.
+            let mut memory = self
+                .memory
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            plan.before_publish(displaced.as_deref_mut(), &mut memory);
+        }
         let raw = Box::into_raw(plan);
         // `Release`: everything written into the plan must be visible to the
         // thread that acquires this pointer.
-        let displaced = self.slots.incoming.swap(raw, Ordering::Release);
-        if !displaced.is_null() {
-            // ⛔ Safe because `swap` handed this pointer to exactly one caller —
-            // us — and the audio thread only ever *takes* from `incoming`. A
-            // plan that was still sitting there was never seen by it.
-            drop(unsafe { Box::from_raw(displaced) });
+        let previous = self.slots.incoming.swap(raw, Ordering::Release);
+        if !previous.is_null() {
+            // ⚠ Unreachable with one scheduler — this is the only writer — but
+            // a second publisher would otherwise leak rather than free.
+            drop(unsafe { Box::from_raw(previous) });
         }
+        // ⛔ Freed HERE, on this thread, with whatever nobody inherited.
+        drop(displaced);
     }
 
     /// Frees any plan the audio thread has finished with.
@@ -217,7 +281,7 @@ impl<T> Scheduler<T> {
     }
 }
 
-impl<T> Drop for Scheduler<T> {
+impl<T: Handover> Drop for Scheduler<T> {
     /// ⚠ Frees whatever is still in either slot.
     ///
     /// ⛔ Without this, shutting down with a plan in flight leaks it — which a
@@ -235,7 +299,7 @@ impl<T> Drop for Scheduler<T> {
     }
 }
 
-impl<T> AudioSide<T> {
+impl<T: Handover> AudioSide<T> {
     /// Picks up a new plan if one is waiting. ⛔ **Allocates nothing.**
     ///
     /// Call this once at the top of every block, before rendering. Returns
@@ -269,7 +333,14 @@ impl<T> AudioSide<T> {
         // ⛔ Safe: `swap` handed this to exactly one caller, and the scheduler
         // never reads `incoming` back except to displace an untaken plan — which
         // it can no longer do, because the slot is null now.
-        let plan = unsafe { Box::from_raw(raw) };
+        let mut plan = unsafe { Box::from_raw(raw) };
+
+        // ⛔⛔ **THE RUNNING DEVICES MOVE INTO THE NEW PLAN HERE** — ST1. Pointer
+        // moves between two plans this thread owns; see `Handover::take_over`.
+        // Without it every stock device in the session was reset at every swap.
+        if let Some(old) = self.current.as_deref_mut() {
+            plan.take_over(old);
+        }
 
         if let Some(old) = self.current.replace(plan) {
             // ⛔ **`into_raw`, not `drop`.** This is the line that keeps the
@@ -294,6 +365,35 @@ impl<T> AudioSide<T> {
     #[must_use]
     pub fn current(&mut self) -> Option<&mut T> {
         self.current.as_deref_mut()
+    }
+}
+
+impl Scheduler<RenderPlan> {
+    /// ⛔⛔ **What the next plan may carry** — ST1. A snapshot of the last
+    /// published plan's devices, for `Mixer::to_graph_carrying`.
+    ///
+    /// ⚠ **Build and publish under ONE hold of whatever lock guards this
+    /// scheduler** (the seam's `Audio::scheduler`), so no other plan is published
+    /// between the snapshot and the plan built from it. It is not a correctness
+    /// requirement — `publish` resolves every carried device against what is
+    /// really there and a device it cannot find is rebuilt on the next plan —
+    /// but it is the difference between carrying and a one-plan gap.
+    #[must_use]
+    pub fn carry(&self) -> crate::rack::Carry {
+        self.memory
+            .lock()
+            .map(|memory| memory.clone())
+            .unwrap_or_default()
+    }
+
+    /// ⛔ **Does the playing plan need one more build?** See
+    /// [`crate::rack::Carry::latency_moved`]. Off the audio thread; the seam
+    /// polls it.
+    #[must_use]
+    pub fn latency_moved(&self) -> bool {
+        self.memory
+            .lock()
+            .is_ok_and(|memory| memory.latency_moved())
     }
 }
 

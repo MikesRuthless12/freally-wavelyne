@@ -112,8 +112,21 @@ const starting = new Set<MediaSlot>();
  * ⚠ A slot awaiting `getUserMedia` is in [`starting`], not in `live`, so
  * `closeCapture` cannot stop it by iterating what is open. ▶ This is how a
  * capture that resolves *after* the room closed learns not to become live.
+ *
+ * ⛔⛔ **ONE PER SLOT** — CRS3, a privacy defect, 2026-09-24. It was one number
+ * for all three, so turning the CAMERA off while the MICROPHONE was opening made
+ * the microphone's start believe it had been stopped: it returned without
+ * marking the slot on and without taking its stream back out of `live`. The mic
+ * stayed open and on the wire under a panel that said it was off, and pressing
+ * it again opened a second stream nothing could stop. ⚠ [[stopCapture]] bumps
+ * its own slot; [[closeCapture]] bumps all three.
  */
-let generation = 0;
+const generation: Record<MediaSlot, number> = { voice: 0, camera: 0, screen: 0 };
+
+/** ⚠ Every slot's era moves — the room ended, so every start in flight lost. */
+function bumpAll(): void {
+  for (const slot of ['voice', 'camera', 'screen'] as const) generation[slot] += 1;
+}
 
 /**
  * ⛔⛔ **THE ONLY WRITER OF WAVELYNE'S CONSENT, AND IT IS DERIVED.**
@@ -209,7 +222,7 @@ export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<
   // stream resolved left the hardware light on **outside any room, with no
   // control in the interface that could turn it off** — the panel is only
   // mounted inside a room.
-  const era = generation;
+  const era = generation[slot];
   let stream: MediaStream | null = null;
   try {
     useCapture.setState((state) => ({ problem: { ...state.problem, [slot]: null } }));
@@ -239,7 +252,7 @@ export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<
     // ⚠ **Everything from here can throw**, and an orphaned stream is a light
     // that stays on — so the `catch` below stops the tracks rather than letting
     // the reference go.
-    if (era !== generation) return;
+    if (era !== generation[slot]) return;
     live.set(slot, stream);
 
     if (slot === 'voice') openMicExtras(stream, track);
@@ -258,19 +271,42 @@ export async function startCapture(slot: MediaSlot, deviceId?: string): Promise<
     // ⛔ **Re-checked after the awaits.** The producer may have pressed stop, or
     // left the room, while this was in flight — and marking the slot on then
     // would leave the panel saying it is sending with nothing in `live`.
-    if (era !== generation || !live.has(slot)) return;
+    if (era !== generation[slot] || live.get(slot) !== stream) return;
     mark(slot, true, null);
     stream = null;
   } catch (problem) {
     mark(slot, false, problemFor(problem));
   } finally {
     starting.delete(slot);
-    // ⚠ Anything still held here never became live: stop it, or its light stays
-    // on for the session.
-    if (stream !== null && live.get(slot) !== stream) {
+    // ⛔ **Anything still held here never became ON, so ALL of it goes** —
+    // CRS3. It used to stop the tracks only when the stream was NOT in `live`,
+    // so a start that had already put it there and then lost its race — or
+    // threw — left it open, on the wire, under a slot shown as off.
+    if (stream !== null) {
+      if (live.get(slot) === stream) await dropLive(slot);
       for (const track of stream.getTracks()) track.stop();
     }
     await tellRust();
+  }
+}
+
+/**
+ * ⛔ **Takes a slot's stream out of `live` completely** — its tracks stopped
+ * (the light out) FIRST, then the mic's extras, then the links told.
+ *
+ * ⚠ For a start that lost its race after it had gone live, which no
+ * [[stopCapture]] will ever come for: the panel never showed it on.
+ */
+async function dropLive(slot: MediaSlot): Promise<void> {
+  const stream = live.get(slot);
+  live.delete(slot);
+  for (const track of stream?.getTracks() ?? []) track.stop();
+  if (slot === 'voice') releaseMic();
+  try {
+    await place(liveHalves(), slot, null, capsFor(slot));
+  } catch {
+    // ⚠ A link that cannot take the track down is a link on its way out; the
+    // track is already stopped, which is what sends nothing.
   }
 }
 
@@ -296,7 +332,8 @@ async function narrowCamera(track: MediaStreamTrack): Promise<void> {
 
 /** ⛔ Close a slot, stop its tracks — which is what turns the light out. */
 export async function stopCapture(slot: MediaSlot): Promise<void> {
-  generation += 1;
+  // ⛔ **This slot's era only** — CRS3. See `generation`.
+  generation[slot] += 1;
   await place(liveHalves(), slot, null, capsFor(slot));
   if (slot === 'voice') releaseMic();
   for (const track of live.get(slot)?.getTracks() ?? []) track.stop();
@@ -328,8 +365,9 @@ function releaseMic(): void {
  * which is what stops `wanted` being left true in Rust with nothing open.
  */
 export async function closeCapture(): Promise<void> {
-  // ⛔ **First**, so anything still awaiting `getUserMedia` never becomes live.
-  generation += 1;
+  // ⛔ **First**, so anything still awaiting `getUserMedia` never becomes live
+  // — in every slot, not just the ones open now.
+  bumpAll();
   for (const slot of [...live.keys()]) await stopCapture(slot);
   // ⚠ **The producer's own choices survive the room.** Only what is *capturing*
   // is reset — the noise gate and push-to-talk are settings they chose, and
@@ -411,7 +449,7 @@ export function gateIsOpen(): boolean {
 
 /** ⚠ For tests: forget everything without touching a device that is not there. */
 export function resetCaptureForTest(): void {
-  generation += 1;
+  bumpAll();
   meter?.stop();
   meter = null;
   context = null;

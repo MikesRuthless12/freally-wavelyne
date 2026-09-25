@@ -29,7 +29,7 @@
  * environment into a log this script had captured is exactly how a key that is
  * "only local" stops being local.
  *
- * ## ⛔⛔ THE OVERLAY ALSO DROPS MSI, AND THAT IS NOT ARBITRARY
+ * ## ⛔⛔ A PRE-RELEASE BUILDS NO MSI, AND THAT IS NOT ARBITRARY
  *
  * ⚠ **`1.0.0-rc` cannot produce an MSI at all.** Tauri refuses it outright:
  * *"optional pre-release identifier in app version must be numeric-only and
@@ -42,15 +42,30 @@
  * repository for an installer at a version carrying a suffix: every MSI on disk
  * is `0.1.0`, `0.3.0`, `0.4.0` or `0.5.5`.
  *
- * ▶ So the overlay pins `targets` to `["nsis"]`. Owner's decision, 2026-09-19,
- * taken over renumbering the version: the scheme (`v1.0.0RC`, and `v2.0.0b` for
- * betas) is deliberate and documented, and **MSI returns by itself at `1.0.0`
- * final** when the suffix goes away. ⚠ **Do not "restore" MSI here** — it will
- * not fail visibly, it will delete the NSIS build along with itself.
+ * ▶ Owner's decision, 2026-09-19, taken over renumbering the version: the
+ * scheme (`v1.0.0RC`, and `v2.0.0b` for betas) is deliberate and documented,
+ * and **MSI returns at `1.0.0` final** when the suffix goes away.
  *
- * ⚠ **What that costs:** the MSI is the only artifact that carries both
- * sidecars **by name** — the NSIS payload is compressed, so a name search finds
- * nothing in it at all. That verification path is unavailable until final.
+ * ⛔⛔ **That promise was false until 2026-09-24 (CRH4).** The first fix pinned
+ * the overlay's `targets` to `["nsis"]` — for EVERY version — so the final would
+ * have shipped without its MSI and nothing would have said so. ▶ The choice is
+ * now `bundlesFor` in `scripts/lib/version.mjs`, from the version, passed as
+ * `--bundles` (which overrides the overlay's `targets`): NSIS alone while the
+ * version has a suffix, MSI and NSIS at a final. It is unit tested at
+ * `1.0.0-rc`, `1.0.0-rc.2`, `1.0.0-b` and `1.0.0`, and CI's `release` job asks
+ * the same function through `scripts/tauri-bundles.mjs`.
+ *
+ * ⚠ **What the pre-release costs:** the MSI is the only artifact that carries
+ * both sidecars **by name** — the NSIS payload is compressed, so a name search
+ * finds nothing in it at all. That verification path is unavailable until final.
+ *
+ * ## ⛔ THE ONE-SHOTS ARE BAKED HERE, AS CI BAKES THEM
+ *
+ * ▶ `assets/oneshots/` is gitignored and declared under `bundle.resources`, so
+ * `tauri build` packs **whatever is on disk** — and this script never
+ * reproduced it (CRH13). A release built here shipped the clips some earlier
+ * command happened to leave behind, stale or missing, which is the
+ * "a file some other command left behind" defect `ci.yml` bakes them to avoid.
  *
  * ⚠ **And `--config` rather than editing the committed file.** A script that
  * flipped `createUpdaterArtifacts` in `tauri.conf.json` and flipped it back
@@ -58,22 +73,27 @@
  * fail for a reason they could not possibly work out.
  */
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+import { ROOT } from './lib/files.mjs';
+import { launch } from './lib/spawn.mjs';
+import { bundlesFor, readVersions } from './lib/version.mjs';
 
 /**
  * ⛔ **Where the private half lives, and the only place it lives.**
  *
  * ⚠ Ignored by `.gitignore` twice over — `*.key` and `/packaging/secrets/` —
- * and `secrets_stay_local.test.mjs` fails if either rule is ever loosened.
+ * and `secrets-stay-local.test.mjs` fails if either rule is ever loosened.
  */
 export const KEY_PATH = join('packaging', 'secrets', 'wavelyne-updater.key');
 
-/** Its public half, which IS committed — it is baked into every installed copy. */
+/**
+ * Its public half. ⚠ **This FILE is gitignored with the private one** — see the
+ * `'absent'` case below. What is committed is the key itself, as
+ * `plugins.updater.pubkey` in `tauri.conf.json`, which is baked into every
+ * installed copy; this file is what that copy is checked against.
+ */
 export const PUB_PATH = join('packaging', 'secrets', 'wavelyne-updater.key.pub');
 
 /**
@@ -84,7 +104,7 @@ export const PUB_PATH = join('packaging', 'secrets', 'wavelyne-updater.key.pub')
  * and a producer reads that as *"there is no update"*.
  */
 function readKey() {
-  const path = join(root, KEY_PATH);
+  const path = join(ROOT, KEY_PATH);
   if (!existsSync(path)) {
     console.error(
       `\n⛔ The updater signing key is not at ${KEY_PATH}.\n\n` +
@@ -114,26 +134,27 @@ function readKey() {
  * a producer months later, with no way back.
  */
 function publicKeysAgree() {
-  const config = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const config = JSON.parse(readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
   const inConfig = String(config?.plugins?.updater?.pubkey ?? '').trim();
   // ⛔ **"The .pub is not here" and "the two disagree" are different answers.**
   // ▶ Found by `/code-review`: `packaging/secrets/` is gitignored, so on any
   // clone but the owner's this compared the config against `''` and printed a
   // mismatch — sending the reader hunting for a key conflict that does not
   // exist.
-  if (!existsSync(join(root, PUB_PATH))) return 'absent';
-  const onDisk = readFileSync(join(root, PUB_PATH), 'utf8').trim();
+  if (!existsSync(join(ROOT, PUB_PATH))) return 'absent';
+  const onDisk = readFileSync(join(ROOT, PUB_PATH), 'utf8').trim();
   return inConfig.length > 0 && inConfig === onDisk ? 'agree' : 'differ';
 }
 
 function run(command, args, env) {
   console.log(`\n▶ ${command} ${args.join(' ')}`);
-  const done = spawnSync(command, args, {
-    cwd: root,
+  // ⚠ `launch`, not `spawnSync` with `shell: true` and an args array — that is
+  // DEP0190's unescaped concatenation. See `scripts/lib/spawn.mjs`.
+  const done = launch(command, args, {
+    cwd: ROOT,
     // ⛔ Inherited, so nothing here ever holds the child's output in a buffer
     // this process could print. See the header.
     stdio: 'inherit',
-    shell: process.platform === 'win32',
     env,
   });
   if (done.status !== 0) {
@@ -170,6 +191,32 @@ if (agreement === 'differ') {
 
 console.log('✅ The public key in the config matches the key on disk.');
 
+// ⛔ **Which installers, decided BEFORE the compile** — a refusal here costs a
+// second; the same refusal from the bundler costs the whole release build. See
+// the header: NSIS alone while the version has a suffix, MSI back at a final.
+const { npm: version, cargo } = readVersions(ROOT);
+if (version === undefined || version !== cargo) {
+  console.error(
+    `\n⛔ package.json says ${String(version)} and Cargo.toml says ${String(cargo)}.\n` +
+      '   The installers would carry one of them and the manifest the other.\n',
+  );
+  process.exit(1);
+}
+let bundles;
+try {
+  bundles = bundlesFor({
+    version,
+    platform: process.platform,
+    configured:
+      JSON.parse(readFileSync(join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'))?.bundle
+        ?.targets ?? [],
+  });
+} catch (error) {
+  console.error(`\n${error instanceof Error ? error.message : String(error)}\n`);
+  process.exit(1);
+}
+console.log(`▶ ${version} on ${process.platform}: bundling ${bundles.join(', ')}`);
+
 const env = {
   ...process.env,
   TAURI_SIGNING_PRIVATE_KEY: key,
@@ -188,9 +235,26 @@ const env = {
 // needs it — that is Tauri's env-var signing contract — but `hostproc` does not,
 // and narrowing the surface the file header claims to narrow costs nothing.
 run('npm', ['run', '--silent', 'hostproc'], process.env);
+// ⛔ **The one-shots, reproduced — exactly the command `ci.yml` and `ci:local`'s
+// `oneshots` gate run.** `bundle.resources` packs whatever `assets/oneshots/`
+// holds, and it is gitignored, so without this the release carried clips some
+// earlier command left behind (CRH13). ⚠ Also without the key: a `cargo run`
+// has no use for it.
+run('cargo', ['run', '--release', '-p', 'wavelyne-dsp', '--bin', 'bake-oneshots'], process.env);
 run(
   'npm',
-  ['run', '--silent', 'tauri', '--', 'build', '--config', 'src-tauri/tauri.updater.conf.json'],
+  [
+    'run',
+    '--silent',
+    'tauri',
+    '--',
+    'build',
+    '--config',
+    'src-tauri/tauri.updater.conf.json',
+    // ⛔ Overrides the overlay's `targets` — see the header and `bundlesFor`.
+    '--bundles',
+    bundles.join(','),
+  ],
   env,
 );
 

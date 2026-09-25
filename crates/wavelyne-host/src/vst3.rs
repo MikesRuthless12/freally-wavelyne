@@ -83,8 +83,9 @@ use vst3::Steinberg::{
 use vst3::{Class, ComPtr, ComWrapper, Interface};
 
 use crate::device::{
-    Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError, Event,
-    ParamFlags, ParamId, ParamInfo, PluginFormat, ProcessBlock, MAX_BUS_CHANNELS, MAX_STATE_BYTES,
+    copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError,
+    Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
+    MAX_BUS_CHANNELS, MAX_STATE_BYTES,
 };
 
 /// ⛔ **A VST 3 enum constant, as the `int32` the VST 3 API takes.**
@@ -184,31 +185,63 @@ impl IHostApplicationTrait for HostApplication {
 /// on anything.** Without it a producer moves a knob in the plugin's window and
 /// the host never hears about it, so the value is lost on the next save.
 pub struct ComponentHandler {
-    /// Every `performEdit` since the last drain, newest last.
+    /// Every parameter the plugin's own window has moved since the last
+    /// block, with the newest value of each.
     ///
     /// ⚠ `RefCell` because COM hands `&self` and the plugin calls this from its
     /// own message loop — which, inside a sandbox, is this process's main
-    /// thread and the same one that drains it.
-    edits: RefCell<Vec<(ParamID, ParamValue)>>,
+    /// thread, the same one `process` runs on.
+    ///
+    /// ⛔⛔ **IT4 — THIS WAS A LIST NOTHING DRAINED.** Every `performEdit` was
+    /// pushed and stayed: it filled at 512 and then dropped every edit after
+    /// it, for as long as the plugin was loaded, and not one of them reached
+    /// the processor — so a knob turned in the plugin's own window moved the
+    /// knob and not the sound. ▶ `process` drains it into the block's
+    /// `inputParameterChanges` now (see [`feed_parameter_changes`]), and it
+    /// coalesces, so a sweep of one knob is one entry however long it is.
+    edits: RefCell<PendingParams>,
     /// ⛔ Set when the plugin asks to be restarted — a preset that changed the
-    /// parameter list, or a latency change.
+    /// parameter list, or a latency change. ⚠ Read by `honour_restart` at the
+    /// top of every block; it was read by nothing.
     restart: RefCell<i32>,
 }
 
 impl ComponentHandler {
-    /// A handler with nothing recorded yet.
+    /// A handler with nothing recorded yet. ⚠ The one allocation it makes.
     #[must_use]
     pub fn new() -> Self {
         Self {
-            edits: RefCell::new(Vec::new()),
+            edits: RefCell::new(PendingParams::with_capacity(
+                crate::device::MAX_BLOCK_EVENTS,
+            )),
             restart: RefCell::new(0),
         }
     }
 
-    /// Take every edit the plugin's own window has made.
+    /// Take every edit the plugin's own window has made, as a list.
+    ///
+    /// ⚠ **Allocates**, so it is for a caller off the render path.
+    /// `process` uses [`Self::drain_into`].
     #[must_use]
     pub fn drain(&self) -> Vec<(ParamID, ParamValue)> {
-        std::mem::take(&mut self.edits.borrow_mut())
+        let mut out = Vec::new();
+        self.drain_into(|id, value| out.push((id, value)));
+        out
+    }
+
+    /// ⛔ **Hand every pending edit to `each` and forget them — allocation
+    /// free**, keeping the reserved list for the next block.
+    pub fn drain_into(&self, mut each: impl FnMut(ParamID, ParamValue)) {
+        self.edits.borrow_mut().drain(|id, value| each(id.0, value));
+    }
+
+    /// ⛔ **[`Self::drain_into`], stopping where `each` could take no more and
+    /// KEEPING the rest for the next block** — H1, review item 10. See
+    /// [`PendingParams::drain_while`].
+    pub fn drain_while(&self, mut each: impl FnMut(ParamID, ParamValue) -> bool) {
+        self.edits
+            .borrow_mut()
+            .drain_while(|id, value| each(id.0, value));
     }
 
     /// Take and clear the restart flags the plugin has asked for.
@@ -237,12 +270,13 @@ impl IComponentHandlerTrait for ComponentHandler {
     }
 
     unsafe fn performEdit(&self, id: ParamID, value_normalized: ParamValue) -> tresult {
-        let mut edits = self.edits.borrow_mut();
-        // ⛔ Bounded. A plugin sweeping a knob between two drains must not be
-        // able to grow this without limit.
-        if edits.len() < crate::device::MAX_BLOCK_EVENTS {
-            edits.push((id, value_normalized));
-        }
+        // ⛔ Bounded AND coalescing — IT4. A plugin sweeping a knob between two
+        // blocks is one entry, and the newest value wins; only more than
+        // `MAX_BLOCK_EVENTS` DIFFERENT parameters in one block is dropped, and
+        // then it is counted.
+        self.edits
+            .borrow_mut()
+            .set(ParamId(id), value_normalized.clamp(0.0, 1.0));
         kResultOk
     }
 
@@ -395,10 +429,51 @@ impl IBStreamTrait for MemoryStream {
     }
 }
 
+/// ⛔ **How many different parameters one block's changes can carry** — the
+/// size of [`ParameterChanges`]'s pool, made once per device.
+///
+/// ⚠ A block rarely moves more than a handful. ⛔ A value from the editor or
+/// the host that finds the pool spent STAYS in its queue for the next block
+/// (`feed_parameter_changes`, H1 review item 10) — this comment used to promise
+/// that and nothing did it: the queue was cleared whatever `push` managed. A
+/// block's own automation past the pool is dropped for that block, because it
+/// belongs to that block's timeline.
+const PARAMETER_QUEUES: usize = 128;
+
+/// ⛔ **How many points one parameter can carry in one block.** A point past it
+/// replaces the last one, so the value the block ends on still arrives.
+const POINTS_PER_QUEUE: usize = 32;
+
 /// One parameter's points inside one block.
+///
+/// ⚠ The id is a `Cell` because the queue is **reused** for whichever
+/// parameter the next block moves — see [`ParameterChanges`].
 struct ParameterQueue {
-    id: ParamID,
+    id: std::cell::Cell<ParamID>,
     points: RefCell<Vec<(int32, ParamValue)>>,
+}
+
+impl ParameterQueue {
+    /// An empty queue whose points are reserved now, off the render path.
+    fn reserved() -> Self {
+        Self {
+            id: std::cell::Cell::new(0),
+            points: RefCell::new(Vec::with_capacity(POINTS_PER_QUEUE)),
+        }
+    }
+
+    /// ⛔ Add a point without ever growing the list: a full queue replaces its
+    /// last point, so the value the block ends on is the one that survives.
+    fn add(&self, sample_offset: int32, value: ParamValue) -> Option<usize> {
+        let mut points = self.points.borrow_mut();
+        if points.len() < points.capacity() {
+            points.push((sample_offset, value));
+            return Some(points.len() - 1);
+        }
+        let last = points.len().checked_sub(1)?;
+        points[last] = (sample_offset.max(points[last].0), value);
+        Some(last)
+    }
 }
 
 impl Class for ParameterQueue {
@@ -407,7 +482,7 @@ impl Class for ParameterQueue {
 
 impl IParamValueQueueTrait for ParameterQueue {
     unsafe fn getParameterId(&self) -> ParamID {
-        self.id
+        self.id.get()
     }
 
     unsafe fn getPointCount(&self) -> int32 {
@@ -441,81 +516,107 @@ impl IParamValueQueueTrait for ParameterQueue {
         value: ParamValue,
         index: *mut int32,
     ) -> tresult {
-        let mut points = self.points.borrow_mut();
-        if points.len() >= crate::device::MAX_BLOCK_EVENTS {
+        // ⛔ Never grown — see `ParameterQueue::add`. A plugin writing more
+        // points than the queue holds keeps its LAST one, which is the value
+        // the host's copy has to end on.
+        let Some(at) = self.add(sample_offset, value) else {
             return kResultFalse;
-        }
-        points.push((sample_offset, value));
+        };
         if !index.is_null() {
             // SAFETY: the caller's out-parameter.
-            unsafe { *index = i32::try_from(points.len() - 1).unwrap_or(0) };
+            unsafe { *index = i32::try_from(at).unwrap_or(0) };
         }
         kResultOk
     }
 }
 
 /// `IParameterChanges` — the whole block's automation.
+///
+/// ⛔⛔ **A POOL, MADE ONCE — IT4.** ▶ Every block used to make a fresh COM
+/// object per parameter it carried and drop the last block's, which is an
+/// allocation and a free per parameter per block on the thread that renders
+/// the plugin — and draining the editor's edits into it every block would
+/// have made that the steady state. ⚠ Now [`PARAMETER_QUEUES`] queues are
+/// made with the device, `clear` empties the ones in use without freeing
+/// them, and a block claims them in order.
 struct ParameterChanges {
-    /// ⛔ **The queues, and owning them is what keeps them alive.**
-    ///
-    /// ⚠ A `ComPtr` from `to_com_ptr` holds a reference count of its own, so
-    /// this vector *is* the ownership — keeping the `ComWrapper`s beside it as
-    /// well was belt over braces, and a second list to keep in step is a second
-    /// list to get wrong.
-    queues: RefCell<Vec<ComPtr<IParamValueQueue>>>,
+    /// ⛔ **The queues, and owning them is what keeps them alive** — the
+    /// wrappers for reaching their data, the pointers for handing out.
+    wrappers: Vec<ComWrapper<ParameterQueue>>,
+    pointers: Vec<ComPtr<IParamValueQueue>>,
+    /// How many of them this block has claimed.
+    used: std::cell::Cell<usize>,
 }
 
 impl ParameterChanges {
     fn new() -> Self {
+        let wrappers: Vec<ComWrapper<ParameterQueue>> = (0..PARAMETER_QUEUES)
+            .map(|_| ComWrapper::new(ParameterQueue::reserved()))
+            .collect();
+        let pointers = wrappers
+            .iter()
+            .filter_map(|wrapper| wrapper.to_com_ptr::<IParamValueQueue>())
+            .collect();
         Self {
-            queues: RefCell::new(Vec::new()),
+            wrappers,
+            pointers,
+            used: std::cell::Cell::new(0),
         }
     }
 
-    /// Add one point, making the parameter's queue if it is the first.
-    fn push(&self, id: ParamID, sample_offset: int32, value: ParamValue) {
+    /// The queue already carrying `id` this block, or a fresh one claimed from
+    /// the pool — `None` only when the pool is spent.
+    fn queue_for(&self, id: ParamID) -> Option<usize> {
+        let used = self.used.get();
+        if let Some(at) = self.wrappers[..used]
+            .iter()
+            .position(|queue| queue.id.get() == id)
         {
-            let queues = self.queues.borrow();
-            for queue in queues.iter() {
-                // SAFETY: a live `ComPtr` to an object this host made.
-                if unsafe { queue.getParameterId() } == id {
-                    // SAFETY: as above.
-                    unsafe { queue.addPoint(sample_offset, value, std::ptr::null_mut()) };
-                    return;
-                }
+            return Some(at);
+        }
+        if used >= self.pointers.len() {
+            return None;
+        }
+        let queue = &self.wrappers[used];
+        queue.id.set(id);
+        queue.points.borrow_mut().clear();
+        self.used.set(used + 1);
+        Some(used)
+    }
+
+    /// Add one point, claiming the parameter's queue if it is the first.
+    /// Answers whether the point was delivered — `false` when the pool is spent.
+    fn push(&self, id: ParamID, sample_offset: int32, value: ParamValue) -> bool {
+        match self.queue_for(id) {
+            Some(at) => self.wrappers[at].add(sample_offset, value).is_some(),
+            None => false,
+        }
+    }
+
+    /// ⛔ Forget everything, so the object can carry the next block — WITHOUT
+    /// freeing a queue or a point list.
+    fn clear(&self) {
+        for queue in &self.wrappers[..self.used.get()] {
+            queue.points.borrow_mut().clear();
+        }
+        self.used.set(0);
+    }
+
+    /// ⛔ The value each parameter ENDED the block on — allocation-free.
+    fn for_each_last(&self, mut each: impl FnMut(ParamID, ParamValue)) {
+        for queue in &self.wrappers[..self.used.get()] {
+            if let Some((_, value)) = queue.points.borrow().last() {
+                each(queue.id.get(), *value);
             }
         }
-        let wrapper = ComWrapper::new(ParameterQueue {
-            id,
-            points: RefCell::new(vec![(sample_offset, value)]),
-        });
-        if let Some(pointer) = wrapper.to_com_ptr::<IParamValueQueue>() {
-            self.queues.borrow_mut().push(pointer);
-        }
     }
 
-    /// Forget everything, so the object can carry the next block.
-    fn clear(&self) {
-        self.queues.borrow_mut().clear();
-    }
-
-    /// Every point the plugin wrote, as `(id, value)` pairs.
+    /// Every point the plugin wrote, as `(id, value)` pairs. ⚠ Allocates —
+    /// for a test; `process` uses [`Self::for_each_last`].
+    #[cfg(test)]
     fn collect(&self) -> Vec<(ParamID, ParamValue)> {
         let mut out = Vec::new();
-        for queue in self.queues.borrow().iter() {
-            // SAFETY: a live `ComPtr` to an object this host made.
-            let id = unsafe { queue.getParameterId() };
-            // SAFETY: as above.
-            let count = unsafe { queue.getPointCount() };
-            if count > 0 {
-                let mut offset = 0_i32;
-                let mut value = 0.0_f64;
-                // SAFETY: as above; both out-parameters are real locals.
-                if unsafe { queue.getPoint(count - 1, &mut offset, &mut value) } == kResultOk {
-                    out.push((id, value));
-                }
-            }
-        }
+        self.for_each_last(|id, value| out.push((id, value)));
         out
     }
 }
@@ -526,16 +627,18 @@ impl Class for ParameterChanges {
 
 impl IParameterChangesTrait for ParameterChanges {
     unsafe fn getParameterCount(&self) -> int32 {
-        i32::try_from(self.queues.borrow().len()).unwrap_or(i32::MAX)
+        i32::try_from(self.used.get()).unwrap_or(i32::MAX)
     }
 
     unsafe fn getParameterData(&self, index: int32) -> *mut IParamValueQueue {
-        if index < 0 {
+        let Ok(index) = usize::try_from(index) else {
+            return std::ptr::null_mut();
+        };
+        if index >= self.used.get() {
             return std::ptr::null_mut();
         }
-        self.queues
-            .borrow()
-            .get(index as usize)
+        self.pointers
+            .get(index)
             .map_or(std::ptr::null_mut(), ComPtr::as_ptr)
     }
 
@@ -549,33 +652,133 @@ impl IParameterChangesTrait for ParameterChanges {
         }
         // SAFETY: checked non-null; the caller's in-parameter.
         let id = unsafe { *id };
-        {
-            let queues = self.queues.borrow();
-            for (position, queue) in queues.iter().enumerate() {
-                // SAFETY: a live `ComPtr` to an object this host made.
-                if unsafe { queue.getParameterId() } == id {
-                    if !index.is_null() {
-                        // SAFETY: the caller's out-parameter.
-                        unsafe { *index = i32::try_from(position).unwrap_or(0) };
-                    }
-                    return queue.as_ptr();
-                }
-            }
-        }
-        let wrapper = ComWrapper::new(ParameterQueue {
-            id,
-            points: RefCell::new(Vec::new()),
-        });
-        let Some(pointer) = wrapper.to_com_ptr::<IParamValueQueue>() else {
+        let Some(at) = self.queue_for(id) else {
             return std::ptr::null_mut();
         };
-        let raw = pointer.as_ptr();
-        self.queues.borrow_mut().push(pointer);
         if !index.is_null() {
             // SAFETY: the caller's out-parameter.
-            unsafe { *index = i32::try_from(self.queues.borrow().len() - 1).unwrap_or(0) };
+            unsafe { *index = i32::try_from(at).unwrap_or(0) };
         }
-        raw
+        self.pointers
+            .get(at)
+            .map_or(std::ptr::null_mut(), ComPtr::as_ptr)
+    }
+}
+
+/// ⛔⛔ **WHAT THE PROCESSOR HAS TO HEAR THIS BLOCK, BEFORE THE BLOCK'S OWN
+/// AUTOMATION** — IT4.
+///
+/// ▶ **Two sources, and neither reached the processor.** A knob turned in the
+/// plugin's own window arrives at the host through `performEdit` (the
+/// controller already knows; the PROCESSOR learns only from
+/// `inputParameterChanges`), and a value the host sets through `set_param`
+/// moved the controller's knob and nothing else. ⚠ Both go in at offset 0 —
+/// they happened between blocks — and the host's copy of the value follows
+/// them, so the card and the next save agree with what is sounding.
+///
+/// ⛔ **Allocation-free**: both queues keep their capacity and the changes come
+/// from a pool.
+fn feed_parameter_changes(
+    handler: &ComponentHandler,
+    pending: &mut PendingParams,
+    changes: &ParameterChanges,
+    values: &mut HashMap<ParamId, f64>,
+) {
+    // ⛔⛔ H1, review item 10: a value the pool cannot take this block STAYS
+    // queued and goes in the next one. ▶ `push` dropped everything past the
+    // pool's 128 without a word and `drain` cleared it anyway — a preset load
+    // moving 200 parameters left the card, the project and the sound
+    // disagreeing for good. ⚠ The host's copy follows only what was delivered.
+    handler.drain_while(|id, value| {
+        let delivered = changes.push(id, 0, value);
+        if delivered {
+            if let Some(held) = values.get_mut(&ParamId(id)) {
+                *held = value;
+            }
+        }
+        delivered
+    });
+    pending.drain_while(|id, value| {
+        let delivered = changes.push(id.0, 0, value);
+        if delivered {
+            if let Some(held) = values.get_mut(&id) {
+                *held = value;
+            }
+        }
+        delivered
+    });
+}
+
+/// ⛔ **What a `restartComponent` asks the host to do**, as two answers:
+/// restart the processing (a new latency, a new bus layout, a component that
+/// asked to be reloaded) and re-read every parameter from the controller.
+///
+/// ⚠ Its own function so it can be driven without a plugin.
+const fn restart_actions(flags: int32) -> (bool, bool) {
+    use vst3::Steinberg::Vst::RestartFlags_::{
+        kIoChanged, kLatencyChanged, kParamValuesChanged, kReloadComponent,
+    };
+    (
+        flags & (kLatencyChanged | kIoChanged | kReloadComponent) != 0,
+        flags & (kParamValuesChanged | kReloadComponent) != 0,
+    )
+}
+
+/// ⛔ **One `restartComponent` request, carried out** — the half of
+/// `Vst3Device::honour_restart` that needs no plugin, so a gate can drive it
+/// (H1, review item 11).
+///
+/// `act(reread, restart)` does the work: re-read the knobs, and — only for a
+/// device that is active — restart the processing.
+fn carry_out_restart(handler: &ComponentHandler, active: bool, act: impl FnOnce(bool, bool)) {
+    let flags = handler.take_restart();
+    if flags == 0 {
+        return;
+    }
+    let (restart, reread) = restart_actions(flags);
+    let restarting = restart && active;
+    act(reread, restarting);
+    if restarting {
+        // ⛔⛔ H1, review item 11: **what the plugin asked for WHILE it was
+        // being restarted, and the restart did, is already done.** Plenty of
+        // plugins call `restartComponent(kLatencyChanged)` from inside
+        // `setActive` or `setupProcessing` — the calls a restart makes — and the
+        // flag waiting at the top of the next block restarted it again, which
+        // raised it again: a plugin re-activated every block.
+        //
+        // ⛔⛔ **AND ONLY THAT** — final review B, item 12. ▶ This discarded
+        // EVERY flag raised during the restart. A preset change the plugin
+        // announced from `setActive` (`kParamValuesChanged`) never had its
+        // knobs re-read — the card and the project disagreed with the sound —
+        // and a bus change (`kIoChanged`) never had its layout read again,
+        // because the layout is read BEFORE the activation that raised it.
+        let during = handler.take_restart();
+        let kept = still_asked_after_a_restart(during);
+        if kept != 0 {
+            *handler.restart.borrow_mut() |= kept;
+        }
+    }
+}
+
+/// ⛔ **What a restart leaves undone of the flags a plugin raised DURING it** —
+/// final review B, item 12.
+///
+/// ⚠ A restart re-activates the plugin, and its latency is read live after
+/// that, so `kLatencyChanged` is satisfied. `kReloadComponent` is a restart AND
+/// a re-read (see [`restart_actions`]): its restart half is the one that just
+/// ran, so only its re-read is kept — keeping the whole flag would restart a
+/// plugin that raises it from `setActive` on every block. ⛔ Everything else —
+/// `kParamValuesChanged`, `kIoChanged`, and any flag this host does not act on
+/// — is kept for the next block.
+const fn still_asked_after_a_restart(during: int32) -> int32 {
+    use vst3::Steinberg::Vst::RestartFlags_::{
+        kLatencyChanged, kParamValuesChanged, kReloadComponent,
+    };
+    let kept = during & !(kLatencyChanged | kReloadComponent);
+    if during & kReloadComponent != 0 {
+        kept | kParamValuesChanged
+    } else {
+        kept
     }
 }
 
@@ -823,10 +1026,19 @@ pub struct Vst3Device {
     view: Option<ComPtr<IPlugView>>,
     input_channels: Vec<Vec<f32>>,
     output_channels: Vec<Vec<f32>>,
+    /// ⚠ The per-channel pointers `process` hands the plugin, kept so a block
+    /// refills them instead of collecting two fresh `Vec`s. Their capacity is
+    /// reserved at activation, beside the channels they point into.
+    input_pointers: Vec<*mut f32>,
+    output_pointers: Vec<*mut f32>,
     events_in: ComWrapper<EventList>,
     events_out: ComWrapper<EventList>,
     changes_in: ComWrapper<ParameterChanges>,
     changes_out: ComWrapper<ParameterChanges>,
+    /// ⛔ **Values the HOST set, waiting for the processor's next block** —
+    /// IT4. `set_param` reaches the controller at once; the processor only
+    /// through `inputParameterChanges`, which is filled from here.
+    pending: PendingParams,
     project_samples: i64,
 }
 
@@ -1047,28 +1259,65 @@ impl Vst3Device {
             view: None,
             input_channels: Vec::new(),
             output_channels: Vec::new(),
+            input_pointers: Vec::new(),
+            output_pointers: Vec::new(),
             events_in: ComWrapper::new(EventList::new()),
             events_out: ComWrapper::new(EventList::new()),
             changes_in: ComWrapper::new(ParameterChanges::new()),
             changes_out: ComWrapper::new(ParameterChanges::new()),
+            pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             project_samples: 0,
         })
     }
 
-    /// ⛔ **Take every knob the plugin's own window has turned.**
+    /// ⛔⛔ **DO WHAT A `restartComponent` ASKED, BETWEEN TWO BLOCKS** — IT4.
     ///
-    /// ⚠ Drained by the sandbox between blocks. Without this the producer moves
-    /// a knob in the plugin's editor, hears it, saves, reopens and finds it back
-    /// where it was.
-    pub fn drain_editor_edits(&mut self) -> Vec<(ParamId, f64)> {
-        let edits = self.handler.drain();
-        for (id, value) in &edits {
-            self.values.insert(ParamId(*id), *value);
-        }
-        edits
-            .into_iter()
-            .map(|(id, value)| (ParamId(id), value))
-            .collect()
+    /// ▶ The flags were recorded and read by nothing. A plugin that switched to
+    /// linear phase called `restartComponent(kLatencyChanged)` and the host
+    /// carried on as though it had not: VST 3 says the new latency takes effect
+    /// only once the host deactivates and reactivates the component, so the
+    /// plugin kept reporting — and PDC kept compensating — the old one.
+    ///
+    /// ⚠ **The new figure reaches the host by itself** once this has run:
+    /// `wavelyne-hostproc` answers every block with `latency_samples()`, the
+    /// voice publishes it, and the next render plan sizes its delay from it.
+    ///
+    /// ⚠ Called at the top of `process`, which in the sandbox is the same
+    /// thread as the plugin's own message loop — the "UI thread" the VST 3
+    /// contract asks a restart to happen on — and never inside the plugin's
+    /// own `process` call.
+    fn honour_restart(&mut self) {
+        // ⚠ A second handle on the handler (a reference count), so the body below
+        // can borrow `self` whole — see `carry_out_restart`.
+        let handler = self.handler.clone();
+        let active = self.active;
+        carry_out_restart(&handler, active, |reread, restart| {
+            if reread {
+                if let Some(controller) = self.controller.as_ref() {
+                    for info in &self.params {
+                        // SAFETY: a live controller.
+                        let value = unsafe { controller.getParamNormalized(info.id.0) };
+                        self.values.insert(info.id, value);
+                    }
+                }
+            }
+            if restart {
+                if let Some(activation) = self.activation {
+                    // ⚠ `activate` deactivates first and reads the layout again,
+                    // which is what a bus change needs as well as a latency change.
+                    self.layout = read_layout(&self.component);
+                    if let Err(error) = self.activate(activation) {
+                        // ⚠ H1, review item 11: said on the sandbox's stderr,
+                        // which the host inherits, rather than only kept here.
+                        eprintln!(
+                            "[vst3] {}: the restart it asked for failed: {error}",
+                            self.descriptor.identity.name
+                        );
+                        self.fault = Some(error);
+                    }
+                }
+            }
+        });
     }
 
     /// ⛔ **Show the plugin's own window, parented to a native handle** —
@@ -1133,7 +1382,7 @@ impl Vst3Device {
         let size = self.editor_size().unwrap_or((0, 0));
         trace_editor!("editor_size -> {size:?}");
         trace_editor!(
-            "⛔ the view is attached, and NOTHING PUMPS ITS MESSAGES — this process              has no Windows message loop, only the stdio loop in `run()`"
+            "the view is attached; the sandbox's own loop in `run()` pumps its window messages"
         );
         Ok(size)
     }
@@ -1543,6 +1792,8 @@ impl Device for Vst3Device {
         let frames = activation.max_block_frames as usize;
         self.input_channels = vec![vec![0.0; frames]; self.layout.main_input_channels() as usize];
         self.output_channels = vec![vec![0.0; frames]; self.layout.main_output_channels() as usize];
+        self.input_pointers = Vec::with_capacity(self.input_channels.len());
+        self.output_pointers = Vec::with_capacity(self.output_channels.len());
         self.activation = Some(activation);
         self.active = true;
         Ok(())
@@ -1588,12 +1839,17 @@ impl Device for Vst3Device {
         }
         let clamped = normalized.clamp(0.0, 1.0);
         if let Some(controller) = self.controller.as_ref() {
-            // ⛔ The controller as well as the processor. The editor draws from
-            // the controller; skipping this is a knob that does not move when
-            // the host sets it.
+            // ⛔ The controller: the editor draws from it, and skipping this is
+            // a knob that does not move when the host sets it.
             // SAFETY: a live controller.
             unsafe { controller.setParamNormalized(id.0, clamped) };
         }
+        // ⛔⛔ **AND THE PROCESSOR — IT4.** VST 3 delivers a parameter to the
+        // processor only through `IParameterChanges` in `process`, and this
+        // used to queue nothing: a value set here moved the knob and was never
+        // heard. ⚠ Queued, newest-wins, for the next block — see
+        // `feed_parameter_changes`.
+        self.pending.set(id, clamped);
         self.values.insert(id, clamped);
         Ok(())
     }
@@ -1717,6 +1973,9 @@ impl Device for Vst3Device {
     }
 
     fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+        // ⛔ IT4 — a restart the plugin asked for happens BETWEEN blocks, before
+        // anything below borrows the processor.
+        self.honour_restart();
         let (Some(processor), Some(activation)) = (self.processor.as_ref(), self.activation) else {
             block.silence_outputs();
             return;
@@ -1732,16 +1991,11 @@ impl Device for Vst3Device {
         }
 
         for (index, channel) in self.input_channels.iter_mut().enumerate() {
-            let copied = match block.inputs.get(index) {
-                Some(source) => {
-                    let end = frames.min(source.len()).min(channel.len());
-                    channel[..end].copy_from_slice(&source[..end]);
-                    end
-                }
-                None => 0,
-            };
-            let end = frames.min(channel.len());
-            channel[copied..end].fill(0.0);
+            copy_padded(
+                channel,
+                block.inputs.get(index).copied().unwrap_or_default(),
+                frames,
+            );
         }
 
         // Events and automation in.
@@ -1749,6 +2003,15 @@ impl Device for Vst3Device {
         self.events_out.events.borrow_mut().clear();
         self.changes_in.clear();
         self.changes_out.clear();
+        // ⛔⛔ IT4 — what the plugin's own window and the host changed since the
+        // last block, first and at offset 0, so the block's own automation
+        // below can still move the same parameter later in the block.
+        feed_parameter_changes(
+            &self.handler,
+            &mut self.pending,
+            &self.changes_in,
+            &mut self.values,
+        );
         for event in block.events_in {
             let offset = i32::try_from(event.sample_offset()).unwrap_or(0);
             match *event {
@@ -1770,7 +2033,8 @@ impl Device for Vst3Device {
                     push_note(&self.events_in, offset, channel, key, 0.0, false);
                 }
                 Event::ParamValue { id, normalized, .. } => {
-                    self.changes_in
+                    let _ = self
+                        .changes_in
                         .push(id.0, offset, normalized.clamp(0.0, 1.0));
                 }
                 // ⚠ Controllers and pitch bend reach a VST 3 plugin as
@@ -1825,29 +2089,34 @@ impl Device for Vst3Device {
             samplesToNextClock: 0,
         };
 
-        let mut input_pointers: Vec<*mut f32> = self
-            .input_channels
-            .iter_mut()
-            .map(|channel| channel.as_mut_ptr())
-            .collect();
-        let mut output_pointers: Vec<*mut f32> = self
-            .output_channels
-            .iter_mut()
-            .map(|channel| channel.as_mut_ptr())
-            .collect();
+        // ⚠ Refilled every block, into lists whose capacity was reserved at
+        // activation — a pointer per channel written, never a `Vec` allocated
+        // per block.
+        self.input_pointers.clear();
+        self.input_pointers.extend(
+            self.input_channels
+                .iter_mut()
+                .map(|channel| channel.as_mut_ptr()),
+        );
+        self.output_pointers.clear();
+        self.output_pointers.extend(
+            self.output_channels
+                .iter_mut()
+                .map(|channel| channel.as_mut_ptr()),
+        );
 
         let mut input_bus = vst3::Steinberg::Vst::AudioBusBuffers {
-            numChannels: i32::try_from(input_pointers.len()).unwrap_or(0),
+            numChannels: i32::try_from(self.input_pointers.len()).unwrap_or(0),
             silenceFlags: 0,
             __field0: vst3::Steinberg::Vst::AudioBusBuffers__type0 {
-                channelBuffers32: input_pointers.as_mut_ptr(),
+                channelBuffers32: self.input_pointers.as_mut_ptr(),
             },
         };
         let mut output_bus = vst3::Steinberg::Vst::AudioBusBuffers {
-            numChannels: i32::try_from(output_pointers.len()).unwrap_or(0),
+            numChannels: i32::try_from(self.output_pointers.len()).unwrap_or(0),
             silenceFlags: 0,
             __field0: vst3::Steinberg::Vst::AudioBusBuffers__type0 {
-                channelBuffers32: output_pointers.as_mut_ptr(),
+                channelBuffers32: self.output_pointers.as_mut_ptr(),
             },
         };
 
@@ -1894,15 +2163,13 @@ impl Device for Vst3Device {
         self.project_samples = self.project_samples.saturating_add(frames as i64);
 
         for (index, target) in block.outputs.iter_mut().enumerate() {
-            let end = frames.min(target.len());
-            match self.output_channels.get(index) {
-                Some(source) => {
-                    let copied = end.min(source.len());
-                    target[..copied].copy_from_slice(&source[..copied]);
-                    target[copied..end].fill(0.0);
-                }
-                None => target[..end].fill(0.0),
-            }
+            copy_padded(
+                target,
+                self.output_channels
+                    .get(index)
+                    .map_or(&[][..], Vec::as_slice),
+                frames,
+            );
         }
 
         // ⛔⛔ **THE PLUGIN'S OWN NOTES, DRAINED** — TASK-088A. ⚠ The
@@ -1918,9 +2185,16 @@ impl Device for Vst3Device {
         // ⛔ Automation the plugin wrote back — a step sequencer moving its own
         // knobs, an envelope follower. Without this the host's copy drifts from
         // what the plugin is really doing and the next save records the drift.
-        for (id, value) in self.changes_out.collect() {
-            self.values.insert(ParamId(id), value);
-        }
+        // ⚠ Walked in place rather than collected: a `Vec` per block here was
+        // one more allocation on the thread that renders the plugin.
+        // ⚠ And only parameters the plugin declared: an `insert` of an id nobody
+        // listed could grow the map on this thread.
+        let values = &mut self.values;
+        self.changes_out.for_each_last(|id, value| {
+            if let Some(held) = values.get_mut(&ParamId(id)) {
+                *held = value;
+            }
+        });
     }
 
     fn fault(&self) -> Option<DeviceError> {
@@ -2482,6 +2756,180 @@ mod tests {
         assert!(handler.drain().is_empty(), "draining takes them");
     }
 
+    /// ⛔⛔ **IT4 — A KNOB SWEPT IN THE PLUGIN'S OWN WINDOW IS ONE PENDING EDIT
+    /// PER PARAMETER, NOT A LIST THAT FILLS AND THEN DROPS EVERYTHING.**
+    ///
+    /// ▶ The list was bounded at 512 and never drained, so the 513th edit —
+    /// and every one after it, for as long as the plugin was loaded — was
+    /// thrown away. A different knob touched after a long sweep never arrived.
+    #[test]
+    fn a_knob_swept_in_the_plugins_window_is_one_edit_not_a_full_list() {
+        let handler = ComponentHandler::new();
+        // SAFETY: a plain object with no COM invariants of its own.
+        unsafe {
+            for step in 0..10_000_u32 {
+                handler.performEdit(7, f64::from(step) / 10_000.0);
+            }
+            handler.performEdit(8, 0.75);
+        }
+        let edits = handler.drain();
+        assert_eq!(
+            edits.len(),
+            2,
+            "one entry per parameter, the newest value each — got {} entries",
+            edits.len()
+        );
+        let seven = edits.iter().find(|(id, _)| *id == 7).expect("knob 7");
+        assert!((seven.1 - 0.9999).abs() < 1e-9, "the newest value wins");
+        assert!(
+            edits
+                .iter()
+                .any(|(id, value)| *id == 8 && (value - 0.75).abs() < 1e-9),
+            "the edit made after the sweep was dropped"
+        );
+    }
+
+    /// ⛔ **IT4 — DRAINING THE EDITS KEEPS THE LIST'S CAPACITY**, so the block
+    /// that drains it does not hand the next edit an allocation.
+    #[test]
+    fn draining_the_editor_edits_keeps_the_lists_capacity() {
+        let handler = ComponentHandler::new();
+        // SAFETY: as above.
+        unsafe { handler.performEdit(1, 0.5) };
+        let _ = handler.drain();
+        // SAFETY: as above.
+        unsafe { handler.performEdit(2, 0.5) };
+        assert!(
+            handler.edits.borrow().capacity() >= crate::device::MAX_BLOCK_EVENTS,
+            "the drain threw the reserved list away, so the next edit allocated"
+        );
+    }
+
+    /// ⛔⛔ **IT4 — A BLOCK'S PARAMETER CHANGES REUSE THEIR QUEUES.**
+    ///
+    /// ▶ Every block made a fresh COM object per parameter and dropped the
+    /// last block's, which is an allocation and a free per parameter per block
+    /// on the thread that renders the plugin. ⚠ The first queue is held across
+    /// the clear, so the allocator cannot hand the same address back by luck.
+    #[test]
+    fn a_block_of_parameter_changes_reuses_its_queues() {
+        let changes = ParameterChanges::new();
+        changes.push(1, 0, 0.1);
+        // SAFETY: a queue this object owns, taken with a reference of its own.
+        let held = unsafe { vst3::ComRef::from_raw(changes.getParameterData(0)) }
+            .map(|queue| queue.to_com_ptr())
+            .expect("a queue for the first parameter");
+        changes.clear();
+        changes.push(9, 0, 0.9);
+        // SAFETY: as above.
+        let next = unsafe { changes.getParameterData(0) };
+        assert_eq!(
+            next,
+            held.as_ptr(),
+            "the next block made a new queue instead of reusing the one it had"
+        );
+        // SAFETY: a live queue this test holds a reference to.
+        assert_eq!(unsafe { held.getParameterId() }, 9);
+    }
+
+    /// ⛔⛔ **IT4 — `process` HANDS THE PROCESSOR WHAT THE EDITOR AND THE HOST
+    /// CHANGED, AND HONOURS A LATENCY RESTART.**
+    ///
+    /// ⚠ Against the source, because `process` needs a live plugin to run at
+    /// all — and *"correct mechanism, nothing calling it"* is this crate's
+    /// signature defect: `ComponentHandler::drain` and `take_restart` were both
+    /// correct and both uncalled.
+    #[test]
+    fn process_feeds_the_editors_edits_and_the_hosts_values_to_the_processor() {
+        let source = match std::fs::read_to_string("src/vst3.rs") {
+            Ok(text) => text,
+            Err(error) => panic!("vst3.rs is beside this test: {error}"),
+        };
+        // ⚠ Strict about both cuts: a slice that silently fell back to the
+        // whole file would find these needles in this test's own messages.
+        let production = source
+            .find("\n#[cfg(test)]\nmod tests")
+            .map(|at| &source[..at])
+            .expect("the test module is where it was, so the production half is known");
+        let start = production
+            .find("    fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {")
+            .expect("`process` is where it was");
+        let end = production[start..]
+            .find("\n    }\n")
+            .map(|at| start + at)
+            .expect("`process` ends where a method ends");
+        let process: String = production[start..end]
+            .lines()
+            .filter(|line| !line.trim_start().starts_with("//"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            process.contains("feed_parameter_changes("),
+            "`process` never drains the handler or the host's pending values into \
+             `inputParameterChanges` — a knob turned in the plugin's window is never heard"
+        );
+        assert!(
+            process.contains("honour_restart("),
+            "`process` never reads the restart flags — a plugin that changes its latency is \
+             never restarted and PDC never learns the new figure"
+        );
+        let set_param = production
+            .find("    fn set_param(&mut self, id: ParamId, normalized: f64)")
+            .map(|at| &production[at..])
+            .and_then(|rest| rest.find("\n    }\n").map(|end| &rest[..end]))
+            .expect("`set_param` is where it was");
+        assert!(
+            set_param.contains("self.pending.set("),
+            "a value the host sets moves the controller's knob and never reaches the processor"
+        );
+    }
+
+    /// ⛔ **IT4 — THE FEED ITSELF**: both sources land in the block's changes
+    /// at offset 0, the host's copy follows, and both queues are empty after.
+    #[test]
+    fn the_editors_edits_and_the_hosts_values_land_in_the_blocks_changes() {
+        let handler = ComponentHandler::new();
+        // SAFETY: a plain object with no COM invariants of its own.
+        unsafe { handler.performEdit(7, 0.25) };
+        let mut pending = PendingParams::with_capacity(8);
+        pending.set(ParamId(9), 0.5);
+        let changes = ParameterChanges::new();
+        let mut values = HashMap::from([(ParamId(7), 0.0), (ParamId(9), 0.0)]);
+
+        feed_parameter_changes(&handler, &mut pending, &changes, &mut values);
+
+        let mut landed = changes.collect();
+        landed.sort_by_key(|(id, _)| *id);
+        assert_eq!(landed.len(), 2, "{landed:?}");
+        assert_eq!(landed[0].0, 7);
+        assert!((landed[0].1 - 0.25).abs() < 1e-12, "the editor's edit");
+        assert_eq!(landed[1].0, 9);
+        assert!((landed[1].1 - 0.5).abs() < 1e-12, "the host's value");
+        assert!(
+            (values[&ParamId(7)] - 0.25).abs() < 1e-12,
+            "the host's copy followed"
+        );
+        assert!(pending.is_empty() && handler.drain().is_empty());
+    }
+
+    /// ⛔ **IT4 — WHICH RESTART MEANS WHAT.** A latency change restarts the
+    /// processing, which is what makes the plugin report the new figure; a
+    /// values change re-reads the knobs; a title change is neither.
+    #[test]
+    fn a_latency_restart_restarts_the_processing() {
+        use vst3::Steinberg::Vst::RestartFlags_::{
+            kLatencyChanged, kParamTitlesChanged, kParamValuesChanged,
+        };
+        assert_eq!(restart_actions(kLatencyChanged), (true, false));
+        assert_eq!(restart_actions(kParamValuesChanged), (false, true));
+        assert_eq!(
+            restart_actions(kLatencyChanged | kParamValuesChanged),
+            (true, true)
+        );
+        assert_eq!(restart_actions(kParamTitlesChanged), (false, false));
+        assert_eq!(restart_actions(0), (false, false));
+    }
+
     #[test]
     fn a_restart_request_is_remembered_until_it_is_taken() {
         let handler = ComponentHandler::new();
@@ -2494,12 +2942,155 @@ mod tests {
         assert_eq!(handler.take_restart(), 0);
     }
 
+    /// ⛔⛔ **MORE EDITS THAN THE POOL HOLDS ARRIVE OVER THE NEXT BLOCKS —
+    /// NONE IS LOST** — H1, review item 10.
+    ///
+    /// ▶ The block's changes are a pool of `PARAMETER_QUEUES` (128); the
+    /// editor's queue and the host's each hold `MAX_BLOCK_EVENTS` (512). A
+    /// preset load or a "randomise" moving 200 parameters: `push` dropped
+    /// everything past 128 without a word and `drain` cleared it anyway, so the
+    /// card and the project disagreed with the sound for good.
+    #[test]
+    fn more_edits_than_the_pool_holds_arrive_over_the_next_blocks() {
+        const MOVED: u32 = 200;
+        let handler = ComponentHandler::new();
+        for id in 0..MOVED {
+            // SAFETY: a plain object with no COM invariants of its own.
+            unsafe { handler.performEdit(id, 0.5) };
+        }
+        let mut pending = PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS);
+        for id in 1000..1000 + MOVED {
+            pending.set(ParamId(id), 0.25);
+        }
+        let changes = ParameterChanges::new();
+        let mut values = HashMap::new();
+        let mut delivered = std::collections::BTreeSet::new();
+        for _block in 0..8 {
+            changes.clear();
+            feed_parameter_changes(&handler, &mut pending, &changes, &mut values);
+            delivered.extend(changes.collect().into_iter().map(|(id, _)| id));
+        }
+        assert_eq!(
+            delivered.len(),
+            2 * MOVED as usize,
+            "only {} of {} parameter changes ever reached the processor",
+            delivered.len(),
+            2 * MOVED
+        );
+    }
+
+    /// ⛔⛔ **A PLUGIN THAT ASKS FOR A RESTART WHILE RESTARTING IS RESTARTED
+    /// ONCE** — H1, review item 11.
+    ///
+    /// ▶ Plenty of plugins call `restartComponent(kLatencyChanged)` from inside
+    /// `setActive` or `setupProcessing` — the very calls a restart makes. The
+    /// flag was then waiting at the top of the next block, which restarted
+    /// again, which raised it again: a plugin re-activated EVERY BLOCK, with
+    /// the dropouts and the CPU that costs.
+    #[test]
+    fn a_plugin_that_asks_for_a_restart_while_restarting_is_restarted_once() {
+        use vst3::Steinberg::Vst::RestartFlags_::kLatencyChanged;
+        let handler = ComponentHandler::new();
+        // SAFETY: a plain object with no COM invariants of its own.
+        unsafe { handler.restartComponent(kLatencyChanged) };
+        let mut restarts = 0;
+        for _block in 0..5 {
+            carry_out_restart(&handler, true, |_, restart| {
+                if restart {
+                    restarts += 1;
+                    // What the plugin does from inside `setActive`.
+                    // SAFETY: as above.
+                    unsafe { handler.restartComponent(kLatencyChanged) };
+                }
+            });
+        }
+        assert_eq!(restarts, 1, "the plugin was re-activated every block");
+    }
+
+    /// ⛔⛔ **WHAT A PLUGIN ASKS FOR DURING A RESTART, AND THE RESTART DID NOT
+    /// DO, IS DONE ON THE NEXT BLOCK** — final review B, item 12.
+    ///
+    /// ▶ Every flag raised during a restart was thrown away. A plugin that
+    /// announces a preset change (`kParamValuesChanged`) or a bus change
+    /// (`kIoChanged`) from inside `setActive` had its knobs never re-read and
+    /// its layout never read again. ⚠ Its latency change is still done once —
+    /// the restart itself read that.
+    #[test]
+    fn what_a_restart_did_not_do_is_done_on_the_next_block() {
+        use vst3::Steinberg::Vst::RestartFlags_::{
+            kIoChanged, kLatencyChanged, kParamValuesChanged,
+        };
+        let handler = ComponentHandler::new();
+        // SAFETY: a plain object with no COM invariants of its own.
+        unsafe { handler.restartComponent(kLatencyChanged) };
+        let mut acted = Vec::new();
+        for block in 0..4 {
+            carry_out_restart(&handler, true, |reread, restart| {
+                acted.push((block, reread, restart));
+                if block == 0 && restart {
+                    // What the plugin does from inside `setActive`.
+                    let raised = kLatencyChanged | kParamValuesChanged | kIoChanged;
+                    // SAFETY: as above.
+                    unsafe { handler.restartComponent(raised) };
+                }
+            });
+        }
+        assert_eq!(
+            acted,
+            vec![(0, false, true), (1, true, true)],
+            "block 0 restarts for the latency; block 1 must re-read the knobs and restart for the \
+             bus change the plugin announced during it — and the latency change it raised then \
+             must not restart it again after that"
+        );
+    }
+
+    /// ⛔ **A reload asked for during a restart keeps its re-read, not its
+    /// restart** — final review B, item 12. The restart half is the one that
+    /// just ran; keeping it would restart a plugin that raises it from
+    /// `setActive` on every block.
+    #[test]
+    fn a_reload_asked_for_during_a_restart_rereads_and_does_not_loop() {
+        use vst3::Steinberg::Vst::RestartFlags_::{
+            kIoChanged, kLatencyChanged, kParamTitlesChanged, kParamValuesChanged, kReloadComponent,
+        };
+        assert_eq!(still_asked_after_a_restart(kLatencyChanged), 0);
+        assert_eq!(
+            still_asked_after_a_restart(kReloadComponent),
+            kParamValuesChanged
+        );
+        assert_eq!(
+            still_asked_after_a_restart(kParamValuesChanged | kIoChanged | kParamTitlesChanged),
+            kParamValuesChanged | kIoChanged | kParamTitlesChanged,
+            "a flag the restart did not satisfy was thrown away"
+        );
+        let handler = ComponentHandler::new();
+        // SAFETY: a plain object with no COM invariants of its own.
+        unsafe { handler.restartComponent(kReloadComponent) };
+        let mut restarts = 0;
+        let mut rereads = 0;
+        for _block in 0..5 {
+            carry_out_restart(&handler, true, |reread, restart| {
+                rereads += usize::from(reread);
+                if restart {
+                    restarts += 1;
+                    // SAFETY: as above.
+                    unsafe { handler.restartComponent(kReloadComponent) };
+                }
+            });
+        }
+        assert_eq!(
+            restarts, 1,
+            "a plugin asking to reload from `setActive` looped"
+        );
+        assert_eq!(rereads, 2, "the reload's re-read was lost");
+    }
+
     #[test]
     fn parameter_changes_group_points_by_parameter() {
         let changes = ParameterChanges::new();
-        changes.push(1, 0, 0.1);
-        changes.push(2, 0, 0.9);
-        changes.push(1, 64, 0.5);
+        let _ = changes.push(1, 0, 0.1);
+        let _ = changes.push(2, 0, 0.9);
+        let _ = changes.push(1, 64, 0.5);
         // SAFETY: an object this test owns.
         assert_eq!(unsafe { changes.getParameterCount() }, 2);
         let collected = changes.collect();

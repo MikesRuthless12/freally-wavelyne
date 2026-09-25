@@ -7,7 +7,7 @@
 
 use crate::delay::{AllPass, DelayLine};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed};
+use crate::devices::{bound_feedback, Params, Smoothed, DIVISIONS};
 use crate::envelope::{Detection, Follower};
 use crate::filter::{Band, Svf};
 use crate::level;
@@ -16,10 +16,19 @@ use crate::level;
 /// this once, at `prepare`.
 const MAX_DELAY_S: f64 = 4.0;
 
-/// `Relay`'s sync divisions, in quarter notes, in its selector's order.
-///
-/// ⚠ Index 0 is Free, which reads the Time control instead.
-const DIVISIONS: [f64; 8] = [0.0, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+/// ⛔ The diffusers' lengths in samples at 48 kHz — mutually prime, and
+/// scaled to the running rate at `prepare` (CRD20) so a diffusion setting is
+/// the same smear at every rate.
+const DIFFUSER_LENGTHS: [f64; 4] = [142.0, 107.0, 379.0, 277.0];
+
+/// ⚠ The shortest read the line's sinc head can make, in samples: the kernel
+/// reaches fifteen samples either side.
+const SHORTEST_READ: f64 = 15.0;
+
+/// ⛔ How long `Relay`'s time takes to glide to a new setting, in seconds —
+/// per SAMPLE, so it is the same glide at every period (CRD16). ⚠ About what
+/// it was at a 480-frame period when it was counted in blocks.
+const TIME_GLIDE_S: f64 = 0.64;
 
 /// ⛔ **One delay line per channel — which is what makes it a stereo delay.**
 ///
@@ -46,15 +55,34 @@ impl RelayChannel {
     fn new() -> Self {
         Self {
             line: DelayLine::new(8),
-            diffusers: [
-                AllPass::new(142.0, 0.62),
-                AllPass::new(107.0, 0.62),
-                AllPass::new(379.0, 0.5),
-                AllPass::new(277.0, 0.5),
-            ],
+            diffusers: Self::diffusers_at(48_000.0),
             low_cut: Svf::default(),
             high_cut: Svf::default(),
         }
+    }
+
+    /// The four diffusers, their lengths scaled to `sample_rate` and rounded
+    /// to whole samples — an all-pass at a whole-sample length skips the
+    /// interpolator.
+    fn diffusers_at(sample_rate: f64) -> [AllPass; 4] {
+        core::array::from_fn(|index| {
+            let length = (DIFFUSER_LENGTHS[index] * sample_rate / 48_000.0)
+                .round()
+                .max(1.0);
+            // ⚠ At a coefficient of zero: `process` sets it from the
+            // Diffusion control every block.
+            AllPass::new(length, 0.0)
+        })
+    }
+
+    /// ⛔ **How late the four diffusers make a sample**, in samples, as a pure
+    /// delay — each all-pass reads its line before it writes, so a length of
+    /// `n` is `n + 1` samples late at a coefficient of zero.
+    fn diffuser_delay(sample_rate: f64) -> f64 {
+        DIFFUSER_LENGTHS
+            .iter()
+            .map(|length| (length * sample_rate / 48_000.0).round().max(1.0) + 1.0)
+            .sum()
     }
 
     /// Empty everything.
@@ -80,6 +108,13 @@ pub(crate) struct Relay {
     ducker: Follower,
     /// The delay time, smoothed so a knob move glides rather than clicking.
     time: Smoothed,
+    /// ⛔ How late the diffusers make a sample — see
+    /// [`RelayChannel::diffuser_delay`] and CRD6 in `process`.
+    diffuser_delay: f64,
+    /// ⚠ **Whether the next block starts the time where it IS rather than
+    /// gliding to it** — true after `prepare`, `settle` and `reset`, which do
+    /// not know the session's tempo; the first block does (CRD16).
+    fresh: bool,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -115,7 +150,9 @@ impl Relay {
             params: Params::new(spec),
             channels: core::array::from_fn(|_| RelayChannel::new()),
             ducker: Follower::new(Detection::Peak, 0.002, 0.15, 48_000.0),
-            time: Smoothed::new(0.0, 64.0),
+            time: Smoothed::seconds(0.0, TIME_GLIDE_S),
+            diffuser_delay: RelayChannel::diffuser_delay(48_000.0),
+            fresh: true,
             sample_rate: 48_000.0,
         }
     }
@@ -149,11 +186,20 @@ impl StockDevice for Relay {
         let capacity = (MAX_DELAY_S * sample_rate) as usize + 64;
         for channel in &mut self.channels {
             channel.line = DelayLine::new(capacity);
+            channel.diffusers = RelayChannel::diffusers_at(sample_rate);
             channel.low_cut = Svf::new(Band::high_pass(120.0, 0.707), sample_rate);
             channel.high_cut = Svf::new(Band::low_pass(8_000.0, 0.707), sample_rate);
         }
+        self.diffuser_delay = RelayChannel::diffuser_delay(sample_rate);
         self.ducker = Follower::new(Detection::Peak, 0.002, 0.15, sample_rate);
-        self.time.jump(self.target_samples(120.0));
+        self.time.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
+        // ⚠ The tempo is the session's and arrives with the first block, so
+        // the time is put where it is THEN rather than at a guessed 120.
+        self.fresh = true;
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -178,6 +224,7 @@ impl StockDevice for Relay {
             channel.reset();
         }
         self.ducker.reset();
+        self.fresh = true;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -187,7 +234,13 @@ impl StockDevice for Relay {
         let freeze = self.params.on(relay::FREEZE);
         let mix = self.params.get(relay::MIX) / 100.0;
 
-        self.time.set(self.target_samples(block.context.tempo_bpm));
+        let target = self.target_samples(block.context.tempo_bpm);
+        if self.fresh {
+            self.time.jump(target);
+            self.fresh = false;
+        }
+        self.time.set(target);
+        let diffuser_delay = self.diffuser_delay;
         for channel in &mut self.channels {
             channel.low_cut.set(
                 Band::high_pass(self.params.get(relay::LOW_CUT), 0.707),
@@ -223,6 +276,8 @@ impl StockDevice for Relay {
             // itself into silence. ⚠ From the louder side, so the ducking does
             // not move the image.
             let loudest = inputs[0].abs().max(inputs[1].abs());
+            // ⚠ A NaN on the input must not become a ducker stuck at NaN.
+            let loudest = if loudest.is_finite() { loudest } else { 0.0 };
             let envelope = self.ducker.process(loudest);
             let duck = if duck_db > 0.0 {
                 level::from_db(-duck_db * envelope.min(1.0))
@@ -237,23 +292,51 @@ impl StockDevice for Relay {
                 // does.** The Lagrange head is 45 dB accurate; on a time knob
                 // being dragged that is audible as a dull sweep. See
                 // `crate::delay`.
-                let mut wet = channel.line.read_sinc(time);
+                //
+                // ⛔⛔ **CRD6 — THE DIFFUSERS ARE IN THE LOOP, SO THEIR DELAY
+                // COMES OFF THE LINE'S.** An all-pass at a Diffusion of zero is
+                // a pure delay of its own length, and four of them sat between
+                // the line and the feedback: every repeat came back 909
+                // samples late and the error ADDED UP — the fourth sixteenth
+                // landed a 32nd late. The line is now read that much sooner
+                // (and one sample sooner for its own read-before-write), so
+                // the repeats land on the grid with the diffusers at any
+                // setting. ⚠ A time shorter than the diffusers themselves
+                // cannot be shortened by them: at a Diffusion of zero it reads
+                // the line direct instead, and above zero it is as close as
+                // the diffusers allow.
+                let compensated = time - 1.0 - diffuser_delay;
+                let mut diffused = channel.line.read_sinc(compensated.max(SHORTEST_READ));
                 for diffuser in &mut channel.diffusers {
-                    wet = diffuser.process(wet);
+                    diffused = diffuser.process(diffused);
                 }
+                let mut wet = if compensated >= SHORTEST_READ || diffusion > 0.0 {
+                    diffused
+                } else {
+                    channel.line.read_sinc(time - 1.0)
+                };
                 let cut = channel.low_cut.process(wet);
                 wet = channel.high_cut.process(cut);
 
-                let into_line = if freeze {
+                // ⛔⛔ **Only what RECIRCULATES is bounded — CRD14.** The first
+                // fix bounded dry and feedback together, so a +6 dBFS input
+                // went into the line at 1.48 even at zero feedback and its
+                // echo came back two and a half decibels low and tanh-bent.
+                // The input is written as it came — only a non-finite sample
+                // is written as silence, or it would live in the diffusers'
+                // own loops for ever — and only the fed-back part, which is
+                // what can run away, goes through [`bound_feedback`].
+                let recirculating = if freeze {
                     // ⚠ Freeze holds what is there rather than muting the
                     // input: a freeze that stopped writing AND stopped feeding
                     // back would decay to nothing, which is not what the word
                     // means.
                     wet
                 } else {
-                    feedback.mul_add(wet, dry)
+                    feedback * wet
                 };
-                channel.line.write(into_line);
+                let arriving = if freeze || !dry.is_finite() { 0.0 } else { dry };
+                channel.line.write(arriving + bound_feedback(recirculating));
                 lane[index] = mix.mul_add(wet * duck - dry, dry);
             }
         }
@@ -322,7 +405,7 @@ impl Veer {
                 follower: Follower::new(Detection::Rms, 0.01, 0.1, 48_000.0),
             }; CHANNELS],
             phase: 0.0,
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -349,6 +432,11 @@ impl StockDevice for Veer {
                 );
             }
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(veer::OUTPUT)));
     }
@@ -387,8 +475,18 @@ impl StockDevice for Veer {
         let mix = self.params.get(veer::MIX) / 100.0;
         self.output
             .set(level::from_db(self.params.get(veer::OUTPUT)));
-        let output = self.output.advance();
         let phase_step = rate / self.sample_rate;
+
+        // ⛔ **How far above the sweep each stage sits** — a per-block table.
+        // ⚠ It depends on the stage and the Spread control and nothing else, so
+        // solving its `powf` per stage per sample was twenty-four of them a
+        // frame for numbers that cannot change inside a block.
+        let mut fan = [0.0_f64; 24];
+        for (at, ratio) in fan.iter_mut().take(count).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let fraction = at as f64 / count.max(1) as f64;
+            *ratio = 2.0_f64.powf(fraction * spread);
+        }
 
         let frames = block.frames();
         let sample_rate = self.sample_rate;
@@ -398,6 +496,8 @@ impl StockDevice for Veer {
             // channel's loop would run it at twice the rate a producer set.
             self.phase = (self.phase + phase_step).fract();
             let lfo = (core::f64::consts::TAU * self.phase).sin();
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let output = self.output.advance();
 
             for (which, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                 let channel = &mut self.channels[which];
@@ -413,10 +513,10 @@ impl StockDevice for Veer {
                 // ⛔ Feedback taken BEFORE the last stage, per the row.
                 let mut signal = feedback.mul_add(channel.feedback_store, dry);
                 let mut before_last = signal;
-                for (at, stage) in channel.stages.iter_mut().take(count).enumerate() {
-                    #[allow(clippy::cast_precision_loss)]
-                    let fraction = at as f64 / count.max(1) as f64;
-                    let freq = (base * 2.0_f64.powf(fraction * spread)).clamp(20.0, 20_000.0);
+                for (at, (stage, ratio)) in
+                    channel.stages.iter_mut().zip(fan).take(count).enumerate()
+                {
+                    let freq = (base * ratio).clamp(20.0, 20_000.0);
                     stage.set(
                         Band {
                             shape: crate::filter::Shape::AllPass,
@@ -548,6 +648,181 @@ mod tests {
         assert!(
             slow > fast * 3 / 2,
             "halving the tempo did not lengthen the delay ({fast} then {slow})"
+        );
+    }
+
+    /// Where each of the first `count` repeats of an impulse lands, in samples
+    /// after the impulse.
+    fn repeats(device: &mut dyn StockDevice, count: usize, spacing: usize) -> Vec<usize> {
+        let mut input = vec![0.0_f64; spacing * (count + 1) + 4_800];
+        input[100] = 1.0;
+        let output = render(device, &input, 480);
+        (1..=count)
+            .map(|repeat| {
+                let expected = 100 + spacing * repeat;
+                let from = expected - spacing / 2;
+                let to = (expected + spacing / 2).min(output.len());
+                let (at, _) = output[from..to]
+                    .iter()
+                    .enumerate()
+                    .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+                    .expect("a window");
+                from + at - 100
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_sixteenth_at_120_bpm_repeats_every_125_milliseconds() {
+        // ⛔⛔ **CRD6 — THE DIFFUSERS WERE A SECOND DELAY IN THE LOOP.**
+        //
+        // ▶ Four all-passes sat between the line and the feedback, and an
+        // all-pass at a Diffusion of zero is a PURE DELAY of its own length.
+        // So every repeat came back 909 samples — 19 ms — later than the tempo
+        // said, and the error ADDED UP: the fourth sixteenth landed a whole
+        // 32nd late. A tempo-synced delay that drifts off the grid is the one
+        // thing it must not do.
+        let spec = registry::find("relay").expect("in the roster");
+        let mut device = Relay::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(relay::SYNC, 1.0); // 1/16
+        device.set_param(relay::FEEDBACK, 70.0);
+        device.set_param(relay::MIX, 100.0);
+        device.set_param(relay::LOW_CUT, 20.0);
+        device.set_param(relay::HIGH_CUT, 20_000.0);
+        let spacing = 6_000; // 125 ms at 48 kHz
+        for (repeat, at) in repeats(&mut device, 4, spacing).into_iter().enumerate() {
+            let expected = spacing * (repeat + 1);
+            assert!(
+                at.abs_diff(expected) <= 1,
+                "repeat {} landed at {at}, expected {expected}",
+                repeat + 1
+            );
+        }
+        // ⚠ And with the diffusers working, the repeats are still on time.
+        //
+        // ⛔ **Measured by where each repeat's ENERGY sits, not by its
+        // loudest sample.** A diffused repeat is a smear, and its loudest
+        // sample can land a diffuser's length either side of the beat
+        // depending on how the smear's taps happen to add — the first version
+        // of this check picked the peak and read 908 samples early on a
+        // repeat that was on time. An all-pass's energy centroid is exactly
+        // its own delay at every coefficient, which is the delay the line is
+        // shortened by; so the centroid is the timing, and it is on the beat.
+        let mut diffused = Relay::new(spec);
+        diffused.prepare(GATE_RATE, 512);
+        diffused.set_param(relay::SYNC, 1.0);
+        diffused.set_param(relay::FEEDBACK, 70.0);
+        diffused.set_param(relay::DIFFUSION, 60.0);
+        diffused.set_param(relay::MIX, 100.0);
+        diffused.set_param(relay::LOW_CUT, 20.0);
+        diffused.set_param(relay::HIGH_CUT, 20_000.0);
+        let mut input = vec![0.0_f64; spacing * 4 + 4_800];
+        input[100] = 1.0;
+        let output = render(&mut diffused, &input, 480);
+        for repeat in 1..=3 {
+            let expected = 100 + spacing * repeat;
+            let (from, to) = (expected - spacing / 2, expected + spacing / 2);
+            let (mut weighted, mut energy) = (0.0, 0.0);
+            for (at, sample) in output.iter().enumerate().take(to).skip(from) {
+                #[allow(clippy::cast_precision_loss)]
+                let at = at as f64;
+                weighted += at * sample * sample;
+                energy += sample * sample;
+            }
+            let centroid = weighted / energy.max(1e-30);
+            #[allow(clippy::cast_precision_loss)]
+            let expected = expected as f64;
+            assert!(
+                (centroid - expected).abs() < 100.0,
+                "diffused, repeat {repeat}'s energy sat at {centroid:.0}, expected {expected}"
+            );
+        }
+    }
+
+    #[test]
+    fn feedback_past_unity_saturates_rather_than_running_away() {
+        // ⛔ **CRD14 — 110 % feedback and nothing to stop it.** Every repeat
+        // was a tenth louder than the last, without limit, until the line held
+        // infinities and then NaN — and a NaN in a feedback loop never leaves.
+        let spec = registry::find("relay").expect("in the roster");
+        let mut device = Relay::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(relay::SYNC, 0.0);
+        device.set_param(relay::TIME, 50.0);
+        device.set_param(relay::FEEDBACK, 110.0);
+        device.set_param(relay::MIX, 100.0);
+        device.set_param(relay::LOW_CUT, 20.0);
+        device.set_param(relay::HIGH_CUT, 20_000.0);
+        let mut input = vec![0.0_f64; 48_000 * 20];
+        for (index, slot) in input.iter_mut().take(1_200).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 440.0 * index as f64 / GATE_RATE;
+            *slot = 0.5 * phase.sin();
+        }
+        let output = render(&mut device, &input, 480);
+        let late = output[48_000 * 19..]
+            .iter()
+            .fold(0.0_f64, |worst, s| worst.max(s.abs()));
+        assert!(
+            late.is_finite() && late < 2.0,
+            "twenty seconds in, the loop was at {late}"
+        );
+        assert!(
+            late > 0.05,
+            "past unity should self-oscillate, not die: {late}"
+        );
+    }
+
+    #[test]
+    fn a_hot_input_is_echoed_whole_rather_than_saturated_at_no_feedback() {
+        // ⛔⛔ **The loop's bound wrapped the INPUT too.** CRD14's first fix
+        // bounded everything written to the line — dry plus feedback — so a
+        // +6 dBFS peak went in as 1.48 even at zero feedback, and its echo
+        // came back two and a half decibels low and tanh-bent. Only what
+        // RECIRCULATES can run away; only that is bounded.
+        let spec = registry::find("relay").expect("in the roster");
+        let mut device = Relay::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(relay::SYNC, 0.0);
+        device.set_param(relay::TIME, 50.0);
+        device.set_param(relay::FEEDBACK, 0.0);
+        device.set_param(relay::MIX, 100.0);
+        device.set_param(relay::LOW_CUT, 20.0);
+        device.set_param(relay::HIGH_CUT, 20_000.0);
+        let mut input = vec![0.0_f64; 9_600];
+        for (index, slot) in input.iter_mut().take(1_200).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 440.0 * index as f64 / GATE_RATE;
+            *slot = 2.0 * phase.sin();
+        }
+        let output = render(&mut device, &input, 480);
+        // ⚠ 50 ms is 2 400 samples: the echo of the burst is 2 400..3 600.
+        let echo = output[2_600..3_400]
+            .iter()
+            .fold(0.0_f64, |most, sample| most.max(sample.abs()));
+        assert!(
+            (echo - 2.0).abs() < 0.1,
+            "a +6 dBFS input came back at {echo:.3} with no feedback"
+        );
+    }
+
+    #[test]
+    fn a_nan_on_the_input_does_not_live_in_the_line_for_ever() {
+        // ⛔ CRD14's other half: one bad sample from upstream is one bad
+        // sample, not a delay that answers NaN until it is rebuilt.
+        let spec = registry::find("relay").expect("in the roster");
+        let mut device = Relay::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(relay::SYNC, 0.0);
+        device.set_param(relay::TIME, 50.0);
+        device.set_param(relay::FEEDBACK, 60.0);
+        let mut input = sine(440.0, 0.3, 48_000, GATE_RATE);
+        input[1_000] = f64::NAN;
+        let output = render(&mut device, &input, 480);
+        assert!(
+            output[4_800..].iter().all(|s| s.is_finite()),
+            "a single NaN on the input was still coming out of the line"
         );
     }
 

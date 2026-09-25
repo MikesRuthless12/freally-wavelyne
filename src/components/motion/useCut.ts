@@ -6,9 +6,9 @@
  * so it falls back to a full reload on every edit. It is a lint warning rather
  * than an error, and the honest fix is the split rather than an `eslint-disable`.
  *
- * ⛔ This is still **one** implementation of the cut. `Cut.tsx` is a wrapper
- * around `useCut`, and `Region` calls the hook directly because a flex child
- * sized by a selector on its parent cannot take a wrapper div.
+ * ⛔ This is still **one** implementation of the cut. Everything that cuts in
+ * and out — every region, and the Settings modal — calls `useCut` and puts the
+ * class on its own element; `Cut.tsx` holds only the theme sweep.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -70,13 +70,13 @@ export interface CutState {
 }
 
 /**
- * The cut, for an element that cannot take a wrapper.
+ * The cut, applied by the element that is cutting.
  *
- * ⚠ A region is a flex child whose size comes from a selector on its parent
- * (`.wavelyne-column > .wavelyne-region`). Wrapping it in a `<Cut>` would put a div
- * between the two and silently break the layout, so the hook exists and `<Cut>`
- * is built on it — **one implementation, two shapes**, rather than two
- * implementations.
+ * ⚠ **A hook, not a wrapper** — `Cut.tsx` records why the `<Cut>` wrapper was
+ * removed. A region is a flex child whose size comes from a selector on its
+ * parent (`.wavelyne-column > .wavelyne-region`), so a div between the two
+ * would silently break the layout; each consumer puts the class on its own
+ * element instead.
  *
  * ⚠ Keeping the element mounted through the exit is the whole point: React
  * unmounts immediately, so anything that wants an exit animation needs

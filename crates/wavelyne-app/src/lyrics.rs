@@ -31,7 +31,7 @@ use crate::arrangement::track_id;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use wavelyne_project::id::{ClipId, LyricTrackId, TrackId};
+use wavelyne_project::id::{LyricTrackId, TrackId};
 use wavelyne_project::lyrics::{LyricLine, LyricSyllable, LyricTrack};
 use wavelyne_project::op::{Edit, OpKind};
 use wavelyne_project::ops;
@@ -245,7 +245,8 @@ pub fn gesture(
                 text: text.clone(),
                 syllables: Vec::new(),
             });
-            reorder(&mut sheet);
+            let added = sheet.lines.len() - 1;
+            reorder(&mut sheet, Some(added));
             Ok(ops::set_lyrics(sheet))
         }
         LyricEdit::SetLine { line, text } => {
@@ -282,7 +283,7 @@ pub fn gesture(
             }
             sheet.lines[at].start_tick = *start_tick;
             sheet.lines[at].end_tick = *end_tick;
-            reorder(&mut sheet);
+            reorder(&mut sheet, Some(at));
             Ok(ops::set_lyrics(sheet))
         }
         LyricEdit::SplitSyllables { line, syllables } => {
@@ -313,7 +314,7 @@ pub fn gesture(
             Ok(ops::remove_lyrics(sheet.id))
         }
         LyricEdit::SetSnapshot { clip, lyrics } => {
-            let clip_id = ClipId::parse(clip).ok_or_else(|| "that is not a clip id".to_owned())?;
+            let clip_id = crate::arrangement::clip_id(clip)?;
             let snapshot = match lyrics {
                 Some(text) => Some(
                     LyricTrackId::parse(text)
@@ -346,7 +347,7 @@ pub fn gesture(
                 },
             };
             sheet.lines.clone_from(lines);
-            reorder(&mut sheet);
+            reorder(&mut sheet, None);
             Ok(ops::set_lyrics(sheet))
         }
     }
@@ -439,8 +440,65 @@ fn line_index(sheet: &LyricTrack, line: u32) -> Result<usize, EditError> {
 /// next line fail rather than reorder. ⚠ Overlaps are resolved by shortening the
 /// EARLIER line, so the line a producer just dragged lands exactly where they
 /// dropped it.
-fn reorder(sheet: &mut LyricTrack) {
-    sheet.lines.sort_by_key(|line| line.start_tick);
+///
+/// ⛔⛔ CRAPP11 — **TWO LINES ON ONE START TICK.** Shortening the earlier line to
+/// end where the next begins leaves it no room at all when both begin together:
+/// it became a one-tick line that STILL overlapped, and `Project::check` refused
+/// the whole drag.
+///
+/// ⛔⛔ **THE RULE, review of 2026-09-25 (item 6): a line dropped EXACTLY on
+/// another line's start lands directly AFTER that line** — and after the next
+/// one too, if that one starts there — keeping its own length. ▶ CRAPP11's first
+/// fix started it one tick after the line it landed on and let the overlap rule
+/// shorten that line to ONE tick: its words past that tick were deleted and the
+/// line vanished from the prompter, and the tie-break bumped an untouched line
+/// that happened to start a tick later. ⚠ A drop never moves a line the
+/// producer did not touch; the only line this rule moves is `dropped` (an index
+/// before the sort). A drop anywhere INSIDE a line still shortens that line, as
+/// it always has.
+fn reorder(sheet: &mut LyricTrack, dropped: Option<usize>) {
+    let mut lines = std::mem::take(&mut sheet.lines);
+    let moved = dropped
+        .filter(|at| *at < lines.len())
+        .map(|at| lines.remove(at));
+    lines.sort_by_key(|line| line.start_tick);
+    if let Some(mut line) = moved {
+        // ⚠ Each step lands on a line's END, and the other lines do not
+        // overlap, so this walks forward and stops.
+        while let Some(end) = lines
+            .iter()
+            .find(|other| other.start_tick == line.start_tick)
+            .map(|other| other.end_tick)
+        {
+            let shift = end.saturating_sub(line.start_tick).max(1);
+            line.start_tick = line.start_tick.saturating_add(shift);
+            line.end_tick = line.end_tick.saturating_add(shift);
+            // ⚠ Its syllables go with it, keeping their offsets into the line.
+            for syllable in &mut line.syllables {
+                syllable.tick = syllable.tick.saturating_add(shift);
+            }
+        }
+        let at = lines.partition_point(|other| other.start_tick < line.start_tick);
+        lines.insert(at, line);
+    }
+    sheet.lines = lines;
+    // ⚠ Starts that still tie can only have come in together — an import
+    // (`dropped` is `None`) — and are parted a tick at a time.
+    for index in 1..sheet.lines.len() {
+        let floor = sheet.lines[index - 1].start_tick.saturating_add(1);
+        let line = &mut sheet.lines[index];
+        if line.start_tick < floor {
+            line.start_tick = floor;
+            line.end_tick = line.end_tick.max(floor.saturating_add(1));
+            // ⚠ A syllable left before the new start moves up to it; one past
+            // the end goes, as the overlap rule's own trim does.
+            let end = line.end_tick;
+            for syllable in &mut line.syllables {
+                syllable.tick = syllable.tick.max(floor);
+            }
+            line.syllables.retain(|syllable| syllable.tick < end);
+        }
+    }
     for index in 1..sheet.lines.len() {
         let next = sheet.lines[index].start_tick;
         let previous = &mut sheet.lines[index - 1];

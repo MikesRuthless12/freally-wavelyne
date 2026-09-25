@@ -81,7 +81,70 @@ function card(overrides: Partial<Card> = {}): Card {
  * `draws the words it is given, in whatever language they arrive in` asserts.
  */
 function labels(overrides: Partial<Labels> = {}): Labels {
-  return { scale: 'Minor', tracks: '12 tracks', clips: '48 clips', ...overrides };
+  return {
+    scale: 'Minor',
+    tracks: '12 tracks',
+    clips: '48 clips',
+    direction: 'ltr',
+    ...overrides,
+  };
+}
+
+/** Where one `fillText` actually landed, horizontally, and in which direction. */
+interface Placed {
+  readonly text: string;
+  readonly left: number;
+  readonly right: number;
+  readonly direction: string;
+}
+
+/**
+ * ⛔ A context that models the two canvas properties a document's direction
+ * reaches: `direction` defaults to `inherit` — the `<html dir>` of the page
+ * the canvas lives in — and `textAlign` defaults to `start`, which under an
+ * inherited `rtl` anchors the text's RIGHT edge at `x`.
+ *
+ * ⚠ The widths are the same fake 10 px per character the recorder above uses;
+ * what is asserted is which side of `x` the text went, not its exact size.
+ */
+function placer(documentDirection: 'ltr' | 'rtl'): {
+  ctx: CanvasRenderingContext2D;
+  placed: Placed[];
+} {
+  const placed: Placed[] = [];
+  const state = { textAlign: 'start', direction: 'inherit' };
+  const ctx = {
+    fillStyle: '',
+    font: '',
+    globalAlpha: 1,
+    textBaseline: 'alphabetic',
+    get textAlign() {
+      return state.textAlign;
+    },
+    set textAlign(value: string) {
+      state.textAlign = value;
+    },
+    get direction() {
+      return state.direction;
+    },
+    set direction(value: string) {
+      state.direction = value;
+    },
+    fillRect: () => {},
+    measureText: (text: string) => ({ width: text.length * 10 }),
+    fillText: (text: string, x: number) => {
+      const width = text.length * 10;
+      const direction = state.direction === 'inherit' ? documentDirection : state.direction;
+      const align = state.textAlign;
+      const rightAnchored =
+        align === 'right' ||
+        (align === 'start' && direction === 'rtl') ||
+        (align === 'end' && direction === 'ltr');
+      const left = align === 'center' ? x - width / 2 : rightAnchored ? x - width : x;
+      placed.push({ text, left, right: left + width, direction });
+    },
+  } as unknown as CanvasRenderingContext2D;
+  return { ctx, placed };
 }
 
 describe('the session card', () => {
@@ -265,6 +328,62 @@ describe('the session card', () => {
     const none = recorder();
     drawSessionCard(none.ctx, card({ roomCode: null }), DARK, labels());
     expect(wide.painted).toEqual(none.painted);
+  });
+
+  /**
+   * ⛔⛔ **CRB9 — AN ARABIC PRODUCER'S CARD WAS DRAWN OFF THE CANVAS.** The draw
+   * never set `textAlign` or `direction`, so both came from the canvas
+   * defaults: `start`, resolved against the `<html dir="rtl">` the canvas
+   * inherits. Every line placed at x=80 was anchored by its RIGHT edge — the
+   * tempo, the key, the counts and the mark ran leftwards off the card, and the
+   * PNG kept a sliver of each.
+   */
+  it('⛔⛔ keeps every line on the card when the page is right-to-left', () => {
+    const { ctx, placed } = placer('rtl');
+    drawSessionCard(
+      ctx,
+      card({ roomCode: 'WAVELYNE-7Q4X' }),
+      DARK,
+      labels({ scale: 'صغير', tracks: '12 مسارًا', clips: '48 مقطعًا', direction: 'rtl' }),
+    );
+
+    expect(placed.length).toBeGreaterThan(4);
+    for (const line of placed) {
+      expect(
+        line.left,
+        `"${line.text}" starts off the left edge of the card`,
+      ).toBeGreaterThanOrEqual(0);
+      expect(line.right, `"${line.text}" runs off the right edge`).toBeLessThanOrEqual(CARD_WIDTH);
+    }
+  });
+
+  it('⛔ lays the translated words out in their own direction', () => {
+    // ⚠ The words are Arabic; the direction is what orders the number, the
+    // separator and the word inside each line, so it is asserted where the
+    // words are painted — and the Latin-only lines stay left-to-right.
+    const { ctx, placed } = placer('rtl');
+    drawSessionCard(
+      ctx,
+      card(),
+      DARK,
+      labels({ scale: 'صغير', tracks: '12 مسارًا', clips: '48 مقطعًا', direction: 'rtl' }),
+    );
+
+    const worded = placed.filter(
+      (line) => line.text.includes('صغير') || line.text.includes('مسار'),
+    );
+    expect(worded).toHaveLength(2);
+    for (const line of worded) expect(line.direction, line.text).toBe('rtl');
+    expect(placed.find((line) => line.text === 'WAVELYNE')?.direction).toBe('ltr');
+  });
+
+  it('⚠ a left-to-right card is placed exactly where it always was', () => {
+    // Anti-regression: the fix must not move an English card by a pixel.
+    const { ctx, placed } = placer('ltr');
+    drawSessionCard(ctx, card(), DARK, labels());
+    expect(placed.find((line) => line.text === '174')?.left).toBe(80);
+    expect(placed.find((line) => line.text === 'A Minor')?.left).toBe(80);
+    expect(placed.find((line) => line.text === 'WAVELYNE')?.left).toBe(80);
   });
 
   it('is the size chat clients preview well', () => {

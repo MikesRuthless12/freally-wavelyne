@@ -199,6 +199,89 @@ describe('the capture panel', () => {
     expect(screen.getByTestId('room-mic-level')).toBeTruthy();
   });
 
+  it('⛔⛔ push-to-talk ignores its key while somebody is TYPING — privacy', () => {
+    // ▶ The backtick is a character. A producer typing one into the chat box, a
+    // lyric line or a track name opened the microphone to the whole room,
+    // because the listener sat on `window` with no look at where the key went.
+    act(() => {
+      useCapture.setState({
+        on: { voice: true, camera: false, screen: false },
+        pushToTalk: true,
+        talking: false,
+      });
+    });
+    render(
+      <>
+        <textarea data-testid="somewhere-to-type" />
+        <Voice peers={2} />
+      </>,
+    );
+    const field = screen.getByTestId('somewhere-to-type');
+    field.focus();
+    fireEvent.keyDown(field, { code: 'Backquote', key: '`' });
+    expect(useCapture.getState().talking).toBe(false);
+  });
+
+  it('⚠ THE NEGATIVE CONTROL — outside a field the key still opens the mic', () => {
+    act(() => {
+      useCapture.setState({
+        on: { voice: true, camera: false, screen: false },
+        pushToTalk: true,
+        talking: false,
+      });
+    });
+    render(<Voice peers={2} />);
+    fireEvent.keyDown(document.body, { code: 'Backquote', key: '`' });
+    expect(useCapture.getState().talking).toBe(true);
+  });
+
+  it('⛔⛔ a key held down outside a field is released INSIDE one', () => {
+    // ⚠ The guard is on the way down only. A producer who holds the key, clicks
+    // into the chat box and lets go must not leave the microphone open.
+    act(() => {
+      useCapture.setState({
+        on: { voice: true, camera: false, screen: false },
+        pushToTalk: true,
+        talking: false,
+      });
+    });
+    render(
+      <>
+        <input data-testid="somewhere-to-type" />
+        <Voice peers={2} />
+      </>,
+    );
+    fireEvent.keyDown(document.body, { code: 'Backquote', key: '`' });
+    expect(useCapture.getState().talking).toBe(true);
+    const field = screen.getByTestId('somewhere-to-type');
+    field.focus();
+    fireEvent.keyUp(field, { code: 'Backquote', key: '`' });
+    expect(useCapture.getState().talking).toBe(false);
+  });
+
+  it('⛔ a CAMERA that failed is named as the camera, not the microphone', () => {
+    // ▶ Every slot drew `room.voiceProblem.*`, so a camera another program held
+    // read "Another program is holding the microphone" — which sends a producer
+    // to close the wrong thing.
+    act(() => {
+      useCapture.setState({ problem: { voice: null, camera: 'inUse', screen: null } });
+    });
+    render(<Voice peers={2} />);
+    const said = screen.getByTestId('room-camera-problem').textContent;
+    expect(said).toContain('room.cameraProblem.inUse');
+    expect(said).not.toContain('voiceProblem');
+  });
+
+  it('⛔ and a SCREEN share that failed is named as the screen', () => {
+    act(() => {
+      useCapture.setState({ problem: { voice: null, camera: null, screen: 'refused' } });
+    });
+    render(<Voice peers={2} />);
+    const said = screen.getByTestId('room-screen-problem').textContent;
+    expect(said).toContain('room.screenProblem.refused');
+    expect(said).not.toContain('voiceProblem');
+  });
+
   it('⛔ every button reports its own state to a screen reader', () => {
     render(<Voice peers={1} />);
     expect(screen.getByTestId('room-mic').getAttribute('aria-pressed')).toBe('false');

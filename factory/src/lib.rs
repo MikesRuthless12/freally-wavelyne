@@ -113,9 +113,11 @@ pub mod timbre;
 pub mod tone;
 
 pub use articulation::Articulation;
+// ⚠ `combo_count` and `presets_for_instrument` left with the 2026-09-25 re-import
+// (upstream `c93c9d15` removed them as dead code); nothing in this product
+// called either.
 pub use preset::{
-    combo_count, index_of_genre, index_of_instrument, library_size, presets_for,
-    presets_for_instrument, PresetId, VARIATIONS_PER_COMBO,
+    index_of_genre, index_of_instrument, library_size, presets_for, PresetId, VARIATIONS_PER_COMBO,
 };
 pub use taxonomy::{Collection, Family, Genre, Instrument, Role};
 pub use tone::Tone;

@@ -27,7 +27,7 @@
  * Run: `node scripts/probe-freeze.mjs`
  */
 
-import { driveShippedApp } from './lib/shipped-app.mjs';
+import { driveShippedApp, maximise } from './lib/shipped-app.mjs';
 
 const PORT = 9226;
 
@@ -44,13 +44,7 @@ async function main() {
     // and there is no Add button anywhere on screen — an earlier run measured
     // an add with no `uid` and reported 4 ms, which is the probe standing in the
     // wrong place rather than a fast add.
-    await page.evaluate(async () => {
-      const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
-      if (invoke && !(await invoke('window_is_maximized', {}))) {
-        await invoke('window_toggle_maximize', {});
-      }
-    });
-    await page.waitForTimeout(1200);
+    await maximise(page);
 
     // ⛔ **Into Instruments**, which is where the Add buttons are drawn.
     await page.locator('[data-testid="browser-place-instruments"]').click();

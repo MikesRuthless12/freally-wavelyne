@@ -38,6 +38,9 @@
 
 #[cfg(target_os = "windows")]
 pub use windows_impl::{acquire, acquire_exclusive, aligned_period, Acquired, LowLatencyStream};
+// ⚠ The endpoint walk `engineperiod` shares — see `windows_impl::RenderEndpoints`.
+#[cfg(target_os = "windows")]
+pub(crate) use windows_impl::RenderEndpoints;
 
 /// ⛔ **What a render thread hands back**: interleaved `f32`, `frames ×
 /// channels`.
@@ -184,9 +187,9 @@ mod windows_impl {
     use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
     use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
     use windows::Win32::Media::Audio::{
-        eRender, IAudioClient3, IAudioRenderClient, IMMDeviceEnumerator, MMDeviceEnumerator,
-        AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE,
-        WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
+        eRender, IAudioClient3, IAudioRenderClient, IMMDevice, IMMDeviceCollection,
+        IMMDeviceEnumerator, MMDeviceEnumerator, AUDCLNT_SHAREMODE_EXCLUSIVE,
+        AUDCLNT_STREAMFLAGS_EVENTCALLBACK, DEVICE_STATE_ACTIVE, WAVEFORMATEX, WAVEFORMATEXTENSIBLE,
     };
     // ⛔ **The one error code the exclusive path must recognise rather than
     // report** — see `open_exclusive`.
@@ -531,84 +534,162 @@ mod windows_impl {
         }
     }
 
+    /// ⛔⛔ **EVERY ACTIVE RENDER ENDPOINT, WITH ITS FRIENDLY NAME**, in the
+    /// order Windows lists them.
+    ///
+    /// ▶ **The walk three COM paths used to spell out by hand** — both acquires
+    /// here and `engineperiod`'s sweep — each with its own enumerator, its own
+    /// property-store read and its own `continue` per failure. ⚠ An endpoint
+    /// whose name cannot be read is skipped, exactly as all three skipped it.
+    ///
+    /// ⚠ **Keyed by friendly name**, because that is the only identity `cpal`
+    /// gives us: its `Device::name()` is this same property.
+    pub(crate) struct RenderEndpoints {
+        /// ⚠ Held for as long as the walk, as the hand-written loops held it.
+        _enumerator: IMMDeviceEnumerator,
+        endpoints: IMMDeviceCollection,
+        next: u32,
+        count: u32,
+    }
+
+    impl RenderEndpoints {
+        /// ⛔ **Ask Windows for the list.** Initialises COM on this thread
+        /// first.
+        ///
+        /// ⚠ **Initialising COM here is safe to do more than once.** A second
+        /// call on an already-initialised thread answers `RPC_E_CHANGED_MODE` or
+        /// `S_FALSE`, both of which are fine — the result is deliberately
+        /// ignored rather than `?`-ed, because a thread the host already
+        /// initialised must not make this fail.
+        pub(crate) unsafe fn list() -> windows::core::Result<Self> {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let enumerator: IMMDeviceEnumerator =
+                CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+            let endpoints = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+            let count = endpoints.GetCount()?;
+            Ok(Self {
+                _enumerator: enumerator,
+                endpoints,
+                next: 0,
+                count,
+            })
+        }
+    }
+
+    impl Iterator for RenderEndpoints {
+        type Item = (IMMDevice, String);
+
+        fn next(&mut self) -> Option<Self::Item> {
+            while self.next < self.count {
+                let index = self.next;
+                self.next += 1;
+                // ⚠ **`unsafe` because COM is.** Each pointer comes from the call
+                // above it and is checked before use.
+                unsafe {
+                    let Ok(endpoint) = self.endpoints.Item(index) else {
+                        continue;
+                    };
+                    let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
+                        continue;
+                    };
+                    let Ok(value) = store.GetValue(&PKEY_Device_FriendlyName) else {
+                        continue;
+                    };
+                    return Some((endpoint, value.to_string()));
+                }
+            }
+            None
+        }
+    }
+
+    /// ⛔ **The first active render endpoint with this friendly name.**
+    unsafe fn find_render_endpoint(device_name: &str) -> Result<IMMDevice, LowLatencyError> {
+        for (endpoint, name) in RenderEndpoints::list()? {
+            if name == device_name {
+                return Ok(endpoint);
+            }
+        }
+        Err(LowLatencyError::NoSuchDevice(device_name.to_owned()))
+    }
+
+    /// ⛔⛔ **A `GetMixFormat` answer, freed on every exit, including the
+    /// failing ones.**
+    ///
+    /// ▶ `GetMixFormat` allocates with `CoTaskMemAlloc` and the caller frees.
+    /// ⚠ Both acquires once freed by hand before each `?` — and the shared one
+    /// had a `?` that returned past the free, so all seven of
+    /// `start_at_the_smallest_period`'s failure modes leaked one `WAVEFORMATEX`
+    /// per refusing device per acquire. Found by `/code-review`, next to a
+    /// comment congratulating itself on keeping the allocations balanced. A
+    /// value that frees itself cannot be returned past.
+    struct MixFormat(*mut WAVEFORMATEX);
+
+    impl Drop for MixFormat {
+        fn drop(&mut self) {
+            // SAFETY: the pointer came from `GetMixFormat`, which allocates with
+            // `CoTaskMemAlloc`, and this is the only place it is freed.
+            unsafe {
+                CoTaskMemFree(Some(self.0.cast()));
+            }
+        }
+    }
+
+    /// ⛔⛔ **THE MIX FORMAT'S CHANNEL COUNT IS THE TRUTH, NOT THE CALLER'S.**
+    ///
+    /// ▶ `Engine` builds its render body against `cpal`'s
+    /// `default_output_config`, which on WASAPI *is* the mix format — so they
+    /// agree, and if they ever did not, interleaving by the wrong stride would
+    /// put the left channel in both ears at half speed. ⚠ Refused rather than
+    /// adapted: a fallback to `cpal` is a working stream, and a guess is not.
+    unsafe fn checked_mix_format(
+        client: &IAudioClient3,
+        channels: u16,
+    ) -> Result<MixFormat, LowLatencyError> {
+        let format = MixFormat(client.GetMixFormat()?);
+        let real_channels = (*format.0).nChannels;
+        if real_channels != channels {
+            return Err(LowLatencyError::Refused(format!(
+                "the mix format carries {real_channels} channels and the engine was built \
+                 for {channels}"
+            )));
+        }
+        Ok(format)
+    }
+
     /// ⛔ Find the endpoint by friendly name and activate `IAudioClient3` on it.
     unsafe fn activate(device_name: &str, channels: u16) -> Result<Owned, LowLatencyError> {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let endpoint = find_render_endpoint(device_name)?;
 
-        let enumerator: IMMDeviceEnumerator =
-            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-        let endpoints = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
-        let count = endpoints.GetCount()?;
+        // ⛔ Windows 10 1607 and later. An older one has `IAudioClient`.
+        let client: IAudioClient3 = endpoint
+            .Activate(CLSCTX_ALL, None)
+            .map_err(|_| LowLatencyError::NoAudioClient3)?;
 
-        for index in 0..count {
-            let Ok(endpoint) = endpoints.Item(index) else {
-                continue;
-            };
-            let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
-                continue;
-            };
-            let Ok(value) = store.GetValue(&PKEY_Device_FriendlyName) else {
-                continue;
-            };
-            if value.to_string() != device_name {
-                continue;
-            }
+        let format = checked_mix_format(&client, channels)?;
 
-            // ⛔ Windows 10 1607 and later. An older one has `IAudioClient`.
-            let client: IAudioClient3 = endpoint
-                .Activate(CLSCTX_ALL, None)
-                .map_err(|_| LowLatencyError::NoAudioClient3)?;
+        // ⚠ **Read beside the channel count, while the format is open.** A
+        // second `GetMixFormat` for this one field was a third COM round trip
+        // and a fourth allocation to keep balanced.
+        let rate = (*format.0).nSamplesPerSec;
 
-            let format = client.GetMixFormat()?;
+        let opened = start_at_the_smallest_period(&client, format.0);
+        // ⚠ Freed once the format has been used — see `MixFormat`.
+        drop(format);
+        let (period, buffer_frames, event) = opened?;
 
-            // ⛔⛔ **THE MIX FORMAT'S CHANNEL COUNT IS THE TRUTH, NOT THE
-            // CALLER'S.** ▶ `Engine` builds its render body against `cpal`'s
-            // `default_output_config`, which on WASAPI *is* the mix format — so
-            // they agree, and if they ever did not, interleaving by the wrong
-            // stride would put the left channel in both ears at half speed. ⚠
-            // Refused rather than adapted: a fallback to `cpal` is a working
-            // stream, and a guess is not.
-            let real_channels = (*format).nChannels;
-            if real_channels != channels {
-                CoTaskMemFree(Some(format.cast()));
-                return Err(LowLatencyError::Refused(format!(
-                    "the mix format carries {real_channels} channels and the engine was built                      for {channels}"
-                )));
-            }
+        let render: IAudioRenderClient = client.GetService()?;
 
-            // ⚠ **Read beside the channel count, while the format is open.** A
-            // second `GetMixFormat` for this one field was a third COM round
-            // trip and a fourth allocation to keep balanced.
-            let rate = (*format).nSamplesPerSec;
-
-            // ⛔⛔ **THE FORMAT IS FREED ON EVERY EXIT, INCLUDING THE FAILING
-            // ONES.** ⚠ This was `start_at_the_smallest_period(..)?`, and the `?`
-            // returned past the free — so all seven of that function's failure
-            // modes leaked one `CoTaskMemAlloc`'d `WAVEFORMATEX`, once per
-            // refusing device per acquire. Found by `/code-review`, next to a
-            // comment congratulating itself on keeping the allocations balanced.
-            let opened = start_at_the_smallest_period(&client, format);
-            // ⚠ Freed once the format has been used — `GetMixFormat` allocates
-            // with `CoTaskMemAlloc` and the caller frees — and before any `?`.
-            CoTaskMemFree(Some(format.cast()));
-            let (period, buffer_frames, event) = opened?;
-
-            let render: IAudioRenderClient = client.GetService()?;
-
-            return Ok(Owned {
-                client,
-                render,
-                event,
-                buffer_frames,
-                channels,
-                period,
-                rate,
-                // ⚠ Nothing is rendering yet, so this owns the handle.
-                closes_the_event: true,
-            });
-        }
-
-        Err(LowLatencyError::NoSuchDevice(device_name.to_owned()))
+        Ok(Owned {
+            client,
+            render,
+            event,
+            buffer_frames,
+            channels,
+            period,
+            rate,
+            // ⚠ Nothing is rendering yet, so this owns the handle.
+            closes_the_event: true,
+        })
     }
 
     /// ⛔ **Initialise at the smallest period the driver will take**, and give it
@@ -688,7 +769,8 @@ mod windows_impl {
         // inferred from the two fields above.
         if !float || bits != 32 || usize::from(align) != usize::from(lanes) * 4 {
             return Err(LowLatencyError::Refused(format!(
-                "the engine's mix format is not 32-bit float                  (float={float}, bits={bits}, block align={align} for {lanes} channels)"
+                "the engine's mix format is not 32-bit float \
+                 (float={float}, bits={bits}, block align={align} for {lanes} channels)"
             )));
         }
 
@@ -745,75 +827,43 @@ mod windows_impl {
         device_name: &str,
         channels: u16,
     ) -> Result<Owned, LowLatencyError> {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let endpoint = find_render_endpoint(device_name)?;
 
-        let enumerator: IMMDeviceEnumerator =
-            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-        let endpoints = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
-        let count = endpoints.GetCount()?;
+        let client: IAudioClient3 = endpoint
+            .Activate(CLSCTX_ALL, None)
+            .map_err(|_| LowLatencyError::NoAudioClient3)?;
 
-        for index in 0..count {
-            let Ok(endpoint) = endpoints.Item(index) else {
-                continue;
-            };
-            let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
-                continue;
-            };
-            let Ok(value) = store.GetValue(&PKEY_Device_FriendlyName) else {
-                continue;
-            };
-            if value.to_string() != device_name {
-                continue;
-            }
+        // ⛔⛔ **THE MIX FORMAT, EVEN THOUGH THIS BYPASSES THE MIXER.**
+        //
+        // ▶ Exclusive mode is not obliged to accept it — the whole point is
+        // that the endpoint is driven directly — but the engine's render body
+        // is built for `cpal`'s `default_output_config`, which on WASAPI **is**
+        // the mix format. Opening at anything else would hand the mixer a
+        // different rate or stride than it was built for. ⚠ So the format is
+        // offered as-is and a refusal is a fallback rather than a
+        // renegotiation: a stream at the wrong stride is worse than an ordinary
+        // shared one.
+        let format = checked_mix_format(&client, channels)?;
+        let rate = (*format.0).nSamplesPerSec;
 
-            let client: IAudioClient3 = endpoint
-                .Activate(CLSCTX_ALL, None)
-                .map_err(|_| LowLatencyError::NoAudioClient3)?;
+        // ⛔ **Freed on every exit, including the failing ones** — see
+        // `MixFormat`.
+        let opened = open_exclusive(&endpoint, client, format.0, rate);
+        drop(format);
+        let (client, period, buffer_frames, event) = opened?;
 
-            // ⛔⛔ **THE MIX FORMAT, EVEN THOUGH THIS BYPASSES THE MIXER.**
-            //
-            // ▶ Exclusive mode is not obliged to accept it — the whole point is
-            // that the endpoint is driven directly — but the engine's render
-            // body is built for `cpal`'s `default_output_config`, which on
-            // WASAPI **is** the mix format. Opening at anything else would hand
-            // the mixer a different rate or stride than it was built for. ⚠ So
-            // the format is offered as-is and a refusal is a fallback rather
-            // than a renegotiation: a stream at the wrong stride is worse than
-            // an ordinary shared one.
-            let format = client.GetMixFormat()?;
+        let render: IAudioRenderClient = client.GetService()?;
 
-            let real_channels = (*format).nChannels;
-            if real_channels != channels {
-                CoTaskMemFree(Some(format.cast()));
-                return Err(LowLatencyError::Refused(format!(
-                    "the mix format carries {real_channels} channels and the engine was built \
-                     for {channels}"
-                )));
-            }
-            let rate = (*format).nSamplesPerSec;
-
-            // ⛔ **Freed on every exit, including the failing ones** — the same
-            // leak `/code-review` found on the shared path, which returned past
-            // the free through a `?`.
-            let opened = open_exclusive(&endpoint, client, format, rate);
-            CoTaskMemFree(Some(format.cast()));
-            let (client, period, buffer_frames, event) = opened?;
-
-            let render: IAudioRenderClient = client.GetService()?;
-
-            return Ok(Owned {
-                client,
-                render,
-                event,
-                buffer_frames,
-                channels,
-                period,
-                rate,
-                closes_the_event: true,
-            });
-        }
-
-        Err(LowLatencyError::NoSuchDevice(device_name.to_owned()))
+        Ok(Owned {
+            client,
+            render,
+            event,
+            buffer_frames,
+            channels,
+            period,
+            rate,
+            closes_the_event: true,
+        })
     }
 
     /// ⛔ **Initialise the endpoint exclusively, at the smallest period it takes.**

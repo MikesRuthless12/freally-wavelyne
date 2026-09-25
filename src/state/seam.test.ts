@@ -45,6 +45,7 @@ import type { ProjectSummary } from '../bindings/ProjectSummary';
 import type { SeamState } from '../bindings/SeamState';
 
 import { addTrack, setGain } from './mixer';
+import { openProject, undo } from './project';
 import { useArrangement, useMixer, useProject } from './seam';
 
 import { emptyView } from '../test/arrangement';
@@ -241,5 +242,45 @@ describe('a mixer edit', () => {
     expect(useProject.getState().summary).toBeUndefined();
     expect(useArrangement.getState().view).toBeUndefined();
     expect(useMixer.getState().strips).toEqual([]);
+  });
+});
+
+describe('⛔⛔ IT1 — an answer that is not a plain edit still lands', () => {
+  it('⛔ an undo reply lands: the File menu stops offering what was undone', async () => {
+    // ▶ Rust moved the serial only in `commit`, so the undo's answer carried the
+    // serial the window already held and `absorb` dropped it: Undo changed the
+    // project and the screen stayed where it was. ⚠ The serial now moves with
+    // every change — this is the page taking the answer that carries it.
+    callBackend.mockImplementation(() => Promise.resolve(answer()));
+    await addTrack('audio', 'Kick');
+    expect(useProject.getState().summary?.canUndo).toBe(true);
+
+    callBackend.mockImplementation(() =>
+      Promise.resolve(answer({ canUndo: false, canRedo: true, trackCount: 0 })),
+    );
+    await undo();
+
+    expect(useProject.getState().summary?.canUndo).toBe(false);
+    expect(useProject.getState().summary?.canRedo).toBe(true);
+  });
+
+  it('⛔⛔ CRPA1 — an open whose project crashed shows the offer, whatever door it came by', async () => {
+    // ▶ The offer was read only when the File menu mounted, so a project opened
+    // afterwards never offered its journal's work — and the next Save deleted it.
+    const recovery = {
+      name: 'Crashed',
+      path: 'C:/songs/crashed.wavelyne',
+      replayed: 8,
+      endedMidRecord: true,
+      skipped: 0,
+      fromUnsavedSession: false,
+    };
+    callBackend.mockImplementation(() => Promise.resolve(answer({ recovery })));
+
+    await openProject('C:/songs/crashed.wavelyne');
+
+    expect(useProject.getState().recovery, '⛔ the open answered an offer nobody saw').toEqual(
+      recovery,
+    );
   });
 });

@@ -170,11 +170,6 @@ pub fn library_size() -> usize {
     Instrument::ALL.len() * Genre::ALL.len() * VARIATIONS_PER_COMBO
 }
 
-/// Number of (instrument, genre) combinations.
-pub fn combo_count() -> usize {
-    Instrument::ALL.len() * Genre::ALL.len()
-}
-
 /// Presets for one (genre, family) slice — what the browser lists.
 ///
 /// ⚠ **5,400 rows for one genre with no family filter**, which is why the
@@ -205,17 +200,6 @@ pub fn presets_for(
                 continue;
             }
         }
-        for variation in 0..VARIATIONS_PER_COMBO {
-            out.push(PresetId::new(instrument, genre, variation));
-        }
-    }
-    out
-}
-
-/// All presets for one instrument across every genre.
-pub fn presets_for_instrument(instrument: Instrument) -> Vec<PresetId> {
-    let mut out = Vec::with_capacity(Genre::ALL.len() * VARIATIONS_PER_COMBO);
-    for &genre in Genre::ALL {
         for variation in 0..VARIATIONS_PER_COMBO {
             out.push(PresetId::new(instrument, genre, variation));
         }

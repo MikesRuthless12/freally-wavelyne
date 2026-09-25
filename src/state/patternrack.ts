@@ -25,10 +25,9 @@ import { create } from 'zustand';
 
 import type { PatternRackEdit } from '../bindings/PatternRackEdit';
 import type { PatternRackView } from '../bindings/PatternRackView';
-import type { SeamState } from '../bindings/SeamState';
-import { callBackend, callBackendResult, hasBackend } from '../lib/backend';
+import { callBackend, hasBackend } from '../lib/backend';
 
-import { absorb } from './seam';
+import { commitSeam } from './commit';
 
 /** What the rack draws. */
 interface PatternRackStore {
@@ -114,20 +113,22 @@ export function openPattern(id: string | null): void {
  * track is already a row of this pattern"* is not an error, it is an answer.
  */
 export async function editPatternRack(edit: PatternRackEdit): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState>('pattern_rack_edit', { edit });
-  if (error !== undefined) {
-    usePatternRack.setState({ problem: error });
-    return false;
-  }
-  // ⛔⛔ **NO BACKEND IS NOT A SUCCESS.** ▶ Without this the function
-  // cleared `problem`, absorbed `undefined` and answered **`true`** — telling a
-  // caller an edit landed when nothing left the page. Every sibling store carries
-  // this line; this was the one that did not. Found by `/simplify`, 2026-09-16.
-  if (value === undefined) return false;
-  usePatternRack.setState({ problem: undefined });
-  absorb(value);
+  // ⛔⛔ **NO BACKEND IS NOT A SUCCESS.** ▶ This function once cleared
+  // `problem`, absorbed `undefined` and answered **`true`** — telling a caller an
+  // edit landed when nothing left the page. Found by `/simplify`, 2026-09-16;
+  // `commitSeam` now carries that rule for every caller of this shape.
+  const landed = await commitSeam('pattern_rack_edit', { edit }, refusePatternRack);
+  if (!landed) return false;
   await refreshPatternRack();
   return true;
+}
+
+/**
+ * ⚠ **One function, not an arrow per call**, because `commitSeam` keeps its
+ * ordering per `refuse` — a stale success cannot wipe a later refusal.
+ */
+function refusePatternRack(problem: string | undefined): void {
+  usePatternRack.setState({ problem });
 }
 
 /**

@@ -161,8 +161,42 @@ pub fn packs_under(root: &Path) -> Vec<PathBuf> {
     if holds_audio_directly(root) {
         found.push(root.to_path_buf());
     }
+    for child in child_folders(root) {
+        if walk(&child).is_some_and(|entries| !entries.is_empty()) {
+            found.push(child);
+        }
+    }
+    found
+}
+
+/// ⛔ **The packs under a search root, each with its [`roster`] — one walk per
+/// pack.**
+///
+/// ⚠ The same answer as [`packs_under`] followed by [`roster`] on each pack,
+/// less any pack whose roster is `None`. That pairing walks every child folder
+/// twice — once to find out that it holds audio, and again to fingerprint it —
+/// and this walks each one once.
+#[must_use]
+pub fn prints_under(root: &Path) -> Vec<(PathBuf, Print)> {
+    let mut found = Vec::new();
+    if holds_audio_directly(root) {
+        if let Some(print) = roster(root) {
+            found.push((root.to_path_buf(), print));
+        }
+    }
+    for child in child_folders(root) {
+        if let Some(print) = roster(&child) {
+            found.push((child, print));
+        }
+    }
+    found
+}
+
+/// The immediate child folders of a search root, at most
+/// [`MAX_PACKS_PER_ROOT`] of them.
+fn child_folders(root: &Path) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(root) else {
-        return found;
+        return Vec::new();
     };
     let mut children: Vec<PathBuf> = entries
         .flatten()
@@ -170,14 +204,10 @@ pub fn packs_under(root: &Path) -> Vec<PathBuf> {
         .map(|entry| entry.path())
         .collect();
     // ⚠ Sorted, so two runs on one machine answer in the same order and the bound
-    // below cuts the same folders.
+    // cuts the same folders.
     children.sort();
-    for child in children.into_iter().take(MAX_PACKS_PER_ROOT) {
-        if walk(&child).is_some_and(|entries| !entries.is_empty()) {
-            found.push(child);
-        }
-    }
-    found
+    children.truncate(MAX_PACKS_PER_ROOT);
+    children
 }
 
 /// ⛔ **The cheap pass: names and sizes, no file contents read.**

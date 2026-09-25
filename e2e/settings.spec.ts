@@ -88,17 +88,23 @@ test.describe('the Settings modal', () => {
     }
   });
 
-  test('says plainly when a section has nothing behind it yet', async ({ page }) => {
-    // ⛔ Honest rather than decorative. A sample-rate picker for a device Wavelyne
-    // cannot open looks like a bug the first time somebody changes it and
-    // nothing happens.
+  test('⛔ Settings ▸ MIDI is a real panel now, with a port list', async ({ page }) => {
+    // ⛔⛔ **This test used to assert the MIDI section was PENDING** — "nothing
+    // to set here yet" — because nothing in the product ever opened a MIDI
+    // port. TASK-034 gave it a subsystem, so the placeholder and its component
+    // are gone, and this asserts what replaced them.
     //
-    // ⚠ **This used to point at `audio`, and TASK-097B gave that section a real
-    // panel.** Repointed rather than deleted: the rule is about *any* section
-    // with nothing behind it, and MIDI is one.
+    // ⚠ **Repointed rather than deleted**, twice now: it first pointed at
+    // `audio` until TASK-097B. The rule it carried — never draw controls that
+    // change nothing — is now kept by the MIDI panel itself, which opens the
+    // port it lists.
     await open(page);
     await page.getByTestId('settings-tab-midi').click();
-    await expect(page.getByTestId('settings-pending')).toBeVisible();
+    await expect(page.getByTestId('settings-pending')).toHaveCount(0);
+    // ⚠ A browser has no MIDI stack, so the list is "None" and the no-ports
+    // sentence — what this asserts is that the panel RENDERS.
+    await expect(page.getByTestId('midi-ports')).toBeVisible();
+    await expect(page.getByTestId('midi-port-none')).toBeChecked();
   });
 
   test('⛔ Settings ▸ Audio is a real panel now, and names what was granted', async ({ page }) => {

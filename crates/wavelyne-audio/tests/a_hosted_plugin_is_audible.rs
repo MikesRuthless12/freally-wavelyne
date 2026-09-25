@@ -241,6 +241,7 @@ fn the_two_kinds_render_in_the_order_they_were_given() {
         StockSlot {
             type_id: "hilt".to_owned(),
             params: Vec::new(),
+            key: None,
         }
         .into()
     };
@@ -369,6 +370,7 @@ fn the_plan_holds_a_foreign_slot() {
     let stock = match session(vec![StockSlot {
         type_id: "hilt".to_owned(),
         params: Vec::new(),
+        key: None,
     }
     .into()])
     .to_graph(MAX_BLOCK_FRAMES, &mut NoVoices)

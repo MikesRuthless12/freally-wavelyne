@@ -653,3 +653,87 @@ fn an_author_undoing_their_own_work_still_takes_it_back() {
         "⛔⛔ an author's own undo stopped working — every undo is now ignored"
     );
 }
+
+// ── Nobody's work — CRPA17 ──────────────────────────────────────────────────
+
+/// ⛔⛔ **THE TEMPLATE IS NOBODY, AND NOBODY IS NOT ON THE SHEET.**
+///
+/// ▶ `Template::open` commits a new session's tracks, tempo, metre, settings
+/// and master through `Project::commit_as(AuthorId::nil(), ..)` — *"authored by
+/// nobody"*, so a fresh project does not offer to undo tracks nobody made. ⚠
+/// The Split Sheet counted them anyway: a row for `00000000-…` holding the
+/// scaffolding of every session, and — in a short session — the LARGEST share,
+/// in a document people sign. ⛔ It also swelled `total_operations`, so every
+/// real author's share was a fraction of work nobody did.
+#[test]
+fn template_scaffolding_authored_by_nobody_is_not_on_the_sheet() {
+    let ada = AuthorId::new();
+    let nobody = AuthorId::nil();
+    let log = vec![
+        op(nobody, 1, vec![placed_a_clip(TrackId::new())]),
+        op(nobody, 2, vec![placed_a_clip(TrackId::new())]),
+        op(nobody, 3, vec![placed_a_clip(TrackId::new())]),
+        op(ada, 4, vec![wrote_a_note(ada)]),
+    ];
+
+    let sheet = derive(&log);
+    assert!(
+        share_of(&sheet, nobody).is_none(),
+        "⛔⛔ the template's scaffolding is credited as somebody's work"
+    );
+    assert_eq!(
+        sheet.total_operations, 1,
+        "⛔⛔ nobody's operations swelled the denominator every share is a \
+         fraction of"
+    );
+    let Some(row) = share_of(&sheet, ada) else {
+        panic!("⛔ the real author vanished from the sheet");
+    };
+    assert_eq!(row.operations, 1);
+}
+
+/// ⛔⛔ **ONE DRAG IS ONE OPERATION ON THE SHEET, EVEN WHEN IT IS TWO ENTRIES
+/// IN THE LOG** — S1, review of 2026-09-25.
+///
+/// ▶ A peer's fader drag keeps ONE id for every frame. A frame that arrives
+/// after an edit of this producer's cannot merge into the entry before it, so
+/// this machine's log holds the drag twice under the same id. ⚠ The sheet
+/// counted log entries, so the same drag was two operations here and one on
+/// the machine that made it — two machines signing different shares.
+#[test]
+fn a_repeated_operation_id_is_counted_once() {
+    let ada = AuthorId::new();
+    let kai = AuthorId::new();
+    let track = TrackId::new();
+    let fader = |to: f64| Edit {
+        target: Target::TrackField {
+            id: track,
+            field: wavelyne_project::op::TrackField::GainDb,
+        },
+        before: Value::Real(0.0),
+        after: Value::Real(to),
+    };
+    let first_frame = op(kai, 1, vec![fader(-3.0)]);
+    let mut later_frame = first_frame.clone();
+    later_frame.lamport = 3;
+    later_frame.edits = vec![fader(-9.0)];
+    let log = vec![
+        first_frame,
+        op(ada, 2, vec![wrote_a_note(ada)]),
+        later_frame,
+    ];
+
+    let sheet = derive(&log);
+    let Some(row) = share_of(&sheet, kai) else {
+        panic!("⛔ the peer vanished from the sheet");
+    };
+    assert_eq!(
+        row.operations, 1,
+        "⛔⛔ one drag was credited as {} operations",
+        row.operations
+    );
+    assert_eq!(
+        sheet.total_operations, 2,
+        "⛔ the repeated id swelled the denominator"
+    );
+}

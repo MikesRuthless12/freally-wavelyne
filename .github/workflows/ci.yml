@@ -187,6 +187,14 @@ jobs:
   gates-windows:
     name: gates · windows
     runs-on: [self-hosted, windows, wavelyne]
+    # ⛔⛔ **A pull request from a fork never reaches this machine.** The note
+    # above relies on someone remembering to detach the runner before the repo
+    # goes public — and v1.0.0 needs it public (the updater's anonymous GET of
+    # release assets). Until then this guard is what stands between a
+    # stranger's `package.json`, `build.rs` or `scripts/*.mjs` and the machine
+    # that holds the updater's signing key. Pushes, tags and dispatches are the
+    # owner's own; only a PR can come from somebody else's fork.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # ⛔ A hung job holds the *only* Windows runner and every later run queues
     # behind it. There is no second machine to fall back to.
     timeout-minutes: 90
@@ -410,7 +418,12 @@ jobs:
         # were simply left out of a hand-typed list. A Rust relay kind added
         # without its TypeScript twin, or a re-wrapped `LICENSE` shipping as
         # mojibake inside the installer, went green. ⚠ `ci-local.mjs`'s
-        # `NOT_ON_CI` and `ciCoversEveryGate.test.mjs` are what stop the next one.
+        # `NOT_ON_CI` and `scripts/cicoverage.test.mjs` are what stop the next one.
+        #
+        # ⛔ `parity` builds `wasm32-unknown-unknown`, which this fresh runner
+        # was never told to install, so it exited 1 here on every run (CRH1,
+        # 2026-09-24). The target is now listed in `rust-toolchain.toml`, and
+        # rustup installs it with the pinned compiler on the first `cargo`.
         run: node scripts/ci-local.mjs --only=names,commands,relay-kinds,denylist,licences,licence,docs-site,npm-audit,cargo-deny,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
@@ -660,8 +673,25 @@ jobs:
       - name: Bake the instrument one-shots
         run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
+      # ⛔⛔ **WHICH INSTALLERS, FROM THE VERSION — CRH4, 2026-09-24.**
+      #
+      # ▶ This was a plain `npm run tauri:build`. At `1.0.0-rc` the Windows leg
+      # reaches `msi` first — `bundle.targets` begins with it — and Tauri refuses
+      # an MSI for a non-numeric pre-release, so the bundling step aborted before
+      # NSIS was attempted: a tag build that produced no Windows installer at
+      # all. `release-local.mjs` had already hit and fixed it.
+      #
+      # ⚠ `scripts/tauri-bundles.mjs` asks `bundlesFor` (unit tested in
+      # `scripts/version.test.mjs`): NSIS alone on Windows while the version has
+      # a suffix, `msi,nsis` at a final, and on Linux exactly the configured
+      # `appimage,deb` it built before. `--bundles` is appended to the
+      # `tauri build` at the end of the `tauri:build` script.
       - name: Build the installers
-        run: npm run tauri:build
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundles=$(node scripts/tauri-bundles.mjs)
+          npm run tauri:build -- --bundles "$bundles"
 
       # ⛔ **Does the PACKAGED binary actually start?** This is the step the
       # three Phase Gate 2 defects would have had to survive. A binary that

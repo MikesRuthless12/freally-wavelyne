@@ -411,4 +411,24 @@ describe('the menu bar opens on hover once it is open', () => {
     fireEvent.pointerEnter(screen.getByTestId('edit-menu-button'));
     expect(screen.queryByTestId('edit-menu')).toBeNull();
   });
+
+  /**
+   * ⛔ **The same press, with the `pointerdown` a real one starts with.**
+   *
+   * ▶ `FileMenu` had its own copy of the popover, and its outside-press handler
+   * did not exclude the trigger: the `pointerdown` closed the menu and the
+   * `click` that followed toggled it open again. The case above fires `click`
+   * alone, which is why it stayed green. ▶ **Watch it go red**: drop the
+   * `button.current?.contains` line from `Menu.tsx`.
+   */
+  it('⛔ a real press on the open File title closes it rather than reopening it', () => {
+    render(<MenuBar />);
+    const title = screen.getByTestId('file-menu-button');
+    fireEvent.click(title);
+    expect(screen.getByTestId('file-menu')).toBeInTheDocument();
+
+    fireEvent.pointerDown(title);
+    fireEvent.click(title);
+    expect(screen.queryByTestId('file-menu')).toBeNull();
+  });
 });

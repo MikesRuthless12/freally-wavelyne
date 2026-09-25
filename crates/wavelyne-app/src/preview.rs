@@ -219,7 +219,14 @@ impl Roots {
         let before = self.roots.len();
         // ⚠ Compared canonically, because the page sends back the string the
         // listing gave it and a root was canonicalised on the way in.
-        let target = fs::canonicalize(path).ok();
+        //
+        // ⛔ CRAPP17 — **but only a LOCAL path is resolved.** The page sent this
+        // string, and canonicalising `\\attacker\share` is itself the request
+        // that leaks the producer's NetNTLMv2 exchange. A root that is not local
+        // is still forgotten, by the string it is stored under.
+        let target = wavelyne_explorer::peaks::is_local_file(Path::new(path))
+            .then(|| fs::canonicalize(path).ok())
+            .flatten();
         self.roots.retain(|root| match &target {
             Some(canonical) => root != canonical,
             None => root.to_string_lossy() != path,
@@ -238,7 +245,18 @@ impl Roots {
     /// as a path, and does as a string.
     #[must_use]
     pub fn knows(&self, path: impl AsRef<Path>) -> Option<PathBuf> {
-        let canonical = fs::canonicalize(path.as_ref()).ok()?;
+        let path = path.as_ref();
+        // ⛔⛔ CRAPP17 — **THE LOCAL CHECK BEFORE `canonicalize`.** The page
+        // hands this any string, and on Windows canonicalising
+        // `\\attacker\share\x` IS the SMB request that leaks the producer's
+        // NetNTLMv2 exchange, whatever the answer. ⚠ The one exception is a path
+        // that already lies, word for word and with no `..`, inside a root the
+        // producer picked in a native dialog — a library on their own NAS —
+        // because resolving that is a request they chose to allow.
+        if !wavelyne_explorer::peaks::is_local_file(path) && !self.lexically_inside(path) {
+            return None;
+        }
+        let canonical = fs::canonicalize(path).ok()?;
         self.roots
             .iter()
             // ⚠ **Shipped roots answer here too**, or none of the drum packs'
@@ -247,6 +265,20 @@ impl Roots {
             .chain(self.shipped.iter())
             .any(|root| canonical.starts_with(root))
             .then_some(canonical)
+    }
+
+    /// ⚠ **Inside a chosen root as WRITTEN** — component-wise, and with no
+    /// `..` that could climb back out before anything is resolved. See
+    /// [`Self::knows`].
+    fn lexically_inside(&self, path: &Path) -> bool {
+        !path
+            .components()
+            .any(|part| matches!(part, std::path::Component::ParentDir))
+            && self
+                .roots
+                .iter()
+                .chain(self.shipped.iter())
+                .any(|root| path.starts_with(root))
     }
 }
 
@@ -356,12 +388,30 @@ pub fn render_midi(
     if midi.notes.is_empty() {
         return None;
     }
+    let seconds = midi.seconds.min(MIDI_MAX_SECONDS);
     // ⚠ **The clip is shaped from the SAME read** — TASK-093. Reading the file
     // twice would be two answers about one `.mid`, and the drawing is the thing
     // a producer checks the playhead against.
-    let shape = wavelyne_explorer::midi_preview::shape_from(&midi);
-
-    let seconds = midi.seconds.min(MIDI_MAX_SECONDS);
+    //
+    // ⛔⛔ CRAPP10 — **AND OVER THE SAME WINDOW THAT PLAYS.** The audio was
+    // capped at `MIDI_MAX_SECONDS` and the shape was not, so a sixty-second
+    // file drew all sixty across the strip while the playhead divided by
+    // thirty — it crossed the drawing at twice the speed of the music. The
+    // notes that start inside the window are drawn, clipped at its end, the
+    // same rule the render below follows.
+    let shape = if midi.seconds > seconds {
+        wavelyne_explorer::midi_preview::shape_from(&wavelyne_explorer::smf::Midi {
+            notes: midi
+                .notes
+                .iter()
+                .filter(|note| note.start < seconds)
+                .copied()
+                .collect(),
+            seconds,
+        })
+    } else {
+        wavelyne_explorer::midi_preview::shape_from(&midi)
+    };
     let frames_at = |time: f64| -> usize {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         {
@@ -403,25 +453,6 @@ pub fn render_midi(
     Some((rendered.samples, sample_rate, seconds, shape))
 }
 
-/// ⛔⛔ **RENDER A STOCK DEVICE'S OWN DEMONSTRATION.**
-///
-/// ▶ The seam between the browser and [`wavelyne_dsp::audition`]. `None` when the
-/// device cannot demonstrate itself — a sampler with nothing loaded, or an
-/// effect, which has no note to play.
-///
-/// ⚠ **It lives here rather than in `src-tauri` for the reason the rest of this
-/// crate does**: `src-tauri` does not depend on `wavelyne-dsp` and should not start
-/// to. The application's dependency list is what
-/// `the_app_cannot_load_a_plugin` reasons about, and widening it for one call
-/// is how that argument stops being true.
-///
-/// ⚠ **Off the audio thread.** It builds a device and renders several seconds.
-#[must_use]
-pub fn render_audition(type_id: &str, sample_rate: f64) -> Option<(Vec<f32>, f64)> {
-    let rendered = wavelyne_dsp::audition::render(type_id, sample_rate)?;
-    Some((rendered.samples, rendered.sample_rate))
-}
-
 /// ⛔⛔ **WHICH DEVICES HAVE ANYTHING TO PREVIEW, AND WHICH KIND OF NOTHING.**
 ///
 /// ▶ **Three cases, and the browser has to tell them apart.** A device that
@@ -454,18 +485,29 @@ pub fn auditionable() -> Auditionable {
         if spec.status != wavelyne_dsp::device::Status::Built {
             continue;
         }
-        if spec.audition.is_some() {
-            plays.push(spec.type_id.to_owned());
-        } else if spec.category == wavelyne_dsp::device::Category::Instrument
-            && !spec.samples.is_empty()
-        {
-            needs_sample.push(spec.type_id.to_owned());
+        match audition_of(spec) {
+            (true, _) => plays.push(spec.type_id.to_owned()),
+            (false, true) => needs_sample.push(spec.type_id.to_owned()),
+            (false, false) => {}
         }
     }
     Auditionable {
         plays,
         needs_sample,
     }
+}
+
+/// ⚠ **Which of the three cases one BUILT spec is** — whether it sounds as it
+/// is, and whether it is an instrument that needs a file loaded first. The one
+/// test [`auditionable`] and [`devices_in`] both ask.
+fn audition_of(spec: &wavelyne_dsp::device::DeviceSpec) -> (bool, bool) {
+    let plays = spec.audition.is_some();
+    // ⛔ SP9 — **ONE definition of "needs a sample".** This was a third copy of
+    // `clipconvert::needs_sample`'s rule, written again beside the browser's;
+    // three answers to one question drift. It is asked there, and narrowed
+    // here only by "it already plays".
+    let needs_sample = !plays && crate::clipconvert::needs_sample(spec.type_id);
+    (plays, needs_sample)
 }
 
 /// ⛔⛔ **THE BROWSER'S HOME SCREEN, THE WAY ABLETON'S IS.**
@@ -824,7 +866,7 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
             count: if *place == Place::DrumPacks {
                 u32::try_from(kits.len()).unwrap_or(u32::MAX)
             } else {
-                u32::try_from(devices_in(*place).len()).unwrap_or(u32::MAX)
+                u32::try_from(device_count(*place)).unwrap_or(u32::MAX)
             },
             needs_notes: place.needs_notes(),
         })
@@ -934,6 +976,27 @@ const fn format_word(format: wavelyne_host::device::PluginFormat) -> &'static st
     }
 }
 
+/// ⛔ **How many rows [`devices_in`] answers for a place — counted, not built.**
+///
+/// ⚠ The home screen wants the number beside each place and nothing else, and
+/// building the rows to count them allocated every one of the 1,648 instruments
+/// on the shelves each time the browser opened.
+fn device_count(place: Place) -> usize {
+    if let Some(shelf) = place.shelf() {
+        return wavelyne_dsp::secretarium::on_shelf(shelf).count();
+    }
+    wavelyne_dsp::registry::ALL
+        .iter()
+        .filter(|spec| lists(place, spec))
+        .count()
+}
+
+/// Whether a registry device is listed in a place that is not a shelf: it is
+/// built, and it is the place's kind of device.
+fn lists(place: Place, spec: &wavelyne_dsp::device::DeviceSpec) -> bool {
+    spec.status == wavelyne_dsp::device::Status::Built && place.holds(spec.category)
+}
+
 /// ⛔ **What is in one place**, alphabetically.
 ///
 /// ⚠ `Plugins` answers empty *here*, and is filled by [`plugin_rows`] from the
@@ -996,37 +1059,35 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         return rows;
     }
 
-    let audition = auditionable();
     let mut rows: Vec<DeviceRow> = wavelyne_dsp::registry::ALL
         .iter()
-        .filter(|spec| spec.status == wavelyne_dsp::device::Status::Built)
-        .filter(|spec| place.holds(spec.category))
-        .map(|spec| DeviceRow {
-            // ⚠ The device's own declaration, from its spec.
-            // ⚠ **The PROJECT's domain, not the DSP crate's.** They are two
-            // enums with the same three names, and  speaks the
-            // project's — which is the one the chain rule is written in.
-            domain: crate::plugins::domain_name(match spec.domain {
-                wavelyne_dsp::device::Domain::Note => wavelyne_project::track::Domain::Note,
-                wavelyne_dsp::device::Domain::Instrument => {
-                    wavelyne_project::track::Domain::Instrument
-                }
-                wavelyne_dsp::device::Domain::Audio => wavelyne_project::track::Domain::Audio,
-            })
-            .to_owned(),
-            type_id: spec.type_id.to_owned(),
-            name: spec.name.to_owned(),
-            what_it_is: spec.what_it_is.to_owned(),
-            can_hear: audition.plays.iter().any(|id| id == spec.type_id),
-            needs_sample: audition.needs_sample.iter().any(|id| id == spec.type_id),
-            // ⚠ **Empty rather than invented.** A compressor has no family and
-            // serves no part; giving it one so the field is never blank would
-            // put an EQ in front of somebody filtering for a bassline.
-            family: String::new(),
-            roles: Vec::new(),
-            // ⚠ A stock effect has no pitch to modulate. Not "unknown" — false,
-            // because the pill's question genuinely does not apply to it.
-            pitch_mod: false,
+        .filter(|spec| lists(place, spec))
+        .map(|spec| {
+            // ⚠ Asked of the spec itself rather than looked up in
+            // `auditionable()`'s lists: every row here is a built spec, and
+            // type ids are unique, so the answer is the same.
+            let (can_hear, needs_sample) = audition_of(spec);
+            DeviceRow {
+                // ⚠ The device's own declaration, from its spec.
+                // ⚠ **The PROJECT's domain, not the DSP crate's.** They are two
+                // enums with the same three names, and the chain rule is
+                // written in the project's.
+                domain: crate::plugins::domain_name(crate::plugins::domain_of(spec.domain))
+                    .to_owned(),
+                type_id: spec.type_id.to_owned(),
+                name: spec.name.to_owned(),
+                what_it_is: spec.what_it_is.to_owned(),
+                can_hear,
+                needs_sample,
+                // ⚠ **Empty rather than invented.** A compressor has no family
+                // and serves no part; giving it one so the field is never blank
+                // would put an EQ in front of somebody filtering for a bassline.
+                family: String::new(),
+                roles: Vec::new(),
+                // ⚠ A stock effect has no pitch to modulate. Not "unknown" —
+                // false, because the pill's question genuinely does not apply.
+                pitch_mod: false,
+            }
         })
         .collect();
     // ⚠ By name, case-insensitively: a list sorted by byte value puts `Vise`
@@ -1479,6 +1540,41 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **CRAPP17 — THE LOCAL CHECK COMES BEFORE `canonicalize`.**
+    ///
+    /// ▶ `knows` canonicalised whatever string the page sent and only then asked
+    /// whether it was inside a root — and on Windows canonicalising
+    /// `\\attacker\share\x` IS the SMB request that hands over the producer's
+    /// NetNTLMv2 exchange, answer or no answer.
+    ///
+    /// ⚠ **Proved with the device namespace, which reaches a REAL local file.**
+    /// `\\.\C:\…` is not a local file by `peaks::local_file`'s rule, exactly as a
+    /// UNC path is not, but unlike an attacker's share it resolves — so a `Some`
+    /// can only mean `canonicalize` ran on it, and `None` that the guard ran
+    /// first.
+    #[cfg(windows)]
+    #[test]
+    fn a_path_that_is_not_local_is_refused_before_it_is_resolved() {
+        let tree = Tree::new("device-namespace");
+        let mut roots = Roots::new();
+        roots.remember(tree.0.join("samples")).expect("remembered");
+        let file = tree.0.join("samples").join("kicks").join("a.wav");
+        let device = PathBuf::from(format!(r"\\.\{}", file.display()));
+        assert!(
+            fs::canonicalize(&device).is_ok(),
+            "precondition: {} must resolve, or this proves nothing",
+            device.display()
+        );
+        assert!(
+            roots.knows(&device).is_none(),
+            "⛔ {} was canonicalised — a UNC path would have been too",
+            device.display()
+        );
+        // ⚠ And an attacker's share, and forgetting one, never resolve.
+        assert!(roots.knows(r"\\attacker.example.com\share\a.wav").is_none());
+        assert!(!roots.forget(r"\\attacker.example.com\share"));
+    }
+
     #[test]
     fn a_path_that_does_not_exist_is_refused_rather_than_guessed_at() {
         let tree = Tree::new("missing");
@@ -1689,6 +1785,155 @@ mod tests {
             (seconds - MIDI_MAX_SECONDS).abs() < 1e-6,
             "a {seconds}-second preview was rendered against a bound of {MIDI_MAX_SECONDS}"
         );
+    }
+
+    /// ⛔⛔ **CRAPP10 — THE CLIP IS DRAWN OVER THE SAME THIRTY SECONDS THAT
+    /// PLAY.** The audio was capped and the shape was not: a sixty-second file
+    /// drew all sixty across the strip while the playhead divided by thirty, so
+    /// it crossed the drawing at twice the speed of the music under it.
+    #[test]
+    fn a_long_midi_preview_draws_only_the_window_it_plays() {
+        // One note held for 100 s — 200 quarters at 120 BPM.
+        let bytes = one_note_midi(60, 480 * 200);
+        let (_, _, seconds, shape) = render_midi(&bytes, 48_000.0).expect("rendered");
+        assert!(
+            (shape.seconds - seconds).abs() < 1e-9,
+            "⛔ the strip is {} s long and the playhead divides by {seconds} s",
+            shape.seconds
+        );
+        assert!(shape
+            .notes
+            .iter()
+            .all(|note| note.at < 1.0 && note.at + note.width <= 1.0 + 1e-9));
+    }
+
+    /// Builds a `.mid` of several notes, each `(key, start, length)` in ticks
+    /// at 480 per quarter — 960 to the second at the file's default 120 BPM.
+    fn notes_midi(notes: &[(u8, u32, u32)]) -> Vec<u8> {
+        let mut events: Vec<(u32, [u8; 3])> = Vec::new();
+        for &(key, start, length) in notes {
+            events.push((start, [0x90, key, 100]));
+            events.push((start + length, [0x80, key, 0]));
+        }
+        // ⚠ Offs before ons at one tick, as `smf`'s own writer orders them.
+        events.sort_by_key(|(at, event)| (*at, event[0]));
+        let mut track: Vec<u8> = Vec::new();
+        let mut now = 0;
+        for (at, event) in events {
+            let mut delta = vec![u8::try_from((at - now) & 0x7F).expect("7 bits")];
+            let mut rest = (at - now) >> 7;
+            while rest > 0 {
+                delta.insert(0, u8::try_from((rest & 0x7F) | 0x80).expect("7 bits"));
+                rest >>= 7;
+            }
+            track.extend_from_slice(&delta);
+            track.extend_from_slice(&event);
+            now = at;
+        }
+        track.extend_from_slice(&[0x00, 0xFF, 0x2F, 0x00]);
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"MThd");
+        bytes.extend_from_slice(&6_u32.to_be_bytes());
+        bytes.extend_from_slice(&0_u16.to_be_bytes());
+        bytes.extend_from_slice(&1_u16.to_be_bytes());
+        bytes.extend_from_slice(&480_u16.to_be_bytes());
+        bytes.extend_from_slice(b"MTrk");
+        bytes.extend_from_slice(&u32::try_from(track.len()).expect("fits").to_be_bytes());
+        bytes.extend_from_slice(&track);
+        bytes
+    }
+
+    /// ⛔ Review of 2026-09-25: the CRAPP10 gate above holds ONE note at 0 s,
+    /// which cannot tell a strip scaled to the window from one scaled to the
+    /// file. ⚠ Notes inside, across and past the thirty seconds that play.
+    #[test]
+    fn a_long_midi_preview_places_each_note_on_the_window_that_plays() {
+        const SECOND: u32 = 960;
+        let bytes = notes_midi(&[
+            (60, 0, SECOND),
+            (62, 10 * SECOND, SECOND),
+            // Starts inside the window and is held past its end.
+            (64, 25 * SECOND, 20 * SECOND),
+            // Starts after the window: it does not play, so it is not drawn.
+            (67, 40 * SECOND, SECOND),
+        ]);
+        let (_, _, seconds, shape) = render_midi(&bytes, 48_000.0).expect("rendered");
+        assert!(
+            (seconds - MIDI_MAX_SECONDS).abs() < 1e-9,
+            "the window is {seconds} s"
+        );
+        assert!((shape.seconds - seconds).abs() < 1e-9);
+        assert_eq!(
+            shape.notes.len(),
+            3,
+            "⛔ a note that starts after the window was drawn: {:?}",
+            shape.notes
+        );
+        let mut starts: Vec<f64> = shape.notes.iter().map(|note| note.at).collect();
+        starts.sort_by(f64::total_cmp);
+        for (drawn, wanted) in starts.iter().zip([0.0, 10.0, 25.0]) {
+            assert!(
+                (drawn - wanted / MIDI_MAX_SECONDS).abs() < 1e-3,
+                "⛔ a note at {wanted} s is drawn at {drawn} of the strip, not {}",
+                wanted / MIDI_MAX_SECONDS
+            );
+        }
+        // ⚠ The held note is cut at the window's end, like the audio.
+        let held = shape
+            .notes
+            .iter()
+            .find(|note| (note.at - 25.0 / MIDI_MAX_SECONDS).abs() < 1e-3)
+            .expect("the held note");
+        assert!(
+            (held.at + held.width - 1.0).abs() < 1e-9,
+            "held to {}",
+            held.at + held.width
+        );
+    }
+
+    /// ⛔ **SP9 — ONE `needs_sample`.** The browser's answer is the render
+    /// seam's, narrowed only by "it already plays".
+    #[test]
+    fn the_browser_and_the_render_agree_about_which_devices_need_a_sample() {
+        // ⚠ Review of 2026-09-25: this used to restate `audition_of`'s own
+        // expression, so it could not fail. ⛔ It now asks the ROSTER which
+        // built instruments carry a sample slot — what the render seam refuses
+        // — and holds the browser's two lists to that, from the outside.
+        let listed = auditionable();
+        let samplers: Vec<&str> = wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| {
+                spec.status == wavelyne_dsp::device::Status::Built
+                    && spec.category == wavelyne_dsp::device::Category::Instrument
+                    && !spec.samples.is_empty()
+            })
+            .map(|spec| spec.type_id)
+            .collect();
+        assert!(
+            !samplers.is_empty(),
+            "no built sampler in the roster — this gate would pass over nothing"
+        );
+        for type_id in &samplers {
+            assert!(
+                crate::clipconvert::needs_sample(type_id),
+                "{type_id} carries a sample slot and the render seam would play it"
+            );
+            assert!(
+                listed.needs_sample.iter().any(|each| each == type_id)
+                    || listed.plays.iter().any(|each| each == type_id),
+                "⛔ {type_id} needs a sample and the browser offers it as neither"
+            );
+        }
+        for type_id in &listed.needs_sample {
+            assert!(
+                samplers.contains(&type_id.as_str()),
+                "⛔ the browser says {type_id} needs a sample and the render seam plays it"
+            );
+            assert!(
+                !listed.plays.contains(type_id),
+                "{type_id} is listed as playing AND as needing a sample"
+            );
+        }
     }
 
     #[test]

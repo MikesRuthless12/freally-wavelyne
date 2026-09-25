@@ -102,6 +102,9 @@ pub struct Stft {
     frame: usize,
     /// How far the window moves between frames. ⚠ Always a quarter of `frame`.
     hop: usize,
+    /// ⛔ `frame − 1`, the wrap of both rings as a mask. ⚠ Exact because
+    /// [`Stft::with_frame`] only ever builds a power of two.
+    wrap: usize,
     /// ⛔ The normalisation the window's square demands — see the module note.
     scale: f64,
 }
@@ -150,18 +153,13 @@ impl Stft {
             scale: 1.0 / overlap.max(1e-12),
             frame,
             hop,
+            wrap: frame - 1,
         }
     }
 
     /// ⛔ **How late this makes a device**, in samples. One whole frame.
     #[must_use]
     pub const fn latency_samples(&self) -> usize {
-        self.frame
-    }
-
-    /// How long its frame is.
-    #[must_use]
-    pub const fn frame_len(&self) -> usize {
         self.frame
     }
 
@@ -196,7 +194,7 @@ impl Stft {
         self.input[self.cursor] = sample;
         let out = self.output[self.cursor] * self.scale;
         self.output[self.cursor] = 0.0;
-        self.cursor = (self.cursor + 1) % self.frame;
+        self.cursor = (self.cursor + 1) & self.wrap;
 
         self.filled += 1;
         if self.filled >= self.hop {
@@ -214,14 +212,14 @@ impl Stft {
         // places — which puts its first sample where the next `process` will
         // read it, and makes the latency one whole frame.
         for index in 0..self.frame {
-            let from = (self.cursor + index) % self.frame;
+            let from = (self.cursor + index) & self.wrap;
             self.spectrum[index] = Complex::new(self.input[from] * self.window[index], 0.0);
         }
         fft::transform(&mut self.spectrum);
         change(&mut self.spectrum);
         inverse(&mut self.spectrum);
         for index in 0..self.frame {
-            let into = (self.cursor + index) % self.frame;
+            let into = (self.cursor + index) & self.wrap;
             self.output[into] += self.spectrum[index].re * self.window[index];
         }
     }
@@ -233,15 +231,25 @@ impl Stft {
     /// imaginary part — which shows up as a quiet copy of the change, delayed
     /// and inverted. One line, and every caller needs it.
     pub fn mirror(spectrum: &mut [Complex]) {
-        // ⚠ The length comes from the slice rather than a constant, so this is
-        // right for any frame a caller chose. It used to read `FRAME`, which
-        // was correct only while there was one length in the crate.
+        // ⚠ The mirror takes its length from the slice, so it is right for any
+        // frame a caller chose — and so, now, is the Nyquist line.
+        //
+        // ⛔⛔ **It used to read `FRAME / 2`**, which is Nyquist only for a
+        // 1 024-point frame: at `Sift`'s and `Ply`'s 4 096 it zeroed the
+        // imaginary part of bin 512 — a real bin at 6 kHz, in the middle of
+        // the band — and left the true Nyquist bin at 2 048 complex, and on a
+        // frame under 1 024 it indexed off the end and panicked on the audio
+        // thread.
         let frame = spectrum.len();
         for index in 1..frame / 2 {
             spectrum[frame - index] = Complex::new(spectrum[index].re, -spectrum[index].im);
         }
-        spectrum[0].im = 0.0;
-        spectrum[FRAME / 2].im = 0.0;
+        if let Some(dc) = spectrum.first_mut() {
+            dc.im = 0.0;
+        }
+        if let Some(nyquist) = spectrum.get_mut(frame / 2) {
+            nyquist.im = 0.0;
+        }
     }
 }
 
@@ -379,6 +387,44 @@ mod tests {
         let high = crate::testing::magnitude_at(settled, 5_000.0, RATE);
         assert!(low > 0.3, "500 Hz was lost too: {low}");
         assert!(high < low * 0.02, "5 kHz survived at {high} against {low}");
+    }
+
+    #[test]
+    fn the_mirror_clears_the_nyquist_bin_of_the_frame_it_was_handed() {
+        // ⛔⛔ **The Nyquist line read `FRAME / 2` — 512 — whatever the frame.**
+        // ▶ At `Sift`'s and `Ply`'s 4 096 it zeroed the imaginary part of bin
+        // 512, a perfectly good bin in the middle of the band, and left the
+        // real Nyquist bin at 2 048 complex; below 1 024 it indexed past the
+        // end of the slice and panicked on the audio thread.
+        for frame in [64_usize, 256, 1_024, 4_096] {
+            let mut spectrum: Vec<Complex> = (0..frame)
+                .map(|bin| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let at = bin as f64;
+                    Complex::new(at.cos(), at.sin() + 0.5)
+                })
+                .collect();
+            let before = spectrum.clone();
+            Stft::mirror(&mut spectrum);
+            assert_eq!(spectrum[0].im, 0.0, "{frame}: DC kept an imaginary part");
+            assert_eq!(
+                spectrum[frame / 2].im,
+                0.0,
+                "{frame}: Nyquist kept an imaginary part"
+            );
+            for bin in 1..frame / 2 {
+                assert_eq!(
+                    spectrum[bin].im, before[bin].im,
+                    "{frame}: bin {bin} below Nyquist was changed"
+                );
+            }
+        }
+        // ⚠ And nothing panics on a slice too short to have a Nyquist.
+        let mut empty: Vec<Complex> = Vec::new();
+        Stft::mirror(&mut empty);
+        let mut one = vec![Complex::new(1.0, 1.0)];
+        Stft::mirror(&mut one);
+        assert_eq!(one[0].im, 0.0);
     }
 
     #[test]

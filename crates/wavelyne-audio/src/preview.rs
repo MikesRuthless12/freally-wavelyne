@@ -28,7 +28,7 @@
 //! So a retired buffer is parked in `retired` for the app thread to collect;
 //! see [`Preview::take_retired`].
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 /// ⛔ **The preview buffer is always stereo**, whatever it came from.
@@ -56,11 +56,12 @@ pub enum Direction {
 /// ⛔ **What is loaded and how it is being played**, shared between the app
 /// thread and the audio thread.
 ///
-/// ⚠ Every field the audio thread reads per block is an atomic, so nothing here
-/// takes a lock in the hot path. The three `Mutex`es guard buffer handover
-/// only, and the audio thread reaches them with `try_lock` and gives up until
-/// the next block rather than waiting — one block of silence at the very start
-/// of a preview is not worth a priority inversion.
+/// ⚠ Every flag the audio thread reads per block is an atomic, and nothing here
+/// BLOCKS in the hot path. The three `Mutex`es guard the buffers, and the audio
+/// thread reaches them only with `try_lock` — every block while a preview is
+/// playing, to read the one it is playing — and gives up until the next block
+/// rather than waiting: one block of silence is not worth a priority
+/// inversion.
 #[derive(Debug, Default)]
 pub struct Preview {
     /// A buffer waiting to be picked up by the audio thread.
@@ -86,7 +87,16 @@ pub struct Preview {
     ///
     /// ⚠ **Always counts up**, even in reverse, so "how far through" means the
     /// same thing whichever way it is running.
-    position: AtomicUsize,
+    ///
+    /// ⛔⛔ **AND A COUNT OF MOVES BESIDE IT** — R1 (review item 16). The low 32
+    /// bits are the frame; the high 32 count every move the app thread (or the
+    /// hand-over) made. ▶ `mix` keeps its block's end only if nothing moved
+    /// the position meanwhile, and it judged that by the position alone — so a
+    /// stop, which stores zero, landing in a block that STARTED at zero looked
+    /// like nothing had happened: the block's end was written over the rewind
+    /// and the next play resumed partway through. With the count, any move is
+    /// a change. See [`Self::place`].
+    position: AtomicU64,
     /// How many frames the live buffer holds, so the UI can draw a proportion
     /// without holding the buffer itself.
     frames: AtomicUsize,
@@ -96,6 +106,10 @@ pub struct Preview {
     /// ⛔ **Bumped every time a different buffer is loaded**, so a UI polling
     /// the position can tell "a new sound started" from "still going".
     generation: AtomicU32,
+    /// ⛔ **Start the incoming buffer when it is taken over** — set by
+    /// [`Self::load`], cleared by a pause or a stop that arrives first. See
+    /// [`Self::hand_over`] for why the start happens there.
+    cued: AtomicBool,
 }
 
 impl Preview {
@@ -110,6 +124,16 @@ impl Preview {
     /// ⚠ Takes effect on the next block. Anything already playing is replaced,
     /// which is what a producer clicking a second row expects. ⚠ `samples` is
     /// interleaved stereo — see [`PREVIEW_CHANNELS`].
+    ///
+    /// ⛔⛔ **CRPA19: THE PLAYHEAD IS NOT TOUCHED HERE.** This used to store
+    /// `position = 0` from the app thread while the OLD buffer was still the
+    /// one playing — and the hand-over can wait a block or more (see
+    /// [`Self::hand_over`]). So the old sound jumped back to its own start, the
+    /// next `mix` wrote the old buffer's advanced position over the zero, and
+    /// the new sound began from wherever the old one had got to: partway
+    /// through, or — for a short one-shot already past its end — not at all.
+    /// ▶ The rewind and the start now happen on the audio thread, in the same
+    /// step that swaps the buffer in, so they cannot land on the wrong one.
     pub fn load(&self, samples: Arc<[f32]>, sample_rate: f64) {
         self.frames
             .store(samples.len() / PREVIEW_CHANNELS, Ordering::Release);
@@ -119,10 +143,12 @@ impl Preview {
         if let Ok(mut slot) = self.incoming.lock() {
             *slot = Some(samples);
         }
-        self.position.store(0, Ordering::Release);
         self.generation.fetch_add(1, Ordering::AcqRel);
+        // ⚠ **Cued, not playing.** Setting `playing` here would restart a
+        // paused or finished OLD sound for as long as the hand-over waits; the
+        // hand-over sets it, for the new one.
+        self.cued.store(true, Ordering::Release);
         self.pending.store(true, Ordering::Release);
-        self.playing.store(true, Ordering::Release);
     }
 
     /// ⛔⛔ **PLAY THE SOUND** — from where the playhead is, or from the start
@@ -162,8 +188,8 @@ impl Preview {
     /// at `available` here too.
     pub fn play(&self) {
         let frames = self.frames.load(Ordering::Acquire);
-        if frames > 0 && self.position.load(Ordering::Acquire) >= frames {
-            self.position.store(0, Ordering::Release);
+        if frames > 0 && self.position() >= frames {
+            self.place(0);
         }
         self.playing.store(true, Ordering::Release);
     }
@@ -175,6 +201,9 @@ impl Preview {
     /// a producer comparing the tail of two samples pauses; one starting the
     /// comparison again stops.
     pub fn pause(&self) {
+        // ⚠ Before the flag, so a hand-over between the two cannot start what
+        // this pause is stopping.
+        self.cued.store(false, Ordering::Release);
         self.playing.store(false, Ordering::Release);
     }
 
@@ -182,8 +211,9 @@ impl Preview {
     /// the playhead to the start, so the next play is the sound from its
     /// beginning.
     pub fn stop(&self) {
+        self.cued.store(false, Ordering::Release);
         self.playing.store(false, Ordering::Release);
-        self.position.store(0, Ordering::Release);
+        self.place(0);
     }
 
     /// ⛔⛔ **PLAY FROM HERE.** `fraction` is `0.0 ..= 1.0` across the buffer.
@@ -202,7 +232,7 @@ impl Preview {
         }
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let at = ((fraction.clamp(0.0, 1.0)) * frames as f64) as usize;
-        self.position.store(at.min(frames), Ordering::Release);
+        self.place(at.min(frames));
     }
 
     /// The same, without starting it — for a drag along the waveform.
@@ -254,7 +284,18 @@ impl Preview {
     /// How far through it is, in frames.
     #[must_use]
     pub fn position(&self) -> usize {
-        self.position.load(Ordering::Acquire)
+        frame_of(self.position.load(Ordering::Acquire))
+    }
+
+    /// ⛔ **Moves the position, and says it moved** — R1 (review item 16). See
+    /// `position`. ⚠ A compare-exchange loop, lock-free: the hand-over calls it
+    /// on the audio thread, and the only writer it can meet is one other move.
+    fn place(&self, frame: usize) {
+        let _ = self
+            .position
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |word| {
+                Some(moved(word) | frame_bits(frame))
+            });
     }
 
     /// How many frames are loaded.
@@ -287,6 +328,13 @@ impl Preview {
     /// with `channels` channels and is *added into*, not overwritten — the
     /// graph has already put the session in it.
     pub fn mix(&self, out: &mut [f32], channels: usize) {
+        self.mix_with(out, channels, || {});
+    }
+
+    /// [`Self::mix`], running `during` after the block is mixed and before its
+    /// position is kept — the moment an app-thread stop or seek can land. ⚠
+    /// For the ABA gate below; `mix` passes a no-op, which compiles away.
+    fn mix_with(&self, out: &mut [f32], channels: usize, during: impl FnOnce()) {
         if channels == 0 || out.is_empty() {
             return;
         }
@@ -310,7 +358,10 @@ impl Preview {
 
         let reverse = self.reverse.load(Ordering::Acquire);
         let looping = self.looping.load(Ordering::Acquire);
-        let mut position = self.position.load(Ordering::Acquire);
+        // ⚠ The whole word — the move count with the frame — so the keep below
+        // can tell whether anybody moved it. See `position`.
+        let seen = self.position.load(Ordering::Acquire);
+        let mut position = frame_of(seen);
         let frames = out.len() / channels;
 
         for frame in 0..frames {
@@ -344,8 +395,20 @@ impl Preview {
             position += 1;
         }
 
-        self.position
-            .store(position.min(available), Ordering::Release);
+        during();
+
+        // ⛔ **Only if nobody moved it meanwhile.** A stop or a seek from the
+        // app thread lands while this block is being mixed; a plain store here
+        // wrote the block's own end over it, and the rewind was lost — the same
+        // position race as CRPA19, from the other side.
+        // ⛔ R1: against the WHOLE word, so a move to the same frame — a stop
+        // at a block that began at zero — still wins.
+        let _ = self.position.compare_exchange(
+            seen,
+            (seen & !FRAME_BITS) | frame_bits(position.min(available)),
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        );
     }
 
     /// ⛔ **Pick up a waiting buffer**, at most one per block.
@@ -387,6 +450,163 @@ impl Preview {
         }
 
         *live = incoming.take();
+        // ⛔⛔ **CRPA19: THE NEW BUFFER STARTS AT ITS BEGINNING, AND STARTS.**
+        // Here, on the audio thread, in the same step as the swap — the only
+        // place that knows which buffer the playhead now belongs to. See
+        // `load` for what doing it on the app thread cost.
+        self.place(0);
+        if self.cued.swap(false, Ordering::AcqRel) {
+            self.playing.store(true, Ordering::Release);
+        }
         self.pending.store(false, Ordering::Release);
+    }
+}
+
+/// The frame half of `Preview::position`'s word.
+const FRAME_BITS: u64 = 0xFFFF_FFFF;
+
+/// The frame a position word holds.
+fn frame_of(word: u64) -> usize {
+    usize::try_from(word & FRAME_BITS).unwrap_or(usize::MAX)
+}
+
+/// A frame as the low half of a position word. ⚠ Clamped: a preview longer
+/// than four billion frames is a day of audio, not a preview.
+fn frame_bits(frame: usize) -> u64 {
+    u64::try_from(frame).unwrap_or(FRAME_BITS).min(FRAME_BITS)
+}
+
+/// The move count of `word`, plus one, in the high half.
+fn moved(word: u64) -> u64 {
+    (word & !FRAME_BITS).wrapping_add(FRAME_BITS + 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A ramp starting at `base`, so which buffer is sounding and from where is
+    /// obvious from a single sample.
+    fn ramp(base: f32, frames: usize) -> Arc<[f32]> {
+        let mut samples = Vec::with_capacity(frames * PREVIEW_CHANNELS);
+        for frame in 0..frames {
+            #[allow(clippy::cast_precision_loss)]
+            let value = base + frame as f32;
+            samples.push(value);
+            samples.push(value);
+        }
+        samples.into()
+    }
+
+    fn block(preview: &Preview, frames: usize) -> Vec<f32> {
+        let mut out = vec![0.0_f32; frames * PREVIEW_CHANNELS];
+        preview.mix(&mut out, PREVIEW_CHANNELS);
+        out.iter().step_by(PREVIEW_CHANNELS).copied().collect()
+    }
+
+    /// ⛔⛔ **CRPA19: A SECOND SOUND STARTS AT ITS OWN BEGINNING.**
+    ///
+    /// ▶ The hand-over can be refused for a block — the park still holds the
+    /// buffer before last until the app thread collects it — and while it is,
+    /// the OLD buffer keeps playing and moving `position`. `load` had already
+    /// reset `position` to zero on the app thread, so the old sound jumped back
+    /// to its own start, and the new one then began wherever the old one had got
+    /// to: partway through, or — for a short one-shot already past its end —
+    /// not at all.
+    #[test]
+    fn a_new_sound_starts_at_its_beginning_even_when_the_handover_waits() {
+        let preview = Preview::new();
+        preview.load(ramp(0.0, 64), 48_000.0);
+        let _ = block(&preview, 4);
+        // A second sound: the first is parked, and nobody has collected it.
+        preview.load(ramp(100.0, 64), 48_000.0);
+        assert_eq!(block(&preview, 4), vec![100.0, 101.0, 102.0, 103.0]);
+
+        // A third, while the park is still full: the hand-over must wait.
+        preview.load(ramp(1_000.0, 64), 48_000.0);
+        let waiting = block(&preview, 4);
+        assert_eq!(
+            waiting,
+            vec![104.0, 105.0, 106.0, 107.0],
+            "⛔ the old sound jumped back to its own start while the new one waited"
+        );
+
+        // The app thread collects; the next block takes the new sound over.
+        assert!(preview.take_retired().is_some());
+        assert_eq!(
+            block(&preview, 4),
+            vec![1_000.0, 1_001.0, 1_002.0, 1_003.0],
+            "⛔ the new sound started partway through"
+        );
+    }
+
+    /// ⛔ **CRPA19, the "not at all" half.** The old one-shot runs out while the
+    /// hand-over waits and stops the voice — which used to stop the new sound
+    /// too, because `load`'s "start it" had already been spent.
+    #[test]
+    fn a_new_sound_plays_even_if_the_old_one_ran_out_while_it_waited() {
+        let preview = Preview::new();
+        preview.load(ramp(0.0, 64), 48_000.0);
+        let _ = block(&preview, 4);
+        preview.load(ramp(100.0, 4), 48_000.0);
+        let _ = block(&preview, 2);
+
+        preview.load(ramp(1_000.0, 8), 48_000.0);
+        // The park is full, so this block is still the old, short sound — and
+        // it runs off its end.
+        let _ = block(&preview, 8);
+
+        assert!(preview.take_retired().is_some());
+        assert_eq!(
+            block(&preview, 4),
+            vec![1_000.0, 1_001.0, 1_002.0, 1_003.0],
+            "⛔ the new sound did not play at all"
+        );
+    }
+
+    /// ⛔⛔ **R1 (review item 16) — A STOP THAT LANDS MID-BLOCK IS KEPT, EVEN AT
+    /// THE POSITION THE BLOCK STARTED FROM.**
+    ///
+    /// ▶ `mix` keeps its block's end with a compare-exchange against the
+    /// position it STARTED from, so that a stop or seek landing meanwhile wins.
+    /// But a stop stores zero — and a block that started at zero cannot tell
+    /// that zero from its own: the exchange succeeded, the block's end was
+    /// written over the rewind, and the next play resumed partway through.
+    #[test]
+    fn a_stop_that_lands_mid_block_is_kept_even_at_the_starting_position() {
+        let preview = Preview::new();
+        preview.load(ramp(0.0, 64), 48_000.0);
+        let mut out = vec![0.0_f32; 8 * PREVIEW_CHANNELS];
+        preview.mix_with(&mut out, PREVIEW_CHANNELS, || preview.stop());
+        assert!(!preview.is_playing());
+        assert_eq!(
+            preview.position(),
+            0,
+            "⛔ a stop pressed during the first block was written over — play resumes partway"
+        );
+
+        // ⚠ And a seek back to where a later block started is kept too.
+        preview.play();
+        let _ = block(&preview, 4);
+        let mut out = vec![0.0_f32; 8 * PREVIEW_CHANNELS];
+        preview.mix_with(&mut out, PREVIEW_CHANNELS, || preview.seek(4.0 / 64.0));
+        assert_eq!(
+            preview.position(),
+            4,
+            "⛔ a seek to the block's own start was written over"
+        );
+    }
+
+    /// ⚠ A pause pressed after a load but before the audio thread took it over
+    /// is still a pause.
+    #[test]
+    fn a_pause_before_the_handover_is_kept() {
+        let preview = Preview::new();
+        preview.load(ramp(0.0, 16), 48_000.0);
+        preview.pause();
+        assert_eq!(block(&preview, 4), vec![0.0; 4]);
+        assert!(!preview.is_playing());
+        preview.play();
+        assert_eq!(block(&preview, 2), vec![0.0, 1.0]);
     }
 }

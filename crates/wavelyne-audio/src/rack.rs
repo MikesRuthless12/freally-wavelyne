@@ -21,10 +21,324 @@
 //! precision. So a block is widened on the way in and narrowed on the way out,
 //! into a buffer allocated at build. ⛔ Doing it any other way means either an
 //! allocation per block or a filter that drifts.
+//!
+//! ## ⛔⛔ A running device outlives the plan it was built for (ST1 / SPA5 / SP24)
+//!
+//! ▶ **Every plan rebuild used to build every stock device from scratch.** A
+//! plan is rebuilt on every fader move, every knob, every pan — and, while the
+//! transport rolls, on every automation pass fifty times a second. So every
+//! reverb tail, compressor envelope and held instrument voice in the session was
+//! reset constantly during playback, and the factory instrument cost more than a
+//! second to rebuild on each of those edits. This comment used to say *"a
+//! rebuild therefore resets a device's state … the existing design's
+//! behaviour"*; it is not the behaviour any more.
+//!
+//! ⛔ **The rule: a device is MOVED from the plan being replaced into the plan
+//! replacing it, by pointer, at the swap — and nothing is built for it.** Three
+//! phases, and only the last is on the audio thread:
+//!
+//! ```text
+//!  1 BUILD    (scheduler thread)  GraphBuilder::rack_device
+//!     key in the scheduler's memory, same type / rate / block, and either the
+//!     same controls or controls that may move live?  → a WANTED slot, no device
+//!     otherwise                                       → registry::build, as ever
+//!  2 PUBLISH  (scheduler thread)  Scheduler::publish → DeviceRack::resolve
+//!     the plan still sitting untaken in the slot (never heard)  → its OWN
+//!         devices are moved across here, off the audio thread, controls applied
+//!     otherwise the last published plan IS the one playing     → WANTED becomes
+//!         FROM(index into that plan)
+//!  3 SWAP     (audio thread)      AudioSide::take_pending → DeviceRack::take_over
+//!     FROM(k): `Option::take` the Box out of the old plan's slot k, move only the
+//!     controls that differ, read the latency back. The old plan — now holding
+//!     empty slots and whatever nobody inherited — retires to the scheduler,
+//!     which frees it. ⛔ Pointer moves and `set_param` on an EFFECT; no
+//!     allocation, no free, no lock.
+//! ```
+//!
+//! ⚠ **Why FROM is an index fixed at publish rather than a key looked up at the
+//! swap**: the index is resolved against the plan the audio thread will
+//! actually be holding. `publish` takes back any plan the audio thread never
+//! took BEFORE it posts the new one, so the plan in the slot is always relative
+//! to the one playing — see `schedule`'s `Handover`. Looking keys up on the
+//! audio thread would work too, and would be a hash or a search in the callback
+//! for nothing.
+//!
+//! ⛔ **An INSTRUMENT's controls are never moved on the audio thread.** Four of
+//! them (`crucible`, `armory`, `muster`, `quiver`) rebuild an engine, a zone
+//! map or a player inside `set_param` and say so — *"off the audio thread"*. So
+//! an instrument whose controls changed is built fresh, off the thread, exactly
+//! as before; one whose controls did NOT change (a fader move, an automation
+//! pass, another device's knob) is carried and keeps its voices. An effect's or
+//! a note device's `set_param` is a clamp and a store, and
+//! `tests/audio_thread.rs` holds every one of them to zero allocations.
+//!
+//! ⚠ **A carried device's LATENCY is read back after the swap**, into a
+//! [`Report`] the scheduler can see. The plan was compensated with the latency
+//! the device had under its OLD controls; if the new ones moved it (a
+//! look-ahead knob), [`Carry::latency_moved`] says so and the seam builds one
+//! more plan with the right figure. A carry that could not be completed says
+//! the same thing through [`Report::rebuild`], and the next plan builds that
+//! device fresh — self-healing rather than silently wrong.
 
 use core::fmt;
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::Arc;
 
-use wavelyne_dsp::device::{Block, Context, StockDevice};
+use wavelyne_dsp::device::{Block, Context, Domain, StockDevice};
+
+/// ⛔ **Which device this is, across plans** — the project's `DeviceId` bytes.
+///
+/// ⚠ Per INSTANCE: two reverbs on one strip are two tails. See
+/// [`crate::mixer::StockSlot::key`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct DeviceKey(pub [u8; 16]);
+
+/// ⛔ **What the audio thread tells the scheduler about a carried device.**
+///
+/// ⚠ Shared by every plan in one device's lineage — built once, with the
+/// device, and cloned (an `Arc`, off the audio thread) into each plan that
+/// carries it. The audio thread only ever STORES into it.
+#[derive(Debug, Default)]
+pub struct Report {
+    /// The latency the device declared after this plan's controls were applied.
+    observed: AtomicU32,
+    /// ⛔ **The carry could not be completed** — a control the audio thread
+    /// was not allowed to move, or no device where one was expected. The next
+    /// plan builds this device fresh rather than carrying a wrong one for ever.
+    rebuild: AtomicBool,
+}
+
+impl Report {
+    fn new(latency: u32) -> Arc<Self> {
+        Arc::new(Self {
+            observed: AtomicU32::new(latency),
+            rebuild: AtomicBool::new(false),
+        })
+    }
+
+    /// The latency last read back from the device.
+    #[must_use]
+    pub fn observed(&self) -> u32 {
+        self.observed.load(Ordering::Acquire)
+    }
+
+    /// Whether the next plan must build this device fresh.
+    #[must_use]
+    pub fn rebuild(&self) -> bool {
+        self.rebuild.load(Ordering::Acquire)
+    }
+}
+
+/// ⛔ **What one device in the last published plan was**, for the builder to
+/// decide whether to carry it.
+#[derive(Clone, Debug)]
+pub(crate) struct Carried {
+    /// Its slot in that plan.
+    index: u32,
+    type_id: &'static str,
+    sample_rate: f64,
+    max_block: usize,
+    /// The controls that plan asked for.
+    params: Arc<[f64]>,
+    /// Whether its controls may be moved on the audio thread.
+    live_params: bool,
+    /// The latency that plan was compensated with.
+    assumed: u32,
+    report: Arc<Report>,
+}
+
+/// ⛔⛔ **THE SCHEDULER'S MEMORY OF THE LAST PLAN IT PUBLISHED** — what the
+/// builder may carry, and where each device is.
+///
+/// ⚠ `Default` is "nothing to carry", which is what a bounce, a freeze, a test
+/// and the first plan of every stream want: every device is built fresh.
+#[derive(Clone, Debug, Default)]
+pub struct Carry {
+    devices: HashMap<DeviceKey, Carried>,
+    /// ⚠ A plan was published with a device it could not resolve; the next
+    /// build must not trust this memory for it — see [`Self::latency_moved`].
+    stale: bool,
+}
+
+impl Carry {
+    /// ⛔ **Nothing to carry** — every device is built fresh.
+    #[must_use]
+    pub fn none() -> Self {
+        Self::default()
+    }
+
+    /// How many devices the last published plan could hand on.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.devices.len()
+    }
+
+    /// Whether there are none.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.devices.is_empty()
+    }
+
+    /// ⛔⛔ **Does the plan that is playing need rebuilding?** Off the audio
+    /// thread; the seam polls it.
+    ///
+    /// ⚠ True when a carried device's latency moved under its new controls (the
+    /// plan's compensation is now wrong), when a carry could not be completed,
+    /// or when a plan was published with a device it could not resolve. One
+    /// more build fixes all three, because the builder reads the same reports.
+    #[must_use]
+    pub fn latency_moved(&self) -> bool {
+        self.stale
+            || self.devices.values().any(|carried| {
+                carried.report.observed() != carried.assumed || carried.report.rebuild()
+            })
+    }
+
+    /// ⛔ **Whether `key` can be carried into a plan asking for this.**
+    pub(crate) fn carries(
+        &self,
+        key: DeviceKey,
+        type_id: &str,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+    ) -> Option<&Carried> {
+        self.devices.get(&key).filter(|carried| {
+            carried.type_id == type_id
+                && carried.sample_rate.to_bits() == sample_rate.to_bits()
+                && carried.max_block == max_block
+                && !carried.report.rebuild()
+                // ⛔ An instrument's controls never move on the audio thread —
+                // see the module header. Changed, it is built fresh.
+                && (carried.live_params || same_controls(&carried.params, params))
+        })
+    }
+}
+
+/// Two control lists, compared bit for bit. ⚠ Bits, so a `-0.0` knob is not
+/// the same as a `0.0` one to the one question that matters: must it move?
+fn same_controls(had: &[f64], want: &[f64]) -> bool {
+    had.len() == want.len()
+        && had
+            .iter()
+            .zip(want)
+            .all(|(had, want)| had.to_bits() == want.to_bits())
+}
+
+/// ⛔⛔ **MOVES EVERY CONTROL THAT DIFFERS** — and answers whether one it was
+/// not `allowed` to move did.
+///
+/// ⚠ **Allocates nothing**: it reads the spec's static defaults for an index one
+/// list has and the other does not (a project writes the controls it knows,
+/// and `Empty means the defaults`). Called on the audio thread with `allowed`
+/// set from [`Stock::live_params`], and off it with `allowed = true`.
+fn move_controls(device: &mut dyn StockDevice, had: &[f64], want: &[f64], allowed: bool) -> bool {
+    let spec = device.spec();
+    let mut refused = false;
+    for index in 0..had.len().max(want.len()) {
+        let default = spec.params.get(index).map_or(0.0, |param| param.default);
+        let from = had.get(index).copied().unwrap_or(default);
+        let to = want.get(index).copied().unwrap_or(default);
+        if from.to_bits() == to.to_bits() {
+            continue;
+        }
+        if allowed {
+            device.set_param(index, to);
+        } else {
+            refused = true;
+        }
+    }
+    refused
+}
+
+/// ⛔ **Hands a device on from a plan nobody heard** — phase 2, the scheduler
+/// thread.
+///
+/// ⚠ Either the device itself (the untaken plan owned it: built fresh, or
+/// handed on to it the same way), moved and brought up to this plan's controls
+/// HERE, where any `set_param` is allowed — or the untaken plan's own claim on
+/// the playing one, which this plan inherits instead. Answers whether `stock`
+/// now has somewhere to get its device from.
+fn hand_on(from: &mut Stock, stock: &mut Stock) -> bool {
+    match from.source {
+        Source::Owned => {
+            let Some(mut device) = from.device.take() else {
+                return false;
+            };
+            move_controls(device.as_mut(), &from.params, &stock.params, true);
+            // ⛔ CRD16: a device in a plan nobody heard has never processed a
+            // sample, so it starts at THIS plan's controls — exactly as one
+            // built fresh does (`rack_device`). ⚠ Never on the swap: a device
+            // that is playing glides.
+            device.settle();
+            let latency = device.latency_samples();
+            stock.report.observed.store(latency, Ordering::Release);
+            stock.device = Some(device);
+            stock.source = Source::Owned;
+            true
+        }
+        Source::From(at) => {
+            stock.source = Source::From(at);
+            // ⚠ Consumed: the untaken plan is about to be freed, and nothing
+            // else may claim the same device through it.
+            from.source = Source::Missing;
+            true
+        }
+        Source::Wanted | Source::Missing => false,
+    }
+}
+
+/// ⛔ **May this device's controls move on the audio thread?**
+///
+/// ⚠ **Not for an instrument**: four of them do real work in `set_param` —
+/// see the module header. ▶ The finer answer belongs on `StockDevice` itself
+/// (`param_is_realtime(index)`), and when it exists this is where it is read.
+fn live_params(device: &dyn StockDevice) -> bool {
+    !matches!(device.spec().domain, Domain::Instrument)
+}
+
+/// ⛔ **Where a stock slot's device is, right now.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Source {
+    /// It holds its own device.
+    Owned,
+    /// The builder expects the running one; `resolve` decides where it is.
+    Wanted,
+    /// Take it from this slot of the plan being replaced, at the swap.
+    From(u32),
+    /// ⚠ Nothing to take. Renders as a missing device, and its [`Report`]
+    /// asks for a fresh one.
+    Missing,
+}
+
+/// ⛔ **One of Wavelyne's own devices, and what it needs to be carried.**
+struct Stock {
+    /// ⚠ `None` between build and swap for a carried slot, and after the
+    /// device has been handed on.
+    device: Option<Box<dyn StockDevice>>,
+    type_id: &'static str,
+    key: Option<DeviceKey>,
+    /// ⛔ The controls this plan wants — and, once `device` is here, has.
+    params: Box<[f64]>,
+    sample_rate: f64,
+    max_block: usize,
+    source: Source,
+    /// Whether its controls may be moved on the audio thread.
+    live_params: bool,
+    /// The latency this plan was compensated with.
+    assumed: u32,
+    report: Arc<Report>,
+}
+
+impl Stock {
+    /// ⚠ Whether a device built for `other` can serve this slot.
+    fn fits(&self, other: &Self) -> bool {
+        self.type_id == other.type_id
+            && self.sample_rate.to_bits() == other.sample_rate.to_bits()
+            && self.max_block == other.max_block
+    }
+}
 
 /// ⛔⛔ **A DEVICE THIS CRATE CANNOT BUILD AND MUST NOT KNOW THE SHAPE OF.**
 ///
@@ -87,9 +401,6 @@ pub trait ForeignDevice: Send {
     /// ⚠ What to call it in a `Debug` of the rack. ⛔ Never an internal id: a
     /// rack printed in a crash report is read by a person.
     fn name(&self) -> &str;
-
-    /// Empty whatever state it holds. For a transport stop.
-    fn reset_foreign(&mut self) {}
 }
 
 /// ⛔ **One thing the rack can run.**
@@ -100,8 +411,8 @@ pub trait ForeignDevice: Send {
 /// crate or a wrapper allocation per stock device, and there are seventy-five of
 /// those to one of these.
 enum Slot {
-    /// One of Wavelyne's own.
-    Stock(Box<dyn StockDevice>),
+    /// One of Wavelyne's own — and what it takes to carry it. See [`Stock`].
+    Stock(Stock),
     /// Something `src-tauri` handed over — see [`ForeignDevice`].
     Foreign {
         /// The device itself.
@@ -131,11 +442,9 @@ enum Slot {
 /// plan is *handed over* rather than shared — see [`crate::schedule`] — so the
 /// audio thread genuinely owns it while it renders.
 ///
-/// ⛔ **A rebuild therefore resets a device's state**, exactly as it already
-/// resets the PDC delay lines beside it. That is the existing design's
-/// behaviour and not a new decision; carrying live devices across a rebuild is
-/// the same problem as carrying live delay lines and wants solving once, for
-/// both, rather than twice.
+/// ⛔ **A rebuild no longer resets a device's state** — ST1. The running device
+/// is moved into the next plan at the swap; see the module header for the
+/// protocol and why it cannot allocate on the audio thread.
 #[derive(Default)]
 pub struct DeviceRack {
     /// One per `Device` node, in slot order.
@@ -150,10 +459,21 @@ impl fmt::Debug for DeviceRack {
         formatter
             .debug_list()
             .entries(self.devices.iter().map(|slot| match slot {
-                Slot::Stock(device) => device.spec().type_id,
+                Slot::Stock(stock) => stock.type_id,
                 Slot::Foreign { device, .. } => device.name(),
             }))
             .finish()
+    }
+}
+
+impl fmt::Debug for Stock {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Stock")
+            .field("type_id", &self.type_id)
+            .field("source", &self.source)
+            .field("present", &self.device.is_some())
+            .finish_non_exhaustive()
     }
 }
 
@@ -185,7 +505,7 @@ impl DeviceRack {
         self.devices
             .iter()
             .map(|slot| match slot {
-                Slot::Stock(device) => device.spec().type_id,
+                Slot::Stock(stock) => stock.type_id,
                 // ⚠ A foreign device has no registry id, and inventing one
                 // would put a string in a list every reader takes for a
                 // `type_id`.
@@ -195,8 +515,211 @@ impl DeviceRack {
     }
 
     /// ⛔ **Add a device and answer its slot.** Off the audio thread.
+    ///
+    /// ⚠ No key: it will never be carried into another plan. See
+    /// [`Self::push_built`] for one that will.
     pub fn push(&mut self, device: Box<dyn StockDevice>) -> u32 {
-        self.push_slot(Slot::Stock(device))
+        let latency = device.latency_samples();
+        self.push_built(device, None, &[], 0.0, 0, latency)
+    }
+
+    /// ⛔ **Add a device that was just built, and may be carried onward.** Off
+    /// the audio thread.
+    ///
+    /// ⚠ `params` are the controls it was built with — what it HOLDS, which is
+    /// what the swap compares the next plan's against. `latency` is what the
+    /// plan is compensating it by.
+    pub(crate) fn push_built(
+        &mut self,
+        device: Box<dyn StockDevice>,
+        key: Option<DeviceKey>,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+        latency: u32,
+    ) -> u32 {
+        let live_params = live_params(device.as_ref());
+        self.push_slot(Slot::Stock(Stock {
+            type_id: device.spec().type_id,
+            device: Some(device),
+            key,
+            params: params.into(),
+            sample_rate,
+            max_block,
+            source: Source::Owned,
+            live_params,
+            assumed: latency,
+            report: Report::new(latency),
+        }))
+    }
+
+    /// ⛔⛔ **Add a slot that will take over the RUNNING device** — phase 1 of
+    /// the protocol in the module header. Off the audio thread; builds nothing.
+    ///
+    /// Answers the slot and the latency to compensate it by, which is what the
+    /// device last declared — see [`Carry::latency_moved`] for what happens when
+    /// the new controls move it.
+    pub(crate) fn push_wanted(
+        &mut self,
+        key: DeviceKey,
+        carried: &Carried,
+        params: &[f64],
+    ) -> (u32, u32) {
+        let latency = carried.report.observed();
+        let slot = self.push_slot(Slot::Stock(Stock {
+            device: None,
+            type_id: carried.type_id,
+            key: Some(key),
+            params: params.into(),
+            sample_rate: carried.sample_rate,
+            max_block: carried.max_block,
+            source: Source::Wanted,
+            live_params: carried.live_params,
+            assumed: latency,
+            report: Arc::clone(&carried.report),
+        }));
+        (slot, latency)
+    }
+
+    /// ⛔⛔ **PHASE 2: where each wanted device actually is.** The scheduler
+    /// thread, inside `publish`, before the plan is visible to the audio thread.
+    ///
+    /// ⚠ `displaced` is a plan that was published and NEVER TAKEN — nobody heard
+    /// it. Its own devices are handed on here, off the audio thread; whatever it
+    /// was itself going to take from the playing plan, this one takes instead.
+    /// Without it, the memory describes the plan that IS playing, and a wanted
+    /// device becomes an index into that.
+    ///
+    /// Answers how many slots found nothing to take, which renders them as
+    /// missing devices until the next plan builds them fresh.
+    pub(crate) fn resolve(&mut self, mut displaced: Option<&mut Self>, memory: &Carry) -> usize {
+        // ⚠ The untaken plan's keyed slots, once, rather than a search per slot.
+        let index: HashMap<DeviceKey, usize> = displaced
+            .as_deref()
+            .map(|rack| {
+                rack.devices
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(at, slot)| match slot {
+                        Slot::Stock(Stock { key: Some(key), .. }) => Some((*key, at)),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let mut used: HashSet<usize> = HashSet::new();
+        let mut misses = 0;
+        for slot in &mut self.devices {
+            let Slot::Stock(stock) = slot else {
+                continue;
+            };
+            if stock.source != Source::Wanted {
+                continue;
+            }
+            let resolved = match (stock.key, displaced.as_deref_mut()) {
+                (Some(key), Some(rack)) => index
+                    .get(&key)
+                    .copied()
+                    .filter(|at| used.insert(*at))
+                    .and_then(|at| match rack.devices.get_mut(at) {
+                        Some(Slot::Stock(from)) if from.fits(stock) => Some(from),
+                        _ => None,
+                    })
+                    .is_some_and(|from| hand_on(from, stock)),
+                (Some(key), None) => match memory.devices.get(&key) {
+                    Some(carried)
+                        if carried.type_id == stock.type_id
+                            && carried.sample_rate.to_bits() == stock.sample_rate.to_bits()
+                            && carried.max_block == stock.max_block =>
+                    {
+                        stock.source = Source::From(carried.index);
+                        true
+                    }
+                    _ => false,
+                },
+                (None, _) => false,
+            };
+            if !resolved {
+                stock.source = Source::Missing;
+                stock.report.rebuild.store(true, Ordering::Release);
+                misses += 1;
+            }
+        }
+        misses
+    }
+
+    /// ⛔ **Writes what this plan can hand on into the scheduler's memory.** The
+    /// scheduler thread, right after [`Self::resolve`].
+    pub(crate) fn record(&self, memory: &mut Carry, misses: usize) {
+        memory.devices.clear();
+        // ⚠ A device this plan could not resolve renders missing until the
+        // next plan builds it — so the seam must be told to build one.
+        memory.stale = misses > 0;
+        for (at, slot) in self.devices.iter().enumerate() {
+            let Slot::Stock(stock) = slot else {
+                continue;
+            };
+            let (Some(key), Ok(index)) = (stock.key, u32::try_from(at)) else {
+                continue;
+            };
+            if stock.source == Source::Missing {
+                continue;
+            }
+            memory.devices.insert(
+                key,
+                Carried {
+                    index,
+                    type_id: stock.type_id,
+                    sample_rate: stock.sample_rate,
+                    max_block: stock.max_block,
+                    params: Arc::from(&*stock.params),
+                    live_params: stock.live_params,
+                    assumed: stock.assumed,
+                    report: Arc::clone(&stock.report),
+                },
+            );
+        }
+    }
+
+    /// ⛔⛔ **PHASE 3: THE SWAP. THE AUDIO THREAD.** Takes every device this
+    /// plan was resolved to inherit out of `old`, the plan it replaces.
+    ///
+    /// ⛔ **Allocates nothing, frees nothing, locks nothing.** `Option::take` of a
+    /// `Box` is a pointer move; `old` keeps the empty slot and its own control
+    /// list, and goes back to the scheduler to be freed. Controls are moved only
+    /// where they differ and only on a device whose `set_param` is a store —
+    /// see [`live_params`] — and the latency is read back into the [`Report`].
+    pub(crate) fn take_over(&mut self, old: &mut Self) {
+        for slot in &mut self.devices {
+            let Slot::Stock(stock) = slot else {
+                continue;
+            };
+            let Source::From(at) = stock.source else {
+                continue;
+            };
+            let taken = match old.devices.get_mut(at as usize) {
+                Some(Slot::Stock(from)) if from.fits(stock) => {
+                    from.device.take().map(|device| (device, &from.params))
+                }
+                _ => None,
+            };
+            let Some((mut device, had)) = taken else {
+                // ⚠ Nothing there. Heard as a missing device for one plan, and
+                // the scheduler is asked for a fresh one.
+                stock.source = Source::Missing;
+                stock.report.rebuild.store(true, Ordering::Release);
+                continue;
+            };
+            if move_controls(device.as_mut(), had, &stock.params, stock.live_params) {
+                stock.report.rebuild.store(true, Ordering::Release);
+            }
+            stock
+                .report
+                .observed
+                .store(device.latency_samples(), Ordering::Release);
+            stock.device = Some(device);
+            stock.source = Source::Owned;
+        }
     }
 
     /// ⛔ **Add a device this crate did not build** — see [`ForeignDevice`].
@@ -224,15 +747,6 @@ impl DeviceRack {
         matches!(self.devices.get(slot), Some(Slot::Foreign { .. }))
     }
 
-    /// The declared latency of the device in `slot`, or zero.
-    #[must_use]
-    pub fn latency_samples(&self, slot: usize) -> u32 {
-        self.devices.get(slot).map_or(0, |slot| match slot {
-            Slot::Stock(device) => device.latency_samples(),
-            Slot::Foreign { device, .. } => device.latency_samples(),
-        })
-    }
-
     /// ⛔ **Run one block through the device in `slot`.** The audio thread.
     ///
     /// ⚠ A slot the rack does not have leaves the block alone rather than
@@ -242,10 +756,16 @@ impl DeviceRack {
     /// right. See `wavelyne_dsp::device::Block`.
     pub fn process(&mut self, slot: usize, samples: &mut [f64], context: Context) {
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(device)) => {
+            // ⚠ A stock slot whose device has not arrived (a carry that found
+            // nothing) leaves the block alone, like a slot the rack lacks.
+            Some(Slot::Stock(Stock {
+                device: Some(device),
+                ..
+            })) => {
                 let mut block = Block::split(samples, context);
                 device.process(&mut block);
             }
+            Some(Slot::Stock(_)) | None => {}
             // ⚠ A foreign device with no notes still gets an events list: it
             // may emit without being sent anything, which is exactly what an
             // arpeggiator following a chord device does. ⛔ Its OWN buffer,
@@ -255,40 +775,15 @@ impl DeviceRack {
                 events.clear();
                 device.process_foreign(samples, &[], events, context);
             }
-            None => {}
         }
     }
 
-    /// ⛔ **Run one block through the device in `slot`, with notes.** The audio
-    /// thread.
+    /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH NOTES — AND KEEP
+    /// WHAT IT EMITTED.** The audio thread.
     ///
     /// ⚠ Separate from [`Self::process`] rather than an `Option` on it, so the
     /// dozens of audio effects that will never see a note do not carry an empty
     /// slice through every block.
-    pub fn process_notes(
-        &mut self,
-        slot: usize,
-        samples: &mut [f64],
-        notes: &[wavelyne_dsp::device::TimedNote],
-        context: Context,
-    ) {
-        // ⛔ **Not `process_notes_out` with a scratch `Vec`.** That is what this
-        // line used to be, and it allocated on the audio thread the moment a
-        // hosted device emitted anything — see `Slot::Foreign::events`.
-        match self.devices.get_mut(slot) {
-            Some(Slot::Stock(device)) => {
-                let mut block = Block::split_with_notes(samples, notes, context);
-                device.process(&mut block);
-            }
-            Some(Slot::Foreign { device, events }) => {
-                events.clear();
-                device.process_foreign(samples, notes, events, context);
-            }
-            None => {}
-        }
-    }
-
-    /// ⛔⛔ **THE SAME, KEEPING WHAT THE DEVICE EMITTED.**
     ///
     /// ▶ **This is what a note-emitting plugin needs and nothing had.** A
     /// hosted arpeggiator, a chord device or Freally MIDI Master writes notes
@@ -308,14 +803,17 @@ impl DeviceRack {
     ) {
         events_out.clear();
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(device)) => {
+            Some(Slot::Stock(Stock {
+                device: Some(device),
+                ..
+            })) => {
                 let mut block = Block::split_with_notes(samples, notes, context);
                 device.process(&mut block);
             }
             Some(Slot::Foreign { device, .. }) => {
                 device.process_foreign(samples, notes, events_out, context);
             }
-            None => {}
+            Some(Slot::Stock(_)) | None => {}
         }
     }
 
@@ -332,7 +830,10 @@ impl DeviceRack {
         stream: &mut wavelyne_dsp::device::NoteStream<'_>,
     ) {
         match self.devices.get_mut(slot) {
-            Some(Slot::Stock(device)) => device.process_notes(stream),
+            Some(Slot::Stock(Stock {
+                device: Some(device),
+                ..
+            })) => device.process_notes(stream),
             // ⛔⛔ **A HOSTED ARPEGGIATOR, CHORD DEVICE OR HUMANISER RUNS
             // HERE.** ⚠ **No audio at all** — an empty slice: a `Domain::Note`
             // device is between the arrangement and the instrument, so there is
@@ -352,25 +853,114 @@ impl DeviceRack {
             }
             // ⚠ A slot the rack does not have passes its notes through rather
             // than swallowing them: a producer whose plugin failed to load
-            // still hears the part.
-            None => stream.pass_through(),
+            // still hears the part. ⚠ The same for a carry that found nothing.
+            Some(Slot::Stock(_)) | None => stream.pass_through(),
         }
     }
+}
 
-    /// Empty every device's state. For a transport stop.
-    pub fn reset(&mut self) {
-        for slot in &mut self.devices {
-            match slot {
-                Slot::Stock(device) => device.reset(),
-                Slot::Foreign { device, .. } => device.reset_foreign(),
+/// ⛔⛔ **WOULD THESE TWO MIXERS BUILD THE SAME PLAN?** — ST1, and R1 (review
+/// item 5).
+///
+/// The seam's `PlanInputs` asks this before every republish a seam READ would
+/// make, so a window that merely re-reads the mixer does not rebuild the plan.
+///
+/// ⛔ **Automation is compared by what it renders** — `Curve::sounds_like` —
+/// and everything else exactly. ▶ The worker re-anchors every strip's curve at
+/// the playhead on every pass and, when all it moved was the anchor of a lane
+/// holding one value, does not republish — so the mixer the published plan was
+/// built from carries the OLD anchor. Compared with `==`, every seam read
+/// during playback (every window, after every edit) rebuilt the plan.
+#[must_use]
+pub fn builds_the_same_plan(a: &crate::mixer::Mixer, b: &crate::mixer::Mixer) -> bool {
+    let (left, right) = (a.channels(), b.channels());
+    if left.len() != right.len() {
+        return false;
+    }
+    let curves_alike =
+        left.iter()
+            .zip(right)
+            .all(|(one, other)| match (&one.automation, &other.automation) {
+                (None, None) => true,
+                (Some(one), Some(other)) => one.sounds_like(other),
+                _ => false,
+            });
+    if !curves_alike {
+        return false;
+    }
+    // ⚠ Everything but the curves, exactly: two copies with the curves taken
+    // out. Off the audio thread, on a seam read — the cost is two clones of a
+    // mixer, against a plan build that resets nothing only when this says so.
+    let without_curves = |mixer: &crate::mixer::Mixer| {
+        let mut bare = mixer.clone();
+        let ids: Vec<crate::mixer::ChannelId> =
+            bare.channels().iter().map(|channel| channel.id).collect();
+        for id in ids {
+            if let Some(channel) = bare.get_mut(id) {
+                channel.automation = None;
             }
         }
-    }
+        bare
+    };
+    without_curves(a) == without_curves(b)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔⛔ **R1 (review item 5) — A FLAT LANE RE-ANCHORED BY THE WORKER IS
+    /// THE SAME PLAN.**
+    ///
+    /// ▶ The worker re-anchors every strip's curve at the playhead on every
+    /// pass and, when it only moved the anchor of a lane holding one value,
+    /// does not republish — so the mixer the last plan was built from carries
+    /// the OLD anchor. The seam compared the two with `==`, so every seam read
+    /// during playback (every window, after every edit) rebuilt the plan.
+    #[test]
+    fn a_flat_lane_re_anchored_builds_the_same_plan() {
+        use crate::automation::Curve;
+        use crate::mixer::{ChannelKind, Mixer};
+        let mut published = Mixer::new();
+        let pad = published.add(ChannelKind::Track, "Pad");
+        let mut now = published.clone();
+        let hold = |mixer: &mut Mixer, at: u64, value: f32| {
+            if let Some(strip) = mixer.get_mut(pad) {
+                strip.automation = Some(Curve::starting_at(at, value));
+            }
+        };
+        hold(&mut published, 1_000, 0.25);
+        hold(&mut now, 9_000_000, 0.25);
+        assert!(
+            builds_the_same_plan(&published, &now),
+            "⛔ a lane holding one value, anchored elsewhere, rebuilt the plan"
+        );
+
+        // ⚠ And what does change the render still says so.
+        hold(&mut now, 9_000_000, 0.5);
+        assert!(
+            !builds_the_same_plan(&published, &now),
+            "a held value that moved was taken for the same plan"
+        );
+        hold(&mut now, 9_000_000, 0.25);
+        if let Some(strip) = now.get_mut(pad) {
+            strip.gain_db = -6.0;
+        }
+        assert!(
+            !builds_the_same_plan(&published, &now),
+            "a fader move was taken for the same plan"
+        );
+        let mut moving = published.clone();
+        if let Some(strip) = moving.get_mut(pad) {
+            let mut ramp = Curve::starting_at(1_000, 0.25);
+            assert!(ramp.push(2_000, 1.0));
+            strip.automation = Some(ramp);
+        }
+        assert!(
+            !builds_the_same_plan(&published, &moving),
+            "a lane that started moving was taken for the same plan"
+        );
+    }
 
     /// A FOREIGN DEVICE THAT COUNTS WHAT IT WAS ASKED TO DO.
     ///
@@ -503,9 +1093,9 @@ mod tests {
 
     /// A STOCK DEVICE EMITS NOTHING, AND THE LIST SAYS SO.
     ///
-    /// The regression this could have caused: `process_notes` now delegates to
-    /// `process_notes_out`, so a stock device must still leave the caller's
-    /// list empty rather than whatever was in it.
+    /// The regression this guards: `process_notes_out` clears the caller's list
+    /// itself, so a stock device — which writes nothing to it — must still leave
+    /// it empty rather than holding whatever was in it.
     #[test]
     fn a_stock_device_leaves_the_event_list_empty() {
         let mut rack = DeviceRack::new();
@@ -520,22 +1110,6 @@ mod tests {
             events.is_empty(),
             "a stock device left somebody else's notes"
         );
-    }
-
-    #[test]
-    fn a_foreign_devices_latency_is_asked_for_rather_than_remembered() {
-        // A hosted plugin may change its latency at any time - a linear-phase
-        // mode is the ordinary case.
-        let mut rack = DeviceRack::new();
-        let slot = rack.push_foreign(Box::new(Stub {
-            blocks: std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0)),
-            latency: 512,
-            emits: Vec::new(),
-            gain: 1.0,
-        })) as usize;
-
-        assert_eq!(rack.latency_samples(slot), 512);
-        assert!(rack.is_foreign(slot));
     }
 
     #[test]
@@ -628,7 +1202,6 @@ mod tests {
         // Every path that can reach a foreign device from the audio thread.
         let mut samples = [0.0_f64; 8];
         rack.process(slot, &mut samples, Context::default());
-        rack.process_notes(slot, &mut samples, &[a_note(60)], Context::default());
         // ⛔⛔ **INCLUDING `process_notes_out`, WHICH THIS GATE USED TO SKIP.**
         // ▶ It is the one path `RenderPlan::process` actually takes for a hosted
         // instrument, and the only one that hands the CALLER's buffer to the
@@ -648,7 +1221,8 @@ mod tests {
         assert_eq!(
             caller.capacity(),
             reserved_by_caller,
-            "`process_notes_out` grew the caller's buffer, which means the audio thread called              the allocator"
+            "`process_notes_out` grew the caller's buffer, which means the audio thread called \
+             the allocator"
         );
         let arrived = [a_note(60)];
         let mut written = [a_note(0); wavelyne_dsp::device::MAX_BLOCK_NOTES];

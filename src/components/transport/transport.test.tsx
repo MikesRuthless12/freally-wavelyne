@@ -26,7 +26,7 @@ import { resetTransportForTest } from '../../state/transport';
 
 import { TransportBar } from './TransportBar';
 
-import { idleSignals } from '../../test/snapshot';
+import { idleSnapshot } from '../../test/snapshot';
 
 // ⛔ **One ordered log across BOTH doors.** `record_start` goes through
 // `callBackendResult` and `transport_record` through `callBackend`, so reading
@@ -261,18 +261,20 @@ describe('the transport', () => {
 
     const atBeat = (beat: number, state: string): void => {
       act(() => {
-        publishSnapshot({
-          overflowed: false,
-          signals: idleSignals(),
-          channels: [],
-          transport: {
-            position: beat * PPQ * SUBTICKS_PER_TICK,
-            state: state as never,
-            xruns: 0,
-            seconds: 0,
-            countIn: 0,
-          },
-        });
+        publishSnapshot(
+          idleSnapshot(
+            {},
+            {
+              transport: {
+                position: beat * PPQ * SUBTICKS_PER_TICK,
+                state: state as never,
+                xruns: 0,
+                seconds: 0,
+                countIn: 0,
+              },
+            },
+          ),
+        );
       });
     };
 
@@ -314,18 +316,20 @@ describe('the transport', () => {
     const { publishSnapshot } = await import('../../state/meters');
     const publish = (countIn: number): void => {
       act(() => {
-        publishSnapshot({
-          overflowed: false,
-          signals: idleSignals(),
-          channels: [],
-          transport: {
-            position: 0,
-            state: countIn > 0 ? 'countingIn' : 'stopped',
-            xruns: 0,
-            seconds: 0,
-            countIn,
-          },
-        });
+        publishSnapshot(
+          idleSnapshot(
+            {},
+            {
+              transport: {
+                position: 0,
+                state: countIn > 0 ? 'countingIn' : 'stopped',
+                xruns: 0,
+                seconds: 0,
+                countIn,
+              },
+            },
+          ),
+        );
       });
     };
 

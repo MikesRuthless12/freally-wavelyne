@@ -51,6 +51,35 @@
 //! above has a coin toss in it and the two machines diverge silently. See
 //! [`Stamp`].
 //!
+//! ⛔⛔ **"A target" covers every entity it sits inside** — CRPA8. A fader move
+//! (`TrackField`) and a bypass (a whole `Track`) are two targets on one track;
+//! compared only exactly, they never met and the room kept whichever each
+//! machine applied last. ▶ Every leaf value now takes the newest write that
+//! covers it — see `Target::parent` and [`Sync::admit`].
+//!
+//! ⛔⛔ **AND IT IS DECIDED PER EDIT, NOT PER OPERATION** — S1, review of
+//! 2026-09-25. ▶ One covered edit used to drop the WHOLE operation, but only
+//! on the machines where the newer write had already arrived: a two-clip move
+//! lost its second clip on one machine and kept it on another, for good. ⚠
+//! Only the covered edits go now, and the rest land on every machine alike —
+//! `tests/every_arrival_order_converges.rs` replays three machines through
+//! every arrival order to hold that.
+//!
+//! ⛔⛔ **AND A REMOVAL BEATS A CHANGE TO WHAT IT REMOVED** — F1, final review
+//! of 2026-09-25. ▶ Whether a track, clip, source or pattern exists is decided
+//! by the newest edit that added or removed it, never by one that only changed
+//! it (`Sync::lands`): a recolour newer than a track's removal no longer keeps
+//! the track's clip — and so the track — alive on some machines only.
+//!
+//! ⚠ **What still differs, said plainly.** A NEW child written into an entity a
+//! concurrent operation removes — a clip placed on a track somebody deleted in
+//! the same instant — lands where the track still stood and is refused where
+//! it had gone. Closing that needs tombstones for every entity, which this
+//! table does not keep. ⚠ Nor is there causal delivery across channels: an
+//! edit that depends on another peer's — a knob past a device's list, turned
+//! after that list was completed — is refused by a machine that hears it
+//! before the edit it depends on.
+//!
 //! # ⚠ A peer is not trusted
 //!
 //! Everything on the wire is bounded before it is parsed and checked after —
@@ -59,12 +88,13 @@
 //! caller is what owns the connection; what this module owes is that a refusal
 //! is **distinguishable** and never a panic.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-use crate::id::AuthorId;
+use crate::id::{AuthorId, OpId};
 use crate::kumite::{Battle, ClipSpans, Verdict as TurnVerdict};
 use crate::op::{Operation, Target};
 use crate::peer::{Binding, Claim, PeerId};
+use crate::project::ApplyError;
 use crate::takeover::{Grants, TrackLookup, Verdict as GrantVerdict};
 
 /// ⛔ **The largest operation this will accept from a peer, or send to one.**
@@ -129,6 +159,38 @@ pub const MAX_EDITS: usize = 1_024;
 /// is not a busy collaborator.
 pub const MAX_LAMPORT_LEAP: u64 = 1 << 20;
 
+/// ⛔⛔ **THE MOST FIELDS ONE ENTITY'S TABLE REMEMBERS** — S1, review of
+/// 2026-09-25 (item 8).
+///
+/// ▶ An older whole-entity write is rebased onto every field a newer write has
+/// decided, and finding those means walking the entity's children. ⚠ Unbounded,
+/// a peer filled one pattern's list with a million note ids and then made every
+/// whole-pattern write walk them all under the session lock — the audio thread
+/// starved and the window froze. ▶ Sixty-five thousand is a dense pattern
+/// edited for hours; past it, the oldest-decided fields are no longer rebased
+/// onto (see [`Sync::wrote`]).
+pub const MAX_WITHIN: usize = 1 << 16;
+
+/// ⛔⛔ **THE MOST FIELDS ONE ADMISSION MAY RECONCILE** — F1, final review of
+/// 2026-09-25 (B #8).
+///
+/// ▶ [`MAX_WITHIN`] bounds one entity; an operation names up to [`MAX_EDITS`]
+/// of them, so the rebase was bounded only by their product. ⚠ Four entities'
+/// worth: an honest operation rebases one whole write, or a few, and the
+/// fields a newer write decided inside each are a handful — only a pattern
+/// or a track edited for hours comes near one entity's worth.
+pub const MAX_REBASE_WALK: usize = 4 * MAX_WITHIN;
+
+/// ⚠ **The most bytes of operations held for ONE channel waiting to be bound**
+/// — F1, final review of 2026-09-25 (B #4). See `Sync::parked`.
+///
+/// ⛔ **Per channel, not across them** — final review of F1, the same day. ▶ A
+/// budget shared by every waiting channel let any one of them — a stranger
+/// claiming somebody still present costs no strike — fill it, and an honest
+/// rejoin's edits were then dropped in silence. ⚠ Waiting channels are capped
+/// by `peer::MAX_WAITING`, so the whole table stays bounded.
+const MAX_PARKED_BYTES: usize = 4 * MAX_MESSAGE_BYTES;
+
 /// ⛔⛔ **THE TOTAL ORDER TWO PEERS AGREE ON WITHOUT TALKING.**
 ///
 /// ⚠ **Private, and it has to be**: `crate::kata::Stamp` is a live, unrelated
@@ -157,6 +219,33 @@ impl Stamp {
             author: operation.author,
         }
     }
+}
+
+/// ⛔ **The fields inside one entity that have been written** — CRPA8, bounded
+/// by S1 (review of 2026-09-25, item 8).
+///
+/// ▶ `newest` is the newest stamp among them, so an incoming whole-entity write
+/// newer than every one of them — the ordinary case — walks nothing at all.
+#[derive(Debug, Default)]
+struct Within {
+    /// ⚠ At most [`MAX_WITHIN`] — see there for what happens past it.
+    children: HashSet<Target>,
+    /// The newest stamp any of them was written at.
+    newest: Option<Stamp>,
+}
+
+impl Within {
+    /// How many fields are held.
+    #[cfg(test)]
+    fn len(&self) -> usize {
+        self.children.len()
+    }
+}
+
+/// How many entities a target sits inside — the rebase patches shallowest
+/// first. See `Target::parent`.
+fn depth(target: &Target) -> usize {
+    std::iter::successors(target.parent(), Target::parent).count()
 }
 
 /// ⛔ **Why an inbound operation was refused.**
@@ -259,6 +348,59 @@ pub enum SyncError {
         /// Where this machine's clock actually is.
         clock: u64,
     },
+    /// ⛔⛔ **AN OPERATION ID THIS MACHINE ALREADY HOLDS UNDER SOMEBODY ELSE** —
+    /// S1, review of 2026-09-25 (item 2).
+    ///
+    /// ▶ `Operation.id` is a field the sender chose. ⚠ An id copied off this
+    /// producer's broadcast and put on a peer's own edit made `History` treat
+    /// that edit as this producer's: `Ctrl+Z` here reverted the PEER's change,
+    /// and the producer's own could no longer be undone — across a reopen too,
+    /// because the log kept it. ⛔ An id is a UUID its author minted; no honest
+    /// build ever sends somebody else's.
+    #[error("that operation carries an id that belongs to somebody else's operation")]
+    IdTaken,
+    /// ⚠ **This machine's project cannot take it** — S1, review of 2026-09-25
+    /// (items 1 and 8).
+    ///
+    /// ▶ Asked BEFORE the operation is recorded as written: an operation the
+    /// project refused used to win last-writer-wins on every target it named
+    /// anyway, so a hostile write stamped far ahead silently beat every honest
+    /// edit to those targets, on this machine only, at no cost. ✅ Not a
+    /// strike: a peer whose project differs for a moment — a removal still in
+    /// flight — sends these in good faith.
+    #[error("this project cannot take that operation: {0}")]
+    Refused(ApplyError),
+    /// ⚠ **An author another channel still holds, claimed by a channel that
+    /// has not said who it is yet** — S1, review of 2026-09-25 (item 13).
+    ///
+    /// ▶ The shape of a producer rejoining on a new link before this machine
+    /// has noticed the old one die. It used to be `WrongAuthor` — a strike —
+    /// and the new channel stayed unbound. ⛔ Refused all the same (a second
+    /// channel never takes an author the first still holds), but remembered:
+    /// the moment the old channel is released this one is bound — see
+    /// `Binding::forget`. ✅ Not a strike.
+    #[error("that producer is still connected on another link")]
+    AuthorElsewhere,
+    /// ⛔⛔ **ONE OPERATION WRITING ONE PLACE TWICE** — F1, final review of
+    /// 2026-09-25 (B #8).
+    ///
+    /// ▶ The rebase below walks, for every whole-entity edit, the fields a newer
+    /// write has decided inside it — bounded per entity, not per operation. ⚠
+    /// A thousand copies of one whole-pattern write made one message walk the
+    /// same sixty-five thousand fields a thousand times, under the session lock.
+    /// ⛔ Refused before the walk; `Sync::publish` refuses to send one, so no
+    /// honest build does.
+    #[error("that operation writes the same place twice")]
+    DuplicateTarget,
+    /// ⛔ **More reconciling than any honest operation needs** — F1, final
+    /// review of 2026-09-25 (B #8). See [`MAX_REBASE_WALK`].
+    #[error("that operation would reconcile {walked} fields, and the most one may is {limit}")]
+    TooMuchToReconcile {
+        /// How many fields it had reached.
+        walked: usize,
+        /// What is allowed.
+        limit: usize,
+    },
 }
 
 /// What [`Sync::admit`] decided.
@@ -305,6 +447,24 @@ impl Verdict {
 pub struct Sync {
     /// The last stamp applied at each target.
     written: HashMap<Target, Stamp>,
+    /// ⛔⛔ **FOR EACH WHOLE ENTITY, THE TARGETS INSIDE IT THAT HAVE BEEN
+    /// WRITTEN** — CRPA8, RC review of 2026-09-24.
+    ///
+    /// ▶ `written` alone keyed last-writer-wins on the exact target, so a
+    /// whole-track write and a fader move on that track never met, and each
+    /// machine kept whichever it applied last. ⚠ This is what lets an incoming
+    /// whole-entity write find the fields a newer write has already decided —
+    /// see [`Sync::admit`] for the rule. ▶ Filled by [`Sync::wrote`] from
+    /// `Target::parent`, so it holds exactly the targets `written` does, once
+    /// per ancestor — and at most [`MAX_WITHIN`] per entity (S1, item 8).
+    within: HashMap<Target, Within>,
+    /// ⛔⛔ **WHOSE EACH OPERATION ID IS** — S1, review of 2026-09-25 (item 2).
+    ///
+    /// ▶ Learned from every operation this table records — this machine's own,
+    /// every one admitted, and the whole log when a room opens — so a peer
+    /// cannot put their edit under an id this log already holds for somebody
+    /// else. See [`SyncError::IdTaken`].
+    owners: HashMap<OpId, AuthorId>,
     /// ⛔⛔ **WHICH AUTHOR EACH CHANNEL BELONGS TO** — TASK-112A.
     ///
     /// ⚠ **Here rather than in `Session`** because it is learned from the
@@ -331,6 +491,58 @@ pub struct Sync {
     /// ⚠ Keyed by channel, not by author: peer ids are per session, so a
     /// reconnect starts clean.
     spent: BTreeMap<PeerId, u64>,
+    /// ⛔⛔ **WHEN EACH ENTITY LAST CAME OR WENT** — F1, final review of
+    /// 2026-09-25 (B #1). See [`is_identity`] and [`Sync::admit`].
+    ///
+    /// ▶ The stamp of the newest edit that ADDED or REMOVED a track, clip,
+    /// source or pattern — not of one that only changed it. ⚠ A removal used to
+    /// be covered by any newer whole write of what it removed: a recolour
+    /// (a whole-clip write) dropped the clip's removal out of a track's removal
+    /// wherever it arrived first, so the track was refused as not empty there
+    /// and removed everywhere else.
+    existence: HashMap<Target, Stamp>,
+    /// ⛔⛔ **WHAT A CHANNEL WAITING TO BE BOUND SENT MEANWHILE** — F1, final
+    /// review of 2026-09-25 (B #4). ▶ A rejoining producer's edits were refused
+    /// until their old link was released, and never seen again: this machine
+    /// kept a project the rest of the room did not. ⚠ Held, oldest first, and
+    /// replayed when the channel is bound (`Sync::forget`); dropped with it
+    /// when it is not. Bounded by [`MAX_PARKED_BYTES`] per channel.
+    parked: BTreeMap<PeerId, Vec<String>>,
+}
+
+/// ⛔⛔ **AN ENTITY WITH AN IDENTITY OF ITS OWN** — F1, final review of
+/// 2026-09-25 (B #1).
+///
+/// ▶ A track, a clip, a source or a pattern is minted with a new id, removed
+/// whole, and comes back only through an undo or a redo. ⚠ Not a keyed slot —
+/// an automation lane, a drum lane, a device's list, the battle — which a later
+/// write may simply fill again: for those a removal stays last-writer-wins.
+const fn is_identity(target: &Target) -> bool {
+    matches!(
+        target,
+        Target::Track { .. }
+            | Target::Clip { .. }
+            | Target::MidiSource { .. }
+            | Target::AudioSource { .. }
+            | Target::Pattern { .. }
+    )
+}
+
+/// ⚠ Whether an edit adds or removes what it names, rather than changing it.
+fn comes_or_goes(edit: &crate::op::Edit) -> bool {
+    edit.before.is_absent() != edit.after.is_absent()
+}
+
+/// ⛔ Whether two edits of one operation name the same place — F1 (B #8). See
+/// [`SyncError::DuplicateTarget`].
+///
+/// ⚠ **Public so a gesture can be refused before it is committed** — final
+/// review of F1, 2026-09-25: [`Sync::publish`] refuses to send such an
+/// operation, so one committed in a room would apply here and reach nobody.
+#[must_use]
+pub fn writes_a_place_twice(edits: &[crate::op::Edit]) -> bool {
+    let mut seen = HashSet::with_capacity(edits.len());
+    !edits.iter().all(|edit| seen.insert(edit.target))
 }
 
 /// ⛔⛔ **EVERYTHING THE VALIDATOR NEEDS BESIDES THE OPERATION ITSELF.**
@@ -386,15 +598,25 @@ impl SyncError {
             | Self::WrongAuthor
             | Self::Empty
             | Self::StampReused { .. }
-            | Self::FromTheFuture { .. } => true,
+            | Self::FromTheFuture { .. }
+            | Self::IdTaken
+            // ⛔ F1 (B #8): `publish` never sends the first, and no honest
+            // operation comes near the second.
+            | Self::DuplicateTarget
+            | Self::TooMuchToReconcile { .. } => true,
 
             // ✅ **A NO, NOT A FORGERY.** ▶ The write is refused and the peer
             // stays. Every one of these is reachable by an honest peer: a grant
             // revoked a moment ago, a turn boundary crossed by the length of a
             // network hop, a note edit inside a source that cannot be placed.
-            Self::OutsideYourScope | Self::Unscopable | Self::NotYourBars | Self::Unplaceable => {
-                false
-            }
+            Self::OutsideYourScope
+            | Self::Unscopable
+            | Self::NotYourBars
+            | Self::Unplaceable
+            // ⚠ S1: this machine's own project saying no, and a rejoin racing
+            // its own departure — both reachable in good faith.
+            | Self::Refused(_)
+            | Self::AuthorElsewhere => false,
         }
     }
 }
@@ -412,14 +634,171 @@ impl Sync {
     /// only knew about inbound operations would let a peer's stale edit
     /// overwrite something this producer had just done — the local write would
     /// not be in the table to supersede it.
+    ///
+    /// ⛔ **Only an operation that LANDED belongs here** — S1, item 1. `admit`
+    /// records one only after the project has said it can take it.
     pub fn wrote(&mut self, operation: &Operation) {
         let stamp = Stamp::of(operation);
+        // ⛔ S1, item 2: the first author an id is seen with is its owner.
+        self.owners.entry(operation.id).or_insert(operation.author);
         for edit in &operation.edits {
             let slot = self.written.entry(edit.target).or_insert(stamp);
             if *slot < stamp {
                 *slot = stamp;
             }
+            // ⛔ F1 (B #1): and when it came or went, for an entity that can.
+            if is_identity(&edit.target) && comes_or_goes(edit) {
+                let slot = self.existence.entry(edit.target).or_insert(stamp);
+                if *slot < stamp {
+                    *slot = stamp;
+                }
+            }
+            // ⛔ CRPA8: and every entity it sits inside learns it was written.
+            let mut above = edit.target.parent();
+            while let Some(parent) = above {
+                let inside = self.within.entry(parent).or_default();
+                if inside.newest.is_none_or(|newest| newest < stamp) {
+                    inside.newest = Some(stamp);
+                }
+                // ⛔⛔ S1, item 8: BOUNDED. ⚠ Past the bound a newly written
+                // field is not remembered here, so an OLDER whole write of this
+                // entity arriving later is not rebased onto it — the one cost,
+                // and only in an entity with sixty-five thousand written fields.
+                if inside.children.len() < MAX_WITHIN {
+                    inside.children.insert(edit.target);
+                }
+                above = parent.parent();
+            }
         }
+    }
+
+    /// ⛔⛔ **THE SAME TABLE, REBUILT FROM A LOG** — S1, review of 2026-09-25
+    /// (item 11).
+    ///
+    /// ▶ Opening a file or adopting a snapshot inside a room replaced this
+    /// table with an EMPTY one: a peer's edit stamped below something the new
+    /// log already held overwrote it on this machine only, and every channel's
+    /// spent stamps were forgotten, so each could be replayed. ⚠ Every stamp
+    /// is relearned from `log`; who each channel is, and what each has spent,
+    /// stay — the room has not changed, only the song.
+    ///
+    /// ⚠ Spent stamps are NOT raised from `log`: a peer whose own copy is older
+    /// than the file this machine opened would be struck for stamps it never
+    /// sent. Last-writer-wins already refuses anything older than the log.
+    ///
+    /// ⚠ **KNOWN LIMIT — F1, final review of 2026-09-25.** A drag is ONE entry
+    /// in the log, carrying its newest frame's stamp, so relearned from it every
+    /// edit of the drag is stamped there — a knob's completed list included,
+    /// which the live table stamped once, at the first frame (see
+    /// `crate::project::Committed`). ▶ It matters only for a peer's edit to
+    /// another control of that device, stamped between the drag's first and
+    /// last frame and arriving after this rebuild: here it is covered, on a
+    /// machine that did not rebuild it lands. A log keeps one stamp per
+    /// operation; closing it would need one per edit.
+    #[must_use]
+    pub fn rebuilt(&self, log: &[Operation]) -> Self {
+        let mut fresh = Self {
+            binding: self.binding.clone(),
+            spent: self.spent.clone(),
+            // ⚠ F1 (B #4): the room has not changed, so neither has what a
+            // waiting channel sent.
+            parked: self.parked.clone(),
+            ..Self::default()
+        };
+        for operation in log {
+            fresh.wrote(operation);
+        }
+        fresh
+    }
+
+    /// ⛔ **Whether an entity this target sits inside has been REMOVED** — S1,
+    /// item 1.
+    ///
+    /// ▶ Recorded as written here and absent now: a removal this machine has
+    /// applied. ⚠ A field write into it — a fader on a track somebody deleted,
+    /// a note in a pattern somebody deleted — cannot land here and has already
+    /// been swept away wherever the removal arrived second, so it is dropped
+    /// like a superseded edit: a removal wins over a write to what it removed,
+    /// on every machine alike. ⚠ Never-written-and-absent is NOT this — that is
+    /// a target this machine has never seen, which the project refuses.
+    fn removed_around(&self, target: Target, here: &dyn TrackLookup) -> bool {
+        std::iter::successors(target.parent(), Target::parent).any(|entity| {
+            self.written.contains_key(&entity)
+                && here.current(&entity).is_some_and(|value| value.is_absent())
+        })
+    }
+
+    /// ⛔ **Whether a write newer than `stamp` already covers this target** —
+    /// the target itself, or any entity it sits inside. CRPA8.
+    fn covered(&self, target: Target, stamp: Stamp) -> bool {
+        std::iter::successors(Some(target), Target::parent)
+            .any(|at| self.written.get(&at).is_some_and(|seen| *seen > stamp))
+    }
+
+    /// ⛔⛔ **WHETHER ONE EDIT LANDS HERE** — per edit (S1, item 1), with F1's
+    /// rule for an entity that comes and goes (final review of 2026-09-25,
+    /// B #1).
+    ///
+    /// ▶ For a track, a clip, a source or a pattern, whether it EXISTS is
+    /// decided by the newest edit that added or removed it — a removal, an
+    /// add, or an undo or redo bringing it back — and never by a write that
+    /// only changed it. ⚠ So a removal lands unless something newer brought it
+    /// back or took it away; a change to one that has been removed here is
+    /// dropped, like a field write inside it (`removed_around`); and a change
+    /// to one that stands is last-writer-wins as ever. ⛔ The removal-wins rule
+    /// the header states for a field, made true for the entity itself.
+    ///
+    /// ▶ Found by the final review: a track's removal carries its clips'
+    /// removals, and a recolour — a whole-clip write — newer than it covered
+    /// the clip's, wherever it arrived first. The track was then refused as not
+    /// empty there, and the recolour refused (no track) everywhere else.
+    fn lands(&self, edit: &crate::op::Edit, stamp: Stamp, here: &dyn TrackLookup) -> bool {
+        if !is_identity(&edit.target) {
+            return !self.covered(edit.target, stamp) && !self.removed_around(edit.target, here);
+        }
+        if comes_or_goes(edit) {
+            let decided_later = self
+                .existence
+                .get(&edit.target)
+                .is_some_and(|decided| *decided > stamp);
+            // ⚠ A removal is never covered by a newer change. An add is only
+            // where the entity is HERE — a change that reached here first
+            // already made it.
+            //
+            // ⛔⛔ **And not where it is gone** — final review of F1,
+            // 2026-09-25. ▶ Ana removes a clip and undoes it; Ben, who saw
+            // neither, recolours it at a newer stamp. Where the recolour arrived
+            // first, the removal landed, and the undo's re-add was covered by
+            // the recolour and dropped: the clip was gone there and present
+            // everywhere else. Existence is decided by the newest add or
+            // removal, and here that is the undo. ⚠ A lookup that knows no
+            // project answers `None`, which keeps the old rule.
+            //
+            // ⚠ **KNOWN LIMIT.** The recolour itself is lost where the removal
+            // came between it and the undo — the removal took the clip's value
+            // with it, and nothing keeps a removed entity's newer fields. The
+            // clip exists on every machine; its colour can differ.
+            let present_here = here
+                .current(&edit.target)
+                .is_none_or(|value| !value.is_absent());
+            return !decided_later
+                && (edit.after.is_absent() || !(present_here && self.covered(edit.target, stamp)));
+        }
+        let removed_here = self.existence.contains_key(&edit.target)
+            && here
+                .current(&edit.target)
+                .is_some_and(|value| value.is_absent());
+        !removed_here && !self.covered(edit.target, stamp)
+    }
+
+    /// ⛔ **The highest stamp a channel has spent** — F1, final review of
+    /// 2026-09-25 (B #9). ▶ What `Session::admit` observes for an operation
+    /// this project refused: refused or not, it proves how far the room's
+    /// clock has got, and a local stamp minted below it is one a peer has
+    /// already used.
+    #[must_use]
+    pub fn spent(&self, from: &PeerId) -> Option<u64> {
+        self.spent.get(from).copied()
     }
 
     /// ⛔⛔ **WHICH CHANNEL EACH AUTHOR SPEAKS ON** — TASK-115.
@@ -449,12 +828,120 @@ impl Sync {
     /// the lookup; grants are keyed on the channel now, so the answer had no
     /// consumer — and a return value nobody reads is a claim about a caller that
     /// does not exist.
-    pub fn forget(&mut self, peer: &PeerId) {
-        self.binding.forget(peer);
+    ///
+    /// ⛔⛔ **AND ANSWERS WHO WAS BOUND IN THEIR PLACE, WITH WHAT THEY SENT
+    /// WHILE WAITING** — F1, final review of 2026-09-25 (B #4). ▶ The caller
+    /// admits those operations now, in order; a waiting channel NOT bound
+    /// (see `Binding::forget`: only the one channel waiting is) loses its with
+    /// its claim.
+    pub fn forget(&mut self, peer: &PeerId) -> Option<(PeerId, Vec<String>)> {
+        let bound = self.binding.forget(peer);
         // ⚠ And the clock they had spent. ▶ Peer ids are minted per session, so a
         // recycled id must not inherit a stranger's high-water mark and find
         // every one of its own stamps refused.
         self.spent.remove(peer);
+        self.unpark(peer);
+        // ⚠ A channel still waiting keeps what it sent; one that no longer is —
+        // bound, or turned away with a contested claim — takes it out now.
+        let done: Vec<PeerId> = self
+            .parked
+            .keys()
+            .filter(|waiting| self.binding.waiting_as(waiting).is_none())
+            .cloned()
+            .collect();
+        let mut replay = Vec::new();
+        for waiting in done {
+            let held = self.unpark(&waiting);
+            if bound.as_ref() == Some(&waiting) {
+                replay = held;
+            }
+        }
+        bound.map(|next| (next, replay))
+    }
+
+    /// ⚠ Keeps an operation a waiting channel sent — F1 (B #4). Past
+    /// [`MAX_PARKED_BYTES`] for that channel it is dropped: a stranger's input,
+    /// and a rejoin is seconds long.
+    fn park(&mut self, from: &PeerId, raw: &str) {
+        let held = self.parked.entry(from.clone()).or_default();
+        let bytes: usize = held.iter().map(String::len).sum();
+        if bytes.saturating_add(raw.len()) > MAX_PARKED_BYTES {
+            return;
+        }
+        held.push(raw.to_owned());
+    }
+
+    /// Takes out what a channel had parked.
+    fn unpark(&mut self, peer: &PeerId) -> Vec<String> {
+        self.parked.remove(peer).unwrap_or_default()
+    }
+
+    /// ⛔⛔ **A PEER SAYS WHICH AUTHOR THEY ARE, BEFORE THEY HAVE WRITTEN
+    /// ANYTHING** — CRB5, RC review of 2026-09-24.
+    ///
+    /// ▶ A Kumite battle seats AUTHORS — it is project state every machine
+    /// holds, and a channel id is only this machine's name for somebody — and
+    /// the only way a channel's author was ever learned was its first operation.
+    /// ⚠ So a host could not seat a producer who had joined and not yet edited,
+    /// which is everybody at the moment a battle is started.
+    ///
+    /// ⛔ **Exactly the trust of a first operation, and no more.** The same
+    /// [`Binding::check`] an operation's author goes through, so a channel may
+    /// introduce itself once and never rename itself, and a second channel may
+    /// never claim an author the first is already using. ▶ See `crate::peer` for
+    /// what first-writer-wins does not stop — that limit is unchanged.
+    ///
+    /// ⚠ The caller must only hand this an introduction that arrived on the
+    /// channel it names — `from` is trusted here for the reason it is trusted in
+    /// [`Self::admit`], and the `author` relay kind is non-relayable so the
+    /// sidecar refuses one that claims another sender.
+    ///
+    /// # Errors
+    /// [`SyncError::Impersonation`] for this machine's own author,
+    /// [`SyncError::Malformed`] for the nil author (template scaffolding, which
+    /// is nobody), and [`SyncError::WrongAuthor`] when either half of the pair
+    /// is already bound to somebody else. ⚠ All three are strikes.
+    pub fn introduce(
+        &mut self,
+        from: &PeerId,
+        author: AuthorId,
+        me: AuthorId,
+    ) -> Result<(), SyncError> {
+        if author == me {
+            return Err(SyncError::Impersonation);
+        }
+        if author == AuthorId::nil() {
+            return Err(SyncError::Malformed);
+        }
+        if self.binding.check(from, author) == Claim::Contradicts {
+            // ⛔⛔ S1, item 13: an UNBOUND channel claiming an author another
+            // channel still holds is a rejoin racing its own departure. ⚠ Still
+            // refused — a second channel never takes an author the first holds —
+            // but remembered, and bound the moment the first is released.
+            //
+            // ⛔ F1, final review of 2026-09-25 (B #4), as revised by the
+            // review of F1 the same day. ▶ A channel already waiting as this
+            // author that claims it AGAIN changes nothing: since only a lone
+            // waiter is ever bound (`peer::Binding::forget`), refreshing a claim
+            // no longer wins anything — and the page re-greets on every link-up
+            // (`relay.ts` `greetOne`), so striking it struck an honest rejoin.
+            // ⛔ A waiting channel that claims a DIFFERENT author is struck: no
+            // honest page changes who it is.
+            if self.binding.author_of(from).is_none() {
+                match self.binding.waiting_as(from) {
+                    None => {
+                        self.binding.wait(from, author);
+                        return Err(SyncError::AuthorElsewhere);
+                    }
+                    Some(waiting) if waiting == author => {
+                        return Err(SyncError::AuthorElsewhere);
+                    }
+                    Some(_) => {}
+                }
+            }
+            return Err(SyncError::WrongAuthor);
+        }
+        Ok(())
     }
 
     /// ⛔⛔ **A RUN OF BYTES FROM A PEER BECOMES AN OPERATION, OR A REFUSAL.**
@@ -481,12 +968,34 @@ impl Sync {
             });
         }
         let operation: Operation = serde_json::from_str(raw).map_err(|_| SyncError::Malformed)?;
+        // ⛔⛔ **STRIPPED ON THE WAY IN, BEFORE ANYTHING ELSE READS IT** — SEC-R1,
+        // RC review of 2026-09-24.
+        //
+        // ▶ `publish` strips on the way OUT, and that only binds a peer running
+        // this build honestly. ⚠ This function handed the parsed operation back
+        // untouched, so a modified client planted, in one message: an
+        // `AudioSource.path` naming a file on THIS disk (the peak scan, playback
+        // and the audio editor all opened it), `recorded: true` (this machine
+        // then listed the file as one of its own takes and offered it onward),
+        // `embedded` and `peaks_chunk` promising chunks no room carries, and a
+        // hosted plugin's opaque `Device.state`, handed to the plugin on reload.
+        //
+        // ⛔ **Here, immediately after the parse** — before the permission
+        // checks, before `wrote`, and so before the log, the journal, the
+        // history and `apply` ever see a byte of it. `Operation::shared` is the
+        // same transform the snapshot door uses, so the two cannot disagree
+        // about what a stranger may hand this machine.
+        let operation = operation.shared();
 
         if operation.target_count() > MAX_EDITS {
             return Err(SyncError::TooManyEdits {
                 got: operation.target_count(),
                 limit: MAX_EDITS,
             });
+        }
+        // ⛔ F1 (B #8): one place, once — before anything walks it.
+        if writes_a_place_twice(&operation.edits) {
+            return Err(SyncError::DuplicateTarget);
         }
         // ⛔ **`Operation::is_empty`, not `edits.is_empty()`.** The crate's own
         // test is the one `Project::commit_as` uses, and it is stricter: it is
@@ -501,6 +1010,12 @@ impl Sync {
         if operation.author == me {
             return Err(SyncError::Impersonation);
         }
+        // ⛔ F1, final review of 2026-09-25 (B #14): nor as nobody. ▶ The nil
+        // author is template scaffolding, in nobody's undo stack; `introduce`
+        // already refused it and an operation did not. No build sends one live.
+        if operation.author == AuthorId::nil() {
+            return Err(SyncError::Malformed);
+        }
 
         // ⛔⛔ **WHO ACTUALLY SENT THIS** — TASK-112A, and every permission below
         // is worthless without it.
@@ -511,7 +1026,26 @@ impl Sync {
         // ⚠ First-writer-wins: a channel may introduce itself once and may never
         // rename itself. See `crate::peer` for the exact bound.
         if self.binding.check(from, operation.author) == Claim::Contradicts {
+            // ⚠ S1, item 13: the channel introduced itself as this author and
+            // is waiting for the old link to go — a rejoin, not a forgery.
+            if self.binding.waiting_as(from) == Some(operation.author) {
+                // ⛔ F1 (B #4): and what it sends meanwhile is kept for when it
+                // is bound, not thrown away — see [`Sync::forget`].
+                self.park(from, raw);
+                return Err(SyncError::AuthorElsewhere);
+            }
             return Err(SyncError::WrongAuthor);
+        }
+
+        // ⛔⛔ **AN ID THIS MACHINE ALREADY HOLDS BELONGS TO ITS AUTHOR** — S1,
+        // review of 2026-09-25 (item 2). ▶ See [`SyncError::IdTaken`]. ⚠ The
+        // SAME author repeating an id is a drag going on (IPA2) and lands.
+        if self
+            .owners
+            .get(&operation.id)
+            .is_some_and(|owner| *owner != operation.author)
+        {
+            return Err(SyncError::IdTaken);
         }
 
         // ⛔⛔ **AND THE SENDER'S OWN CLOCK MAY NOT GO BACKWARDS.**
@@ -564,6 +1098,47 @@ impl Sync {
             TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
             TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
         }
+        // ⛔⛔ **AND THE BATTLE EVERY MACHINE HOLDS** — CRB5, RC review of
+        // 2026-09-24.
+        //
+        // ▶ The table above is this machine's own, keyed by channel, and it
+        // existed only on the machine that pressed Start — so the room disagreed
+        // about which clips landed. ⚠ The synced arena is project state, read
+        // through the project already handed in as `clips` (see
+        // `ClipSpans::arena`), and keyed by author — which the binding check
+        // above has just tied to the channel this arrived on.
+        //
+        // ⛔⛔ **ONLY WHAT WAS WRITTEN AFTER IT OPENED** — S1, review of
+        // 2026-09-25 (item 4). ▶ A clip placed a moment BEFORE the host pressed
+        // Start was refused on every machine the arena had already reached, and
+        // kept on the others. ⚠ The open is the newest write to `Target::Battle`
+        // this table holds. An operation whose Lamport value is BELOW the
+        // open's cannot have seen it — seeing it would have carried the
+        // sender's clock past it — so it was made before the battle and is not
+        // the battle's to judge. ⚠ From the open's value on it is judged: a tie
+        // is concurrent and judged alike on every machine, and one above it
+        // from a peer who had not yet SEEN the open is judged too — Lamport
+        // order cannot tell that apart, and it is one network hop wide.
+        //
+        // ⚠ **KNOWN LIMIT — final review of 2026-09-25 (B #5), owner's
+        // decision.** That last case still diverges: an operation stamped at
+        // or above the open but made before its sender saw it is judged here
+        // only where the arena has already landed — refused as not its bars on
+        // a machine that holds the battle, kept on one where the open is still
+        // in flight. Closing it needs the sender to say which battle it saw
+        // (an arena id on every clip write), which the wire does not carry.
+        let opened = self.written.get(&Target::Battle).map(|at| at.lamport);
+        if let Some(arena) = permissions
+            .clips
+            .arena()
+            .filter(|_| opened.is_none_or(|at| operation.lamport >= at))
+        {
+            match arena.verdict(&operation, permissions.clips) {
+                TurnVerdict::Free | TurnVerdict::Yours => {}
+                TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
+                TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
+            }
+        }
         // ⛔⛔ **A STAMP FROM THE FUTURE IS REFUSED BEFORE THE CLOCK SEES IT.**
         // ⚠ Before, because the caller advances the clock from the verdict — so
         // a check that ran afterwards would have already done the damage it was
@@ -576,31 +1151,124 @@ impl Sync {
         }
 
         let stamp = Stamp::of(&operation);
-        // ⛔⛔ **ANY TARGET WITH A NEWER WRITER SUPERSEDES THE WHOLE OPERATION.**
+        // ⛔⛔ **EACH EDIT IS DECIDED ON ITS OWN** — S1, review of 2026-09-25
+        // (item 1).
         //
-        // ⚠ **Whole, not edit by edit, and that is a real trade-off written
-        // down.** An operation is one gesture and `Project::apply` is
-        // all-or-nothing, so applying half of one would leave the model in a
-        // state no gesture produced — *Make unique* adds a pattern and then
-        // points a clip at it, and the second edit alone is a dangling
-        // reference. ▶ The cost is that a two-target gesture can be dropped
-        // because one of its targets moved; the alternative is a project that
-        // can be internally inconsistent, which is worse and unrecoverable.
-        let superseded = operation.edits.iter().any(|edit| {
-            self.written
-                .get(&edit.target)
-                .is_some_and(|seen| *seen > stamp)
-        });
-        if superseded {
+        // ▶ **This was "any target with a newer writer supersedes the whole
+        // operation"**, justified as *"applying half of one would leave the
+        // model in a state no gesture produced"*. ⚠ But the whole operation was
+        // dropped only on the machines where the newer write had ALREADY
+        // arrived: everywhere else it landed whole. A two-clip move lost its
+        // second clip on one machine and kept it on another; a track removal
+        // carrying a pattern edit survived as a track on one machine only. ⛔ So
+        // the half-a-gesture state was produced anyway — on some machines, for
+        // good. Per edit, every machine drops the SAME edits, whatever order
+        // they arrive in.
+        //
+        // ⚠ **The dangling reference that rule feared cannot follow.** An edit
+        // is dropped only when a newer write covers it, or when what it sits
+        // inside has been removed (`removed_around`); what remains still has to
+        // pass `Project::check_operation` as one gesture below, so an edit that
+        // names something a dropped edit would have made is refused, not landed.
+        //
+        // ⛔⛔ **"A TARGET" INCLUDES EVERY ENTITY IT SITS INSIDE** — CRPA8, RC
+        // review of 2026-09-24. ▶ Keyed on the exact target, a whole-track write
+        // and a fader move on that track never met: two peers each kept
+        // whichever they applied last, and the room diverged for good with no
+        // error anywhere. The rule is now stated per LEAF value — every field
+        // takes the newest write that covers it, a write to the field itself or
+        // to any entity it sits inside, by `(lamport, author)`:
+        //
+        // - **A field write older than a later whole-entity write loses
+        //   outright** — `covered` walks the target's ancestors.
+        // - **A whole-entity write older than a later field write still lands,
+        //   but that field keeps its value** — see the rebase below.
+        //
+        // ▶ Both halves are needed. Dropping the older whole write instead would
+        // lose, on one machine, every OTHER field it carried — the bypass a peer
+        // pressed while somebody else was dragging the fader.
+        //
+        // ⛔⛔ **AND AN ENTITY'S EXISTENCE IS DECIDED BY WHAT ADDED OR REMOVED
+        // IT** — F1, final review of 2026-09-25 (B #1). See [`Self::lands`].
+        let keep: Vec<bool> = operation
+            .edits
+            .iter()
+            .map(|edit| self.lands(edit, stamp, permissions.tracks))
+            .collect();
+
+        // ⚠ **The channel has now spent this stamp**, whatever becomes of the
+        // operation below: a dropped or refused one still proves the sender's
+        // clock has passed that point.
+        self.spent.insert(from.clone(), operation.lamport);
+
+        if !keep.contains(&true) {
             // ⚠ The operation goes back so the caller can move the clock on —
             // see `Verdict::Superseded`.
             return Ok(Verdict::Superseded(Box::new(operation)));
         }
+        let mut operation = operation;
+        if keep.contains(&false) {
+            let mut kept = keep.iter();
+            operation
+                .edits
+                .retain(|_| kept.next().copied().unwrap_or(false));
+        }
 
-        // ⚠ **The channel has now spent this stamp**, whatever the verdict below
-        // makes of the operation: a refused operation still proves the sender's
-        // clock has passed that point.
-        self.spent.insert(from.clone(), operation.lamport);
+        // ⛔⛔ **THE REBASE: AN OLDER WHOLE WRITE KEEPS EVERY NEWER FIELD.**
+        //
+        // ▶ For each field inside this edit's entity that a NEWER write has
+        // already decided, the incoming whole value takes what this machine
+        // holds for that field now — which, by induction over this very rule, is
+        // the newest value for it. ⚠ Shallowest first, so a note inside a
+        // pattern is patched before a field inside that note. ⚠ A removal is
+        // not rebased: a whole entity going away takes its fields with it on
+        // every machine alike. ⚠ An entity no field of which is newer than this
+        // write — the ordinary case — is not walked at all (S1, item 8).
+        //
+        // ⛔ F1, final review of 2026-09-25 (B #8): and at most
+        // [`MAX_REBASE_WALK`] fields for the whole operation, not per entity.
+        let mut walked = 0_usize;
+        for edit in &mut operation.edits {
+            if edit.after.is_absent() {
+                continue;
+            }
+            let Some(inside) = self.within.get(&edit.target) else {
+                continue;
+            };
+            if inside.newest.is_none_or(|newest| newest <= stamp) {
+                continue;
+            }
+            walked = walked.saturating_add(inside.children.len());
+            if walked > MAX_REBASE_WALK {
+                return Err(SyncError::TooMuchToReconcile {
+                    walked,
+                    limit: MAX_REBASE_WALK,
+                });
+            }
+            let mut newer: Vec<Target> = inside
+                .children
+                .iter()
+                .filter(|child| self.written.get(child).is_some_and(|seen| *seen > stamp))
+                .copied()
+                .collect();
+            newer.sort_by_key(depth);
+            for child in newer {
+                if let Some(current) = permissions.tracks.current(&child) {
+                    crate::project::patch_value(&mut edit.after, &child, &current);
+                }
+            }
+        }
+
+        // ⛔⛔ **ASKED BEFORE IT IS RECORDED** — S1, review of 2026-09-25 (items
+        // 1 and 8). ▶ `wrote` used to run here unconditionally, and the project
+        // was asked only afterwards, by the caller: an operation it then
+        // refused had already won last-writer-wins on every target it named,
+        // and every one of them stayed in the table. ⚠ The same check
+        // `Project::apply` makes, against the same project, so the caller's
+        // `accept` cannot disagree with it.
+        if let Err(refusal) = permissions.tracks.admissible(&operation) {
+            return Err(SyncError::Refused(refusal));
+        }
         self.wrote(&operation);
         Ok(Verdict::Apply(Box::new(operation)))
     }
@@ -626,6 +1294,10 @@ impl Sync {
         // this project's most-recorded defect is a mechanism nobody calls, and a
         // rule that has to be remembered at three call sites is that defect
         // waiting to happen.
+        // ⛔ F1 (B #8): what `admit` refuses as a strike is never sent.
+        if writes_a_place_twice(&operation.edits) {
+            return Err(SyncError::DuplicateTarget);
+        }
         let text = serde_json::to_string(&operation.shared()).map_err(|_| SyncError::Malformed)?;
         if text.len() > MAX_MESSAGE_BYTES {
             return Err(SyncError::TooLarge {
@@ -1031,17 +1703,20 @@ mod tests {
         let mut sync = Sync::new();
 
         let mut fat = naming(AuthorId::new(), 3, "fat");
-        fat.edits = vec![
-            Edit::new(
-                Target::TrackField {
-                    id: TrackId::nil(),
-                    field: TrackField::Muted,
-                },
-                Value::Bool(false),
-                Value::Bool(true),
-            );
-            MAX_EDITS + 1
-        ];
+        // ⚠ F1 (B #8): each on a track of its own — one place written twice is
+        // refused on its own (`DuplicateTarget`), and this is about the count.
+        fat.edits = (0..=MAX_EDITS)
+            .map(|_| {
+                Edit::new(
+                    Target::TrackField {
+                        id: TrackId::new(),
+                        field: TrackField::Muted,
+                    },
+                    Value::Bool(false),
+                    Value::Bool(true),
+                )
+            })
+            .collect();
 
         let text = Sync::publish(&fat).expect("publishes");
         assert!(
@@ -1101,5 +1776,533 @@ mod tests {
             );
             seen.push(sentence);
         }
+    }
+
+    // ── CRB5: an introduction binds a channel exactly as a first op does ────
+
+    /// ⚠ An admit on a NAMED channel — the introduction tests are about which
+    /// channel a thing arrived on, so they cannot use [`admit_from_anybody`].
+    fn admit_on(
+        sync: &mut Sync,
+        channel: &PeerId,
+        operation: &Operation,
+        me: AuthorId,
+    ) -> Result<Verdict, SyncError> {
+        struct NoClips;
+        impl crate::takeover::TrackLookup for NoClips {
+            fn track_of_clip(&self, _clip: crate::id::ClipId) -> Option<crate::id::TrackId> {
+                None
+            }
+        }
+        impl crate::kumite::ClipSpans for NoClips {
+            fn span_of_clip(&self, _clip: crate::id::ClipId) -> Option<(u64, u64)> {
+                None
+            }
+        }
+        let raw = Sync::publish(operation).unwrap_or_default();
+        sync.admit(
+            &raw,
+            channel,
+            me,
+            0,
+            Permissions {
+                grants: &crate::takeover::Grants::default(),
+                tracks: &NoClips,
+                battle: &crate::kumite::Battle::default(),
+                clips: &NoClips,
+            },
+        )
+    }
+
+    /// ⛔⛔ **A CHANNEL THAT INTRODUCED ITSELF IS BOUND, AND ITS OPERATIONS MUST
+    /// AGREE** — CRB5. ▶ The introduction is what lets a host seat a producer
+    /// who has not edited yet; it must bind exactly as a first op would.
+    #[test]
+    fn an_introduction_binds_the_channel_like_a_first_operation() {
+        let me = AuthorId::new();
+        let ada = AuthorId::new();
+        let channel = PeerId::new("00000000000000a1");
+        let mut sync = Sync::new();
+
+        assert_eq!(sync.introduce(&channel, ada, me), Ok(()));
+        assert_eq!(sync.channels(), vec![(ada, channel.clone())]);
+        // ✅ Saying the same thing again is not a contradiction.
+        assert_eq!(sync.introduce(&channel, ada, me), Ok(()));
+        // ✅ And Ada's own operation on her channel is hers.
+        assert!(admit_on(&mut sync, &channel, &naming(ada, 1, "Ada's"), me).is_ok());
+        // ⛔ Somebody else's author, on the channel Ada introduced.
+        assert_eq!(
+            admit_on(
+                &mut sync,
+                &channel,
+                &naming(AuthorId::new(), 2, "forged"),
+                me
+            )
+            .err(),
+            Some(SyncError::WrongAuthor),
+            "⛔ an introduced channel wrote as a stranger"
+        );
+    }
+
+    /// ⛔ **A channel may not introduce itself twice as two people.**
+    #[test]
+    fn a_second_introduction_as_somebody_else_is_refused() {
+        let me = AuthorId::new();
+        let channel = PeerId::new("00000000000000a1");
+        let mut sync = Sync::new();
+        assert_eq!(sync.introduce(&channel, AuthorId::new(), me), Ok(()));
+        assert_eq!(
+            sync.introduce(&channel, AuthorId::new(), me),
+            Err(SyncError::WrongAuthor),
+            "⛔ a channel renamed itself"
+        );
+        assert_eq!(sync.channels().len(), 1);
+    }
+
+    /// ⛔ **A second channel may not claim an author the first already holds**
+    /// — the grant-theft shape `crate::peer` records, by the introduction door.
+    #[test]
+    fn an_introduction_cannot_claim_an_author_another_channel_holds() {
+        let me = AuthorId::new();
+        let ada = AuthorId::new();
+        let mut sync = Sync::new();
+        assert_eq!(
+            sync.introduce(&PeerId::new("00000000000000a1"), ada, me),
+            Ok(())
+        );
+        // ⚠ S1, item 13: refused as `AuthorElsewhere` rather than
+        // `WrongAuthor` — the shape of a rejoin, so not a strike — and still
+        // NOT bound: the first channel keeps the author.
+        assert_eq!(
+            sync.introduce(&PeerId::new("00000000000000b2"), ada, me),
+            Err(SyncError::AuthorElsewhere),
+            "⛔ a second channel took over an author the first was using"
+        );
+        // ⛔ And an op that bound first stops a later introduction too.
+        let bob = AuthorId::new();
+        let bobs = PeerId::new("00000000000000c3");
+        assert!(admit_on(&mut sync, &bobs, &naming(bob, 1, "Bob's"), me).is_ok());
+        assert_eq!(
+            sync.introduce(&PeerId::new("00000000000000d4"), bob, me),
+            Err(SyncError::AuthorElsewhere)
+        );
+        assert_eq!(
+            sync.channels(),
+            vec![(ada, PeerId::new("00000000000000a1")), (bob, bobs)]
+                .into_iter()
+                .collect::<std::collections::BTreeMap<_, _>>()
+                .into_iter()
+                .collect::<Vec<_>>(),
+            "⛔⛔ a refused claim moved an author to a second channel"
+        );
+    }
+
+    /// ⛔ **Nobody introduces themselves as this machine, or as nobody.** Both
+    /// strikes: no honest build sends either.
+    #[test]
+    fn an_introduction_as_this_machine_or_as_nobody_is_refused() {
+        let me = AuthorId::new();
+        let mut sync = Sync::new();
+        let channel = PeerId::new("00000000000000a1");
+        let as_me = sync.introduce(&channel, me, me);
+        assert_eq!(as_me, Err(SyncError::Impersonation));
+        let as_nobody = sync.introduce(&channel, AuthorId::nil(), me);
+        assert_eq!(as_nobody, Err(SyncError::Malformed));
+        assert!(as_me.is_err_and(|error| error.is_hostile()));
+        assert!(as_nobody.is_err_and(|error| error.is_hostile()));
+        assert!(
+            sync.channels().is_empty(),
+            "⛔ a refused introduction bound"
+        );
+    }
+
+    // ── S1, review of 2026-09-25 ────────────────────────────────────────────
+
+    /// ⛔⛔ **ONE ENTITY'S TABLE IS BOUNDED** — item 8. ▶ Every note id ever
+    /// written inside one pattern was kept, and a whole-pattern write walked
+    /// them all under the session lock.
+    #[test]
+    fn one_entitys_list_of_written_fields_is_bounded() {
+        let source = crate::id::MidiSourceId::new();
+        let mut sync = Sync::new();
+        let author = AuthorId::new();
+        let edits: Vec<Edit> = (0..MAX_EDITS)
+            .map(|_| {
+                Edit::new(
+                    Target::Note {
+                        source,
+                        id: crate::id::NoteId::new(),
+                    },
+                    Value::Absent,
+                    Value::Absent,
+                )
+            })
+            .collect();
+        for stamp in 0..(MAX_WITHIN / MAX_EDITS + 4) as u64 {
+            sync.wrote(&Operation::new(
+                author,
+                stamp + 1,
+                OpKind::AddNotes,
+                edits
+                    .iter()
+                    .map(|edit| {
+                        let mut fresh = edit.clone();
+                        fresh.target = Target::Note {
+                            source,
+                            id: crate::id::NoteId::new(),
+                        };
+                        fresh
+                    })
+                    .collect(),
+                0,
+            ));
+        }
+        let held = sync
+            .within
+            .get(&Target::MidiSource { id: source })
+            .map_or(0, |inside| inside.len());
+        assert!(
+            held <= MAX_WITHIN,
+            "⛔⛔ one pattern's table holds {held} fields — a peer grows it without bound"
+        );
+    }
+
+    /// ⛔⛔ **A PEER CANNOT TAKE AN OPERATION ID THIS LOG ALREADY HOLDS UNDER
+    /// SOMEBODY ELSE** — item 2.
+    ///
+    /// ▶ `Operation.id` is chosen by the sender. A peer that copied the id of
+    /// this producer's last broadcast and sent their own edit under it made
+    /// `History` replace this producer's entry with theirs — so `Ctrl+Z` here
+    /// reverted the PEER's edit, and the producer's own became un-undoable.
+    /// ⛔ No honest build reuses another author's id: it is a strike.
+    #[test]
+    fn an_operation_id_already_held_by_another_author_is_a_strike() {
+        let me = AuthorId::new();
+        let mut sync = Sync::new();
+        let mine = naming(me, 5, "mine");
+        sync.wrote(&mine);
+
+        let mut hijack = naming(AuthorId::new(), 6, "theirs");
+        hijack.id = mine.id;
+        let said = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&hijack).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        );
+        assert!(
+            said.as_ref().is_err_and(SyncError::is_hostile),
+            "⛔⛔ a peer's edit was admitted under this producer's operation id: {said:?}"
+        );
+    }
+
+    /// ⚠ **The negative control: a peer's OWN id, repeated, is a drag going
+    /// on** — IPA2 — and must still land.
+    #[test]
+    fn a_peers_own_operation_id_repeated_is_still_admitted() {
+        let me = AuthorId::new();
+        let them = AuthorId::new();
+        let mut sync = Sync::new();
+        let first = naming(them, 5, "first frame");
+        let mut later = naming(them, 6, "later frame");
+        later.id = first.id;
+        for frame in [&first, &later] {
+            let said = admit_from_anybody(
+                &mut sync,
+                &Sync::publish(frame).expect("publishes"),
+                me,
+                u64::MAX / 2,
+            );
+            assert!(
+                matches!(said, Ok(Verdict::Apply(_))),
+                "⛔ a drag's later frame was refused: {said:?}"
+            );
+        }
+    }
+
+    /// ⛔⛔ **A PRODUCER WHO REJOINS ON A NEW CHANNEL IS NOT STRUCK, AND IS
+    /// BOUND ONCE THE OLD CHANNEL GOES** — item 13.
+    ///
+    /// ▶ A rejoin opens a new link and introduces itself before this machine
+    /// has noticed the old one die. ⚠ That was `WrongAuthor` — a strike — and
+    /// the new channel stayed unbound, so the producer could not be seated in a
+    /// battle until they happened to edit something.
+    #[test]
+    fn a_rejoining_author_is_not_struck_and_is_bound_when_the_old_channel_goes() {
+        let me = AuthorId::new();
+        let ada = AuthorId::new();
+        let old = PeerId::new("00000000000000a1");
+        let new = PeerId::new("00000000000000a2");
+        let mut sync = Sync::new();
+        assert_eq!(sync.introduce(&old, ada, me), Ok(()));
+
+        let early = sync.introduce(&new, ada, me);
+        assert!(
+            !early.as_ref().is_err_and(SyncError::is_hostile),
+            "⛔ a producer who rejoined before their old link was released took a \
+             strike: {early:?}"
+        );
+        assert_eq!(
+            sync.channels(),
+            vec![(ada, old.clone())],
+            "⛔⛔ a second channel took an author the first still holds"
+        );
+
+        let bound = sync.forget(&old);
+        assert_eq!(bound.map(|(channel, _)| channel), Some(new.clone()));
+        assert_eq!(
+            sync.channels(),
+            vec![(ada, new.clone())],
+            "⛔ the rejoined channel was never bound"
+        );
+        assert!(admit_on(&mut sync, &new, &naming(ada, 1, "Ada again"), me).is_ok());
+    }
+
+    // ── F1, final review of 2026-09-25 ──────────────────────────────────────
+
+    /// ⛔⛔ **B #4 — WHAT A REJOINING PRODUCER SENT WHILE PARKED IS HANDED
+    /// BACK WHEN THEY ARE BOUND, AND A SECOND CLAIM IS A STRIKE.** ▶ Their
+    /// edits were refused until the old link went and never seen again, so
+    /// this machine kept a project the room did not; and re-claiming kept a
+    /// hostile member the newest waiter.
+    #[test]
+    fn a_parked_channels_edits_come_back_when_it_is_bound() {
+        let me = AuthorId::new();
+        let ada = AuthorId::new();
+        let old = PeerId::new("00000000000000a1");
+        let new = PeerId::new("00000000000000a2");
+        let mut sync = Sync::new();
+        assert_eq!(sync.introduce(&old, ada, me), Ok(()));
+        assert_eq!(
+            sync.introduce(&new, ada, me),
+            Err(SyncError::AuthorElsewhere)
+        );
+        let meanwhile = naming(ada, 3, "made while parked");
+        assert_eq!(
+            admit_on(&mut sync, &new, &meanwhile, me).err(),
+            Some(SyncError::AuthorElsewhere)
+        );
+        // ⚠ Claiming the same author again, while still waiting, is the page
+        // re-greeting on a renegotiated link: it changes nothing and costs
+        // nothing (final review of F1, 2026-09-25).
+        assert_eq!(
+            sync.introduce(&new, ada, me),
+            Err(SyncError::AuthorElsewhere)
+        );
+        // ⛔ Claiming somebody ELSE who is here, while waiting, is struck.
+        let cy = AuthorId::new();
+        assert_eq!(
+            sync.introduce(&PeerId::new("00000000000000a3"), cy, me),
+            Ok(())
+        );
+        let switched = sync.introduce(&new, cy, me);
+        assert!(
+            switched.as_ref().is_err_and(SyncError::is_hostile),
+            "⛔⛔ a waiting channel changed who it claims to be at no cost: {switched:?}"
+        );
+
+        let Some((bound, parked)) = sync.forget(&old) else {
+            panic!("⛔ the one channel waiting was not bound");
+        };
+        assert_eq!(bound, new);
+        assert_eq!(parked.len(), 1, "⛔⛔ the parked edit was thrown away");
+        let replayed = admit_on_raw(&mut sync, &new, &parked[0], me);
+        assert!(
+            matches!(replayed, Ok(Verdict::Apply(_))),
+            "the parked edit did not land once bound: {replayed:?}"
+        );
+    }
+
+    /// ⛔ **A STRANGER'S PARKED BYTES DO NOT CROWD OUT A REJOIN** — final
+    /// review of F1, 2026-09-25. ▶ The budget was shared by every waiting
+    /// channel, and a channel claiming somebody still present costs no strike —
+    /// so one could fill it, and an honest rejoin's edits were then dropped in
+    /// silence.
+    #[test]
+    fn a_strangers_parked_edits_leave_room_for_a_rejoin() {
+        let me = AuthorId::new();
+        let (ada, bo) = (AuthorId::new(), AuthorId::new());
+        let (ada_old, ada_new) = (
+            PeerId::new("00000000000000b1"),
+            PeerId::new("00000000000000b2"),
+        );
+        let (bo_link, stranger) = (
+            PeerId::new("00000000000000b3"),
+            PeerId::new("00000000000000b4"),
+        );
+        let mut sync = Sync::new();
+        assert_eq!(sync.introduce(&ada_old, ada, me), Ok(()));
+        assert_eq!(sync.introduce(&bo_link, bo, me), Ok(()));
+        // ⚠ A stranger claims Bo, who is still here, and sends until nothing
+        // more of theirs is kept — large pieces, then small ones, so the
+        // budget is full to within less than one small piece.
+        assert_eq!(
+            sync.introduce(&stranger, bo, me),
+            Err(SyncError::AuthorElsewhere)
+        );
+        let held_for = |sync: &Sync, peer: &PeerId| -> usize {
+            sync.parked
+                .get(peer)
+                .map_or(0, |held| held.iter().map(String::len).sum())
+        };
+        let bulk = "x".repeat(MAX_MESSAGE_BYTES / 2);
+        let mut lamport = 0;
+        for piece in [bulk.as_str(), "x"] {
+            loop {
+                lamport += 1;
+                let before = held_for(&sync, &stranger);
+                let _ = admit_on(&mut sync, &stranger, &naming(bo, lamport, piece), me);
+                if held_for(&sync, &stranger) == before {
+                    break;
+                }
+            }
+        }
+        // ▶ Ada rejoins, and edits while her old link is still up — an edit
+        // larger than the stranger's last refused piece.
+        assert_eq!(
+            sync.introduce(&ada_new, ada, me),
+            Err(SyncError::AuthorElsewhere)
+        );
+        let meanwhile = naming(ada, 3, &format!("made while parked {}", ".".repeat(1024)));
+        let _ = admit_on(&mut sync, &ada_new, &meanwhile, me);
+
+        let Some((bound, parked)) = sync.forget(&ada_old) else {
+            panic!("⛔ Ada's new link was not bound");
+        };
+        assert_eq!(bound, ada_new);
+        assert_eq!(
+            parked.len(),
+            1,
+            "⛔⛔ a stranger's parked bytes crowded out Ada's edit"
+        );
+    }
+
+    /// ⚠ [`admit_on`] for bytes already on the wire.
+    fn admit_on_raw(
+        sync: &mut Sync,
+        channel: &PeerId,
+        raw: &str,
+        me: AuthorId,
+    ) -> Result<Verdict, SyncError> {
+        let Ok(operation) = serde_json::from_str::<Operation>(raw) else {
+            panic!("the parked bytes are not an operation");
+        };
+        admit_on(sync, channel, &operation, me)
+    }
+
+    /// ⛔ **B #14 — NOBODY SENDS AN OPERATION AS NOBODY.** ▶ `introduce`
+    /// refused the nil author and an operation did not.
+    #[test]
+    fn an_operation_authored_by_nobody_is_a_strike() {
+        let me = AuthorId::new();
+        let mut sync = Sync::new();
+        let said = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&naming(AuthorId::nil(), 4, "nobody")).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        );
+        assert_eq!(said.as_ref().err(), Some(&SyncError::Malformed), "{said:?}");
+        assert!(said.is_err_and(|error| error.is_hostile()));
+    }
+
+    /// ⛔⛔ **B #8 — ONE PLACE WRITTEN TWICE IN ONE OPERATION IS REFUSED, AND
+    /// NEVER SENT.** ▶ The rebase walked each copy of a whole write in full.
+    #[test]
+    fn one_place_written_twice_is_refused_and_never_sent() {
+        let me = AuthorId::new();
+        let mut twice = naming(AuthorId::new(), 4, "once");
+        let copy = twice.edits[0].clone();
+        twice.edits.push(copy);
+        assert_eq!(
+            Sync::publish(&twice).err(),
+            Some(SyncError::DuplicateTarget),
+            "⛔ this build sent what it refuses to read"
+        );
+        let Ok(raw) = serde_json::to_string(&twice) else {
+            panic!("an operation serialises");
+        };
+        let said = admit_from_anybody(&mut Sync::new(), &raw, me, u64::MAX / 2);
+        assert_eq!(said.as_ref().err(), Some(&SyncError::DuplicateTarget));
+        assert!(said.is_err_and(|error| error.is_hostile()));
+    }
+
+    /// ⛔⛔ **B #8 — THE REBASE IS BOUNDED PER OPERATION, NOT PER ENTITY.** ▶
+    /// Five sources, each with a full table of fields a newer write decided,
+    /// and one message rewriting all five whole: five times the walk one entity
+    /// is allowed. ⚠ The negative control: one of them alone is reconciled.
+    #[test]
+    fn one_operation_reconciles_a_bounded_number_of_fields() {
+        let me = AuthorId::new();
+        let them = AuthorId::new();
+        let sources: Vec<crate::id::MidiSourceId> =
+            (0..5).map(|_| crate::id::MidiSourceId::new()).collect();
+        let mut sync = Sync::new();
+        let author = AuthorId::new();
+        let mut stamp = 100;
+        for source in &sources {
+            for _ in 0..(MAX_WITHIN / MAX_EDITS) {
+                stamp += 1;
+                sync.wrote(&Operation::new(
+                    author,
+                    stamp,
+                    OpKind::AddNotes,
+                    (0..MAX_EDITS)
+                        .map(|_| {
+                            Edit::new(
+                                Target::Note {
+                                    source: *source,
+                                    id: crate::id::NoteId::new(),
+                                },
+                                Value::Absent,
+                                Value::Absent,
+                            )
+                        })
+                        .collect(),
+                    0,
+                ));
+            }
+        }
+        let rewrite = |count: usize, lamport: u64| {
+            Operation::new(
+                them,
+                lamport,
+                OpKind::EditSource,
+                sources
+                    .iter()
+                    .take(count)
+                    .map(|source| {
+                        let mut whole = crate::source::MidiSource::empty("Loop", 3840);
+                        whole.id = *source;
+                        Edit::new(
+                            Target::MidiSource { id: *source },
+                            Value::Absent,
+                            Value::MidiSource(Box::new(whole)),
+                        )
+                    })
+                    .collect(),
+                0,
+            )
+        };
+        let said = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&rewrite(5, 2)).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        );
+        assert!(
+            matches!(said, Err(SyncError::TooMuchToReconcile { .. })),
+            "⛔⛔ one message reconciled five entities' worth of fields: {said:?}"
+        );
+        let said = admit_from_anybody(
+            &mut sync,
+            &Sync::publish(&rewrite(1, 3)).expect("publishes"),
+            me,
+            u64::MAX / 2,
+        );
+        assert!(
+            matches!(said, Ok(Verdict::Apply(_))),
+            "the negative control was refused: {said:?}"
+        );
     }
 }

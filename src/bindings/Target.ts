@@ -109,7 +109,15 @@ device: DeviceId,
 /**
  * Which of its controls, by index.
  */
-index: number, } | { "at": "branch", 
+index: number, } | { "at": "deviceParams", 
+/**
+ * Which track's chain.
+ */
+track: TrackId, 
+/**
+ * Which device in it.
+ */
+device: DeviceId, } | { "at": "branch", 
 /**
  * Which branch.
  */
@@ -145,4 +153,4 @@ id: NoteId,
 /**
  * Which field.
  */
-field: NoteField, };
+field: NoteField, } | { "at": "battle" };

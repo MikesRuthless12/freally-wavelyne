@@ -592,12 +592,6 @@ impl DeviceSpec {
         self.params.iter().position(|param| param.id == id)
     }
 
-    /// The index of a sample slot by its id.
-    #[must_use]
-    pub fn sample_index_of(&self, id: &str) -> Option<usize> {
-        self.samples.iter().position(|slot| slot.id == id)
-    }
-
     /// Every control's default, in panel order.
     ///
     /// ⚠ Allocates: this is a load-time call, not a `process` one.
@@ -961,8 +955,14 @@ impl<'a> NoteStream<'a> {
     }
 
     /// What arrived. ⚠ Sorted by frame, and a device may rely on that.
+    ///
+    /// ⚠ **Borrowed for the input's own lifetime, not the stream's.** The
+    /// slice was never the stream's to lend — it is the plan's buffer — so a
+    /// device may hold it across [`Self::emit`] rather than copying it out or
+    /// re-borrowing it per access. `Rake` used to `to_owned` it: a `Vec` on
+    /// the audio thread on every block that carried a note.
     #[must_use]
-    pub fn input(&self) -> &[TimedNote] {
+    pub fn input(&self) -> &'a [TimedNote] {
         self.input
     }
 
@@ -1116,12 +1116,20 @@ impl NoteMessage {
         }
     }
 
-    /// ⛔ **Whether this is one of the three MPE expression messages.**
+    /// ⛔⛔ **Whether this is one of the three MPE expression messages — and
+    /// MPE EXPRESSION IS NOT A NOTE EVENT.**
     ///
-    /// ⚠ **Not a note event.** An arpeggiator that treated a pressure update as
-    /// a new note would fire two hundred notes a second; a voice pool that
-    /// treated it as a note-off would cut every note the moment a finger moved.
-    /// Every note device in this crate asks this before it decides.
+    /// ▶ Pressure, timbre and bend arrive between a note-on and its off,
+    /// hundreds of times a second. An arpeggiator that treated one as a new
+    /// note would fire two hundred notes a second; a voice pool that treated
+    /// one as a note-off would cut every note the moment a finger moved.
+    ///
+    /// ⛔ **This is the one copy of that note**, and every `match` on a
+    /// `NoteMessage` in `devices` points here. ⚠ Those matches list
+    /// `Pressure`, `Timbre` and `Bend` by name rather than folding them into
+    /// `_`, so a variant added to this enum stops every one of them compiling
+    /// instead of being quietly swallowed by whatever `_` did. Each says in one
+    /// line what it does with expression — ignores it, or passes it through.
     #[must_use]
     pub const fn is_expression(self) -> bool {
         matches!(
@@ -1224,6 +1232,22 @@ pub trait StockDevice: Send {
 
     /// Read one control back. ⚠ The value the DSP is actually using — gate 8.
     fn param(&self, index: usize) -> f64;
+
+    /// ⛔⛔ **Put every smoothed control where its control IS, now.**
+    ///
+    /// ▶ **CRD16.** `prepare` jumps a device's smoothers to the controls as
+    /// they stand — and a device is built, prepared at its DEFAULTS, and only
+    /// then handed the saved values through [`Self::set_param`], which (rightly,
+    /// for a knob being dragged) glides. So every rebuild glided from the
+    /// default to the saved setting: a `Vise` saved at +12 dB of makeup came
+    /// back twelve decibels low and climbed for the first few blocks, every
+    /// time the graph was rebuilt — which is every edit.
+    ///
+    /// ⚠ **Called off the audio thread, by [`crate::registry::build_with`],
+    /// after the saved values are applied**, and never from `process`: a
+    /// running device's knob moves still glide. The default does nothing, for a
+    /// device with nothing smoothed.
+    fn settle(&mut self) {}
 
     /// ⛔ **What the graph has to delay everything else by**, exactly.
     ///

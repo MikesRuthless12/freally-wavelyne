@@ -17,7 +17,7 @@ import type { Page } from '@playwright/test';
  *    faster one, none — and the theme still changes.
  */
 
-import { chooseLanguage, closeSettings, openApp, openSettings } from './support';
+import { chooseLanguage, closeSettings, openApp, openSettings, storedPreferences } from './support';
 
 const themeOf = (page: Page) => page.locator('html').getAttribute('data-theme');
 
@@ -56,12 +56,7 @@ test.describe('the theme', () => {
     await expect.poll(() => themeOf(page)).toBe('dark');
 
     await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const raw = localStorage.getItem('freally-wavelyne.preferences');
-          return raw === null ? null : (JSON.parse(raw) as { theme?: string }).theme;
-        }),
-      )
+      .poll(async () => (await storedPreferences<{ theme?: string }>(page))?.theme ?? null)
       // ⛔ The *choice*, stored as the word the user picked.
       .toBe('dark');
 

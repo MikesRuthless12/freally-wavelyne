@@ -40,11 +40,48 @@ const { callBackend } = await import('../../lib/backend');
 /** What Rust actually answers, so the screen is driven by the real shape. */
 const OPTIONS: Options = {
   formats: [
-    { format: 'wav', token: 'wav', available: true, lossless: true },
-    { format: 'aiff', token: 'aiff', available: true, lossless: true },
-    { format: 'flac', token: 'flac', available: true, lossless: true },
-    { format: 'ogg', token: 'ogg', available: true, lossless: false },
-    { format: 'mp3', token: 'mp3', available: true, lossless: false },
+    {
+      format: 'wav',
+      token: 'wav',
+      available: true,
+      lossless: true,
+      maxRate: null,
+      ditherDepths: [16, 24],
+    },
+    {
+      format: 'aiff',
+      token: 'aiff',
+      available: true,
+      lossless: true,
+      maxRate: null,
+      ditherDepths: [16, 24],
+    },
+    // ⚠ FLAC stores integers, so 32-bit float is written at 24 — and dithered.
+    {
+      format: 'flac',
+      token: 'flac',
+      available: true,
+      lossless: true,
+      maxRate: null,
+      ditherDepths: [16, 24, 32],
+    },
+    {
+      format: 'ogg',
+      token: 'ogg',
+      available: true,
+      lossless: false,
+      maxRate: null,
+      ditherDepths: [],
+    },
+    // ⚠ MPEG-1 Layer III stops at 48 kHz.
+    {
+      format: 'mp3',
+      token: 'mp3',
+      available: true,
+      lossless: false,
+      maxRate: 48_000,
+      ditherDepths: [],
+    },
   ],
   rates: [44_100, 48_000, 88_200, 96_000, 176_400, 192_000],
   depths: [16, 24, 32],
@@ -95,7 +132,14 @@ describe('the lists come from Rust, and none is typed twice', () => {
         ...OPTIONS,
         formats: [
           ...OPTIONS.formats,
-          { format: 'wav', token: 'aac', available: false, lossless: false },
+          {
+            format: 'wav',
+            token: 'aac',
+            available: false,
+            lossless: false,
+            maxRate: null,
+            ditherDepths: [],
+          },
         ],
       },
     });
@@ -135,6 +179,15 @@ describe('⛔ dither applies only where bits are thrown away', () => {
     expect(screen.getByTestId('export-dither')).toBeDisabled();
   });
 
+  it('⛔⛔ is OFFERED for a FLAC asked for as float, which is written at 24 bits', () => {
+    // ▶ Review item 16, 2026-09-25: the switch said "not at 32" for every
+    // format, and FLAC cannot store float — it throws bits away there, and the
+    // encoder was written to dither it. Rust's `ditherDepths` is the rule.
+    usePreferences.setState({ export: { ...DEFAULTS.export, format: 'flac', depth: 32 } });
+    render(<ExportSection />);
+    expect(screen.getByTestId('export-dither')).not.toBeDisabled();
+  });
+
   it('carries the note that it applies only when reducing depth', () => {
     render(<ExportSection />);
     expect(screen.getByTestId('export-dither-note').textContent).toBeTruthy();
@@ -146,6 +199,37 @@ describe('⛔ dither applies only where bits are thrown away', () => {
 
     expect(screen.getByTestId('export-depth')).toBeDisabled();
     expect(screen.getByTestId('export-depth-note')).toBeTruthy();
+  });
+});
+
+describe('⛔⛔ a format that cannot hold the chosen rate says what it is written at', () => {
+  // ▶ Review item 7, 2026-09-25: MP3 stops at 48 kHz, and a 96 kHz MP3 export
+  // rendered the whole song and then failed at the encoder. It renders at
+  // 48 kHz now — and the panel says so before the bounce, not the header after.
+  it('⛔ an MP3 at 96 kHz names the rate it will be written at', () => {
+    usePreferences.setState({
+      export: { ...DEFAULTS.export, format: 'mp3', sampleRate: 96_000 },
+    });
+    render(<ExportSection />);
+    const note = screen.getByTestId('export-rate-note');
+    expect(note.textContent).toContain('MP3');
+    expect(note.textContent).toContain((48_000).toLocaleString());
+  });
+
+  it('says nothing for an MP3 at a rate it can hold', () => {
+    usePreferences.setState({
+      export: { ...DEFAULTS.export, format: 'mp3', sampleRate: 44_100 },
+    });
+    render(<ExportSection />);
+    expect(screen.queryByTestId('export-rate-note')).toBeNull();
+  });
+
+  it('says nothing for a WAV at 192 kHz', () => {
+    usePreferences.setState({
+      export: { ...DEFAULTS.export, format: 'wav', sampleRate: 192_000 },
+    });
+    render(<ExportSection />);
+    expect(screen.queryByTestId('export-rate-note')).toBeNull();
   });
 });
 
@@ -212,7 +296,85 @@ describe('the settings persist', () => {
     const tail = screen.getByTestId('export-tail');
     expect(tail).toBeTruthy();
     fireEvent.change(tail, { target: { value: '4' } });
+    fireEvent.blur(tail);
     expect(usePreferences.getState().export.tailSeconds).toBe(4);
+  });
+});
+
+/**
+ * ⛔⛔ **SB9 — THE TAIL COMMITTED `Number('')` ON EVERY KEYSTROKE.** Clearing
+ * the field to type a new value saved a tail of **0** — a bounce that cuts the
+ * reverb dead — and nothing clamped it, so `99` was stored for a field whose
+ * own `max` says 30. ▶ It is a `NumberField` now: commit on blur or Enter,
+ * clamp to the range, and an empty field goes back to what it was.
+ */
+describe('⛔⛔ SB9 — the tail commits a real number, in range, when the producer is done', () => {
+  beforeEach(() => {
+    usePreferences.setState({ export: { ...DEFAULTS.export, tailSeconds: 2 } });
+  });
+
+  it('⛔⛔ clearing the field does not save a tail of zero', () => {
+    render(<ExportSection />);
+    const tail = screen.getByTestId<HTMLInputElement>('export-tail');
+
+    fireEvent.change(tail, { target: { value: '' } });
+    expect(
+      usePreferences.getState().export.tailSeconds,
+      'an empty field was saved as 0 — every bounce would now cut the reverb dead',
+    ).toBe(2);
+
+    fireEvent.blur(tail);
+    expect(usePreferences.getState().export.tailSeconds).toBe(2);
+    // ⚠ And the field shows the value that is actually kept.
+    expect(tail.value).toBe('2');
+  });
+
+  it('⛔ a value past the range is clamped to it on blur', () => {
+    render(<ExportSection />);
+    const tail = screen.getByTestId<HTMLInputElement>('export-tail');
+
+    fireEvent.change(tail, { target: { value: '99' } });
+    fireEvent.blur(tail);
+
+    expect(usePreferences.getState().export.tailSeconds).toBe(30);
+    expect(tail.value).toBe('30');
+  });
+
+  it('⚠ nothing is committed while the number is still being typed', () => {
+    // `1` is a valid value on the way to `15`; it must not be saved in passing.
+    render(<ExportSection />);
+    const tail = screen.getByTestId('export-tail');
+
+    fireEvent.change(tail, { target: { value: '1' } });
+    expect(usePreferences.getState().export.tailSeconds).toBe(2);
+    fireEvent.change(tail, { target: { value: '15' } });
+    fireEvent.keyDown(tail, { key: 'Enter' });
+    expect(usePreferences.getState().export.tailSeconds).toBe(15);
+  });
+});
+
+/**
+ * ⛔ **SB9 — FOUR BARE CONTROLS.** Three `<select>`s without `wavelyne-select`
+ * rendered as the platform's unstyled default beside every styled picker in
+ * Settings, and two lone checkboxes stood where every other on/off setting is a
+ * switch. ⚠ The test ids are the ones the controls always had.
+ */
+describe('⛔ SB9 — the export pickers are the product’s own controls', () => {
+  it('draws every picker as the styled selector', () => {
+    render(<ExportSection />);
+    for (const id of ['export-format', 'export-rate', 'export-depth']) {
+      expect(screen.getByTestId(id), id).toHaveClass('wavelyne-select');
+    }
+  });
+
+  it('draws dither and normalise as switches, and they still answer', () => {
+    usePreferences.setState({ export: { ...DEFAULTS.export, depth: 16, normalise: false } });
+    render(<ExportSection />);
+    for (const id of ['export-dither', 'export-normalise']) {
+      expect(screen.getByTestId(id), id).toHaveAttribute('role', 'switch');
+    }
+    fireEvent.click(screen.getByTestId('export-normalise'));
+    expect(usePreferences.getState().export.normalise).toBe(true);
   });
 
   it('the folder is empty by default, and says it will ask', () => {

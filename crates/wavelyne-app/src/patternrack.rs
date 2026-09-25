@@ -280,19 +280,6 @@ fn can_be_a_row(kind: wavelyne_project::track::TrackKind) -> bool {
     )
 }
 
-/// ⛔ **A track's kind as the page spells it** — the same four words
-/// `arrangement::view` answers, so a rack and a timeline never disagree about
-/// what a track is.
-fn kind_of(kind: wavelyne_project::track::TrackKind) -> String {
-    match kind {
-        wavelyne_project::track::TrackKind::Audio => "audio",
-        wavelyne_project::track::TrackKind::Midi => "midi",
-        wavelyne_project::track::TrackKind::Group => "group",
-        wavelyne_project::track::TrackKind::Master => "master",
-    }
-    .to_owned()
-}
-
 /// Parses a pattern id, in the producer's words.
 fn pattern_id(text: &str) -> Result<PatternId, EditError> {
     PatternId::parse(text).ok_or_else(|| "that is not a pattern id".to_owned())
@@ -321,27 +308,26 @@ pub fn view(project: &Project) -> PatternRackView {
                 .iter()
                 .filter_map(|row| {
                     // ⚠ **A row whose track is gone draws nothing** rather than
-                    // drawing an empty row: the validation refuses a dangling
-                    // row on the way in, so one here means the project changed
-                    // underneath a view that is about to be rebuilt anyway.
+                    // drawing an empty row. ⛔ Since the RC review (2026-09-25) a
+                    // row naming a missing track or clip is TOLERATED, not
+                    // refused — a peer's row can arrive after the removal it
+                    // raced, and refusing it split the room — so such rows are
+                    // inert: skipped here and never rendered.
                     let track = project.track(row.track)?;
+                    // ⛔ And a row whose CLIP is gone draws as a row with no
+                    // clip, not as a nameless clip `Edit` cannot open.
                     let clip = row.clip.and_then(|id| project.clip(id));
                     Some(PatternRackRow {
                         track: row.track.to_string(),
                         name: track.name.clone(),
-                        kind: kind_of(track.kind),
+                        kind: crate::mixer::kind_name(track.kind).to_owned(),
                         devices: u32::try_from(track.chain.devices.len()).unwrap_or(u32::MAX),
-                        clip: row.clip.map(|id| id.to_string()),
+                        clip: clip.map(|found| found.id.to_string()),
                         clip_name: clip.map(|found| found.name.clone()),
                         // ⚠ The same three words `arrangement.rs` puts on the wire,
                         // because the router reads one vocabulary.
                         clip_content: clip.map(|found| {
-                            match found.content {
-                                wavelyne_project::ClipContent::Audio { .. } => "audio",
-                                wavelyne_project::ClipContent::Midi { .. } => "midi",
-                                wavelyne_project::ClipContent::Blank => "blank",
-                            }
-                            .to_owned()
+                            crate::arrangement::content_word(&found.content).to_owned()
                         }),
                         sketch: sketch_of(project, clip),
                         drum_kit: track.drum_kit,
@@ -374,7 +360,7 @@ pub fn view(project: &Project) -> PatternRackView {
             .map(|track| PatternRackTrack {
                 id: track.id.to_string(),
                 name: track.name.clone(),
-                kind: kind_of(track.kind),
+                kind: crate::mixer::kind_name(track.kind).to_owned(),
             })
             .collect(),
         max_rows: u32::try_from(MAX_ROWS).unwrap_or(u32::MAX),
@@ -600,6 +586,40 @@ mod tests {
                 track.name
             );
         }
+    }
+
+    #[test]
+    fn a_row_whose_clip_is_gone_offers_no_clip() {
+        // ⛔ **RC review, 2026-09-25.** Rows naming something that is no longer
+        // there are now TOLERATED rather than refused — a peer's row can arrive
+        // after the removal it raced (see `every_arrival_order_converges`). ▶ A
+        // row whose clip went must draw as a row with no clip, not as a clip
+        // with no name that `Edit` then cannot open.
+        let author = AuthorId::new();
+        let mut project = Template::factory().open(author, 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("a MIDI track commits");
+        let mut pattern = Pattern::new("Verse");
+        pattern.rows.push(PatternRow {
+            track: track_id,
+            clip: Some(wavelyne_project::ClipId::new()),
+        });
+        project
+            .commit(ops::add_pattern(pattern), 2)
+            .expect("a pattern whose row names a missing clip is tolerated");
+
+        let drawn = view(&project);
+        let Some(row) = drawn.patterns.first().and_then(|found| found.rows.first()) else {
+            panic!("the row was not drawn at all: {drawn:?}");
+        };
+        assert_eq!(
+            row.clip, None,
+            "⛔ a row whose clip is gone still offered that clip's id"
+        );
+        assert_eq!(row.clip_name, None);
     }
 
     #[test]

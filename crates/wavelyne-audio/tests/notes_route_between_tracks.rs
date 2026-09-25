@@ -421,6 +421,7 @@ fn what_leaves_the_note_chain_is_published_too() {
             strip.notes_chain = vec![StockSlot {
                 type_id: "hilt".to_owned(),
                 params: Vec::new(),
+                key: None,
             }
             .into()];
             strip.notes = Some(0);

@@ -35,7 +35,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { commandCallers } from './lib/callers.mjs';
 import { ROOT, walk } from './lib/files.mjs';
+import { balancedBody, reportByCategory } from './lib/gate.mjs';
 
 const SRC = join(ROOT, 'src-tauri', 'src');
 const MAIN = join(SRC, 'main.rs');
@@ -97,22 +99,9 @@ function registered() {
   const text = readFileSync(MAIN, 'utf8');
   const at = text.indexOf('generate_handler![');
   if (at === -1) return null;
-  const open = text.indexOf('[', at);
-  let depth = 0;
-  let close = -1;
-  for (let i = open; i < text.length; i += 1) {
-    if (text[i] === '[') depth += 1;
-    else if (text[i] === ']') {
-      depth -= 1;
-      if (depth === 0) {
-        close = i;
-        break;
-      }
-    }
-  }
-  if (close === -1) return null;
-  return text
-    .slice(open + 1, close)
+  const body = balancedBody(text, text.indexOf('[', at));
+  if (body === null) return null;
+  return body
     .replace(/\/\/[^\n]*/g, '') // line comments, which the roster uses to group
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .split(',')
@@ -234,37 +223,36 @@ const CALLED_ONLY_BY_RUST = {
  *
  * ⚠ **The string, not the identifier.** `callBackend('mixer_state')` and
  * `callBackendResult('mixer_state')` are the two doors, and both take the name
- * as a literal — so a quoted-string scan over `src/` is exactly the set the page
- * can reach. ⛔ Scanning for the bare identifier would match a comment and a
- * doc-string, which is the failure `[[ronin-gates-that-match-their-own-text]]`
- * records.
+ * as a literal — so a quoted-string scan over `src/` is the starting set. ⛔
+ * Scanning for the bare identifier would match a comment and a doc-string,
+ * which is the failure `[[ronin-gates-that-match-their-own-text]]` records.
+ *
+ * ⛔⛔ **AND A CALL INSIDE A WRAPPER NOBODY CALLS IS NOT A CALL — CRH9,
+ * 2026-09-24.** ▶ `device_group_add` and `project_flush` passed this gate
+ * because `plugins.ts` exports `addToGroup` and `project.ts` exports
+ * `flushJournal`, and **nothing imports either**. The scan is now
+ * `scripts/lib/callers.mjs` (unit tested in `scripts/callers.test.mjs`): a
+ * name inside an exported top-level declaration counts only if that export is
+ * referenced outside itself, and a comment is not a caller. ⚠ One hop — its
+ * header says what it cannot see.
  */
 function invokedFromThePage() {
-  const found = new Set();
+  const sources = [];
   for (const file of walk(join(ROOT, 'src'), { match: /\.(ts|tsx)$/ })) {
     // ⚠ Tests are excluded deliberately: a mock that names a command is not a
     // caller, and a command kept alive only by its own test is exactly the
-    // dead mechanism this is looking for.
+    // dead mechanism this is looking for. ⛔ The same exclusion decides what
+    // counts as a REFERENCE to a wrapper: a wrapper only a test imports is dead.
     if (/\.(test|spec)\.tsx?$/.test(file)) continue;
-    const text = readFileSync(file, 'utf8');
-    for (const match of text.matchAll(
-      /callBackend(?:Result)?\s*(?:<[^>]*>)?\s*\(\s*'([a-z0-9_]+)'/g,
-    )) {
-      found.add(match[1]);
-    }
-    // ⚠ A handful of call sites pass the name through a variable or a template.
-    // Those are matched as plain quoted snake_case tokens, which over-collects
-    // slightly — and over-collecting is the safe direction here: it can only
-    // hide a dead command, never invent one, and the alternative is a gate that
-    // fails on a legitimate call it could not see.
-    for (const match of text.matchAll(/'([a-z][a-z0-9]*(?:_[a-z0-9]+)+)'/g)) {
-      found.add(match[1]);
-    }
+    sources.push({
+      path: file.slice(ROOT.length + 1).replaceAll('\\', '/'),
+      text: readFileSync(file, 'utf8'),
+    });
   }
-  return found;
+  return commandCallers(sources);
 }
 
-const invoked = invokedFromThePage();
+const { invoked, stranded } = invokedFromThePage();
 if (invoked.size < 40) {
   process.stderr.write(
     `⛔ ONLY ${invoked.size} COMMAND NAMES WERE FOUND IN src/, EXPECTED FAR MORE.\n` +
@@ -276,11 +264,17 @@ if (invoked.size < 40) {
 for (const name of roster) {
   if (invoked.has(name)) continue;
   if (Object.hasOwn(CALLED_ONLY_BY_RUST, name)) continue;
+  const wrappers = stranded.get(name);
   problems.push({
     category: 'uncalled',
     detail:
-      `${name} — registered, and no line in src/ invokes it. Either give it the control ` +
-      'it is missing, delete it, or add it to CALLED_ONLY_BY_RUST with the reason.',
+      wrappers === undefined
+        ? `${name} — registered, and no line in src/ invokes it. Either give it the control ` +
+          'it is missing, delete it, or add it to CALLED_ONLY_BY_RUST with the reason.'
+        : `${name} — registered, and its only caller is ` +
+          `${wrappers.map(({ wrapper, path }) => `\`${wrapper}\` in ${path}`).join(', ')}, ` +
+          'which nothing outside itself references. Wire the wrapper to the control that ' +
+          'needs it, or delete both.',
   });
 }
 
@@ -299,13 +293,5 @@ if (problems.length === 0) {
   process.exit(0);
 }
 
-process.stderr.write('\n');
-for (const category of Object.keys(TITLES)) {
-  const found = problems.filter((p) => p.category === category);
-  if (found.length === 0) continue;
-  process.stderr.write(`${TITLES[category]}\n`);
-  for (const problem of found) process.stderr.write(`  · ${problem.detail}\n`);
-  process.stderr.write('\n');
-}
-process.stderr.write(`commands: ${problems.length} problem(s). The build stops here.\n`);
+reportByCategory('commands', TITLES, problems);
 process.exit(1);

@@ -27,7 +27,7 @@
 
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{DryPath, Params, Smoothed};
-use crate::filter::{Band, DcBlocker, Svf};
+use crate::filter::{Band, Coefficients, DcBlocker, Svf};
 use crate::level;
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
@@ -44,6 +44,19 @@ const MAX_STAGES: usize = 6;
 
 /// The Q every Butterworth-ish single section in this module uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
+
+/// ⛔⛔ **A supply-sag envelope's pole, at the rate it RUNS — SD24.**
+///
+/// ▶ The envelope follows the oversampled signal, one step per oversampled
+/// sample, and its pole used to be solved at the base rate: `Triode`'s "40 ms"
+/// recovery was 5 ms at 8× and 2.5 ms at 16×, and a supply that recovers
+/// between the cycles of a bass note does not sag, it buzzes. `choice` is the
+/// Oversampling selector's position in [`FACTORS`].
+fn sag_pole(seconds: f64, sample_rate: f64, choice: usize) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let factor = FACTORS.get(choice).copied().unwrap_or(1) as f64;
+    (-1.0 / (seconds * sample_rate * factor)).exp()
+}
 
 /// ⛔ **A bank of prepared oversamplers**, one per offered factor.
 ///
@@ -153,6 +166,20 @@ impl DriveChannel {
         self.primed_at = (f64::NAN, f64::NAN, 0, f64::NAN);
     }
 
+    /// ⛔⛔ **The DC blocker, at the BASE rate, after the decimator — SD24.**
+    ///
+    /// ▶ It used to run inside the oversampled kernel with a pole designed for
+    /// the base rate, so at 8× or 16× its corner sat eight or sixteen times
+    /// higher: a "5 Hz" blocker cut at 40 or 80 Hz, a clean 60 Hz tone through
+    /// `Shear` at 16× came out ten decibels down, and every Oversampling
+    /// setting was a different bass cut. A blocker is linear, so it does the
+    /// same job after the decimator — at the rate it was designed for.
+    fn block_dc(&mut self, lane: &mut [f64]) {
+        for sample in lane {
+            *sample = self.blocker.process(*sample);
+        }
+    }
+
     /// ⛔ **Capture the delayed dry BEFORE the wet pass**, which works in place.
     ///
     /// Reading it afterwards is the bug that makes a Mix control blend the
@@ -231,7 +258,7 @@ impl Shear {
         Self {
             params: Params::new(spec),
             channels: core::array::from_fn(|_| DriveChannel::default()),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             max_block: 512,
         }
     }
@@ -255,7 +282,7 @@ impl Shear {
 
 impl DriveChannel {
     /// One channel of `Shear`.
-    fn shear(&mut self, lane: &mut [f64], set: ShearSettings, output: f64) {
+    fn shear(&mut self, lane: &mut [f64], set: ShearSettings, output: &mut Smoothed) {
         self.shapers[0].set_curve(set.curve);
         // ⛔ The bias's own output is subtracted, so silence in is silence out
         // at every setting — and the shaper's history is primed there, or the
@@ -272,17 +299,17 @@ impl DriveChannel {
         let frames = self.capture_dry(lane, latency);
 
         let shaper = &mut self.shapers[0];
-        let blocker = &mut self.blocker;
         self.oversamplers.run(set.choice, lane, |over| {
             for sample in over.iter_mut() {
                 let driven = sample.mul_add(set.drive, set.bias);
-                let clipped = shaper.process(driven).mul_add(set.ceiling, -rest);
-                *sample = blocker.process(clipped);
+                *sample = shaper.process(driven).mul_add(set.ceiling, -rest);
             }
         });
+        self.block_dc(lane);
 
         for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
-            let wet = *sample * output;
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let wet = *sample * output.advance();
             *sample = if set.delta {
                 dry - wet
             } else {
@@ -302,6 +329,11 @@ impl StockDevice for Shear {
         for channel in &mut self.channels {
             channel.prepare(&SHEAR_FACTORS, sample_rate, self.max_block, 5.0);
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(shear::OUTPUT)));
     }
@@ -333,11 +365,14 @@ impl StockDevice for Shear {
         let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(shear::OUTPUT)));
-        // ⚠ Advanced ONCE per block, not once per channel: two advances would
-        // move the smoothing at twice the rate its token says.
-        let output = self.output.advance();
+        // ⚠ The same glide for both channels: each runs a copy from where the
+        // block starts — two advances of one smoother would move it at twice
+        // the rate its time says.
+        let from = self.output;
         for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
-            channel.shear(lane, set, output);
+            let mut output = from;
+            channel.shear(lane, set, &mut output);
+            self.output = output;
         }
     }
 }
@@ -353,16 +388,15 @@ struct TriodeSettings {
     drive: f64,
     /// Grid bias — the asymmetry.
     bias: f64,
-    /// Tone tilt, in decibels.
-    tilt_db: f64,
+    /// ⛔ The tone tilt's design — solved here, once a block, for both
+    /// channels rather than once in each.
+    tilt: Coefficients,
     /// How far the supply sags.
     sag_amount: f64,
     /// Which prepared oversampler.
     choice: usize,
     /// Dry/wet.
     mix: f64,
-    /// The rate, for the tilt's design.
-    sample_rate: f64,
     /// The sag envelope's per-sample coefficient.
     sag_pole: f64,
 }
@@ -403,7 +437,7 @@ impl Triode {
         Self {
             params: Params::new(spec),
             channels: core::array::from_fn(|_| DriveChannel::default()),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -413,20 +447,25 @@ impl Triode {
         TriodeSettings {
             drive: level::from_db(self.params.get(triode::DRIVE)),
             bias: self.params.get(triode::BIAS) * 0.5,
-            tilt_db: self.params.get(triode::TONE_TILT),
+            tilt: Band::high_shelf(900.0, 0.5, self.params.get(triode::TONE_TILT))
+                .coefficients(self.sample_rate),
             sag_amount: self.params.get(triode::SAG) / 100.0,
             choice: self.params.index_at(triode::OVERSAMPLE),
             mix: self.params.get(triode::MIX) / 100.0,
-            sample_rate: self.sample_rate,
-            // ⚠ The 40 ms recovery constant the row names.
-            sag_pole: (-1.0 / (0.040 * self.sample_rate)).exp(),
+            // ⚠ The 40 ms recovery constant the row names — ⛔ at the rate the
+            // envelope RUNS, which is the oversampled one (SD24).
+            sag_pole: sag_pole(
+                0.040,
+                self.sample_rate,
+                self.params.index_at(triode::OVERSAMPLE),
+            ),
         }
     }
 }
 
 impl DriveChannel {
     /// One channel of `Triode`.
-    fn triode(&mut self, lane: &mut [f64], set: TriodeSettings, output: f64) {
+    fn triode(&mut self, lane: &mut [f64], set: TriodeSettings, output: &mut Smoothed) {
         self.shapers[0].set_curve(Curve::Tanh);
         let key = (set.bias, 0.0, 0, 0.0);
         if key != self.primed_at {
@@ -434,14 +473,13 @@ impl DriveChannel {
             self.primed_at = key;
         }
         let rest = Curve::Tanh.evaluate(set.bias);
-        self.filters[0].set(Band::high_shelf(900.0, 0.5, set.tilt_db), set.sample_rate);
+        self.filters[0].set_coefficients(set.tilt);
 
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let latency = self.oversamplers.latency(set.choice).round() as usize;
         let frames = self.capture_dry(lane, latency);
 
         let shaper = &mut self.shapers[0];
-        let blocker = &mut self.blocker;
         let sag = &mut self.sag;
         self.oversamplers.run(set.choice, lane, |over| {
             for sample in over.iter_mut() {
@@ -451,12 +489,14 @@ impl DriveChannel {
                 *sag = set.sag_pole.mul_add(*sag - sample.abs(), sample.abs());
                 let sagged = set.drive * (1.0 - set.sag_amount * *sag).clamp(0.2, 1.0);
                 let driven = sample.mul_add(sagged, set.bias);
-                *sample = blocker.process(shaper.process(driven) - rest);
+                *sample = shaper.process(driven) - rest;
             }
         });
+        self.block_dc(lane);
 
         for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
-            let wet = self.filters[0].process(*sample) * output;
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let wet = self.filters[0].process(*sample) * output.advance();
             *sample = set.mix.mul_add(wet - dry, *dry);
         }
     }
@@ -473,6 +513,11 @@ impl StockDevice for Triode {
             channel.prepare(&FACTORS, sample_rate, max_block.max(1), 12.0);
             channel.filters[0] = Svf::new(Band::high_shelf(900.0, 0.5, 0.0), sample_rate);
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(triode::OUTPUT)));
     }
@@ -504,9 +549,12 @@ impl StockDevice for Triode {
         let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(triode::OUTPUT)));
-        let output = self.output.advance();
+        // ⚠ One glide for both channels — see `Shear::process`.
+        let from = self.output;
         for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
-            channel.triode(lane, set, output);
+            let mut output = from;
+            channel.triode(lane, set, &mut output);
+            self.output = output;
         }
     }
 }
@@ -555,16 +603,14 @@ struct RaspSettings {
     crossover: f64,
     /// How far the supply sags.
     sag_amount: f64,
-    /// Tilt, in decibels.
-    tilt_db: f64,
-    /// The low cut's corner.
-    low_cut_hz: f64,
+    /// ⛔ The tilt's design, once a block for both channels.
+    tilt: Coefficients,
+    /// ⛔ The low cut's design, likewise.
+    low_cut: Coefficients,
     /// Which prepared oversampler.
     choice: usize,
     /// Dry/wet.
     mix: f64,
-    /// The rate, for the filters' design.
-    sample_rate: f64,
     /// The sag envelope's per-sample coefficient.
     sag_pole: f64,
 }
@@ -611,7 +657,7 @@ impl Rasp {
         Self {
             params: Params::new(spec),
             channels: core::array::from_fn(|_| DriveChannel::default()),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -632,19 +678,25 @@ impl Rasp {
             knee: self.diode_knee(),
             crossover: self.params.get(rasp::CROSSOVER) / 100.0,
             sag_amount: self.params.get(rasp::SAG) / 100.0,
-            tilt_db: self.params.get(rasp::TILT),
-            low_cut_hz: self.params.get(rasp::LOW_CUT),
+            tilt: Band::high_shelf(1_200.0, 0.5, self.params.get(rasp::TILT))
+                .coefficients(self.sample_rate),
+            low_cut: Band::high_pass(self.params.get(rasp::LOW_CUT), FLAT_Q)
+                .coefficients(self.sample_rate),
             choice: self.params.index_at(rasp::OVERSAMPLE),
             mix: self.params.get(rasp::MIX) / 100.0,
-            sample_rate: self.sample_rate,
-            sag_pole: (-1.0 / (0.030 * self.sample_rate)).exp(),
+            // ⛔ At the rate the envelope runs (SD24) — see `sag_pole`.
+            sag_pole: sag_pole(
+                0.030,
+                self.sample_rate,
+                self.params.index_at(rasp::OVERSAMPLE),
+            ),
         }
     }
 }
 
 impl DriveChannel {
     /// One channel of `Rasp`.
-    fn rasp(&mut self, lane: &mut [f64], set: RaspSettings, output: f64) {
+    fn rasp(&mut self, lane: &mut [f64], set: RaspSettings, output: &mut Smoothed) {
         self.shapers[0].set_curve(Curve::Cubic);
         // ⚠ **The crossover stage moves the resting point**, so what the diode
         // sees at rest is the biased signal AFTER it — not the bias. Priming at
@@ -661,15 +713,14 @@ impl DriveChannel {
             Curve::Cubic.evaluate(resting_in / volts) * volts
         });
 
-        self.filters[0].set(Band::high_shelf(1_200.0, 0.5, set.tilt_db), set.sample_rate);
-        self.filters[1].set(Band::high_pass(set.low_cut_hz, FLAT_Q), set.sample_rate);
+        self.filters[0].set_coefficients(set.tilt);
+        self.filters[1].set_coefficients(set.low_cut);
 
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let latency = self.oversamplers.latency(set.choice).round() as usize;
         let frames = self.capture_dry(lane, latency);
 
         let shaper = &mut self.shapers[0];
-        let blocker = &mut self.blocker;
         let sag = &mut self.sag;
         self.oversamplers.run(set.choice, lane, |over| {
             for sample in over.iter_mut() {
@@ -681,16 +732,18 @@ impl DriveChannel {
                 if let Some(volts) = set.knee {
                     signal = shaper.process(signal / volts) * volts;
                 }
-                *sample = blocker.process(signal - resting_out);
+                *sample = signal - resting_out;
             }
         });
+        self.block_dc(lane);
 
         for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
             // ⚠ Two statements, not one: `self.filters[1].process(self.filters[0]…)`
             // borrows the array mutably twice in one expression.
             let tilted = self.filters[0].process(*sample);
             let filtered = self.filters[1].process(tilted);
-            let wet = filtered * output;
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let wet = filtered * output.advance();
             *sample = set.mix.mul_add(wet - dry, *dry);
         }
     }
@@ -708,6 +761,11 @@ impl StockDevice for Rasp {
             channel.filters[0] = Svf::new(Band::high_shelf(1_200.0, 0.5, 0.0), sample_rate);
             channel.filters[1] = Svf::new(Band::high_pass(20.0, FLAT_Q), sample_rate);
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(rasp::OUTPUT)));
     }
@@ -739,9 +797,12 @@ impl StockDevice for Rasp {
         let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(rasp::OUTPUT)));
-        let output = self.output.advance();
+        // ⚠ One glide for both channels — see `Shear::process`.
+        let from = self.output;
         for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
-            channel.rasp(lane, set, output);
+            let mut output = from;
+            channel.rasp(lane, set, &mut output);
+            self.output = output;
         }
     }
 }
@@ -763,14 +824,12 @@ struct FoldSettings {
     offset: f64,
     /// The gain between stages.
     stage_gain: f64,
-    /// The post filter's corner.
-    post_hz: f64,
+    /// ⛔ The post filter's design, once a block for both channels.
+    post: Coefficients,
     /// Which prepared oversampler.
     choice: usize,
     /// Dry/wet.
     mix: f64,
-    /// The rate, for the post filter's design.
-    sample_rate: f64,
 }
 
 /// `Fold` — the wavefolder.
@@ -813,7 +872,7 @@ impl Fold {
         Self {
             params: Params::new(spec),
             channels: core::array::from_fn(|_| DriveChannel::default()),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -826,17 +885,17 @@ impl Fold {
             symmetry: self.params.get(fold::SYMMETRY),
             offset: self.params.get(fold::OFFSET),
             stage_gain: level::from_db(self.params.get(fold::STAGE_GAIN)),
-            post_hz: self.params.get(fold::POST_FILTER),
+            post: Band::low_pass(self.params.get(fold::POST_FILTER), FLAT_Q)
+                .coefficients(self.sample_rate),
             choice: self.params.index_at(fold::OVERSAMPLE),
             mix: self.params.get(fold::MIX) / 100.0,
-            sample_rate: self.sample_rate,
         }
     }
 }
 
 impl DriveChannel {
     /// One channel of `Fold`.
-    fn fold(&mut self, lane: &mut [f64], set: FoldSettings, output: f64) {
+    fn fold(&mut self, lane: &mut [f64], set: FoldSettings, output: &mut Smoothed) {
         for shaper in &mut self.shapers {
             shaper.set_curve(Curve::Fold);
         }
@@ -859,14 +918,13 @@ impl DriveChannel {
             rest = Curve::Fold.evaluate(rest + set.symmetry * 0.25) * set.stage_gain;
         }
 
-        self.filters[0].set(Band::low_pass(set.post_hz, FLAT_Q), set.sample_rate);
+        self.filters[0].set_coefficients(set.post);
 
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let latency = self.oversamplers.latency(set.choice).round() as usize;
         let frames = self.capture_dry(lane, latency);
 
         let shapers = &mut self.shapers;
-        let blocker = &mut self.blocker;
         self.oversamplers.run(set.choice, lane, |over| {
             for sample in over.iter_mut() {
                 let mut signal = sample.mul_add(set.drive, set.offset);
@@ -876,12 +934,14 @@ impl DriveChannel {
                     // higher-frequency version of one.
                     signal = shaper.process(signal + set.symmetry * 0.25) * set.stage_gain;
                 }
-                *sample = blocker.process(signal - rest);
+                *sample = signal - rest;
             }
         });
+        self.block_dc(lane);
 
         for (sample, dry) in lane.iter_mut().zip(&self.dry_scratch[..frames]) {
-            let wet = self.filters[0].process(*sample) * output;
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let wet = self.filters[0].process(*sample) * output.advance();
             *sample = set.mix.mul_add(wet - dry, *dry);
         }
     }
@@ -898,6 +958,11 @@ impl StockDevice for Fold {
             channel.prepare(&FACTORS, sample_rate, max_block.max(1), 5.0);
             channel.filters[0] = Svf::new(Band::low_pass(20_000.0, FLAT_Q), sample_rate);
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(fold::OUTPUT)));
     }
@@ -929,9 +994,12 @@ impl StockDevice for Fold {
         let set = self.settings();
         self.output
             .set(level::from_db(self.params.get(fold::OUTPUT)));
-        let output = self.output.advance();
+        // ⚠ One glide for both channels — see `Shear::process`.
+        let from = self.output;
         for (lane, channel) in block.lanes.iter_mut().zip(self.channels.iter_mut()) {
-            channel.fold(lane, set, output);
+            let mut output = from;
+            channel.fold(lane, set, &mut output);
+            self.output = output;
         }
     }
 }
@@ -1143,6 +1211,87 @@ mod tests {
             assert!(
                 leaked < passed * 1e-3,
                 "{type_id} leaks between channels: {leaked} against {passed}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_dc_blocker_blocks_dc_and_not_the_bass() {
+        // ⛔⛔ **SD24 — THE DC BLOCKER RAN INSIDE THE OVERSAMPLED KERNEL WITH A
+        // BASE-RATE DESIGN.** Its pole was placed for 5 Hz at 48 kHz and then
+        // stepped at 384 or 768 kHz, which puts the corner at 40 or 80 Hz: a
+        // clean 60 Hz tone through `Shear` at 16× came out ten decibels down,
+        // and every Oversampling setting was a different bass cut. A blocker
+        // is linear; it belongs after the decimator, at the rate it was
+        // designed for.
+        let amplitude_db = -26.0;
+        for (type_id, choices) in [("shear", 4_usize), ("triode", 3), ("rasp", 3), ("fold", 3)] {
+            for choice in 0..choices {
+                #[allow(clippy::cast_precision_loss)]
+                let choice_value = choice as f64;
+                let tilt = |freq_hz: f64| -> f64 {
+                    let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
+                    let spec = device.spec();
+                    let index_of = |id: &str| spec.index_of(id).expect("a control");
+                    device.set_param(index_of("oversample"), choice_value);
+                    if type_id == "rasp" {
+                        device.set_param(index_of("crossover"), 0.0);
+                        device.set_param(index_of("sag"), 0.0);
+                    }
+                    if type_id == "triode" {
+                        device.set_param(index_of("sag"), 0.0);
+                    }
+                    crate::testing::measure_db_at_level(
+                        device.as_mut(),
+                        freq_hz,
+                        GATE_RATE,
+                        amplitude_db,
+                    )
+                };
+                let bass = tilt(60.0) - tilt(1_000.0);
+                assert!(
+                    bass.abs() < 0.4,
+                    "{type_id} at oversampling choice {choice} took {bass:.2} dB off 60 Hz"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_supply_sag_recovers_over_the_time_the_row_names() {
+        // ⛔ **SD24 — the sag envelope's pole was designed at the base rate
+        // and stepped at the oversampled one**, so `Triode`'s "40 ms" recovery
+        // was 5 ms at 8× and 2.5 ms at 16× — a supply that recovered between
+        // the cycles of a bass note does not sag, it buzzes.
+        for (type_id, seconds) in [("triode", 0.040_f64), ("rasp", 0.030)] {
+            let spec = registry::find(type_id).expect("in the roster");
+            let tone = sine(1_000.0, 0.5, 9_600, GATE_RATE);
+            let silence_frames = (seconds * GATE_RATE).round() as usize;
+            let silence = vec![0.0_f64; silence_frames];
+            let settle = vec![0.0_f64; 96];
+            let (before, after) = if type_id == "triode" {
+                let mut device = Triode::new(spec);
+                device.prepare(GATE_RATE, 512);
+                device.set_param(triode::SAG, 100.0);
+                let _ = render(&mut device, &tone, 480);
+                let _ = render(&mut device, &settle, 480);
+                let before = device.channels[0].sag;
+                let _ = render(&mut device, &silence, 480);
+                (before, device.channels[0].sag)
+            } else {
+                let mut device = Rasp::new(spec);
+                device.prepare(GATE_RATE, 512);
+                device.set_param(rasp::SAG, 100.0);
+                let _ = render(&mut device, &tone, 480);
+                let _ = render(&mut device, &settle, 480);
+                let before = device.channels[0].sag;
+                let _ = render(&mut device, &silence, 480);
+                (before, device.channels[0].sag)
+            };
+            let ratio = after / before;
+            assert!(
+                (ratio - (-1.0_f64).exp()).abs() < 0.08,
+                "{type_id}'s sag fell to {ratio:.4} of itself in its own time constant, not 1/e"
             );
         }
     }

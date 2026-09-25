@@ -38,6 +38,18 @@
 //! heard from, on any channel; a peer changing who they claim to be; a grant, a
 //! turn or a credit being taken by re-stamping an `AuthorId`.
 //!
+//! ⚠ **A rejoin is not a theft, and it is not struck** — S1, review of
+//! 2026-09-25. ▶ A producer who reconnects opens a new channel and introduces
+//! themselves before this machine has noticed the old one die. The claim is
+//! still refused while the old channel holds the author, but it is remembered
+//! (`Binding::wait`), and the moment the old channel is released
+//! ([`Binding::forget`]) it is bound — ⛔ F1, final review of 2026-09-25: only
+//! when it is the ONE channel waiting for that author. The newest waiter used
+//! to win, and a hostile member who kept re-claiming stayed the newest and
+//! took over a producer whose link dropped. ⚠ A second claim from a channel
+//! already waiting is a strike (`SyncError::WrongAuthor`): an honest page
+//! introduces itself once per link.
+//!
 //! ⛔ **What it does NOT stop, stated plainly rather than discovered later:** an
 //! `AuthorId` that has **never** been seen may be claimed by whichever channel
 //! speaks for it first. ⚠ With no accounts and no signatures there is nothing
@@ -50,6 +62,10 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::id::AuthorId;
+
+/// ⚠ How many unbound channels may be waiting for an author at once — S1. A
+/// room is a handful of people; this is a bound on a stranger's input.
+const MAX_WAITING: usize = 64;
 
 /// ⛔ **The longest a peer id may be.** ⚠ Sixteen hex characters is what the
 /// sidecar mints; the bound exists because this arrives from a stranger and is
@@ -104,6 +120,9 @@ pub struct Binding {
     /// opening a *second* channel could claim an author the first channel is
     /// already using — see the module header.
     by_author: BTreeMap<AuthorId, PeerId>,
+    /// ⛔ **Channels that claimed an author another channel still holds**,
+    /// oldest first — S1, review of 2026-09-25 (item 13). See the module note.
+    waiting: Vec<(PeerId, AuthorId)>,
 }
 
 /// What [`Binding::check`] made of an operation's claimed author.
@@ -133,6 +152,8 @@ impl Binding {
             (None, None) => {
                 self.by_peer.insert(peer.clone(), claimed);
                 self.by_author.insert(claimed, peer.clone());
+                // ⚠ Bound now, so nothing it waited for is owed to it.
+                self.waiting.retain(|(waiting, _)| waiting != peer);
                 Claim::Learned
             }
         }
@@ -144,16 +165,68 @@ impl Binding {
         self.by_peer.get(peer).copied()
     }
 
+    /// ⚠ The author an unbound channel is waiting to be — S1, item 13.
+    #[must_use]
+    pub fn waiting_as(&self, peer: &PeerId) -> Option<AuthorId> {
+        self.waiting
+            .iter()
+            .find(|(waiting, _)| waiting == peer)
+            .map(|(_, author)| *author)
+    }
+
+    /// ⛔ **An unbound channel claimed an author another channel holds** — S1,
+    /// review of 2026-09-25 (item 13). ▶ Remembered, NOT bound: see
+    /// [`Self::forget`]. ⚠ One claim per channel, the newest, and a bounded
+    /// list — it is a stranger's input.
+    pub(crate) fn wait(&mut self, peer: &PeerId, author: AuthorId) {
+        self.waiting.retain(|(waiting, _)| waiting != peer);
+        if self.waiting.len() >= MAX_WAITING {
+            self.waiting.remove(0);
+        }
+        self.waiting.push((peer.clone(), author));
+    }
+
     /// ⛔ **A peer who has gone takes their binding with them.**
     ///
     /// ⚠ Called from the same place a grant is released. ▶ Keeping it would mean
     /// a peer id the sidecar later re-mints for somebody else inherits a
     /// stranger's identity — and peer ids are per session, so that is a real
     /// sequence rather than a hypothetical one.
-    pub fn forget(&mut self, peer: &PeerId) {
-        if let Some(author) = self.by_peer.remove(peer) {
-            self.by_author.remove(&author);
+    ///
+    /// ⛔⛔ **AND A CHANNEL THAT REJOINED AS THIS AUTHOR TAKES IT NOW — BUT
+    /// ONLY THE ONE** — S1, review of 2026-09-25 (item 13), narrowed by F1,
+    /// final review of 2026-09-25 (B #4).
+    ///
+    /// ▶ The NEWEST channel waiting for the author used to be bound in its
+    /// place. ⚠ A hostile member introduced themselves as a producer still in
+    /// the room, re-claimed to stay the newest, and when that producer's old
+    /// link dropped they WERE that producer — and the producer's own rejoin was
+    /// parked for good. ✅ Now a waiter is bound only when it is the ONE channel
+    /// waiting for that author, which is the honest rejoin. ⛔ Two or more is a
+    /// contest this machine cannot judge: none is bound, every one of them is
+    /// forgotten, and the author goes to whichever speaks for it first — the
+    /// limit this module's header already states for an author nobody holds.
+    ///
+    /// Answers the channel bound in the departed one's place, if any.
+    pub fn forget(&mut self, peer: &PeerId) -> Option<PeerId> {
+        self.waiting.retain(|(waiting, _)| waiting != peer);
+        let author = self.by_peer.remove(peer)?;
+        self.by_author.remove(&author);
+        let claimants: Vec<PeerId> = self
+            .waiting
+            .iter()
+            .filter(|(_, claimed)| *claimed == author)
+            .map(|(waiting, _)| waiting.clone())
+            .collect();
+        // ⚠ Every claim for this author is spent here, bound or not.
+        self.waiting.retain(|(_, claimed)| *claimed != author);
+        let [next] = <[PeerId; 1]>::try_from(claimants).ok()?;
+        if self.by_peer.contains_key(&next) {
+            return None;
         }
+        self.by_peer.insert(next.clone(), author);
+        self.by_author.insert(author, next.clone());
+        Some(next)
     }
 
     /// ⚠ Every pair, for the Split Sheet's labels — see `Sync::channels`.
@@ -250,6 +323,50 @@ mod tests {
             "⛔ a second peer must be able to introduce themselves"
         );
         assert_eq!(binding.len(), 2);
+    }
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 (B #4) — A SECOND CLAIMANT MEANS
+    /// NOBODY IS BOUND.** ▶ The newest waiter was bound when the holder left, so
+    /// a hostile member who claimed a present producer's author (and re-claimed
+    /// to stay the newest) became that producer the moment their link dropped,
+    /// and the producer's own rejoin was parked for good.
+    #[test]
+    fn a_contested_author_is_bound_to_nobody_when_its_holder_leaves() {
+        let mut binding = Binding::default();
+        let ada = AuthorId::new();
+        let (old, hostile, rejoin) = (
+            PeerId::new("old"),
+            PeerId::new("hostile"),
+            PeerId::new("rejoin"),
+        );
+        assert_eq!(binding.check(&old, ada), Claim::Learned);
+        binding.wait(&hostile, ada);
+        binding.wait(&rejoin, ada);
+        binding.wait(&hostile, ada);
+
+        assert_eq!(
+            binding.forget(&old),
+            None,
+            "⛔⛔ a contested author was handed over"
+        );
+        assert_eq!(binding.author_of(&hostile), None);
+        assert_eq!(binding.author_of(&rejoin), None);
+        // ⚠ Every claim is spent: the author goes to whoever speaks first now.
+        assert_eq!(binding.waiting_as(&hostile), None);
+        assert_eq!(binding.check(&rejoin, ada), Claim::Learned);
+    }
+
+    /// ⚠ The negative control: the honest rejoin — ONE channel waiting — is
+    /// still bound the moment the old link goes.
+    #[test]
+    fn the_one_channel_waiting_is_bound_when_the_holder_leaves() {
+        let mut binding = Binding::default();
+        let ada = AuthorId::new();
+        let (old, rejoin) = (PeerId::new("old"), PeerId::new("rejoin"));
+        assert_eq!(binding.check(&old, ada), Claim::Learned);
+        binding.wait(&rejoin, ada);
+        assert_eq!(binding.forget(&old), Some(rejoin.clone()));
+        assert_eq!(binding.author_of(&rejoin), Some(ada));
     }
 
     #[test]

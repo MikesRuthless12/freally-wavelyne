@@ -39,13 +39,14 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 7;
+export const METER_LAYOUT_VERSION = 8;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
 // layout 5's drag courier; 84 since layout 6's conversion progress; 96 since
-// layout 7's export courier — see [[Signals]].
-export const METER_HEADER_BYTES = 96;
+// layout 7's export courier; 100 since layout 8's preferences counter — see
+// [[Signals]].
+export const METER_HEADER_BYTES = 100;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -69,17 +70,6 @@ export interface ChannelReading {
 }
 
 /**
- * ⛔ **Where the playhead actually reached** — TASK-045A.
- *
- * ⚠ **It rides in the meter snapshot, and that is the whole design.** The
- * arrangement's playhead has to be smooth at 60 fps *and* must never be
- * interpolated ahead of the engine — a playhead that predicts is wrong every
- * time a buffer is late, and it looks like the audio is stuttering when it is
- * not. The only other way to read the position sixty times a second is
- * `invoke`, which is a queue: under load the replies arrive late and in a
- * batch, which is exactly the lie the meters take this path to avoid.
- */
-/**
  * ⛔ **What every window watches for a change** — TASK-063A, FR-008.
  *
  * ⛔ **Three counters, on the channel every window already reads.** A Tauri
@@ -93,7 +83,12 @@ export interface ChannelReading {
  * that changed.
  */
 export interface Signals {
-  /** ⛔ Bumped by every answer the seam builds. */
+  /**
+   * ⛔ Moves with every CHANGE to the session — an edit, an undo, an open, a
+   * save, a peer's operation (IT1) — and never with a read. It is the serial
+   * `absorb` records, so a window that is behind knows it and the window that
+   * made the change is already equal.
+   */
   readonly seam: number;
   /** ⛔ Bumped when the producer's attention moves — the track, the open clip. */
   readonly attention: number;
@@ -155,6 +150,13 @@ export interface Signals {
    * the job"*, and those are twenty minutes apart.
    */
   readonly exportPermille: number;
+  /**
+   * ⛔⛔ **Bumped whenever any window writes the preferences** — CRS4/CRB3,
+   * layout 8. ▶ Every window is its own webview with its own copy, read once at
+   * startup, so a theme chosen in one never reached another until it was
+   * focused. A window whose copy of this differs re-reads the document.
+   */
+  readonly prefs: number;
 }
 
 /** No drag is in flight. ⚠ Mirrors `wavelyne_audio::meter::drop_state`. */
@@ -175,6 +177,17 @@ export const CONVERT_RENDERING = 3;
 /** Writing the result where the project can find it. */
 export const CONVERT_WRITING = 4;
 
+/**
+ * ⛔ **Where the playhead actually reached** — TASK-045A.
+ *
+ * ⚠ **It rides in the meter snapshot, and that is the whole design.** The
+ * arrangement's playhead has to be smooth at 60 fps *and* must never be
+ * interpolated ahead of the engine — a playhead that predicts is wrong every
+ * time a buffer is late, and it looks like the audio is stuttering when it is
+ * not. The only other way to read the position sixty times a second is
+ * `invoke`, which is a queue: under load the replies arrive late and in a
+ * batch, which is exactly the lie the meters take this path to avoid.
+ */
 export interface TransportReading {
   /** Where the playhead actually reached, in subticks. */
   readonly position: number;
@@ -289,6 +302,8 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     exportFile: view.getUint32(84, true),
     exportFiles: view.getUint32(88, true),
     exportPermille: view.getUint32(92, true),
+    // ⛔ Layout 8: the preferences counter — CRS4.
+    prefs: view.getUint32(96, true),
   };
 
   const channels: ChannelReading[] = [];

@@ -404,8 +404,10 @@ fn arrangement_import_takes_no_path() {
          into `AudioSource.path`, which every later draw of that clip re-opens — so a \
          string from the page becomes a file Wavelyne opens for the life of the project."
     );
+    // ⚠ `pick_file` is the one native file picker; `pick_audio` was a copy of it
+    // with the filter written in, until the eight copies were folded into one.
     assert!(
-        body.contains("pick_audio("),
+        body.contains("pick_file("),
         "⛔ `arrangement_import` no longer reaches the native picker, which is the only \
          thing that makes its path trustworthy"
     );

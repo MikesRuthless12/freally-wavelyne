@@ -33,8 +33,9 @@ import { edit as arrangementEdit, useArrangement } from '../../../state/arrangem
 import { tickToX, xToTick } from '../../arrangement/layout';
 import { useMixer } from '../../../state/mixer';
 
+import { spanBetween } from '../ticks';
 import { ShadowTakes } from './ShadowTakes';
-import { LANE_HEIGHT, chosenAt, clipsOn, lanesOf, spanBetween } from './layout';
+import { LANE_HEIGHT, chosenAt, clipsOn, lanesOf } from './layout';
 
 export function CompLanes() {
   const { t } = useTranslation();

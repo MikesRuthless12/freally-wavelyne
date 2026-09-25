@@ -21,7 +21,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "docs:site": "node scripts/build-docs-site.mjs",
-    "docs:shots": "playwright test --project=docs-shots",
+    "docs:shots": "node scripts/docs-shots.mjs",
     "check:docs": "node scripts/check-docs-site.mjs",
     "ci:local": "node scripts/ci-local.mjs",
     "ci:linux": "node scripts/ci-linux.mjs",

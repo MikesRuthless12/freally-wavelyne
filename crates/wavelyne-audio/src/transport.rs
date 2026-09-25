@@ -106,6 +106,22 @@ impl State {
             Self::CountingIn => 3,
         }
     }
+
+    /// ⛔ **The inverse of [`Self::code`]**, beside it so the two are written
+    /// once and together.
+    ///
+    /// ⚠ A number `code` never produces reads as `Stopped` — the safe
+    /// direction, for the same reason a plan that was never told renders its
+    /// players as silence.
+    #[must_use]
+    pub const fn from_code(code: u32) -> Self {
+        match code {
+            1 => Self::Playing,
+            2 => Self::Recording,
+            3 => Self::CountingIn,
+            _ => Self::Stopped,
+        }
+    }
 }
 
 /// How the tempo gets from one point to the next.
@@ -463,6 +479,13 @@ pub struct Span {
     pub frames: usize,
     /// The playhead at `start_frame`, in subticks.
     pub start_subtick: u64,
+    /// ⛔⛔ **Which pass of the loop this span is in** — [`Transport::laps`] at
+    /// its start. R1 (review item 1).
+    ///
+    /// ⚠ The span after a wrap carries one more than the span before it, which
+    /// is how the note ring tells the loop's start, pushed ahead of the wrap,
+    /// from the end of the pass still playing. See `notes::NoteRing::drain_lap`.
+    pub lap: u64,
 }
 
 /// One metronome click.
@@ -663,6 +686,18 @@ pub struct Timing {
     pub tempo: TempoMap,
     /// The metre across the project.
     pub signatures: TimeSignatureMap,
+    /// ⛔⛔ **THE PROJECT'S LOOP BRACE — WHICH NOTHING EVER HANDED OVER.**
+    ///
+    /// ▶ [`Transport::set_loop`] was called by tests and by nothing else, so
+    /// the ruler's loop region drew, saved, undid and synced — and the
+    /// transport played straight through it. ⚠ It travels with the maps because
+    /// it changes on the same path (a committed edit) and must reach the audio
+    /// thread by the same allocation-free handover; `LoopRegion` is `Copy`, so
+    /// taking it costs one assignment.
+    ///
+    /// ⚠ `enabled: false` is carried rather than dropped, so switching the loop
+    /// off is a change the handover sees — see [`Transport::active_loop`].
+    pub loop_region: Option<LoopRegion>,
 }
 
 /// The transport.
@@ -701,6 +736,9 @@ pub struct Transport {
     /// leaves a pre-roll when the room ran out — which means the playhead is
     /// parked at **zero** whenever this is non-zero.
     pre_roll: u64,
+    /// ⛔⛔ **HOW MANY TIMES THE PLAYHEAD HAS WRAPPED A LOOP** — R1 (review
+    /// item 1). Never reset; see [`Transport::laps`].
+    laps: u64,
 }
 
 impl Transport {
@@ -721,7 +759,21 @@ impl Transport {
             count_in: CountIn::Off,
             record_from: 0,
             pre_roll: 0,
+            laps: 0,
         }
+    }
+
+    /// ⛔⛔ **How many times the playhead has wrapped a loop** — R1 (review
+    /// item 1).
+    ///
+    /// ▶ The count names each PASS of a loop, and the notes the worker pushes
+    /// ahead of a wrap are stamped with the pass they belong to — see
+    /// [`Span::lap`]. ⚠ It only ever counts up, so a pass is never mistaken for
+    /// one before it; a new transport (a device reopen) starts again at zero,
+    /// which the engine publishes as a jump.
+    #[must_use]
+    pub fn laps(&self) -> u64 {
+        self.laps
     }
 
     /// What it is doing.
@@ -805,6 +857,15 @@ impl Transport {
     pub fn swap_timing(&mut self, timing: &mut Timing) {
         std::mem::swap(&mut self.tempo, &mut timing.tempo);
         std::mem::swap(&mut self.signatures, &mut timing.signatures);
+        // ⛔⛔ **AND THE LOOP BRACE, WHICH HAD NO CROSSING AT ALL.** See
+        // `Timing::loop_region`. ⚠ `Copy`, so this is an assignment and frees
+        // nothing; a region whose end is not past its start is refused the way
+        // `set_loop` refuses it, and reads as no loop rather than the last one.
+        let arrived = timing
+            .loop_region
+            .filter(|region| region.end > region.start);
+        timing.loop_region = self.loop_region;
+        self.loop_region = arrived;
     }
 
     /// ⛔ **How many seconds are left before recording starts.**
@@ -1080,6 +1141,7 @@ impl Transport {
                 start_frame: 0,
                 frames,
                 start_subtick: self.position,
+                lap: self.laps,
             });
             return timeline;
         }
@@ -1131,6 +1193,7 @@ impl Transport {
                 start_frame: cursor,
                 frames: used,
                 start_subtick: self.position,
+                lap: self.laps,
             });
 
             #[allow(clippy::cast_precision_loss)]
@@ -1167,6 +1230,8 @@ impl Transport {
                     let length = end.saturating_sub(start).max(1);
                     self.position = start.saturating_add(overshoot % length);
                     timeline.wrapped = true;
+                    // ⛔ R1: the next span is the next pass.
+                    self.laps = self.laps.wrapping_add(1);
                 }
             }
 
@@ -1185,6 +1250,7 @@ impl Transport {
                     start_frame: cursor,
                     frames: frames - cursor,
                     start_subtick: self.position,
+                    lap: self.laps,
                 });
                 break;
             }
@@ -1257,6 +1323,7 @@ impl Transport {
             // ⚠ The playhead, unmoved. The graph still renders these frames —
             // a producer counting in is listening to their own input.
             start_subtick: self.position,
+            lap: self.laps,
         });
 
         #[allow(clippy::cast_precision_loss)]
@@ -1329,10 +1396,18 @@ impl Transport {
     /// anything that answers *"are we looping"* has to say so — a hosted plugin
     /// told `IS_LOOP_ACTIVE` during a count-in is told something the transport
     /// itself does not believe.
+    ///
+    /// ⛔⛔ **AND A TAKE NEVER LOOPS** — R1 (review item 3), the owner's
+    /// decision of 2026-09-25: loop off while recording. ▶ A take that wrapped
+    /// wrote every pass back to back into the audio file while the MIDI take
+    /// stamped each note with the wrapped position, so the two takes of one
+    /// performance disagreed. Recording now runs straight on past the loop's
+    /// end, audio and MIDI alike; the loop still applies to playback.
     #[must_use]
     pub fn active_loop(&self) -> Option<LoopRegion> {
-        self.loop_region
-            .filter(|region| region.enabled && self.state != State::CountingIn)
+        self.loop_region.filter(|region| {
+            region.enabled && !matches!(self.state, State::CountingIn | State::Recording)
+        })
     }
 
     /// The loop end, if the playhead is inside an enabled region.
@@ -1637,6 +1712,46 @@ mod tests {
             transport.active_loop().is_none(),
             "a count-in never loops, so nothing may be told that it does"
         );
+    }
+
+    /// ⛔⛔ **R1 (review item 3) — RECORDING IGNORES THE LOOP.** Owner's
+    /// decision, 2026-09-25: loop off while recording.
+    ///
+    /// ▶ With the loop on, a take wrapped with the transport: the audio take
+    /// wrote every pass back to back while the MIDI take's positions folded
+    /// onto one pass, so the two takes of one performance disagreed. A take
+    /// now runs straight on past the loop's end, audio and MIDI alike; the loop
+    /// still applies to playback.
+    #[test]
+    fn recording_plays_straight_through_an_enabled_loop() {
+        let mut transport = Transport::new(RATE);
+        transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: 16,
+            enabled: true,
+        }));
+        transport.record();
+        assert_eq!(transport.state(), State::Recording);
+        assert!(
+            transport.active_loop().is_none(),
+            "a take is looping — nothing may be told that it does"
+        );
+        let mut wrapped = false;
+        for _ in 0..64 {
+            wrapped |= transport.advance(512).wrapped;
+        }
+        assert!(!wrapped, "⛔ the take wrapped at the loop's end");
+        assert!(
+            transport.position() > 16 * SUBTICKS_PER_TICK,
+            "⛔ the take is back inside the loop at {}",
+            transport.position()
+        );
+
+        // ⚠ And stopping the take gives the loop back to playback.
+        transport.stop();
+        transport.locate(0);
+        transport.play();
+        assert!(transport.active_loop().is_some(), "playback lost its loop");
     }
 
     #[test]
@@ -2140,6 +2255,7 @@ mod tests {
         let mut arrived = Timing {
             tempo: TempoMap::new(60.0),
             signatures: TimeSignatureMap::new(TimeSignature::new(7, 8)),
+            loop_region: None,
         };
 
         transport.swap_timing(&mut arrived);
@@ -2149,6 +2265,70 @@ mod tests {
         // ⚠ The old maps came back out, rather than being dropped in place.
         assert!((arrived.tempo.bpm_at(0) - 120.0).abs() < f64::EPSILON);
         assert_eq!(arrived.signatures.at(0), TimeSignature::new(4, 4));
+    }
+
+    /// ⛔⛔ **THE LOOP CROSSES WITH THE TIMING, AND THEN THE TRANSPORT WRAPS.**
+    ///
+    /// ▶ `set_loop` had no production caller: the ruler's loop brace was a
+    /// picture. This is the handover the product now uses.
+    #[test]
+    fn the_projects_loop_arrives_with_its_timing_and_the_playhead_wraps() {
+        let mut transport = Transport::new(RATE);
+        let region = LoopRegion {
+            start: 0,
+            end: u64::from(PPQ),
+            enabled: true,
+        };
+        let mut arrived = Timing {
+            tempo: TempoMap::new(120.0),
+            signatures: TimeSignatureMap::default(),
+            loop_region: Some(region),
+        };
+        transport.swap_timing(&mut arrived);
+        assert_eq!(transport.loop_region(), Some(region));
+
+        // One beat at 120 BPM is 24 000 frames; play a beat and a half.
+        transport.play();
+        let mut wrapped = false;
+        for _ in 0..(36_000 / 500) {
+            wrapped |= transport.advance(500).wrapped;
+        }
+        assert!(wrapped, "the transport played straight through its loop");
+        assert!(
+            transport.position() < u64::from(PPQ) * SUBTICKS_PER_TICK,
+            "the playhead is past the loop end"
+        );
+
+        // ⚠ And switching it off is a change that arrives too.
+        let mut off = Timing {
+            loop_region: Some(LoopRegion {
+                enabled: false,
+                ..region
+            }),
+            ..Timing::default()
+        };
+        transport.swap_timing(&mut off);
+        assert!(
+            transport.active_loop().is_none(),
+            "the loop could not be switched off"
+        );
+    }
+
+    /// ⛔ **A backwards loop from a hostile file is refused, not trusted** —
+    /// the rule `set_loop` already states, kept on the new door.
+    #[test]
+    fn a_backwards_loop_in_the_timing_is_no_loop() {
+        let mut transport = Transport::new(RATE);
+        let mut arrived = Timing {
+            loop_region: Some(LoopRegion {
+                start: 960,
+                end: 960,
+                enabled: true,
+            }),
+            ..Timing::default()
+        };
+        transport.swap_timing(&mut arrived);
+        assert!(transport.active_loop().is_none());
     }
 
     #[test]

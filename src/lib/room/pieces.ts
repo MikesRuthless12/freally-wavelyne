@@ -35,7 +35,7 @@
  *
  * Returns `null` when there are fewer than `n` fields.
  */
-function splitAtMost(text: string, n: number): string[] | null {
+export function splitAtMost(text: string, n: number): string[] | null {
   const parts: string[] = [];
   let at = 0;
   for (let field = 0; field < n - 1; field += 1) {
@@ -82,6 +82,21 @@ export function readPiece(body: string, maxPieces: number): Piece | null {
   if (count < 1 || count > maxPieces) return null;
   if (index < 0 || index >= count) return null;
   return { id, index, count, body: piece };
+}
+
+/**
+ * ⛔ **Cuts `text` into the bodies [`readPiece`] reads back**, in order.
+ *
+ * ⚠ **Always at least one**, so an empty transfer still arrives and completes
+ * rather than never starting. ⚠ **Yielded one at a time**, so a caller sending
+ * a long take holds the text and one piece, never every piece at once.
+ */
+export function* writePieces(id: string, text: string, pieceChars: number): Generator<string> {
+  const count = Math.max(1, Math.ceil(text.length / pieceChars));
+  for (let index = 0; index < count; index += 1) {
+    const piece = text.slice(index * pieceChars, (index + 1) * pieceChars);
+    yield `${id}\n${index}\n${count}\n${piece}`;
+  }
 }
 
 /** What absorbing one piece did. */

@@ -69,7 +69,25 @@ pub fn save(
     path: &Path,
     unknown_keys: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<(), IoError> {
-    write_atomic(&file::to_bytes(project, unknown_keys), path)
+    save_keeping(project, path, unknown_keys, &[])
+}
+
+/// ⛔ **[`save`], carrying every chunk the file held when it was opened** —
+/// CRPA20, RC review of 2026-09-24.
+///
+/// ⚠ `kept` is `Opened::chunks` from the [`open`] that produced this project.
+/// [`save`] writes the manifest alone, so a chunk a newer Wavelyne wrote did
+/// not survive one save here — see `file::to_bytes_keeping`.
+///
+/// # Errors
+/// [`IoError`], as [`save`].
+pub fn save_keeping(
+    project: &Project,
+    path: &Path,
+    unknown_keys: &serde_json::Map<String, serde_json::Value>,
+    kept: &[file::KeptChunk],
+) -> Result<(), IoError> {
+    write_atomic(&file::to_bytes_keeping(project, unknown_keys, kept), path)
 }
 
 /// ⛔ **Write bytes where nothing already there can be written through.**

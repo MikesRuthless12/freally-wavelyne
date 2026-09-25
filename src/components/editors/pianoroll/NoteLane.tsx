@@ -18,7 +18,7 @@
  * pointer comes up.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { EditorNote } from '../../../bindings/EditorNote';
 
@@ -26,7 +26,7 @@ import { prepareCanvas } from '../../arrangement/draw';
 import { useEditor } from '../../../state/editor';
 
 import { readRollPalette, type RollPalette } from './draw';
-import { GUTTER_WIDTH, tickToX, type RollLayout } from './layout';
+import { GUTTER_WIDTH, tickToX, type TimeAxis } from './layout';
 
 /** How wide one bar is drawn. */
 const BAR_WIDTH = 4;
@@ -64,7 +64,6 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
   /** ⛔ What a drag has changed so far, applied as ONE operation on release. */
   const pending = useRef(new Map<string, number>());
   const dragging = useRef(false);
-  const [, redraw] = useState(0);
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -77,8 +76,8 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
   const chosen = useMemo(() => new Set(selection), [selection]);
 
   // ⛔ Memoised for the reason the roll's is — see `PianoRoll`.
-  const layout: RollLayout = useMemo(
-    () => ({ rows: [], rowHeight: 1, scrollY: 0, scrollTicks, pixelsPerTick }),
+  const layout: TimeAxis = useMemo(
+    () => ({ scrollTicks, pixelsPerTick }),
     [scrollTicks, pixelsPerTick],
   );
 
@@ -163,7 +162,6 @@ export function NoteLane({ read, min, max, commit, testId, label, hint }: NoteLa
         pending.current.set(note.id, value);
       }
     }
-    redraw((n) => n + 1);
   };
 
   const release = (): void => {

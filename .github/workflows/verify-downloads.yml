@@ -48,13 +48,20 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
+      # ⛔⛔ **THE TAG ARRIVES THROUGH `env:`, LIKE EVERY STEP IN `release.yml`.**
+      # ▶ It was `${{ inputs.tag || release.tag_name }}` inside `run:` (CRH17),
+      # which is substituted into the script BEFORE bash parses it. A release's
+      # tag name is typed by whoever creates the release — on the `release:
+      # edited` trigger, by anybody with write access — so a tag carrying `"` or
+      # `$(…)` would have been executed here. In `env:` it is only ever data.
       - name: Read the release
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          tag="${{ github.event.inputs.tag || github.event.release.tag_name }}"
+          tag="$TAG"
           test -n "$tag" || { echo "⛔ no tag to check"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -82,10 +89,18 @@ jobs:
       # ⛔ The same code `release.yml` runs, against what is actually published.
       # ⚠ One implementation of the rule, so the answer cannot differ between
       # the two places the question is asked.
-      - name: latest.json describes every platform, over HTTPS, pointing at real files
+      #
+      # ⛔⛔ **`--platforms-from-manifest`, AND IT WAS NOTHING (CRH3).** With no
+      # platform list the verify required all four, and every release this
+      # project can make is Windows-only — so this was red on every one of them,
+      # which is a gate that gets ignored. The list `release.yml` was dispatched
+      # with is gone by the time this runs; what is on the page is the manifest.
+      # So every platform it describes is verified in full, and Windows is a
+      # floor it cannot drop itself out of — see `declaredPlatforms`.
+      - name: latest.json describes its platforms, over HTTPS, pointing at real files
         run: |
           node scripts/build-updater-manifest.mjs --verify \
-            --manifest latest.json --assets assets.txt
+            --manifest latest.json --assets assets.txt --platforms-from-manifest
 
       # ⛔⛔ **AND THE FILE IS REACHABLE AT THE URL THE APPLICATION USES.**
       #

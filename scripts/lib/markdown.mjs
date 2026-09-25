@@ -154,6 +154,33 @@ export function renderMarkdown(source, options = {}) {
   let code = [];
   let seenHeading = false;
 
+  // ⛔⛔ **EVERY ID ON THE PAGE IS UNIQUE.** ▶ Review, 2026-09-24 (CRH7): the
+  // published changelog carried `id="fixed"` four times and `id="changed"` four
+  // times — a changelog repeats its section names by design — so a link to the
+  // second *Fixed* landed on the first, and `search-index.js`, which is built
+  // from these ids, sent most *Fixed* results to the wrong release.
+  //
+  // ⚠ **A sub-heading is named after its release ALWAYS, not only on a
+  // collision** — `unreleased-fixed`, `0-1-0-2026-08-25-fixed`. Prefixing only
+  // the second one would make an id depend on what sits ABOVE it, so every link
+  // would move the day a newer release was added at the top. ⚠ The `-2` suffix
+  // is the last resort for two identical headings inside one section.
+  const usedIds = new Map();
+  let section = null;
+  const uniqueId = (text, level) => {
+    const own = slug(text);
+    const base = level > 2 && section !== null ? `${section}-${own}` : own;
+    const seen = usedIds.get(base) ?? 0;
+    usedIds.set(base, seen + 1);
+    const id = seen === 0 ? base : `${base}-${seen + 1}`;
+    // ⚠ A suffixed id can itself collide with a heading literally called
+    // "… 2". Recorded, so a later heading of that name is suffixed in turn.
+    if (seen > 0) usedIds.set(id, (usedIds.get(id) ?? 0) + 1);
+    if (level === 2) section = id;
+    if (level === 1) section = null;
+    return id;
+  };
+
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
     out.push(`<p>${inline(paragraph.join(' '))}</p>`);
@@ -206,7 +233,7 @@ export function renderMarkdown(source, options = {}) {
       if (isFirst && options.skipFirstHeading === true) continue;
       const level = heading[1].length;
       const text = heading[2].replace(/\s+#+\s*$/, '');
-      out.push(`<h${level} id="${escapeHtml(slug(text))}">${inline(text)}</h${level}>`);
+      out.push(`<h${level} id="${escapeHtml(uniqueId(text, level))}">${inline(text)}</h${level}>`);
       continue;
     }
 

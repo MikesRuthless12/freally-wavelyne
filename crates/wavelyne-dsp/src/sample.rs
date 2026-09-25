@@ -145,14 +145,6 @@ impl SampleData {
         self.source_rate
     }
 
-    /// How long it is, in seconds.
-    #[must_use]
-    pub fn seconds(&self) -> f64 {
-        #[allow(clippy::cast_precision_loss)]
-        let frames = self.frames() as f64;
-        frames / self.source_rate
-    }
-
     /// ⛔ **The rate to read it at to play it at its own pitch**, given the
     /// session's rate.
     ///
@@ -203,7 +195,11 @@ impl SampleData {
 /// ⚠ Sixteen, so thirty-two in total — the figure `Flint`'s alias gate was
 /// written against and the same one [`crate::delay::sinc_read`] uses. `Hammer`
 /// is specified at sixteen points; it gets thirty-two, because a second kernel
-/// would be a second thing to be wrong and the taps are not the cost.
+/// would be a second thing to be wrong.
+/// ⚠ **The taps ARE the cost**, and it grows with the ratio: the kernel is
+/// stretched by it, so a read two octaves up walks four times as many. Each tap
+/// is a `sin` and a Bessel series, which is why [`read_scaled_pair`] exists — a
+/// stereo read solves the weights once for both lanes.
 /// ⚠ **Public because a streaming caller has to size its read window.**
 /// ▶ `wavelyne_app::playback` reads a span of a file and then walks it at a
 /// rate; it needs this reach as a lead-in, and a second 16 written there
@@ -238,10 +234,139 @@ const SINC_BETA: f64 = 12.0;
 /// full-level tick at every loop point.
 #[must_use]
 pub fn read_scaled(source: &[f32], position: f64, ratio: f64) -> f64 {
-    if source.is_empty() || !position.is_finite() {
+    if source.is_empty() {
         return 0.0;
     }
-    // ⚠ Above 1:1 only. See the doc comment.
+    let [sum] = read_scaled_lanes([source], position, ratio, Wrap::None);
+    sum
+}
+
+/// ⛔ **[`read_scaled`] on both lanes of a stereo pair at once.**
+///
+/// ⚠ **The same answer as two calls, to the bit.** The two lanes are read at
+/// one position and one ratio, so every tap's weight — a `sin` and a Bessel
+/// series — is the same for both; this solves it once and applies it to each
+/// lane in exactly the order a single read does. The sampler voice and
+/// `Filings` read both lanes of a note at one place, so the second solve was
+/// pure waste.
+#[must_use]
+pub fn read_scaled_pair(left: &[f32], right: &[f32], position: f64, ratio: f64) -> (f64, f64) {
+    let [left, right] = read_scaled_lanes([left, right], position, ratio, Wrap::None);
+    (left, right)
+}
+
+/// ⛔⛔ **WHERE A READ HEAD'S TAPS GO WHEN THE SOUND IS A LOOP.**
+///
+/// ▶ **The kernel reaches sixteen frames either side of where it reads** —
+/// more, transposed up — and a loop is a circle, not a stretch of the arena.
+/// Reading those taps straight out of the arena put whatever sat past the
+/// loop's end into the sound just before every wrap, and a loop that ran to
+/// the end of its sample read SILENCE there: a dip toward half level on every
+/// lap, and another just after it (CRD20, "sampler loop dip").
+///
+/// ⚠ **Whole frames.** A loop whose points were fractional would not repeat on
+/// the sample grid, so a voice rounds them once, at note-on — see
+/// `sampler::Pool::note_on`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wrap {
+    /// A one-shot: past either end of the arena is silence.
+    None,
+    /// ⛔ **A circle over `from .. to`.** A tap at or past `to` reads the
+    /// loop's start again; a tap before `from` reads its end — once the head
+    /// has `lapped`, because before the first wrap the frames ahead of the loop
+    /// really are the sample's own lead-in.
+    Forward {
+        /// The first frame of the loop.
+        from: i64,
+        /// One past its last frame.
+        to: i64,
+        /// Whether the head has wrapped at least once.
+        lapped: bool,
+    },
+    /// ⛔ **A mirror at both ends**, for a ping-pong loop: a tap past the
+    /// loop's last frame reads back down the loop, a tap before `from` reads
+    /// back up it once the head has turned. ⚠ Whole-sample symmetric about the
+    /// first and last frames — where `sampler::Voice::render` turns the head —
+    /// so neither end frame is read twice in a row.
+    Mirror {
+        /// The first frame of the loop.
+        from: i64,
+        /// One past its last frame.
+        to: i64,
+        /// Whether the head has turned at least once.
+        lapped: bool,
+    },
+}
+
+impl Wrap {
+    /// ⛔ **Which arena frame the kernel's tap at `index` really reads.**
+    fn tap(self, index: i64) -> i64 {
+        match self {
+            Self::None => index,
+            Self::Forward { from, to, lapped } => {
+                let span = to - from;
+                if span <= 0 || (index < from && !lapped) || (index >= from && index < to) {
+                    return index;
+                }
+                from + (index - from).rem_euclid(span)
+            }
+            Self::Mirror { from, to, lapped } => {
+                // ⚠ The turning points are the loop's first and LAST frame.
+                let last = to - 1;
+                if last - from <= 0 {
+                    return index;
+                }
+                // ⚠ Bounded: a stretched kernel can reach past a short loop
+                // more than once, and each reflection is one turn of the head.
+                let mut at = index;
+                for _ in 0..16 {
+                    if at > last {
+                        at = 2 * last - at;
+                    } else if at < from && lapped {
+                        at = 2 * from - at;
+                    } else {
+                        break;
+                    }
+                }
+                at
+            }
+        }
+    }
+}
+
+/// ⛔ **[`read_scaled_pair`] for a voice that loops** — the same kernel, with
+/// its taps wrapped the way the loop is. See [`Wrap`].
+///
+/// ⚠ With [`Wrap::None`] this is [`read_scaled_pair`] to the bit.
+#[must_use]
+pub fn read_scaled_pair_wrapped(
+    left: &[f32],
+    right: &[f32],
+    position: f64,
+    ratio: f64,
+    wrap: Wrap,
+) -> (f64, f64) {
+    let [left, right] = read_scaled_lanes([left, right], position, ratio, wrap);
+    (left, right)
+}
+
+/// ⛔ **The one windowed-sinc kernel both reads above run**, over `N` lanes
+/// that share a position and a ratio.
+///
+/// ⚠ A lane that has no sample at a tap simply skips it — the same silence past
+/// either end that a single read answers — and the weights are only solved for
+/// a tap some lane can use.
+fn read_scaled_lanes<const N: usize>(
+    lanes: [&[f32]; N],
+    position: f64,
+    ratio: f64,
+    wrap: Wrap,
+) -> [f64; N] {
+    let mut sums = [0.0; N];
+    if !position.is_finite() {
+        return sums;
+    }
+    // ⚠ Above 1:1 only. See `read_scaled`.
     let stretch = ratio.abs().max(1.0);
     let half = f64::from(HALF_TAPS as i32) * stretch;
     #[allow(clippy::cast_possible_truncation)]
@@ -250,24 +375,32 @@ pub fn read_scaled(source: &[f32], position: f64, ratio: f64) -> f64 {
     #[allow(clippy::cast_possible_truncation)]
     let reach = half.ceil() as i64;
 
-    let mut sum = 0.0;
     for tap in -reach..=reach {
-        let index = whole + tap;
+        // ⛔ The tap's arena frame, wrapped the way a loop is — see [`Wrap`].
+        let index = wrap.tap(whole + tap);
         if index < 0 {
             continue;
         }
         #[allow(clippy::cast_sign_loss)]
-        let Some(sample) = source.get(index as usize) else {
+        let index = index as usize;
+        let samples = lanes.map(|lane| lane.get(index));
+        if samples.iter().all(Option::is_none) {
             continue;
-        };
+        }
         #[allow(clippy::cast_precision_loss)]
         let distance = tap as f64 - fraction;
         // ⛔ The kernel is evaluated at `distance / stretch` and scaled by
         // `1 / stretch`, which is the sinc of a lower cutoff at unity gain.
         let scaled = distance / stretch;
-        sum += f64::from(*sample) * sinc(scaled) * kaiser(distance, half) / stretch;
+        let shape = sinc(scaled);
+        let window = kaiser(distance, half);
+        for (sum, sample) in sums.iter_mut().zip(samples) {
+            if let Some(sample) = sample {
+                *sum += f64::from(*sample) * shape * window / stretch;
+            }
+        }
     }
-    sum
+    sums
 }
 
 /// `sin(πx)/(πx)`.
@@ -275,8 +408,12 @@ pub fn read_scaled(source: &[f32], position: f64, ratio: f64) -> f64 {
 /// ⚠ **A third copy in this crate and the third is on purpose.**
 /// [`crate::delay`]'s and [`crate::oversample`]'s are both private to modules
 /// that must not depend on each other, and four lines shared through a fourth
-/// module would be a dependency edge bought for nothing. `tests` asserts all
-/// three agree.
+/// module would be a dependency edge bought for nothing. ⚠ **Nothing asserts
+/// the copies agree** — there is no such test; they are the same four lines by
+/// inspection. The Kaiser windows beside them are NOT quite the same: this
+/// module's Bessel series stops at a relative term of `1e-17`, `delay`'s and
+/// `oversample`'s at `1e-16`. Unifying them would move this head's output in
+/// the last bits, so they are left as they are.
 fn sinc(x: f64) -> f64 {
     if x.abs() < 1e-12 {
         1.0
@@ -284,6 +421,14 @@ fn sinc(x: f64) -> f64 {
         (core::f64::consts::PI * x).sin() / (core::f64::consts::PI * x)
     }
 }
+
+/// ⛔ **The window's denominator, `I₀(β)`, solved once.**
+///
+/// ⚠ It is a constant and it used to be solved per TAP — a whole Bessel series
+/// thrown away thirty-three times a read. Evaluated here by the same
+/// [`bessel_i0`] the numerator uses, at compile time, so the value is the one
+/// the per-tap call produced, to the bit.
+const WINDOW_NORM: f64 = bessel_i0(SINC_BETA);
 
 /// A Kaiser window of half-width `half`, centred at zero.
 fn kaiser(x: f64, half: f64) -> f64 {
@@ -295,21 +440,26 @@ fn kaiser(x: f64, half: f64) -> f64 {
     if inside <= 0.0 {
         return 0.0;
     }
-    bessel_i0(SINC_BETA * inside.sqrt()) / bessel_i0(SINC_BETA)
+    bessel_i0(SINC_BETA * inside.sqrt()) / WINDOW_NORM
 }
 
 /// The modified Bessel function of the first kind, order zero.
-fn bessel_i0(x: f64) -> f64 {
+///
+/// ⚠ `const` so [`WINDOW_NORM`] can be solved by this very function; a `while`
+/// rather than a `for` because that is what a `const fn` may loop with.
+const fn bessel_i0(x: f64) -> f64 {
     let mut sum = 1.0;
     let mut term = 1.0;
     let half = x * 0.5;
-    for k in 1..64 {
-        let k = f64::from(k);
-        term *= (half / k) * (half / k);
+    let mut k = 1;
+    while k < 64 {
+        let step = k as f64;
+        term *= (half / step) * (half / step);
         sum += term;
         if term < sum * 1e-17 {
             break;
         }
+        k += 1;
     }
     sum
 }
@@ -391,12 +541,6 @@ impl SampleRack {
     #[must_use]
     pub fn get(&self, slot: usize) -> Option<&Arc<SampleData>> {
         self.slots.get(slot).and_then(Option::as_ref)
-    }
-
-    /// Whether anything at all is loaded.
-    #[must_use]
-    pub fn any_loaded(&self) -> bool {
-        self.slots.iter().any(Option::is_some)
     }
 }
 
@@ -590,6 +734,73 @@ mod tests {
         let lane = data.lane(0);
         assert!(read_scaled(lane, -400.0, 1.0).abs() < 1e-12);
         assert!(read_scaled(lane, 4_000.0, 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_looped_read_takes_its_taps_from_the_loop_and_not_the_arena() {
+        // ⛔ **CRD20's loop dip, at the head.** A constant looped to the very
+        // end of its arena must read as that constant right up to the wrap —
+        // the unwrapped head reads silence past the end and sags.
+        let lane = vec![0.5_f32; 1_024];
+        let unwrapped = read_scaled_pair(&lane, &lane, 1_023.5, 1.0).0;
+        assert!(
+            unwrapped < 0.4,
+            "the fixture should dip unwrapped: {unwrapped}"
+        );
+        for wrap in [
+            Wrap::Forward {
+                from: 0,
+                to: 1_024,
+                lapped: true,
+            },
+            Wrap::Mirror {
+                from: 0,
+                to: 1_024,
+                lapped: true,
+            },
+        ] {
+            for position in [1_023.5, 1_020.25, 3.75, 0.5] {
+                let read = read_scaled_pair_wrapped(&lane, &lane, position, 1.0, wrap).0;
+                assert!(
+                    (read - 0.5).abs() < 1e-3,
+                    "{wrap:?} at {position} read {read}"
+                );
+            }
+        }
+        // ⚠ **Before the first lap, the frames ahead of the loop are the
+        // sample's own** — here, nothing — and not the loop's end.
+        let first_pass = Wrap::Forward {
+            from: 0,
+            to: 1_024,
+            lapped: false,
+        };
+        // ⚠ Half a frame in: at a whole frame the kernel reads that frame alone.
+        // ⚠ **Compared with the lapped read, not with a level.** Half a frame
+        // from an edge the kernel does not sag, it OVERSHOOTS (0.567 here —
+        // the taps past the edge are zero, and the near ones carry more than
+        // their share). What proves the first pass reads the sample's own
+        // nothing is that it differs from the lapped read, which is 0.5.
+        let start = read_scaled_pair_wrapped(&lane, &lane, 0.5, 1.0, first_pass).0;
+        let lapped = read_scaled_pair_wrapped(
+            &lane,
+            &lane,
+            0.5,
+            1.0,
+            Wrap::Forward {
+                from: 0,
+                to: 1_024,
+                lapped: true,
+            },
+        )
+        .0;
+        assert!(
+            (start - lapped).abs() > 0.03,
+            "the head read the loop's end before it had lapped: {start} against {lapped} lapped"
+        );
+        // ⚠ And with nothing to wrap it is the plain read, to the bit.
+        let plain = read_scaled_pair(&lane, &lane, 700.3, 1.7);
+        let none = read_scaled_pair_wrapped(&lane, &lane, 700.3, 1.7, Wrap::None);
+        assert_eq!(plain.0.to_bits(), none.0.to_bits());
     }
 
     #[test]

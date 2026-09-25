@@ -39,6 +39,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ROOT } from './lib/files.mjs';
+import { balancedBody, reportByCategory } from './lib/gate.mjs';
 
 const RUST = join(ROOT, 'crates', 'wavelyne-link', 'src', 'relay.rs');
 const TS = join(ROOT, 'src', 'lib', 'room', 'relay.ts');
@@ -67,22 +68,8 @@ function rustKinds() {
   if (at === -1) return null;
   // ⚠ Bounded to the function body by brace-walking rather than by a lazy
   // `[\s\S]*?}`, which would stop at the first `}` inside a match arm.
-  const open = text.indexOf('{', at);
-  if (open === -1) return null;
-  let depth = 0;
-  let close = -1;
-  for (let i = open; i < text.length; i += 1) {
-    if (text[i] === '{') depth += 1;
-    else if (text[i] === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        close = i;
-        break;
-      }
-    }
-  }
-  if (close === -1) return null;
-  const body = text.slice(open, close);
+  const body = balancedBody(text, text.indexOf('{', at));
+  if (body === null) return null;
   return [...body.matchAll(/Self::[A-Za-z0-9_]+\s*=>\s*"([a-z0-9_]+)"/g)].map((m) => m[1]);
 }
 
@@ -203,13 +190,5 @@ if (problems.length === 0) {
   process.exit(0);
 }
 
-process.stderr.write('\n');
-for (const category of Object.keys(TITLES)) {
-  const found = problems.filter((p) => p.category === category);
-  if (found.length === 0) continue;
-  process.stderr.write(`${TITLES[category]}\n`);
-  for (const problem of found) process.stderr.write(`  · ${problem.detail}\n`);
-  process.stderr.write('\n');
-}
-process.stderr.write(`relay kinds: ${problems.length} problem(s). The build stops here.\n`);
+reportByCategory('relay kinds', TITLES, problems);
 process.exit(1);

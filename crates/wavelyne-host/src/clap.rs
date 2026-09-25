@@ -60,8 +60,9 @@ use clack_host::prelude::*;
 use clack_host::utils::{BeatTime, Cookie, SecondsTime};
 
 use crate::device::{
-    Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError, Event,
-    ParamFlags, ParamId, ParamInfo, PluginFormat, ProcessBlock, MAX_BUS_CHANNELS, MAX_STATE_BYTES,
+    copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError,
+    Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
+    MAX_BUS_CHANNELS, MAX_STATE_BYTES,
 };
 
 /// ⛔ **The most parameters this host will read from one plugin.**
@@ -185,6 +186,11 @@ pub struct ClapDevice {
     output_channels: Vec<Vec<f32>>,
     events_in: EventBuffer,
     events_out: EventBuffer,
+    /// ⛔ **Values the host set, waiting for the next block** — IT4. CLAP has
+    /// no "set this now" outside the event stream, so `set_param` queues here
+    /// and `process` sends each as a `ParamValue` event at the top of the next
+    /// block. ⚠ Coalescing and preallocated — see [`PendingParams`].
+    pending: PendingParams,
     steady_time: u64,
 }
 
@@ -308,8 +314,9 @@ impl ClapDevice {
             output_ports: AudioPorts::with_capacity(0, 0),
             input_channels: Vec::new(),
             output_channels: Vec::new(),
-            events_in: EventBuffer::with_capacity(crate::device::MAX_BLOCK_EVENTS),
+            events_in: EventBuffer::with_capacity(EVENTS_IN),
             events_out: EventBuffer::with_capacity(crate::device::MAX_BLOCK_EVENTS),
+            pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             steady_time: 0,
         })
     }
@@ -674,11 +681,16 @@ impl Device for ClapDevice {
         if info.flags.read_only {
             return Err(DeviceError::ReadOnlyParam(id));
         }
-        self.values.insert(id, normalized.clamp(0.0, 1.0));
-        // ⚠ The value reaches the plugin as an event on the next block. CLAP
-        // has no "set this now" outside the event stream, and inventing one
-        // through `flush` would deliver it at a different moment from an
-        // automation curve writing the same parameter.
+        let clamped = normalized.clamp(0.0, 1.0);
+        self.values.insert(id, clamped);
+        // ⛔⛔ **IT4 — AND QUEUED FOR THE PLUGIN.** This used to record the value
+        // for `param_value` and nothing else, while `process` built the plugin's
+        // input events from the block alone — so a CLAP parameter the host moved
+        // changed the number on the card and never the sound. ⚠ Queued rather
+        // than pushed through `flush`: CLAP has no "set this now" outside the
+        // event stream, and the next block is the moment an automation curve
+        // writing the same parameter would land too.
+        self.pending.set(id, clamped);
         Ok(())
     }
 
@@ -789,21 +801,39 @@ impl Device for ClapDevice {
 
         // Inputs into the plugin's own buffers.
         for (index, channel) in self.input_channels.iter_mut().enumerate() {
-            let copied = match block.inputs.get(index) {
-                Some(source) => {
-                    let end = frames.min(source.len()).min(channel.len());
-                    channel[..end].copy_from_slice(&source[..end]);
-                    end
-                }
-                None => 0,
-            };
-            let end = frames.min(channel.len());
-            channel[copied..end].fill(0.0);
+            copy_padded(
+                channel,
+                block.inputs.get(index).copied().unwrap_or_default(),
+                frames,
+            );
         }
 
         // Events in.
         self.events_in.clear();
         self.events_out.clear();
+        // ⛔⛔ IT4 — what the host set since the last block, first and at time
+        // zero, so the block's own automation below can still move the same
+        // parameter later in the block. ⚠ Drained without allocating: the
+        // queue keeps its capacity.
+        {
+            let params = &self.params;
+            let events_in = &mut self.events_in;
+            self.pending.drain(|id, normalized| {
+                let Some(clap_id) = ClapId::from_raw(id.0) else {
+                    return;
+                };
+                let Some(info) = params.iter().find(|info| info.id == id) else {
+                    return;
+                };
+                events_in.push(&ParamValueEvent::new(
+                    0,
+                    clap_id,
+                    Pckn::match_all(),
+                    info.to_plain(normalized),
+                    Cookie::empty(),
+                ));
+            });
+        }
         for event in block.events_in {
             let time = event.sample_offset().min(frames.saturating_sub(1) as u32);
             match *event {
@@ -925,15 +955,13 @@ impl Device for ClapDevice {
 
         // Outputs back.
         for (index, target) in block.outputs.iter_mut().enumerate() {
-            let end = frames.min(target.len());
-            match self.output_channels.get(index) {
-                Some(source) => {
-                    let copied = end.min(source.len());
-                    target[..copied].copy_from_slice(&source[..copied]);
-                    target[copied..end].fill(0.0);
-                }
-                None => target[..end].fill(0.0),
-            }
+            copy_padded(
+                target,
+                self.output_channels
+                    .get(index)
+                    .map_or(&[][..], Vec::as_slice),
+                frames,
+            );
         }
         for event in self.events_out.iter() {
             if let Some(note_on) = event.as_event::<NoteOnEvent>() {
@@ -1012,7 +1040,8 @@ impl ClapDevice {
         match gui.show(&mut self.instance.plugin_handle()) {
             Ok(()) => crate::trace_editor!("clap: created, parented and shown"),
             Err(error) => crate::trace_editor!(
-                "clap: created and parented; `show` refused ({error}) — harmless for                  an embedded GUI, the host's window is already on screen"
+                "clap: created and parented; `show` refused ({error}) — harmless for \
+                 an embedded GUI, the host's window is already on screen"
             ),
         }
         self.editor_open = true;
@@ -1068,9 +1097,29 @@ pub fn plugin_id(uid: &str) -> Result<CString, DeviceError> {
     })
 }
 
+/// ⛔ **Room for everything one block can put in front of a CLAP**: every
+/// value the host queued ([`PendingParams`], `MAX_BLOCK_EVENTS`) AND the block's
+/// own events (`MAX_BLOCK_EVENTS` more) — H1, review item 10.
+///
+/// ▶ It was `MAX_BLOCK_EVENTS` alone, so a block carrying both filled it
+/// halfway through and the buffer GREW — an allocation on the thread that
+/// renders the plugin, every time a preset load met a dense bar.
+const EVENTS_IN: usize = 2 * crate::device::MAX_BLOCK_EVENTS;
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ **A BLOCK'S EVENTS AND THE HOST'S QUEUED VALUES FIT TOGETHER** — H1,
+    /// review item 10: the buffer is never grown on the render path.
+    #[test]
+    fn the_events_in_buffer_holds_a_full_queue_and_a_full_block() {
+        let queued = PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS).capacity();
+        assert!(
+            EVENTS_IN >= queued + crate::device::MAX_BLOCK_EVENTS,
+            "{EVENTS_IN} events in cannot hold {queued} queued values and a full block"
+        );
+    }
 
     #[test]
     fn a_file_that_is_not_a_plugin_is_refused_by_name_rather_than_crashing() {
@@ -1109,6 +1158,51 @@ mod tests {
         if cfg!(target_os = "windows") {
             assert_eq!(api, GuiApiType::WIN32);
         }
+    }
+
+    /// One method of `impl Device for ClapDevice`, from the source, comments
+    /// stripped.
+    fn method(name: &str) -> String {
+        let source = match std::fs::read_to_string("src/clap.rs") {
+            Ok(text) => text,
+            Err(error) => panic!("clap.rs is beside this test: {error}"),
+        };
+        // ⚠ Strict about both cuts: a slice that silently fell back to the
+        // whole file would find these needles in this test's own messages.
+        let production = source
+            .find("\n#[cfg(test)]\nmod tests")
+            .map(|at| &source[..at])
+            .expect("the test module is where it was, so the production half is known");
+        let start = production
+            .find(&format!("    fn {name}("))
+            .unwrap_or_else(|| panic!("`{name}` is not where it was"));
+        let end = production[start..]
+            .find("\n    }\n")
+            .map(|at| start + at)
+            .unwrap_or_else(|| panic!("`{name}` does not end where a method ends"));
+        production[start..end]
+            .lines()
+            .filter(|line| !line.trim_start().starts_with("//"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// ⛔⛔ **IT4 — A VALUE THE HOST SETS REACHES `process`.**
+    ///
+    /// ▶ `set_param` wrote `values` and nothing else, and `process` built the
+    /// plugin's input events from the block alone — so a CLAP's parameter moved
+    /// by the host changed the number the card showed and never the sound.
+    /// ⚠ Against the source, because `process` needs a live plugin to run.
+    #[test]
+    fn a_value_the_host_sets_is_queued_for_the_next_block() {
+        assert!(
+            method("set_param").contains("self.pending.set("),
+            "`set_param` does not queue the value for the processor"
+        );
+        assert!(
+            method("process").contains("self.pending"),
+            "`process` never delivers the queued values as parameter events"
+        );
     }
 
     #[test]

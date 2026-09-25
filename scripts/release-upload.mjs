@@ -47,7 +47,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { walk } from './lib/files.mjs';
-import { UPDATABLE } from './lib/updater-manifest.mjs';
+import { UPDATABLE, carriesVersion } from './lib/updater-manifest.mjs';
 import { readVersions, tagOf, versionProblems, WHY_IT_MATTERS } from './lib/version.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,14 +65,18 @@ const STAGING = join(root, 'target', 'release-upload');
 /**
  * ⛔ **The extensions that are a release, and nothing else.**
  *
- * ⚠ `.sig` is in the list because a signature travels WITH its artifact or the
- * updater does nothing at all — § F-32. ▶ Which file the manifest actually
- * selects per platform is `scripts/lib/updater-manifest.mjs`' decision, not
- * this one: this sweeps up everything that could be a release asset and lets
- * the manifest builder refuse what does not add up.
+ * ⚠ A `.sig` is taken only beside one of these, because a signature travels
+ * WITH its artifact or the updater does nothing at all — § F-32. ▶ Which file
+ * the manifest actually selects per platform is `scripts/lib/updater-manifest.mjs`'
+ * decision, not this one: this sweeps up everything that could be a release
+ * asset and lets the manifest builder refuse what does not add up.
+ *
+ * ⛔ **No `.nsis.zip`, `.msi.zip` or `.AppImage.tar.gz`.** Those are Tauri v1's
+ * updater bundles; this build is v2 with `createUpdaterArtifacts: true`, which
+ * signs the installers themselves (CR1). One found in `target/` is a leftover
+ * from an older toolchain, not part of this release.
  */
-const RELEASE_FILES =
-  /(\.msi|\.msi\.zip|-setup\.exe|\.nsis\.zip|\.dmg|\.app\.tar\.gz|\.AppImage|\.AppImage\.tar\.gz|\.deb|\.rpm|\.sig)$/;
+const RELEASE_FILES = /(\.msi|-setup\.exe|\.dmg|\.app\.tar\.gz|\.AppImage|\.deb|\.rpm)(\.sig)?$/;
 
 function fail(lines) {
   process.stderr.write('\n');
@@ -202,10 +206,17 @@ if (built.length === 0) {
  * fault \u2014 `latest.json` would still be correct, because the manifest only
  * describes the artifact it selected.
  *
- * \u26a0 **Squashed** rather than compared literally: Windows bundles are
- * `Freally Wavelyne_1.0.0_x64-setup.exe` and Linux's are
+ * \u26a0 **The PRODUCT is squashed** rather than compared literally: Windows bundles
+ * are `Freally Wavelyne_1.0.0_x64-setup.exe` and Linux's are
  * `freally-wavelyne_1.0.0_amd64.deb`. Case, spaces, underscores and hyphens
  * all vanish on both sides, so one rule covers every platform's naming.
+ *
+ * \u26d4\u26d4 **THE VERSION IS NOT, AND IT WAS \u2014 REVIEW, 2026-09-24 (CR2).** Squashing
+ * the version too made `1.0.0` "match" `1.0.0-rc`, `1.0.0-rc.2`, `1.0.0-b` and
+ * `11.0.0`, and `1.0.1` match `1.0.10`: at `1.0.0` final, every RC installer
+ * still in `target/` would have gone onto the release page beside the final.
+ * \u25b6 `carriesVersion` matches the whole `_<version>_` token Tauri writes, and
+ * `build-updater-manifest.test.mjs` holds each of those cases.
  */
 const squash = (text) => text.toLowerCase().replace(/[\s_-]/g, '');
 
@@ -224,8 +235,8 @@ if (typeof productName !== 'string' || productName.trim() === '') {
 }
 
 const wanted = built.filter((path) => {
-  const name = squash(basename(path));
-  return name.includes(squash(productName)) && name.includes(squash(npm));
+  const name = basename(path);
+  return squash(name).includes(squash(productName)) && carriesVersion(name, npm);
 });
 
 const skipped = built.filter((path) => !wanted.includes(path));
@@ -289,6 +300,9 @@ for (const name of staged) console.log(`    ${name}`);
 // the sentence above, which is the same mistake the sentence is about. Caught by
 // `/simplify`, 2026-09-16. `UPDATABLE` is the one place that knows which files
 // an updater can actually consume.
+// ⚠ **Which is also why this warning was wrong for as long as the table was.**
+// Until 2026-09-24 (CR1) `UPDATABLE` named v1's `.nsis.zip` / `.msi.zip`, so a
+// v2 `-setup.exe` with no `.sig` beside it was never listed here at all.
 const UPDATER_SUFFIXES = Object.values(UPDATABLE).flat();
 const unsigned = staged.filter(
   (name) =>

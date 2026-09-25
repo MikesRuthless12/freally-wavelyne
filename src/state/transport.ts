@@ -26,7 +26,6 @@
 import { create } from 'zustand';
 
 import type { RecordStatus } from '../bindings/RecordStatus';
-import type { SeamState } from '../bindings/SeamState';
 import type { TransportState } from '../bindings/TransportState';
 import { callBackend, callBackendResult } from '../lib/backend';
 import { TRANSPORT_CODES, type TransportCode } from '../lib/meterBridge';
@@ -40,10 +39,12 @@ import {
   visibleTickSpan,
 } from './arrangement';
 import { collectTakeEnvelope, playheadNow } from './meters';
+import { beginPass, passStart, resetPassForTest } from './passmark';
+import { flushJournal } from './project';
+import { commitSeam } from './commit';
 import { useMixer } from './seam';
 import { clearTakeEnvelope } from './takeScope';
 import { useAudioStatus } from './audio';
-import { absorb as absorbSeam } from './seam';
 
 /** ⛔ What a producer just asked the transport to do. */
 export type Pending = 'playing' | 'stopped' | 'recording';
@@ -93,6 +94,10 @@ export async function refreshRecord(): Promise<void> {
     // would draw the same take twice, and dropping it any earlier would leave a
     // gap where the take was while the worker is still placing it.
     clearTakeEnvelope();
+    // ⛔ **And the journal is flushed now** — SS4, 2026-09-24. The take's
+    // placement is the operation a crash must not lose, and `takeFinished` was
+    // never sent. ⚠ On the same edge as the refresh, so once per take.
+    void flushJournal('takeFinished');
     await refreshArrangement();
   }
 }
@@ -177,61 +182,16 @@ export function abandonPending(): void {
   useTransport.setState({ pending: null });
 }
 
-/**
- * ⛔⛔ **WHERE THIS PASS OF PLAYBACK BEGAN, IN SUBTICKS.**
+/*
+ * ⛔⛔ **WHERE THIS PASS BEGAN LIVES IN `state/passmark.ts`** — SS5, 2026-09-24.
  *
- * ▶ **Owner's report, 2026-09-05:** *"pressing 'Spacebar' should also be a
- * 'Stop' button as well, not just play"* — and, choosing between the two
- * conventions, *"or you can do it however commercial DAW's do it, if Spacebar
- * goes back to the beginning of where they started, then that is fine too and
- * then pressing spacebar again can start it from where it first started last
- * time."* The second is what is built: it is what Ableton and Logic do, and the
- * owner said it is fine.
- *
- * ⛔ **The engine will not do this on its own.** `Controls::stop` posts a
- * request and nothing else, so the return is a `transport_locate` issued
- * **after** the stop, from here.
- *
- * ⛔⛔ **AND IT BELONGS TO THE SPACE BAR ALONE — see {@link togglePlayback}.**
- * ▶ Owner's requirement, 2026-08-27, written into
- * `wavelyne_audio::transport::Transport::press_stop`: *"once stops, twice goes
- * home. The first press leaves the playhead where it stopped, which is what
- * makes 'listen to that again' work."* `Controls::stop` maps to `press_stop`,
- * not to `Transport::stop`, so the engine has a decided position on the Stop
- * **button** and this file does not get to overrule it from a report that only
- * ever mentioned the space bar. Putting the return inside {@link stop} — which
- * the Stop button, `SessionRewind` and Record-as-Stop all call — reversed that
- * requirement for every one of them.
- *
- * ⛔ **It is NOT an "a pass is in flight" flag.** It was, and keying it on
- * module state rather than on what the engine published broke this file's own
- * header rule and with it two real sessions: a `play()` the engine never acted
- * on (no device open yet — `Space` is not gated on `running`) froze the mark at
- * wherever the playhead happened to be, and a device that dropped out mid-pass
- * stopped the transport with no `stop()` of ours to clear it. Both aimed the
- * next return at a tick from minutes earlier. {@link play} now re-takes it
- * whenever **the engine** says it is not already playing, so it cannot go
- * stale.
+ * ▶ `markPass` was here, and its one caller had to be `arrangement.ts`'s
+ * `locateTick` — which this file imports, so wiring it was an import cycle and
+ * the door stayed shut: a ruler scrub during playback was undone by the next
+ * `Space`. The mark (`passStart`), the hand's claim on it (`markPass`) and the
+ * rule for re-taking it (`beginPass`) are in a module that imports nothing, and
+ * both sides import that.
  */
-let startedFrom: number | null = null;
-
-/**
- * ⛔ **Whether {@link startedFrom} is where the producer PUT the playhead**,
- * rather than where the engine last said it had got to.
- *
- * ⛔ **The hand beats the poll, and this is the whole reason it exists.** A
- * locate is in the atomic the instant it is posted, but the position only
- * changes once the audio callback has consumed it and published — one frame
- * with a device open, and up to a **whole second** in a window running on the
- * `audio_status` poll alone. A producer who clicks the ruler at bar 50 and
- * reaches for the space bar is well inside that second, and {@link play}
- * re-taking the mark from the published playhead would begin the pass at the
- * bar they had just left and return them to it.
- *
- * ⚠ Cleared by the pass that consumes it, so it is one answer to one gesture
- * and never a mode.
- */
-let placedByHand = false;
 
 /**
  * ⚠ **A toggle whose round trip is still open.** See {@link togglePlayback}.
@@ -306,47 +266,11 @@ function playheadSubticks(): number | null {
 }
 
 /**
- * ⛔⛔ **THE PLAYHEAD WAS MOVED; THIS PASS NOW STARTS THERE.**
- *
- * ⛔ **Every gesture that locates a ROLLING transport must call this**, and
- * there are exactly two in the product: `arrangement.ts`'s `locateTick` — the
- * ruler's click and every pointer-move of a scrub drag — and `editor.ts`'s
- * `playFrom`. In Ableton and Logic a timeline click during playback becomes the
- * new return point; without this the producer who scrubs to the chorus at bar
- * 40 gets thrown back to bar 9 by the next `Space`, and the scrub is
- * unrecoverable except by scrubbing again.
- *
- * ⚠ **In subticks**, like `transport_locate` itself — `locateTick` takes ticks
- * and multiplies by `SUBTICKS_PER_TICK`, so it must pass what it *sent*, not
- * what it was given.
- *
- * ⚠ Good while stopped too, and better than the playhead: see
- * {@link placedByHand}.
- *
- * ⛔⛔ **NOT WIRED YET — THIS EXPORT HAS NO PRODUCTION CALLER.** Five agents were
- * editing this tree on disjoint file sets and `state/arrangement.ts` and
- * `state/editor.ts` were not mine to touch, so the door is built, gated and
- * shut. ⛔ **Until those two lines land, a scrub during playback is silently
- * undone by the next `Space`** — the producer who moves to the chorus at bar 40
- * is thrown back to bar 9. The whole change is:
- *
- * ```ts
- * // state/arrangement.ts, in locateTick, after the callBackend:
- * markPass(Math.max(0, Math.round(tick)) * SUBTICKS_PER_TICK);
- * // state/editor.ts, in playFrom, after the callBackend:
- * markPass(Math.max(0, Math.round(tick)));
- * ```
- *
- * ⚠ **Note the two different units.** `locateTick` takes ticks and multiplies;
- * `playFrom`'s parameter is named `tick` but is already subticks and is passed
- * straight through. Each must mark what it **sent**, not what it was given — an
- * unconverted tick is 65 536 times too small, which is the mistake
- * `spacebarreturn.test.ts` asserts an exact subtick value to catch.
+ * ⛔ **The playhead was moved; this pass now starts there** — re-exported so the
+ * transport's own callers keep one import. ⚠ Wired: `locateTick` calls it. See
+ * `state/passmark.ts`.
  */
-export function markPass(subticks: number): void {
-  startedFrom = Math.max(0, Math.round(subticks));
-  placedByHand = true;
-}
+export { markPass } from './passmark';
 
 /**
  * ⛔ **Brings a returned playhead back into view.**
@@ -381,7 +305,7 @@ function revealPass(subticks: number): void {
 
 /**
  * ⛔ **Stops, and puts the playhead back where the pass began.** The space
- * bar's gesture and nothing else's — see {@link startedFrom}.
+ * bar's gesture and nothing else's — see `state/passmark.ts`.
  *
  * ⚠ **After the stop has been sent, never before.** A locate issued while the
  * transport is still rolling moves the playhead and keeps rolling — a jump in
@@ -401,7 +325,7 @@ function revealPass(subticks: number): void {
  * stays where the music reached, which is the old behaviour and a safe one.
  */
 async function stopAndReturn(): Promise<void> {
-  const from = startedFrom;
+  const from = passStart();
   await stop();
   if (from === null) return;
   await callBackend('transport_locate', { subticks: from });
@@ -486,14 +410,14 @@ export async function play(): Promise<void> {
   // ⚠ Pressing Play while it is already playing must not move the mark — the
   // pass began where it began — but every other phase is the start of one,
   // including a `stopped` that a previous `play()` failed to move. ⛔ Keyed on
-  // what the ENGINE published rather than on a flag of ours: see `startedFrom`
+  // what the ENGINE published rather than on a flag of ours: see `passmark.ts`
   // for the two sessions the flag broke.
   //
   // ⛔ And a locate the producer just issued outranks all of it, because the
-  // engine has not had time to publish it yet — see `placedByHand`.
-  if (enginePhase() !== 'playing' && !placedByHand) startedFrom = playheadSubticks();
-  // ⚠ Consumed by this pass, whichever way it went.
-  placedByHand = false;
+  // engine has not had time to publish it yet — see `passmark.ts`'s `placedByHand`.
+  // ⚠ The hand's mark is consumed by this pass, whichever way it went — see
+  // `beginPass`.
+  beginPass(enginePhase() === 'playing', playheadSubticks);
   useTransport.setState({ error: null, pending: 'playing' });
   absorb(await callBackend<TransportState>('transport_play'));
 }
@@ -512,14 +436,22 @@ export async function play(): Promise<void> {
  * ▶ Owner, 2026-08-27, in `Transport::press_stop`: *"once stops, twice goes
  * home. The first press leaves the playhead where it stopped, which is what
  * makes 'listen to that again' work."* The space bar's return is deliberately
- * **not** here — see {@link togglePlayback} and {@link startedFrom} — because
+ * **not** here — see {@link togglePlayback} and `state/passmark.ts` — because
  * the Stop button, `SessionRewind`'s per-drag stop (§ F-10) and Record-as-Stop
  * all come through this function, and a return would have reversed a decided
  * requirement for all three.
  */
 export async function stop(): Promise<void> {
   useTransport.setState({ error: null, pending: 'stopped' });
-  absorb(await callBackend<TransportState>('transport_stop'));
+  const answer = await callBackend<TransportState>('transport_stop');
+  absorb(answer);
+  // ⛔⛔ **A STOP IS A BOUNDARY, AND RUST IS TOLD** — SS4, 2026-09-24.
+  // `flushJournal` had no caller, so `transportStopped` — one of the moments
+  // `FlushReason` says losing work is not acceptable — was never sent. ⚠ Not
+  // awaited: the space bar's return locates straight after this, and a sync
+  // must not stand between the stop and the playhead coming back. ⚠ Only when
+  // an engine answered — with no backend there is nothing to flush.
+  if (answer !== undefined) void flushJournal('transportStopped');
 }
 
 /**
@@ -580,21 +512,29 @@ export async function setCountIn(mode: string, amount: number): Promise<void> {
  * the whole rack back, including the track that got disarmed on the way.
  */
 export async function setArmed(track: string, armed: boolean): Promise<void> {
-  // ⚠ Arming is the answer to "nothing is armed", so the refusal goes with it.
-  useTransport.setState({ error: null });
-  const { value, error } = await callBackendResult<SeamState>('record_arm', { track, armed });
-  if (error !== undefined) {
-    useTransport.setState({ error });
-    return;
-  }
+  // ⚠ Arming is the answer to "nothing is armed", so the refusal goes with it —
+  // ⛔ **once the arm has LANDED**, through `commitSeam` (DRIFT, code review
+  // 2026-09-24). It was cleared before asking: the sentence vanished while the
+  // arm was in flight, stayed gone when there was no backend to arm anything,
+  // and the recorder was re-read as if an arm had happened.
+  //
   // ⛔ **The strip flips on the first hop.** `record_arm` answers with the whole
   // seam and this used to throw that answer away and ask again — the two-hop
   // shape `SeamState` exists to delete, on the one button whose latency the
   // owner called out by name. ⚠ The second read stays: the take's name and
   // whether it is writing are the recorder's state, not the project's, and the
   // seam does not carry them.
-  absorbSeam(value);
+  if (!(await commitSeam('record_arm', { track, armed }, refuseArm))) return;
   await refreshRecord();
+}
+
+/**
+ * ⚠ **Where an arm's refusal goes — the Record button's own sentence.** One
+ * function, not an arrow per call, because `commitSeam` keeps its ordering per
+ * `refuse`.
+ */
+function refuseArm(problem: string | undefined): void {
+  useTransport.setState({ error: problem ?? null });
 }
 
 /**
@@ -608,11 +548,6 @@ export async function openTakesFolder(): Promise<void> {
   await callBackend('takes_open_folder');
 }
 
-/** ⚠ Records why a command refused, for the strip to show. */
-export function setTransportError(error: string | null): void {
-  useTransport.setState({ error });
-}
-
 /** ⚠ Tests only. */
 export function resetTransportForTest(): void {
   // ⚠ The pass mark and both of `togglePlayback`'s guards are module state, not
@@ -620,8 +555,7 @@ export function resetTransportForTest(): void {
   // press — from one test into the next, and `stopSentAt` in particular would
   // make a case fail only when the file ran fast enough to be inside
   // `STOP_SETTLE_MS`.
-  startedFrom = null;
-  placedByHand = false;
+  resetPassForTest();
   toggling = false;
   stopSentAt = null;
   useTransport.setState({ error: null, record: null, pending: null });

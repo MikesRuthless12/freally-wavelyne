@@ -15,12 +15,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { create } from 'zustand';
 
-import {
-  readMeters,
-  type ChannelReading,
-  type MeterSnapshot,
-  type TransportReading,
-} from '../lib/meterBridge';
+import { readMeters, type MeterSnapshot, type TransportReading } from '../lib/meterBridge';
 import { isPanelAwake } from './panels';
 import { pushTakePeak } from './takeScope';
 
@@ -196,7 +191,27 @@ export function useSnapshotData(
   });
 }
 
-/** What both of the above are. */
+/**
+ * ⛔ **Writes any attribute from every snapshot**, on the same terms.
+ *
+ * ⚠ **For an `aria-` value that follows the playhead.** The ruler is a
+ * `slider` whose `aria-valuenow` is where the playhead is; subscribing the
+ * component to the position re-rendered the whole ruler sixty times a second
+ * while rolling, for one attribute. ⚠ The caller still renders the attribute's
+ * value before the first snapshot — React sets it once and, the prop never
+ * changing, never writes it again.
+ */
+export function useSnapshotAttr(
+  node: RefObject<HTMLElement | null>,
+  attribute: string,
+  render: (snapshot: MeterSnapshot) => string,
+): void {
+  useSnapshotWrite(node, render, (element, next) => {
+    element.setAttribute(attribute, next);
+  });
+}
+
+/** What all three of the above are. */
 function useSnapshotWrite(
   node: RefObject<HTMLElement | null>,
   render: (snapshot: MeterSnapshot) => string,
@@ -238,7 +253,7 @@ export function onSnapshot(listener: (snapshot: MeterSnapshot) => void): () => v
 }
 
 /**
- * ⛔ **Where the playhead actually reached**, at frame rate.
+ * ⛔ **Where the playhead actually reached**, in subticks, at frame rate.
  *
  * ⚠ **Never interpolated.** TASK-045A is explicit: the playhead is drawn from
  * the position the audio thread published, and a playhead that predicts is
@@ -248,25 +263,6 @@ export function onSnapshot(listener: (snapshot: MeterSnapshot) => void): () => v
  * ⚠ `null` before the first read answers, and outside Tauri for ever. The
  * arrangement draws no playhead rather than one parked at bar 1, because a
  * playhead at bar 1 is a claim and "no engine" is the truth.
- */
-export function usePlayhead(): TransportReading | null {
-  return useMeterState((state) => state.snapshot?.transport ?? null);
-}
-
-/**
- * Where the playhead is **right now**, read without subscribing to it.
- *
- * ⛔ **For code that needs the position inside a handler, not on every frame.**
- * `decodeSnapshot` builds a fresh `transport` object on each read, so
- * `Object.is` never matches and every `usePlayhead` subscriber re-renders sixty
- * times a second — with the transport stopped and every field byte-identical.
- *
- * ⚠ In `Arrangement` that was the whole subtree: `rowsOf` rebuilding two
- * hundred `Row` objects twelve thousand times a second, a two-hundred-element
- * `find`, twenty `t()` calls, every visible `TrackHeader` re-rendered with fresh
- * closures, and both canvases re-registering their `requestAnimationFrame`
- * loops — all to hand two click handlers a number they only read when clicked.
- * ⛔ That is the FR-013 budget spent on a value nothing was drawing.
  */
 export function usePlayheadPosition(): number | null {
   // ⚠ **A number, not the reading.** zustand compares with `Object.is`, and
@@ -289,21 +285,47 @@ export function useTransportPhase(): TransportReading['state'] | null {
   return useMeterState((state) => state.snapshot?.transport.state ?? null);
 }
 
+/**
+ * Where the playhead is **right now**, read without subscribing to it.
+ *
+ * ⛔ **For code that needs the position inside a handler, not on every frame.**
+ * `decodeSnapshot` builds a fresh `transport` object on each read, so
+ * `Object.is` never matches and a component subscribed to the reading
+ * re-renders sixty times a second — with the transport stopped and every field
+ * byte-identical.
+ *
+ * ⚠ In `Arrangement` that was the whole subtree: `rowsOf` rebuilding two
+ * hundred `Row` objects twelve thousand times a second, a two-hundred-element
+ * `find`, twenty `t()` calls, every visible `TrackHeader` re-rendered with fresh
+ * closures, and both canvases re-registering their `requestAnimationFrame`
+ * loops — all to hand two click handlers a number they only read when clicked.
+ * ⛔ That is the FR-013 budget spent on a value nothing was drawing.
+ */
 export function playheadNow(): TransportReading | null {
   return useMeterState.getState().snapshot?.transport ?? null;
 }
 
 /**
- * One channel's reading, or `null` if the engine is not reporting it.
+ * One channel's peak, linear, or `null` if the engine is not reporting it.
  *
  * ⚠ `null` and "silence" are different answers and both are rendered. A strip
  * whose meter slot does not exist yet must not draw a confident −∞.
+ *
+ * ⚠ **A number, not the reading**, for [`usePlayheadPosition`]'s reason:
+ * `decodeSnapshot` builds a fresh `ChannelReading` on every read, so selecting
+ * the object re-rendered every strip's meter sixty times a second in silence.
  */
-export function useMeter(slot: number | null): ChannelReading | null {
-  return useMeterState((state) => {
-    if (slot === null) return null;
-    return state.snapshot?.channels[slot] ?? null;
-  });
+export function useMeterPeak(slot: number | null): number | null {
+  return useMeterState((state) =>
+    slot === null ? null : (state.snapshot?.channels[slot]?.peak ?? null),
+  );
+}
+
+/** ⛔ Whether the engine has latched a clip on that channel. `false` with no reading. */
+export function useMeterClipped(slot: number | null): boolean {
+  return useMeterState((state) =>
+    slot === null ? false : (state.snapshot?.channels[slot]?.clipped ?? false),
+  );
 }
 
 /** ⚠ Tests only — lets a case start from "nothing has been read". */

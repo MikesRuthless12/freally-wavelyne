@@ -8,11 +8,12 @@
  * timeline is the track headers, which are virtualised to what is on screen.
  *
  * ⛔ **Every colour comes from a token, read off the element.** A canvas cannot
- * use `var(--x)`, so the palette is resolved once per frame with
- * `getComputedStyle` and passed in. ⚠ That is why [[Palette]] exists rather
- * than the drawing reaching for colours itself: resolving a custom property is
- * a style recalculation, and doing it per clip is doing it two thousand times a
- * frame.
+ * use `var(--x)`, so the palette is resolved with `getComputedStyle` and passed
+ * in — and each caller resolves it ONCE, keeps it, and reads it again only when
+ * the theme changes (a `MutationObserver` on `data-theme`). ⚠ That is why
+ * [[Palette]] exists rather than the drawing reaching for colours itself:
+ * resolving a custom property is a style recalculation, and doing it per clip
+ * is doing it two thousand times a frame.
  *
  * ⚠ **Nothing here reads a store.** The whole frame is passed in, so the
  * drawing can be driven from a test with plain objects — and so a redraw cannot
@@ -26,7 +27,7 @@ import type { BarLine } from '../../lib/bars';
 
 import { hexOf, tickToX, type Row } from './layout';
 
-/** The tokens the canvas needs, resolved from the stylesheet once per frame. */
+/** The tokens the canvas needs, resolved from the stylesheet — see the module note. */
 export interface Palette {
   readonly bg: string;
   readonly surface: string;
@@ -196,7 +197,8 @@ const CLIP_HEADER = 14;
 const UNRESOLVED = 'transparent';
 
 /**
- * Reads the palette off an element. ⚠ Once per frame — see the module note.
+ * Reads the palette off an element. ⚠ Once, and again on a theme change — see
+ * the module note.
  *
  * ⛔ **Every token is named as `var(--x)` even though only the `--x` is used.**
  * `tokens.defined.test.ts` scans the source for `var(--…)` and fails on one that

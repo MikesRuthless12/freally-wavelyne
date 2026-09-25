@@ -35,10 +35,15 @@
 //! would then have to keep two fields in step for ever — which is the second
 //! place that knows the shape, and the thing every gate in this project exists
 //! to prevent. ⛔ So the edits go on writing the one field the model documents,
-//! and the **two readers** — the engine and the audio editor's waveform — ask
-//! this module the same question and get the same answer.
+//! and the readers — the engine (`Playback::piece_of`) and the audio editor's
+//! waveform (`editor::audio_view`) — ask this module the same question and get
+//! the same answer.
+//!
+//! `clipconvert::reading` asks too (IA4). ⚠ `editor::transients` still takes
+//! `source_start_frame` on its own — another owner's file, reported.
 
-use wavelyne_project::clip::{Clip, ClipContent};
+use wavelyne_project::clip::{Clip, ClipContent, StretchMode};
+use wavelyne_project::source::Note;
 use wavelyne_project::Project;
 
 /// The frames between two ticks, at a given sample rate.
@@ -75,11 +80,21 @@ pub fn frames_between(project: &Project, from_tick: u64, to_tick: u64, rate: u32
 /// constant tempo and the wrong one across a tempo change — which is precisely
 /// the session where a producer would never think to look.
 ///
-/// ⚠ **Saturating, for a clip dragged left of its own window origin.** Trim four
-/// bars off the front and then drag the clip to bar one and the origin would be
-/// before the start of the song. There is no right answer once the original
-/// placement is gone; under-skipping is the safe half, because it plays material
-/// the producer has heard rather than silence past the end of the file.
+/// ⛔⛔ **CR4 — A TRIM LONGER THAN THE CLIP'S DISTANCE FROM BAR ONE IS STILL A
+/// TRIM.** Trim four bars off the front and then drag the clip to bar one, and
+/// the window's origin is before the start of the song. This used to
+/// `saturating_sub` the origin to tick zero, which measured the skip from bar
+/// one instead of from where the material really began — so the trim silently
+/// shrank and the clip replayed the part the producer cut. ⚠ The ticks before
+/// zero are counted at the OPENING tempo: they are not on the timeline, and the
+/// tempo in force where the song begins is the only one that can have laid
+/// them down.
+///
+/// ⛔⛔ **AND AT THE CLIP'S OWN RATE.** A clip repitched an octave up reads two
+/// source frames per output frame, so trimming half a second of the timeline
+/// skips a whole second of its file — see [`repitch_rate`]. Measured 1:1, the
+/// window of every trimmed repitched clip began half-way through the bar the
+/// producer had cut.
 ///
 /// ⚠ Returns `0` for a clip that holds notes. A MIDI clip's offset is honoured
 /// in **ticks** by `plan_notes`, and converting it to frames here would be a
@@ -92,6 +107,420 @@ pub fn source_start_of(project: &Project, clip: &Clip, rate: u32) -> u64 {
     else {
         return 0;
     };
-    let origin = clip.start_tick.saturating_sub(clip.content_offset_ticks);
-    source_start_frame.saturating_add(frames_between(project, origin, clip.start_tick, rate))
+    let offset = clip.content_offset_ticks;
+    let map = project.tempo_map();
+    let ppq = project.ppq();
+    // The part of the skipped material that lies on the timeline...
+    let origin = clip.start_tick.saturating_sub(offset);
+    let mut seconds = (wavelyne_project::timeline::seconds_at(clip.start_tick, ppq, map)
+        - wavelyne_project::timeline::seconds_at(origin, ppq, map))
+    .max(0.0);
+    // ...and the part before tick zero, at the opening tempo.
+    let before_zero = offset.saturating_sub(clip.start_tick);
+    if before_zero > 0 {
+        let opening = wavelyne_project::timeline::tempo_at(0, map);
+        #[allow(clippy::cast_precision_loss)]
+        let quarters = before_zero as f64 / f64::from(ppq.max(1));
+        seconds += quarters * 60.0 / opening;
+    }
+    // ⚠ `rate` stands in for the session's: the ratio is source time over
+    // timeline time, and measuring both sides at one rate is that ratio exactly.
+    let ratio = repitch_rate(project, clip, rate);
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    let skipped = (seconds * f64::from(rate) * ratio) as u64;
+    source_start_frame.saturating_add(skipped)
+}
+
+/// ⛔⛔ **HOW FAR A REPITCH MAY GO, EITHER WAY.**
+///
+/// ⚠ Two octaves up and two down. ▶ Not a taste: the worker asks for
+/// `run * rate` source frames for one block, so an unbounded ratio is an
+/// unbounded read -- and a warp mark dragged next to its neighbour produces
+/// exactly that. Musically, four octaves is already past where repitching
+/// material is anything but an effect.
+pub const REPITCH_RANGE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+
+/// ⛔ **A frame count at one rate, as a frame count at another.**
+///
+/// ⚠ **One function, every caller** — the clip's start in its source, the
+/// source's own length, the loop's length and the repitch ratio. Copies of a
+/// rounding rule are places for a 44.1 kHz sample to end up one frame short of
+/// where the loop expects it. ⚠ Equal rates pass straight through, which is the
+/// overwhelmingly common case and must cost nothing.
+#[must_use]
+pub fn at_session_rate(frames: u64, source_rate: u32, session_rate: u32) -> u64 {
+    // ⛔ **It has to agree with `Resampler::new` about what gets converted.**
+    // The resampler refuses a ratio outside `MAX_RATIO` and the source then
+    // reads at the file's own rate — so scaling here anyway would break the
+    // *"everything past this point is in session frames"* invariant the whole
+    // worker rests on, for exactly the files that are already odd.
+    if wavelyne_explorer::resample::Resampler::new(source_rate, session_rate).is_none() {
+        return frames;
+    }
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    {
+        (frames as f64 * f64::from(session_rate) / f64::from(source_rate)) as u64
+    }
+}
+
+/// ⛔⛔ **WHAT RATE A CLIP PLAYS ITS SOURCE AT, FROM ITS WARP MARKS** — source
+/// frames per output frame, with the source read at `session_rate`.
+///
+/// ▶ Two marks tie two source frames to two ticks. The source distance
+/// between them, at the session's rate, over the grid distance between them in
+/// frames, IS the ratio -- that is the whole of "follow the tempo", and it
+/// re-derives itself whenever the tempo map moves.
+///
+/// ⛔ **Here rather than on the playback worker, because two things need it.**
+/// The worker reads at this rate, and [`source_start_of`] has to skip a trim at
+/// it: a clip repitched an octave up that was trimmed by one bar has skipped
+/// TWO bars of its file, and a window that skipped one replayed the bar the
+/// producer cut.
+///
+/// ⚠ **`Off` and `Stretch` both answer 1.0, for different reasons.** `Off` is
+/// the producer asking for the samples at their own rate. `Stretch` is
+/// pitch-preserving and is NOT IMPLEMENTED -- it needs a time-stretcher, not a
+/// ratio -- so it plays natively rather than silently repitching.
+///
+/// ⛔⛔ **A REVERSED OR LOOPING CLIP PLAYS AT ITS OWN RATE, FULL STOP.**
+/// `AudioEditorView::can_repitch` is `!reversed && !loop_enabled`, and the
+/// reversed read recovers its anchor by subtracting an UNSCALED distance — so a
+/// reversed repitched clip walked forward through its file and off the end.
+///
+/// ⚠ **Fewer than two marks is 1.0 too.** One mark fixes a point and says
+/// nothing about a rate.
+#[must_use]
+pub fn repitch_rate(project: &Project, clip: &Clip, session_rate: u32) -> f64 {
+    let ClipContent::Audio {
+        stretch,
+        reversed,
+        ref warp_markers,
+        source_id,
+        ..
+    } = clip.content
+    else {
+        return 1.0;
+    };
+    if stretch != StretchMode::Repitch || reversed || clip.loop_enabled {
+        return 1.0;
+    }
+    let (Some(first), Some(last)) = (warp_markers.first(), warp_markers.last()) else {
+        return 1.0;
+    };
+    // ⚠ One mark, or two on the same frame, is no span.
+    if last.source_frame <= first.source_frame || last.tick <= first.tick {
+        return 1.0;
+    }
+
+    // ⛔ **Source frames are FILE frames and the grid is in SESSION frames.**
+    // Dividing one by the other without converting is the 44.1-in-48 bug.
+    let source = project.audio_source(source_id);
+    let span = source.map_or(last.source_frame - first.source_frame, |source| {
+        at_session_rate(
+            last.source_frame - first.source_frame,
+            source.sample_rate,
+            session_rate,
+        )
+    });
+    let grid = frames_between(project, first.tick, last.tick, session_rate);
+    if grid == 0 || span == 0 {
+        return 1.0;
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    let rate = span as f64 / grid as f64;
+    rate.clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end())
+}
+
+/// ⛔⛔ **ONE NOTE OF A MIDI CLIP, WHERE IT ACTUALLY SOUNDS ON THE TIMELINE.**
+#[derive(Clone, Copy, Debug)]
+pub struct PlacedNote<'a> {
+    /// The note as the pattern holds it — for its velocity, its chance and its
+    /// deviation, which stay each caller's own policy.
+    pub note: &'a Note,
+    /// ⛔ **The pitch that sounds** — the pattern's, transposed by the
+    /// PLACEMENT. Two clips of one pattern can sit a fifth apart.
+    pub pitch: u8,
+    /// Where it starts, in project ticks.
+    pub on_tick: u64,
+    /// Where it stops, in project ticks — never past the clip's end, and at
+    /// least one tick after `on_tick`.
+    pub off_tick: u64,
+}
+
+/// ⛔⛔ **EVERY NOTE A MIDI CLIP ACTUALLY PLAYS, WHERE IT PLAYS IT** — SP2,
+/// IA3, IA10.
+///
+/// ▶ Placement was written five times with five rules. The playback worker had
+/// it right; the lookahead index (`mixer::arrangement_index`) ignored the
+/// transposition and heard muted clips; the companion export subtracted a trim
+/// AFTER adding the note, so a note the trim had cut away landed BEFORE the clip
+/// in a MIDI file a collaborator opens; and the clip conversion ignored the
+/// trim, the transposition and the clip's end. ⛔ This is the one answer, and
+/// every reader asks it:
+///
+/// - **A muted clip plays nothing.**
+/// - **A left trim hides what it cut.** `content_offset_ticks` is subtracted
+///   from the note's own tick with `checked_sub`: a note that starts before the
+///   window is not there, rather than saturated onto the clip's first tick.
+/// - **A note stops where its clip does**, and one that starts at or past the
+///   clip's end is not there at all. ⚠ At least one tick long either way.
+/// - **Transposed by the PLACEMENT** — `ClipContent::Midi::transpose_semis` —
+///   and a note pushed off the keyboard is dropped, never wrapped: a wrapped
+///   130 is a bass note where a cymbal was.
+///
+/// ⚠ **What is NOT decided here** is each caller's own policy: a note's chance
+/// and deviation (`Note::plays_at` is per pass), and a kit's muted lanes. Those
+/// ride on [`PlacedNote::note`] and the caller's track.
+///
+/// ⚠ In the source's own order, not time order — sort if it matters.
+pub fn placed_notes<'a>(
+    project: &'a Project,
+    clip: &'a Clip,
+) -> impl Iterator<Item = PlacedNote<'a>> + 'a {
+    notes_in_window(project, clip).filter(move |_| !clip.muted)
+}
+
+/// ⚠ **[`placed_notes`] with the clip's own mute left out** — every other rule
+/// the same.
+///
+/// ▶ For the one reader that renders the MATERIAL rather than what is heard:
+/// `clipconvert` turns a clip into audio, and a producer converting a muted
+/// clip is asking for its notes, not for a refusal that it has none. Nothing
+/// that plays, meters or exports may use this.
+pub fn notes_in_window<'a>(
+    project: &'a Project,
+    clip: &'a Clip,
+) -> impl Iterator<Item = PlacedNote<'a>> + 'a {
+    let (notes, transpose) = match clip.content {
+        ClipContent::Midi {
+            source_id,
+            transpose_semis,
+        } => (
+            project
+                .midi_source(source_id)
+                .map(|source| source.notes.values()),
+            transpose_semis,
+        ),
+        _ => (None, 0),
+    };
+    let clip_end = clip.end_tick();
+    notes.into_iter().flatten().filter_map(move |note| {
+        let into_clip = note.start_tick.checked_sub(clip.content_offset_ticks)?;
+        let on_tick = clip.start_tick.saturating_add(into_clip);
+        if on_tick >= clip_end {
+            return None;
+        }
+        let pitch = u8::try_from(i32::from(note.pitch).saturating_add(i32::from(transpose)))
+            .ok()
+            .filter(|pitch| *pitch <= wavelyne_audio::notes::MAX_PITCH)?;
+        Some(PlacedNote {
+            note,
+            pitch,
+            on_tick,
+            off_tick: on_tick
+                .saturating_add(note.length_ticks.max(1))
+                .min(clip_end),
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wavelyne_project::source::MidiSource;
+    use wavelyne_project::track::{Track, TrackKind};
+    use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, ClipId, TrackId};
+
+    fn commit(
+        project: &mut Project,
+        gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
+    ) {
+        match project.commit(gesture, 1) {
+            Ok(Some(_)) => {}
+            Ok(None) => panic!("the gesture changed nothing"),
+            Err(error) => panic!("the project refused the gesture: {error}"),
+        }
+    }
+
+    /// A MIDI track with one clip of `notes` (start, length, pitch), placed at
+    /// `start` for `length` ticks.
+    fn midi(notes: &[(u64, u64, u8)], start: u64, length: u64) -> (Project, ClipId) {
+        let mut project = Project::new(AuthorId::nil(), "Placed", 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        commit(&mut project, ops::add_track(track));
+        let mut source = MidiSource::empty("Riff", 7_680);
+        for (at, long, pitch) in notes {
+            let note = ops::note(AuthorId::nil(), *at, *long, *pitch, 100);
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        commit(&mut project, ops::add_midi_source(source));
+        commit(
+            &mut project,
+            ops::place_pattern(track_id, source_id, start, length, "Riff"),
+        );
+        let clip = project.clips_on(track_id)[0].id;
+        (project, clip)
+    }
+
+    fn placed(project: &Project, clip: ClipId) -> Vec<(u64, u64, u8)> {
+        let Some(clip) = project.clip(clip) else {
+            panic!("the clip is gone");
+        };
+        let mut out: Vec<(u64, u64, u8)> = placed_notes(project, clip)
+            .map(|placed| (placed.on_tick, placed.off_tick, placed.pitch))
+            .collect();
+        out.sort_unstable();
+        out
+    }
+
+    /// ⛔ **A clip trimmed from the left plays what it SHOWS.** The companion
+    /// export subtracted the trim with `saturating_sub` after adding the note,
+    /// so a note the trim had cut away landed BEFORE the clip — in a MIDI file a
+    /// collaborator opens, a part that starts early.
+    #[test]
+    fn a_left_trimmed_clip_places_only_what_it_shows() {
+        let (mut project, clip) = midi(
+            &[(0, 480, 60), (960, 480, 62), (1_920, 480, 64)],
+            3_840,
+            3_840,
+        );
+        let trim = ops::trim_clip(&project, clip, 4_800, 2_880, 960);
+        commit(&mut project, trim);
+        assert_eq!(
+            placed(&project, clip),
+            vec![(4_800, 5_280, 62), (5_760, 6_240, 64)],
+            "the trimmed-away note is back, or the kept ones moved"
+        );
+    }
+
+    /// ⛔ **Transposed by the placement, and a note pushed off the keyboard is
+    /// dropped rather than wrapped** — a wrapped 130 is a bass note where a
+    /// cymbal was.
+    #[test]
+    fn a_transposed_clip_moves_its_pitches_and_drops_what_falls_off_the_keyboard() {
+        let (mut project, clip) = midi(&[(0, 480, 60), (960, 480, 125)], 0, 3_840);
+        commit(&mut project, ops::transpose_clip(clip, 5));
+        assert_eq!(placed(&project, clip), vec![(0, 480, 65)]);
+    }
+
+    /// ⛔ **A muted clip places nothing** — it is silent on the timeline, so
+    /// every reader that asks what sounds must hear nothing.
+    #[test]
+    fn a_muted_clip_places_nothing() {
+        let (mut project, clip) = midi(&[(0, 480, 60)], 0, 3_840);
+        commit(&mut project, ops::set_clip_muted(clip, true));
+        assert!(
+            placed(&project, clip).is_empty(),
+            "a muted clip still sounds"
+        );
+    }
+
+    /// ⛔ **A note stops where its clip does, and one past the end is not
+    /// there at all.**
+    #[test]
+    fn a_note_past_the_clip_end_is_cut_or_dropped() {
+        let (project, clip) = midi(&[(0, 480, 60), (960, 960, 62), (1_920, 480, 64)], 0, 1_440);
+        assert_eq!(
+            placed(&project, clip),
+            vec![(0, 480, 60), (960, 1_440, 62)],
+            "a note ran past its clip, or one after it was placed"
+        );
+    }
+
+    /// An audio track with one clip of a 192 000-frame, 48 kHz source.
+    fn audio() -> (Project, ClipId, TrackId) {
+        let mut project = Project::new(AuthorId::nil(), "Window", 0);
+        let track = Track::new(TrackKind::Audio, "Vox");
+        let track_id = track.id;
+        commit(&mut project, ops::add_track(track));
+        let source = AudioSource {
+            id: AudioSourceId::new(),
+            name: "take".to_owned(),
+            path: None,
+            embedded: false,
+            channels: 1,
+            sample_rate: 48_000,
+            frames: 192_000,
+            peaks_chunk: None,
+            sha256: [0; 32],
+            need: None,
+            recorded: false,
+        };
+        commit(
+            &mut project,
+            ops::import_audio(source, track_id, 1_920, 3_840, "take"),
+        );
+        let clip = project.clips_on(track_id)[0].id;
+        (project, clip, track_id)
+    }
+
+    /// ⛔⛔ **CR4 — A TRIM LONGER THAN THE CLIP'S DISTANCE FROM BAR ONE IS
+    /// STILL A TRIM.** `saturating_sub` measured the skipped material from tick
+    /// zero instead of from where it really began, so a clip trimmed by more
+    /// than its own start silently replayed the part the producer cut.
+    #[test]
+    fn a_trim_longer_than_the_clips_start_still_skips_all_of_it() {
+        let (mut project, clip, _) = audio();
+        // At tick 480, trimmed by 960 ticks — half a second at 120 BPM.
+        let trim = ops::trim_clip(&project, clip, 480, 1_920, 960);
+        commit(&mut project, trim);
+        let Some(held) = project.clip(clip) else {
+            panic!("the clip is gone");
+        };
+        assert_eq!(
+            source_start_of(&project, held, 48_000),
+            24_000,
+            "the trim was measured from tick zero"
+        );
+    }
+
+    /// ⛔⛔ **CR4 — A REPITCHED CLIP SKIPS ITS TRIM AT ITS OWN RATE.** An
+    /// octave up reads two source frames per output frame, so trimming half a
+    /// second of the timeline skips a whole second of the file.
+    #[test]
+    fn a_repitched_clip_skips_its_trim_at_its_own_rate() {
+        let (mut project, clip, _) = audio();
+        let marks = vec![
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 0,
+                tick: 1_920,
+            },
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 96_000,
+                tick: 3_840,
+            },
+        ];
+        for change in [
+            ops::AudioClipEdit::Stretch(StretchMode::Repitch),
+            ops::AudioClipEdit::WarpMarkers(marks),
+        ] {
+            let Some(gesture) = ops::edit_audio_clip(&project, clip, change) else {
+                panic!("the edit was refused");
+            };
+            commit(&mut project, gesture);
+        }
+        // Trim half a second off the front.
+        let trim = ops::trim_clip(&project, clip, 2_880, 2_880, 960);
+        commit(&mut project, trim);
+        let Some(held) = project.clip(clip) else {
+            panic!("the clip is gone");
+        };
+        assert!((repitch_rate(&project, held, 48_000) - 2.0).abs() < 1e-9);
+        assert_eq!(
+            source_start_of(&project, held, 48_000),
+            48_000,
+            "the trim was skipped at 1:1 on a clip playing at 2:1"
+        );
+    }
 }

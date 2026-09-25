@@ -7,7 +7,7 @@
  * has an *Apply* button, because a settings dialog with one is a settings
  * dialog that can be wrong about what is in effect.
  *
- * ⛔ **It opens and closes with the cut** (§ F-22), like every other modal.
+ * ⛔ **It opens and closes with the cut** (§ F-22).
  *
  * ⚠ **Focus is trapped and returned.** A modal a keyboard user can tab out of
  * is a modal they cannot get back into, and one that drops focus on close
@@ -30,7 +30,7 @@ import { CreditsSection } from './CreditsSection';
 import { GeneralSection } from './GeneralSection';
 import { LanguageSection } from './LanguageSection';
 import { CollaborationSection } from './CollaborationSection';
-import { PendingSection } from './PendingSection';
+import { MidiSection } from './MidiSection';
 import { PluginsSection } from './PluginsSection';
 import { ExportSection } from './ExportSection';
 import { RecordingSection } from './RecordingSection';
@@ -40,10 +40,11 @@ import { UpdatesSection } from './UpdatesSection';
 /**
  * The sections, in `prd.md` § 8.8's order.
  *
- * ⚠ **Five of them have no subsystem yet and say so.** The alternative was
- * drawing controls for an audio device Wavelyne cannot open — a settings panel
- * whose knobs change nothing is worse than an empty one, because the empty one
- * is at least honest about it. Each names what has to exist first.
+ * ⛔ **Every one of them has a panel now.** MIDI was the last with no subsystem
+ * behind it, and said so through a `PendingSection` rather than drawing a port
+ * picker for a device Wavelyne could not open. TASK-034 gave it one, so the
+ * pending path went with it — a component with nothing to render is the
+ * mechanism-with-no-caller this project keeps finding.
  */
 interface SectionEntry {
   // ⛔ The store's union, not `string`. A page added here without a name in
@@ -54,13 +55,12 @@ interface SectionEntry {
   /**
    * What to draw for it.
    *
-   * ⛔ **Absent means there is no subsystem behind it yet**, and
-   * `PendingSection` says so. Carrying it in the table rather than in a ladder
-   * of `section === 'x' &&` beside the table means a section cannot be listed
-   * in the tab strip and forgotten in the panel — which drew a blank body under
-   * a selected tab, with nothing to fail.
+   * ⛔ **Required.** Carrying it in the table rather than in a ladder of
+   * `section === 'x' &&` beside the table means a section cannot be listed in
+   * the tab strip and forgotten in the panel — which drew a blank body under a
+   * selected tab, with nothing to fail.
    */
-  readonly Panel?: () => React.JSX.Element;
+  readonly Panel: () => React.JSX.Element;
 }
 
 const SECTIONS = [
@@ -71,7 +71,9 @@ const SECTIONS = [
   // ⛔ **The thirteenth section — TASK-097B.** ⚠ It was a tab with no panel,
   // which drew an empty body, and `device::enumerate` had no caller anywhere.
   { id: 'audio', labelKey: 'settings.audio', Panel: AudioSection },
-  { id: 'midi', labelKey: 'settings.midi' },
+  // ⛔⛔ **The hardware MIDI input — TASK-034.** ⚠ It said "nothing to set
+  // here yet" because nothing in the product opened a port.
+  { id: 'midi', labelKey: 'settings.midi', Panel: MidiSection },
   // ⛔ Where a scan looks — TASK-070A. The devices themselves live in the
   // File Explorer's Plugins tab; this section is only the folders.
   { id: 'plugins', labelKey: 'settings.plugins', Panel: PluginsSection },
@@ -115,7 +117,7 @@ export function Settings() {
   // comes from state this component owns, so it cannot normally miss — but a
   // blank body under a lit tab is the one failure that looks like a hang.
   const active = SECTIONS.find((entry) => entry.id === section) ?? SECTIONS[0];
-  const Panel: (() => React.JSX.Element) | undefined = 'Panel' in active ? active.Panel : undefined;
+  const Panel = active.Panel;
   const { ref: dialog, onKeyDown } = useModalKeys<HTMLDivElement>(open, onClose);
 
   const cut = useCut(open);
@@ -190,7 +192,7 @@ export function Settings() {
           data-testid={`settings-panel-${section}`}
           className="wavelyne-settings-panel"
         >
-          {Panel === undefined ? <PendingSection section={t(active.labelKey)} /> : <Panel />}
+          <Panel />
         </div>
       </div>
     </div>

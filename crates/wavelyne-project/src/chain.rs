@@ -221,17 +221,22 @@ pub fn droppable_positions(chain: &DeviceChain, domain: Domain) -> Vec<usize> {
 /// # Errors
 /// [`Refusal`], naming which rule was broken.
 pub fn inserted(chain: &DeviceChain, device: Device, index: usize) -> Result<DeviceChain, Refusal> {
+    check_insertion(chain, device.domain, index)?;
+    let mut next = chain.clone();
+    next.devices.insert(index, device);
+    Ok(next)
+}
+
+/// Whether a device of `domain` may be inserted at `index`: the length bound
+/// first, then § 2.4a's ordering. ⚠ The one check [`inserted`] and
+/// [`add_device`] both make.
+fn check_insertion(chain: &DeviceChain, domain: Domain, index: usize) -> Result<(), Refusal> {
     if chain.devices.len() >= MAX_CHAIN_LENGTH {
         return Err(Refusal::ChainTooLong {
             limit: MAX_CHAIN_LENGTH,
         });
     }
-    if let Some(refusal) = refusal_at(chain, device.domain, index) {
-        return Err(refusal);
-    }
-    let mut next = chain.clone();
-    next.devices.insert(index, device);
-    Ok(next)
+    refusal_at(chain, domain, index).map_or(Ok(()), Err)
 }
 
 /// A chain with the device at `id` taken out, and the device itself.
@@ -251,21 +256,27 @@ pub fn removed(chain: &DeviceChain, id: DeviceId) -> Option<(DeviceChain, Device
 /// # Errors
 /// [`Refusal::NoSuchDevice`], or whichever § 2.4a rule the move would break.
 pub fn moved(chain: &DeviceChain, id: DeviceId, to: usize) -> Result<DeviceChain, Refusal> {
+    let mut next = chain.clone();
+    move_within(&mut next, id, to)?;
+    Ok(next)
+}
+
+/// [`moved`], in place. ⚠ A refusal leaves `chain` without the device — every
+/// caller edits a copy and throws it away on an error.
+fn move_within(chain: &mut DeviceChain, id: DeviceId, to: usize) -> Result<(), Refusal> {
     let from = chain
         .devices
         .iter()
         .position(|device| device.id == id)
         .ok_or(Refusal::NoSuchDevice)?;
-    let mut without = chain.clone();
-    let device = without.devices.remove(from);
+    let device = chain.devices.remove(from);
     // ⚠ The target gap shifts when the device is taken out from before it.
     let target = if to > from { to - 1 } else { to };
-    if let Some(refusal) = refusal_at(&without, device.domain, target) {
+    if let Some(refusal) = refusal_at(chain, device.domain, target) {
         return Err(refusal);
     }
-    let mut next = without;
-    next.devices.insert(target, device);
-    Ok(next)
+    chain.devices.insert(target, device);
+    Ok(())
 }
 
 /// A chain with one device switched on or off.
@@ -303,38 +314,14 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
     Some(next)
 }
 
-/// The chain with one of a device's controls moved.
-///
-/// ⚠ `None` if the device is not in this chain, or if `index` is past what any
-/// device could have — [`MAX_DEVICE_PARAMS`], which is a bound against a file
-/// claiming a device with four billion controls, not a product limit.
-#[must_use]
-pub fn with_param(
-    chain: &DeviceChain,
-    id: DeviceId,
-    index: usize,
-    value: f64,
-) -> Option<DeviceChain> {
-    if index >= MAX_DEVICE_PARAMS {
-        return None;
-    }
-    let position = chain.devices.iter().position(|device| device.id == id)?;
-    let mut next = chain.clone();
-    let params = &mut next.devices[position].params;
-    if params.len() <= index {
-        params.resize(index + 1, 0.0);
-    }
-    params[index] = value;
-    Some(next)
-}
-
 /// ⛔ **The most controls one device may have.**
 ///
 /// ⛔ **A bound against untrusted input, NOT a product limit** — the same
 /// distinction [`MAX_CHAIN_LENGTH`] draws. A `.wavelyne` file is untrusted (§ 2.7)
-/// and `with_param` grows the list to fit the index it is given, so without
-/// this an operation naming control four billion is an allocation of thirty-two
-/// gigabytes. ⚠ The widest panel in the roster has twenty controls.
+/// and a whole-device list arrives in one piece (`set_params`, a whole track), so
+/// without this an operation carrying four billion controls is an allocation of
+/// thirty-two gigabytes. ⚠ A single-control write no longer grows the list at
+/// all — CRAPP5. ⚠ The widest panel in the roster has twenty controls.
 pub const MAX_DEVICE_PARAMS: usize = 256;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -366,14 +353,14 @@ pub fn add_device(track: &Track, device: Device, index: usize) -> Result<Gesture
     // which is two undo steps for one decision.
     if device.domain == Domain::Instrument {
         if let Some(at) = track.chain.instrument_index() {
-            let mut devices = track.chain.devices.clone();
-            devices[at] = device;
-            return Ok(with_chain(track, DeviceChain { devices }));
+            return Ok(edit_chain(track, |chain| chain.devices[at] = device));
         }
     }
 
-    let chain = inserted(&track.chain, device, index)?;
-    Ok(with_chain(track, chain))
+    check_insertion(&track.chain, device.domain, index)?;
+    Ok(edit_chain(track, |chain| {
+        chain.devices.insert(index, device)
+    }))
 }
 
 /// ⛔ **Whether this domain belongs on this kind of track at all.**
@@ -414,8 +401,14 @@ pub fn fits_track_kind(kind: TrackKind, domain: Domain) -> bool {
 /// ⛔ **Take a device out — one undo step, and it comes back with its state.**
 #[must_use]
 pub fn remove_device(track: &Track, id: DeviceId) -> Option<Gesture> {
-    let (chain, _device) = removed(&track.chain, id)?;
-    Some(with_chain(track, chain))
+    let index = track
+        .chain
+        .devices
+        .iter()
+        .position(|device| device.id == id)?;
+    Some(edit_chain(track, |chain| {
+        chain.devices.remove(index);
+    }))
 }
 
 /// Move a device to another position in the chain.
@@ -423,14 +416,15 @@ pub fn remove_device(track: &Track, id: DeviceId) -> Option<Gesture> {
 /// # Errors
 /// [`Refusal`], so the drop target can say why.
 pub fn move_device(track: &Track, id: DeviceId, to: usize) -> Result<Gesture, Refusal> {
-    let chain = moved(&track.chain, id, to)?;
-    Ok(with_chain(track, chain))
+    let mut next = track.clone();
+    move_within(&mut next.chain, id, to)?;
+    Ok(replace_track(next))
 }
 
 /// Bypass a device, or take it out of bypass.
 #[must_use]
 pub fn set_enabled(track: &Track, id: DeviceId, enabled: bool) -> Option<Gesture> {
-    Some(with_chain(track, with_enabled(&track.chain, id, enabled)?))
+    edit_device(track, id, |device| device.enabled = enabled)
 }
 
 /// Store a plugin's opaque state back into the project.
@@ -448,12 +442,15 @@ pub fn set_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<Gesture>
 /// this file — the scalars a producer *drags* are deliberately a short list,
 /// and a device's controls are compound.
 ///
-/// ⚠ **The list is grown to fit rather than refused.** A device whose
-/// parameters were never written — one added before Phase 7, or one whose file
-/// omitted them — has an empty `params`, and moving control 5 has to work
-/// rather than being ignored. The gap is filled with the caller's own value
-/// only at `index`; everything below it stays zero, which the device then
-/// clamps to its own default.
+/// ⛔⛔ **A control past the device's list is refused, NOT grown to fit** —
+/// CRAPP5's root, RC review of 2026-09-24. ▶ This said the list was grown with
+/// zeros *"which the device then clamps to its own default"* — and zero IS a
+/// value to a device: a factory instrument saved with an empty list became a
+/// different instrument (Engine 0) the first time any knob past it turned, and
+/// undo put back only that knob. ⚠ The model cannot know a device's defaults,
+/// so a short list is completed WHOLE, once, by whoever does —
+/// `wavelyne_app::panel::set_param`, through [`set_param_completing`] — and
+/// `Project::apply` refuses the single-control write this used to build.
 #[must_use]
 pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Option<Gesture> {
     // ⛔⛔ **ONE NUMBER, NOT A WHOLE TRACK** — owner report, 2026-09-06:
@@ -474,7 +471,13 @@ pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Optio
     if index >= MAX_DEVICE_PARAMS {
         return None;
     }
-    if !track.chain.devices.iter().any(|device| device.id == id) {
+    // ⛔ CRAPP5: the device, and a control it already has.
+    if !track
+        .chain
+        .devices
+        .iter()
+        .any(|device| device.id == id && index < device.params.len())
+    {
         return None;
     }
     Some((
@@ -487,6 +490,65 @@ pub fn set_param(track: &Track, id: DeviceId, index: usize, value: f64) -> Optio
             },
             Value::Real(value),
         )],
+    ))
+}
+
+/// ⛔⛔ **ONE KNOB ON A DEVICE WHOSE LIST WAS NEVER WRITTEN — completed, as
+/// the same gesture, on that device and nothing else.** Review of 2026-09-25
+/// (R3, item 3).
+///
+/// ▶ A device saved before its controls were written has a short list, and
+/// [`set_param`] refuses a control past it (CRAPP5). The app used to complete
+/// the list with [`set_params`] — a whole-TRACK write — so the first knob drag
+/// was two undo steps, the first to a value nobody chose, and in a room the
+/// whole-track snapshot overwrote a peer's concurrent rename or device edit.
+///
+/// ⛔ **Two edits, one operation:** [`Target::DeviceParams`] takes the list
+/// from what it was to `full` with the saved controls kept, then
+/// [`Target::DeviceParam`] turns the knob. ⚠ Every later frame of the drag is
+/// the plain [`set_param`] and COALESCES into this one
+/// (`OperationLog::append_coalescing`), so one press of undo puts the device
+/// back exactly as it was saved. `full` is what a freshly built device holds —
+/// the caller knows the defaults and the model does not.
+///
+/// ⚠ `None` when the device is not in the chain, when its list is not short
+/// of `full`, or when the control or the list is past the bound.
+#[must_use]
+pub fn set_param_completing(
+    track: &Track,
+    id: DeviceId,
+    full: Vec<f64>,
+    index: usize,
+    value: f64,
+) -> Option<Gesture> {
+    if index >= full.len() || full.len() > MAX_DEVICE_PARAMS {
+        return None;
+    }
+    let held = track.chain.devices.iter().find(|device| device.id == id)?;
+    if held.params.len() >= full.len() {
+        return None;
+    }
+    let mut completed = full;
+    completed[..held.params.len()].copy_from_slice(&held.params);
+    Some((
+        OpKind::EditDeviceParam,
+        vec![
+            crate::ops::edit(
+                Target::DeviceParams {
+                    track: track.id,
+                    device: id,
+                },
+                Value::Params(completed),
+            ),
+            crate::ops::edit(
+                Target::DeviceParam {
+                    track: track.id,
+                    device: id,
+                    index: u32::try_from(index).ok()?,
+                },
+                Value::Real(value),
+            ),
+        ],
     ))
 }
 
@@ -508,14 +570,7 @@ pub fn set_params(track: &Track, id: DeviceId, values: Vec<f64>) -> Option<Gestu
     if values.len() > MAX_DEVICE_PARAMS {
         return None;
     }
-    let position = track
-        .chain
-        .devices
-        .iter()
-        .position(|device| device.id == id)?;
-    let mut chain = track.chain.clone();
-    chain.devices[position].params = values;
-    Some(with_chain(track, chain))
+    edit_device(track, id, |device| device.params = values)
 }
 
 /// ⛔ **Put a whole saved chain on a track** — TASK-084A, recalling a preset.
@@ -548,7 +603,7 @@ pub fn replace_chain(track: &Track, chain: DeviceChain) -> Result<Gesture, Refus
 /// Store a plugin's reported latency back into the project.
 #[must_use]
 pub fn set_latency(track: &Track, id: DeviceId, samples: u32) -> Option<Gesture> {
-    Some(with_chain(track, with_latency(&track.chain, id, samples)?))
+    edit_device(track, id, |device| device.latency_samples = samples)
 }
 
 /// The gesture that replaces a track's chain.
@@ -556,6 +611,30 @@ fn with_chain(track: &Track, chain: DeviceChain) -> Gesture {
     let mut next = track.clone();
     next.chain = chain;
     replace_track(next)
+}
+
+/// ⛔ **The gesture that edits a track's chain IN PLACE, on one copy of the
+/// track.**
+///
+/// ▶ Building the new chain first and then a track around it copied the chain
+/// twice — once edited, and once more inside the track clone whose chain it
+/// then replaced, device state and all — so switching one device's bypass paid
+/// for two copies of every plugin blob on the strip. Cloning the track and
+/// editing its own chain is one.
+fn edit_chain(track: &Track, edit: impl FnOnce(&mut DeviceChain)) -> Gesture {
+    let mut next = track.clone();
+    edit(&mut next.chain);
+    replace_track(next)
+}
+
+/// [`edit_chain`] for one device, or `None` when it is not in this chain.
+fn edit_device(track: &Track, id: DeviceId, edit: impl FnOnce(&mut Device)) -> Option<Gesture> {
+    let index = track
+        .chain
+        .devices
+        .iter()
+        .position(|device| device.id == id)?;
+    Some(edit_chain(track, |chain| edit(&mut chain.devices[index])))
 }
 
 #[cfg(test)]
@@ -670,7 +749,7 @@ mod tests {
 
     #[test]
     fn a_recipe_naming_more_controls_than_any_device_has_is_refused() {
-        // ⚠ The same bound `with_param` keeps, for the same reason: a pasted
+        // ⚠ The same bound `set_param` keeps, for the same reason: a pasted
         // line is a second source of a number an attacker chose.
         let mut track = Track::new(TrackKind::Audio, "Vocal");
         let only = device(Domain::Audio, "eq");

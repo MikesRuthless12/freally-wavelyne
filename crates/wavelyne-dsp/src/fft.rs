@@ -64,14 +64,20 @@ pub fn transform(data: &mut [Complex]) {
     }
 
     // Butterflies.
+    //
+    // ⚠ **One twiddle per (stage, offset), not one per butterfly.** The twiddle
+    // depends on the offset alone, so the offset is the outer loop and every
+    // group of the stage reuses it — the same `from_angle` of the same angle,
+    // so the same bits, `length / span` times fewer `sin`/`cos`. The butterflies
+    // of one stage touch disjoint pairs, so their order does not matter.
     let mut span = 2;
     while span <= length {
         #[allow(clippy::cast_precision_loss)]
         let step = -core::f64::consts::TAU / span as f64;
-        for start in (0..length).step_by(span) {
-            for offset in 0..span / 2 {
-                #[allow(clippy::cast_precision_loss)]
-                let twiddle = Complex::from_angle(step * offset as f64);
+        for offset in 0..span / 2 {
+            #[allow(clippy::cast_precision_loss)]
+            let twiddle = Complex::from_angle(step * offset as f64);
+            for start in (0..length).step_by(span) {
                 let low = data[start + offset];
                 let high = data[start + offset + span / 2] * twiddle;
                 data[start + offset] = low + high;
@@ -272,11 +278,6 @@ impl Analyser {
         self.window_power = self.window_table.iter().map(|w| w * w).sum();
     }
 
-    /// Change how fast it moves.
-    pub fn set_ballistics(&mut self, ballistics: Ballistics) {
-        self.ballistics = ballistics;
-    }
-
     /// ⛔ **The factor that turns main-lobe power into amplitude.**
     ///
     /// A sinusoid of amplitude `A` through a window `w` puts `A²·N·Σw²/4` into
@@ -299,12 +300,6 @@ impl Analyser {
         #[allow(clippy::cast_precision_loss)]
         let denominator = self.size as f64;
         numerator / denominator
-    }
-
-    /// How many bins the display has.
-    #[must_use]
-    pub fn bin_count(&self) -> usize {
-        self.bins_db.len()
     }
 
     /// The smoothed spectrum, in dBFS.
@@ -338,45 +333,6 @@ impl Analyser {
     #[must_use]
     pub fn bins_power(&self) -> &[f64] {
         &self.power
-    }
-
-    /// ⛔ **The spectrum on the DRAWN axis**, in dBFS, `AXIS_POINTS` long.
-    ///
-    /// ▶ **Resampled here rather than in the front end.** The bins are linear in
-    /// frequency and the display is logarithmic; a panel that did the conversion
-    /// itself would be the second opinion, and the first thing to disagree would
-    /// be where 1 kHz is. ⚠ `peaks` chooses the hold trace over the
-    /// instantaneous one — both are drawn, and both come through here.
-    pub fn trace_db(&self, peaks: bool, out: &mut [f64]) {
-        let source = if peaks { &self.peaks_db } else { &self.bins_db };
-        for (index, slot) in out.iter_mut().enumerate().take(AXIS_POINTS) {
-            *slot = Self::sample_at(source, axis_hz(index), self.sample_rate, self.size);
-        }
-    }
-
-    /// ⛔ **One frequency's level, interpolated between the two nearest bins.**
-    ///
-    /// ⚠ **Linear in DECIBELS**, not in magnitude. Interpolating magnitudes and
-    /// converting afterwards pulls every point toward its louder neighbour,
-    /// which reads as a display that will not go quiet — and at the bottom of a
-    /// log axis, where one pixel spans several bins, it is most of the picture.
-    fn sample_at(bins: &[f64], hz: f64, sample_rate: f64, size: usize) -> f64 {
-        if bins.is_empty() || sample_rate <= 0.0 {
-            return crate::level::SILENCE_DB;
-        }
-        #[allow(clippy::cast_precision_loss)]
-        let position = hz / sample_rate * size as f64;
-        if position <= 0.0 {
-            return bins[0];
-        }
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let low = position.floor() as usize;
-        if low + 1 >= bins.len() {
-            return *bins.last().unwrap_or(&crate::level::SILENCE_DB);
-        }
-        #[allow(clippy::cast_precision_loss)]
-        let across = position - low as f64;
-        bins[low] + (bins[low + 1] - bins[low]) * across
     }
 
     /// Forget everything.

@@ -37,7 +37,7 @@ use crate::device::OpenError;
 use crate::graph::RenderPlan;
 use crate::graph::MAX_BLOCK_FRAMES;
 use crate::meter::Meters;
-use crate::record::{should_write, Arm, SampleRing};
+use crate::record::{Arm, SampleRing};
 use crate::schedule::AudioSide;
 use crate::transport::{CountIn, State, Timing, Transport};
 
@@ -52,6 +52,23 @@ const REQUEST_RECORD: u8 = 3;
 
 /// `u64::MAX` means "no locate has been asked for".
 const NO_LOCATE: u64 = u64::MAX;
+
+/// ⛔ **A locate the UI has asked for**, or [`NO_LOCATE`].
+///
+/// ▶ R1: a plain `AtomicU64` field under `#[derive(Default)]` started at ZERO
+/// — a locate to bar 1, pending before anybody asked for one — so the first
+/// block of every `Controls` threw the transport back to zero. At launch the
+/// playhead is there anyway; a transport positioned before its first block (the
+/// record tests' "record from bar 3") was silently recorded from bar 1 instead.
+/// ⚠ Its own type so the default is the sentinel.
+#[derive(Debug)]
+struct PendingLocate(AtomicU64);
+
+impl Default for PendingLocate {
+    fn default() -> Self {
+        Self(AtomicU64::new(NO_LOCATE))
+    }
+}
 
 /// The atomics the two threads talk through.
 ///
@@ -70,11 +87,11 @@ pub struct Controls {
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
-    locate: AtomicU64,
+    locate: PendingLocate,
     /// ⛔ Where the playhead **actually is**, published by the callback.
     position: AtomicU64,
-    /// What the transport is actually doing, as a [`State`] discriminant.
-    state: AtomicU8,
+    /// What the transport is actually doing, as [`State::code`].
+    state: AtomicU32,
     /// ⛔ **Where the take being written began**, in subticks, published by
     /// the callback.
     ///
@@ -141,9 +158,136 @@ pub struct Controls {
     /// to the start of the session for a frame: a readout that lies, which is
     /// the one thing this path exists to prevent.
     seconds: AtomicU64,
+    /// ⛔⛔ **HOW MANY TIMES THE PLAYHEAD HAS JUMPED** — CRAPP8, published by
+    /// the callback.
+    ///
+    /// ▶ The playback worker learnt of a locate only by the published position
+    /// drifting more than half a second from its own cursor, so a locate by less
+    /// than that never re-read the rings: the audio played on from where it had
+    /// been, early or late against the notes, and clicked. ⚠ **A counter, not a
+    /// flag**, so a reader that misses two jumps between passes still sees that
+    /// something happened, and nobody has to clear it.
+    ///
+    /// ⛔ **A loop wrapping is NOT a jump.** The worker reads across the wrap
+    /// itself — see `live_loop` — and a seek there would throw away exactly the
+    /// audio that makes the loop seamless.
+    jumps: AtomicU64,
+    /// ⚠ **The callback's own note that `apply` moved the playhead this block**,
+    /// read and cleared by `publish` in the same block. ⛔ Never read by another
+    /// thread: the count above is bumped only AFTER the position is published,
+    /// so a reader that sees the new count is guaranteed the new position.
+    jumped: AtomicBool,
+    /// ⛔ **The loop the transport is actually wrapping at**, in ticks — the
+    /// start, published by the callback. ⚠ Meaningful only when `loop_end` is
+    /// above it; `0, 0` is "no loop".
+    loop_start: AtomicU64,
+    /// The loop's end, in ticks. ⚠ Zero is "no loop".
+    loop_end: AtomicU64,
+    /// ⛔⛔ **HOW MANY TIMES THE TRANSPORT HAS WRAPPED A LOOP** —
+    /// `Transport::laps`, published by the callback. R1 (review item 1): the
+    /// pass the worker stamps the notes it pushes with.
+    laps: AtomicU64,
+    /// ⛔⛔ **A SEQUENCE LOCK OVER THE WHOLE CALLBACK** — CRPA11.
+    ///
+    /// ▶ Odd while a block is being rendered, even between blocks. A worker
+    /// that has to know WHICH samples of a ring belong to the playhead it just
+    /// read — see `player::PlayRing::seek_from` — reads both inside
+    /// [`Controls::observe`], which retries until no block ran in between.
+    /// ⚠ Without it the two reads can straddle a block and the seek lands a
+    /// whole block early or late.
+    epoch: AtomicU64,
 }
 
+/// ⛔ **One consistent reading of what the transport published**, taken by
+/// [`Controls::observe`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Observed {
+    /// Where the playhead is, in subticks.
+    pub position: u64,
+    /// How many times it has jumped — see [`Controls::jumps`].
+    pub jumps: u64,
+    /// The loop the transport is wrapping at, in ticks, or `None`.
+    pub looping: Option<(u64, u64)>,
+    /// Whether the transport is rolling.
+    pub rolling: bool,
+    /// ⛔ Which pass of the loop the position is in — see [`Controls::laps`].
+    pub laps: u64,
+}
+
+/// ⚠ How many times [`Controls::observe`] tries for a clean reading before it
+/// settles for the last one. A block is hundreds of microseconds, so two
+/// collisions in a row is already rare; a bound keeps a worker off a spin.
+const OBSERVE_TRIES: usize = 64;
+
 impl Controls {
+    /// ⛔ **How many times the playhead has jumped** — a locate, a count-in's
+    /// step back, Stop going home. ⚠ Never a loop wrap. See `jumps`.
+    #[must_use]
+    pub fn jumps(&self) -> u64 {
+        self.jumps.load(Ordering::Acquire)
+    }
+
+    /// ⛔ **How many times the transport has wrapped a loop** — R1 (review
+    /// item 1). See `Transport::laps`.
+    #[must_use]
+    pub fn laps(&self) -> u64 {
+        self.laps.load(Ordering::Acquire)
+    }
+
+    /// ⛔ **The loop the transport is actually wrapping at**, in ticks, or
+    /// `None` — published by the callback from `Transport::active_loop`, so a
+    /// count-in (which never loops) and a switched-off brace both read as none.
+    #[must_use]
+    pub fn live_loop(&self) -> Option<(u64, u64)> {
+        let start = self.loop_start.load(Ordering::Acquire);
+        let end = self.loop_end.load(Ordering::Acquire);
+        (end > start).then_some((start, end))
+    }
+
+    /// ⛔⛔ **ONE CONSISTENT READING OF THE TRANSPORT, plus whatever `also`
+    /// reads beside it** — CRPA11.
+    ///
+    /// ▶ The playback worker has to know which samples of each ring belong to
+    /// the playhead it reads (`PlayRing::seek_from`). Read separately, the two
+    /// can straddle a block — the callback pops between them — and a seek lands
+    /// a block early or late. ⚠ This retries until no block ran while it read:
+    /// `epoch` is odd for the whole of a callback.
+    ///
+    /// ⛔ **Off the audio thread only.** It may spin for a callback's length.
+    pub fn observe<T>(&self, mut also: impl FnMut() -> T) -> (Observed, T) {
+        let mut tries = 0;
+        loop {
+            tries += 1;
+            let before = self.epoch.load(Ordering::Acquire);
+            if !before.is_multiple_of(2) && tries < OBSERVE_TRIES {
+                std::thread::yield_now();
+                continue;
+            }
+            let seen = Observed {
+                position: self.position(),
+                jumps: self.jumps(),
+                looping: self.live_loop(),
+                rolling: self.state().is_rolling(),
+                laps: self.laps(),
+            };
+            let extra = also();
+            // ⚠ The reads above must not drift past this check.
+            std::sync::atomic::fence(Ordering::Acquire);
+            let after = self.epoch.load(Ordering::Relaxed);
+            if (before == after && before.is_multiple_of(2)) || tries >= OBSERVE_TRIES {
+                return (seen, extra);
+            }
+        }
+    }
+
+    /// ⛔ **The callback has begun a block.** The audio thread, first thing.
+    fn begin_block(&self) {
+        self.epoch.fetch_add(1, Ordering::Relaxed);
+        // ⚠ Everything this block writes is ordered after the odd epoch, so a
+        // reader that sees any of it also sees that a block was running.
+        std::sync::atomic::fence(Ordering::Release);
+    }
+
     /// Asks the transport to play.
     pub fn play(&self) {
         self.request.store(REQUEST_PLAY, Ordering::Release);
@@ -206,6 +350,7 @@ impl Controls {
         // very last subtick of a 292-million-year timeline is not a thing anyone
         // does, and an error return here would be an error nobody handles.
         self.locate
+            .0
             .store(subticks.min(NO_LOCATE - 1), Ordering::Release);
     }
 
@@ -227,12 +372,7 @@ impl Controls {
     /// What the transport is actually doing.
     #[must_use]
     pub fn state(&self) -> State {
-        match self.state.load(Ordering::Acquire) {
-            1 => State::Playing,
-            2 => State::Recording,
-            3 => State::CountingIn,
-            _ => State::Stopped,
-        }
+        State::from_code(self.state.load(Ordering::Acquire))
     }
 
     /// How many device gaps have been reported.
@@ -290,7 +430,23 @@ impl Controls {
         // ⚠ That is one ordinary button — "record from the selection start"
         // posts both inside one block gap — and the producer got no count-in
         // and a take that began writing immediately.
-        let target = self.locate.swap(NO_LOCATE, Ordering::AcqRel);
+        // ⛔ **Where the playhead was before any request moved it** — CRAPP8.
+        // A locate, a record's count-in step back and Stop going home are all
+        // jumps, and the worker must hear of every one; asking "did the position
+        // change here" is the one test that catches all three.
+        //
+        // ⛔⛔ **AND A TRANSPORT THAT IS NOT WHERE THE LAST BLOCK LEFT IT WAS
+        // REPLACED** — R1 (review item 2a). ▶ A device reopen builds a new
+        // `Transport` at zero behind these same controls; nothing located it,
+        // so no jump was published, and the playback worker — which re-reads
+        // its rings only on a jump since CRAPP8 — played on from bar 40 with the
+        // playhead at bar 1. ⚠ Between two blocks of one stream the two are
+        // always equal: `publish` wrote this position from this transport.
+        if transport.position() != self.position.load(Ordering::Relaxed) {
+            self.jumped.store(true, Ordering::Relaxed);
+        }
+        let before = transport.position();
+        let target = self.locate.0.swap(NO_LOCATE, Ordering::AcqRel);
         if target != NO_LOCATE {
             transport.locate(target);
         }
@@ -315,6 +471,11 @@ impl Controls {
         if self.device_stop.swap(false, Ordering::AcqRel) {
             transport.stop();
         }
+        // ⚠ Noted, not published: the count goes up in `publish`, AFTER the
+        // position it describes. See `Controls::jumps`.
+        if transport.position() != before {
+            self.jumped.store(true, Ordering::Relaxed);
+        }
     }
 
     /// Publishes what actually happened. ⛔ The audio thread.
@@ -322,13 +483,8 @@ impl Controls {
         self.position.store(transport.position(), Ordering::Release);
         self.record_from
             .store(transport.record_from(), Ordering::Release);
-        let state = match transport.state() {
-            State::Stopped => 0,
-            State::Playing => 1,
-            State::Recording => 2,
-            State::CountingIn => 3,
-        };
-        self.state.store(state, Ordering::Release);
+        self.state
+            .store(transport.state().code(), Ordering::Release);
         // ⚠ Zero unless the transport is counting in — see
         // `Transport::count_in_seconds_left`.
         self.count_in_left.store(
@@ -341,6 +497,23 @@ impl Controls {
             .tempo()
             .seconds_at(transport.position() / crate::transport::SUBTICKS_PER_TICK);
         self.seconds.store(seconds.to_bits(), Ordering::Release);
+        // ⛔⛔ **THE LOOP THE TRANSPORT IS WRAPPING AT** — CRPA11, so the worker
+        // reads across the wrap instead of discovering it afterwards.
+        let (start, end) = transport
+            .active_loop()
+            .map_or((0, 0), |region| (region.start, region.end));
+        self.loop_start.store(start, Ordering::Release);
+        self.loop_end.store(end, Ordering::Release);
+        // ⚠ Before the jump count, like the position, so a reader that sees a
+        // jump sees the pass that goes with it.
+        self.laps.store(transport.laps(), Ordering::Release);
+        // ⛔ **The jump count goes up AFTER the position it describes.** A
+        // reader that sees the new count is then guaranteed the new position.
+        if self.jumped.swap(false, Ordering::Relaxed) {
+            self.jumps.fetch_add(1, Ordering::Release);
+        }
+        // ⚠ The block is over: the epoch is even again. See `observe`.
+        self.epoch.fetch_add(1, Ordering::Release);
     }
 }
 
@@ -414,6 +587,8 @@ pub fn render_block(
         output_channels,
     } = block;
 
+    // ⛔ **Before anything this block writes** — see `Controls::observe`.
+    controls.begin_block();
     controls.apply(transport);
     audio.take_pending();
 
@@ -433,6 +608,16 @@ pub fn render_block(
             // the new maps arrived in, and `schedule` retires that box to the
             // scheduler. Assigning would drop two `Vec`s inside the callback.
             transport.swap_timing(arrived);
+            // ⛔⛔ **A NEW TEMPO MAP IS A JUMP** — R1 (review item 2b). ▶ It
+            // leaves the playhead's SUBTICK where it was and moves its FRAME:
+            // 120 → 125 BPM at 100 s is four seconds of audio. The worker
+            // re-reads its rings only on a jump, so the audio stayed seconds off
+            // the notes until the next locate. ⚠ `arrived` now holds the map
+            // the transport was running; comparing reads, and allocates nothing.
+            // A loop brace or a metre arriving alone is not a jump.
+            if arrived.tempo != *transport.tempo() {
+                controls.jumped.store(true, Ordering::Relaxed);
+            }
         }
     }
 
@@ -453,12 +638,11 @@ pub fn render_block(
     // a second opinion about whether a session is playing.
     if let Some(plan) = audio.current() {
         plan.set_rolling(transport.state().is_rolling());
-        // ⛔⛔ **AND WHETHER IT IS WRITING** — TASK-089, and it is a separate
-        // question from rolling. A producer auditions with the transport rolling
-        // far more often than they record; capturing then would fill the note
-        // ring with notes belonging to no take. ⚠ Set beside `set_rolling`, from
-        // the same `transport.state()`, so the two cannot drift.
-        plan.set_writing(transport.state().is_writing());
+        // ⛔⛔ **AND WHETHER IT IS WRITING** — TASK-089, a separate question from
+        // rolling — is set PER SPAN below, beside `set_span` (CRPA10): a
+        // count-in hands over partway through a block, and a flag taken here,
+        // before `advance`, kept the MIDI take off for the rest of that block
+        // while the audio tap wrote the whole of it.
         // ⛔⛔ **AND THE LOOP AND THE METER**, because a hosted plugin is handed
         // both every block and was being handed constants. ⚠ Set here, beside
         // the other two, from the same `transport` — there is exactly one place
@@ -494,7 +678,23 @@ pub fn render_block(
     // callback is what pushes it in. See `Controls::metronome`.
     transport.set_metronome(controls.metronome());
 
+    // ⛔⛔ **WHAT THE TAKE NEEDS TO KNOW FROM BEFORE THE BLOCK MOVES** — CRPA10.
+    //
+    // ▶ The record decision was made once per block, AFTER `advance`, from the
+    // state and position the block ENDED on. A count-in hands over the instant
+    // the playhead reaches the record point — which is partway through a
+    // block — and the whole handover block went into the take, count-in and
+    // all. So the take is written from the state the block STARTED in, plus
+    // the one change `advance` can make inside it: the handover, at
+    // `record_from`. ⚠ A parked pre-roll leads its block with a span that does
+    // not move; it is count-in, never take.
+    let state_before = transport.state();
+    let parked_first = state_before == State::CountingIn && transport.pre_roll() > 0;
     let timeline = transport.advance(frames);
+    let handover = state_before == State::CountingIn && transport.state().is_writing();
+    let writing = state_before.is_writing() || handover;
+    let not_before = if handover { transport.record_from() } else { 0 };
+    let span_writes = |at: usize| writing && (at != 0 || !parked_first);
     // ⛔ **Where each span sits on the timeline, in subticks** — TASK-058.
     //
     // ⛔ **Per SPAN, not per block.** A loop wrapping mid-block produces two
@@ -520,6 +720,9 @@ pub fn render_block(
                 span.start_subtick,
                 ends.get(at).copied().unwrap_or(span.start_subtick),
             );
+            // ⛔ R1 (review item 1): which pass of the loop this span is in, so
+            // the note rings drain only its own events. See `Span::lap`.
+            plan.set_lap(span.lap);
             // ⛔⛔ **TICKS. `bpm_at` AND `seconds_at` BOTH TAKE TICKS.**
             //
             // ⛔ `set_tempo` was handed `span.start_subtick` raw — **65 536× too
@@ -542,6 +745,13 @@ pub fn render_block(
             // jumped" defect this whole thread exists to remove, reintroduced by
             // setting it at the wrong granularity.
             plan.set_seconds(transport.tempo().seconds_at(tick));
+            // ⛔⛔ **AND WHETHER IT IS WRITING, PER SPAN** — TASK-089 and CRPA10.
+            // A producer auditions with the transport rolling far more often
+            // than they record; capturing then would fill the note ring with
+            // notes belonging to no take. ⚠ From the same answer the audio tap
+            // below uses, so the MIDI take and the audio take cannot disagree
+            // about which spans are the take.
+            plan.set_writing(span_writes(at));
         }
         let start = span.start_frame * output_channels as usize;
         let end = start + span.frames * output_channels as usize;
@@ -576,27 +786,37 @@ pub fn render_block(
     // the mix would capture the monitoring path — the thing a producer is
     // hearing, including everything else in the session — rather than the
     // performance. It is the difference between tracking a vocal and bouncing.
+    //
+    // ⛔⛔ **PER SPAN AND PER FRAME** — CRPA10. `record::writable` answers which
+    // frames of each span are the take: from the count-in's handover frame,
+    // from the punch-in frame, and up to the punch-out frame — where the old
+    // per-block rule wrote the handover and punch-in blocks whole and dropped
+    // the punch-out block whole. ⚠ The rate is the one `advance` moved the
+    // span by, asked of the same map at the same tick.
     if let Some(tap) = record {
-        let position = transport.position();
-        if should_write(tap.arm, transport.state().is_writing(), position) {
-            let lane = tap.arm.input();
-            let channels = input_channels as usize;
-            if channels > 0 && lane < channels {
-                // ⚠ Pushed frame by frame rather than as a slice, because the
-                // device buffer is interleaved and the take is one channel. A
-                // de-interleaving temporary would be an allocation, on the audio
-                // thread, once per block.
-                for frame in 0..frames {
-                    let at = frame * channels + lane;
-                    if at < input.len() {
-                        // ⛔ One sample at a time is the price of not
-                        // allocating. `push` counts anything that does not fit,
-                        // so a stalled writer thread is a reported dropout
-                        // rather than a silently shorter take.
-                        tap.ring.push(&input[at..=at]);
-                    }
-                }
+        let lane = tap.arm.input();
+        let channels = usize::from(input_channels);
+        for (at, span) in timeline.spans().iter().enumerate() {
+            if !span_writes(at) {
+                continue;
             }
+            let rate = transport.tempo().subticks_per_sample(
+                span.start_subtick / crate::transport::SUBTICKS_PER_TICK,
+                transport.sample_rate(),
+            );
+            let keep =
+                crate::record::writable(tap.arm, span.start_subtick, rate, span.frames, not_before);
+            // ⚠ One lane of the interleaved input, pushed without a
+            // de-interleaving temporary — that would be an allocation on the
+            // audio thread. `push_lane` counts anything that does not fit, so
+            // a stalled writer thread is a reported dropout rather than a
+            // silently shorter take.
+            tap.ring.push_lane(
+                input,
+                channels,
+                lane,
+                span.start_frame + keep.start..span.start_frame + keep.end,
+            );
         }
     }
 
@@ -879,7 +1099,8 @@ impl Engine {
         // working application — it simply cannot monitor or record. Making the
         // whole engine conditional on an input device would mean a laptop with
         // its microphone switched off could not play back a project.
-        let (input_stream, input_channels, input_ring) = Self::open_input(&host);
+        // ⛔ **At the OUTPUT's rate** — CRPA9; see `open_input`.
+        let (input_stream, input_channels, input_ring) = Self::open_input(&host, sample_rate);
 
         // ⚠ Allocated **now**, before the stream opens, and reused for the life
         // of the callback. Draining into it is allocation-free; allocating it in
@@ -940,6 +1161,12 @@ impl Engine {
             // ⛔ **This is the audio thread.** Everything it touches was
             // allocated before the stream opened.
             //
+            // ⛔⛔ **FLUSH-TO-ZERO FOR THE WHOLE BLOCK** — CRD20. A filter
+            // left ringing on silence after a track stops sinks into the
+            // subnormal floats, where every multiply is microcode; set at
+            // entry, restored when the block returns. See `crate::denormal`.
+            let _flush = crate::denormal::Guard::new();
+            //
             // ⚠ The input is drained to match *this* block’s length. The
             // two streams are not in step, so taking whatever happens to
             // be in the ring would hand the graph a different number of
@@ -951,12 +1178,31 @@ impl Engine {
                 (output.len() / usize::from(channels)) * usize::from(input_channels)
             };
             let wanted = wanted.min(input_scratch.len());
-            let taken = ring_for_callback.drain(&mut input_scratch[..wanted]);
+            // ⛔⛔ **SETTLED WHENEVER THE TRANSPORT IS NOT WRITING** — CRPA9.
+            // The backlog the input built up before the output started, or
+            // across a device reopen, or by running on a faster clock, is
+            // thrown away here, so every take opens at the same latency. ⚠
+            // Never while writing: inside a take a skip is a click. The state
+            // is the one the previous block published, which is the one this
+            // block starts from.
+            let settle = !for_callback.state().is_writing();
+            let taken = ring_for_callback.drain_live(
+                &mut input_scratch[..wanted],
+                usize::from(input_channels),
+                settle,
+            );
             // ⚠ A short read is silence for the rest of the block rather
             // than stale samples from the last one — which would be an
             // audible repeat at every underrun.
             for slot in &mut input_scratch[taken..wanted] {
                 *slot = 0.0;
+            }
+            // ⛔⛔ **AND A SHORT READ WHILE WRITING IS A GAP IN THE TAKE, AND IT
+            // IS COUNTED** — R1 (review item 12). ▶ It was zero-filled and
+            // counted nowhere, so a take could carry clicks its own report said
+            // it did not have. ⚠ In frames of the take's one lane.
+            if !settle && taken < wanted && arm_for_callback.armed() {
+                take_for_callback.note_lost((wanted - taken) / usize::from(input_channels.max(1)));
             }
 
             render_block(
@@ -1134,7 +1380,10 @@ impl Engine {
     /// permission, an unsupported format. Each of them means "this machine
     /// cannot record", which is a banner (TASK-035) and not a reason to refuse
     /// to open the output.
-    fn open_input(host: &cpal::Host) -> (Option<cpal::Stream>, u16, Arc<SampleRing>) {
+    fn open_input(
+        host: &cpal::Host,
+        output_rate: u32,
+    ) -> (Option<cpal::Stream>, u16, Arc<SampleRing>) {
         // ⚠ Half a second of eight channels at 48 kHz. Large enough that the
         // two unsynchronised callbacks never starve each other, small enough
         // that the latency it can hide is bounded.
@@ -1143,36 +1392,70 @@ impl Engine {
         let Some(device) = host.default_input_device() else {
             return (None, 0, ring);
         };
-        let Ok(config) = device.default_input_config() else {
+        let Ok(default) = device.default_input_config() else {
             return (None, 0, ring);
         };
-        let channels = config.channels();
-        let for_callback = Arc::clone(&ring);
 
-        let stream = device.build_input_stream(
-            &config.config(),
-            move |input: &[f32], _: &cpal::InputCallbackInfo| {
-                // ⛔ **This is the input thread — also an audio thread.** One
-                // push, no allocation. An overrun here is counted by the ring
-                // and surfaces as a gap in the take rather than as a stall.
-                for_callback.push(input);
-            },
-            |_error| {
-                // ⚠ Counted by the ring's own `dropped`, not logged: this
-                // callback runs on the audio thread and `eprintln!` is I/O.
-            },
-            None,
-        );
+        // ⛔⛔ **AT THE OUTPUT'S RATE** — CRPA9.
+        //
+        // ▶ The input opened at its own default rate and nothing compared it
+        // with the output's. The output callback drains one input frame per
+        // output frame, so a 44.1 kHz microphone under a 48 kHz output under-ran
+        // every block — about 8 % of every take was zeros — and the other way
+        // round the ring overflowed. ⛔ The output's rate is opened when the
+        // device offers it; otherwise `record::InputFeed` converts in the input
+        // callback, which on WASAPI shared mode is the usual case — a shared
+        // endpoint offers only its mix format's rate. See `InputFeed` for why
+        // converting beats refusing.
+        let offered: Vec<cpal::SupportedStreamConfigRange> = device
+            .supported_input_configs()
+            .map(Iterator::collect)
+            .unwrap_or_default();
+        let chosen = crate::record::pick_input_config(default.clone(), &offered, output_rate);
 
-        match stream {
-            Ok(stream) => {
-                if stream.play().is_ok() {
-                    (Some(stream), channels, ring)
-                } else {
-                    (None, 0, ring)
-                }
+        let open = |config: &cpal::SupportedStreamConfig| -> Option<(cpal::Stream, u16)> {
+            let channels = config.channels();
+            // ⚠ Built here, off the audio thread: the converter allocates its
+            // filter and its scratch once, and never again.
+            let mut feed =
+                crate::record::InputFeed::new(config.sample_rate().0, output_rate, channels);
+            let for_callback = Arc::clone(&ring);
+            let stream = device
+                .build_input_stream(
+                    &config.config(),
+                    move |input: &[f32], _: &cpal::InputCallbackInfo| {
+                        // ⛔ **This is the input thread — also an audio
+                        // thread.** No allocation; an overrun is counted by
+                        // the ring and surfaces as a gap in the take rather
+                        // than as a stall. ⛔ Flushing, like the output's
+                        // callback — the converter's filter runs here.
+                        let _flush = crate::denormal::Guard::new();
+                        feed.push(input, &for_callback);
+                    },
+                    |_error| {
+                        // ⚠ Counted by the ring's own `dropped`, not logged:
+                        // this callback runs on the audio thread and
+                        // `eprintln!` is I/O.
+                    },
+                    None,
+                )
+                .ok()?;
+            stream.play().ok()?;
+            Some((stream, channels))
+        };
+
+        // ⚠ A rate the device listed and then would not open falls back to its
+        // own default, converted — the stream that worked before this existed.
+        let opened = open(&chosen).or_else(|| {
+            if chosen.sample_rate() == default.sample_rate() {
+                None
+            } else {
+                open(&default)
             }
-            Err(_) => (None, 0, ring),
+        });
+        match opened {
+            Some((stream, channels)) => (Some(stream), channels, ring),
+            None => (None, 0, ring),
         }
     }
 }
@@ -1505,6 +1788,205 @@ mod tests {
         assert_eq!(harness.controls.state(), State::Stopped);
         let output = block(&mut harness, 64);
         assert!((output[0] - 0.5).abs() < 1e-6);
+    }
+
+    /// ⛔⛔ **CRAPP8 — A LOCATE IS PUBLISHED AS A JUMP, AND A LOOP WRAP IS NOT.**
+    ///
+    /// ▶ The worker only noticed a locate when the playhead drifted half a
+    /// second from its own cursor. ⚠ A counter the callback bumps AFTER the
+    /// position it describes is published is what lets it notice every one.
+    #[test]
+    fn a_locate_is_published_as_a_jump_and_a_loop_wrap_is_not() {
+        let mut harness = harness();
+        harness.controls.play();
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.jumps(), 0, "rolling is not a jump");
+
+        let target = SUBTICKS_PER_QUARTER * 8;
+        harness.controls.locate(target);
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.jumps(), 1, "the locate was not published");
+        assert!(harness.controls.position() >= target);
+
+        // ⛔ A wrap is the transport doing what it was told, not a jump.
+        harness.transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: 4,
+            enabled: true,
+        }));
+        harness.controls.locate(0);
+        block(&mut harness, 64);
+        let after_locate = harness.controls.jumps();
+        assert_eq!(after_locate, 2);
+        for _ in 0..8 {
+            block(&mut harness, 256);
+        }
+        assert_eq!(
+            harness.controls.jumps(),
+            after_locate,
+            "a loop wrap was published as a jump — the worker would throw away the seamless audio"
+        );
+    }
+
+    /// ⛔⛔ **CRPA11 — THE LOOP THE TRANSPORT IS ACTUALLY WRAPPING AT IS
+    /// PUBLISHED**, so the worker can read across the wrap rather than guess.
+    #[test]
+    fn the_live_loop_is_published_and_a_count_in_hides_it() {
+        let mut harness = harness();
+        assert_eq!(harness.controls.live_loop(), None);
+        harness.transport.set_loop(Some(LoopRegion {
+            start: 960,
+            end: 3_840,
+            enabled: true,
+        }));
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.live_loop(), Some((960, 3_840)));
+
+        harness.transport.set_loop(Some(LoopRegion {
+            start: 960,
+            end: 3_840,
+            enabled: false,
+        }));
+        block(&mut harness, 64);
+        assert_eq!(
+            harness.controls.live_loop(),
+            None,
+            "a switched-off loop is still published"
+        );
+    }
+
+    /// ⛔⛔ **R1 (review item 3) — A TAKE IS NOT LOOPING, AND THE WORKER IS
+    /// TOLD SO.** Owner's decision: loop off while recording.
+    #[test]
+    fn recording_hides_the_live_loop() {
+        let mut harness = harness();
+        harness.transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: 4,
+            enabled: true,
+        }));
+        harness.controls.play();
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.live_loop(), Some((0, 4)));
+        harness.controls.record();
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.state(), State::Recording);
+        assert_eq!(
+            harness.controls.live_loop(),
+            None,
+            "⛔ a take was published as looping"
+        );
+    }
+
+    /// ⛔⛔ **R1 (review item 2a) — A DEVICE THAT REOPENS IS A JUMP.**
+    ///
+    /// ▶ A reopen builds a new `Transport` at zero behind the SAME controls.
+    /// Nothing located it, so no jump was published — and the playback worker,
+    /// which since CRAPP8 re-reads its rings only on a jump, played on from bar
+    /// 40 while the playhead said bar 1.
+    #[test]
+    fn a_new_transport_behind_the_same_controls_is_a_jump() {
+        let mut harness = harness();
+        harness.controls.play();
+        for _ in 0..8 {
+            block(&mut harness, 256);
+        }
+        assert!(harness.controls.position() > 0, "the fixture never moved");
+        let before = harness.controls.jumps();
+
+        // The device came back: a fresh transport, at zero, stopped.
+        harness.transport = Transport::new(48_000);
+        block(&mut harness, 256);
+        assert_eq!(harness.controls.position(), 0);
+        assert_eq!(
+            harness.controls.jumps(),
+            before + 1,
+            "⛔ the playhead went back to zero and no jump was published"
+        );
+        block(&mut harness, 256);
+        assert_eq!(harness.controls.jumps(), before + 1, "a quiet block jumped");
+    }
+
+    /// ⛔⛔ **R1 (review item 2b) — A TEMPO EDIT WHILE ROLLING IS A JUMP; A
+    /// LOOP EDIT IS NOT.**
+    ///
+    /// ▶ A new tempo map leaves the playhead's SUBTICK where it was and moves
+    /// its FRAME — 120 → 125 BPM at 100 s is four seconds of audio. The worker
+    /// re-reads only on a jump, so the audio stayed seconds off the notes until
+    /// the next locate.
+    #[test]
+    fn a_tempo_edit_is_a_jump_and_a_loop_edit_is_not() {
+        let mut harness = harness();
+        harness.controls.play();
+        for _ in 0..4 {
+            block(&mut harness, 256);
+        }
+        let before = harness.controls.jumps();
+        harness._timing.publish(Box::new(Timing {
+            tempo: crate::transport::TempoMap::new(125.0),
+            ..Timing::default()
+        }));
+        block(&mut harness, 256);
+        assert_eq!(
+            harness.controls.jumps(),
+            before + 1,
+            "⛔ the tempo changed under a rolling playhead and no jump was published"
+        );
+
+        // The same tempo with a loop brace: nothing moved the playhead's frame.
+        harness._timing.collect();
+        harness._timing.publish(Box::new(Timing {
+            tempo: crate::transport::TempoMap::new(125.0),
+            loop_region: Some(LoopRegion {
+                start: 0,
+                end: 1_000_000,
+                enabled: true,
+            }),
+            ..Timing::default()
+        }));
+        block(&mut harness, 256);
+        assert_eq!(
+            harness.controls.jumps(),
+            before + 1,
+            "a loop edit was published as a jump"
+        );
+    }
+
+    /// ⛔⛔ **THE PROJECT'S LOOP REACHES THE TRANSPORT THROUGH THE TIMING
+    /// HANDOVER** — the door `retime` uses, driven through the real callback.
+    #[test]
+    fn the_projects_loop_reaches_the_transport_through_the_callback() {
+        let mut harness = harness();
+        harness._timing.publish(Box::new(Timing {
+            loop_region: Some(LoopRegion {
+                start: 0,
+                end: 4,
+                enabled: true,
+            }),
+            ..Timing::default()
+        }));
+        harness.controls.play();
+        for _ in 0..4 {
+            block(&mut harness, 256);
+        }
+        assert_eq!(harness.controls.live_loop(), Some((0, 4)));
+        assert!(
+            harness.controls.position() < 4 * crate::transport::SUBTICKS_PER_TICK,
+            "the transport played through the project's loop"
+        );
+    }
+
+    /// ⚠ **`observe` answers the published moment and whatever it was asked to
+    /// read beside it** — the closure runs inside the same reading.
+    #[test]
+    fn observe_reads_the_published_moment() {
+        let mut harness = harness();
+        harness.controls.play();
+        block(&mut harness, 64);
+        let (seen, extra) = harness.controls.observe(|| 7_u8);
+        assert_eq!(extra, 7);
+        assert_eq!(seen.position, harness.controls.position());
+        assert!(seen.rolling);
     }
 
     #[test]

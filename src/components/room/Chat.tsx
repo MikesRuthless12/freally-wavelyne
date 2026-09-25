@@ -49,7 +49,7 @@ export function Chat({
   const { t } = useTranslation();
   const lines = useRoom((state) => state.chat);
   const [draft, setDraft] = useState('');
-  const foot = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLLIElement>(null);
 
   // ⚠ **Scrolled on new lines only.** A log that scrolled on every render would
   // fight a producer who had scrolled up to read something.
@@ -103,7 +103,14 @@ export function Chat({
             </li>
           );
         })}
-        <div ref={foot} />
+        {/*
+          ⛔ **An `<li>`, because a `<ul>` holds only items.** It was a bare
+          `<div>` — invalid DOM, and a screen reader counted an extra, empty
+          line. ⚠ Still INSIDE the list: the list is the scroll container, and a
+          sentinel outside it could not bring its last line into view.
+          `aria-hidden` keeps it out of the count.
+        */}
+        <li ref={foot} aria-hidden="true" className="wavelyne-chat-foot" />
       </ul>
 
       <div className="wavelyne-chat-entry">

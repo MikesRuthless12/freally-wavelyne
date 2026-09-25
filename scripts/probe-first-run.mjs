@@ -23,19 +23,16 @@
  * — it is never overwritten and never removed.
  *
  * ⚠ **It does not wait for the transport.** `driveShippedApp` waits for
- * `transport-play`, which on a genuine first run is behind the EULA. This drives
- * the window itself.
+ * `transport-play` by default, which on a genuine first run is behind the EULA
+ * — so this passes `readySelector: null` and waits for the window itself.
  *
  * Run: `node scripts/probe-first-run.mjs`
  */
 
-import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { chromium } from '@playwright/test';
-
-import { shippedExe, waitForDebugger } from './lib/shipped-app.mjs';
+import { driveShippedApp } from './lib/shipped-app.mjs';
 
 const PORT = 9227;
 const PROFILE = join(process.env.APPDATA ?? '', 'Freally Wavelyne');
@@ -70,65 +67,45 @@ function main() {
 }
 
 async function run() {
-  const exe = shippedExe();
-  const child = spawn(exe, [`--remote-debugging-port=${PORT}`], {
-    stdio: 'ignore',
-    detached: false,
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
-  });
-
-  let browser;
   try {
-    await waitForDebugger(PORT);
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-    const context = browser.contexts()[0];
-    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-    await page.waitForLoadState('domcontentloaded');
-    // ⚠ Long enough for the splash to hand over and the window to settle.
-    await page.waitForTimeout(9000);
+    const { page, kill } = await driveShippedApp(PORT, { readySelector: null });
+    try {
+      // ⚠ Long enough for the splash to hand over and the window to settle.
+      await page.waitForTimeout(9000);
 
-    const seen = await page.evaluate(async () => {
-      const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
-      return {
-        maximized: invoke ? await invoke('window_is_maximized', {}) : null,
-        inner: `${globalThis.innerWidth}x${globalThis.innerHeight}`,
-        screen: `${globalThis.screen.availWidth}x${globalThis.screen.availHeight}`,
-        eula: document.querySelector('[data-testid="eula"]') !== null,
-        // ⚠ Whatever modal is up, by whatever name it uses.
-        dialog: document.querySelector('[role="dialog"]') !== null,
-        body: document.body.innerText.slice(0, 120).replace(/\s+/g, ' '),
-      };
-    });
+      const seen = await page.evaluate(async () => {
+        const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
+        return {
+          maximized: invoke ? await invoke('window_is_maximized', {}) : null,
+          inner: `${globalThis.innerWidth}x${globalThis.innerHeight}`,
+          screen: `${globalThis.screen.availWidth}x${globalThis.screen.availHeight}`,
+          eula: document.querySelector('[data-testid="eula"]') !== null,
+          // ⚠ Whatever modal is up, by whatever name it uses.
+          dialog: document.querySelector('[role="dialog"]') !== null,
+          body: document.body.innerText.slice(0, 120).replace(/\s+/g, ' '),
+        };
+      });
 
-    console.log('\n  == THE FIRST RUN EVER ==');
-    line('EULA on screen', seen.eula || seen.dialog);
-    line('reports maximized', seen.maximized);
-    line('webview', seen.inner);
-    line('screen available', seen.screen);
-    const [w, h] = seen.inner.split('x').map(Number);
-    const [sw, sh] = seen.screen.split('x').map(Number);
-    line('share of the screen', `${Math.round(((w * h) / (sw * sh)) * 100)}%`);
-    line('what it says', seen.body);
+      console.log('\n  == THE FIRST RUN EVER ==');
+      line('EULA on screen', seen.eula || seen.dialog);
+      line('reports maximized', seen.maximized);
+      line('webview', seen.inner);
+      line('screen available', seen.screen);
+      const [w, h] = seen.inner.split('x').map(Number);
+      const [sw, sh] = seen.screen.split('x').map(Number);
+      line('share of the screen', `${Math.round(((w * h) / (sw * sh)) * 100)}%`);
+      line('what it says', seen.body);
 
-    console.log('\n  READ IT LIKE THIS:');
-    console.log('    - "reports maximized true" and a share near 100% is the fix.');
-    console.log('    - anything near 34% is the defect the owner reported.');
+      console.log('\n  READ IT LIKE THIS:');
+      console.log('    - "reports maximized true" and a share near 100% is the fix.');
+      console.log('    - anything near 34% is the defect the owner reported.');
+    } finally {
+      kill();
+    }
   } finally {
-    try {
-      browser?.close();
-    } catch {
-      /* closing a browser that already went is not a failure */
-    }
-    try {
-      child.kill();
-      execFileSync('taskkill', ['/F', '/T', '/PID', String(child.pid)], { stdio: 'ignore' });
-    } catch {
-      /* it was already gone */
-    }
-    // ⚠ The app writes its preferences on the way out; give it the moment.
+    // ⚠ The app writes its preferences on the way out; give it the moment —
+    // after a launch that never attached, too, which `driveShippedApp` has
+    // already killed. The profile is removed straight after this.
     await new Promise((resolve) => setTimeout(resolve, 2500));
   }
 }

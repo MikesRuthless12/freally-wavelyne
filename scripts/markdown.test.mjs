@@ -110,6 +110,49 @@ describe('the markdown renderer', () => {
     expect(renderMarkdown('## Building — from source')).toMatch(/<h2 id="building-from-source">/);
   });
 
+  /**
+   * ⛔⛔ **EVERY ID ON THE PAGE IS UNIQUE — REVIEW, 2026-09-24 (CRH7).**
+   *
+   * ▶ `slug()` never de-duplicated, and a changelog repeats its section names
+   * by design: the published `docs/changelog.html` carried `id="fixed"` four
+   * times, `id="changed"` four times, `removed` and `added` twice each. A link
+   * to the second *Fixed* lands on the first, and `search-index.js` — built from
+   * these ids — sent three of every four *Fixed* results to the wrong release.
+   */
+  const CHANGELOG = [
+    '## [Unreleased]',
+    '### Fixed',
+    'a',
+    '### Changed',
+    'b',
+    '## [0.1.0] — 2026-08-25',
+    '### Fixed',
+    'c',
+    '### Changed',
+    'd',
+  ].join('\n');
+
+  it('⛔⛔ never gives two headings the same id', () => {
+    const ids = [...renderMarkdown(CHANGELOG).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length, 'the fixture rendered no headings').toBe(6);
+    expect(new Set(ids).size, `duplicate ids: ${ids.join(', ')}`).toBe(ids.length);
+  });
+
+  it('⛔ names a sub-heading after the release it belongs to', () => {
+    // ⚠ Prefixed with the parent h2 always, not only on a collision: an id that
+    // changed when a newer release was added above it would break every link
+    // to it the day the next version ships.
+    const out = renderMarkdown(CHANGELOG);
+    expect(out).toContain('<h3 id="unreleased-fixed">');
+    expect(out).toContain('<h3 id="0-1-0-2026-08-25-fixed">');
+  });
+
+  it('⛔ still separates two identical headings inside one section', () => {
+    const out = renderMarkdown('## A\n### Fixed\nx\n### Fixed\ny');
+    expect(out).toContain('<h3 id="a-fixed">');
+    expect(out).toContain('<h3 id="a-fixed-2">');
+  });
+
   it('⛔ escapeHtml takes four, and the fourth is what makes the fifth unneeded', () => {
     // ⛔ `&` must be replaced before the others or `<` becomes `&amp;lt;`.
     // ⚠ **The apostrophe is deliberately NOT escaped**, and that is only safe

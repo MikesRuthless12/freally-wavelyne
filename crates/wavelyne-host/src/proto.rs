@@ -46,7 +46,7 @@ use std::io::{self, Read, Write};
 use serde::{Deserialize, Serialize};
 
 use crate::device::{
-    Activation, BusLayout, DeviceDescriptor, DeviceError, Event, ParamId, ParamInfo, PluginFormat,
+    Activation, BusLayout, DeviceDescriptor, Event, ParamId, ParamInfo, PluginFormat,
     TransportInfo, MAX_BLOCK_EVENTS, MAX_STATE_BYTES,
 };
 
@@ -83,6 +83,20 @@ pub enum FrameKind {
     ProcessRequest = 3,
     /// A [`ProcessResponse`], as packed binary. Sandbox to host.
     ProcessResponse = 4,
+    /// ⛔⛔ **"TAKE THIS STATE" — THE RAW BYTES, AND NOTHING ELSE.** Host to
+    /// sandbox; the sandbox answers it like any [`ControlRequest`].
+    ///
+    /// ▶ H1, review item 2. A state used to cross inside the JSON of
+    /// [`ControlRequest::LoadState`] as an array of numbers — about 3.6
+    /// characters a byte — so a state past ~19 MB was larger than
+    /// [`MAX_FRAME_BYTES`] once encoded, and `write_frame` refused it. On the host
+    /// that ended the writer thread and closed the sandbox's stdin; in the
+    /// sandbox it ended the loop. ⚠ Raw, a state up to [`MAX_STATE_BYTES`] always
+    /// fits, which is what the frame limit was sized for in the first place.
+    StateRequest = 5,
+    /// ⛔ **"HERE IS MY STATE" — THE RAW BYTES.** Sandbox to host, the answer
+    /// to [`ControlRequest::SaveState`]. See [`Self::StateRequest`].
+    StateResponse = 6,
 }
 
 impl FrameKind {
@@ -94,6 +108,8 @@ impl FrameKind {
             2 => Some(Self::ControlResponse),
             3 => Some(Self::ProcessRequest),
             4 => Some(Self::ProcessResponse),
+            5 => Some(Self::StateRequest),
+            6 => Some(Self::StateResponse),
             _ => None,
         }
     }
@@ -255,13 +271,18 @@ pub enum ControlRequest {
         /// The value to format.
         normalized: f64,
     },
-    /// Ask for the plugin's opaque state.
+    /// Ask for the plugin's opaque state. ⚠ Answered with a
+    /// [`FrameKind::StateResponse`], never with JSON.
     SaveState,
     /// Give the plugin a state it wrote earlier.
+    ///
+    /// ⛔⛔ **NEVER JSON — IT CROSSES AS A [`FrameKind::StateRequest`]** of raw
+    /// bytes (H1, review item 2). ⚠ `serde(skip)`, so a serialiser handed one
+    /// refuses it rather than writing the 3.6-characters-a-byte array that killed
+    /// a big sampler's sandbox. [`encode_request`] is the one way to send it.
+    #[serde(skip)]
     LoadState {
-        /// The blob, base64-free: JSON numbers, because a state is rare and
-        /// small enough that the encoding does not matter and a second
-        /// dependency would.
+        /// The blob.
         state: Vec<u8>,
     },
     /// Ask for a different channel layout.
@@ -306,9 +327,25 @@ pub enum ControlResponse {
         text: Option<String>,
     },
     /// The plugin's opaque state.
+    ///
+    /// ⛔ **Never JSON — it crosses as a [`FrameKind::StateResponse`]** of raw
+    /// bytes. See [`ControlRequest::LoadState`]; [`encode_response`] is the one
+    /// way to send it.
+    #[serde(skip)]
     State {
         /// The blob.
         state: Vec<u8>,
+    },
+    /// ⛔⛔ **THE PLUGIN'S STATE IS LARGER THAN [`MAX_STATE_BYTES`], AND THE
+    /// SANDBOX SAYS SO RATHER THAN DYING** — H1, review item 2.
+    ///
+    /// ▶ An answer that could not be framed used to end the sandbox's loop, so
+    /// a Save killed the producer's plugin. ⚠ A refusal with the number in it is
+    /// what the host turns into [`crate::device::DeviceError::StateTooLarge`]; the
+    /// plugin keeps running and the project keeps the state it already holds.
+    StateTooLarge {
+        /// How big the plugin's state was, in bytes.
+        got: u64,
     },
     /// ⛔ Something went wrong, and it names what.
     Failed {
@@ -332,20 +369,6 @@ pub enum ControlResponse {
     },
 }
 
-impl ControlResponse {
-    /// Turn a failure into the error the rest of the host speaks.
-    ///
-    /// ⚠ The message survives the crossing, because FR-042 and § 12 both
-    /// promise the device is *reported by name*.
-    #[must_use]
-    pub fn into_error(self) -> Option<DeviceError> {
-        match self {
-            Self::Failed { message } => Some(DeviceError::Crashed(message)),
-            _ => None,
-        }
-    }
-}
-
 /// Encode a control message as a frame payload.
 ///
 /// # Errors
@@ -361,6 +384,92 @@ pub fn encode_control<T: Serialize>(value: &T) -> Result<Vec<u8>, ProtoError> {
 /// [`ProtoError::Malformed`] for anything this protocol did not write.
 pub fn decode_control<T: for<'de> Deserialize<'de>>(payload: &[u8]) -> Result<T, ProtoError> {
     serde_json::from_slice(payload).map_err(|error| ProtoError::Malformed(error.to_string()))
+}
+
+/// ⛔⛔ **A REQUEST, AS THE FRAME THAT CARRIES IT — THE ONE WAY ONE IS SENT.**
+///
+/// ⚠ A state goes as a raw [`FrameKind::StateRequest`]; everything else as
+/// JSON. See [`FrameKind::StateRequest`] for the sandbox this used to kill (H1,
+/// review item 2).
+///
+/// # Errors
+/// [`ProtoError::FrameTooLarge`] for a state past [`MAX_STATE_BYTES`], before
+/// anything is written; [`ProtoError::Malformed`] if the JSON cannot be written.
+pub fn encode_request(request: ControlRequest) -> Result<(FrameKind, Vec<u8>), ProtoError> {
+    match request {
+        ControlRequest::LoadState { state } => {
+            if state.len() > MAX_STATE_BYTES {
+                return Err(ProtoError::FrameTooLarge {
+                    got: state.len(),
+                    limit: MAX_STATE_BYTES,
+                });
+            }
+            Ok((FrameKind::StateRequest, state))
+        }
+        other => Ok((FrameKind::ControlRequest, encode_control(&other)?)),
+    }
+}
+
+/// ⛔ **A request, from the frame that carried it.** ⚠ A state frame's bytes
+/// are TAKEN from `payload`, not copied — up to 64 MiB is not worth a second
+/// allocation.
+///
+/// # Errors
+/// [`ProtoError::Malformed`] for JSON this protocol did not write, and
+/// [`ProtoError::UnknownKind`] for a frame that is not a request at all.
+pub fn decode_request(
+    kind: FrameKind,
+    payload: &mut Vec<u8>,
+) -> Result<ControlRequest, ProtoError> {
+    match kind {
+        FrameKind::StateRequest => Ok(ControlRequest::LoadState {
+            state: std::mem::take(payload),
+        }),
+        FrameKind::ControlRequest => decode_control(payload),
+        other => Err(ProtoError::UnknownKind(other as u8)),
+    }
+}
+
+/// ⛔⛔ **AN ANSWER, AS THE FRAME THAT CARRIES IT — AND IT NEVER FAILS FOR
+/// SIZE.**
+///
+/// ⚠ A state goes as a raw [`FrameKind::StateResponse`]. ⛔ A state past
+/// [`MAX_STATE_BYTES`] becomes [`ControlResponse::StateTooLarge`] HERE, so the
+/// sandbox always has something it can send — an answer that could not be
+/// framed used to end its loop and kill the producer's plugin on Save.
+///
+/// # Errors
+/// [`ProtoError::Malformed`] if the JSON cannot be written.
+pub fn encode_response(response: ControlResponse) -> Result<(FrameKind, Vec<u8>), ProtoError> {
+    match response {
+        ControlResponse::State { state } if state.len() > MAX_STATE_BYTES => Ok((
+            FrameKind::ControlResponse,
+            encode_control(&ControlResponse::StateTooLarge {
+                got: state.len() as u64,
+            })?,
+        )),
+        ControlResponse::State { state } => Ok((FrameKind::StateResponse, state)),
+        other => Ok((FrameKind::ControlResponse, encode_control(&other)?)),
+    }
+}
+
+/// ⛔ **An answer, from the frame that carried it.** ⚠ A state frame's bytes
+/// are TAKEN from `payload` — see [`decode_request`].
+///
+/// # Errors
+/// [`ProtoError::Malformed`] for JSON this protocol did not write, and
+/// [`ProtoError::UnknownKind`] for a frame that is not an answer at all.
+pub fn decode_response(
+    kind: FrameKind,
+    payload: &mut Vec<u8>,
+) -> Result<ControlResponse, ProtoError> {
+    match kind {
+        FrameKind::StateResponse => Ok(ControlResponse::State {
+            state: std::mem::take(payload),
+        }),
+        FrameKind::ControlResponse => decode_control(payload),
+        other => Err(ProtoError::UnknownKind(other as u8)),
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -393,9 +502,11 @@ const TRANSPORT_BYTES: usize = 1 + 8 + 8 + 8 + 2 + 2 + 8 + 8 + 8 + 8;
 /// One block of audio and events, in either direction.
 ///
 /// ⛔ **Reused between blocks.** [`Self::decode_into`] and [`Self::encode_into`]
-/// both write into buffers the struct already owns, so a steady-state exchange
-/// allocates nothing — which matters because this runs on the thread feeding
-/// the audio thread, and a `malloc` there is a stall the audio thread pays for.
+/// both write into buffers the struct already owns, and the supervisor recycles
+/// the struct itself — the voice hands every answer back to the reader thread
+/// rather than dropping it, see `sandbox::SandboxVoice` — so a steady-state
+/// exchange allocates and frees nothing. That matters because one end of it is
+/// the audio thread, and a `malloc` or a `free` there is a stall it pays for.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AudioMessage {
     /// How many frames of each channel are valid.
@@ -1000,12 +1111,83 @@ mod tests {
         assert_eq!(decoded, response);
     }
 
+    /// ⛔⛔ **A STATE CROSSES AS ITS OWN BYTES, BOTH WAYS** — H1, review item 2.
+    ///
+    /// ▶ It crossed as a JSON array of numbers, ~3.6 characters a byte, so a
+    /// state past ~19 MB could not be framed and the sandbox died carrying it.
+    #[test]
+    fn a_state_at_the_limit_crosses_as_its_own_bytes_both_ways() {
+        let state = vec![0xC3_u8; MAX_STATE_BYTES];
+        let (kind, payload) = encode_request(ControlRequest::LoadState {
+            state: state.clone(),
+        })
+        .expect("a state at the limit is sendable");
+        assert_eq!(kind, FrameKind::StateRequest);
+        assert_eq!(payload.len(), MAX_STATE_BYTES, "the state was re-encoded");
+        let mut wire = Vec::new();
+        write_frame(&mut wire, kind, &payload).expect("a state at the limit fits a frame");
+        let mut buffer = Vec::new();
+        let read = read_frame(&mut wire.as_slice(), &mut buffer).expect("reads");
+        match decode_request(read, &mut buffer).expect("decodes") {
+            ControlRequest::LoadState { state: back } => assert!(back == state),
+            other => panic!("{other:?}"),
+        }
+
+        let (kind, payload) = encode_response(ControlResponse::State {
+            state: state.clone(),
+        })
+        .expect("encodes");
+        assert_eq!(kind, FrameKind::StateResponse);
+        assert_eq!(payload.len(), MAX_STATE_BYTES);
+        let mut payload = payload;
+        match decode_response(kind, &mut payload).expect("decodes") {
+            ControlResponse::State { state: back } => assert!(back == state),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// ⛔ **A STATE PAST THE LIMIT IS A REFUSAL THAT CAN BE SENT**, never an
+    /// answer that cannot — the sandbox always has something to say.
+    #[test]
+    fn a_state_past_the_limit_becomes_a_refusal_that_can_be_sent() {
+        let (kind, payload) = encode_response(ControlResponse::State {
+            state: vec![0; MAX_STATE_BYTES + 1],
+        })
+        .expect("a refusal always encodes");
+        assert_eq!(kind, FrameKind::ControlResponse);
+        assert_eq!(
+            decode_control::<ControlResponse>(&payload).expect("decodes"),
+            ControlResponse::StateTooLarge {
+                got: (MAX_STATE_BYTES + 1) as u64
+            }
+        );
+        assert!(matches!(
+            encode_request(ControlRequest::LoadState {
+                state: vec![0; MAX_STATE_BYTES + 1]
+            }),
+            Err(ProtoError::FrameTooLarge { .. })
+        ));
+    }
+
+    /// ⛔ **AND JSON REFUSES A STATE OUTRIGHT**, so nothing can quietly go back
+    /// to the encoding that killed the sandbox.
+    #[test]
+    fn a_state_is_never_written_as_json() {
+        assert!(encode_control(&ControlRequest::LoadState { state: vec![1] }).is_err());
+        assert!(encode_control(&ControlResponse::State { state: vec![1] }).is_err());
+    }
+
     #[test]
     fn a_failure_keeps_its_message_across_the_crossing() {
         let response = ControlResponse::Failed {
             message: "Surge XT: the bundle is for another architecture".into(),
         };
-        let error = response.into_error().expect("a failure");
-        assert!(error.to_string().contains("Surge XT"), "{error}");
+        let payload = encode_control(&response).expect("encodes");
+        match decode_control::<ControlResponse>(&payload).expect("decodes") {
+            ControlResponse::Failed { message } => {
+                assert!(message.contains("Surge XT"), "{message}");
+            }
+            other => panic!("{other:?}"),
+        }
     }
 }

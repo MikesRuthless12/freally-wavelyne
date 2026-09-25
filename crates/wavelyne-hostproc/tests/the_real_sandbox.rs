@@ -24,6 +24,8 @@ use wavelyne_host::device::{
 };
 use wavelyne_host::proto::AudioMessage;
 use wavelyne_host::sandbox::Sandbox;
+// ⚠ A dev-dependency for the unit tests' stand-in plugin; linked here too.
+use wavelyne_project as _;
 
 /// The sandbox binary this test was built alongside.
 const HOSTPROC: &str = env!("CARGO_BIN_EXE_wavelyne-hostproc");
@@ -87,6 +89,36 @@ fn silence_block(frames: usize, run: impl FnOnce(&mut ProcessBlock<'_, '_>)) -> 
 fn the_shipped_binary_answers_a_ping_over_a_real_pipe() {
     let (mut sandbox, mut child) = connect();
     sandbox.ping().expect("the real sandbox answered");
+    drop(sandbox);
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// ⛔⛔ **A STATE NEAR THE LIMIT CROSSES THE REAL PIPE, AND THE SANDBOX LIVES**
+/// — H1, review item 2.
+///
+/// ▶ The state crossed as a JSON array of numbers, about 3.6 characters a
+/// byte, so a state past ~19 MB was larger than `MAX_FRAME_BYTES` once
+/// encoded: the writer thread's `write_frame` refused it and RETURNED, which
+/// closed the child's stdin — reopening a project with a big sampler killed the
+/// sandbox that was being handed its state.
+///
+/// ⚠ Nothing is loaded here, so the honest answer is a refusal; what must not
+/// happen is the pipe dying under it.
+#[test]
+fn a_state_near_the_limit_crosses_the_real_pipe_and_the_sandbox_lives() {
+    let (mut sandbox, mut child) = connect();
+    let state = vec![0xA5_u8; wavelyne_host::device::MAX_STATE_BYTES];
+    let answered = sandbox.load_state(&state);
+    assert!(
+        matches!(answered, Err(DeviceError::StateRefused)),
+        "a state of {} bytes did not reach the sandbox: {answered:?}",
+        state.len()
+    );
+    assert!(
+        sandbox.ping().is_ok(),
+        "the sandbox died carrying a state inside the limit"
+    );
     drop(sandbox);
     let _ = child.kill();
     let _ = child.wait();

@@ -19,6 +19,9 @@ import { useTranslation } from 'react-i18next';
 
 import { dismiss, useConvert } from '../../state/convert';
 
+import { percentOf } from './layout';
+import { ProgressBar } from './ProgressBar';
+
 export function ConvertBar() {
   const { t } = useTranslation();
   const step = useConvert((state) => state.step);
@@ -27,28 +30,10 @@ export function ConvertBar() {
   const error = useConvert((state) => state.error);
 
   if (step !== null) {
-    const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
     return (
       <p className="wavelyne-convert" role="status" data-testid="convert-progress">
         <span className="wavelyne-convert-what">{t(`convert.${step}`)}</span>
-        {/*
-          ⛔ **A real `progressbar`, with its numbers on it.** A styled div is
-          invisible to a screen reader, and this is the one control in the
-          feature that says how long the wait is.
-        */}
-        <span
-          className="wavelyne-convert-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={t(`convert.${step}`)}
-        >
-          <span className="wavelyne-convert-fill" style={{ inlineSize: `${percent}%` }} />
-        </span>
-        {/* ⚠ **The number in words as well as in the bar** — Part D: never
-            colour or shape alone. */}
-        <span className="wavelyne-convert-percent">{t('convert.percent', { percent })}</span>
+        <ProgressBar percent={percentOf(progress)} label={t(`convert.${step}`)} />
       </p>
     );
   }

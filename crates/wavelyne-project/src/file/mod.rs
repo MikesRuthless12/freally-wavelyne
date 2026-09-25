@@ -44,11 +44,48 @@ pub enum FileError {
     ManifestUnreachable,
 }
 
+/// ⛔ **One chunk of a file this build opened and does not rewrite** — CRPA20.
+///
+/// ⚠ Held byte for byte: its kind may be one a newer Wavelyne invented, and
+/// this build cannot say what is inside it — only that FR-010 says it survives
+/// a save.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptChunk {
+    /// What the file said it holds.
+    pub kind: ChunkKind,
+    /// Which one of its kind.
+    pub id: u32,
+    /// Its bytes, exactly as read.
+    pub payload: Vec<u8>,
+}
+
 /// Lays a project out as the bytes of a `.wavelyne` file.
+///
+/// ⚠ With no chunk carried over — see [`to_bytes_keeping`] for a save of a file
+/// that was opened.
 #[must_use]
 pub fn to_bytes(
     project: &Project,
     unknown_keys: &serde_json::Map<String, serde_json::Value>,
+) -> Vec<u8> {
+    to_bytes_keeping(project, unknown_keys, &[])
+}
+
+/// ⛔⛔ **A SAVE THAT KEEPS WHAT IT DID NOT WRITE** — CRPA20, RC review of
+/// 2026-09-24.
+///
+/// ▶ A save wrote the manifest and nothing else, so every other chunk the file
+/// held when it was opened — one a newer Wavelyne wrote, above all — was gone
+/// after one save here, though [`ChunkKind::Unknown`] promised it would
+/// round-trip. ⚠ `kept` is [`Opened::chunks`], handed back unchanged, and it is
+/// written after the manifest in the order it was read. A kept MANIFEST is
+/// never written: the project is, and a second one would be a second answer to
+/// what the file holds.
+#[must_use]
+pub fn to_bytes_keeping(
+    project: &Project,
+    unknown_keys: &serde_json::Map<String, serde_json::Value>,
+    kept: &[KeptChunk],
 ) -> Vec<u8> {
     let mut writer = Writer::new();
     // ⚠ The manifest is written first so a reader that only wants the project —
@@ -59,6 +96,12 @@ pub fn to_bytes(
         0,
         manifest::write(project, unknown_keys),
     );
+    for chunk in kept
+        .iter()
+        .filter(|chunk| chunk.kind != ChunkKind::Manifest)
+    {
+        writer.push(chunk.kind, chunk.id, chunk.payload.clone());
+    }
     writer.finish()
 }
 
@@ -66,7 +109,33 @@ pub fn to_bytes(
 ///
 /// ⛔ **Errors, never panics, never aborts** — whatever the bytes are.
 pub fn from_bytes(bytes: &[u8]) -> Result<Opened, FileError> {
-    Ok(manifest::read(manifest_payload(bytes)?)?)
+    let (directory, payload) = manifest_chunk(bytes)?;
+    let mut opened = manifest::read(payload)?;
+    opened.chunks = kept_chunks(&directory, bytes);
+    // ⛔ S1, item 3: a battle belongs to a room, never to a file — see
+    // `Project::without_battle`. ⚠ A file this RC saved mid-battle held one.
+    opened.project = opened.project.without_battle();
+    Ok(opened)
+}
+
+/// ⛔ Every chunk but the manifest, copied out — CRPA20.
+///
+/// ⚠ Each copy is sized from a slice `Directory::parse` has already proven to be
+/// inside the file, never from a length the file merely claims — the rule
+/// [`chunk`] exists for.
+fn kept_chunks(directory: &Directory, bytes: &[u8]) -> Vec<KeptChunk> {
+    directory
+        .entries
+        .iter()
+        .filter(|entry| entry.kind != ChunkKind::Manifest)
+        .filter_map(|entry| {
+            directory.payload(bytes, entry).map(|payload| KeptChunk {
+                kind: entry.kind,
+                id: entry.id,
+                payload: payload.to_vec(),
+            })
+        })
+        .collect()
 }
 
 /// The manifest chunk's bytes, with the container proven sound around them.
@@ -74,12 +143,16 @@ pub fn from_bytes(bytes: &[u8]) -> Result<Opened, FileError> {
 /// ⛔ **One route, so a bounds fix cannot reach one door and miss the other.**
 /// The two public readers used to be three identical lines each, differing in
 /// the final token, and only one of them was covered by the fuzz tests.
-fn manifest_payload(bytes: &[u8]) -> Result<&[u8], FileError> {
+///
+/// ⚠ With the directory it was found through, so the other chunks can be kept
+/// (CRPA20) without parsing the directory twice.
+fn manifest_chunk(bytes: &[u8]) -> Result<(Directory, &[u8]), FileError> {
     let directory = Directory::parse(bytes)?;
-    let entry = directory.manifest_entry()?;
-    directory
-        .payload(bytes, entry)
-        .ok_or(FileError::ManifestUnreachable)
+    let entry = *directory.manifest_entry()?;
+    let payload = directory
+        .payload(bytes, &entry)
+        .ok_or(FileError::ManifestUnreachable)?;
+    Ok((directory, payload))
 }
 
 /// Reads a `.wavelyne` file that a newer Wavelyne wrote, as far as it can.
@@ -87,7 +160,12 @@ fn manifest_payload(bytes: &[u8]) -> Result<&[u8], FileError> {
 /// ⚠ Only after [`from_bytes`] has refused it and the producer has been told
 /// why. The result is [`Openness::ReadOnly`] and must never be saved over.
 pub fn from_bytes_read_only(bytes: &[u8]) -> Result<Opened, FileError> {
-    Ok(manifest::read_read_only(manifest_payload(bytes)?)?)
+    let (directory, payload) = manifest_chunk(bytes)?;
+    let mut opened = manifest::read_read_only(payload)?;
+    opened.chunks = kept_chunks(&directory, bytes);
+    // ⛔ S1, item 3 — as `from_bytes`.
+    opened.project = opened.project.without_battle();
+    Ok(opened)
 }
 
 #[cfg(test)]
@@ -190,6 +268,60 @@ mod tests {
             reopened.midi_source(pattern).unwrap().notes[&note].pitch,
             48
         );
+    }
+
+    /// ⛔⛔ **A CHUNK THIS BUILD DID NOT WRITE SURVIVES A SAVE** — CRPA20.
+    ///
+    /// ▶ `ChunkKind::Unknown` promised a kind a newer Wavelyne invented would
+    /// *"round-trip through a save rather than vanishing"* (FR-010), and a save
+    /// wrote the manifest alone: one save here and it was gone.
+    #[test]
+    fn a_chunk_this_build_did_not_write_survives_a_save() {
+        let project = a_session();
+        let mut writer = Writer::new();
+        writer.push(
+            ChunkKind::Manifest,
+            0,
+            manifest::write(&project, &serde_json::Map::new()),
+        );
+        writer.push(ChunkKind::Unknown(4242), 7, vec![1, 2, 3, 4]);
+        writer.push(ChunkKind::Audio, 3, vec![9; 16]);
+        let bytes = writer.finish();
+
+        let opened = from_bytes(&bytes).unwrap();
+        let saved = to_bytes_keeping(&opened.project, &opened.unknown_keys, &opened.chunks);
+
+        let directory = Directory::parse(&saved).unwrap();
+        let Some(unknown) = directory
+            .entries
+            .iter()
+            .find(|entry| entry.kind == ChunkKind::Unknown(4242))
+        else {
+            panic!("⛔⛔ a chunk a newer Wavelyne wrote did not survive one save here");
+        };
+        assert_eq!(unknown.id, 7);
+        assert_eq!(
+            directory.payload(&saved, unknown),
+            Some(&[1_u8, 2, 3, 4][..])
+        );
+        let Some(audio) = directory
+            .entries
+            .iter()
+            .find(|entry| entry.kind == ChunkKind::Audio)
+        else {
+            panic!("⛔ an embedded take's samples did not survive the save");
+        };
+        assert_eq!(directory.payload(&saved, audio), Some(&[9_u8; 16][..]));
+        // ⚠ Exactly one manifest, and it is still the project.
+        assert_eq!(
+            directory
+                .entries
+                .iter()
+                .filter(|entry| entry.kind == ChunkKind::Manifest)
+                .count(),
+            1
+        );
+        assert_eq!(from_bytes(&saved).unwrap().project, project);
     }
 
     #[test]

@@ -63,6 +63,13 @@ const ALLOWED: &[(&str, &str)] = &[
         "Stamps a gesture, applies it and records it. It returns the Operation.",
     ),
     (
+        "Project::commit_sending",
+        "⛔ The same commit, answering what the room is told beside what the log \
+         recorded — F1, final review of 2026-09-25: for a later frame of a drag, \
+         that frame alone, so an edit it did not make is never re-stamped. It \
+         returns both Operations.",
+    ),
+    (
         "Project::commit_as",
         "The same, on behalf of somebody else. ⚠ Its one caller is the default \
          session, which authors as nobody so its tracks are in the log and in \
@@ -91,6 +98,24 @@ const ALLOWED: &[(&str, &str)] = &[
     (
         "Project::relink_audio",
         "⛔⛔ Points a source at a file on THIS machine — TASK-106B. ⚠ Where a          machine reads a sample from is that machine's own business and is NOT          project content: two producers in one room resolve the same source to          two different paths, and neither is an edit the other should ever see.          ▶ It exists because a room sends the reference to a sample and never          the sample, so the far side has to point at its OWN copy of the pack.",
+    ),
+    (
+        "Project::keep_device_state",
+        "⛔⛔ Keeps what a loaded plugin REPORTED as its state — H1, review item 3. \
+         ⚠ The state belongs to THIS machine's instance of the plugin: it never \
+         crosses a room (`Device::shared`), it is nobody's undo step, and it is a \
+         report FROM the plugin rather than an edit TO the project. As an \
+         operation it was a whole-track copy in the log per save — hundreds of MB \
+         per save with a few big samplers, until the file could not be opened. \
+         It lives in the saved snapshot alone, where one save costs one copy.",
+    ),
+    (
+        "Project::keep_device_latency",
+        "⛔ Keeps the delay a loaded plugin REPORTED — H1, review item 5. ⚠ The \
+         same reasoning as `keep_device_state`: this machine's copy of the plugin \
+         says it, it is saved so a machine without the plugin still compensates, \
+         and as a broadcast whole-track commit it dirtied every project on open, \
+         left an undo step nobody made, and wiped peers' stored states.",
     ),
     (
         "Sync::wrote",
@@ -135,6 +160,13 @@ const ALLOWED: &[(&str, &str)] = &[
     (
         "Sync::forget",
         "The one door to `Binding::forget`, so a departure is one call rather          than two things to remember — see `Session::release_peer`.",
+    ),
+    (
+        "Sync::introduce",
+        "⛔ CRB5 — a peer naming its author before its first operation, so a \
+         battle can seat it. ⚠ It writes the channel↔author binding and nothing \
+         else: the same `Binding::check` an operation's author goes through, and \
+         no track, clip or note.",
     ),
     (
         "OperationLog::reauthor",
@@ -226,6 +258,15 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     //  and deliberately NOT `Deserialize` — nothing decodes a turn off the wire
     //  into an enforcing row, exactly as nothing decodes a `Grant`.
     "Turn",
+    //  ⛔⛔ The ROOM's battle — CRB5, RC review of 2026-09-24 — and a value like
+    //  every other name on this list. ⚠ Unlike `Turn` it IS `Deserialize`, on
+    //  purpose: it is project state now, written through `Target::Battle` by
+    //  `ops::open_battle` and reachable only behind `Project::battle`'s shared
+    //  reference, so changing one is a write through `apply` — which refuses
+    //  anybody but its host. `Seat` is one window of it, drawn and never
+    //  decoded, exactly as `Turn` is.
+    "Arena",
+    "Seat",
     //  ⛔⛔ One row of TASK-112's takeover table, and a value like every other
     //  name on this list. ⚠ It travels OUT to the panel and the track rails
     //  (`Serialize` + `TS`) and is deliberately NOT `Deserialize`: nothing
@@ -360,6 +401,10 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     "ChunkEntry",
     "Directory",
     "Opened",
+    // ⚠ A chunk of an opened file this build does not rewrite, carried to the
+    // next save byte for byte — CRPA20. Bytes, a kind and an id; never inside a
+    // `Project`.
+    "KeptChunk",
     // ⚠ The recent-projects list and the default session. Neither is project
     // state: one is a list of paths beside the preferences, the other is the
     // *shape* a new session opens with — and a `Template` deliberately has

@@ -14,6 +14,7 @@
  * from somebody else's 4K display must not decide what this one opens at.
  */
 
+import { useMemo } from 'react';
 import { create } from 'zustand';
 
 import type { GlyphName } from '../components/glyphs/geometry';
@@ -198,9 +199,9 @@ export function regionMeta(id: DetachableId): RegionMeta {
   return REGION_META[id];
 }
 
-/** Shows or hides a region, and remembers it. */
 /**
- * ⛔⛔ **THE ONE WRITER OF A REGION'S VISIBILITY.**
+ * ⛔⛔ **THE ONE WRITER OF A REGION'S VISIBILITY.** Shows or hides a region, and
+ * remembers it.
  *
  * ▶ **Because "asking for a region insists on it" has to be a property of
  * writing the preference, not something each opener remembers.** ⚠ There are two
@@ -229,6 +230,14 @@ function setPanelShown(id: PanelId, shown: boolean): void {
 
 /** Shows or hides a region, and remembers it. */
 export function togglePanel(id: PanelId): void {
+  // ⛔ **A region out in its own window is RAISED** — CRB16, 2026-09-24. Its
+  // button is unlit here because it is not in this window, and "showing" it set
+  // a preference that was already on: the press did nothing at all. The same
+  // rule `showPanel` and `setCentreView` follow.
+  if (usePanels.getState().away[id]) {
+    void detachPanel(id);
+    return;
+  }
   // ⚠ **What the producer SEES, not what the preference holds** — see
   // `panelIsShown`. Pressing an unlit button lights it, always.
   setPanelShown(id, !panelIsShown(id));
@@ -257,6 +266,14 @@ export function togglePanel(id: PanelId): void {
 export function useCentreView(): CentreView {
   const chosen = usePreferences((state) => state.centreView);
   const rackIsAway = usePanels((state) => state.away.patterns);
+  return centreShown(chosen, rackIsAway);
+}
+
+/**
+ * ⛔ **The one rule for what the centre draws**, so the hook and the chord
+ * cannot disagree about it — see [[useCentreView]] and [[toggleCentreView]].
+ */
+function centreShown(chosen: CentreView, rackIsAway: boolean): CentreView {
   return chosen === 'patterns' && rackIsAway ? 'arrangement' : chosen;
 }
 
@@ -294,7 +311,16 @@ export function setCentreView(view: CentreView): void {
  * signature defect, from the other end.
  */
 export function toggleCentreView(): void {
-  setCentreView(usePreferences.getState().centreView === 'patterns' ? 'arrangement' : 'patterns');
+  // ⛔ **Flips what is ON SCREEN, not what was saved** — code review,
+  // 2026-09-24. With the rack detached and `patterns` saved, the centre draws
+  // the arrangement, and a toggle of the saved value "switched" to the
+  // arrangement already showing: the first press did nothing. Read through the
+  // same rule the frame draws with, it asks for the rack — which raises it.
+  const shown = centreShown(
+    usePreferences.getState().centreView,
+    usePanels.getState().away.patterns,
+  );
+  setCentreView(shown === 'patterns' ? 'arrangement' : 'patterns');
 }
 
 /**
@@ -359,16 +385,6 @@ interface ViewportState {
 }
 
 /**
- * Is the Settings modal open?
- *
- * ⛔ **A store, for the same reason the viewport width is one.** The button
- * that opens Settings lives in the titlebar's row beside the five panel buttons
- * and the modal it opens lives below — there is no component that owns both, so
- * threading it through `Titlebar` made a component that never reads the value
- * carry it anyway. § F-34's *"the button IS the state"* holds structurally for
- * the five regions; this is the sixth.
- */
-/**
  * ⛔ The Settings pages, by id. `Settings.tsx` asserts its own `SECTIONS` list
  * satisfies this, so a page added there without a name here is a compile error
  * rather than a menu item that opens the wrong screen.
@@ -398,6 +414,16 @@ interface SettingsState {
   readonly openAt: (section: SettingsSectionId) => void;
 }
 
+/**
+ * Is the Settings modal open?
+ *
+ * ⛔ **A store, for the same reason the viewport width is one.** The button
+ * that opens Settings lives in the titlebar's row beside the five panel buttons
+ * and the modal it opens lives below — there is no component that owns both, so
+ * threading it through `Titlebar` made a component that never reads the value
+ * carry it anyway. § F-34's *"the button IS the state"* holds structurally for
+ * the five regions; this is the sixth.
+ */
 export const useSettingsOpen = create<SettingsState>((set) => ({
   open: false,
   // ⛔⛔ **THE SECTION LIVES HERE, NOT IN `Settings.tsx`'s `useState`.**
@@ -496,14 +522,42 @@ export const useViewport = create<ViewportState>((set) => ({
 function panelIsShown(id: PanelId): boolean {
   const { panels } = usePreferences.getState();
   const { away, insisted } = usePanels.getState();
-  const collapsed = collapsedAt(useViewport.getState().width).includes(id);
-  return panels[id] && (!collapsed || insisted[id]) && !away[id];
+  return isShown(id, panels, collapsedAt(useViewport.getState().width), insisted, away);
+}
+
+/**
+ * ⛔ **The visibility rule itself**, pure, so the button and the frame read the
+ * same expression: asked for, and either not collapsed or insisted on, and not
+ * out in a window of its own.
+ */
+function isShown(
+  id: PanelId,
+  panels: Readonly<Record<PanelId, boolean>>,
+  collapsed: readonly PanelId[],
+  insisted: Readonly<Record<PanelId, boolean>>,
+  away: Readonly<Record<DetachableId, boolean>>,
+): boolean {
+  return panels[id] && (!collapsed.includes(id) || insisted[id]) && !away[id];
+}
+
+/**
+ * ⛔ **The regions this window is too narrow for, as a SUBSCRIPTION to the
+ * answer rather than to the width.**
+ *
+ * ⚠ Subscribing to `width` itself re-rendered the whole frame on every pixel of
+ * a window resize, although the answer only changes at four breakpoints. The
+ * selector returns a string, so zustand compares it by value and the frame
+ * renders only when a region actually crosses one.
+ */
+function useCollapsedAt(): readonly PanelId[] {
+  const key = useViewport((state) => collapsedAt(state.width).join(' '));
+  return useMemo(() => (key === '' ? [] : (key.split(' ') as PanelId[])), [key]);
 }
 
 /** Every region's real visibility, for the frame. */
 export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   const panels = usePreferences((state) => state.panels);
-  const width = useViewport((state) => state.width);
+  const collapsed = useCollapsedAt();
   // ⛔ **A region that is out is not drawn here** — TASK-063A, FR-008.
   // Otherwise detaching the mixer would leave two of them: the one on the
   // second display, and the one the frame went on drawing in its place.
@@ -513,12 +567,8 @@ export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   // button DISABLED, and an ordinary laptop at 150 % scaling sits at ~853 — so
   // there was no way to open a room at all. See `insistOnPanel`.
   const insisted = usePanels((state) => state.insisted);
-  const collapsed = collapsedAt(width);
   return Object.fromEntries(
-    PANEL_IDS.map((id) => [
-      id,
-      panels[id] && (!collapsed.includes(id) || insisted[id]) && !away[id],
-    ]),
+    PANEL_IDS.map((id) => [id, isShown(id, panels, collapsed, insisted, away)]),
   ) as Record<PanelId, boolean>;
 }
 
@@ -533,7 +583,7 @@ export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
  * the scaling Windows ships with. See `insistOnPanel`.
  */
 export function useCollapsedPanels(): readonly PanelId[] {
-  const collapsed = collapsedAt(useViewport((state) => state.width));
+  const collapsed = useCollapsedAt();
   // ⛔ **Collapsed AND NOT OVERRULED.** ⚠ It used to report a region the producer
   // had insisted on as collapsed anyway, so `PanelButtons` had to re-derive the
   // real answer as `collapsed.includes(id) && !shown[id]` — the visibility rule

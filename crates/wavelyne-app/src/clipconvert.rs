@@ -293,7 +293,6 @@ pub fn reading(project: &Project, clip: ClipId) -> Result<ReadPlan, ReadRefusal>
     let held = project.clip(clip).ok_or(ReadRefusal::NoSuchClip)?;
     let wavelyne_project::clip::ClipContent::Audio {
         source_id,
-        source_start_frame,
         reversed,
         ..
     } = held.content
@@ -304,15 +303,36 @@ pub fn reading(project: &Project, clip: ClipId) -> Result<ReadPlan, ReadRefusal>
         .audio_source(source_id)
         .ok_or(ReadRefusal::NoSuchClip)?;
     let path = source.path.clone().ok_or(ReadRefusal::NoFile)?;
+    // ⛔⛔ **SEC-F1 — A PATH THAT IS NOT A FILE ON THIS MACHINE IS REFUSED HERE,
+    // BEFORE ANYTHING TOUCHES IT.** `AudioSource::path` comes out of a
+    // `.wavelyne` file or a peer's operation, and on Windows opening — or even
+    // `stat`ing — a UNC path is an SMB request that hands the producer's
+    // NetNTLMv2 hash to whoever runs the share. The one rule for "is this a
+    // local file" is `peaks::is_local_file`: UNC, device-namespace, verbatim and
+    // relative paths all fail it. ⚠ The reader that follows (`Source::open`)
+    // asks the same question; this answers it where the plan is made, so no
+    // caller can take the path anywhere else first.
+    if !wavelyne_explorer::peaks::is_local_file(std::path::Path::new(&path)) {
+        return Err(ReadRefusal::NoFile);
+    }
+    // ⛔⛔ **IA4 — WHERE THE CLIP'S WINDOW REALLY BEGINS.** `source_start_frame`
+    // on its own is only half of it: a split, a cut and a left-edge drag move
+    // `content_offset_ticks` and leave the frame where it was, so the tail of a
+    // split was transcribed from the head of the take — the notes of bars one to
+    // four, placed over bars five to eight. `clipwindow::source_start_of` is the
+    // one place both halves are added up, and the engine asks it too.
+    let source_start_frame = crate::clipwindow::source_start_of(project, held, source.sample_rate);
 
-    // ⚠ **The clip's length in seconds, through the tempo map** — the same two
+    // ⚠ **The clip's length in frames, through the tempo map** — the same two
     // steps `drop::plan` takes. A clip four bars long is a different number of
     // frames at 174 BPM than at 120, and this is the one place that arithmetic
     // happens for a conversion.
-    let seconds = project.seconds_at(held.start_tick.saturating_add(held.length_ticks))
-        - project.seconds_at(held.start_tick);
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let frames = (seconds.max(0.0) * f64::from(source.sample_rate)) as u64;
+    let frames = crate::clipwindow::frames_between(
+        project,
+        held.start_tick,
+        held.start_tick.saturating_add(held.length_ticks),
+        source.sample_rate,
+    );
 
     Ok(ReadPlan {
         path,
@@ -496,55 +516,102 @@ pub fn render(
     if needs_sample(voice.type_id()) {
         return Err(RenderRefusal::NeedsSample(voice.type_id().to_owned()));
     }
-    let source = project
+    project
         .midi_source(source_id)
         .ok_or(RenderRefusal::NotThere)?;
 
     let start_seconds = project.seconds_at(clip.start_tick);
-    let notes: Vec<wavelyne_dsp::audition::SequencedNote> = source
-        .notes_in_time_order()
+    let notes = sequenced(project, clip, sample_rate);
+    if notes.is_empty() {
+        return Err(RenderRefusal::Empty);
+    }
+    render_notes(
+        project,
+        clip,
+        track,
+        voice,
+        &notes,
+        start_seconds,
+        sample_rate,
+    )
+}
+
+/// ⛔⛔ **THE NOTES A CONVERSION RENDERS — WHAT THE CLIP PLAYS, WHERE IT PLAYS
+/// IT** — SP2, IA3.
+///
+/// ▶ This placed every note of the pattern from the clip's start and read no
+/// further: it ignored the content offset (a clip trimmed from the left rendered
+/// the notes the producer had cut away), the transposition (a clip moved up a
+/// fifth rendered at the pattern's pitch), the clip's end (a note running past
+/// it rendered in full) and the kit's muted lanes (a hat the producer had
+/// silenced came back in the audio). ⛔ And `clips_to_audio` then DELETES the
+/// MIDI, so every one of those was a permanent change to the song.
+///
+/// ⚠ **Through `clipwindow::notes_in_window`**, the one placement rule. ⚠ The
+/// clip's own mute is not asked: a conversion renders the material, and the
+/// mute is the placement's — see `notes_in_window`.
+fn sequenced(
+    project: &Project,
+    clip: &wavelyne_project::clip::Clip,
+    sample_rate: f64,
+) -> Vec<wavelyne_dsp::audition::SequencedNote> {
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    // ⛔ **A muted lane of the kit is silent**, exactly as `playback` plays it —
+    // on the TRANSPOSED pitch, because that is the voice that would sound.
+    let lanes: &[wavelyne_project::track::DrumLane] = project
+        .track(clip.track_id)
+        .map_or(&[], |track| track.drum_lanes.as_slice());
+    let mut placed: Vec<crate::clipwindow::PlacedNote<'_>> =
+        crate::clipwindow::notes_in_window(project, clip)
+            .filter(|placed| {
+                !lanes
+                    .iter()
+                    .any(|lane| lane.pitch == placed.pitch && lane.muted)
+            })
+            // ⛔⛔ **B5-2's CHANCE DECIDES WHETHER A NOTE IS RENDERED AT ALL.**
+            //
+            // ▶ A render that ignored it put every note in the file at full
+            // written velocity — and `clips_to_audio` then **deletes the MIDI**,
+            // so the producer's chance and deviation settings were gone AND the
+            // audio did not reflect them. ⚠ `Note::plays_at`'s own doc names *"a
+            // bounce must be reproducible"* as a design driver.
+            //
+            // ⚠ **Pass zero, and the note's absolute timeline subtick** — the
+            // same coordinate `playback` uses on its first pass, so the file
+            // matches what a producer hears when they press play from the top.
+            .filter(|placed| placed.note.plays_at(placed.on_tick.saturating_mul(PER), 0))
+            .collect();
+    placed.sort_by_key(|placed| (placed.on_tick, placed.pitch));
+
+    let start_seconds = project.seconds_at(clip.start_tick);
+    placed
         .iter()
-        // ⛔⛔ **B5-2's CHANCE DECIDES WHETHER A NOTE IS RENDERED AT ALL.**
-        //
-        // ▶ A render that ignored it put every note in the file at full written
-        // velocity — and `clips_to_audio` then **deletes the MIDI**, so the
-        // producer's chance and deviation settings were gone AND the audio did
-        // not reflect them. ⚠ `Note::plays_at`'s own doc names *"a bounce must
-        // be reproducible"* as a design driver; a bounce that ignored it was
-        // against the stated intent.
-        //
-        // ⚠ **Pass zero, and the note's absolute timeline subtick** — the same
-        // coordinate `playback` uses on its first pass, so the file matches what
-        // a producer hears when they press play from the top.
-        .filter(|note| {
-            note.plays_at(
-                clip.start_tick
-                    .saturating_add(note.start_tick)
-                    .saturating_mul(wavelyne_audio::transport::SUBTICKS_PER_TICK),
-                0,
-            )
-        })
-        .map(|note| {
-            let on = clip.start_tick.saturating_add(note.start_tick);
-            let at = project.seconds_at(on);
-            let end = project.seconds_at(on.saturating_add(note.length_ticks));
+        .map(|placed| {
+            let at = project.seconds_at(placed.on_tick);
+            let end = project.seconds_at(placed.off_tick);
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             wavelyne_dsp::audition::SequencedNote {
                 frame: ((at - start_seconds).max(0.0) * sample_rate).round() as usize,
                 frames: (((end - at).max(0.001)) * sample_rate).round() as usize,
-                note: note.pitch,
+                note: placed.pitch,
                 // ⛔ **B5-3's deviation too**, from the same coordinate.
-                velocity: note.struck_at(
-                    on.saturating_mul(wavelyne_audio::transport::SUBTICKS_PER_TICK),
-                    0,
-                ),
+                velocity: placed.note.struck_at(placed.on_tick.saturating_mul(PER), 0),
             }
         })
-        .collect();
-    if notes.is_empty() {
-        return Err(RenderRefusal::Empty);
-    }
+        .collect()
+}
 
+/// ⛔ **The notes, through the track's voice and its effects** — the second
+/// half of [`render`].
+fn render_notes(
+    project: &Project,
+    clip: &wavelyne_project::clip::Clip,
+    track: &Track,
+    voice: Voice,
+    notes: &[wavelyne_dsp::audition::SequencedNote],
+    start_seconds: f64,
+    sample_rate: f64,
+) -> Result<RenderedClip, RenderRefusal> {
     // ⚠ **The producer's own settings**, not the device's defaults — the same
     // two steps `GraphBuilder::rack_device` takes, because a render through a
     // filter at its default cutoff is not a render of what they hear.
@@ -566,7 +633,7 @@ pub fn render(
 
     let rendered = wavelyne_dsp::audition::render_sequence(
         device.as_mut(),
-        &notes,
+        notes,
         music_frames,
         tail_frames,
         sample_rate,
@@ -639,13 +706,15 @@ fn built(
     type_id: &str,
     sample_rate: f64,
 ) -> Option<Box<dyn wavelyne_dsp::device::StockDevice>> {
-    let mut device = wavelyne_dsp::registry::build(type_id, sample_rate, 512)?;
-    if let Some(held) = held {
-        for (index, value) in held.params.iter().enumerate() {
-            device.set_param(index, *value);
-        }
-    }
-    Some(device)
+    // ⛔ **CRD16 — `build_with`, so the saved controls are where the render
+    // STARTS.** Setting them after a plain `build` left every smoothed control
+    // gliding in from its default over the first few milliseconds — a converted
+    // clip that opened with its Mix and Makeup sweeping to where the producer
+    // had them. `build_with` applies them and settles the smoothing.
+    let params: Vec<(usize, f64)> = held
+        .map(|held| held.params.iter().copied().enumerate().collect())
+        .unwrap_or_default();
+    wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)
 }
 
 /// ⛔ **How much release is rendered past the clip's end.**
@@ -1220,5 +1289,192 @@ mod tests {
             render(&project, clip, track_id, 48_000.0),
             Err(RenderRefusal::WrongKind)
         );
+    }
+
+    // ── ⛔⛔ A conversion reads and plays what the clip plays ─────────────────
+
+    /// A MIDI clip of `notes` (start, length, pitch) at tick 0 for `length`.
+    fn pattern(notes: &[(u64, u64, u8)], length: u64) -> (Project, ClipId, TrackId) {
+        let mut project = Project::new(AuthorId::new(), "Convert", 0);
+        let track = Track::new(TrackKind::Midi, "Kit");
+        let track_id = track.id;
+        project.commit(ops::add_track(track), 0).expect("addable");
+        let mut source = MidiSource::empty("Kit", 7_680);
+        for (at, long, pitch) in notes {
+            let note = ops::note(project.author(), *at, *long, *pitch, 100);
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 0)
+            .expect("addable");
+        project
+            .commit(ops::place_pattern(track_id, source_id, 0, length, "Kit"), 0)
+            .expect("it applies");
+        let clip = project.clips_on(track_id)[0].id;
+        (project, clip, track_id)
+    }
+
+    fn sequence_of(project: &Project, clip: ClipId) -> Vec<(usize, usize, u8)> {
+        let Some(clip) = project.clip(clip) else {
+            panic!("the clip is gone");
+        };
+        let mut out: Vec<(usize, usize, u8)> = sequenced(project, clip, 48_000.0)
+            .iter()
+            .map(|note| (note.frame, note.frames, note.note))
+            .collect();
+        out.sort_unstable();
+        out
+    }
+
+    /// ⛔⛔ **IA3 — A CONVERSION OF A TRIMMED CLIP RENDERS WHAT IT SHOWS.**
+    ///
+    /// ▶ The render placed every note of the pattern from the clip's start and
+    /// ignored the content offset, so converting a clip trimmed from the left
+    /// rendered the notes the producer had cut away — and then deleted the MIDI.
+    #[test]
+    fn a_trimmed_clip_converts_the_notes_it_shows() {
+        let (mut project, clip, _) = pattern(&[(0, 480, 60), (960, 480, 64)], 1_920);
+        let trim = ops::trim_clip(&project, clip, 960, 960, 960);
+        project.commit(trim, 1).expect("commits").expect("applies");
+        assert_eq!(
+            sequence_of(&project, clip),
+            vec![(0, 12_000, 64)],
+            "⛔ the conversion rendered notes the trim had cut away"
+        );
+    }
+
+    /// ⛔ **IA3 — And at the pitch the PLACEMENT plays**, with a note running
+    /// past the clip cut where the clip ends.
+    #[test]
+    fn a_transposed_clip_converts_at_its_placed_pitch_and_is_cut_at_its_end() {
+        let (mut project, clip, _) = pattern(&[(0, 960, 60)], 480);
+        project
+            .commit(ops::transpose_clip(clip, 3), 1)
+            .expect("commits")
+            .expect("applies");
+        assert_eq!(
+            sequence_of(&project, clip),
+            vec![(0, 12_000, 63)],
+            "⛔ the conversion ignored the transposition or ran past the clip"
+        );
+    }
+
+    /// ⛔ **SP2 — A MUTED DRUM LANE IS NOT RENDERED**, for the reason it is not
+    /// played: the producer silenced that voice of the kit.
+    #[test]
+    fn a_muted_drum_lane_is_not_converted() {
+        let (mut project, clip, track_id) = pattern(&[(0, 480, 36), (0, 480, 42)], 960);
+        project
+            .commit(
+                ops::set_drum_lane(
+                    track_id,
+                    wavelyne_project::track::DrumLane {
+                        pitch: 42,
+                        name: "Hat".to_owned(),
+                        muted: true,
+                        choke_group: None,
+                    },
+                ),
+                1,
+            )
+            .expect("commits")
+            .expect("applies");
+        assert_eq!(
+            sequence_of(&project, clip),
+            vec![(0, 12_000, 36)],
+            "⛔ the muted hat was rendered into the converted audio"
+        );
+    }
+
+    /// An audio clip of a 96 000-frame file at `start` for `length` ticks.
+    fn audio_clip(start: u64, length: u64) -> (Project, ClipId) {
+        // ⚠ Absolute on every OS, so the local-file guard lets it by.
+        let path = std::env::temp_dir()
+            .join("wavelyne-convert-take.wav")
+            .to_string_lossy()
+            .into_owned();
+        audio_clip_at(&path, start, length)
+    }
+
+    /// [`audio_clip`], with the source's file at `path`.
+    fn audio_clip_at(path: &str, start: u64, length: u64) -> (Project, ClipId) {
+        let mut project = Project::new(AuthorId::new(), "Read", 0);
+        let track = Track::new(TrackKind::Audio, "Vox");
+        let track_id = track.id;
+        project.commit(ops::add_track(track), 0).expect("addable");
+        let source = wavelyne_project::AudioSource {
+            id: wavelyne_project::AudioSourceId::new(),
+            name: "Take".to_owned(),
+            path: Some(path.to_owned()),
+            embedded: false,
+            channels: 1,
+            sample_rate: 48_000,
+            frames: 96_000,
+            peaks_chunk: None,
+            sha256: [0; 32],
+            need: None,
+            recorded: false,
+        };
+        project
+            .commit(
+                ops::import_audio(source, track_id, start, length, "Take"),
+                0,
+            )
+            .expect("it applies");
+        let clip = project.clips_on(track_id)[0].id;
+        (project, clip)
+    }
+
+    /// ⛔⛔ **IA4 — A CONVERSION READS FROM WHERE THE CLIP ACTUALLY BEGINS.**
+    ///
+    /// ▶ `reading` took `source_start_frame` on its own, so the second half of a
+    /// split — whose trim lives in `content_offset_ticks` — was transcribed from
+    /// the head of the take: the notes of bars one to four, placed over bars
+    /// five to eight.
+    #[test]
+    fn a_split_clip_is_read_from_its_own_half() {
+        let (mut project, clip) = audio_clip(0, 3_840);
+        let Some(split) = ops::split_clip(&project, clip, 1_920) else {
+            panic!("the split was refused");
+        };
+        project.commit(split, 1).expect("commits").expect("applies");
+        let tail = project
+            .clips_on(project.clip(clip).expect("clip").track_id)
+            .iter()
+            .find(|held| held.start_tick == 1_920)
+            .map(|held| held.id)
+            .expect("the split made a tail");
+        let plan = match reading(&project, tail) {
+            Ok(plan) => plan,
+            Err(refusal) => panic!("the tail could not be read: {}", refusal.message()),
+        };
+        assert_eq!(
+            plan.source_start_frame, 48_000,
+            "⛔ the tail of a split is read from the head of the take"
+        );
+        assert_eq!(plan.frames, 48_000, "the tail reads its own length");
+    }
+
+    /// ⛔⛔ **SEC-F1 — A CONVERSION NEVER TOUCHES A PATH ON SOMEBODY ELSE'S
+    /// MACHINE.** A `.wavelyne` or a peer's op can name a share; on Windows the
+    /// first `open` or `stat` of one sends the producer's NetNTLMv2 hash to its
+    /// host. `reading` must refuse it before any I/O — and a device path, a
+    /// verbatim UNC and a relative path with it.
+    #[test]
+    fn a_conversion_refuses_a_path_that_is_not_on_this_machine() {
+        for hostile in [
+            r"\\attacker.example\share\take.wav",
+            r"\\?\UNC\attacker.example\share\take.wav",
+            r"\\.\PhysicalDrive0",
+            "takes/take.wav",
+        ] {
+            let (project, clip) = audio_clip_at(hostile, 0, 1_920);
+            assert_eq!(
+                reading(&project, clip),
+                Err(ReadRefusal::NoFile),
+                "⛔ {hostile} reached the reader"
+            );
+        }
     }
 }

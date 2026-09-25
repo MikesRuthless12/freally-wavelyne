@@ -26,7 +26,7 @@
  * Run: `node scripts/probe-explorer.mjs`
  */
 
-import { driveShippedApp } from './lib/shipped-app.mjs';
+import { driveShippedApp, maximise } from './lib/shipped-app.mjs';
 
 const PORT = 9225;
 
@@ -88,11 +88,7 @@ async function main() {
     // collapses on its own and there is nothing to click. Measuring reports 1,
     // 2 and 4 in that window would only re-measure report 3.
     if (frame.maximized === false) {
-      await page.evaluate(async () => {
-        const invoke = globalThis.__TAURI_INTERNALS__?.invoke;
-        if (invoke) await invoke('window_toggle_maximize', {});
-      });
-      await page.waitForTimeout(1200);
+      await maximise(page);
       const now = await page.evaluate(() => `${globalThis.innerWidth}x${globalThis.innerHeight}`);
       line('after maximizing', now);
     }

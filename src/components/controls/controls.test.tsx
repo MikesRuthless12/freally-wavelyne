@@ -7,7 +7,7 @@
  * discovery three phases later.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -266,6 +266,191 @@ describe('NumberField', () => {
     fireEvent.change(screen.getByTestId('n'), { target: { value: '4' } });
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('⛔ commits on the step it was given, not whatever was typed', () => {
+    // ⛔ `step` reached only the HTML attribute, so the audio editor's slip
+    // field — a whole number of FRAMES — committed `7.6` to a Rust `u64`.
+    const onChange = vi.fn();
+    render(
+      <NumberField
+        label="Slip"
+        value={0}
+        min={0}
+        max={1000}
+        step={1}
+        onChange={onChange}
+        testId="n"
+      />,
+    );
+    const field = screen.getByTestId('n');
+    fireEvent.change(field, { target: { value: '7.6' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(8);
+  });
+
+  it('⚠ lands a decimal step on its own grid, with no floating-point dust', () => {
+    // ⚠ −24 + 208 × 0.1 is −3.1999999999999993 in binary. A clip gain that
+    // reads back like that is a clip gain nobody typed.
+    const onChange = vi.fn();
+    render(
+      <NumberField
+        label="Gain"
+        value={0}
+        min={-24}
+        max={24}
+        step={0.1}
+        onChange={onChange}
+        testId="n"
+      />,
+    );
+    const field = screen.getByTestId('n');
+    fireEvent.change(field, { target: { value: '-3.26' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(-3.3);
+  });
+
+  it('⛔ shows the real value again when the commit is refused', async () => {
+    // ⛔ The field used to keep showing what was typed after the backend said
+    // no — the value never changed, so nothing ever put the real one back.
+    const onChange = vi.fn(() => Promise.resolve());
+    render(
+      <NumberField label="Tempo" value={120} min={20} max={300} onChange={onChange} testId="n" />,
+    );
+    const field = screen.getByTestId('n');
+    fireEvent.change(field, { target: { value: '200' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(200);
+    await waitFor(() => {
+      expect(field).toHaveValue(120);
+    });
+  });
+});
+
+/**
+ * ⛔⛔ **A TYPED VALUE IS IN THE UNITS THE READOUT SHOWS** — CRB6.
+ *
+ * ▶ A device knob's value is TRAVEL, 0…1, and the typed editor committed what
+ * was typed straight into it — so a producer typing `6` for +6 dB got the top of
+ * the range, clamped, every time. ⚠ The mixer's pan is −1…+1 and reads `R50`,
+ * so typing `50` gave R100.
+ */
+describe('the typed value, in the units the readout shows', () => {
+  /** A travel-valued knob over a −24…+12 dB law — the shape `ParamKnob` draws. */
+  const DECIBELS = {
+    toTyped: (travel: number) => -24 + travel * 36,
+    fromTyped: (db: number) => (db + 24) / 36,
+  };
+
+  function travelKnob(onChange: (value: number) => void) {
+    return render(
+      <Knob
+        label="Gain"
+        value={0.5}
+        min={0}
+        max={1}
+        defaultValue={0.5}
+        step={0.01}
+        format={(travel) => `${DECIBELS.toTyped(travel).toFixed(1)} dB`}
+        typed={DECIBELS}
+        onChange={onChange}
+        testId="db"
+      />,
+    );
+  }
+
+  it("⛔ opens showing the readout's number, not the travel", () => {
+    travelKnob(vi.fn());
+    fireEvent.contextMenu(screen.getByTestId('db'));
+    expect(screen.getByRole('textbox')).toHaveValue('-6');
+  });
+
+  it('⛔ reads a typed 6 as +6 dB, not as the whole travel', () => {
+    const onChange = vi.fn();
+    travelKnob(onChange);
+    fireEvent.contextMenu(screen.getByTestId('db'));
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, { target: { value: '6' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]?.[0]).toBeCloseTo(30 / 36, 10);
+  });
+
+  it('⚠ still clamps to the range, after converting', () => {
+    const onChange = vi.fn();
+    travelKnob(onChange);
+    fireEvent.contextMenu(screen.getByTestId('db'));
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, { target: { value: '400' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(1);
+  });
+});
+
+/**
+ * ⛔ **The typed editor hands the keyboard back.** It took focus to be typed
+ * into, and closing it with a key dropped focus on `<body>` — a keyboard user's
+ * next arrow press moved nothing, and their place in the rack was gone.
+ */
+describe('the typed editor gives the keyboard back', () => {
+  for (const key of ['Enter', 'Escape'] as const) {
+    it(`⛔ returns focus to the control after ${key}`, () => {
+      render(
+        <Knob
+          label="Cutoff"
+          value={50}
+          min={0}
+          max={100}
+          defaultValue={20}
+          step={1}
+          format={(value) => `${value.toFixed(0)} Hz`}
+          onChange={vi.fn()}
+          testId="control"
+        />,
+      );
+      const knob = screen.getByTestId('control');
+      act(() => {
+        knob.focus();
+      });
+      fireEvent.contextMenu(knob);
+      const field = screen.getByRole('textbox');
+      act(() => {
+        field.focus();
+      });
+      fireEvent.change(field, { target: { value: '75' } });
+      fireEvent.keyDown(field, { key });
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(knob);
+    });
+  }
+
+  it('⚠ leaves focus where the producer clicked when it commits on blur', () => {
+    render(
+      <>
+        <Knob
+          label="Cutoff"
+          value={50}
+          min={0}
+          max={100}
+          defaultValue={20}
+          step={1}
+          format={(value) => `${value.toFixed(0)} Hz`}
+          onChange={vi.fn()}
+          testId="control"
+        />
+        <button type="button">elsewhere</button>
+      </>,
+    );
+    fireEvent.contextMenu(screen.getByTestId('control'));
+    const field = screen.getByRole('textbox');
+    act(() => {
+      field.focus();
+    });
+    const elsewhere = screen.getByRole('button', { name: 'elsewhere' });
+    act(() => {
+      elsewhere.focus();
+    });
+    expect(document.activeElement).toBe(elsewhere);
+  });
 });
 
 describe('Meter', () => {
@@ -500,5 +685,189 @@ describe('the control standard', () => {
     fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
     fireEvent.pointerMove(knob, { clientY: 190, pointerId: 1 });
     expect(onChange.mock.calls.at(-1)?.[0]).toBeGreaterThan(0);
+  });
+
+  it('⛔ carries on from the detent when it lets go, rather than jumping', () => {
+    // ⛔ The released value was worked out from the GRAB, so every pixel the
+    // detent had swallowed arrived at once: −12…+12 over 200 px is 0.12 a
+    // pixel, and one pixel past the resistance jumped the knob from 0 to +1.76.
+    const onChange = vi.fn();
+    render(
+      <Knob
+        label="Attack"
+        value={-1}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(value) => `${value.toFixed(1)} dB`}
+        onChange={onChange}
+        detent={0}
+        testId="detent"
+      />,
+    );
+    const knob = screen.getByTestId('detent');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
+    // Crosses zero at 190 and sticks there…
+    fireEvent.pointerMove(knob, { clientY: 190, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    // …and one pixel past the twelve of resistance is one pixel's worth.
+    fireEvent.pointerMove(knob, { clientY: 177, pointerId: 1 });
+    expect(onChange.mock.calls.at(-1)?.[0]).toBeCloseTo(0.12, 5);
+  });
+
+  it('⚠ does not stick again the moment it has let go', () => {
+    // ⚠ The failure a naive rebase has: released exactly AT the detent, the
+    // next pixel reads as "leaving the centre" and it catches again, for ever.
+    const onChange = vi.fn();
+    render(
+      <Knob
+        label="Attack"
+        value={-1}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(value) => `${value.toFixed(1)} dB`}
+        onChange={onChange}
+        detent={0}
+        testId="detent"
+      />,
+    );
+    const knob = screen.getByTestId('detent');
+    fireEvent.pointerDown(knob, { button: 0, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(knob, { clientY: 190, pointerId: 1 });
+    fireEvent.pointerMove(knob, { clientY: 178, pointerId: 1 });
+    fireEvent.pointerMove(knob, { clientY: 177, pointerId: 1 });
+    expect(onChange.mock.calls.at(-1)?.[0]).toBeCloseTo(0.12, 5);
+  });
+});
+
+/**
+ * ⛔ **The wheel, on a listener that can actually say no.** React attaches
+ * `wheel` as a PASSIVE listener at the root, so `preventDefault` there is
+ * ignored — a producer turning a knob in the device rack scrolled the rack
+ * under it. ⚠ And Chromium delivers `Shift`+wheel as `deltaX` with `deltaY` 0,
+ * so fine mode was not merely scrolling: it was the ONLY thing that happened.
+ */
+describe('the wheel', () => {
+  function knob(onChange: (value: number) => void) {
+    render(
+      <Knob
+        label="Attack"
+        value={0}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(value) => `${value.toFixed(1)} dB`}
+        onChange={onChange}
+        testId="wheel"
+      />,
+    );
+    return screen.getByTestId('wheel');
+  }
+
+  it('⛔ stops the page scrolling when it turns the control', () => {
+    const onChange = vi.fn();
+    const element = knob(onChange);
+    const event = createEvent.wheel(element, { deltaY: -100, cancelable: true });
+    fireEvent(element, event);
+    expect(onChange).toHaveBeenLastCalledWith(0.1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('⛔ reads Shift+wheel, which arrives as deltaX, as a fine step', () => {
+    const onChange = vi.fn();
+    const element = knob(onChange);
+    const event = createEvent.wheel(element, {
+      deltaX: -100,
+      deltaY: 0,
+      shiftKey: true,
+      cancelable: true,
+    });
+    fireEvent(element, event);
+    expect(onChange).toHaveBeenLastCalledWith(0.025);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('⚠ lets a plain sideways scroll through to the page', () => {
+    const onChange = vi.fn();
+    const element = knob(onChange);
+    const event = createEvent.wheel(element, { deltaX: -100, deltaY: 0, cancelable: true });
+    fireEvent(element, event);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('⛔ listens on the control itself, and not passively', () => {
+    const listen = vi.spyOn(EventTarget.prototype, 'addEventListener');
+    const element = knob(vi.fn());
+    const wheel = listen.mock.calls.filter(
+      (call, index) => call[0] === 'wheel' && listen.mock.contexts[index] === element,
+    );
+    listen.mockRestore();
+    expect(wheel).toHaveLength(1);
+    expect(wheel[0]?.[2]).toMatchObject({ passive: false });
+  });
+});
+
+/**
+ * ⛔ **The reflow hold is released however the drag ends** — CRB11.
+ *
+ * ▶ `holdReflow('control')` was released on `pointerup` and `pointercancel`
+ * only. A control unmounted mid-drag — a device removed by a peer, a panel
+ * closed by a shortcut — or one whose capture was taken away never released
+ * it, and `uiScale` deferred every rescale of the window for the rest of the
+ * session.
+ */
+describe('the reflow hold', () => {
+  function control(testId: string) {
+    return (
+      <Knob
+        label={testId}
+        value={50}
+        min={0}
+        max={100}
+        defaultValue={20}
+        step={1}
+        format={(value) => `${value.toFixed(0)}`}
+        onChange={vi.fn()}
+        testId={testId}
+      />
+    );
+  }
+
+  it('⛔ is released when the control unmounts mid-drag', () => {
+    const { unmount } = render(control('a'));
+    fireEvent.pointerDown(screen.getByTestId('a'), { button: 0, clientY: 200, pointerId: 1 });
+    expect(document.body.getAttribute('data-dragging')).toBe('control');
+    unmount();
+    expect(document.body.hasAttribute('data-dragging')).toBe(false);
+  });
+
+  it('⛔ is released when the pointer capture is lost', () => {
+    render(control('a'));
+    const element = screen.getByTestId('a');
+    fireEvent.pointerDown(element, { button: 0, clientY: 200, pointerId: 1 });
+    fireEvent.lostPointerCapture(element, { pointerId: 1 });
+    expect(document.body.hasAttribute('data-dragging')).toBe(false);
+  });
+
+  it("⛔ is not released by a pointer-up the control never started — that is another drag's hold", () => {
+    // ⚠ The hold is COUNTED. A release with no grab behind it — the up after an
+    // Alt-click reset, or the `lostpointercapture` a real browser fires right
+    // after `pointerup` — took one away from a drag still in progress.
+    render(
+      <>
+        {control('a')}
+        {control('b')}
+      </>,
+    );
+    fireEvent.pointerDown(screen.getByTestId('a'), { button: 0, clientY: 200, pointerId: 1 });
+    fireEvent.pointerUp(screen.getByTestId('b'), { pointerId: 2 });
+    expect(document.body.getAttribute('data-dragging')).toBe('control');
+    fireEvent.pointerUp(screen.getByTestId('a'), { pointerId: 1 });
+    expect(document.body.hasAttribute('data-dragging')).toBe(false);
   });
 });

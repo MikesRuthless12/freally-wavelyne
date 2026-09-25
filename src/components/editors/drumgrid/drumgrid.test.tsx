@@ -14,7 +14,7 @@ import '../../../i18n';
 
 import type { EditorView } from '../../../bindings/EditorView';
 import { DrumGrid } from './DrumGrid';
-import { GM_NAMES, laneName, noteInCell, rowsOf, stepTick } from './layout';
+import { GM_NAMES, cellKey, laneName, notesByCell, rowsOf, stepTick } from './layout';
 import { resetEditorForTest, useEditor } from '../../../state/editor';
 
 import { emptyClip, fixtureNote } from '../../../test/editor';
@@ -100,9 +100,15 @@ describe("the grid's geometry", () => {
     // ⛔ A note longer than a step belongs to the step it began in. Otherwise
     // one hit lights four cells and clearing any of them deletes it.
     const long = { ...note('a', 0, 36), lengthTicks: PPQ * 2 };
-    expect(noteInCell([long], 36, 0, 240)?.id).toBe('a');
-    expect(noteInCell([long], 36, 1, 240)).toBeUndefined();
-    expect(noteInCell([long], 42, 0, 240)).toBeUndefined();
+    const cells = notesByCell([long], 240);
+    expect(cells.get(cellKey(36, 0))?.id).toBe('a');
+    expect(cells.get(cellKey(36, 1))).toBeUndefined();
+    expect(cells.get(cellKey(42, 0))).toBeUndefined();
+  });
+
+  it('⚠ gives a cell two notes start in to the FIRST of them', () => {
+    const cells = notesByCell([note('a', 0, 36), note('b', 120, 36)], 240);
+    expect(cells.get(cellKey(36, 0))?.id).toBe('a');
   });
 
   it('places a step where the step begins', () => {
@@ -146,27 +152,122 @@ describe('the drum grid', () => {
     expect(sent).toEqual([{ do: 'removeNotes', source: 'pattern-1', notes: ['kick-1'] }]);
   });
 
+  /**
+   * ⛔⛔ **THE SWEEP, DRIVEN BY THE EVENTS A BROWSER ACTUALLY SENDS** — CRA5.
+   *
+   * ▶ These used to call `fireEvent.pointerEnter` on each cell, which no
+   * browser sends while a pointer is CAPTURED — and every cell captured the
+   * pointer on its press. So in Chromium and WebView2 the sweep was dead: the
+   * other cells never heard the pointer arrive, and the only test of it was
+   * green because it dispatched an event the real app never receives.
+   *
+   * ⚠ **So a move is dispatched to the cell the press landed on**, as a
+   * captured pointer (or a touch, which captures implicitly) delivers it, with
+   * the coordinates of the cell it is really over — and the grid has to work
+   * out which cell that is. `elementFromPoint` is jsdom's missing half, stubbed
+   * to lay the row out at 20 px a step.
+   */
+  const STEP_PX = 20;
+
+  function layRowOut(pitch: number): () => void {
+    const had = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: (x: number) => screen.queryByTestId(`drum-cell-${pitch}-${Math.floor(x / STEP_PX)}`),
+    });
+    return () => {
+      if (had === undefined) Reflect.deleteProperty(document, 'elementFromPoint');
+      else Object.defineProperty(document, 'elementFromPoint', had);
+    };
+  }
+
+  /** A pointer over step `index`, delivered to `target`. */
+  function over(target: HTMLElement, index: number): void {
+    fireEvent.pointerMove(target, { clientX: index * STEP_PX + STEP_PX / 2, clientY: 5 });
+  }
+
   it('⛔ a sweep fills, decided by the FIRST cell', () => {
     // ⛔ A drag that toggled every cell it passed would leave a half-filled row
     // exactly as it was. The first cell decides, and the rest follow.
     open({ notes: [], drumLanes: [{ pitch: 36, name: '', muted: false, chokeGroup: null }] });
     render(<DrumGrid />);
-    fireEvent.pointerDown(screen.getByTestId('drum-cell-36-0'), { button: 0 });
-    fireEvent.pointerEnter(screen.getByTestId('drum-cell-36-1'));
-    fireEvent.pointerEnter(screen.getByTestId('drum-cell-36-2'));
-    expect(sent).toHaveLength(3);
-    for (const each of sent) {
-      expect((each as { do: string }).do).toBe('addNotes');
+    const restore = layRowOut(36);
+    try {
+      const pressed = screen.getByTestId('drum-cell-36-0');
+      fireEvent.pointerDown(pressed, { button: 0, clientX: STEP_PX / 2, clientY: 5 });
+      over(pressed, 1);
+      over(pressed, 2);
+      expect(sent).toHaveLength(3);
+      for (const each of sent) {
+        expect((each as { do: string }).do).toBe('addNotes');
+      }
+      expect(
+        sent.map((each) => (each as { notes: { startTick: number }[] }).notes[0]?.startTick),
+      ).toEqual([0, 240, 480]);
+    } finally {
+      restore();
+    }
+  });
+
+  it('⛔ a sweep also follows a pointer delivered to the cell it is over', () => {
+    // ⚠ The uncaptured mouse: the move arrives at the cell under the pointer.
+    open({ notes: [], drumLanes: [{ pitch: 36, name: '', muted: false, chokeGroup: null }] });
+    render(<DrumGrid />);
+    const restore = layRowOut(36);
+    try {
+      fireEvent.pointerDown(screen.getByTestId('drum-cell-36-0'), {
+        button: 0,
+        clientX: STEP_PX / 2,
+        clientY: 5,
+      });
+      over(screen.getByTestId('drum-cell-36-3'), 3);
+      expect(sent).toHaveLength(2);
+    } finally {
+      restore();
     }
   });
 
   it('a sweep touches each cell once, however many times the pointer crosses it', () => {
     open({ notes: [], drumLanes: [{ pitch: 36, name: '', muted: false, chokeGroup: null }] });
     render(<DrumGrid />);
-    fireEvent.pointerDown(screen.getByTestId('drum-cell-36-0'), { button: 0 });
-    fireEvent.pointerEnter(screen.getByTestId('drum-cell-36-1'));
-    fireEvent.pointerEnter(screen.getByTestId('drum-cell-36-1'));
-    expect(sent).toHaveLength(2);
+    const restore = layRowOut(36);
+    try {
+      const pressed = screen.getByTestId('drum-cell-36-0');
+      fireEvent.pointerDown(pressed, { button: 0, clientX: STEP_PX / 2, clientY: 5 });
+      over(pressed, 1);
+      over(pressed, 1);
+      over(pressed, 0);
+      expect(sent).toHaveLength(2);
+    } finally {
+      restore();
+    }
+  });
+
+  it('⛔ the sweep ends on release — anywhere, not only over a cell', () => {
+    // ⚠ Released off the grid, the `pointerup` never reaches a cell. The sweep
+    // must end anyway, or the next plain hover paints.
+    open({ notes: [], drumLanes: [{ pitch: 36, name: '', muted: false, chokeGroup: null }] });
+    render(<DrumGrid />);
+    const restore = layRowOut(36);
+    try {
+      const pressed = screen.getByTestId('drum-cell-36-0');
+      fireEvent.pointerDown(pressed, { button: 0, clientX: STEP_PX / 2, clientY: 5 });
+      fireEvent.pointerUp(window);
+      over(pressed, 2);
+      expect(sent).toHaveLength(1);
+    } finally {
+      restore();
+    }
+  });
+
+  it('⛔ a RIGHT-click toggles nothing', () => {
+    // ▶ Any button pressed a cell, so opening a context menu over the grid
+    // added or removed a hit.
+    open({ notes: [note('kick-1', 0, 36)] });
+    render(<DrumGrid />);
+    fireEvent.pointerDown(screen.getByTestId('drum-cell-36-0'), { button: 2 });
+    fireEvent.pointerDown(screen.getByTestId('drum-cell-36-1'), { button: 2 });
+    expect(sent).toEqual([]);
   });
 
   it('⛔ mutes ONE voice, leaving the rest of the kit', () => {

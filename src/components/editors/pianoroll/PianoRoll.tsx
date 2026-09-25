@@ -15,7 +15,7 @@
  * placed thirty-two times is one source — see `wavelyne_app::editor`.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { prepareCanvas } from '../../arrangement/draw';
@@ -29,6 +29,7 @@ import {
   type Motion,
 } from '../gestures';
 import {
+  copyNotes,
   editNotes,
   scrollRollBy,
   scrollRollTicksBy,
@@ -48,6 +49,7 @@ import {
   hitTest,
   notesInBox,
   rollHeight,
+  rowOf,
   rowsOf,
   xToTick,
   yToPitch,
@@ -64,7 +66,6 @@ export function PianoRoll() {
   const palette = useRef<RollPalette | null>(null);
   const gesture = useRef(new PointerGesture());
   const motion = useRef<Motion | null>(null);
-  const [, redraw] = useState(0);
 
   const view = useEditor((state) => state.view);
   const selection = useEditor((state) => state.selection);
@@ -75,20 +76,25 @@ export function PianoRoll() {
   const folded = useEditor((state) => state.folded);
   const tool = useEditor((state) => state.tool);
 
+  // ⚠ **The rows in a memo of their own**, so scrolling and zooming keep the
+  // same list — and with it the pitch→row table `rowOf` builds for that list.
+  const rows = useMemo(
+    () => rowsOf(view?.scale ?? { root: 0, kind: 'major' }, folded),
+    [view?.scale, folded],
+  );
+
   // ⛔ **Memoised, and not for tidiness.** `frame` closes over this, and a
   // fresh object every render makes its `useCallback` useless — the effect
   // below would tear down and re-register the animation loop sixty times a
   // second. That is precisely what Phase Gate 4 found in four places at once.
   const layout: RollLayout = useMemo(
-    () => ({
-      rows: rowsOf(view?.scale ?? { root: 0, kind: 'major' }, folded),
-      rowHeight,
-      scrollY,
-      scrollTicks,
-      pixelsPerTick,
-    }),
-    [view?.scale, folded, rowHeight, scrollY, scrollTicks, pixelsPerTick],
+    () => ({ rows, rowHeight, scrollY, scrollTicks, pixelsPerTick }),
+    [rows, rowHeight, scrollY, scrollTicks, pixelsPerTick],
   );
+
+  // ⚠ **A `Set`, not `Array.includes` per note per frame** — the rule the lanes
+  // under the roll already follow; see `NoteLane`.
+  const selected = useMemo(() => new Set(selection), [selection]);
 
   /** Where a pointer is, in surface pixels with the gutter taken off. */
   const local = (event: React.PointerEvent): { x: number; y: number } => {
@@ -123,7 +129,7 @@ export function PianoRoll() {
       // ⛔ **B5-1.** ⚠ Straight off the view — the roll never assembles its own
       // list of somebody else's notes. See `EditorView::ghosts`.
       ghosts: view.ghosts,
-      selection,
+      selection: selected,
       scale: view.scale,
       lengthTicks: view.lengthTicks,
       ppq: view.ppq,
@@ -132,7 +138,7 @@ export function PianoRoll() {
       windowStartTick: view.windowStartTick,
       windowLengthTicks: view.windowLengthTicks,
     });
-  }, [view, selection, layout]);
+  }, [view, selected, layout]);
 
   // ⛔ One loop for the surface, like the arrangement's — a gesture in flight
   // moves every frame whether or not React re-renders.
@@ -232,7 +238,6 @@ export function PianoRoll() {
       middle: event.button === 1,
     });
     motion.current = null;
-    redraw((n) => n + 1);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
@@ -255,7 +260,6 @@ export function PianoRoll() {
     const ended = gesture.current.up({ x, y });
     motion.current = null;
     if (ended === null) return;
-    redraw((n) => n + 1);
 
     if (ended.kind === 'marquee') {
       if (!ended.dragging) return;
@@ -268,22 +272,38 @@ export function PianoRoll() {
 
     const grabbed = view.notes.find((note) => note.id === ended.grab?.id);
     if (grabbed === undefined) return;
-    const moving = targetsOf(grabbed.id, selection);
-    const chosen = view.notes.filter((note) => moving.includes(note.id));
+    const moving = new Set(targetsOf(grabbed.id, selection));
+    const chosen = view.notes.filter((note) => moving.has(note.id));
 
     const deltaTicks =
       snapTick(xToTick(ended.to.x, layout)) - snapTick(xToTick(ended.from.x, layout));
 
-    if (ended.kind === 'resize-end' || ended.kind === 'resize-start') {
-      // ⛔ **An edge-drag is a LENGTH change**, FR-021. The start edge moves the
-      // note and shortens it by the same amount, so the far end stays put.
-      const edits = chosen.map((note) => {
-        if (ended.kind === 'resize-end') {
-          return { note: note.id, startTick: note.startTick };
-        }
-        return { note: note.id, startTick: Math.max(0, note.startTick + deltaTicks) };
+    if (ended.kind === 'resize-end') {
+      // ⛔⛔ IB1 — **the end edge changes the LENGTH, and only the length.** ▶ It
+      // used to send `moveNotes` with every start unchanged — an undo step that
+      // changed nothing — because `EditorEdit` had no edit that set a length.
+      // ⚠ Never shorter than one tick: an edge dragged past the other one asked
+      // for the shortest note, not for none.
+      if (deltaTicks === 0) return;
+      const lengths = chosen.map((note) => ({
+        note: note.id,
+        lengthTicks: Math.max(1, note.lengthTicks + deltaTicks),
+      }));
+      void editNotes((source) => ({ do: 'setNoteLengths', source, lengths }));
+      return;
+    }
+    if (ended.kind === 'resize-start') {
+      // ⛔⛔ IB1 — **the start edge moves the START, and the end stays put.** It
+      // used to re-time the whole note. ⚠ One edit for both halves, so one
+      // press of undo; the start is kept inside the source and a tick short of
+      // the end.
+      if (deltaTicks === 0) return;
+      const lengths = chosen.map((note) => {
+        const end = note.startTick + note.lengthTicks;
+        const startTick = Math.min(end - 1, Math.max(0, note.startTick + deltaTicks));
+        return { note: note.id, startTick, lengthTicks: end - startTick };
       });
-      void editNotes((source) => ({ do: 'moveNotes', source, moves: edits }));
+      void editNotes((source) => ({ do: 'setNoteLengths', source, lengths }));
       return;
     }
 
@@ -293,27 +313,48 @@ export function PianoRoll() {
     const rowsMoved =
       fromPitch === null || toPitch === null
         ? 0
-        : layout.rows.indexOf(toPitch) - layout.rows.indexOf(fromPitch);
+        : rowOf(toPitch, layout.rows) - rowOf(fromPitch, layout.rows);
+    /** Where a pitch lands after the drag's rows. ⚠ Clamped, never wrapped. */
+    const landedPitch = (pitch: number): number => {
+      const at = rowOf(pitch, layout.rows);
+      if (at === -1) return pitch;
+      return layout.rows[Math.min(Math.max(0, at + rowsMoved), layout.rows.length - 1)] ?? pitch;
+    };
+
+    if (ended.kind === 'copy') {
+      // ⛔⛔ **A COPY-DRAG COPIES** — CRA4. ▶ This branch did not exist: a
+      // `Ctrl`/`Alt`-drag fell through to the move below and the phrase a
+      // producer meant to keep was moved away. See `copyNotes`.
+      if (deltaTicks === 0 && rowsMoved === 0) return;
+      void copyNotes(
+        chosen.map((note) => note.id),
+        deltaTicks,
+        landedPitch,
+      );
+      return;
+    }
 
     if (deltaTicks !== 0) {
+      // ⛔⛔ CRA15 — **a diagonal move is ONE edit.** It was `moveNotes` then
+      // `transposeNotes`, and the first press of undo left the notes at the new
+      // time on the old pitch — a state the producer never made. The pitch now
+      // rides on each move.
       void editNotes((source) => ({
         do: 'moveNotes',
         source,
         moves: chosen.map((note) => ({
           note: note.id,
           startTick: Math.max(0, note.startTick + deltaTicks),
+          ...(rowsMoved !== 0 ? { pitch: landedPitch(note.pitch) } : {}),
         })),
       }));
+      return;
     }
     if (rowsMoved !== 0) {
       void editNotes((source) => ({
         do: 'transposeNotes',
         source,
-        pitches: chosen.map((note) => {
-          const at = layout.rows.indexOf(note.pitch);
-          const landed = layout.rows[Math.min(Math.max(0, at + rowsMoved), layout.rows.length - 1)];
-          return { note: note.id, pitch: landed ?? note.pitch };
-        }),
+        pitches: chosen.map((note) => ({ note: note.id, pitch: landedPitch(note.pitch) })),
       }));
     }
   };

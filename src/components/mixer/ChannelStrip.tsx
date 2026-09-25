@@ -55,23 +55,13 @@ import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
 
 import { MeterBar } from './MeterBar';
+// ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
+import { formatPan, PAN_TYPED } from './pan';
 
 /** How a fader position reads. ⚠ `−∞` at the bottom, never `-96.0`. */
 function formatGain(db: number): string {
   if (db <= MIN_FADER_DB) return '−∞ dB';
   return `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
-}
-
-/**
- * How a pan position reads.
- *
- * ⚠ `C`, `L50`, `R100` — the convention every desk uses, rather than `-0.5`.
- * A number a producer has to translate is a number they misread under pressure.
- */
-function formatPan(pan: number): string {
-  const amount = Math.round(Math.abs(pan) * 100);
-  if (amount === 0) return 'C';
-  return `${pan < 0 ? 'L' : 'R'}${amount}`;
 }
 
 /**
@@ -111,6 +101,12 @@ export function ChannelStripView({
   // to silence and gives no reason. `0` when nothing is open, which correctly
   // leaves the picker with nothing but "none".
   const inputChannels = useAudioStatus((state) => state.status?.inputChannels ?? 0);
+  /**
+   * ⛔ The input this strip is patched to when the open device does not have
+   * it — counted from 1, as the picker names inputs — or `null`. See the picker.
+   */
+  const missingInput =
+    strip.input !== null && strip.input >= inputChannels ? strip.input + 1 : null;
 
   // ⛔ **Every OTHER track, as a note source** — TASK-088C, Live's "MIDI From".
   //
@@ -199,7 +195,7 @@ export function ChannelStripView({
           onKeyDown={(event) => {
             // ⚠ Stopped here so the rack's Delete handler does not delete the
             // track while somebody is editing its name — the same reason
-            // `isTyping` guards the project chords in `App`.
+            // `actionFor` refuses a shortcut while focus is in a text field.
             event.stopPropagation();
             if (event.key === 'Enter') event.currentTarget.blur();
             if (event.key === 'Escape') {
@@ -228,6 +224,7 @@ export function ChannelStripView({
         defaultValue={0}
         step={0.01}
         format={formatPan}
+        typed={PAN_TYPED}
         onChange={(value) => {
           void setPan(track, value);
         }}
@@ -366,7 +363,19 @@ export function ChannelStripView({
           <select
             value={strip.input === null ? '' : String(strip.input)}
             aria-label={t('mixer.inputFor', { channel: strip.name })}
-            data-hint={t('hints.input')}
+            // ⛔ Invalid, and says why, when the patched input is not there.
+            aria-invalid={missingInput !== null ? true : undefined}
+            title={
+              missingInput !== null
+                ? t('mixer.inputMissingHint', { number: missingInput })
+                : undefined
+            }
+            data-hint={
+              missingInput !== null
+                ? t('mixer.inputMissingHint', { number: missingInput })
+                : t('hints.input')
+            }
+            data-missing={missingInput !== null ? 'true' : undefined}
             data-testid={`strip-input-${strip.id}`}
             onChange={(event) => {
               const raw = event.target.value;
@@ -381,6 +390,17 @@ export function ChannelStripView({
                 {t('mixer.inputChannel', { number: channel + 1 })}
               </option>
             ))}
+            {/* ⛔⛔ **THE PATCHED INPUT, EVEN WHEN THE DEVICE HAS NO SUCH
+                INPUT.** The select had no option for it, so it drew "None" —
+                and the track recorded silence while the picker said it was not
+                patched at all. ⚠ Shown as what it IS, with the reason, and
+                never offered for a new patch: it is the one option here the
+                hardware cannot honour. */}
+            {missingInput !== null && (
+              <option value={String(missingInput - 1)} disabled>
+                {t('mixer.inputMissing', { number: missingInput })}
+              </option>
+            )}
           </select>
         </label>
       )}

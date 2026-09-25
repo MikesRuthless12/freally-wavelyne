@@ -190,6 +190,17 @@ pub fn diagnose(sdp: &str, connected: bool) -> Cause {
             if left.local.is_empty() || left.base.is_empty() {
                 continue;
             }
+            // ⛔⛔ **A HIDDEN LOCAL ADDRESS IS NOT A SOCKET** — CRAPP19, RC review
+            // of 2026-09-24. ▶ With mDNS host candidates — every current
+            // webview's default — the browser does not disclose where a
+            // reflexive candidate came from, and writes `raddr 0.0.0.0 rport 0`
+            // (or `::`) on every one. ⚠ Paired on that, two candidates from two
+            // different sockets read as one socket mapped two ways, and an
+            // ordinary home network was told it sat behind the one NAT that
+            // cannot be worked around. No evidence is not evidence.
+            if undisclosed(left.base) {
+                continue;
+            }
             if left.local != right.local || left.base != right.base {
                 continue;
             }
@@ -200,6 +211,16 @@ pub fn diagnose(sdp: &str, connected: bool) -> Cause {
     }
 
     Cause::Unreachable
+}
+
+/// ⚠ **An address that says nothing about which interface a mapping came
+/// from** — the unspecified address a browser writes when it hides the real
+/// one. See the CRAPP19 note in [`diagnose`].
+fn undisclosed(base: &str) -> bool {
+    base.trim_start_matches('[')
+        .trim_end_matches(']')
+        .parse::<std::net::IpAddr>()
+        .is_ok_and(|address| address.is_unspecified())
 }
 
 #[cfg(test)]
@@ -299,6 +320,30 @@ mod tests {
             from_iface("192.168.1.9", "61118", "54321"),
         );
         assert_eq!(diagnose(&sdp, false), Cause::SymmetricNat);
+    }
+
+    /// ⛔⛔ **CRAPP19 — A HIDDEN LOCAL ADDRESS IS NOT A SOCKET.**
+    ///
+    /// ▶ With mDNS host candidates — the default in every current webview — a
+    /// browser does not disclose the local address, and every reflexive
+    /// candidate reads `raddr 0.0.0.0 rport 0`. ⚠ Paired on that, two
+    /// candidates from two different sockets looked like one socket mapped two
+    /// ways, and an ordinary home network was told it sat behind the one NAT
+    /// that cannot be worked around.
+    #[test]
+    fn an_undisclosed_local_address_is_not_evidence_of_symmetric_nat() {
+        for (base, local) in [("0.0.0.0", "0"), ("::", "0"), ("0.0.0.0", "54321")] {
+            let sdp = format!(
+                "a=candidate:1 1 udp 2122260223 4f1e2d3c.local 54321 typ host\r\n{}{}",
+                from_iface(base, "61002", local),
+                from_iface(base, "61118", local),
+            );
+            assert_eq!(
+                diagnose(&sdp, false),
+                Cause::Unreachable,
+                "⛔ raddr {base} rport {local} was read as one socket"
+            );
+        }
     }
 
     #[test]

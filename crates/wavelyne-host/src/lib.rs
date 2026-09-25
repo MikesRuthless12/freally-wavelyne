@@ -56,14 +56,15 @@ macro_rules! trace_editor {
 /// ⛔ **`CREATE_NO_WINDOW`, from `winbase.h`** — the flag that keeps a console
 /// from appearing behind a spawned child.
 ///
-/// ⚠ **One constant, because two child processes need it**: the sandbox that
-/// hosts a plugin (once per plugin the producer OPENS) and the scanner that
-/// describes one (once per plugin they OWN). It was declared byte-identically in
-/// both files, each commenting that it matched the other.
+/// ⚠ **One constant, because three child processes need it**: the sandbox that
+/// hosts a plugin (once per plugin the producer OPENS), the scanner that
+/// describes one (once per plugin they OWN), and — from `src-tauri`, which is
+/// why this is `pub` — the room sidecar. Each used to declare it
+/// byte-identically, commenting that it matched the others.
 ///
 /// ⚠ Spelled out rather than pulling the `windows` crate in for one integer.
 #[cfg(windows)]
-pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[cfg(feature = "hosting")]
 pub mod clap;
@@ -93,5 +94,64 @@ mod tests {
     #[test]
     fn crate_is_reachable() {
         assert_eq!(CRATE_NAME, "wavelyne-host");
+    }
+
+    /// ⛔ **NO STRING IN THIS CRATE CARRIES A LOST LINE CONTINUATION.**
+    ///
+    /// ▶ A `\` at the end of a line inside a string literal eats the newline
+    /// AND the next line's indentation. Four strings here had lost theirs, so a
+    /// trace line and three assertion messages read *"cannot              find
+    /// the file"* — fourteen spaces where a reader expected one.
+    ///
+    /// ⚠ The rule: inside a line that opens a string literal, a run of six or
+    /// more spaces between two non-space characters. Comments are skipped —
+    /// they are allowed to line things up.
+    #[test]
+    fn no_string_in_this_crate_carries_a_run_of_spaces_from_a_lost_continuation() {
+        let mut checked = 0;
+        let mut found = Vec::new();
+        let Ok(entries) = std::fs::read_dir("src") else {
+            panic!("the crate's `src` is beside this test");
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("rs") {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            checked += 1;
+            for (number, line) in text.lines().enumerate() {
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//") || !trimmed.contains('"') {
+                    continue;
+                }
+                let bytes = trimmed.as_bytes();
+                let mut run = 0;
+                for (at, byte) in bytes.iter().enumerate() {
+                    if *byte == b' ' {
+                        run += 1;
+                        continue;
+                    }
+                    // ⚠ Built from pieces so this gate's own source does not
+                    // match itself.
+                    if run >= 6 && at > run && bytes[at - run - 1] != b' ' {
+                        found.push(format!("{}:{}", path.display(), number + 1));
+                        break;
+                    }
+                    run = 0;
+                }
+            }
+        }
+        assert!(
+            checked > 5,
+            "the gate read {checked} files, so it checks nothing"
+        );
+        assert!(
+            found.is_empty(),
+            "these lines carry a run of spaces inside a string — a lost line continuation: \
+             {found:?}"
+        );
     }
 }

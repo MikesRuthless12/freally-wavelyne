@@ -28,9 +28,15 @@ export type SeamState = {
  * guarantee between them, so a window that absorbed both blindly could
  * take a stale one last and draw a fader back where it used to be.
  *
- * ⚠ Monotonic per process, and it counts ANSWERS rather than edits — a
- * plain read bumps it too. That is all it has to do: `absorb` drops
- * anything older than the newest it has seen.
+ * ⛔⛔ **It counts CHANGES, not answers** — IT1, RC review of 2026-09-24.
+ * It is [`session::Session::serial`], read under the same lock as the
+ * state it names, and it moves with every change a window draws: an edit,
+ * an undo or redo, an open, a save, a recovery, a peer's operation, an
+ * adopted project, a take landing. ⚠ A plain read does NOT move it — this
+ * comment used to say it did, and the counter it described moved only in
+ * `commit`, so the answer to an undo carried the serial the window already
+ * held and `absorb`, which drops anything not newer than the newest it has
+ * seen, threw it away.
  */
 serial: number, 
 /**

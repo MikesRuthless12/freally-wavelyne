@@ -16,8 +16,11 @@
 
 import type { TimeSigMark } from '../bindings/TimeSigMark';
 
-/** What a time signature is worth, when a project carries none at all. */
-const FOUR_FOUR: TimeSigMark = { tick: 0, numerator: 4, denominator: 4 };
+/**
+ * What a time signature is worth, when a project carries none at all — and
+ * what the piano roll snaps against, because a pattern has no metre of its own.
+ */
+export const FOUR_FOUR: TimeSigMark = { tick: 0, numerator: 4, denominator: 4 };
 
 /** The signature in force at a tick. */
 export function signatureAt(tick: number, map: readonly TimeSigMark[]): TimeSigMark {

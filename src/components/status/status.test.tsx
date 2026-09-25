@@ -29,6 +29,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import '../../i18n';
 
+import { resetAudioForTest, useAudioStatus } from '../../state/audio';
 import { resetStatusForTest, setStatusHint, useStatusState } from '../../state/status';
 
 import { Region } from '../layout/Region';
@@ -360,5 +361,43 @@ describe('a region', () => {
     render(<RegionHarness />);
     fireEvent.pointerOver(screen.getByTestId('specific'));
     expect(line()).toBe('something more specific');
+  });
+});
+
+/**
+ * ⛔ **The dropout count is the button's NAME** — CRB-a11y.
+ *
+ * ▶ The button carried `aria-label="Reset the dropout count"`, which replaced
+ * its content — so a screen reader announced what pressing it would do and
+ * never how many dropouts there had been. The number is the readout; resetting
+ * it is what the button offers, and that is its description.
+ */
+describe('the dropout count', () => {
+  afterEach(() => {
+    act(() => {
+      resetAudioForTest();
+    });
+  });
+
+  it('⛔ names the count to a screen reader, and describes the reset', () => {
+    act(() => {
+      useAudioStatus.setState({
+        status: {
+          running: true,
+          failure: null,
+          device: 'Scarlett 2i2',
+          sampleRate: 48_000,
+          position: 0,
+          xruns: 3,
+          stopped: false,
+          inputChannels: 2,
+          transport: 'stopped',
+        },
+      });
+    });
+    render(<StatusBar />);
+    const button = screen.getByRole('button', { name: '3 dropouts' });
+    expect(button).toBe(screen.getByTestId('status-xruns'));
+    expect(button).toHaveAccessibleDescription('Reset the dropout count');
   });
 });

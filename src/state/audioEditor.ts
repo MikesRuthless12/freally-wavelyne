@@ -20,7 +20,7 @@ import type { AudioEditorEdit } from '../bindings/AudioEditorEdit';
 import type { AudioEditorView } from '../bindings/AudioEditorView';
 import type { WaveWindow } from '../bindings/WaveWindow';
 import { callBackend, callBackendResult } from '../lib/backend';
-import { absorb } from './seam';
+import { commitSeam } from './commit';
 
 import {
   tickToFrame,
@@ -113,6 +113,8 @@ export function waveLayout(state: AudioEditorState): WaveLayout {
  * `components/editors/routing.ts`.
  */
 export async function openAudioClip(clip: string): Promise<boolean> {
+  // ⚠ Opening outranks any re-read still in flight for what was open before.
+  newestView += 1;
   const { value, error } = await callBackendResult<AudioEditorView>('audio_editor_view', {
     clip,
   });
@@ -169,12 +171,27 @@ export function select(span: Span | undefined): void {
 }
 
 /**
+ * ⛔ **Which window read is the newest** — CRS5.
+ *
+ * ▶ A read had no ticket, so two things went wrong. Zooming in started a read,
+ * zooming back out past [[SAMPLE_ZOOM_FRAMES]] dropped the window — and then the
+ * read landed and put the fine-zoom picture back over a coarse view it no longer
+ * matched. And two reads in flight at once (a scroll, then another) could land
+ * in the wrong order and leave the canvas drawing the span the producer had
+ * already scrolled away from. ⚠ EVERY call bumps it, including the coarse
+ * branch that reads nothing — that is what invalidates a read still in flight.
+ */
+let newestWindow = 0;
+
+/**
  * ⛔ **Reads the samples under the canvas, when the peaks cannot answer.**
  *
  * ⚠ Above the threshold the window is dropped rather than left stale: a picture
  * from a zoom a producer has left is a picture of the wrong thing.
  */
 export async function refreshWindow(): Promise<void> {
+  newestWindow += 1;
+  const ticket = newestWindow;
   const state = useAudioEditor.getState();
   const view = state.view;
   if (view === undefined) {
@@ -182,8 +199,19 @@ export async function refreshWindow(): Promise<void> {
     return;
   }
   const layout = waveLayout(state);
-  const first = tickToFrame(layout.scrollTicks, view);
-  const last = tickToFrame(layout.scrollTicks + layout.shownTicks, view);
+  // ⛔⛔ **A REVERSED CLIP PLAYS ITS SPAN BACKWARDS, SO THE READ IS MIRRORED** —
+  // CRS5. ▶ The peak path already turned tick `t` into `length − t` for a
+  // reversed clip; the sample path read the FORWARD span, so at sample zoom a
+  // reversed clip drew the wrong end of its own take. ⚠ The drawing mirrors the
+  // columns to match — see `paintSamples`.
+  const [spanFrom, spanTo] = view.reversed
+    ? [
+        view.lengthTicks - (layout.scrollTicks + layout.shownTicks),
+        view.lengthTicks - layout.scrollTicks,
+      ]
+    : [layout.scrollTicks, layout.scrollTicks + layout.shownTicks];
+  const first = tickToFrame(spanFrom, view);
+  const last = tickToFrame(spanTo, view);
   const frames = Math.max(1, Math.round(last - first));
   if (frames / layout.width > SAMPLE_ZOOM_FRAMES) {
     if (state.window !== undefined) useAudioEditor.setState({ window: undefined });
@@ -196,6 +224,9 @@ export async function refreshWindow(): Promise<void> {
     frames,
     buckets: WINDOW_COLUMNS,
   });
+  // ⛔ CRS5: a read that is no longer the newest is a picture of a zoom or a
+  // scroll the producer has left. See [[newestWindow]].
+  if (ticket !== newestWindow) return;
   // ⚠ Checked against the clip that is open NOW: a slow read that lands after
   // the producer opened another clip must not draw that clip's waveform.
   if (useAudioEditor.getState().view?.clip !== view.clip) return;
@@ -210,18 +241,22 @@ export async function refreshWindow(): Promise<void> {
  * did would disagree with it the first time one was refused.
  */
 export async function audioEdit(change: AudioEditorEdit): Promise<boolean> {
-  const { value, error } = await callBackendResult<Parameters<typeof absorb>[0]>(
-    'audio_editor_edit',
-    { edit: change },
-  );
-  if (error !== undefined) {
-    useAudioEditor.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
-  absorb(value);
+  // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This was the
+  // one surface whose refusal a later, successful edit never cleared: reverse a
+  // clip that cannot be reversed, then normalise it, and the reverse's sentence
+  // stayed on screen describing a failure that was no longer true.
+  const landed = await commitSeam('audio_editor_edit', { edit: change }, refuseAudioEditor);
+  if (!landed) return false;
   await refreshAudioEditor();
   return true;
+}
+
+/**
+ * ⚠ **Where every audio-editor gesture shows a refusal — one function, not an
+ * arrow per call**, because `commitSeam` keeps its ordering per `refuse`.
+ */
+function refuseAudioEditor(problem: string | undefined): void {
+  useAudioEditor.setState({ problem });
 }
 
 /** ⛔ Silences what is selected. ⚠ Refused with a sentence when nothing is. */
@@ -271,6 +306,9 @@ export function clearTransients(): void {
   useAudioEditor.setState({ transients: undefined });
 }
 
+/** Which read of the view is the newest. ⚠ Bumped by `openAudioClip` as well. */
+let newestView = 0;
+
 /**
  * Re-reads what is open.
  *
@@ -280,9 +318,16 @@ export function clearTransients(): void {
 export async function refreshAudioEditor(): Promise<void> {
   const open = useAudioEditor.getState().view;
   if (open === undefined) return;
+  newestView += 1;
+  const ticket = newestView;
   const { value, error } = await callBackendResult<AudioEditorView>('audio_editor_view', {
     clip: open.clip,
   });
+  // ⛔ **Only the newest read, and only for the clip still open** — the rule
+  // `refreshEditor` follows (CRS6). ▶ With `refreshOpenEditors` answering every
+  // seam change (CRA1), two reads in flight at once is the ordinary case, and
+  // the older one landing last would put the clip back as it was.
+  if (ticket !== newestView || useAudioEditor.getState().view?.clip !== open.clip) return;
   if (error !== undefined) {
     useAudioEditor.setState({ problem: error });
     return;

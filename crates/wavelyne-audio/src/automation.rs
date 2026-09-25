@@ -30,8 +30,9 @@ pub const MAX_BREAKPOINTS: usize = 64;
 
 /// ⛔ **One parameter's movement across the span it was published for.**
 ///
-/// ⚠ `Copy` and fixed-size on purpose — see the module header. It is ~520 bytes,
-/// which is the price of never touching an allocator in the callback.
+/// ⚠ `Copy` and fixed-size on purpose — see the module header. It is 776 bytes
+/// on a 64-bit target — sixty-four ticks, sixty-four values and a count — which
+/// is the price of never touching an allocator in the callback.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Curve {
     /// How many breakpoints are in use.
@@ -123,6 +124,21 @@ impl Curve {
     /// one worker tick stale, and a stale value is better than an invented one.
     #[must_use]
     pub fn at(&self, tick: u64) -> f32 {
+        self.at_from(tick, &mut 0)
+    }
+
+    /// ⛔ **[`Self::at`], walking on from where the last call stopped.**
+    ///
+    /// ▶ **What the renderer calls once per frame of a moving fader.** `at`
+    /// walks from the first breakpoint every time, so a block of 512 frames
+    /// against a busy curve re-walked the same segments 512 times. `cursor` is
+    /// the segment the previous call ended in: the caller starts it at zero and
+    /// hands it back for each tick that follows, in ascending order.
+    ///
+    /// ⚠ **The same answer as `at`, bit for bit, whatever `cursor` holds.** A
+    /// cursor already past `tick` — a caller that went backwards — is ignored
+    /// and the walk starts from the first segment, which is what `at` does.
+    pub fn at_from(&self, tick: u64, cursor: &mut usize) -> f32 {
         if self.count == 0 {
             return 1.0;
         }
@@ -134,13 +150,21 @@ impl Curve {
             return self.values[last];
         }
 
-        // ⚠ A forward walk, not a binary search: `MAX_BREAKPOINTS` is 64 and
-        // the caller asks for ascending ticks, so this is one comparison per
-        // sample in the ordinary case and never more than 64.
-        let mut at = 0;
+        // ⚠ A forward walk from `cursor`, not a binary search: `MAX_BREAKPOINTS`
+        // is 64 and the renderer asks for ascending ticks, so this is one
+        // comparison per frame in the ordinary case and never more than 64.
+        // ⛔ Starting at the cursor finds the segment starting at zero would:
+        // the ticks never descend, so every segment before one that starts at
+        // or before `tick` also ends at or before it.
+        let mut at = if *cursor < last && self.ticks[*cursor] <= tick {
+            *cursor
+        } else {
+            0
+        };
         while at < last && self.ticks[at + 1] <= tick {
             at += 1;
         }
+        *cursor = at;
         let (from_tick, to_tick) = (self.ticks[at], self.ticks[at + 1]);
         let span = to_tick.saturating_sub(from_tick);
         if span == 0 {
@@ -150,6 +174,23 @@ impl Curve {
         #[allow(clippy::cast_precision_loss)]
         let across = (tick - from_tick) as f32 / span as f32;
         self.values[at] + (self.values[at + 1] - self.values[at]) * across
+    }
+
+    /// ⛔ **Would a plan built with `other` render the same as one built with
+    /// this?** — ST1's "did anything change".
+    ///
+    /// ⚠ Two FLAT curves at one value do, wherever they are anchored: the graph
+    /// reads a flat curve's first value for every sample (see the `Gain` arm),
+    /// so a lane that is not moving must not rebuild the plan fifty times a
+    /// second merely because the playhead moved its anchor. Anything else is
+    /// compared exactly — a moving lane is re-anchored every pass, and it does
+    /// need the new one.
+    #[must_use]
+    pub fn sounds_like(&self, other: &Self) -> bool {
+        if self.is_flat() && other.is_flat() && !self.is_empty() && !other.is_empty() {
+            return self.values[0].to_bits() == other.values[0].to_bits();
+        }
+        self == other
     }
 
     /// Whether the value ever changes across the span.
@@ -166,5 +207,84 @@ impl Curve {
         self.values[..self.count]
             .iter()
             .all(|value| (value - first).abs() < f32::EPSILON)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ⛔ **The cursor is an optimisation, not a second answer.** Every tick
+    /// across and around a curve with a step, a flat and slopes reads the same
+    /// bits through `at_from` as through `at` — ascending, which is what the
+    /// renderer does, and after a jump backwards, which it must survive.
+    #[test]
+    fn walking_on_from_a_cursor_answers_exactly_what_at_does() {
+        let mut curve = Curve::starting_at(1_000, 0.25);
+        for (tick, value) in [
+            (1_000, 0.5),
+            (1_300, 0.75),
+            (1_300, 0.1),
+            (2_000, 0.1),
+            (2_777, 0.9),
+            (4_000, 0.0),
+        ] {
+            assert!(curve.push(tick, value));
+        }
+
+        let mut cursor = 0;
+        for tick in (0..5_000).step_by(7) {
+            assert_eq!(
+                curve.at_from(tick, &mut cursor).to_bits(),
+                curve.at(tick).to_bits(),
+                "tick {tick}"
+            );
+        }
+        // ⚠ A cursor left at the end of the curve, then asked about the start.
+        for tick in [1_001, 1_299, 1_300, 2_500] {
+            assert_eq!(
+                curve.at_from(tick, &mut cursor).to_bits(),
+                curve.at(tick).to_bits(),
+                "tick {tick} after a jump back"
+            );
+        }
+    }
+
+    /// ⛔⛔ ST1 / SP24 — **"did anything change" is what stops a plan being
+    /// rebuilt fifty times a second.** A lane that is not moving is re-anchored
+    /// at the playhead on every worker pass; judged by `==`, every pass was a
+    /// change and every change was a new plan.
+    #[test]
+    fn a_flat_lane_re_anchored_at_a_new_playhead_sounds_the_same() {
+        let here = Curve::starting_at(1_000, 0.5);
+        let later = Curve::starting_at(9_000, 0.5);
+        assert_ne!(here, later, "the two anchors are meant to differ");
+        assert!(
+            here.sounds_like(&later),
+            "an unmoving lane read as a change because the playhead moved"
+        );
+    }
+
+    #[test]
+    fn a_flat_lane_at_another_value_is_a_change() {
+        assert!(!Curve::starting_at(0, 0.5).sounds_like(&Curve::starting_at(0, 0.25)));
+    }
+
+    #[test]
+    fn a_moving_lane_re_anchored_is_a_change() {
+        // ⚠ A ramp re-published for the next span has new breakpoints, and the
+        // plan needs them — a moving fader that did not republish would hold.
+        let mut first = Curve::starting_at(0, 1.0);
+        assert!(first.push(1_000, 0.5));
+        let mut next = Curve::starting_at(500, 0.75);
+        assert!(next.push(1_500, 0.25));
+        assert!(
+            !first.sounds_like(&next),
+            "a moving lane stopped being republished"
+        );
+        assert!(
+            first.sounds_like(&first),
+            "a curve is not the same as itself"
+        );
     }
 }

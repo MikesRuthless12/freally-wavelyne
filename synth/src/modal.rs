@@ -939,14 +939,35 @@ impl ModalVoice {
     /// — and a tubular bell's damper is 3 s, so a panic left it audible for a
     /// second and a half. A panic is not a pedal; it means *now*.
     pub fn silence(&mut self) {
-        if !self.active || self.releasing {
+        if !self.active {
             return;
         }
         /// Short enough to read as "stopped", long enough not to click.
         const PANIC_T60: f32 = 0.12;
+        let panic = (-6.9078 / (PANIC_T60 * self.sample_rate)).exp();
+        // ⛔⛔ **A PANIC AFTER A KEY RELEASE IS THE CASE THE NOTE ABOVE CITES,
+        // AND IT WAS THE ONE CASE THIS RETURNED EARLY ON.** The guard read
+        // `|| self.releasing`, so once `note_off` had installed the
+        // instrument's own damper the panic did nothing at all — play a tubular
+        // bell, let the key up, then close the keyboard or change part, and the
+        // bank rang on for its full 3 s damper. That is exactly the "a panic is
+        // not a pedal; it means *now*" this function was written for, reached
+        // from the one direction it did not cover.
+        //
+        // ⚠ **It may only ever shorten.** A smaller coefficient is a faster
+        // fade, so a release already quicker than the panic is left alone —
+        // otherwise a panic arriving during a fast fade would *extend* it.
+        if self.releasing && self.rel_coeff <= panic {
+            return;
+        }
+        // ⚠ **`rel_gain` is only reset for a voice that was still ringing.**
+        // Setting it to 1.0 on a note already fading would jump it back to full
+        // volume, which is the click this whole fade exists to avoid.
+        if !self.releasing {
+            self.rel_gain = 1.0;
+        }
         self.releasing = true;
-        self.rel_gain = 1.0;
-        self.rel_coeff = (-6.9078 / (PANIC_T60 * self.sample_rate)).exp();
+        self.rel_coeff = panic;
     }
 
     /// Retune the whole bank to `ratio` x its struck pitch, **while it rings**.
@@ -1369,6 +1390,70 @@ mod tests {
                     spec.base_t60
                 );
             }
+        }
+    }
+
+    /// ⛔⛔ **A PANIC MUST STILL BITE AFTER THE KEY HAS COME UP**, which is the
+    /// one case `silence` used to return early on. Its own docstring names it:
+    /// a tubular bell's damper is 3 s, so a panic arriving during that release
+    /// left the bank audible for a second and a half. The existing test above
+    /// panics a *fresh* voice, so it could not see this.
+    #[test]
+    fn a_panic_after_a_key_release_still_stops_it() {
+        let sr = 48_000.0;
+        for &kind in ModalKind::ALL {
+            let spec = kind_spec(kind);
+            // Only the damped kinds install a release on `note_off`, which is
+            // the state this is about.
+            let Some(damper) = spec.damper else { continue };
+            if damper < 0.5 {
+                continue;
+            }
+            let p = ModalParams::for_kind(kind);
+
+            let level = |v: &mut ModalVoice, secs: f32| -> f32 {
+                for _ in 0..((secs * sr) as usize) {
+                    v.render(&p);
+                }
+                let mut peak = 0.0f32;
+                for _ in 0..2048 {
+                    peak = peak.max(v.render(&p).abs());
+                }
+                peak
+            };
+
+            // Released, then panicked a moment later.
+            let mut panicked = ModalVoice::new(sr);
+            let mut rng = Rng::new(11);
+            panicked.note_on(220.0, 1.0, &p, &mut rng);
+            for _ in 0..(sr as usize / 4) {
+                panicked.render(&p);
+            }
+            panicked.note_off();
+            for _ in 0..(sr as usize / 100) {
+                panicked.render(&p);
+            }
+            panicked.silence();
+
+            // The same voice, released and left to its own damper.
+            let mut damped = ModalVoice::new(sr);
+            let mut rng2 = Rng::new(11);
+            damped.note_on(220.0, 1.0, &p, &mut rng2);
+            for _ in 0..(sr as usize / 4) {
+                damped.render(&p);
+            }
+            damped.note_off();
+            for _ in 0..(sr as usize / 100) {
+                damped.render(&p);
+            }
+
+            // A third of a second later the panicked one must be far quieter.
+            let after_panic = level(&mut panicked, 0.33);
+            let after_damper = level(&mut damped, 0.33);
+            assert!(
+                after_panic < after_damper * 0.5 || after_panic < 1.0e-4,
+                "{kind:?}: a panic after the key came up left {after_panic}                  against the damper's {after_damper}"
+            );
         }
     }
 

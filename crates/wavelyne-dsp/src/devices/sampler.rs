@@ -27,9 +27,9 @@
 
 use std::sync::Arc;
 
-use crate::envelope::{Adsr, AdsrSettings};
+use crate::envelope::{Adsr, AdsrSettings, Stage};
 use crate::filter::{Band, Svf};
-use crate::sample::{read_scaled, SampleData};
+use crate::sample::{read_scaled_pair_wrapped, SampleData, Wrap};
 
 /// ⛔ **How long a stolen voice takes to get out of the way**, in seconds.
 ///
@@ -103,8 +103,6 @@ pub struct Voice {
     filtered: bool,
     /// The cutoff it was given, before the envelope.
     filter_hz: f64,
-    /// Its resonance.
-    filter_q: f64,
     /// How far the envelope opens it, in octaves. Zero is a fixed filter.
     filter_env: f64,
     /// Which shape it is, so it can be solved again.
@@ -119,6 +117,21 @@ pub struct Voice {
     age: u64,
     /// Whether it is sounding at all.
     active: bool,
+    /// ⛔⛔ **HOW MANY FRAMES OF PLATEAU ARE LEFT BEFORE IT RELEASES ITSELF**,
+    /// or `None` for a voice that waits for its note-off — CRD8.
+    ///
+    /// ▶ **Counted only once the envelope has left its attack.** `Hammer`
+    /// used to count its hold from the strike, in the device: at Hold zero it
+    /// released the voice in the very frame that struck it, BEFORE it had
+    /// rendered, so the release ran from an envelope that had not opened and
+    /// the drum was silent — and a short hold cut a slow attack off halfway
+    /// up. ⚠ Per voice, so a retrigger's hold cannot overwrite the one a
+    /// previous hit is still counting (CRD18).
+    hold: Option<u64>,
+    /// ⛔ **Whether the head has wrapped or turned at a loop point yet.**
+    /// Before it has, the frames ahead of the loop's start are the sample's own
+    /// lead-in; after, they are the loop's other end. See [`Wrap`].
+    lapped: bool,
 }
 
 impl Voice {
@@ -145,7 +158,6 @@ impl Voice {
             ],
             filtered: false,
             filter_hz: 20_000.0,
-            filter_q: core::f64::consts::FRAC_1_SQRT_2,
             filter_env: 0.0,
             filter_kind: VoiceFilter {
                 kind: FilterKind::Low,
@@ -158,6 +170,57 @@ impl Voice {
             fade_step: 0.0,
             age: 0,
             active: false,
+            hold: None,
+            lapped: false,
+        }
+    }
+
+    /// ⛔ **What the steal fade multiplies by**, from where the fade has got to.
+    ///
+    /// ▶ **A smoothstep, not the ramp itself.** A linear fade has a corner at
+    /// each end — a step in the SLOPE, which on a low or sustained sound is a
+    /// soft tick of its own — and the second difference of a 5 ms linear fade
+    /// of a full-scale tone is −51 dBFS. The smoothstep's is under −80, which
+    /// is what `Hammer`'s *"retrigger click at or below −72 dBFS against the
+    /// running tail"* actually needs.
+    fn fade_gain(&self) -> f64 {
+        let fade = self.fade.clamp(0.0, 1.0);
+        fade * fade * 2.0f64.mul_add(-fade, 3.0)
+    }
+
+    /// ⛔⛔ **HOW LOUD IT ACTUALLY IS**, for choosing which voice to steal —
+    /// CRD12.
+    ///
+    /// ▶ **Envelope × velocity × layer gain × fade.** Scored by velocity and
+    /// fade alone, a note struck hard and released long ago — a whisper in its
+    /// release — outranked a note held at half velocity, and the note a
+    /// producer was still holding was the one cut.
+    ///
+    /// ⚠ **A voice still in its attack scores as if it were open.** It is the
+    /// note that was just played; its level says only how far the attack has
+    /// got, and stealing it would silence the newest note of a chord.
+    fn loudness(&self) -> f64 {
+        let envelope = if self.envelope.stage() == Stage::Attack {
+            1.0
+        } else {
+            self.envelope.level()
+        };
+        envelope * self.velocity * self.gain * self.fade_gain()
+    }
+
+    /// ⛔ **How the read head's taps wrap**, for the loop this voice is in.
+    fn wrap(&self) -> Wrap {
+        if self.loop_to <= self.loop_from {
+            return Wrap::None;
+        }
+        // ⚠ Exact: the loop points were rounded to whole frames at note-on.
+        #[allow(clippy::cast_possible_truncation)]
+        let (from, to) = (self.loop_from as i64, self.loop_to as i64);
+        let lapped = self.lapped;
+        match self.mode {
+            LoopMode::OneShot => Wrap::None,
+            LoopMode::Forward => Wrap::Forward { from, to, lapped },
+            LoopMode::PingPong => Wrap::Mirror { from, to, lapped },
         }
     }
 
@@ -208,15 +271,37 @@ impl Voice {
         }
 
         // ⛔ **The kernel is stretched by the read rate**, which is what keeps a
-        // transposed sample from folding — see `sample::read_scaled`.
+        // transposed sample from folding — see `sample::read_scaled`. ⚠ Both
+        // lanes in one read, which solves the kernel's weights once.
         let ratio = self.step.abs().max(1e-9);
-        let mut left = read_scaled(data.lane(0), self.position, ratio);
-        let mut right = read_scaled(data.lane(1), self.position, ratio);
+        // ⛔ **Its taps wrap with the loop** — see `Wrap` for the dip they
+        // made when they read the arena instead.
+        let (mut left, mut right) = read_scaled_pair_wrapped(
+            data.lane(0),
+            data.lane(1),
+            self.position,
+            ratio,
+            self.wrap(),
+        );
 
         // ⛔ **The envelope is read BEFORE the filter**, because it is what
         // moves it. ⚠ It advances exactly once per frame either way; what
         // changed is only that the filter can see it.
         let amplitude = self.envelope.process();
+
+        // ⛔ **The hold runs once the attack is over**, per voice — see
+        // `Voice::hold`. ⚠ After this frame's level, so a hold of zero still
+        // sounds the frame the attack reached full.
+        if let Some(remaining) = self.hold {
+            if self.envelope.stage() != Stage::Attack {
+                if remaining == 0 {
+                    self.envelope.note_off();
+                    self.hold = None;
+                } else {
+                    self.hold = Some(remaining - 1);
+                }
+            }
+        }
 
         if self.filtered {
             // ⛔ **Re-solved at a control rate, and only when there is an
@@ -228,9 +313,14 @@ impl Voice {
                     // error a producer made, and `Svf` is entitled to assume a
                     // sane band.
                     let opened = self.filter_hz * (self.filter_env * amplitude).exp2();
-                    let band = self.filter_kind.band(opened, sample_rate);
-                    self.filter[0].set(band, sample_rate);
-                    self.filter[1].set(band, sample_rate);
+                    // ⚠ Solved once for both channels: the design is shared,
+                    // the state is not.
+                    let design = self
+                        .filter_kind
+                        .band(opened, sample_rate)
+                        .coefficients(sample_rate);
+                    self.filter[0].set_coefficients(design);
+                    self.filter[1].set_coefficients(design);
                     self.filter_tick = FILTER_UPDATE;
                 }
                 self.filter_tick -= 1;
@@ -239,7 +329,7 @@ impl Voice {
             right = self.filter[1].process(right);
         }
 
-        let gain = amplitude * self.velocity * self.gain * self.fade;
+        let gain = amplitude * self.velocity * self.gain * self.fade_gain();
         left *= gain;
         right *= gain;
 
@@ -255,16 +345,28 @@ impl Voice {
                     // read that overshot by half a frame keeps its fraction —
                     // resetting would put a tiny pitch error on every lap.
                     self.position -= span;
+                    self.lapped = true;
                 }
             }
             LoopMode::PingPong => {
-                if self.loop_to > self.loop_from {
-                    if self.position >= self.loop_to {
-                        self.position = self.loop_to - (self.position - self.loop_to);
+                // ⛔⛔ **THE HEAD TURNS ON THE LOOP'S LAST FRAME, NOT PAST IT.**
+                // It turned about `loop_to`, which is one PAST the last frame —
+                // so a ping-pong loop that ran to the end of its sample landed
+                // exactly on the end of the arena, and the check below ended
+                // the voice at its first turn: the loop played once and
+                // stopped. Found by `a_loop_to_the_end_of_its_sample_does_not_dip`.
+                // ⚠ Whole-sample symmetric at both ends, the same mirror the
+                // read head's taps use — see `Wrap::Mirror`.
+                let last = self.loop_to - 1.0;
+                if last > self.loop_from {
+                    if self.position >= last {
+                        self.position = last - (self.position - last);
                         self.step = -self.step;
+                        self.lapped = true;
                     } else if self.position <= self.loop_from {
                         self.position = self.loop_from + (self.loop_from - self.position);
                         self.step = -self.step;
+                        self.lapped = true;
                     }
                 }
             }
@@ -287,7 +389,6 @@ impl Voice {
         if !self.envelope.is_active() {
             self.active = false;
         }
-        let _ = sample_rate;
         (left, right)
     }
 }
@@ -398,12 +499,33 @@ pub struct Strike {
     pub filter: Option<VoiceFilter>,
     /// ⛔ Its choke group, or zero for none — see [`Pool::note_on`].
     pub choke: u8,
+    /// ⛔ **How long it holds full level after its attack before it releases
+    /// itself**, in seconds — or `None` to wait for a note-off.
+    ///
+    /// ⚠ A drum's envelope is attack, HOLD, decay, and `Adsr` has no hold
+    /// stage; this is the plateau, counted from the end of the attack rather
+    /// than from the strike. See `Voice::hold` for what counting from the
+    /// strike did.
+    pub hold_s: Option<f64>,
 }
 
 /// ⛔ **A fixed pool of voices**, sized once.
 pub struct Pool {
     /// The voices.
     voices: Vec<Voice>,
+    /// ⛔⛔ **WHERE A STOLEN VOICE GOES TO FADE** — CRD12.
+    ///
+    /// ▶ A steal used to re-initialise the victim IN PLACE: the new note took
+    /// its voice and the old sound stopped in one sample, the hard splice this
+    /// module's header says never happens. The victim is now MOVED here — a
+    /// swap, so nothing allocates and no `Arc` is dropped — and fades over
+    /// [`Pool::set_fade`]'s time while the new note starts in the slot it left.
+    ///
+    /// ⚠ **As many as there are voices**, so every voice of a full pool can be
+    /// stolen inside one fade without cutting any of them. Only when even this
+    /// is full is the quietest fading voice cut, which is a voice already most
+    /// of the way to silence.
+    fading: Vec<Voice>,
     /// The rate they run at.
     sample_rate: f64,
     /// A monotonic stamp, so "oldest" means something.
@@ -432,6 +554,7 @@ impl Pool {
     pub fn new(voices: usize, sample_rate: f64) -> Self {
         Self {
             voices: vec![Voice::new(sample_rate); voices.max(1)],
+            fading: vec![Voice::new(sample_rate); voices.max(1)],
             sample_rate,
             clock: 0,
             fade_s: STEAL_FADE,
@@ -473,6 +596,7 @@ impl Pool {
     pub fn prepare(&mut self, voices: usize, sample_rate: f64) {
         self.sample_rate = sample_rate;
         self.voices = vec![Voice::new(sample_rate); voices.max(1)];
+        self.fading = vec![Voice::new(sample_rate); voices.max(1)];
         self.clock = 0;
         self.limit = voices.max(1);
     }
@@ -491,6 +615,9 @@ impl Pool {
     }
 
     /// How many are sounding right now.
+    ///
+    /// ⚠ **Not counting a voice fading out after a steal**: it is leaving,
+    /// and the Voices limit is about the notes that stay.
     #[must_use]
     pub fn sounding(&self) -> usize {
         self.voices.iter().filter(|voice| voice.active).count()
@@ -503,6 +630,9 @@ impl Pool {
     /// that does not steal the note a producer is listening to. A free voice is
     /// always preferred; among busy ones the quietest goes first, and age breaks
     /// the tie so a held pad does not out-live a whole performance.
+    ///
+    /// ⛔ **"Quietest" is what the voice is sounding** — see
+    /// `Voice::loudness` for the held note that velocity alone used to cut.
     fn claim(&mut self) -> usize {
         // ⚠ Only inside the limit: a free voice past it is not free, it is
         // switched off.
@@ -514,7 +644,7 @@ impl Pool {
         let mut best_level = f64::INFINITY;
         let mut best_age = u64::MAX;
         for (index, voice) in self.voices[..reach].iter().enumerate() {
-            let level = voice.velocity * voice.fade;
+            let level = voice.loudness();
             if level < best_level || (level - best_level).abs() < 1e-9 && voice.age < best_age {
                 best_level = level;
                 best_age = voice.age;
@@ -543,6 +673,11 @@ impl Pool {
         }
 
         let index = self.claim();
+        // ⛔ **A busy voice is moved out to fade, not overwritten.** See
+        // `Pool::fading`.
+        if self.voices.get(index).is_some_and(|voice| voice.active) {
+            self.retire(index);
+        }
         self.clock = self.clock.wrapping_add(1);
         let clock = self.clock;
         let rate = self.sample_rate;
@@ -572,15 +707,28 @@ impl Pool {
         voice.choke = strike.choke;
         voice.velocity = strike.velocity.clamp(0.0, 1.0);
         voice.gain = strike.gain.clamp(0.0, 1.0);
-        voice.loop_from = strike.loop_from;
-        voice.loop_to = strike.loop_to;
+        // ⚠ **Whole frames**, so a loop repeats on the sample grid and its
+        // taps can wrap exactly — see `Wrap`. Under half a frame, and inaudible.
+        voice.loop_from = strike.loop_from.round();
+        voice.loop_to = strike.loop_to.round();
+        voice.lapped = false;
         voice.mode = strike.mode;
         voice.envelope.set(strike.envelope, rate);
+        // ⛔ **Killed before it starts** — CRD12. `Adsr::note_on` opens the
+        // attack from wherever the level is, and a voice whose one-shot ran off
+        // the end of its arena is idle with its envelope still at full: the
+        // next note in it had no attack at all.
+        voice.envelope.kill();
         voice.envelope.note_on();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            voice.hold = strike
+                .hold_s
+                .map(|seconds| (seconds.max(0.0) * rate).round() as u64);
+        }
         voice.filtered = strike.filter.is_some();
         if let Some(shape) = strike.filter {
             voice.filter_hz = shape.hz;
-            voice.filter_q = shape.q;
             voice.filter_env = shape.env_octaves;
             voice.filter_kind = shape;
             // ⚠ **Solved at the envelope's value at note-on, which is zero.**
@@ -597,6 +745,51 @@ impl Pool {
         voice.fade_step = 0.0;
         voice.age = clock;
         voice.active = true;
+    }
+
+    /// ⛔ **Move the voice at `index` out to a fade slot**, and start its fade.
+    ///
+    /// ⚠ A swap: the slot it leaves gets whatever the fade slot held — an idle
+    /// voice, or at worst the quietest one already fading — and `note_on`
+    /// re-initialises it. Nothing is allocated and no `Arc` changes hands.
+    fn retire(&mut self, index: usize) {
+        let spare = self
+            .fading
+            .iter()
+            .position(|voice| !voice.active)
+            .unwrap_or_else(|| {
+                let mut quietest = 0;
+                let mut level = f64::INFINITY;
+                for (at, voice) in self.fading.iter().enumerate() {
+                    let loudness = voice.loudness();
+                    if loudness < level {
+                        level = loudness;
+                        quietest = at;
+                    }
+                }
+                quietest
+            });
+        let (rate, fade) = (self.sample_rate, self.fade_s);
+        if let (Some(victim), Some(slot)) = (self.voices.get_mut(index), self.fading.get_mut(spare))
+        {
+            core::mem::swap(victim, slot);
+            slot.steal(rate, fade);
+        }
+    }
+
+    /// ⛔ **Take every sounding voice away**, over the pool's fade.
+    ///
+    /// ▶ For a device that is ONE voice — `Hammer`, one pad hit hard. A
+    /// retrigger replaces the hit rather than stacking on it (CRD18: two hits
+    /// of a sustained sample summed 6 dB up), and the previous hit fades under
+    /// the new one rather than being cut.
+    pub fn fade_all(&mut self) {
+        let (rate, fade) = (self.sample_rate, self.fade_s);
+        for voice in &mut self.voices {
+            if voice.active {
+                voice.steal(rate, fade);
+            }
+        }
     }
 
     /// ⛔ **Let a note up** — every voice playing that pitch.
@@ -617,17 +810,20 @@ impl Pool {
     /// whose release is long keeps ringing, which is what a real instrument
     /// does when the player lifts their hands.
     pub fn all_off(&mut self) {
-        for voice in &mut self.voices {
+        for voice in self.voices.iter_mut().chain(self.fading.iter_mut()) {
             if voice.active {
                 voice.envelope.note_off();
+                // ⚠ A voice counting down a hold is released now, not later.
+                voice.hold = None;
             }
         }
     }
 
     /// ⛔ **Silence, immediately.** For a preset recall or a rate change.
     pub fn reset(&mut self) {
-        for voice in &mut self.voices {
+        for voice in self.voices.iter_mut().chain(self.fading.iter_mut()) {
             voice.active = false;
+            voice.hold = None;
             voice.data = None;
             voice.envelope.kill();
             voice.filter[0].reset();
@@ -642,7 +838,9 @@ impl Pool {
         let rate = self.sample_rate;
         let mut left = 0.0;
         let mut right = 0.0;
-        for voice in &mut self.voices {
+        // ⚠ The fading ones too: a stolen voice is still sounding until its
+        // fade is done.
+        for voice in self.voices.iter_mut().chain(self.fading.iter_mut()) {
             let (voice_left, voice_right) = voice.render(rate);
             left += voice_left;
             right += voice_right;
@@ -687,6 +885,7 @@ mod tests {
             },
             filter: None,
             choke: 0,
+            hold_s: None,
         }
     }
 
@@ -726,7 +925,14 @@ mod tests {
         // ⛔⛔ **The click this design exists to prevent.** A hard steal is a
         // step at full level, and it happens exactly when every voice is busy —
         // which is when a producer is playing hardest.
+        //
+        // ⛔ **CRD12: the old version of this test could not fail.** Both notes
+        // played the SAME constant, so a hard splice from one voice to the next
+        // read as no step at all — and the pool did splice: `note_on`
+        // re-initialised the victim in place. ⚠ The second note here plays
+        // silence, so everything heard after the steal is the stolen voice.
         let data = flat(48_000, 0.8);
+        let quiet = flat(48_000, 0.0);
         let mut pool = Pool::new(1, 48_000.0);
         pool.note_on(&strike(&data));
         // ⚠ Let it reach full level first, or the "before" reading is an
@@ -737,16 +943,88 @@ mod tests {
         let (before, _) = pool.render();
 
         // The second note steals the only voice.
-        let mut second = strike(&data);
+        let mut second = strike(&quiet);
         second.note = 67;
         pool.note_on(&second);
 
         // ⚠ The very next frame must not be a step to zero.
         let (after, _) = pool.render();
         assert!(
-            (after - before).abs() < 0.2,
+            (after - before).abs() < 0.01,
             "the steal stepped from {before:.3} to {after:.3}"
         );
+        // ⚠ **And it does go**, inside the fade — a steal that never finished
+        // would be a voice that is not free.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let fade = (STEAL_FADE * 48_000.0) as usize + 2;
+        let mut last = after;
+        for _ in 0..fade {
+            last = pool.render().0;
+        }
+        assert!(
+            last.abs() < 1e-9,
+            "the stolen voice was still there at {last}"
+        );
+    }
+
+    #[test]
+    fn a_reused_voice_opens_its_attack_from_silence() {
+        // ⛔ **CRD12: the envelope is killed before the new note starts.** A
+        // one-shot that ran off the end of its arena leaves its voice idle with
+        // the envelope still at full, and `Adsr::note_on` starts the attack
+        // from wherever the level is — so the next note in that voice had no
+        // attack at all, which on a slow pad is a click.
+        let short = flat(64, 0.5);
+        let long = flat(48_000, 0.5);
+        let mut pool = Pool::new(1, 48_000.0);
+        pool.note_on(&strike(&short));
+        for _ in 0..128 {
+            let _ = pool.render();
+        }
+        assert_eq!(pool.sounding(), 0, "the one-shot should have ended");
+        let mut slow = strike(&long);
+        slow.envelope.attack_s = 0.1;
+        pool.note_on(&slow);
+        let _ = pool.render();
+        let level = pool.voices[0].envelope.level();
+        assert!(
+            level < 0.01,
+            "a 100 ms attack began at {level:.3} — it started from the last note's level"
+        );
+    }
+
+    #[test]
+    fn the_quietest_voice_is_stolen_by_what_it_sounds_like() {
+        // ⛔ **CRD12's wrong victim.** Scored by velocity alone, a note struck
+        // hard and released long ago — a whisper in its release — outranked
+        // one held at half velocity, and the held one was cut. ⚠ Scored by
+        // what the voice is actually sounding: envelope × velocity × layer
+        // gain × fade.
+        let data = flat(480_000, 0.5);
+        let mut pool = Pool::new(2, 48_000.0);
+        let mut hard = strike(&data);
+        hard.envelope.release_s = 1.0;
+        pool.note_on(&hard);
+        // ⚠ Opened first: a note let up before its attack ran is already gone.
+        for _ in 0..480 {
+            let _ = pool.render();
+        }
+        pool.note_off(60);
+        for _ in 0..72_000 {
+            let _ = pool.render();
+        }
+        let mut held = strike(&data);
+        held.note = 72;
+        held.velocity = 0.5;
+        pool.note_on(&held);
+        let mut third = strike(&data);
+        third.note = 48;
+        pool.note_on(&third);
+        let kept = pool
+            .voices
+            .iter()
+            .any(|voice| voice.active && voice.note == 72 && voice.fade_step == 0.0);
+        assert!(kept, "the held note was stolen instead of the released one");
     }
 
     #[test]

@@ -18,8 +18,10 @@
 #
 # ⛔⛔ **That is not merely a preference about where signing happens. It removes
 # CI's ability to build a releasable artifact at all.** `createUpdaterArtifacts`
-# is what produces the `.nsis.zip` / `.app.tar.gz` / `.AppImage.tar.gz` bundles
-# the updater consumes, and Tauri **fails the bundling step** when it is `true`
+# is what produces the signed `-setup.exe` / `.msi` / `.app.tar.gz` / `.AppImage`
+# (each with its `.sig`) the updater consumes — Tauri v2's layout; the
+# `.nsis.zip` this line used to name is v1's (CR1) — and Tauri **fails the
+# bundling step** when it is `true`
 # and no key is in the environment. ▶ There is no "build unsigned now, sign
 # later" path through `tauri build`: no key means no updater bundle, not an
 # unsigned one.
@@ -85,7 +87,7 @@ on:
         #
         # ▶ This workflow no longer builds anything: the owner signs locally
         # on Windows and uploads a draft, so a `.app.tar.gz` and an
-        # `.AppImage.tar.gz` cannot exist. ⛔ `build-updater-manifest.mjs`
+        # `.AppImage` cannot exist. ⛔ `build-updater-manifest.mjs`
         # required all four platforms and exited 1 on **every run** — the draft
         # could never be finished at all.
         #
@@ -232,8 +234,17 @@ jobs:
       # ▶ `Build latest.json` below is the check. It fails the run.
 
       # ⛔ The changelog a producer reads **before** agreeing to install. § F-32
-      # requires it to be shown; an empty one is legal and is nearly always
-      # somebody forgetting, so the manifest script says so out loud.
+      # requires it to be shown.
+      #
+      # ⛔⛔ **CUT OUT BY THE TESTED FUNCTION, AND A MISS FAILS THE RELEASE.**
+      # ▶ This step was `awk '$0 ~ "^## \\[?" v "\\]?"'` — a PREFIX match with
+      # the version's dots as regex wildcards (CRH16). So `1.0.0` took the
+      # `## [1.0.0-rc]` section, `1.0.1` took `## [1.0.10]`, and a version with
+      # no section only printed `⚠` and published empty notes. ⚠ It is now
+      # `releaseNotes` in `scripts/lib/updater-manifest.mjs`: exactly
+      # `## [<version>]`, compared as text, and no section, an empty section or
+      # two sections is a non-zero exit.
+      #
       # ⛔⛔ **THROUGH `env:`, LIKE EVERY OTHER STEP HERE.**
       # ▶ A `${{ }}` inside a `run:` block is substituted into the script
       # BEFORE bash sees it, so its safety rests on validation that happens in
@@ -248,27 +259,27 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          version="$VERSION"
-          # ⚠ The section for this version out of CHANGELOG.md, from its heading
-          # to the next one. A changelog that has no section for the version
-          # being released produces an empty file rather than the whole file.
-          awk -v v="$version" '
-            $0 ~ "^## \\[?" v "\\]?" { taking = 1; next }
-            taking && /^## / { exit }
-            taking { print }
-          ' CHANGELOG.md > notes.md || true
-          if [ ! -s notes.md ]; then
-            echo "⚠ CHANGELOG.md has no section for $version"
-          fi
+          node scripts/build-updater-manifest.mjs --extract-notes \
+            --changelog CHANGELOG.md --version "$VERSION" --out notes.md
           cat notes.md
 
+      # ⚠ `--build` refuses empty notes as well, so a notes file that went
+      # missing between the two steps is a failure here rather than a manifest
+      # with nothing for a producer to read.
       - name: Build latest.json
         env:
           VERSION: ${{ needs.version.outputs.version }}
           TAG: ${{ needs.version.outputs.tag }}
           PLATFORMS: ${{ github.event.inputs.platforms }}
         run: |
-          node scripts/build-updater-manifest.mjs --build             --dir release             --version "$VERSION"             --tag "$TAG"             --notes-file notes.md             --platforms "$PLATFORMS"             --out release/latest.json
+          set -euo pipefail
+          node scripts/build-updater-manifest.mjs --build \
+            --dir release \
+            --version "$VERSION" \
+            --tag "$TAG" \
+            --notes-file notes.md \
+            --platforms "$PLATFORMS" \
+            --out release/latest.json
 
       # ⚠ Over the downloaded artifacts only — `latest.json` and the sums file
       # are themselves excluded, because a checksum of the checksum file is

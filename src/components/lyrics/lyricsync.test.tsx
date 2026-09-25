@@ -38,7 +38,7 @@ import { LyricLane } from './LyricLane';
 
 import type { LyricView } from '../../bindings/LyricView';
 
-import { idleSignals } from '../../test/snapshot';
+import { idleSnapshot } from '../../test/snapshot';
 
 const { callBackend, callBackendResult } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -94,18 +94,18 @@ function view(): LyricView {
 }
 
 function snapshot(ticks: number): MeterSnapshot {
-  return {
-    channels: [],
-    overflowed: false,
-    transport: {
-      position: ticks * SUBTICKS_PER_TICK,
-      state: 'playing',
-      xruns: 0,
-      seconds: 0,
-      countIn: 0,
+  return idleSnapshot(
+    {},
+    {
+      transport: {
+        position: ticks * SUBTICKS_PER_TICK,
+        state: 'playing',
+        xruns: 0,
+        seconds: 0,
+        countIn: 0,
+      },
     },
-    signals: idleSignals(),
-  };
+  );
 }
 
 beforeEach(() => {

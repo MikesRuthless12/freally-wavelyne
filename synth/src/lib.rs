@@ -88,6 +88,7 @@ pub mod oscillator;
 pub mod patch;
 pub mod percussion;
 pub mod piano;
+pub mod pitch_fx;
 pub mod reed;
 pub mod resonator;
 pub mod rng;

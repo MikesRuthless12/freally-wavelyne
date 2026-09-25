@@ -193,7 +193,6 @@ impl ArrangementIndex {
     /// is what makes that true rather than merely stated.
     pub fn fill_window(&self, from: u64, to: u64, into: &mut [PitchSet]) {
         for (slot, track) in into.iter_mut().zip(self.tracks.iter()) {
-            let mut set = sounding_at(&track.occupancy, from);
             // ⛔⛔ **FOUND, NOT WALKED TO.**
             //
             // ▶ This used to iterate from index 0 and skip everything at or
@@ -205,17 +204,16 @@ impl ArrangementIndex {
             // the track's length"*, which was the opposite of what it did.
             //
             // ⚠ `occupancy` is sorted — `sounding_at` binary-searches it — and
-            // `fill_pulse`, twenty lines below, already did exactly this. Same
-            // output, bit for bit: the entries this skips are the ones the old
+            // `fill_pulse` below already did exactly this. Same output, bit for
+            // bit: the entries this skips are the ones the old
             // `if *tick > from` discarded.
-            let start = track.occupancy.partition_point(|(tick, _)| *tick <= from);
-            for (tick, pitches) in &track.occupancy[start..] {
-                if *tick > to {
-                    break;
-                }
-                set = set.union(*pitches);
-            }
-            *slot = set;
+            let mut next = track.occupancy.partition_point(|(tick, _)| *tick <= from);
+            *slot = union_through(
+                &track.occupancy,
+                &mut next,
+                sounding_at(&track.occupancy, from),
+                to,
+            );
         }
         for slot in into.iter_mut().skip(self.tracks.len()) {
             *slot = PitchSet::new();
@@ -230,23 +228,71 @@ impl ArrangementIndex {
     /// ⚠ Allocation-free, and bounded by the note-ons inside that beat rather
     /// than by the track's length.
     pub fn fill_pulse(&self, playhead: u64, beat_ticks: u64, into: &mut [TrackPulse]) {
-        let from = playhead.saturating_sub(beat_ticks);
         for (slot, track) in into.iter_mut().zip(self.tracks.iter()) {
-            let mut pulse = TrackPulse::default();
-            // ⚠ The first note-on at or after `from`, then walk while it is at
-            // or before the playhead — one search and a short walk.
-            let start = track.note_ons.partition_point(|tick| *tick < from);
-            for index in start..track.note_ons.len() {
-                if track.note_ons[index] > playhead {
-                    break;
-                }
-                pulse.density = pulse.density.saturating_add(1);
-                let velocity = track.velocities.get(index).copied().unwrap_or(0);
-                pulse.velocity = pulse.velocity.max(f32::from(velocity) / 127.0);
-            }
-            *slot = pulse;
+            *slot = pulse_of(track, playhead, beat_ticks);
         }
         for slot in into.iter_mut().skip(self.tracks.len()) {
+            *slot = TrackPulse::default();
+        }
+    }
+
+    /// ⛔⛔ **ALL FOUR PER-SPAN ANSWERS AT ONCE** — what the plan fills at the
+    /// top of every span.
+    ///
+    /// Exactly [`Self::fill_sounding`] at `playhead`, [`Self::fill_window`]
+    /// across the next beat and across the next two, and [`Self::fill_pulse`]
+    /// over the beat ending at `playhead` — the same sets, bit for bit.
+    ///
+    /// ▶ **One walk per track instead of four.** Called separately they asked
+    /// each track the same question three times — *what is sounding at the
+    /// playhead* — and searched for the first change point after it twice.
+    /// Here each is asked once, and the two-beat window carries on from where
+    /// the one-beat window stopped: a union is a bitwise OR, so the order the
+    /// change points are folded in cannot change the set.
+    ///
+    /// ⚠ Allocation-free, and writes only what each buffer already has room
+    /// for — exactly as the four separate fills do.
+    pub fn fill_span(
+        &self,
+        playhead: u64,
+        beat_ticks: u64,
+        sounding: &mut [PitchSet],
+        soon: &mut [PitchSet],
+        ahead: &mut [PitchSet],
+        pulse: &mut [TrackPulse],
+    ) {
+        let one_beat = playhead + beat_ticks;
+        let two_beats = playhead + beat_ticks * 2;
+        for (index, track) in self.tracks.iter().enumerate() {
+            let now = sounding_at(&track.occupancy, playhead);
+            let mut next = track
+                .occupancy
+                .partition_point(|(tick, _)| *tick <= playhead);
+            let within_one = union_through(&track.occupancy, &mut next, now, one_beat);
+            let within_two = union_through(&track.occupancy, &mut next, within_one, two_beats);
+            if let Some(slot) = sounding.get_mut(index) {
+                *slot = now;
+            }
+            if let Some(slot) = soon.get_mut(index) {
+                *slot = within_one;
+            }
+            if let Some(slot) = ahead.get_mut(index) {
+                *slot = within_two;
+            }
+            if let Some(slot) = pulse.get_mut(index) {
+                *slot = pulse_of(track, playhead, beat_ticks);
+            }
+        }
+        let tracks = self.tracks.len();
+        for slot in sounding
+            .iter_mut()
+            .skip(tracks)
+            .chain(soon.iter_mut().skip(tracks))
+            .chain(ahead.iter_mut().skip(tracks))
+        {
+            *slot = PitchSet::new();
+        }
+        for slot in pulse.iter_mut().skip(tracks) {
             *slot = TrackPulse::default();
         }
     }
@@ -281,6 +327,44 @@ fn sounding_at(points: &[(u64, PitchSet)], at: u64) -> PitchSet {
         Err(0) => PitchSet::new(),
         Err(index) => points[index - 1].1,
     }
+}
+
+/// ⚠ **`set`, with every change point from `*next` that is at or before `to`
+/// folded in** — leaving `next` at the first one past it, so a wider window can
+/// carry on from where a narrower one stopped.
+fn union_through(
+    points: &[(u64, PitchSet)],
+    next: &mut usize,
+    mut set: PitchSet,
+    to: u64,
+) -> PitchSet {
+    while let Some((tick, pitches)) = points.get(*next) {
+        if *tick > to {
+            break;
+        }
+        set = set.union(*pitches);
+        *next += 1;
+    }
+    set
+}
+
+/// ⚠ **How hard and how busy one track is** over the beat ending at
+/// `playhead` — see [`ArrangementIndex::fill_pulse`].
+fn pulse_of(track: &TrackAhead, playhead: u64, beat_ticks: u64) -> TrackPulse {
+    let from = playhead.saturating_sub(beat_ticks);
+    let mut pulse = TrackPulse::default();
+    // ⚠ The first note-on at or after `from`, then walk while it is at or
+    // before the playhead — one search and a short walk.
+    let start = track.note_ons.partition_point(|tick| *tick < from);
+    for index in start..track.note_ons.len() {
+        if track.note_ons[index] > playhead {
+            break;
+        }
+        pulse.density = pulse.density.saturating_add(1);
+        let velocity = track.velocities.get(index).copied().unwrap_or(0);
+        pulse.velocity = pulse.velocity.max(f32::from(velocity) / 127.0);
+    }
+    pulse
 }
 
 /// ⛔ **The first entry strictly after `at`**, with its index, or `None`.
@@ -388,6 +472,40 @@ mod tests {
         let ahead = index.lookahead_at(99, 0);
         assert_eq!(ahead.next_note_ticks, None);
         assert_eq!(ahead.next_clip_ticks, None);
+    }
+
+    /// ⛔ **One walk answers what four fills did, bit for bit** — at, between
+    /// and past every change point, and into buffers longer than the index,
+    /// whose spare slots must be cleared rather than left holding stale sets.
+    #[test]
+    fn filling_a_span_at_once_answers_what_the_four_fills_do() {
+        let index = index();
+        let stale = one_pitch(99);
+        for playhead in [0, 1, 959, 960, 961, 1_920, 2_000, 2_880, 3_000, 100_000] {
+            let (mut sounding, mut soon, mut ahead) = ([stale; 3], [stale; 3], [stale; 3]);
+            let mut pulse = [TrackPulse::default(); 3];
+            index.fill_span(
+                playhead,
+                960,
+                &mut sounding,
+                &mut soon,
+                &mut ahead,
+                &mut pulse,
+            );
+
+            let (mut want_sounding, mut want_soon, mut want_ahead) =
+                ([stale; 3], [stale; 3], [stale; 3]);
+            let mut want_pulse = [TrackPulse::default(); 3];
+            index.fill_sounding(playhead, &mut want_sounding);
+            index.fill_window(playhead, playhead + 960, &mut want_soon);
+            index.fill_window(playhead, playhead + 960 * 2, &mut want_ahead);
+            index.fill_pulse(playhead, 960, &mut want_pulse);
+
+            assert_eq!(sounding, want_sounding, "sounding at {playhead}");
+            assert_eq!(soon, want_soon, "one beat from {playhead}");
+            assert_eq!(ahead, want_ahead, "two beats from {playhead}");
+            assert_eq!(pulse, want_pulse, "pulse at {playhead}");
+        }
     }
 
     #[test]

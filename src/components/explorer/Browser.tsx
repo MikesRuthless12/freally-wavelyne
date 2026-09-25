@@ -358,10 +358,6 @@ export function Browser() {
     if (view.kind !== 'place' || view.place !== 'plugins') return;
     void reloadWhereWeAre();
   }, [foundCount, view]);
-  const cards = useRack((store) => store.view.cards);
-  // ⛔ The whole rack view, because a drop has to ask which gaps will take this
-  // device — TASK-103D. See `gapRefusal`.
-  const rack = useRack((store) => store.view);
   /**
    * ⛔⛔ **WHY THE ADD DID NOTHING, WHERE THE ADD WAS CLICKED.**
    *
@@ -472,7 +468,10 @@ export function Browser() {
   /** ⚠ *Add* is only possible with a track selected, and says so when not. */
   const add = (uid: string) => {
     if (track === null) return;
-    void addDevice(track, uid, cards.length);
+    // ⚠ The rack is READ here, at the press, not subscribed to: nothing this
+    // list draws depends on it, and a subscription re-rendered the whole browser
+    // every time any rack changed.
+    void addDevice(track, uid, useRack.getState().view.cards.length);
   };
 
   /**
@@ -509,7 +508,8 @@ export function Browser() {
       // producer can release over a gap that lit red, and the rule that decides
       // what the rack accepts is one rule — in Rust — asked twice rather than
       // two rules that can disagree.
-      if (gapRefusal(rack, domain, at) !== undefined) return;
+      // ⛔ The whole rack view, read at the release — TASK-103D; see `gapRefusal`.
+      if (gapRefusal(useRack.getState().view, domain, at) !== undefined) return;
       void addDevice(track, uid, at);
     },
   });
@@ -1081,6 +1081,7 @@ export function Browser() {
                       void previewDevice(device.typeId, device.name, device.needsSample);
                     }}
                     onFocus={() => setSelected(device.typeId)}
+                    data-type-id={device.typeId}
                     onKeyDown={(event) => {
                       // ⚠ **→ forwards, ← backwards**, on whichever row is
                       // selected. The direction is set *before* the play, or the
@@ -1088,10 +1089,37 @@ export function Browser() {
                       // second one reverses it.
                       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
                         event.preventDefault();
+                        event.stopPropagation();
                         const reverse = event.key === 'ArrowLeft';
                         void previewSetReverse(reverse).then(() =>
                           previewDevice(device.typeId, device.name, device.needsSample),
                         );
+                        return;
+                      }
+                      // ⛔⛔ **↑/↓ WALK THE LIST** — CRA8. ▶ This listbox answered
+                      // only ←/→, so ↑/↓ fell through to the window's shortcuts,
+                      // which read them as *move the selected clips a track* —
+                      // a producer walking the instruments rearranged their
+                      // song. ⚠ The file list's rule, next door: the selection
+                      // moves AND plays, focus follows it, and it stops at the
+                      // ends rather than wrapping. `stopPropagation`, so the
+                      // arrangement never hears a key this list took.
+                      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const rows = Array.from(
+                          event.currentTarget
+                            .closest('[role="listbox"]')
+                            ?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
+                        );
+                        const at = rows.indexOf(event.currentTarget);
+                        const next = rows[at + (event.key === 'ArrowDown' ? 1 : -1)];
+                        const found = devices.find((each) => each.typeId === next?.dataset.typeId);
+                        if (next === undefined || found === undefined) return;
+                        // ⚠ Focus selects it — see `onFocus` — and then it plays.
+                        next.focus();
+                        setSelected(found.typeId);
+                        void previewDevice(found.typeId, found.name, found.needsSample);
                       }
                     }}
                   >

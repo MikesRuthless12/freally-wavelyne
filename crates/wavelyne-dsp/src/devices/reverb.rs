@@ -48,12 +48,20 @@ const DIFFUSERS: usize = 4;
 /// sixteen discrete taps.
 const DIFFUSER_SAMPLES: [f64; DIFFUSERS] = [241.0, 373.0, 521.0, 683.0];
 
-/// ⛔ **The most pre-delay any of them can hold**, in samples.
+/// ⛔⛔ **The most pre-delay any of them can hold, in SECONDS — CRD20.**
 ///
-/// ⚠ 32 768 is 680 ms at 48 kHz and 340 ms at 96 kHz — comfortably past the
-/// 250 ms the longest pre-delay control offers, at every rate Wavelyne opens.
-/// Reserved once in `prepare`, so moving the control cannot allocate.
-const MAX_PREDELAY_SAMPLES: usize = 1 << 15;
+/// ▶ It used to be 32 768 samples at every rate: 680 ms at 48 kHz, but 170 ms
+/// at 192 kHz against a control that offers 250 — the top of its travel was
+/// silently clipped. Sized from the rate at `prepare` now, a little past the
+/// longest control, so moving the control cannot allocate.
+pub(super) const MAX_PREDELAY_S: f64 = 0.3;
+
+/// The pre-delay line's length at `sample_rate`, in samples.
+pub(super) fn predelay_capacity(sample_rate: f64) -> usize {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let samples = (MAX_PREDELAY_S * sample_rate).ceil() as usize + 8;
+    samples
+}
 
 /// ⛔ **How many dispersive all-pass stages one of `Coil`'s springs has.**
 ///
@@ -75,6 +83,30 @@ const MAX_SPRINGS: usize = 3;
 /// on `a`. This is the `a` for which that ratio is 5 — the specification's
 /// 40 ms against 8 ms.
 const SPRING_POLE: f64 = 0.780_649;
+
+/// The rate [`SPRING_POLE`] is solved at.
+const SPRING_REFERENCE_RATE: f64 = 48_000.0;
+
+/// ⛔⛔ **A dispersion pole designed at 48 kHz, as the pole that does the same
+/// in SECONDS at `sample_rate` — CRD20.**
+///
+/// ▶ A one-pole all-pass delays each frequency by a number of SAMPLES, and the
+/// same pole was used at every rate: at 96 kHz a spring's chirp was half as
+/// long as at 48, at 192 kHz a quarter. The pole is a corner frequency in
+/// disguise — `tan(π·f_c/fs) = (1 − a)/(1 + a)` — so it is carried across as
+/// that corner, which keeps the group delay in seconds within a few per cent
+/// across the band at every rate the product opens, with the same number of
+/// sections. ⚠ At 48 kHz it is the pole it was given, to the bit.
+fn pole_at_rate(pole: f64, sample_rate: f64) -> f64 {
+    if (sample_rate - SPRING_REFERENCE_RATE).abs() < 1e-9 {
+        return pole;
+    }
+    let warped = (1.0 - pole) / (1.0 + pole);
+    // ⚠ π times the corner frequency, in hertz.
+    let pi_corner = warped.atan() * SPRING_REFERENCE_RATE;
+    let there = (pi_corner / sample_rate.max(1.0)).tan();
+    (1.0 - there) / (1.0 + there)
+}
 
 /// ⛔ **Everything a reverb needs one of PER CHANNEL** that is not the tank.
 ///
@@ -100,7 +132,7 @@ impl ReverbChannel {
             core::array::from_fn(|index| AllPass::new(DIFFUSER_SAMPLES[index] * scale, 0.7));
         Self {
             diffusers,
-            predelay: DelayLine::new(MAX_PREDELAY_SAMPLES),
+            predelay: DelayLine::new(predelay_capacity(sample_rate)),
             tone: [Svf::default(); 2],
         }
     }
@@ -153,9 +185,9 @@ impl ReverbChannel {
 /// ⛔ **The width matrix every reverb here shares.**
 ///
 /// ⚠ At 0 % the two taps are summed, at 100 % they are as the tank made them,
-/// and past that the side is lifted. One function so three panels agree about
-/// what "width" is.
-fn widen(pair: [f64; 2], width: f64) -> [f64; 2] {
+/// and past that the side is lifted. One function so every reverb panel —
+/// these three and `Vault` — agrees about what "width" is.
+pub(super) fn widen(pair: [f64; 2], width: f64) -> [f64; 2] {
     let mid = (pair[0] + pair[1]) * 0.5;
     let side = (pair[0] - pair[1]) * 0.5 * width;
     [mid + side, mid - side]
@@ -221,8 +253,8 @@ impl Chamber {
             params: Params::new(spec),
             tank: Fdn::new(48_000.0),
             channels: [ReverbChannel::new(48_000.0), ReverbChannel::new(48_000.0)],
-            mix: Smoothed::new(0.25, 4.0),
-            width: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(0.25),
+            width: Smoothed::glide(1.0),
             phase: 0.0,
             sample_rate: 48_000.0,
         }
@@ -241,9 +273,15 @@ impl StockDevice for Chamber {
             ReverbChannel::new(sample_rate),
             ReverbChannel::new(sample_rate),
         ];
+        self.mix.prepare(sample_rate);
+        self.width.prepare(sample_rate);
+        self.settle();
+        self.phase = 0.0;
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(chamber::MIX) / 100.0);
         self.width.jump(self.params.get(chamber::WIDTH) / 100.0);
-        self.phase = 0.0;
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -299,12 +337,13 @@ impl StockDevice for Chamber {
 
         self.mix.set(self.params.get(chamber::MIX) / 100.0);
         self.width.set(self.params.get(chamber::WIDTH) / 100.0);
-        let mix = self.mix.advance();
-        let width = self.width.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
+            let width = self.width.advance();
             let dry = [left[index], right[index]];
             let into = [
                 self.channels[0].feed_tank(dry[0], predelay),
@@ -383,7 +422,7 @@ impl Foil {
             params: Params::new(spec),
             tank: Fdn::new(48_000.0),
             channels: [ReverbChannel::new(48_000.0), ReverbChannel::new(48_000.0)],
-            mix: Smoothed::new(0.25, 4.0),
+            mix: Smoothed::glide(0.25),
             phase: 0.0,
             sample_rate: 48_000.0,
         }
@@ -402,8 +441,13 @@ impl StockDevice for Foil {
             ReverbChannel::new(sample_rate),
             ReverbChannel::new(sample_rate),
         ];
-        self.mix.jump(self.params.get(foil::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.settle();
         self.phase = 0.0;
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(foil::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -459,11 +503,12 @@ impl StockDevice for Foil {
         let spread = self.params.get(foil::PICKUP_SPREAD) / 100.0;
 
         self.mix.set(self.params.get(foil::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             let dry = [left[index], right[index]];
             let struck = (dry[0] + dry[1]) * 0.5;
             let into = [
@@ -531,6 +576,9 @@ struct Spring {
     offset: DelayLine,
     /// How long that offset is, in samples.
     offset_samples: f64,
+    /// The rate it runs at — its poles are carried to it, see
+    /// [`pole_at_rate`].
+    sample_rate: f64,
 }
 
 impl Spring {
@@ -538,9 +586,14 @@ impl Spring {
     fn new(scale: f64, offset_samples: f64, sample_rate: f64) -> Self {
         let rate_scale = sample_rate / 48_000.0;
         Self {
-            chain: Dispersion::new(SPRING_STAGES, (SPRING_POLE * scale).clamp(0.0, 0.95)),
-            offset: DelayLine::new(4_096),
+            chain: Dispersion::new(
+                SPRING_STAGES,
+                pole_at_rate((SPRING_POLE * scale).clamp(0.0, 0.95), sample_rate),
+            ),
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            offset: DelayLine::new((4_096.0 * rate_scale.max(1.0)) as usize),
             offset_samples: offset_samples * rate_scale,
+            sample_rate,
         }
     }
 
@@ -552,8 +605,10 @@ impl Spring {
 
     /// How steeply it disperses, from the Dispersion control.
     fn set_dispersion(&mut self, amount: f64, scale: f64) {
-        self.chain
-            .set_coefficient((SPRING_POLE * scale * amount).clamp(0.0, 0.95));
+        self.chain.set_coefficient(pole_at_rate(
+            (SPRING_POLE * scale * amount).clamp(0.0, 0.95),
+            self.sample_rate,
+        ));
     }
 
     /// One sample through the spring.
@@ -576,8 +631,10 @@ pub(crate) struct Coil {
     /// two tanks. It is also half the arithmetic, and 120 all-pass sections
     /// times three is not free.
     springs: [Spring; MAX_SPRINGS],
-    /// The transducer's nonlinearity, per channel.
-    transducers: [Shaper; CHANNELS],
+    /// ⛔ **The transducer's nonlinearity — one, because the tank has one
+    /// input.** ⚠ There used to be one per channel, and only the first was
+    /// ever driven.
+    transducer: Shaper,
     /// The front and back ends, per channel.
     channels: [ReverbChannel; CHANNELS],
     /// The tank's resonance, per channel.
@@ -597,11 +654,11 @@ impl Coil {
             params: Params::new(spec),
             tank: Fdn::new(48_000.0),
             springs: Self::build_springs(48_000.0),
-            transducers: [Shaper::new(Curve::Tanh); CHANNELS],
+            transducer: Shaper::new(Curve::Tanh),
             channels: [ReverbChannel::new(48_000.0), ReverbChannel::new(48_000.0)],
             resonance: [Svf::default(); CHANNELS],
-            mix: Smoothed::new(0.25, 4.0),
-            width: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(0.25),
+            width: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -639,9 +696,13 @@ impl StockDevice for Coil {
             ReverbChannel::new(sample_rate),
             ReverbChannel::new(sample_rate),
         ];
-        for shaper in &mut self.transducers {
-            *shaper = Shaper::new(Curve::Tanh);
-        }
+        self.transducer = Shaper::new(Curve::Tanh);
+        self.mix.prepare(sample_rate);
+        self.width.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(coil::MIX) / 100.0);
         self.width.jump(self.params.get(coil::WIDTH) / 100.0);
     }
@@ -663,9 +724,7 @@ impl StockDevice for Coil {
         for spring in &mut self.springs {
             spring.reset();
         }
-        for shaper in &mut self.transducers {
-            shaper.reset();
-        }
+        self.transducer.reset();
         for channel in &mut self.channels {
             channel.reset();
         }
@@ -680,8 +739,15 @@ impl StockDevice for Coil {
             .index_at(coil::SPRINGS)
             .clamp(0, MAX_SPRINGS - 1)
             + 1;
-        let tension = self.params.get(coil::TENSION);
-        self.tank.set_size((1.5 - tension * 0.5).clamp(0.25, 1.2));
+        // ⛔⛔ **Tension moves the tank across its WHOLE travel.** It used to be
+        // `(1.5 − t/2)` clamped at 1.2, which only came off the clamp past 0.6:
+        // the bottom sixty per cent of the knob was one sound. A slack spring
+        // carries its wave slower, so it is a longer tank; a tight one, shorter
+        // — 1.92 at slack, 0.75 drawn tight, and 1.2 at the middle, where the
+        // default sat before.
+        let tension = self.params.get(coil::TENSION).clamp(0.0, 1.0);
+        self.tank
+            .set_size(1.2 * 1.6_f64.powf(2.0f64.mul_add(-tension, 1.0)));
         self.tank
             .set_decay(self.params.get(coil::DECAY), self.sample_rate);
         self.tank.set_damping(4_500.0, self.sample_rate);
@@ -710,12 +776,17 @@ impl StockDevice for Coil {
 
         self.mix.set(self.params.get(coil::MIX) / 100.0);
         self.width.set(self.params.get(coil::WIDTH) / 100.0);
-        let mix = self.mix.advance();
-        let width = self.width.advance();
+        // ⚠ The pickups' level share, per block: it depends on the spring count
+        // alone, and it was a `sqrt` per channel per sample.
+        #[allow(clippy::cast_precision_loss)]
+        let share = (count as f64).sqrt();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
+            let width = self.width.advance();
             let dry = [left[index], right[index]];
             // ⛔ **The transducer is a real nonlinearity and it is FIRST.** A
             // spring tank is driven by a coil that saturates, which is why a
@@ -723,7 +794,7 @@ impl StockDevice for Coil {
             // same setting rather than just louder. ⚠ One transducer, because
             // the tank has one input.
             let struck = (dry[0] + dry[1]) * 0.5;
-            let driven = self.transducers[0].process(struck * drive) * recover;
+            let driven = self.transducer.process(struck * drive) * recover;
 
             let mut sprung = [0.0_f64; MAX_SPRINGS];
             for (index, spring) in self.springs.iter_mut().take(count).enumerate() {
@@ -738,8 +809,7 @@ impl StockDevice for Coil {
                     .take(count)
                     .map(|(sample, weight)| sample * weight)
                     .sum();
-                #[allow(clippy::cast_precision_loss)]
-                let scaled = picked / (count as f64).sqrt();
+                let scaled = picked / share;
                 // ⚠ Drip blends the chirping path against the plain one, so the
                 // control has something to be at zero.
                 wet[channel] =
@@ -807,6 +877,34 @@ mod tests {
                 late > 1e-4,
                 "{type_id} had nothing left half a second after the sound stopped: {late}"
             );
+        }
+    }
+
+    #[test]
+    fn a_spring_chirps_the_same_in_seconds_at_every_rate() {
+        // ⛔⛔ **CRD20 — the dispersion was counted in SAMPLES.** A cascade of
+        // one-pole all-passes delays each frequency by a number of samples,
+        // and the same 120 sections at the same pole were used at every rate:
+        // at 96 kHz the spring's chirp was half as long as at 48, and at
+        // 192 kHz a quarter. A spring is a length of wire; its chirp is a
+        // time.
+        let delay_ms = |rate: f64, freq_hz: f64| -> f64 {
+            let spec = registry::find("coil").expect("in the roster");
+            let mut coil = Coil::new(spec);
+            coil.prepare(rate, 512);
+            coil.springs[0].set_dispersion(1.0, 1.0);
+            coil.springs[0].chain.group_delay_samples(freq_hz, rate) / rate * 1_000.0
+        };
+        for freq_hz in [500.0, 1_000.0, 4_000.0] {
+            let reference = delay_ms(48_000.0, freq_hz);
+            for rate in [44_100.0, 96_000.0, 192_000.0] {
+                let here = delay_ms(rate, freq_hz);
+                assert!(
+                    (here / reference - 1.0).abs() < 0.05,
+                    "at {rate} Hz the spring delayed {freq_hz} Hz by {here:.2} ms, \
+                     against {reference:.2} ms at 48 kHz"
+                );
+            }
         }
     }
 
@@ -906,6 +1004,155 @@ mod tests {
         // ⛔ **A pre-delay is not latency** — see `Chamber::latency_samples`.
         for type_id in ["chamber", "foil", "coil"] {
             assert_eq!(reverb(type_id).latency_samples(), 0, "{type_id}");
+        }
+    }
+
+    /// ⛔ **Energy per second of `device`'s answer to a 100 Hz burst**, for
+    /// six seconds.
+    fn bass_tail(device: &mut dyn StockDevice) -> Vec<f64> {
+        let second = GATE_RATE as usize;
+        let mut input = vec![0.0_f64; second * 6];
+        for (index, slot) in input.iter_mut().take(2_400).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 100.0 * index as f64 / GATE_RATE;
+            *slot = 0.5 * phase.sin();
+        }
+        let output = render(device, &input, 480);
+        output
+            .chunks(second)
+            .map(|chunk| chunk.iter().map(|s| s * s).sum::<f64>())
+            .collect()
+    }
+
+    #[test]
+    fn chamber_at_its_defaults_lets_a_bass_note_die_away() {
+        // ⛔⛔ **CRD2, END TO END.** At its own defaults — Low Decay 1.2 —
+        // `Chamber` fed a bass note back louder on every pass round the tank
+        // and ran it to infinity. Nobody had to touch a control.
+        let mut chamber = reverb("chamber");
+        chamber.set_param(chamber::MIX, 100.0);
+        let sums = bass_tail(chamber.as_mut());
+        assert!(sums.iter().all(|sum| sum.is_finite()), "{sums:?}");
+        for pair in sums.windows(2) {
+            assert!(pair[1] < pair[0], "the tail grew: {sums:?}");
+        }
+    }
+
+    #[test]
+    fn where_the_plate_is_struck_decides_which_side_hears_it_first() {
+        // ⛔ **CRD15 — Driver Position did nothing**, because the tank's two
+        // outputs were the sum and difference of the same two lines: both
+        // sides heard both inputs identically, however unequally they were
+        // fed. With every line tapped, a driver off to one side is a plate
+        // that answers from that side first.
+        let balance = |driver: f64| -> f64 {
+            let mut foil = reverb("foil");
+            foil.set_param(foil::DRIVER, driver);
+            foil.set_param(foil::MIX, 100.0);
+            foil.set_param(foil::PREDELAY, 0.0);
+            let mut input = vec![0.0_f64; 20_000];
+            input[10_000] = 1.0;
+            let (left, right) = crate::testing::render_stereo(foil.as_mut(), &input, &input, 480);
+            let energy = |lane: &[f64]| lane[10_000..14_800].iter().map(|s| s * s).sum::<f64>();
+            level::power_to_db(energy(&left) / energy(&right))
+        };
+        let struck_left = balance(-1.0);
+        let struck_right = balance(1.0);
+        assert!(
+            (struck_left - struck_right).abs() > 3.0,
+            "moving the driver end to end moved the early balance from {struck_left:.2} to {struck_right:.2} dB"
+        );
+    }
+
+    #[test]
+    fn every_setting_of_the_springs_tension_is_a_different_tank() {
+        // ⛔ **Coil's Tension did nothing below 0.6**: the tank size it gave
+        // was clamped at 1.2 until the knob was past the middle, so the
+        // bottom sixty per cent of its travel was one sound.
+        let run = |tension: f64| -> Vec<f64> {
+            let mut coil = reverb("coil");
+            coil.set_param(coil::TENSION, tension);
+            coil.set_param(coil::MIX, 100.0);
+            let mut input = vec![0.0_f64; 24_000];
+            input[1_000] = 1.0;
+            render(coil.as_mut(), &input, 480)
+        };
+        let slack = run(0.0);
+        let middle = run(0.3);
+        let apart = slack
+            .iter()
+            .zip(&middle)
+            .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+        assert!(
+            apart > 1e-4,
+            "tension 0 and 0.3 made the same tank ({apart:e})"
+        );
+    }
+
+    /// ⛔ When a reverb's answer to an impulse first arrives, in seconds after
+    /// it, at `rate`.
+    fn first_arrival_s(type_id: &str, rate: f64, settings: &[(usize, f64)]) -> f64 {
+        let mut device = registry::build(type_id, rate, 512).expect("built");
+        for (index, value) in settings {
+            device.set_param(*index, *value);
+        }
+        let context = crate::device::Context {
+            sample_rate: rate,
+            rolling: true,
+            ..crate::device::Context::default()
+        };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let (impulse_at, frames) = ((rate * 0.25) as usize, (rate * 0.9) as usize);
+        let block = 512;
+        let mut scratch = vec![0.0_f64; block * CHANNELS];
+        let mut at = 0;
+        while at < frames {
+            scratch.fill(0.0);
+            if (at..at + block).contains(&impulse_at) {
+                scratch[impulse_at - at] = 1.0;
+                scratch[block + impulse_at - at] = 1.0;
+            }
+            {
+                let (head, rest) = scratch.split_at_mut(block);
+                let mut frame = Block {
+                    lanes: [&mut head[..], &mut rest[..]],
+                    notes: &[],
+                    context,
+                };
+                device.process(&mut frame);
+            }
+            if at > impulse_at {
+                if let Some(offset) = scratch[..block].iter().position(|s| s.abs() > 1e-6) {
+                    #[allow(clippy::cast_precision_loss)]
+                    return (at + offset - impulse_at) as f64 / rate;
+                }
+            }
+            at += block;
+        }
+        f64::INFINITY
+    }
+
+    #[test]
+    fn a_long_pre_delay_is_a_long_pre_delay_at_every_rate() {
+        // ⛔ **CRD20 — the pre-delay line was 32 768 samples at every rate.**
+        // That is 680 ms at 48 kHz and 170 ms at 192 kHz, where the control
+        // still offers 250: the top of its travel was silently clipped.
+        for rate in [48_000.0, 192_000.0] {
+            let short = first_arrival_s(
+                "chamber",
+                rate,
+                &[(chamber::MIX, 100.0), (chamber::PREDELAY, 50.0)],
+            );
+            let long = first_arrival_s(
+                "chamber",
+                rate,
+                &[(chamber::MIX, 100.0), (chamber::PREDELAY, 250.0)],
+            );
+            assert!(
+                ((long - short) - 0.2).abs() < 0.002,
+                "at {rate} Hz, 200 ms more pre-delay moved the first arrival by {:.1} ms",
+                (long - short) * 1_000.0
+            );
         }
     }
 }

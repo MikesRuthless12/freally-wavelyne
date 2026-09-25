@@ -36,6 +36,7 @@ import { create } from 'zustand';
 import { isCountInId } from './countIn';
 
 import { callBackend, hasBackend } from '../lib/backend';
+import { MAX_HANDLE_CHARS } from '../lib/room/relay';
 
 import { LOCALE_CODES } from '../i18n/locales';
 import type { ShortcutId } from '../lib/shortcuts';
@@ -122,10 +123,9 @@ export type DetachableId = (typeof DETACHABLE_IDS)[number];
 /**
  * The four resizable boundaries, and the region each one sizes.
  *
- * ⚠ Explorer and Generators share the left column and there is deliberately no
- * splitter between them: they take half each when both are showing and all of
- * it when one is. A fifth splitter inside a 280 px column is a control nobody
- * can hit and a number nobody wants to choose.
+ * ⚠ **The Pattern Rack has none.** It is not a region beside the others but one
+ * of the two views that fill the centre — see [`CENTRE_VIEWS`] — so it takes
+ * whatever room the arrangement would have had.
  */
 export const SPLIT_IDS = ['explorer', 'room', 'editor', 'mixer'] as const;
 
@@ -461,19 +461,6 @@ export interface TurnCredentials {
 }
 
 /**
- * ⚠ `room` opens showing, and it is not empty when it does — it carries
- * § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
- * feature most users never find.
- */
-/**
- * ⛔ **An export block from a stored document, shape-checked.**
- *
- * ⚠ **Field by field with a default each**, rather than accepting the object
- * whole. A settings file written by a later version carries fields this one has
- * never heard of, and one written by a hand carries whatever was typed —
- * neither should stop the section opening.
- */
-/**
  * ⛔ **Is this the master-only default that nobody chose?** — see the note in
  * [[readExport]], which is where the whole argument is.
  *
@@ -484,6 +471,14 @@ function isTheOldWritesDefault(writes: Partial<ExportSettings['writes']>): boole
   return writes.master === true && writes.stems === false && writes.midi === false;
 }
 
+/**
+ * ⛔ **An export block from a stored document, shape-checked.**
+ *
+ * ⚠ **Field by field with a default each**, rather than accepting the object
+ * whole. A settings file written by a later version carries fields this one has
+ * never heard of, and one written by a hand carries whatever was typed —
+ * neither should stop the section opening.
+ */
 function readExport(source: unknown): ExportSettings {
   if (typeof source !== 'object' || source === null) return DEFAULTS.export;
   const from = source as Partial<ExportSettings>;
@@ -554,6 +549,10 @@ export const DEFAULTS: Preferences = {
   // feature the owner asked for by name is not one to hide behind a button they
   // have to find; `Region` already collapses below the design width, which is
   // the mechanism that answers the width argument.
+  //
+  // ⚠ `room` opens showing, and it is not empty when it does — it carries
+  // § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
+  // feature most users never find.
   panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
@@ -615,7 +614,8 @@ export const DEFAULTS: Preferences = {
 const BROWSER_KEY = 'freally-wavelyne.preferences';
 
 /**
- * ⛔ **The longest handle a peer may announce.**
+ * ⛔ **The longest handle a peer may announce** — the room's own bound, one
+ * number for both sides.
  *
  * ⚠ **Bounded here as well as in the room**, because this one is bounded against
  * a *file* rather than against a peer: a hand-edited preferences document with a
@@ -623,7 +623,7 @@ const BROWSER_KEY = 'freally-wavelyne.preferences';
  * opened. ▶ The relay's own `MAX_BODY_BYTES` is the check that matters for
  * somebody else's handle; this is the check for your own.
  */
-export const MAX_HANDLE_CHARS = 40;
+export { MAX_HANDLE_CHARS };
 
 /**
  * How long a burst of changes is allowed to settle before it reaches the disk.
@@ -860,13 +860,149 @@ interface PreferencesState extends Preferences {
 
 let writeTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Writes the merged document, wherever this build keeps it. */
-function write(): void {
-  const text = JSON.stringify(document, null, 2);
+/**
+ * ⛔⛔ **WHAT THIS WINDOW CHANGED AND HAS NOT WRITTEN YET** — CRS4/CRB3, code
+ * review 2026-09-24.
+ *
+ * ▶ `update()` used to write EVERY key of `DEFAULTS`, from this window's own
+ * copy. Each detached panel is its own webview with its own copy, read once at
+ * startup — so a producer who changed the theme in the main window and then
+ * dragged a splitter in the detached mixer got the OLD theme back: the mixer's
+ * write carried the theme it had read at launch. Locale, shortcuts, sizes, the
+ * prompter's size: every setting, lost to whichever window wrote last.
+ *
+ * ⛔ **So a window writes the keys it CHANGED and nothing else**, onto the
+ * document as it is on disk at that moment — see [[write]].
+ */
+let pending: Record<string, unknown> = {};
+
+/**
+ * ⚠ **The keys a write has taken and not yet stored**, so a re-read racing it
+ * does not put their old values back on screen — see [[rereadPreferences]] —
+ * and a flush while its read is out is carried by it rather than overwritten.
+ */
+let landing: Record<string, unknown> = {};
+
+/** ⚠ Whether a [[write]] is between its read and its store. */
+let reading = false;
+
+/**
+ * ⛔⛔ **THE PARTS OF ONE SETTING THAT CHANGED** — #15, sync/session review of
+ * 2026-09-25.
+ *
+ * ▶ The splits, the panels, the shortcuts, the export defaults, the room's and
+ * the prompter's settings are each ONE key holding an object, and a window
+ * sent the whole object — its own copy of it. A detached mixer dragging its
+ * own split sent the explorer's width it had read at launch, and put it back
+ * over the one the main window had just set.
+ *
+ * ⛔ **So an object that was an object is sent as the parts that moved**, and a
+ * part that is gone is sent as `null` — a shortcut put back to its default.
+ * `prefs::merge_patch` in Rust merges them one level deep; [[patched]] is the
+ * same rule on this side.
+ */
+function partsChanged(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+): Record<string, unknown> {
+  const changed: Record<string, unknown> = {};
+  for (const [part, value] of Object.entries(after)) {
+    if (JSON.stringify(value) !== JSON.stringify(before[part])) changed[part] = value;
+  }
+  for (const part of Object.keys(before)) {
+    if (!(part in after)) changed[part] = null;
+  }
+  return changed;
+}
+
+/**
+ * ⚠ **Two patches as one**, the newer winning — part by part inside an object,
+ * so a second drag of one split does not forget the first drag of another.
+ * A `null` part stays: it is the instruction to take that part away.
+ */
+function laterPatch(
+  older: Record<string, unknown>,
+  newer: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = { ...older };
+  for (const [key, value] of Object.entries(newer)) {
+    const had = out[key];
+    out[key] = isRecord(value) && isRecord(had) ? { ...had, ...value } : value;
+  }
+  return out;
+}
+
+/**
+ * ⛔ **A patch applied to a document — the rule `prefs::merge_patch` applies
+ * in Rust**, so what this window believes is on disk is what is on disk. Each
+ * key it names is set; an object into an object is merged one level deep, a
+ * `null` part taking that part away.
+ */
+function patched(
+  base: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    if (!isRecord(value)) {
+      out[key] = value;
+      continue;
+    }
+    const had = out[key];
+    const parts: Record<string, unknown> = isRecord(had) ? { ...had } : {};
+    for (const [part, next] of Object.entries(value)) {
+      if (next === null) delete parts[part];
+      else parts[part] = next;
+    }
+    out[key] = parts;
+  }
+  return out;
+}
+
+/**
+ * ⚠ **The write in flight**, so the next one starts after it. Two reads before
+ * either write would each miss the other's keys.
+ */
+let writing: Promise<void> = Promise.resolve();
+
+/** Reads the stored document's text, wherever this build keeps it. */
+async function readStored(): Promise<string | undefined> {
   if (hasBackend()) {
-    void callBackend('preferences_write', { document: text });
+    return callBackend<string | null>('preferences_read').then((value) => value ?? undefined);
+  }
+  try {
+    return localStorage.getItem(BROWSER_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A stored document's text as an object, or `undefined` for none or garbage. */
+function documentOf(text: string | undefined): Record<string, unknown> | undefined {
+  if (text === undefined) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return isRecord(parsed) ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Puts a document where this build keeps it.
+ *
+ * ⛔⛔ **Rust is sent the PATCH, not the document** — CRS4/CRB3. `patch` is only
+ * the keys this window changed; `preferences_write` merges them into the file
+ * one key at a time under one lock, so two windows writing at the same instant
+ * both keep their keys — the race [[write]] could only narrow. ⚠ The browser
+ * build has no second writer and keeps the whole document.
+ */
+function store(next: Record<string, unknown>, patch: Record<string, unknown>): void {
+  if (hasBackend()) {
+    void callBackend('preferences_write', { document: JSON.stringify(patch) });
     return;
   }
+  const text = JSON.stringify(next, null, 2);
   try {
     localStorage.setItem(BROWSER_KEY, text);
   } catch {
@@ -877,9 +1013,43 @@ function write(): void {
   }
 }
 
+/**
+ * ⛔ **Writes what this window changed onto what is on disk NOW.**
+ *
+ * ⚠ **Re-read just before the write**, so this window's own copy of the
+ * document carries another window's keys written since it started. ⛔ What
+ * reaches Rust is the patch alone — see [[store]]: `preferences_write` merges it
+ * per key under one lock, which is what closes the race between two windows
+ * writing in the same instant (CRS4).
+ */
+function write(): Promise<void> {
+  writing = writing.then(async () => {
+    if (Object.keys(pending).length === 0) return;
+    landing = { ...pending };
+    pending = {};
+    reading = true;
+    try {
+      // ⚠ A missing or unreadable file is not a reason to lose the change: what
+      // this window last read stands in for it.
+      const base = documentOf(await readStored()) ?? document;
+      // ⚠ `landing`, read AFTER the await: a flush while the read was out
+      // added its keys to it — see [[flushPreferences]]. ⛔ #15: part by part.
+      document = patched(base, landing);
+      store(document, landing);
+    } finally {
+      reading = false;
+      landing = {};
+    }
+  });
+  return writing;
+}
+
 function scheduleWrite(): void {
   if (writeTimer !== undefined) clearTimeout(writeTimer);
-  writeTimer = setTimeout(write, WRITE_DELAY_MS);
+  writeTimer = setTimeout(() => {
+    writeTimer = undefined;
+    void write();
+  }, WRITE_DELAY_MS);
 }
 
 /**
@@ -891,12 +1061,25 @@ function scheduleWrite(): void {
  * on disk, and back to the default next launch. Found by `resize.spec.ts`,
  * which reloaded the page straight after a drag and got 280 px where it had
  * just set 370.
+ *
+ * ⛔ **Sent AT ONCE, with no read in front of it** — which is the whole point
+ * of a flush: a page being torn down may never see a read come back, and
+ * `UpdateConsent` (CRB7) needs the write on the wire before the check that
+ * reads it. ⚠ So it is written onto what this window last read — refreshed on
+ * every focus by [[rereadPreferences]] and after every [[write]] — and carries
+ * only the keys this window changed (CRS4).
  */
 export function flushPreferences(): void {
   if (writeTimer === undefined) return;
   clearTimeout(writeTimer);
   writeTimer = undefined;
-  write();
+  // ⚠ A write whose read is still out stores after this one: it must carry
+  // these keys too, or it puts their old values back.
+  if (reading) landing = laterPatch(landing, pending);
+  const patch = laterPatch(landing, pending);
+  document = patched(document, patch);
+  pending = {};
+  store(document, patch);
 }
 
 /**
@@ -915,27 +1098,84 @@ if (typeof window !== 'undefined') {
   window.addEventListener('visibilitychange', () => {
     if (window.document.visibilityState === 'hidden') flushPreferences();
   });
+  // ⛔ **A window coming to the front reads what the others changed** — CRS4.
+  // See [[rereadPreferences]].
+  window.addEventListener('focus', () => {
+    void rereadPreferences();
+  });
+  // ⚠ And, since layout 8, whenever another window writes — `state/windows.ts`
+  // watches the `prefs` counter on the meter snapshot.
 }
 
 export const usePreferences = create<PreferencesState>((set, get) => ({
   ...DEFAULTS,
   loaded: false,
   update: (patch) => {
+    const before: Record<string, unknown> = { ...get() };
     set(patch);
-    const state = get();
-    // ⛔ **Derived from `DEFAULTS`, not listed again.** `DEFAULTS` is already
-    // this module's declaration of what the document contains; a second
-    // hand-kept list here is a preference that applies live and never reaches
-    // disk, and `preferences.read.test.ts` gates that every key is *read*, not
-    // that every key is *written*.
-    const persisted = Object.fromEntries(
-      (Object.keys(DEFAULTS) as (keyof Preferences)[]).map((key) => [key, state[key]]),
-    );
-    // ⛔ Merge into the document rather than replacing it — `window` is Rust's.
-    document = { ...document, ...persisted };
+    // ⛔ **Only the keys this patch names, and only keys the document has** —
+    // CRS4, see [[pending]]. ⚠ `DEFAULTS` is still the one declaration of what
+    // the document contains, so a key not in it cannot reach the disk.
+    for (const [key, value] of Object.entries(patch)) {
+      if (!(key in DEFAULTS)) continue;
+      // ⛔ #15: of an object, only the parts that moved — see [[partsChanged]].
+      const had = before[key];
+      const change = isRecord(had) && isRecord(value) ? partsChanged(had, value) : value;
+      pending = laterPatch(pending, { [key]: change });
+    }
     scheduleWrite();
   },
 }));
+
+/**
+ * ⛔ **What is told when another window's preferences arrive** — the theme is
+ * put on `<html>` by `state/theme.ts`, the language by whoever owns i18next.
+ * ⚠ Registered rather than imported: `theme.ts` imports this module.
+ */
+type Follower = (next: Preferences, before: Preferences) => void;
+const followers = new Set<Follower>();
+
+/** Registers a [[Follower]]. Returns the unregister. */
+export function whenPreferencesArrive(follow: Follower): () => void {
+  followers.add(follow);
+  return () => {
+    followers.delete(follow);
+  };
+}
+
+/**
+ * ⛔⛔ **READS THE DOCUMENT AGAIN, AND TAKES WHAT OTHER WINDOWS CHANGED** —
+ * CRS4, 2026-09-24.
+ *
+ * ▶ Every window read the file once, at startup, and never again — so a theme
+ * chosen in the main window never reached a detached one. ⚠ **On focus**, the
+ * cheap interim: a producer changes a setting in one window and then looks at
+ * another. ⛔ And now the real signal too: the `prefs` serial on the meter
+ * snapshot, bumped by `preferences_write` the way the seam's is — see
+ * `state/windows.ts` (layout 8).
+ *
+ * ⚠ **This window's own unwritten changes win** over the file: they are newer
+ * than anything on it. ⚠ Only keys whose value actually changed are set, so a
+ * focus that found nothing new re-renders nothing.
+ */
+export async function rereadPreferences(): Promise<void> {
+  if (!usePreferences.getState().loaded) return;
+  const stored = documentOf(await readStored());
+  if (stored === undefined) return;
+  document = stored;
+  const before = usePreferences.getState();
+  // ⛔ #15: part by part, so this window's unwritten split does not bring its
+  // stale copy of every other split with it.
+  const next = parsePreferences(patched(stored, laterPatch(landing, pending)));
+  const changed = Object.fromEntries(
+    (Object.keys(next) as (keyof Preferences)[])
+      .filter((key) => JSON.stringify(next[key]) !== JSON.stringify(before[key]))
+      .map((key) => [key, next[key]]),
+  );
+  if (Object.keys(changed).length === 0) return;
+  usePreferences.setState(changed);
+  for (const follow of followers) follow(next, before);
+}
 
 /**
  * Reads the stored document and applies it.
@@ -943,31 +1183,14 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
  * ⚠ Called once, from `main.tsx`, **before the first render**. Rendering at
  * defaults and then correcting is a visible flash of the wrong layout on every
  * launch, and on a slow disk it is a long one.
+ *
+ * ⛔ A corrupt file is a first run, not a crash. It is also not silently
+ * deleted: the next write replaces it, and until then the bad bytes are still
+ * there for anybody debugging.
  */
 export async function loadPreferences(): Promise<void> {
-  let text: string | undefined;
-  if (hasBackend()) {
-    text = await callBackend<string | null>('preferences_read').then((value) => value ?? undefined);
-  } else {
-    try {
-      text = localStorage.getItem(BROWSER_KEY) ?? undefined;
-    } catch {
-      text = undefined;
-    }
-  }
-
-  if (text !== undefined) {
-    try {
-      const parsed: unknown = JSON.parse(text);
-      if (isRecord(parsed)) document = parsed;
-    } catch {
-      // ⛔ A corrupt file is a first run, not a crash. It is also not silently
-      // deleted: the next write replaces it, and until then the bad bytes are
-      // still there for anybody debugging.
-      document = {};
-    }
-  }
-
+  const text = await readStored();
+  if (text !== undefined) document = documentOf(text) ?? {};
   usePreferences.setState({ ...parsePreferences(document), loaded: true });
 }
 
@@ -981,5 +1204,9 @@ export function resetPreferencesForTest(): void {
   if (writeTimer !== undefined) clearTimeout(writeTimer);
   writeTimer = undefined;
   document = {};
+  pending = {};
+  landing = {};
+  reading = false;
+  writing = Promise.resolve();
   usePreferences.setState({ ...DEFAULTS, loaded: false });
 }

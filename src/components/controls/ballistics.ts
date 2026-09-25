@@ -123,9 +123,14 @@ export function settle(state: MeterState, input: number, now: number): MeterStat
   const level = Math.max(FLOOR_DB, Math.min(input, CLIP_DB + 6));
   // ⚠ Same rule as `advance`: nothing to hold at the floor.
   const rising = level >= state.peak && level > FLOOR_DB;
+  // ⛔ **And the hold runs out here too.** This raised the marker and nothing
+  // ever let it down, so with reduced motion on the loudest moment of the
+  // session stayed marked on every meter for good. ⚠ It STEPS to the level
+  // rather than falling — there is no fall to animate, which is the point.
+  const released = !rising && now >= state.peakHeldUntil;
   return same(state, {
     level,
-    peak: rising ? level : state.peak,
+    peak: rising || released ? level : state.peak,
     peakHeldUntil: rising ? now + PEAK_HOLD_MS : state.peakHeldUntil,
     clipped: state.clipped || input >= CLIP_DB,
   });

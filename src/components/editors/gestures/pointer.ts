@@ -1,11 +1,14 @@
 /**
- * ⛔ **The pointer gesture every editor shares** — TASK-054.
+ * ⛔ **The pointer gesture for every editor** — TASK-054.
  *
- * The piano roll, the drum grid, the automation lane and the arrangement all
- * do the same five things with a pointer: sweep a marquee over empty ground,
- * move what is selected, copy it instead, and drag either edge to change a
- * length. FR-021 names them once and the roadmap is explicit that **a second
- * implementation of any of them is a defect**.
+ * Every editor surface does the same five things with a pointer: sweep a
+ * marquee over empty ground, move what is selected, copy it instead, and drag
+ * either edge to change a length. FR-021 names them once and the roadmap is
+ * explicit that **a second implementation of any of them is a defect**.
+ *
+ * ⚠ **Only the piano roll drives this today.** The arrangement's `Timeline`
+ * still runs a gesture union of its own, and the drum grid and the automation
+ * lane read a press their own way — see the note in `index.ts`.
  *
  * ⛔ **It knows nothing about ticks, pitches, tracks or pixels.** A surface
  * hit-tests its own content and hands in a [`Grab`]; this decides what the
@@ -121,7 +124,7 @@ export function kindOf(grab: Grab | null, keys: Modifiers): GestureKind {
 /**
  * ⛔ **The gesture, from press to release.**
  *
- * One instance per surface, held across events — the arrangement keeps it in a
+ * One instance per surface, held across events — the piano roll keeps it in a
  * `useRef`, and a test just makes one.
  */
 export class PointerGesture {
@@ -227,8 +230,10 @@ export function marqueeRect(motion: Motion): Rect {
   };
 }
 
-/** Whether two rectangles touch at all. ⚠ Touching counts — a marquee that */
-/** only caught what it fully contained would miss every long clip. */
+/**
+ * Whether two rectangles touch at all. ⚠ Touching counts — a marquee that only
+ * caught what it fully contained would miss every long clip.
+ */
 export function overlaps(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }

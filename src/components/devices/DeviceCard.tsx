@@ -31,9 +31,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
-import { Knob } from '../controls/Knob';
 
-import { travelFromValue, valueFromTravel } from './taper';
+import { ParamKnob } from './ParamKnob';
 
 /**
  * ⛔⛔ **WHETHER OPENING THIS DEVICE SHOWS MORE THAN THE CARD ALREADY DOES.**
@@ -325,32 +324,20 @@ export function DeviceCardView({
         {card.knobs.length > 0 && !card.missing ? (
           <div className="wavelyne-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
             {card.knobs.map(({ at, param }) => (
-              <Knob
+              // ⛔⛔ **The same knob `DevicePanel` and the sound rack draw** — in
+              //     travel, with the backend's readouts; see `ParamKnob`.
+              <ParamKnob
                 key={param.id}
-                label={t(`controlLabels.${param.labelKey}`, { defaultValue: param.name })}
-                // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` and the sound rack do
-                //     it.** A knob's value is 0..1 and the taper turns it back into
-                //     the parameter's own units. ⚠ Any other way would be a second
-                //     opinion about what a knob's position means, and the two would
-                //     part company the first time a logarithmic control appeared.
-                value={param.travel}
-                min={0}
-                max={1}
-                defaultValue={travelFromValue(param, param.default)}
-                step={0.01}
+                param={param}
                 testId={`device-knob-${card.id}-${param.id}`}
-                // ⛔ The readouts the BACKEND made, so the card and the panel
-                //    cannot format the same number differently.
-                format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
-                detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
-                onChange={(travel) => {
+                onChange={(value) => {
                   // ⛔⛔ **`at`, WHICH IS THE DEVICE'S OWN INDEX** — not this
                   //     knob's position on the card. The first draft used the map
                   //     index, and on any device whose panel opens with a mode
                   //     selector (`Whetstone` does) every knob moved the parameter
                   //     above the one it was labelled with. The backend carries the
                   //     index for exactly this reason; see `CardKnob`.
-                  onParam(card.id, at, valueFromTravel(param, travel));
+                  onParam(card.id, at, value);
                 }}
               />
             ))}

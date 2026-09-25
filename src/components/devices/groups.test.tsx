@@ -274,3 +274,33 @@ describe('renaming a group', () => {
     expect(reached, 'a key typed into the name reached the window').toBe(0);
   });
 });
+
+/**
+ * ⛔⛔ **A DEVICE CAN BE ADDED TO A GROUP THAT ALREADY EXISTS** — TASK-102.
+ *
+ * ▶ Owner, 2026-09-04: *"you need to be able to group them together."* A group
+ * could be MADE from ticked devices, but `addToGroup` — and the backend's
+ * `device_group_add` behind it — had no caller: once a group existed, the only
+ * way to grow it was to ungroup and group again, losing its name and its switch.
+ */
+describe('adding to a group that exists', () => {
+  it('⛔ puts the ticked devices into the group whose header is pressed', () => {
+    rack([group(1)], [card('a', null), card('b', 1), card('c', 1), card('d', null)]);
+    render(<DeviceRack />);
+
+    fireEvent.click(screen.getByTestId('device-pick-a').querySelector('input') as HTMLElement);
+    fireEvent.click(screen.getByTestId('group-add-1'));
+
+    const asked = vi
+      .mocked(callBackend)
+      .mock.calls.filter(([command]) => command === 'device_group_add')
+      .map(([, args]) => args);
+    expect(asked).toEqual([{ track: 'track-1', device: 'a', group: 1 }]);
+  });
+
+  it('⚠ offers nothing while no device outside the group is ticked', () => {
+    rack([group(1)], [card('a', null), card('b', 1), card('c', 1)]);
+    render(<DeviceRack />);
+    expect(screen.queryByTestId('group-add-1')).toBeNull();
+  });
+});

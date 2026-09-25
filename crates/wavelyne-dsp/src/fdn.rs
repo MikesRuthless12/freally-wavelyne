@@ -32,7 +32,7 @@
 //! to the device, because that is where they differ. This is the tank.
 
 use crate::delay::DelayLine;
-use crate::filter::OnePole;
+use crate::filter::{flush_denormal, OnePole};
 
 /// ⛔ **How many lines the network has.**
 ///
@@ -43,15 +43,23 @@ use crate::filter::OnePole;
 /// line feeds every other one every time round.
 pub const LINES: usize = 16;
 
-/// ⛔ **The base line lengths, in samples, at unit size.**
+/// ⛔ **The base line lengths, in samples AT 48 kHz, at unit size.**
 ///
 /// ⚠ **All sixteen are prime**, so no two ever come back into step — see the
 /// module note. They span roughly 3:1, which is what stops the early reflections
 /// arriving in a clump.
+///
+/// ⛔ **CRD20 — they are scaled by the running rate.** They used to be used as
+/// samples at every rate, so a 96 kHz session halved every room and a 192 kHz
+/// one quartered it. A room is a size in metres, which is a time; the lengths
+/// are that time at [`REFERENCE_RATE`].
 const BASE_LENGTHS: [f64; LINES] = [
     1_129.0, 1_367.0, 1_559.0, 1_699.0, 1_871.0, 2_027.0, 2_213.0, 2_357.0, 2_531.0, 2_689.0,
     2_837.0, 2_999.0, 3_167.0, 3_301.0, 3_469.0, 3_607.0,
 ];
+
+/// The rate [`BASE_LENGTHS`] are written for.
+const REFERENCE_RATE: f64 = 48_000.0;
 
 /// The longest any line may be asked to be, as a multiple of its base length.
 ///
@@ -78,8 +86,24 @@ pub struct Fdn {
     lift: [OnePole; LINES],
     /// How much of each line comes back, from the decay time.
     feedback: [f64; LINES],
-    /// How much of the low-frequency decay is kept relative to the rest.
+    /// ⛔ **How much more of each line's LOW band comes back**, as a multiple
+    /// of `feedback` — see [`Fdn::set_low_decay`]. Per line, because a ratio
+    /// of decay TIMES is a different gain for every length.
+    low_multiplier: [f64; LINES],
+    /// How much longer the low-frequency decay is than the rest.
     low_ratio: f64,
+    /// The RT60 last set, so a size or ratio change can re-solve the gains.
+    rt60_s: f64,
+    /// The rate it runs at.
+    sample_rate: f64,
+    /// ⛔ The running rate over [`REFERENCE_RATE`] — see [`BASE_LENGTHS`].
+    rate_scale: f64,
+    /// The size last set, as a multiple of the base lengths.
+    size: f64,
+    /// ⚠ What the gains were last solved for — decay, ratio, rate and size —
+    /// so the three setters a device calls every block solve them once, and
+    /// only when something moved.
+    solved_for: [f64; 4],
     /// ⛔ Whether the damping filters are in the loop at all — see
     /// [`Fdn::set_damping`].
     damped: bool,
@@ -95,12 +119,13 @@ impl Fdn {
     /// ⛔ **A network sized for `max_size` × the base lengths.** Allocates.
     #[must_use]
     pub fn new(sample_rate: f64) -> Self {
-        let lengths = BASE_LENGTHS;
+        let rate_scale = sample_rate.max(1.0) / REFERENCE_RATE;
+        let lengths = BASE_LENGTHS.map(|base| base * rate_scale);
         let lines = BASE_LENGTHS
             .iter()
             .map(|base| {
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                let reserve = (base * MAX_SIZE) as usize + 4;
+                let reserve = (base * MAX_SIZE * rate_scale) as usize + 4;
                 DelayLine::new(reserve)
             })
             .collect();
@@ -110,7 +135,13 @@ impl Fdn {
             damping: [OnePole::new(8_000.0, sample_rate); LINES],
             lift: [OnePole::new(200.0, sample_rate); LINES],
             feedback: [0.0; LINES],
+            low_multiplier: [1.0; LINES],
             low_ratio: 1.0,
+            rt60_s: 1.0,
+            sample_rate,
+            rate_scale,
+            size: 1.0,
+            solved_for: [f64::NAN; 4],
             damped: true,
             tilted: false,
             state: [0.0; LINES],
@@ -124,9 +155,13 @@ impl Fdn {
     /// the ratio is applied to the *read position*, not to the table.
     pub fn set_size(&mut self, size: f64) {
         let size = size.clamp(0.25, MAX_SIZE);
+        self.size = size;
         for (length, base) in self.lengths.iter_mut().zip(BASE_LENGTHS) {
-            *length = base * size;
+            *length = base * size * self.rate_scale;
         }
+        // ⚠ A gain is per pass, and a pass is a length: a new size is a new
+        // set of gains for the same decay TIME.
+        self.solve_gains();
     }
 
     /// ⛔ **Set the decay from an RT60**, in seconds.
@@ -136,9 +171,41 @@ impl Fdn {
     /// so `g = 10^(−3L / (RT60·fs))`. Every reverb in the crate goes through
     /// this, which is why two of them at "2 seconds" last the same two seconds.
     pub fn set_decay(&mut self, rt60_s: f64, sample_rate: f64) {
-        let rt60 = rt60_s.max(MIN_DECAY_S);
-        for (gain, length) in self.feedback.iter_mut().zip(self.lengths) {
-            *gain = 10.0_f64.powf(-3.0 * length / (rt60 * sample_rate));
+        self.rt60_s = rt60_s.max(MIN_DECAY_S);
+        self.sample_rate = sample_rate;
+        self.solve_gains();
+    }
+
+    /// ⛔⛔ **Every line's broadband gain and its low-band multiplier, from the
+    /// decay TIMES.**
+    ///
+    /// ▶ **CRD2.** The low band's "ratio" used to be a DC gain of `ratio`
+    /// applied on every pass on top of the decay gain — so at `Chamber`'s
+    /// default 1.8 s and Low Decay 1.2, the shortest line gave back
+    /// `1.2 × 0.914 = 1.097` of its bass every pass and a bass note ran off to
+    /// infinity. A ratio of decay times is, per line, a gain of
+    /// `10^(−3·Lᵢ/(fs·ratio·RT60))` for the low band against
+    /// `10^(−3·Lᵢ/(fs·RT60))` for the rest; the multiplier is their quotient,
+    /// `10^(−3·Lᵢ/fs·(1/(ratio·RT60) − 1/RT60))`, and the product of the two is
+    /// below one for every ratio and every line — a longer bass tail, never a
+    /// louder one.
+    fn solve_gains(&mut self) {
+        let key = [self.rt60_s, self.low_ratio, self.sample_rate, self.size];
+        if key == self.solved_for {
+            return;
+        }
+        self.solved_for = key;
+        let rt60 = self.rt60_s.max(MIN_DECAY_S);
+        let low_rt60 = rt60 * self.low_ratio;
+        let rate = self.sample_rate.max(1.0);
+        for ((gain, multiplier), length) in self
+            .feedback
+            .iter_mut()
+            .zip(self.low_multiplier.iter_mut())
+            .zip(self.lengths)
+        {
+            *gain = 10.0_f64.powf(-3.0 * length / (rt60 * rate));
+            *multiplier = 10.0_f64.powf(-3.0 * length / rate * (1.0 / low_rt60 - 1.0 / rt60));
         }
     }
 
@@ -170,14 +237,20 @@ impl Fdn {
     /// room.
     pub fn set_low_decay(&mut self, ratio: f64, corner_hz: f64, sample_rate: f64) {
         self.low_ratio = ratio.clamp(0.1, 4.0);
+        self.sample_rate = sample_rate;
         // ⚠ Skipped at unity, for the reason `set_damping` gives at length.
         self.tilted = (self.low_ratio - 1.0).abs() > 1e-9;
         for filter in &mut self.lift {
             filter.set_frequency(corner_hz.clamp(20.0, sample_rate * 0.49), sample_rate);
         }
+        self.solve_gains();
     }
 
     /// ⛔ **Hold the tail open.** The input still goes in; nothing decays.
+    ///
+    /// ⚠ **Nothing at all** — the damping and the low-band tilt leave the loop
+    /// too (CRD2). A frozen tank that still damped faded, and one with a Low
+    /// Decay above one grew without limit; "frozen" is a lossless loop.
     pub fn set_frozen(&mut self, frozen: bool) {
         self.frozen = frozen;
     }
@@ -205,33 +278,63 @@ impl Fdn {
         // ⛔ **Read first, then mix, then write.** Reading after the write would
         // make every line one sample long at its shortest setting, which is a
         // network that rings at the sample rate.
+        //
+        // ⛔⛔ **CRD15 — AND THE OUTPUT IS TAPPED FROM EVERY LINE AS IT IS
+        // READ.** It used to be taken after the Hadamard, by summing the even
+        // rows into the left and the odd rows into the right — and a Hadamard's
+        // even rows sum to lines 0 and 1 alone, its odd rows to the same two
+        // with a sign. The "stereo" tank was `a+b` and `a−b` of two lines out
+        // of sixteen: both sides heard both inputs identically, so `Foil`'s
+        // Driver Position (how unequally the sides are fed) did nothing, and
+        // fourteen lines' worth of echo density never reached the output.
+        // Now each side hears the eight lines its own input feeds, with the
+        // input's polarity undone, so what goes in on the left comes out on
+        // the left first and the tail decorrelates from there.
+        let mut out = [0.0_f64; 2];
         for (index, line) in self.lines.iter().enumerate() {
             // ⚠ **Out of step between lines**, by design: modulation that moved
             // every line together would be a pitch bend on the whole tail
             // rather than the slow smear that stops it ringing metallic.
-            #[allow(clippy::cast_precision_loss)]
-            let offset = (phase + index as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
-            let wander = modulation * offset.sin();
-            let position = (self.lengths[index] + wander).clamp(2.0, line.max_delay());
-            self.state[index] = line.read(position);
+            //
+            // ⚠ **No modulation, no `sin`.** Sixteen per frame for a wander of
+            // `0 · sin(x)`, which is a signed zero, and a line length plus a
+            // signed zero is the line length — every length is at least a few
+            // hundred samples. `Coil`, `Vault` and `Baffle` never modulate, and
+            // `Chamber` and `Foil` do not at a Modulation of zero.
+            let length = if modulation == 0.0 {
+                self.lengths[index]
+            } else {
+                #[allow(clippy::cast_precision_loss)]
+                let offset = (phase + index as f64 * 0.618_033_988_75) * core::f64::consts::TAU;
+                self.lengths[index] + modulation * offset.sin()
+            };
+            let position = length.clamp(2.0, line.max_delay());
+            let read = line.read(position);
+            self.state[index] = read;
+            // ⚠ The same sign the line's input was fed with — see below.
+            out[index % 2] += read * polarity(index);
         }
 
         // ⛔ Damping and the decay gain, per line, in the feedback path only.
-        for index in 0..LINES {
-            let mut shaped = self.state[index];
-            if self.damped {
-                shaped = self.damping[index].process(shaped);
+        // ⛔ **Frozen, the loop is lossless** — neither the damping nor the
+        // tilt is in it (CRD2; see `set_frozen`).
+        if !self.frozen {
+            for index in 0..LINES {
+                let mut shaped = self.state[index];
+                if self.damped {
+                    shaped = self.damping[index].process(shaped);
+                }
+                if self.tilted {
+                    // ⚠ The low band's own multiplier, per line — see
+                    // `solve_gains`. At DC the pass gain is `feedback ×
+                    // multiplier`, which is the low band's RT60 exactly.
+                    let low = self.lift[index].process(shaped);
+                    shaped = low.mul_add(self.low_multiplier[index] - 1.0, shaped);
+                }
+                // ⛔ Flushed, so a decayed tail is zero rather than sixteen
+                // subnormals — see `crate::filter::flush_denormal`.
+                self.state[index] = flush_denormal(shaped * self.feedback[index]);
             }
-            if self.tilted {
-                // ⚠ The low band gets its own multiplier — see `set_low_decay`.
-                let low = self.lift[index].process(shaped);
-                shaped = low.mul_add(self.low_ratio - 1.0, shaped);
-            }
-            self.state[index] = if self.frozen {
-                shaped
-            } else {
-                shaped * self.feedback[index]
-            };
         }
 
         hadamard(&mut self.state);
@@ -240,18 +343,26 @@ impl Fdn {
         // ⚠ Feeding every line the same sign makes the network's first pass a
         // sixteen-fold copy of the input, which is heard as a click at the top
         // of every reverb. Alternating puts it into the network as difference.
-        let mut out = [0.0_f64; 2];
         for (index, line) in self.lines.iter_mut().enumerate() {
-            let sign = if index % 2 == 0 { 1.0 } else { -1.0 };
-            let feed = input[index % 2] * sign;
+            let feed = input[index % 2] * polarity(index);
             line.write(self.state[index] + feed);
-            // ⚠ Half the lines to each side, so the two taps are decorrelated
-            // rather than being the same tail twice.
-            out[index % 2] += self.state[index];
         }
         #[allow(clippy::cast_precision_loss)]
         let scale = 2.0 / LINES as f64;
         [out[0] * scale, out[1] * scale]
+    }
+}
+
+/// ⛔ **The sign line `index` is fed with, and read back with.**
+///
+/// ⚠ Even lines take the left input as it is and odd lines the right one
+/// inverted — see `Fdn::process` — and the output taps undo the same sign, so
+/// the early field comes back on its own side in its own polarity.
+const fn polarity(index: usize) -> f64 {
+    if index.is_multiple_of(2) {
+        1.0
+    } else {
+        -1.0
     }
 }
 
@@ -443,6 +554,186 @@ mod tests {
             held = held.max(out[0].abs());
         }
         assert!(held > 1e-3, "a frozen tank faded to {held}");
+    }
+
+    /// ⛔ The energy of `frames` of a network's output, one sum a second.
+    fn energy_per_second(
+        network: &mut Fdn,
+        input: impl Fn(usize) -> [f64; 2],
+        seconds: usize,
+    ) -> Vec<f64> {
+        let second = RATE as usize;
+        let mut sums = vec![0.0_f64; seconds];
+        for frame in 0..second * seconds {
+            let out = network.process(input(frame), 0.0, 0.0);
+            sums[frame / second] += out[0].mul_add(out[0], out[1] * out[1]);
+        }
+        sums
+    }
+
+    /// A burst of 100 Hz, 50 ms long, in both channels.
+    fn bass_burst(frame: usize) -> [f64; 2] {
+        if frame < 2_400 {
+            #[allow(clippy::cast_precision_loss)]
+            let phase = core::f64::consts::TAU * 100.0 * frame as f64 / RATE;
+            [0.5 * phase.sin(), 0.5 * phase.sin()]
+        } else {
+            [0.0, 0.0]
+        }
+    }
+
+    #[test]
+    fn a_longer_low_decay_is_still_a_decay() {
+        // ⛔⛔ **CRD2 — CHAMBER WAS UNSTABLE AT ITS OWN DEFAULTS.**
+        //
+        // ▶ The low band's "multiplier" was a DC gain of `ratio` applied on
+        // every pass round the loop, ON TOP of the per-line decay gain. At
+        // `Chamber`'s defaults — 1.8 s, Low Decay 1.2 — the shortest line
+        // gives back 0.914 of itself a pass, and 1.2 × 0.914 is 1.097: every
+        // pass round the tank made the bass LOUDER, and a 100 Hz note ran off
+        // to infinity and then to NaN. A ratio has to be applied to the RT60,
+        // per line, which is what `set_low_decay` now solves.
+        let mut network = Fdn::new(RATE);
+        network.set_size(1.0);
+        network.set_decay(1.8, RATE);
+        network.set_damping(8_000.0, RATE);
+        network.set_low_decay(1.2, 250.0, RATE);
+        let sums = energy_per_second(&mut network, bass_burst, 6);
+        assert!(sums.iter().all(|sum| sum.is_finite()), "{sums:?}");
+        for pair in sums.windows(2) {
+            assert!(
+                pair[1] < pair[0],
+                "the bass got louder from one second to the next: {sums:?}"
+            );
+        }
+        // ⚠ And the tilt is really there: the low end outlasts the setting,
+        // by something near the ratio rather than without limit.
+        let mut tilted = Fdn::new(RATE);
+        tilted.set_size(1.0);
+        tilted.set_decay(1.8, RATE);
+        tilted.set_damping(RATE * 0.5, RATE);
+        tilted.set_low_decay(1.5, 250.0, RATE);
+        // ⚠ The tail's BASS, by a low-pass on the signal before it is squared.
+        let mut low = crate::filter::Svf::new(crate::filter::Band::low_pass(60.0, 0.707), RATE);
+        let mut bass = Vec::new();
+        for frame in 0..(RATE as usize * 4) {
+            let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
+            let out = tilted.process(input, 0.0, 0.0);
+            let filtered = low.process(out[0]);
+            bass.push(filtered * filtered);
+        }
+        let measured = rt60_of(&bass, RATE);
+        assert!(
+            measured > 1.8 * 1.15 && measured < 1.8 * 1.7,
+            "a 1.5× low decay on 1.8 s measured {measured:.2} s in the bass"
+        );
+    }
+
+    #[test]
+    fn a_frozen_tank_neither_fades_nor_grows_whatever_the_tone_controls_say() {
+        // ⛔ **CRD2 — Freeze kept the tilt and the damping in the loop.** With
+        // the damping on, "frozen" faded; with a Low Decay above one it grew
+        // without bound. Frozen means the loop is lossless, so both leave it.
+        let mut network = Fdn::new(RATE);
+        network.set_size(1.0);
+        network.set_decay(2.0, RATE);
+        network.set_damping(3_000.0, RATE);
+        network.set_low_decay(2.5, 250.0, RATE);
+        let mut rng = crate::rng::stream(9, "test/fdn/freeze");
+        for _ in 0..9_600 {
+            let noise = rng.bipolar() * 0.3;
+            network.process([noise, -noise], 0.0, 0.0);
+        }
+        network.set_frozen(true);
+        let sums = energy_per_second(&mut network, |_| [0.0, 0.0], 4);
+        let first = sums[0];
+        for sum in &sums {
+            let db = 10.0 * (sum / first).log10();
+            assert!(db.abs() < 1.0, "a frozen tail moved {db:.2} dB: {sums:?}");
+        }
+    }
+
+    #[test]
+    fn the_early_field_comes_out_on_the_side_it_went_in() {
+        // ⛔⛔ **CRD15 — THE OUTPUT TAPPED TWO LINES OF SIXTEEN.** Summing the
+        // Hadamard's even rows gives back only lines 0 and 1, and the odd rows
+        // the same two with a sign — so the "stereo" pair was `a+b` and `a−b`
+        // of two lines, both sides heard both inputs identically, and `Foil`'s
+        // Driver Position (which sets how much each side is fed) moved
+        // nothing. The taps now read every line.
+        let mut network = Fdn::new(RATE);
+        network.set_size(1.0);
+        network.set_decay(2.0, RATE);
+        network.set_damping(RATE * 0.5, RATE);
+        let mut left = 0.0_f64;
+        let mut right = 0.0_f64;
+        // ⚠ 45 ms: past the shortest line, before any sound has been round
+        // the tank twice.
+        for frame in 0..2_160 {
+            let input = if frame == 0 { [1.0, 0.0] } else { [0.0, 0.0] };
+            let out = network.process(input, 0.0, 0.0);
+            left += out[0] * out[0];
+            right += out[1] * out[1];
+        }
+        assert!(left > 0.0, "nothing came out at all");
+        assert!(
+            left > right * 10.0,
+            "an input on the left came out {left:.4} left and {right:.4} right"
+        );
+    }
+
+    #[test]
+    fn the_room_is_the_same_size_at_every_rate() {
+        // ⛔ **CRD20 — the line lengths were samples, so a 96 kHz session
+        // halved every room.** The first reflection is the same number of
+        // milliseconds after the input at any rate.
+        let first_arrival = |rate: f64| -> f64 {
+            let mut network = Fdn::new(rate);
+            network.set_size(1.0);
+            network.set_decay(2.0, rate);
+            network.set_damping(rate * 0.5, rate);
+            for frame in 0..(rate as usize) {
+                let input = if frame == 0 { [1.0, 0.0] } else { [0.0, 0.0] };
+                let out = network.process(input, 0.0, 0.0);
+                if out[0].abs() > 1e-6 {
+                    #[allow(clippy::cast_precision_loss)]
+                    return frame as f64 / rate;
+                }
+            }
+            f64::INFINITY
+        };
+        let at_48 = first_arrival(48_000.0);
+        let at_96 = first_arrival(96_000.0);
+        assert!(
+            (at_48 - at_96).abs() < 0.0005,
+            "the first reflection came at {:.2} ms at 48 kHz and {:.2} ms at 96 kHz",
+            at_48 * 1_000.0,
+            at_96 * 1_000.0
+        );
+    }
+
+    #[test]
+    fn a_decayed_tank_is_zero_rather_than_subnormal() {
+        // ⛔ **CRD20** — see `filter`'s test of the same name. Sixteen lines
+        // of a long tail are sixteen states decaying into the subnormals.
+        let mut network = Fdn::new(RATE);
+        network.set_size(0.25);
+        network.set_decay(0.2, RATE);
+        network.set_damping(RATE * 0.5, RATE);
+        for frame in 0..(RATE as usize * 30) {
+            let input = if frame == 0 { [1.0, 1.0] } else { [0.0, 0.0] };
+            let out = network.process(input, 0.0, 0.0);
+            assert!(
+                !out[0].is_subnormal() && !out[1].is_subnormal(),
+                "the output went subnormal after {frame} frames"
+            );
+            for value in &network.state {
+                assert!(
+                    !value.is_subnormal(),
+                    "a line's state went subnormal ({value:e}) after {frame} frames"
+                );
+            }
+        }
     }
 
     #[test]

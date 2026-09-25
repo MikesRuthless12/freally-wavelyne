@@ -34,10 +34,10 @@
 
 use std::path::PathBuf;
 
-use wavelyne_audio::notes::{NoteBank, NoteEvent};
+use wavelyne_audio::notes::{NoteBank, NoteEvent, ANY_LAP};
 use wavelyne_audio::player::PlayerBank;
 use wavelyne_explorer::stream::Source;
-use wavelyne_project::clip::{Clip, ClipContent, StretchMode};
+use wavelyne_project::clip::{Clip, ClipContent};
 use wavelyne_project::project::Project;
 use wavelyne_project::{AudioSourceId, TrackId};
 
@@ -65,6 +65,13 @@ const PLAYER_CHANNELS: usize = wavelyne_audio::player::CHANNELS;
 /// read-ahead sixty times a second and the session would be one long dropout.
 /// ⚠ Half a second is far larger than any scheduling jitter and far smaller than
 /// any drag a producer would call a jump.
+///
+/// ⛔⛔ **CRAPP8 — AND SO A LOCATE SHORTER THAN IT WAS NEVER HEARD.** A click on
+/// the ruler a quarter of a second away kept playing the buffered audio, early
+/// or late against the notes by the length of the jump. ⚠ The live worker no
+/// longer guesses: it hears every jump from the transport through
+/// [`Playback::follow`], and this rule is left only for a caller that never
+/// follows — an offline render, whose playhead it sets itself.
 const SEEK_TOLERANCE_FRAMES: i64 = 24_000;
 
 /// ⛔ **The shortest thing a clip may loop.**
@@ -90,6 +97,11 @@ const MIN_LOOP_FRAMES: u64 = 100;
 pub struct Wanted {
     /// Which stream this is for.
     slot: u32,
+    /// ⚠ Where that stream sat in `Playback::streams` when this was planned.
+    /// **A hint, checked against `slot` before it is trusted** — the streams
+    /// can be re-projected between a plan and its render. See
+    /// `Playback::stream_of`.
+    stream: usize,
     /// How many frames to write.
     frames: usize,
     /// What to play, or `None` for a gap between clips.
@@ -117,14 +129,9 @@ struct Crossfade {
     rising: bool,
 }
 
-/// ⛔⛔ **HOW FAR A REPITCH MAY GO, EITHER WAY.**
-///
-/// ⚠ Two octaves up and two down. ▶ Not a taste: the read below asks for
-/// `run * rate` source frames for one block, so an unbounded ratio is an
-/// unbounded read on the worker -- and a warp mark dragged next to its
-/// neighbour produces exactly that. Musically, four octaves is already past
-/// where repitching material is anything but an effect.
-const REPITCH_RANGE: std::ops::RangeInclusive<f64> = 0.25..=4.0;
+// ⚠ `REPITCH_RANGE` and `at_session_rate` live in `clipwindow`, beside the
+// repitch rate they bound — one copy of each rule.
+use crate::clipwindow::at_session_rate;
 
 /// One clip's contribution to a chunk, with everything already worked out.
 #[derive(Clone, Debug)]
@@ -141,6 +148,14 @@ struct Piece {
     /// frames now — clip lengths, fades, envelopes, comp seams and this — so
     /// there is one unit rather than two to convert between at every use.
     read_from: u64,
+    /// ⛔⛔ **CR3 — THE FRACTION OF A FRAME `read_from` DOES NOT HOLD.**
+    ///
+    /// ▶ A repitched clip's read head is `start + into_clip * rate`, which is
+    /// almost never a whole frame, and every chunk re-derived it as a whole
+    /// frame and threw the rest away. At 1.37 the waveform stepped by up to a
+    /// frame at every 4 096-frame seam: a phase jump about every 85 ms, heard
+    /// as a click on anything sustained. ⚠ In `[0, 1)`, and zero at 1:1.
+    read_frac: f64,
     /// How far into the clip this chunk starts, for the fades.
     into_clip: u64,
     /// The clip's whole length in frames, for the fade-out.
@@ -156,10 +171,10 @@ struct Piece {
     /// that is what Repitch MEANS, and it is why this is one number rather than
     /// a time-stretcher.
     ///
-    /// ⚠ **Clamped to [`REPITCH_RANGE`] when it is worked out**, not here. A
-    /// ratio from a warp mark a producer dragged to one frame from its
-    /// neighbour is an arbitrarily large number, and the read below would ask
-    /// for an arbitrarily large source window for one block.
+    /// ⚠ **Clamped to [`crate::clipwindow::REPITCH_RANGE`] when it is worked
+    /// out**, not here. A ratio from a warp mark a producer dragged to one
+    /// frame from its neighbour is an arbitrarily large number, and the read
+    /// below would ask for an arbitrarily large source window for one block.
     rate: f64,
     /// ⛔ **Plays backwards** — TASK-055A, non-destructively.
     reversed: bool,
@@ -195,6 +210,29 @@ struct Piece {
     session_rate: u32,
 }
 
+/// ⛔⛔ **WHAT THE TRANSPORT PUBLISHED, AS THE WORKER NEEDS IT** — CRAPP8,
+/// CRPA11.
+///
+/// ⚠ Read in one go through `wavelyne_audio::engine::Controls::observe`, so the
+/// position and the rings' clocks describe the same moment.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Playhead {
+    /// Where the playhead is, in timeline frames at the worker's rate.
+    pub frame: u64,
+    /// The same place in subticks, for the notes.
+    pub subtick: u64,
+    /// ⛔ How many times the transport has jumped — `Controls::jumps`.
+    pub jumps: u64,
+    /// ⛔ The loop the transport is wrapping at, in ticks — `Controls::live_loop`.
+    pub looping: Option<(u64, u64)>,
+    /// ⛔ Which pass of that loop the playhead is in — `Controls::laps`. R1
+    /// (review item 1): the pass the notes pushed for it are stamped with.
+    pub laps: u64,
+    /// ⚠ Each ring's consumer clock at that moment, by slot. Empty means "read
+    /// them now", which is exact for a caller that is not racing a callback.
+    pub clocks: Vec<u64>,
+}
+
 /// One track's playback stream, as the worker sees it.
 struct Stream {
     slot: u32,
@@ -214,12 +252,86 @@ struct Stream {
     /// ⚠ Reset by a seek, because the events for the bar the producer left are
     /// abandoned and the new bar's have never been sent.
     notes_to: u64,
+    /// ⛔ **Which pass of the loop `notes_to` is in** — R1 (review item 1). One
+    /// past the playhead's once the loop's start has been pushed ahead of the
+    /// wrap; never more.
+    notes_lap: u64,
     /// ⛔ The file on the OTHER side of a comp seam — TASK-059.
     ///
     /// ⚠ A second handle rather than reusing `open`: a crossfade reads both
     /// takes in one chunk, and swapping one handle back and forth would reopen
     /// two files per chunk for the length of every seam.
     other: Option<(AudioSourceId, Source)>,
+    /// ⛔ **The fraction of a frame the timeline is past `next_frame`** —
+    /// CRPA11. ⚠ Zero except inside a loop whose length is not a whole number
+    /// of frames: the transport carries that fraction across every wrap, and a
+    /// stream that wrapped on whole frames would drift from it by up to a frame
+    /// a pass — ten frames out after twenty repeats. In `[0, 1)`.
+    phase: f64,
+    /// ⛔ **New since the last pass, and its ring not yet re-read** — a track
+    /// added, or a slot handed to a new track. ▶ Slots are reused (`reproject`
+    /// mints `max + 1`), so deleting the highest track and adding another gave
+    /// the new one a ring still holding up to 680 ms of the deleted track's
+    /// audio: it played first, on the new track's strip, and made the new
+    /// track that late. Cleared by the seek that abandons it — in `follow`, or
+    /// in `plan` for a caller that never follows.
+    fresh: bool,
+}
+
+/// ⛔⛔ **THE LOOP THE TRANSPORT IS WRAPPING AT, IN TIMELINE FRAMES** — CRPA11.
+///
+/// ⚠ **Exact, not whole frames.** A loop is rarely a whole number of frames
+/// long (ten ticks at 96 BPM is 312.5), and the transport wraps at the exact
+/// point; see `Stream::phase`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct LoopFrames {
+    /// Where the loop starts, in frames.
+    start: f64,
+    /// Where it ends, in frames. ⚠ Always past `start`.
+    end: f64,
+}
+
+impl LoopFrames {
+    /// The loop `[start, end)` in ticks, through the project's tempo map.
+    fn of(project: &Project, start: u64, end: u64, rate: u32) -> Self {
+        let at = |tick: u64| {
+            wavelyne_project::timeline::seconds_at(tick, project.ppq(), project.tempo_map())
+                * f64::from(rate)
+        };
+        let (start, end) = (at(start), at(end));
+        Self {
+            start,
+            end: end.max(start + 1.0),
+        }
+    }
+
+    /// ⛔ **How many frames a stream at `at` may write before the transport
+    /// wraps**, or `None` if it will not wrap. ⚠ The transport only wraps a
+    /// playhead that is INSIDE the loop; one past the end plays straight on,
+    /// and so does a stream that is.
+    fn frames_to_wrap(self, at: f64) -> Option<usize> {
+        if at >= self.end {
+            return None;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (self.end - at).ceil().max(1.0) as usize;
+        Some(frames)
+    }
+}
+
+/// ⚠ **The repitched path's scratch, kept between passes** — see
+/// `Playback::read_resampled`.
+///
+/// ⚠ It used to be allocated per pass per repitched clip: a source window of a
+/// few tens of thousands of samples and a `Vec` per channel, fifty times a
+/// second. Both are cleared and refilled each pass, so keeping them changes
+/// nothing but the allocations.
+#[derive(Debug, Default)]
+struct Repitch {
+    /// The source window, interleaved, as `Source::read_at` hands it back.
+    scratch: Vec<f32>,
+    /// The same window, one `Vec` per channel.
+    lanes: Vec<Vec<f32>>,
 }
 
 /// Fills every track's stream from the project's clips.
@@ -233,6 +345,9 @@ pub struct Playback {
     cursor: u64,
     /// Scratch for one chunk of interleaved source audio. ⚠ Allocated once.
     interleaved: Vec<f32>,
+    /// ⚠ The repitched path's own scratch, kept between passes — see
+    /// [`Repitch`].
+    repitch: Repitch,
     /// Scratch for one chunk of finished **interleaved stereo** audio, ready to
     /// push. ⚠ Allocated once, and [`PLAYER_CHANNELS`] times as long as a
     /// chunk's frame count.
@@ -278,6 +393,26 @@ pub struct Playback {
     /// planned every stream: a 32-track export did 32 x 32 track passes, and the
     /// disk read grew as the square of what a producer sees on screen.
     reading: Option<std::collections::BTreeSet<TrackId>>,
+    /// ⛔ **The transport's jump count at the last [`Self::follow`]** — see
+    /// `Controls::jumps`.
+    jumps: u64,
+    /// ⛔ **The loop the transport was wrapping at, at the last follow.**
+    looping: Option<LoopFrames>,
+    /// ⚠ **Whether anything has ever called [`Self::follow`].** A worker that
+    /// follows the transport learns of every jump from it, so `plan` stops
+    /// guessing at jumps from drift — which a loop wrap would look like. A
+    /// caller that never follows (an offline render, a test) keeps the old
+    /// drift rule.
+    followed: bool,
+    /// ⛔⛔ **WHICH PASS OF THE LOOP THE PLAYHEAD IS IN, AT THE LAST FOLLOW** —
+    /// R1 (review item 1). `Controls::laps`; zero for a caller that never
+    /// follows.
+    note_lap: u64,
+    /// ⛔ The pass `note_cursor` was in, at the last `plan_notes`.
+    cursor_lap: u64,
+    /// ⛔ **The loop the transport is wrapping at, in SUBTICKS**, at the last
+    /// follow — the notes' own unit, as [`Self::looping`] is the audio's.
+    note_loop: Option<(u64, u64)>,
 }
 
 impl Playback {
@@ -292,11 +427,18 @@ impl Playback {
             note_pass: 0,
             // ⚠ Sized for the widest source `stream::Source` will hand back.
             interleaved: vec![0.0; CHUNK_FRAMES * 2],
+            repitch: Repitch::default(),
             chunk: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
             blend: vec![0.0; CHUNK_FRAMES * PLAYER_CHANNELS],
             // ⛔ Everything, which is what live playback needs and what a worker
             // that has not been told otherwise must do.
             reading: None,
+            jumps: 0,
+            looping: None,
+            followed: false,
+            note_lap: 0,
+            cursor_lap: 0,
+            note_loop: None,
         }
     }
 
@@ -384,10 +526,15 @@ impl Playback {
             .map(|track| track.id)
             .collect();
 
-        self.streams.retain(|stream| wanted.contains(&stream.track));
+        // ⚠ Sets for the membership tests, and the list for the order new
+        // slots are minted in.
+        let keep: std::collections::BTreeSet<TrackId> = wanted.iter().copied().collect();
+        self.streams.retain(|stream| keep.contains(&stream.track));
+        let mut have: std::collections::BTreeSet<TrackId> =
+            self.streams.iter().map(|stream| stream.track).collect();
         let mut next = self.streams.iter().map(|s| s.slot + 1).max().unwrap_or(0);
         for track in wanted {
-            if self.streams.iter().any(|stream| stream.track == track) {
+            if !have.insert(track) {
                 continue;
             }
             self.streams.push(Stream {
@@ -396,7 +543,11 @@ impl Playback {
                 track,
                 next_frame: self.cursor,
                 notes_to: 0,
+                notes_lap: self.note_lap,
                 open: None,
+                phase: 0.0,
+                // ⛔ Re-read before its first pass — see `Stream::fresh`.
+                fresh: true,
             });
             next += 1;
         }
@@ -423,6 +574,13 @@ impl Playback {
     pub fn rewind(&mut self, bank: &PlayerBank) {
         let at = self.cursor;
         self.seek(bank, at);
+        // ⚠ And re-read again, stamped, by the next `follow` — the cursor is
+        // up to a pass stale, and the stamp is what places the new audio at
+        // the moment it belongs to. A caller that never follows re-reads in
+        // `plan`, from the position it passes.
+        for stream in &mut self.streams {
+            stream.fresh = true;
+        }
     }
 
     /// ⛔ **Moves every stream to a new position**, abandoning the read-ahead.
@@ -433,8 +591,118 @@ impl Playback {
         self.cursor = frame;
         for stream in &mut self.streams {
             stream.next_frame = frame;
+            stream.phase = 0.0;
+            stream.fresh = false;
         }
         bank.seek_all();
+    }
+
+    /// ⛔⛔ **WHAT THE TRANSPORT DID SINCE THE LAST PASS** — CRAPP8, CRPA11.
+    ///
+    /// Called by the live worker before [`Self::plan`], with what
+    /// `Controls::observe` read in one go. Three things can have happened, and
+    /// each re-reads the rings from the playhead, stamped with the clock read
+    /// beside it — see `PlayRing::seek_from`:
+    ///
+    /// - **A jump** (`jumps` moved) — a locate, a count-in's step back, Stop
+    ///   going home. ▶ The worker used to learn of a locate only by the playhead
+    ///   drifting half a second from its own cursor, so a click on the ruler a
+    ///   quarter of a second away kept playing the audio it had buffered — early
+    ///   or late against the notes by the length of the jump, and a click. The
+    ///   notes go back with it.
+    /// - **A different loop** (`looping` changed, or the tempo moved its
+    ///   frames) — a stream that read past the new loop's end, or wrapped at
+    ///   the old one, holds the wrong audio for the new one. ⚠ Only those: a
+    ///   stream still on the straight line from the playhead is right as it is.
+    /// - **A stream that is new** since the last pass — a track added, or a slot
+    ///   handed to a new track, whose ring may still hold a deleted track's
+    ///   leftovers.
+    ///
+    /// ⛔ **A loop WRAP is none of these.** It is not a jump, and the worker
+    /// reads across it itself — see `plan` — so the audio after the loop end is
+    /// the loop start, already in the ring, rather than a re-read 10–40 ms late
+    /// on every repeat.
+    pub fn follow(
+        &mut self,
+        project: &Project,
+        players: &PlayerBank,
+        notes: Option<&NoteBank>,
+        playhead: &Playhead,
+    ) {
+        self.followed = true;
+        let looping = playhead
+            .looping
+            .map(|(start, end)| LoopFrames::of(project, start, end, self.sample_rate));
+        let jumped = playhead.jumps != self.jumps;
+        let relooped = looping != self.looping;
+        self.jumps = playhead.jumps;
+        self.looping = looping;
+        // ⛔ R1 (review item 1): the pass, and the loop in the notes' own unit.
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        self.note_lap = playhead.laps;
+        let note_loop = playhead
+            .looping
+            .map(|(start, end)| (start.saturating_mul(PER), end.saturating_mul(PER)));
+        let renoted = note_loop != self.note_loop;
+        self.note_loop = note_loop;
+
+        if jumped {
+            self.cursor = playhead.frame;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let head = playhead.frame as f64;
+        for stream in &mut self.streams {
+            // ⚠ **A new loop re-reads only a stream whose read-ahead it makes
+            // wrong** — one that has wrapped under the old loop, or read past
+            // the new loop's end while the playhead is inside it. Everything
+            // else is the straight line from the playhead the new loop will
+            // wrap at the right place anyway. ⛔ Re-reading every stream on
+            // every loop change would drop a few milliseconds of every track at
+            // the moment a count-in hands over to a looping take.
+            let stale_loop = relooped && {
+                let at = position_of(stream);
+                at < head || looping.is_some_and(|span| head < span.end && at >= span.end)
+            };
+            if !(jumped || stale_loop || stream.fresh) {
+                continue;
+            }
+            stream.fresh = false;
+            stream.next_frame = playhead.frame;
+            stream.phase = 0.0;
+            if let Some(ring) = players.ring(stream.slot as usize) {
+                // ⚠ The clock this ring had when the playhead was read, or
+                // "now" for a caller that is not racing a callback.
+                match playhead.clocks.get(stream.slot as usize) {
+                    Some(clock) => ring.seek_from(*clock),
+                    None => ring.seek(),
+                }
+            }
+        }
+        // ⛔ R1 (review item 1): a new loop with the old loop's NEXT pass
+        // already pushed — its start, ahead of a wrap that will now not come
+        // there — abandons the notes too. Anything else a new loop makes stale
+        // is from a pass that is over, and the ring steps over it by itself.
+        //
+        // ⚠ KNOWN LIMIT — final review of 2026-09-25 (item 4): the next pass is
+        // pushed a beat before the loop's end, so moving the loop or switching
+        // it off in that last beat lands here — and `seek_notes` abandons
+        // everything queued, so a note held across that moment is cut (its off
+        // goes out with the rest) rather than ringing on. Accepted: it takes a
+        // loop edit inside one beat of the wrap, and the notes resume from the
+        // playhead at once. Keeping the held notes would mean abandoning only
+        // the pushed next pass, which the ring cannot do by lap.
+        let ahead_of_a_gone_loop = renoted
+            && self
+                .streams
+                .iter()
+                .any(|stream| stream.notes_lap > playhead.laps);
+        if jumped || ahead_of_a_gone_loop {
+            if let Some(notes) = notes {
+                self.seek_notes(notes, playhead.subtick);
+                self.note_cursor = playhead.subtick;
+                self.cursor_lap = playhead.laps;
+            }
+        }
     }
 
     /// ⛔ **Abandons the notes as well** — TASK-053A's other half.
@@ -444,8 +712,10 @@ impl Playback {
     /// of them must still be able to seek. A seek that moved the audio and left
     /// the notes would play the bar the producer left, over the bar they went to.
     pub fn seek_notes(&mut self, bank: &NoteBank, position: u64) {
+        let lap = self.note_lap;
         for stream in &mut self.streams {
             stream.notes_to = position;
+            stream.notes_lap = lap;
         }
         // ⛔⛔ **EVERY SEEK IS A NEW PASS, AND THAT IS WHAT MAKES B5-2's CHANCE
         // VARY INSIDE A LOOP BRACE.**
@@ -488,214 +758,282 @@ impl Playback {
         //
         // ⚠ One beat of tolerance, in the project's own ticks, so no tempo
         // arithmetic is needed and a pass that runs late is not a seek.
+        //
+        // ⛔⛔ **A LOOP WRAP IS NOT A SEEK** — R1 (review item 1). ▶ The
+        // playhead going BACK to the loop's start read as a backwards jump, so
+        // every wrap abandoned the notes and re-pushed from wherever the
+        // playhead had got to — and the notes between the loop's start and
+        // there, the downbeat of every repeat, were never sent. ⚠ The pass
+        // count says whether the transport wrapped: one more than last time is
+        // the wrap, and only a playhead that moved within one pass is judged
+        // by position. A real locate is `follow`'s to see.
         let tolerance = u64::from(project.ppq()) * PER;
-        if position < self.note_cursor || position > self.note_cursor.saturating_add(tolerance) {
+        let lap = self.note_lap;
+        let sought = if lap == self.cursor_lap {
+            position < self.note_cursor || position > self.note_cursor.saturating_add(tolerance)
+        } else {
+            lap != self.cursor_lap.wrapping_add(1)
+        };
+        if sought {
             self.seek_notes(bank, position);
         }
         self.note_cursor = position;
+        self.cursor_lap = lap;
 
-        // ⚠ A copy, because the loop below borrows `self.streams` mutably and
-        // `reads` borrows `self`. Three words per offline render.
-        let reading = self.reading.clone();
+        // ⛔ The loop the transport will wrap at, while the playhead is short
+        // of its end — a playhead past the end plays straight on.
+        let looping = self
+            .note_loop
+            .filter(|&(start, end)| start < end && position < end);
+        // ⚠ A caller that never followed a transport knows no passes: its
+        // events belong to whichever pass is playing.
+        let followed = self.followed;
+
+        // ⚠ The field rather than `reads`, because the loop below borrows
+        // `self.streams` mutably and `reads` borrows the whole of `self`. Two
+        // fields of one struct can be borrowed apart, so nothing is copied.
+        let reading = self.reading.as_ref();
+        let note_pass = self.note_pass;
         for stream in &mut self.streams {
             // ⛔ Same filter as `plan`, and for the same reason: an inaudible
             // track's instrument renders into a channel multiplied by zero.
-            if reading
-                .as_ref()
-                .is_some_and(|allowed| !allowed.contains(&stream.track))
-            {
+            if reading.is_some_and(|allowed| !allowed.contains(&stream.track)) {
                 continue;
             }
-            let from = stream.notes_to.max(position);
-            let to = ahead.max(from);
-            if to == from {
-                continue;
-            }
+            let ring = bank.ring(stream.slot as usize);
 
-            let mut events: Vec<NoteEvent> = Vec::new();
-
-            // ⛔⛔ **THE KIT'S LANES — MUTE AND CHOKE, AND NEITHER WAS PLAYED.**
-            //
-            // ▶ `DrumGrid`'s **M** button and its choke picker have written
-            // `Track::drum_lanes[].muted` and `.choke_group` through
-            // `ops::set_drum_lane` since the drum grid existed. ⛔ The only
-            // reader outside `wavelyne-project` was the view projection that
-            // draws the grid — so the button latched, the number stuck, both
-            // survived save and reload, and **the hat still sounded**. The
-            // field's own documentation says what it is for: *"a voice in a
-            // group silences every other voice in that group — what makes a
-            // closed hat cut off an open one"*.
-            //
-            // ⚠ **Looked up once per stream, not per note.** A kit has a
-            // handful of lanes and a bar has hundreds of notes; asking the
-            // project inside the note loop would be the shape `Reading::Audible`
-            // exists to undo, one layer up.
-            let lanes: &[wavelyne_project::track::DrumLane] = project
-                .track(stream.track)
-                .map_or(&[], |track| track.drum_lanes.as_slice());
-            // ⛔ **One tick earlier than the window, because a note's OFF can
-            // be the last thing a clip does.** A note that runs to its clip's
-            // end has its *off* at exactly `end_tick` — and a clip that ends
-            // there does not overlap a window that starts there, so the query
-            // would not return it and the note would never stop. ⚠ Found by
-            // the Phase Gate 5 review, which is also how the whole event-window
-            // rule came to be re-derived.
-            let first_tick = (from / PER).saturating_sub(1);
-            for clip in project.clips_between(stream.track, first_tick, to.div_ceil(PER)) {
-                if clip.muted {
-                    continue;
+            // ⛔ R1: where this stream's mark stands against the playhead's
+            // pass. Behind it, the transport wrapped past what was pushed: that
+            // pass is over — the ring steps over its leftovers — and pushing
+            // resumes from the playhead. Two or more ahead, or ahead with the
+            // loop gone, cannot be followed: abandoned, for this stream alone.
+            let ahead_of_the_loop =
+                stream.notes_lap > lap && (stream.notes_lap > lap + 1 || looping.is_none());
+            if ahead_of_the_loop {
+                if let Some(ring) = ring {
+                    ring.seek();
                 }
-                let ClipContent::Midi {
-                    source_id,
-                    transpose_semis,
-                } = clip.content
-                else {
-                    continue;
-                };
-                let Some(source) = project.midi_source(source_id) else {
-                    continue;
-                };
-                let clip_end = clip.end_tick();
-                // ⚠ **`values()` rather than `notes_in_time_order`**, and
-                // deliberately: that function exists because *"a scheduler that
-                // walked it directly would emit note-ons out of time"* — but
-                // this one emits an OFF as well as an ON, and an off's time is
-                // not its note's start. Sorting the finished events by subtick
-                // is the only order that is right, and it makes the source's own
-                // order irrelevant.
-                for note in source.notes.values() {
-                    // ⛔ **The pattern's tick, placed on the timeline.**
-                    // `content_offset_ticks` is what a trim from the left moved,
-                    // so a trimmed clip plays the notes it shows rather than the
-                    // ones it used to start with.
-                    let Some(into_clip) = note.start_tick.checked_sub(clip.content_offset_ticks)
-                    else {
-                        continue;
-                    };
-                    let at = clip.start_tick.saturating_add(into_clip);
-                    if at >= clip_end {
-                        continue;
-                    }
-                    // ⚠ **The note stops where the CLIP does**, however long the
-                    // pattern says it is: a note running past its clip is a note
-                    // a producer trimmed away and can still hear.
-                    let ends = at.saturating_add(note.length_ticks.max(1)).min(clip_end);
-                    let (on, off) = (at * PER, ends * PER);
-                    // ⚠ **An early-out only, and it has to agree with the two
-                    // checks below.** It used to be `off <= from || on >= to`,
-                    // which was the old whole-note-pair rule — and it skipped
-                    // every note whose *off* landed exactly on the boundary the
-                    // pass before, so a note-off could never be pushed at all.
-                    if !(from..to).contains(&on) && !(from..to).contains(&off) {
-                        continue;
-                    }
-                    // ⛔ **Transposed by the PLACEMENT, not by the pattern** —
-                    // `ClipContent::Midi::transpose_semis`. Two clips of one
-                    // pattern can sit a fifth apart, which is the whole reason
-                    // the field is on the clip.
-                    let Ok(pitch) = u8::try_from(
-                        i32::from(note.pitch).saturating_add(i32::from(transpose_semis)),
-                    ) else {
-                        // ⚠ Transposed off the keyboard: dropped, never wrapped.
-                        // A note that wrapped from 127 to 0 is a bass note where
-                        // a cymbal was.
-                        continue;
-                    };
-                    if pitch > wavelyne_audio::notes::MAX_PITCH {
-                        continue;
-                    }
-                    // ⛔⛔ **B5-2, AND IT IS ASKED BEFORE EITHER EVENT.** ▶ The
-                    // on and the off are pushed by the two `if`s below, which
-                    // can fall in DIFFERENT PASSES for a note longer than one
-                    // look-ahead. A coin tossed twice would give *note-on, no
-                    // note-off* one time in four — a stuck note on the audio
-                    // thread. ⚠ `Note::plays_at` is a pure function of the note
-                    // and its subtick, so both passes get the same answer; see
-                    // its doc for the whole argument.
-                    if !note.plays_at(on, self.note_pass) {
-                        continue;
-                    }
-                    // ⛔ **AN EVENT IS PUSHED WHEN ITS OWN SUBTICK IS IN THE
-                    // WINDOW, AND ONLY THEN.** The windows are disjoint and
-                    // advance, so each event goes in exactly once — and
-                    // everything pushed in a pass is inside it, so the ring
-                    // stays in time order.
-                    //
-                    // ⛔ **The off used to be pushed unconditionally**, which
-                    // was two bugs at once: a note whose end lay past the
-                    // look-ahead was re-pushed fifty times a second, and its
-                    // far-future subtick sat at the HEAD of the ring — where
-                    // `drain_until` stops on the first event past the span. One
-                    // whole note at the top of a bar blocked every note behind
-                    // it until the playhead reached its end. Found by the Phase
-                    // Gate 5 review.
-                    // ⛔⛔ **A MUTED LANE IS SILENT, AND THE WHOLE NOTE GOES.**
-                    //
-                    // ⚠ Dropped before either event rather than at the `on`
-                    // alone: pushing an off for a note that never sounded would
-                    // cut short whatever else was ringing on that pitch.
-                    // ⚠ The TRANSPOSED pitch, because that is the voice that
-                    // would sound — a lane is a pitch of the kit.
-                    if lanes.iter().any(|lane| lane.pitch == pitch && lane.muted) {
-                        continue;
-                    }
+            }
+            if stream.notes_lap < lap || ahead_of_the_loop {
+                stream.notes_lap = lap;
+                stream.notes_to = position;
+            }
 
-                    if (from..to).contains(&on) {
-                        // ⛔⛔ **THE CHOKE, PUSHED BEFORE THE STRIKE IT BELONGS
-                        // TO.**
-                        //
-                        // ▶ *"A voice in a group silences every other voice in
-                        // that group."* ⚠ The off and the on share a subtick,
-                        // and `sort_by_key` is STABLE — so pushing the offs
-                        // first is what keeps them first after the sort. A
-                        // closed hat that arrived after its own choke would
-                        // silence itself.
-                        //
-                        // ⚠ An off for a pitch that is not sounding is
-                        // harmless: `NoteBank` has nothing to release. That is
-                        // why this does not track what is ringing — state on
-                        // the planning side would be a second answer to what the
-                        // audio thread is doing.
-                        if let Some(group) = lanes
-                            .iter()
-                            .find(|lane| lane.pitch == pitch)
-                            .and_then(|lane| lane.choke_group)
-                        {
-                            for other in lanes.iter().filter(|lane| {
-                                lane.choke_group == Some(group) && lane.pitch != pitch
-                            }) {
-                                events.push(NoteEvent::off(on, other.pitch));
-                            }
+            // ⛔⛔ **THE WINDOWS: THIS PASS UP TO THE LOOP'S END, AND THE NEXT
+            // PASS FROM THE LOOP'S START** — R1 (review item 1). ▶ Pushed in
+            // straight timeline, the look-ahead ran a beat past the loop's end,
+            // and after the wrap the ring's head was an event the playhead
+            // would never reach. ⚠ The next pass is pushed BEFORE the wrap so
+            // its first notes are in the ring when the transport gets there,
+            // stamped with its pass so the drain does not take them early.
+            let mut windows: [(u64, u64, u64); 2] = [(0, 0, 0); 2];
+            let mut count = 0;
+            match looping {
+                None => {
+                    let from = stream.notes_to.max(position);
+                    windows[0] = (from, ahead.max(from), lap);
+                    count = 1;
+                }
+                Some((start, end)) => {
+                    let spill = ahead.saturating_sub(end);
+                    let next_to = start.saturating_add(spill).min(end);
+                    if stream.notes_lap == lap {
+                        let from = stream.notes_to.max(position);
+                        windows[0] = (from, ahead.min(end).max(from), lap);
+                        count = 1;
+                        if spill > 0 {
+                            windows[1] = (start, next_to, lap + 1);
+                            count = 2;
                         }
-
-                        // ⛔ **B5-3.** ⚠ `struck_at`, not `velocity`: the
-                        // deviation is decided from the same coordinate, so a
-                        // bounce is reproducible and two peers hear one take.
-                        events.push(NoteEvent::on(on, pitch, note.struck_at(on, self.note_pass)));
-                    }
-                    if (from..to).contains(&off) {
-                        events.push(NoteEvent::off(off, pitch));
+                    } else if spill > 0 {
+                        let from = stream.notes_to.max(start);
+                        windows[0] = (from, next_to.max(from), lap + 1);
+                        count = 1;
                     }
                 }
             }
+            let windows = &windows[..count];
+            if windows.iter().all(|&(from, to, _)| to == from) {
+                if let Some(&(_, to, pass)) = windows.last() {
+                    stream.notes_to = to;
+                    stream.notes_lap = pass;
+                }
+                continue;
+            }
 
-            // ⛔ **In time order, because a ring is a queue.** The clips come
-            // back in start order and the notes inside one do not, so a pattern
-            // whose second note starts before its first ends would arrive with
-            // its events interleaved wrongly.
-            events.sort_by_key(|event| event.at_subtick);
-            if let Some(ring) = bank.ring(stream.slot as usize) {
-                // ⛔ **A window is consumed only when it FITS.** Advancing the
-                // high-water mark past events the ring had no room for would
-                // lose them for ever — a note-on with no off, or an off with no
-                // on. ⚠ Leaving the mark alone retries the same window next
-                // pass, by which time the callback has drained.
-                if events.len() > ring.room() {
+            // Each window's events, in order, with the pass it is stamped.
+            let mut batches: [(Vec<NoteEvent>, u64); 2] = [(Vec::new(), 0), (Vec::new(), 0)];
+            for (batch, &(from, to, pass)) in batches.iter_mut().zip(windows) {
+                batch.1 = pass;
+                if to == from {
                     continue;
                 }
-                ring.push(&events);
+                // ⚠ B5-2's pass: a new one every seek AND every lap, so a hat at
+                // `chance: 50` varies from one repeat of a loop to the next.
+                // ⛔ F1, final review of 2026-09-25 (item 6): MIXED, not added —
+                // see `pass_key`.
+                let note_pass = pass_key(note_pass, pass);
+                let events = &mut batch.0;
+
+                // ⛔⛔ **THE KIT'S LANES — MUTE AND CHOKE, AND NEITHER WAS PLAYED.**
+                //
+                // ▶ `DrumGrid`'s **M** button and its choke picker have written
+                // `Track::drum_lanes[].muted` and `.choke_group` through
+                // `ops::set_drum_lane` since the drum grid existed. ⛔ The only
+                // reader outside `wavelyne-project` was the view projection that
+                // draws the grid — so the button latched, the number stuck, both
+                // survived save and reload, and **the hat still sounded**. The
+                // field's own documentation says what it is for: *"a voice in a
+                // group silences every other voice in that group — what makes a
+                // closed hat cut off an open one"*.
+                //
+                // ⚠ **Looked up once per stream, not per note.** A kit has a
+                // handful of lanes and a bar has hundreds of notes; asking the
+                // project inside the note loop would be the shape `Reading::Audible`
+                // exists to undo, one layer up.
+                let lanes: &[wavelyne_project::track::DrumLane] = project
+                    .track(stream.track)
+                    .map_or(&[], |track| track.drum_lanes.as_slice());
+                // ⛔ **One tick earlier than the window, because a note's OFF can
+                // be the last thing a clip does.** A note that runs to its clip's
+                // end has its *off* at exactly `end_tick` — and a clip that ends
+                // there does not overlap a window that starts there, so the query
+                // would not return it and the note would never stop. ⚠ Found by
+                // the Phase Gate 5 review, which is also how the whole event-window
+                // rule came to be re-derived.
+                let first_tick = (from / PER).saturating_sub(1);
+                for clip in project.clips_between(stream.track, first_tick, to.div_ceil(PER)) {
+                    // ⛔⛔ **SP2 — THROUGH THE ONE PLACEMENT RULE.** This loop was the
+                    // copy that had it right — the trim with `checked_sub`, the cut at
+                    // the clip's end, the placement's transposition, a note pushed off
+                    // the keyboard dropped rather than wrapped, a muted clip silent —
+                    // and four other readers had it wrong. It now lives in
+                    // `clipwindow::placed_notes`, and every reader asks there.
+                    //
+                    // ⚠ In the source's own order rather than time order, and
+                    // deliberately: this emits an OFF as well as an ON, and an off's
+                    // time is not its note's start. Sorting the finished events by
+                    // subtick is the only order that is right.
+                    for placed in crate::clipwindow::placed_notes(project, clip) {
+                        let (note, pitch) = (placed.note, placed.pitch);
+                        let (on, off) = (placed.on_tick * PER, placed.off_tick * PER);
+                        // ⚠ **An early-out only, and it has to agree with the two
+                        // checks below.** It used to be `off <= from || on >= to`,
+                        // which was the old whole-note-pair rule — and it skipped
+                        // every note whose *off* landed exactly on the boundary the
+                        // pass before, so a note-off could never be pushed at all.
+                        if !(from..to).contains(&on) && !(from..to).contains(&off) {
+                            continue;
+                        }
+                        // ⛔⛔ **B5-2, AND IT IS ASKED BEFORE EITHER EVENT.** ▶ The
+                        // on and the off are pushed by the two `if`s below, which
+                        // can fall in DIFFERENT PASSES for a note longer than one
+                        // look-ahead. A coin tossed twice would give *note-on, no
+                        // note-off* one time in four — a stuck note on the audio
+                        // thread. ⚠ `Note::plays_at` is a pure function of the note
+                        // and its subtick, so both passes get the same answer; see
+                        // its doc for the whole argument.
+                        if !note.plays_at(on, note_pass) {
+                            continue;
+                        }
+                        // ⛔ **AN EVENT IS PUSHED WHEN ITS OWN SUBTICK IS IN THE
+                        // WINDOW, AND ONLY THEN.** The windows are disjoint and
+                        // advance, so each event goes in exactly once — and
+                        // everything pushed in a pass is inside it, so the ring
+                        // stays in time order.
+                        //
+                        // ⛔ **The off used to be pushed unconditionally**, which
+                        // was two bugs at once: a note whose end lay past the
+                        // look-ahead was re-pushed fifty times a second, and its
+                        // far-future subtick sat at the HEAD of the ring — where
+                        // `drain_until` stops on the first event past the span. One
+                        // whole note at the top of a bar blocked every note behind
+                        // it until the playhead reached its end. Found by the Phase
+                        // Gate 5 review.
+                        //
+                        // ⛔⛔ **CR7 — A MUTED LANE STRIKES NOTHING, AND STILL
+                        // RELEASES.** ▶ The whole note used to be dropped before
+                        // either event, so muting a lane while its note rang — the
+                        // on already pushed, the off still ahead — dropped the off:
+                        // a stuck voice until the transport stopped. ⚠ The off is
+                        // safe to send for a note that never sounded: a lane IS a
+                        // pitch of the kit, so every note on it is muted with it, and
+                        // an off for a pitch that is not sounding releases nothing.
+                        // ⚠ The TRANSPOSED pitch, because that is the voice that
+                        // would sound.
+                        let muted_lane = lanes.iter().any(|lane| lane.pitch == pitch && lane.muted);
+
+                        if (from..to).contains(&on) && !muted_lane {
+                            // ⛔⛔ **THE CHOKE, PUSHED BEFORE THE STRIKE IT BELONGS
+                            // TO.**
+                            //
+                            // ▶ *"A voice in a group silences every other voice in
+                            // that group."* ⚠ The off and the on share a subtick,
+                            // and `sort_by_key` is STABLE — so pushing the offs
+                            // first is what keeps them first after the sort. A
+                            // closed hat that arrived after its own choke would
+                            // silence itself.
+                            //
+                            // ⚠ An off for a pitch that is not sounding is
+                            // harmless: `NoteBank` has nothing to release. That is
+                            // why this does not track what is ringing — state on
+                            // the planning side would be a second answer to what the
+                            // audio thread is doing.
+                            if let Some(group) = lanes
+                                .iter()
+                                .find(|lane| lane.pitch == pitch)
+                                .and_then(|lane| lane.choke_group)
+                            {
+                                for other in lanes.iter().filter(|lane| {
+                                    lane.choke_group == Some(group) && lane.pitch != pitch
+                                }) {
+                                    events.push(NoteEvent::off(on, other.pitch));
+                                }
+                            }
+
+                            // ⛔ **B5-3.** ⚠ `struck_at`, not `velocity`: the
+                            // deviation is decided from the same coordinate, so a
+                            // bounce is reproducible and two peers hear one take.
+                            events.push(NoteEvent::on(on, pitch, note.struck_at(on, note_pass)));
+                        }
+                        if (from..to).contains(&off) {
+                            events.push(NoteEvent::off(off, pitch));
+                        }
+                    }
+                }
+
+                // ⛔ **In time order, because a ring is a queue.** The clips come
+                // back in start order and the notes inside one do not, so a pattern
+                // whose second note starts before its first ends would arrive with
+                // its events interleaved wrongly.
+                events.sort_by_key(|event| event.at_subtick);
             }
-            stream.notes_to = to;
+
+            if let Some(ring) = ring {
+                // ⛔ **A window is consumed only when it FITS** — both of them,
+                // or neither. Advancing the high-water mark past events the
+                // ring had no room for would lose them for ever — a note-on
+                // with no off, or an off with no on. ⚠ Leaving the mark alone
+                // retries the same windows next pass, by which time the
+                // callback has drained.
+                if batches
+                    .iter()
+                    .map(|(events, _)| events.len())
+                    .sum::<usize>()
+                    > ring.room()
+                {
+                    continue;
+                }
+                for (events, pass) in &batches[..count] {
+                    if !events.is_empty() {
+                        ring.push_lap(events, if followed { *pass } else { ANY_LAP });
+                    }
+                }
+            }
+            if let Some(&(_, to, pass)) = windows.last() {
+                stream.notes_to = to;
+                stream.notes_lap = pass;
+            }
         }
     }
 
@@ -712,15 +1050,31 @@ impl Playback {
         bank: &PlayerBank,
         position_frame: u64,
     ) -> Vec<Wanted> {
+        // ⚠ **Only for a caller that does not follow the transport.** A
+        // following worker hears of every jump from `follow` — CRAPP8 — and a
+        // loop wrapping looks exactly like a jump back to this rule, which would
+        // throw away the loop start the worker had already read across the wrap.
         let drift = position_frame as i64 - self.cursor as i64;
-        if drift.abs() > SEEK_TOLERANCE_FRAMES {
+        if !self.followed && drift.abs() > SEEK_TOLERANCE_FRAMES {
             self.seek(bank, position_frame);
         } else {
             self.cursor = position_frame;
         }
+        // ⛔ **A new stream abandons whatever its ring still holds** — see
+        // `Stream::fresh`. A following worker did this in `follow`, stamped.
+        for stream in &mut self.streams {
+            if stream.fresh {
+                stream.fresh = false;
+                stream.next_frame = position_frame;
+                stream.phase = 0.0;
+                if let Some(ring) = bank.ring(stream.slot as usize) {
+                    ring.seek();
+                }
+            }
+        }
 
         let mut wanted = Vec::new();
-        for stream in &self.streams {
+        for (at, stream) in self.streams.iter().enumerate() {
             // ⛔⛔ **An offline render reads only what can be heard.** See
             // [`Self::reading`]: live playback is always `None` here, and an
             // offline render's audibility is fixed for its whole length.
@@ -738,13 +1092,27 @@ impl Playback {
             if ring.room_frames() < CHUNK_FRAMES {
                 continue;
             }
-            wanted.push(self.plan_one(project, stream));
+            let mut item = self.plan_one(project, at, stream);
+            // ⛔⛔ **CRPA11 — A CHUNK STOPS WHERE THE TRANSPORT WRAPS**, and
+            // `render` carries the stream back to the loop start. ▶ The worker
+            // ignored the loop and read straight on past its end, so the
+            // callback played the material after the brace until the worker
+            // noticed the wrap, seeked, and restarted 10–40 ms late — every
+            // repeat.
+            if let Some(limit) = self
+                .looping
+                .and_then(|span| span.frames_to_wrap(position_of(stream)))
+            {
+                item.frames = item.frames.min(limit);
+            }
+            wanted.push(item);
         }
         wanted
     }
 
-    /// What one stream should play next.
-    fn plan_one(&self, project: &Project, stream: &Stream) -> Wanted {
+    /// What one stream should play next. `at` is where it is in
+    /// [`Self::streams`].
+    fn plan_one(&self, project: &Project, at: usize, stream: &Stream) -> Wanted {
         let ppq = project.ppq();
         let tempo = project.tempo_map();
         let from_frame = stream.next_frame;
@@ -789,6 +1157,7 @@ impl Playback {
         let Some(clip) = covering else {
             return Wanted {
                 slot: stream.slot,
+                stream: at,
                 // ⛔ **Silence is written, not skipped.** A gap between clips is
                 // part of the timeline, and a stream that only pushed audio
                 // would run ahead of the playhead by the length of every
@@ -806,6 +1175,7 @@ impl Playback {
         if !matches!(clip.content, ClipContent::Audio { .. }) {
             return Wanted {
                 slot: stream.slot,
+                stream: at,
                 frames: CHUNK_FRAMES,
                 clip: None,
                 crossfade: None,
@@ -827,6 +1197,7 @@ impl Playback {
 
         Wanted {
             slot: stream.slot,
+            stream: at,
             frames,
             clip: self.piece_of(project, clip, from_frame),
             // ⚠ **The chunk's whole tick span**, not just its first tick —
@@ -861,76 +1232,12 @@ impl Playback {
     /// nothing about a rate; zero says nothing at all. A clip is dropped in with
     /// none, so that is the ordinary answer.
     fn rate_of(&self, project: &Project, clip: &Clip) -> f64 {
-        let ClipContent::Audio {
-            stretch,
-            reversed,
-            ref warp_markers,
-            source_id,
-            ..
-        } = clip.content
-        else {
-            return 1.0;
-        };
-        if stretch != StretchMode::Repitch {
-            return 1.0;
-        }
-
-        // ⛔⛔ **A REVERSED OR LOOPING CLIP PLAYS AT ITS OWN RATE, FULL STOP.**
-        //
-        // ▶ `AudioEditorView::can_repitch` is `!reversed && !loop_enabled` and
-        // the editor disables the control with a reason, so this is the rule the
-        // product already states. ⛔ It was stated in three places and enforced
-        // in none of them that mattered: this function never looked, and `read_run`
-        // only declined to RESAMPLE -- it still took `piece.rate` with it.
-        //
-        // ⛔⛔ **And the reversed path recovers its anchor by SUBTRACTING
-        // `into_clip`, unscaled**: `base = read_from - into_clip`, where
-        // `read_from` was `start + into_clip * rate`. With any rate but 1.0 that
-        // leaves `start + into_clip * (rate - 1)` -- so a reversed repitched clip
-        // walked forward through the file as the pass advanced and ran off the
-        // end into silence. ⚠ Repeat was the milder twin: the looping branch
-        // ignores `rate` entirely, so the mode was a silent no-op.
-        //
-        // ⚠ **Refused here rather than in each reader**, because "what rate
-        // does this clip play at" is one question and this is the one place that
-        // answers it. Guarding at the two read sites would be two more places to
-        // forget when a third arrives.
-        //
-        // ▶ Nothing is destroyed: the warp marks stay in the file. Press
-        // Reverse again and the clip follows the tempo exactly as it did.
-        if reversed || clip.loop_enabled {
-            return 1.0;
-        }
-        let (Some(first), Some(last)) = (warp_markers.first(), warp_markers.last()) else {
-            return 1.0;
-        };
-        // ⚠ One mark, or two on the same frame, is no span. `WarpMarkers`
-        // deduplicates on the source frame, so this is the one-mark case.
-        if last.source_frame <= first.source_frame || last.tick <= first.tick {
-            return 1.0;
-        }
-
-        // ⛔ **Source frames are FILE frames and the grid is in SESSION
-        // frames.** Dividing one by the other without converting is the
-        // 44.1-in-48 bug `piece_of` already records, arriving by another door.
-        let source = project.audio_source(source_id);
-        let span = source.map_or(last.source_frame - first.source_frame, |source| {
-            at_session_rate(
-                last.source_frame - first.source_frame,
-                source.sample_rate,
-                self.sample_rate,
-            )
-        });
-        let grid = self
-            .frame_at(project, last.tick)
-            .saturating_sub(self.frame_at(project, first.tick));
-        if grid == 0 || span == 0 {
-            return 1.0;
-        }
-
-        #[allow(clippy::cast_precision_loss)]
-        let rate = span as f64 / grid as f64;
-        rate.clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end())
+        // ⚠ **`clipwindow::repitch_rate`, the one answer** — moved there because
+        // `clipwindow::source_start_of` needs it too (CR4): a trimmed repitched
+        // clip skips its trim at its own rate. Its doc carries every rule this
+        // used to state here — the reversed and looping refusals, the one-mark
+        // case, the file-versus-session frames and the clamp.
+        crate::clipwindow::repitch_rate(project, clip, self.sample_rate)
     }
 
     /// ⛔ **One clip, worked out into everything the renderer needs.**
@@ -988,6 +1295,17 @@ impl Playback {
             0
         };
 
+        // ⛔ **The read head, whole frames and the fraction kept apart** — CR3,
+        // see `Piece::read_frac`. ⚠ Scaled by the rate, or a repitched clip
+        // would begin at the right sample and then drift: `into_clip` is in
+        // OUTPUT frames and the source advances faster or slower than that.
+        #[allow(clippy::cast_precision_loss)]
+        let exact = into_clip as f64 * rate;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let whole = exact.floor() as u64;
+        #[allow(clippy::cast_precision_loss)]
+        let read_frac = (exact - whole as f64).clamp(0.0, 1.0 - f64::EPSILON);
+
         Some(Piece {
             source: source_id,
             path: source.and_then(|source| source.path.clone()),
@@ -997,12 +1315,8 @@ impl Playback {
             // ⚠ **Scaled by the rate**, or a repitched clip would begin at the
             // right sample and then drift: `into_clip` is in OUTPUT frames and
             // the source advances faster or slower than that.
-            #[allow(
-                clippy::cast_precision_loss,
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss
-            )]
-            read_from: start_at_session.saturating_add((into_clip as f64 * rate) as u64),
+            read_from: start_at_session.saturating_add(whole),
+            read_frac,
             loop_frames,
             loop_from: start_at_session,
             session_rate: self.sample_rate,
@@ -1028,7 +1342,15 @@ impl Playback {
                 })
                 .collect(),
             fade_in_frames: self.fade_frames(project, clip.start_tick, clip.fade_in.length_ticks),
-            fade_out_frames: self.fade_frames(project, clip.start_tick, clip.fade_out.length_ticks),
+            // ⛔ **CRAPP16 — over the ticks it COVERS, which end at the clip's
+            // end.** It was converted from the clip's START, so across a tempo
+            // change the fade drawn over the last beat came out the length of
+            // the first.
+            fade_out_frames: self.fade_frames(
+                project,
+                clip.end_tick().saturating_sub(clip.fade_out.length_ticks),
+                clip.fade_out.length_ticks,
+            ),
         })
     }
 
@@ -1111,15 +1433,7 @@ impl Playback {
 
     /// The timeline frame a tick falls on.
     fn frame_at(&self, project: &Project, tick: u64) -> u64 {
-        let seconds =
-            wavelyne_project::timeline::seconds_at(tick, project.ppq(), project.tempo_map());
-        #[allow(
-            clippy::cast_precision_loss,
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss
-        )]
-        let frame = (seconds * f64::from(self.sample_rate)) as u64;
-        frame
+        crate::clipwindow::frames_between(project, 0, tick, self.sample_rate)
     }
 
     /// A fade's length in frames.
@@ -1170,24 +1484,96 @@ impl Playback {
             if frames == 0 {
                 continue;
             }
-            self.render_one(item, frames);
+            let index = self.stream_of(item);
+            self.render_one(item, frames, index);
             let taken = ring.push(&self.chunk[..frames * PLAYER_CHANNELS]);
-            if let Some(stream) = self.streams.iter_mut().find(|s| s.slot == item.slot) {
+            if let Some(stream) = index.and_then(|index| self.streams.get_mut(index)) {
+                let before = position_of(stream);
                 // ⛔ **The ring counts samples and a stream counts frames.**
                 // The one conversion, in the one place — forgetting it advances
                 // the read-ahead at twice the speed of the audio, and every clip
                 // after the first would play early.
                 stream.next_frame += (taken / PLAYER_CHANNELS) as u64;
+                // ⛔⛔ **CRPA11 — AND AT THE LOOP END, BACK TO THE LOOP START,
+                // FRACTION AND ALL.** `plan` stopped the chunk exactly where the
+                // transport wraps; the fraction the loop length leaves over is
+                // carried in `phase`, as the transport carries it in subticks.
+                if let Some(span) = self.looping {
+                    let after = position_of(stream);
+                    if before < span.end && after >= span.end {
+                        let back = (after - (span.end - span.start)).max(0.0);
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        let whole = back.floor() as u64;
+                        stream.next_frame = whole;
+                        #[allow(clippy::cast_precision_loss)]
+                        let phase = back - whole as f64;
+                        stream.phase = phase;
+                    }
+                }
             }
         }
     }
 
-    /// Renders one chunk into [`Self::chunk`], interleaved.
-    fn render_one(&mut self, item: &Wanted, frames: usize) {
+    /// ⛔⛔ **FILLS EVERY STREAM THIS WORKER READS UNTIL IT HOLDS `frames` PAST
+    /// `position_frame`** — IA1, for an offline render.
+    ///
+    /// ▶ A pass fills at most one chunk per track — 4 096 frames — and the
+    /// bounce asks for blocks of 8 192. One pass per block starved every block
+    /// by half: the players underran, and since a stream stays locked to the
+    /// timeline (`PlayRing::pop` drops what the timeline passed), every clip
+    /// came out with holes in it. ⚠ Plan and render until each stream is far
+    /// enough ahead, or nothing more fits.
+    ///
+    /// ⚠ **Offline only.** The live worker is paced by the device and tops up
+    /// fifty times a second; looping here would hold the project's lock.
+    pub fn fill_ahead(
+        &mut self,
+        project: &Project,
+        bank: &PlayerBank,
+        position_frame: u64,
+        frames: usize,
+    ) {
+        // ⚠ A bound, not a guess at the count: a pass makes at least a frame of
+        // progress on every stream it plans, and a clip edge can make a chunk
+        // short — so a few passes per block, and never an endless one.
+        const MAX_PASSES: usize = 4_096;
+        let until = position_frame.saturating_add(frames as u64);
+        for _ in 0..MAX_PASSES {
+            let behind = self.streams.iter().any(|stream| {
+                self.reads(stream.track)
+                    && bank.ring(stream.slot as usize).is_some()
+                    && stream.next_frame < until
+            });
+            if !behind {
+                return;
+            }
+            let wanted = self.plan(project, bank, position_frame);
+            if wanted.is_empty() {
+                return;
+            }
+            self.render(&wanted, bank);
+        }
+    }
+
+    /// ⚠ **Where `item`'s stream is in [`Self::streams`] now.** The index the
+    /// plan carried is trusted only while it still names the same slot: the
+    /// streams can be re-projected between a plan and its render, and then the
+    /// slot is looked for. Slots are unique, so either way it is the one
+    /// stream that has it.
+    fn stream_of(&self, item: &Wanted) -> Option<usize> {
+        match self.streams.get(item.stream) {
+            Some(stream) if stream.slot == item.slot => Some(item.stream),
+            _ => self.streams.iter().position(|s| s.slot == item.slot),
+        }
+    }
+
+    /// Renders one chunk into [`Self::chunk`], interleaved, for the stream at
+    /// `index` — see [`Self::stream_of`].
+    fn render_one(&mut self, item: &Wanted, frames: usize, index: Option<usize>) {
         for sample in self.chunk.iter_mut().take(frames * PLAYER_CHANNELS) {
             *sample = 0.0;
         }
-        let Some(index) = self.streams.iter().position(|s| s.slot == item.slot) else {
+        let Some(index) = index else {
             return;
         };
         let Some(piece) = item.clip.as_ref() else {
@@ -1199,6 +1585,7 @@ impl Playback {
             frames,
             &mut self.interleaved,
             &mut self.chunk,
+            &mut self.repitch,
         );
 
         // ⛔ **A comp seam is a real crossfade** — TASK-059. Both takes are
@@ -1217,6 +1604,7 @@ impl Playback {
             frames,
             &mut self.interleaved,
             &mut self.blend,
+            &mut self.repitch,
         );
 
         for frame in 0..frames {
@@ -1259,6 +1647,7 @@ impl Playback {
         frames: usize,
         interleaved: &mut [f32],
         out: &mut [f32],
+        repitch: &mut Repitch,
     ) {
         // ⛔ **A source whose file has moved plays silence and does not stop the
         // transport.** The project still opens and the clip draws as missing —
@@ -1304,7 +1693,7 @@ impl Playback {
         let mut done = 0;
         while done < frames {
             let run = per_pass.min(frames - done);
-            let taken = Self::read_run(source, piece, done, run, channels, interleaved);
+            let taken = Self::read_run(source, piece, done, run, channels, interleaved, repitch);
             if taken == 0 {
                 break;
             }
@@ -1338,8 +1727,9 @@ impl Playback {
         run: usize,
         channels: usize,
         into: &mut [f32],
-        scratch: &mut Vec<f32>,
+        repitch: &mut Repitch,
     ) -> usize {
+        let Repitch { scratch, lanes } = repitch;
         let rate = piece.rate;
         // ⚠ The kernel reaches `HALF_TAPS * max(rate, 1)` either side, and
         // `read_scaled` is given a position relative to the window, so the
@@ -1367,7 +1757,19 @@ impl Playback {
         // past `reach` and the lead-in is real -- the cursor jumped BACKWARDS by
         // that much. An audible click about 85 ms into every repitched clip that
         // starts at the beginning of its file, which is most of them.
-        let wanted = piece.read_from.saturating_add((done as f64 * rate) as u64);
+        //
+        // ⛔⛔ **CR3 — AND THE FRACTION IS CARRIED, NOT DROPPED.** The head is
+        // `read_from + read_frac + done * rate`; its whole part picks the
+        // window and its fraction is where the walk below starts inside it.
+        // ▶ Both used to be truncated — once per chunk in `piece_of`, once per
+        // pass here — and every truncation was a phase step in the output.
+        #[allow(clippy::cast_precision_loss)]
+        let exact = piece.read_frac + done as f64 * rate;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let step = exact.floor() as u64;
+        #[allow(clippy::cast_precision_loss)]
+        let frac = exact - step as f64;
+        let wanted = piece.read_from.saturating_add(step);
         #[allow(clippy::cast_possible_truncation)]
         let lead = reach.min(usize::try_from(wanted).unwrap_or(usize::MAX));
         let from = wanted.saturating_sub(lead as u64);
@@ -1382,7 +1784,10 @@ impl Playback {
         // ⚠ Deinterleaved once per pass rather than per output frame: the
         // inner loop below reads each lane `run` times, and splitting inside it
         // would be `run * channels` bounds checks for the same answer.
-        let mut lanes: Vec<Vec<f32>> = vec![Vec::with_capacity(taken); channels];
+        lanes.resize_with(channels, Vec::new);
+        for lane in lanes.iter_mut() {
+            lane.clear();
+        }
         for frame in 0..taken {
             for (channel, lane) in lanes.iter_mut().enumerate() {
                 lane.push(scratch[frame * channels + channel]);
@@ -1397,7 +1802,7 @@ impl Playback {
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss
         )]
-        let usable = (((taken.saturating_sub(reach)) as f64) / rate).floor() as usize;
+        let usable = ((((taken.saturating_sub(reach)) as f64) - frac) / rate).floor() as usize;
         let wrote = usable.min(run);
 
         for frame in 0..wrote {
@@ -1405,7 +1810,7 @@ impl Playback {
             // ⚠ `lead`, not `reach` -- see where `from` is worked out. They
             // are equal everywhere but the first chunk of a clip that reads from
             // the very start of its file.
-            let position = lead as f64 + frame as f64 * rate;
+            let position = lead as f64 + frac + frame as f64 * rate;
             for (channel, lane) in lanes.iter().enumerate() {
                 #[allow(clippy::cast_possible_truncation)]
                 let value = wavelyne_dsp::sample::read_scaled(lane, position, rate) as f32;
@@ -1427,6 +1832,7 @@ impl Playback {
         run: usize,
         channels: usize,
         interleaved: &mut [f32],
+        repitch: &mut Repitch,
     ) -> usize {
         let into = &mut interleaved[..run * channels];
 
@@ -1451,8 +1857,7 @@ impl Playback {
         // `into_clip` **unscaled** — so the clip walked forward through the file
         // and ran off the end. See `rate_of`.
         if (piece.rate - 1.0).abs() > f64::EPSILON && !piece.reversed && piece.loop_frames == 0 {
-            let mut scratch = Vec::new();
-            return Self::read_resampled(source, piece, done, run, channels, into, &mut scratch);
+            return Self::read_resampled(source, piece, done, run, channels, into, repitch);
         }
 
         // ⛔ **A LOOPING CLIP WRAPS BACK TO ITS MATERIAL'S START** —
@@ -1499,7 +1904,24 @@ impl Playback {
                     into.swap(low + channel, high + channel);
                 }
             }
-            return taken;
+            // ⛔⛔ **CRAPP14 — A SHORT READ BELONGS AT THE TAIL OF THE PASS.**
+            // ▶ Output frame `k` of this pass is source frame `from + run - 1 -
+            // k`, so when the clip runs past the end of its file the frames
+            // that exist are the LAST `taken` of the pass, and the first `run -
+            // taken` are past the file: silence. They were left at the head and
+            // the pass answered `taken`, so the next pass re-read the same
+            // frames — the end of the file played, then played again. ⚠ The
+            // whole pass is answered, silence included: the caller stops on
+            // zero, and a reversed clip longer than its file STARTS with
+            // silence, which is not the end of it.
+            if taken < run {
+                let gap = run - taken;
+                into.copy_within(..taken * channels, gap * channels);
+                for sample in &mut into[..gap * channels] {
+                    *sample = 0.0;
+                }
+            }
+            return run;
         }
 
         source
@@ -1580,30 +2002,39 @@ impl Playback {
     }
 }
 
-/// ⛔ **A frame count at one rate, as a frame count at another.**
+/// ⛔ **The playhead's subticks as a timeline frame, the sub-tick fraction
+/// included** — CRAPP8, CRPA11.
 ///
-/// ⚠ **One function, three callers** — the clip's start in its source, the
-/// source's own length, and the loop's length. Three copies of a rounding rule
-/// is three places for a 44.1 kHz sample to end up one frame short of where the
-/// loop expects it. ⚠ Equal rates pass straight through, which is the
-/// overwhelmingly common case and must cost nothing.
-fn at_session_rate(frames: u64, source_rate: u32, session_rate: u32) -> u64 {
-    // ⛔ **It has to agree with `Resampler::new` about what gets converted.**
-    // The resampler refuses a ratio outside `MAX_RATIO` and the source then
-    // reads at the file's own rate — so scaling here anyway would break the
-    // *"everything past this point is in session frames"* invariant the whole
-    // change rests on, for exactly the files that are already odd.
-    if wavelyne_explorer::resample::Resampler::new(source_rate, session_rate).is_none() {
-        return frames;
-    }
+/// ▶ The live worker divided down to whole TICKS first, which at 120 BPM is up
+/// to 25 frames of error in where it believed the playhead was. A stamped seek
+/// (`PlayRing::seek_from`) places fresh audio at exactly the frame this answers,
+/// so the fraction is the difference between a seek that lands and one that
+/// lands half a millisecond early. ⚠ Linear inside the tick, which is exact
+/// under any tempo map: a tick is far shorter than any ramp.
+#[must_use]
+pub fn frame_of_subtick(project: &Project, subtick: u64, rate: u32) -> u64 {
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    let tick = subtick / PER;
+    let (ppq, map) = (project.ppq(), project.tempo_map());
+    let here = wavelyne_project::timeline::seconds_at(tick, ppq, map);
+    let next = wavelyne_project::timeline::seconds_at(tick.saturating_add(1), ppq, map);
+    #[allow(clippy::cast_precision_loss)]
+    let within = (subtick % PER) as f64 / PER as f64;
     #[allow(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss
     )]
-    {
-        (frames as f64 * f64::from(session_rate) / f64::from(source_rate)) as u64
-    }
+    let frame = ((here + (next - here) * within) * f64::from(rate)).max(0.0) as u64;
+    frame
+}
+
+/// ⚠ **Where a stream is on the timeline, fraction included** — see
+/// `Stream::phase`.
+fn position_of(stream: &Stream) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let whole = stream.next_frame as f64;
+    whole + stream.phase
 }
 
 /// ⛔ **The envelope's gain at a frame into the clip.**
@@ -1669,9 +2100,71 @@ fn fade_at(at: u64, length: u64, fade_in: u64, fade_out: u64) -> f32 {
     gain
 }
 
+/// ⛔⛔ **THE PASS A NOTE'S CHANCE IS ROLLED FOR** — F1, final review of
+/// 2026-09-25 (item 6).
+///
+/// ▶ It was `seeks + lap`, and a sum forgets which half it came from: the pass
+/// after a locate on lap L and the pass on lap L + 1 without one were the same
+/// number, so every `chance` note asked both the same question. ⚠ Mixed, not
+/// added — the lap through a 64-bit finaliser, XOR the seek count — and still
+/// a pure function, so the on and the off of one occurrence get one answer.
+/// ⚠ `(0, 0)` is `0`, and any lap 0 is its seek count as before: `clipconvert`
+/// renders pass zero as "what a producer hears pressing play from the top".
+const fn pass_key(seeks: u64, lap: u64) -> u64 {
+    // ⚠ MurmurHash3's `fmix64`: a bijection, and zero goes to zero.
+    let mut mixed = lap;
+    mixed ^= mixed >> 33;
+    mixed = mixed.wrapping_mul(0xFF51_AFD7_ED55_8CCD);
+    mixed ^= mixed >> 33;
+    mixed = mixed.wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+    mixed ^= mixed >> 33;
+    seeks ^ mixed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::clipwindow::REPITCH_RANGE;
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 (item 6) — A LOCATE IS NOT THE
+    /// NEXT LAP.**
+    ///
+    /// ▶ The pass a note's chance is rolled for was `seeks + lap`, so the pass
+    /// after a locate on lap L and lap L + 1 without one summed to the same key
+    /// — and a hat at `chance: 50` made exactly the same choices on both.
+    #[test]
+    fn a_locate_and_the_next_lap_roll_different_chances() {
+        for seeks in 0..64_u64 {
+            for lap in 0..64_u64 {
+                assert_ne!(
+                    pass_key(seeks + 1, lap),
+                    pass_key(seeks, lap + 1),
+                    "⛔ {} seeks on lap {lap} and {seeks} on lap {} are one pass",
+                    seeks + 1,
+                    lap + 1
+                );
+            }
+        }
+        // ⚠ And the choice itself differs, not just the number.
+        let mut hat = wavelyne_project::ops::note(AuthorId::nil(), 0, 240, 42, 100);
+        hat.chance = 50;
+        let heard = |key: u64| -> Vec<bool> {
+            (0..64_u64)
+                .map(|step| hat.plays_at(step * 240 * 65_536, key))
+                .collect()
+        };
+        assert_ne!(
+            heard(pass_key(1, 0)),
+            heard(pass_key(0, 1)),
+            "⛔ a hat after a locate played the next lap's hits"
+        );
+        // ⚠ A pure function — the on and the off of one note get one answer —
+        // and the first pass from the top is still pass zero.
+        assert_eq!(pass_key(7, 3), pass_key(7, 3));
+        assert_eq!(pass_key(0, 0), 0);
+        assert_eq!(pass_key(5, 0), 5);
+    }
+    use wavelyne_project::clip::StretchMode;
 
     use wavelyne_project::project::Project;
     use wavelyne_project::track::{Track, TrackKind};
@@ -2218,6 +2711,7 @@ mod tests {
             source: AudioSourceId::new(),
             path: Some(path.to_string_lossy().into_owned()),
             read_from: 0,
+            read_frac: 0.0,
             loop_frames: 0,
             loop_from: 0,
             session_rate: 48_000,
@@ -2236,7 +2730,7 @@ mod tests {
         // advancing — the second pass is where the old code jumped back.
         const RUN: usize = 512;
         let mut heard: Vec<f32> = Vec::new();
-        let mut scratch = Vec::new();
+        let mut scratch = Repitch::default();
         let mut done = 0;
         while done < RUN * 4 {
             let mut into = vec![0.0_f32; RUN];
@@ -2290,6 +2784,883 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
+    // ── ⛔⛔ The defects the review found in the worker, each driven through
+    // the worker's own plan/render and read back off the ring. ────────────────
+
+    /// A mono float `.wav` whose sample at frame `n` is `sample(n)`.
+    fn wav(path: &std::path::Path, frames: u32, sample: impl Fn(u32) -> f32) {
+        let data = frames * 4;
+        let mut bytes = Vec::with_capacity(44 + data as usize);
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        bytes.extend_from_slice(&16_u32.to_le_bytes());
+        bytes.extend_from_slice(&3_u16.to_le_bytes());
+        bytes.extend_from_slice(&1_u16.to_le_bytes());
+        bytes.extend_from_slice(&48_000_u32.to_le_bytes());
+        bytes.extend_from_slice(&(48_000_u32 * 4).to_le_bytes());
+        bytes.extend_from_slice(&4_u16.to_le_bytes());
+        bytes.extend_from_slice(&32_u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data.to_le_bytes());
+        for frame in 0..frames {
+            bytes.extend_from_slice(&sample(frame).to_le_bytes());
+        }
+        std::fs::write(path, bytes).expect("writes the fixture");
+    }
+
+    /// An audio track with one clip of the file at `path`, placed at tick 0 for
+    /// `length` ticks. ⚠ The source is declared `frames` long.
+    fn placed(
+        name: &str,
+        frames: u32,
+        length: u64,
+        sample: impl Fn(u32) -> f32,
+    ) -> (
+        Project,
+        TrackId,
+        wavelyne_project::ClipId,
+        std::path::PathBuf,
+    ) {
+        let path = std::env::temp_dir().join(format!(
+            "wavelyne-playback-{name}-{}.wav",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        wav(&path, frames, sample);
+        let mut project = Project::new(AuthorId::nil(), "Worker", 0);
+        let track = Track::new(TrackKind::Audio, "Vox");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let source = AudioSource {
+            id: AudioSourceId::new(),
+            name: name.to_owned(),
+            path: Some(path.to_string_lossy().into_owned()),
+            embedded: false,
+            channels: 1,
+            sample_rate: 48_000,
+            frames: u64::from(frames),
+            peaks_chunk: None,
+            sha256: [0; 32],
+            need: None,
+            recorded: false,
+        };
+        project
+            .commit(ops::import_audio(source, id, 0, length, name), 2)
+            .expect("commits")
+            .expect("applies");
+        let clip = project.clips_on(id)[0].id;
+        (project, id, clip, path)
+    }
+
+    /// ⛔ **Everything the ring hands the callback, in order**, `frames` of it,
+    /// left channel — read the way the callback reads, in blocks, never asking
+    /// for more than is there. `position` says where the transport is after
+    /// `consumed` frames.
+    fn heard_with(
+        worker: &mut Playback,
+        project: &Project,
+        bank: &PlayerBank,
+        slot: usize,
+        frames: usize,
+        position: impl Fn(usize) -> u64,
+    ) -> Vec<f32> {
+        const BLOCK: usize = 480;
+        let mut out: Vec<f32> = Vec::with_capacity(frames);
+        let mut block = vec![0.0_f32; BLOCK * PLAYER_CHANNELS];
+        let mut passes = 0;
+        while out.len() < frames {
+            let wanted = worker.plan(project, bank, position(out.len()));
+            worker.render(&wanted, bank);
+            let Some(ring) = bank.ring(slot) else {
+                panic!("the slot has no ring");
+            };
+            while ring.len() >= block.len() && out.len() < frames {
+                ring.pop(&mut block);
+                out.extend(block.chunks(PLAYER_CHANNELS).map(|frame| frame[0]));
+            }
+            passes += 1;
+            assert!(passes < 20_000, "the worker stopped making progress");
+        }
+        out.truncate(frames);
+        out
+    }
+
+    /// [`heard_with`] for a transport that simply rolls.
+    fn heard(
+        worker: &mut Playback,
+        project: &Project,
+        bank: &PlayerBank,
+        slot: usize,
+        frames: usize,
+    ) -> Vec<f32> {
+        heard_with(worker, project, bank, slot, frames, |consumed| {
+            consumed as u64
+        })
+    }
+
+    /// ⛔⛔ **CR3 — A REPITCHED READ CARRIES ITS FRACTION ACROSS THE CHUNK.**
+    ///
+    /// ▶ Every chunk re-derived its read head as `(into_clip * rate) as u64`,
+    /// throwing away the fractional frame — so at 1.37 the waveform jumped by up
+    /// to a frame at every 4 096-frame seam: a periodic phase step, heard as a
+    /// click about every 85 ms on anything sustained. ⚠ A sine, not a ramp: a
+    /// phase step in a sine is exactly the discontinuity the ear hears.
+    #[test]
+    fn a_repitched_sine_stays_continuous_across_chunk_seams() {
+        const RATE: f64 = 1.37;
+        let hz = 440.0_f64;
+        let sine = |frame: u32| {
+            #[allow(clippy::cast_possible_truncation)]
+            let value =
+                (0.5 * (std::f64::consts::TAU * hz * f64::from(frame) / 48_000.0).sin()) as f32;
+            value
+        };
+        let (mut project, track, clip, path) = placed("repitch-sine", 144_000, 1_920, sine);
+        let marks = vec![
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 0,
+                tick: 0,
+            },
+            wavelyne_project::clip::WarpMarker {
+                source_frame: 65_760,
+                tick: 1_920,
+            },
+        ];
+        for (at, change) in [
+            ops::AudioClipEdit::Stretch(StretchMode::Repitch),
+            ops::AudioClipEdit::WarpMarkers(marks),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let Some(gesture) = ops::edit_audio_clip(&project, clip, change) else {
+                panic!("the fixture's edit was refused");
+            };
+            project
+                .commit(gesture, 10 + at as i64)
+                .expect("commits")
+                .expect("applies");
+        }
+        let mut worker = Playback::new(48_000);
+        assert!(
+            (worker.rate_of(&project, project.clip(clip).expect("clip")) - RATE).abs() < 1e-9,
+            "the fixture is not at 1.37"
+        );
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        let slot = worker.slot_of(track).expect("has a slot") as usize;
+        let out = heard(&mut worker, &project, &bank, slot, 20_000);
+
+        // ⚠ Past the kernel's lead-in at the very start of the file.
+        let mut worst = (0_usize, 0.0_f64);
+        for (frame, got) in out.iter().enumerate().skip(256) {
+            #[allow(clippy::cast_precision_loss)]
+            let expected =
+                0.5 * (std::f64::consts::TAU * hz * frame as f64 * RATE / 48_000.0).sin();
+            let error = (f64::from(*got) - expected).abs();
+            if error > worst.1 {
+                worst = (frame, error);
+            }
+        }
+        assert!(
+            worst.1 < 4e-3,
+            "the repitched sine is {:.4} off at output frame {} — a phase step at a chunk seam",
+            worst.1,
+            worst.0
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **CR7 — MUTING A DRUM LANE WHILE ITS NOTE RINGS STILL RELEASES IT.**
+    ///
+    /// ▶ A muted lane was skipped before BOTH the note-on and the note-off
+    /// checks, so muting a lane after its on had been pushed dropped the off:
+    /// a stuck voice until the transport stopped.
+    #[test]
+    fn muting_a_lane_while_its_note_sounds_still_releases_it() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Kit", 0);
+        let track = Track::new(TrackKind::Midi, "Drums");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let lane = |muted: bool| wavelyne_project::track::DrumLane {
+            pitch: 36,
+            name: "Kick".to_owned(),
+            muted,
+            choke_group: None,
+        };
+        project
+            .commit(ops::set_drum_lane(id, lane(false)), 2)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Beat", 7_680);
+        let long = ops::note(AuthorId::nil(), 0, 3_840, 36, 100);
+        source.notes.insert(long.id, long);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 3)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 7_680, "Beat"), 4)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        // The first beat: the on goes out.
+        worker.plan_notes(&project, &notes, 0, 960 * PER);
+
+        // ⛔ The producer mutes the lane while the note is still sounding.
+        project
+            .commit(ops::set_drum_lane(id, lane(true)), 5)
+            .expect("commits")
+            .expect("applies");
+        for beat in 1..6_u64 {
+            worker.plan_notes(&project, &notes, beat * 960 * PER, (beat + 1) * 960 * PER);
+        }
+
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let ring = notes.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 16];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        let offs = events[..taken]
+            .iter()
+            .filter(|event| **event == NoteEvent::off(3_840 * PER, 36))
+            .count();
+        assert_eq!(
+            offs,
+            1,
+            "the kick's note-off was dropped when its lane was muted — a stuck voice: {:?}",
+            &events[..taken]
+        );
+    }
+
+    /// ⛔⛔ **CRAPP8 — A LOCATE MOVES THE AUDIO, HOWEVER SHORT THE JUMP.**
+    ///
+    /// ▶ The worker only re-read its rings when the playhead drifted more than
+    /// half a second from its own cursor, so a click on the ruler a quarter of a
+    /// second away kept playing the audio it had buffered — early against the
+    /// notes by the length of the jump.
+    #[test]
+    fn a_short_locate_still_moves_the_audio() {
+        let (project, track, _, path) = placed("locate", 48_000, 1_920, |frame| {
+            #[allow(clippy::cast_precision_loss)]
+            let value = frame as f32 / 48_000.0;
+            value
+        });
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        for _ in 0..2 {
+            let wanted = worker.plan(&project, &bank, 0);
+            worker.render(&wanted, &bank);
+        }
+
+        // A quarter of a second on — well inside the old tolerance.
+        let to = 12_000_u64;
+        worker.follow(
+            &project,
+            &bank,
+            None,
+            &Playhead {
+                frame: to,
+                subtick: 0,
+                jumps: 1,
+                looping: None,
+                laps: 0,
+                clocks: Vec::new(),
+            },
+        );
+        let slot = worker.slot_of(track).expect("has a slot") as usize;
+        let out = heard_with(&mut worker, &project, &bank, slot, 64, |consumed| {
+            to + consumed as u64
+        });
+        assert!(
+            (out[0] - 0.25).abs() < 1e-4,
+            "after a locate to 0.25 s the audio played {} s in",
+            out[0]
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **CRPA11 — AFTER THE LOOP END, THE LOOP START.**
+    ///
+    /// ▶ The worker ignored the loop: it read straight on past the loop end,
+    /// so the callback played material after the brace until the worker saw the
+    /// wrap, seeked, and restarted 10–40 ms late on every repeat.
+    #[test]
+    fn a_looping_transport_hears_the_loop_start_after_the_loop_end() {
+        let (project, track, _, path) = placed("loop", 48_000, 1_920, |frame| {
+            #[allow(clippy::cast_precision_loss)]
+            let value = frame as f32 / 48_000.0;
+            value
+        });
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        // ⚠ A half-second loop — 24 000 frames at 120 BPM.
+        worker.follow(
+            &project,
+            &bank,
+            None,
+            &Playhead {
+                looping: Some((0, 960)),
+                ..Playhead::default()
+            },
+        );
+        let slot = worker.slot_of(track).expect("has a slot") as usize;
+        let out = heard_with(
+            &mut worker,
+            &project,
+            &bank,
+            slot,
+            24_000 + 64,
+            |consumed| (consumed % 24_000) as u64,
+        );
+        for (at, got) in out[24_000..].iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let expected = at as f32 / 48_000.0;
+            assert!(
+                (got - expected).abs() < 1e-4,
+                "{at} frames after the loop end the ring played {got} s into the file, not the loop start"
+            );
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⚠ The real callback and the real worker, around one MIDI track — see
+    /// the two R1 loop tests below.
+    struct LoopRig {
+        project: Project,
+        worker: Playback,
+        players: std::sync::Arc<PlayerBank>,
+        notes: std::sync::Arc<NoteBank>,
+        slot: usize,
+        audio: wavelyne_audio::schedule::AudioSide<wavelyne_audio::graph::RenderPlan>,
+        timing: wavelyne_audio::schedule::AudioSide<wavelyne_audio::transport::Timing>,
+        _plans: wavelyne_audio::schedule::Scheduler<wavelyne_audio::graph::RenderPlan>,
+        _timings: wavelyne_audio::schedule::Scheduler<wavelyne_audio::transport::Timing>,
+        transport: wavelyne_audio::transport::Transport,
+        controls: wavelyne_audio::engine::Controls,
+        meters: wavelyne_audio::meter::Meters,
+        click: wavelyne_audio::click::Metronome,
+    }
+
+    impl LoopRig {
+        /// A MIDI track playing `notes` (start tick, length, pitch) from a
+        /// pattern `bars` bars long, the transport located to `at` ticks and
+        /// rolling, with the loop `[0, 3 840)` ticks on.
+        fn new(notes: &[(u64, u64, u8)], bars: u64, at: u64) -> Self {
+            use wavelyne_audio::mixer::{ChannelKind, Mixer, NoVoices};
+            use wavelyne_audio::transport::{LoopRegion, Transport, SUBTICKS_PER_TICK};
+            let mut project = Project::new(AuthorId::nil(), "Loop", 0);
+            let track = Track::new(TrackKind::Midi, "Keys");
+            let id = track.id;
+            project
+                .commit(ops::add_track(track), 1)
+                .expect("commits")
+                .expect("applies");
+            let mut source = wavelyne_project::source::MidiSource::empty("Bars", 3_840 * bars);
+            for &(start, length, pitch) in notes {
+                let one = ops::note(AuthorId::nil(), start, length, pitch, 100);
+                source.notes.insert(one.id, one);
+            }
+            let source_id = source.id;
+            project
+                .commit(ops::add_midi_source(source), 2)
+                .expect("commits")
+                .expect("applies");
+            project
+                .commit(
+                    ops::place_pattern(id, source_id, 0, 3_840 * bars, "Bars"),
+                    3,
+                )
+                .expect("commits")
+                .expect("applies");
+
+            let mut worker = Playback::new(48_000);
+            worker.reproject(&project);
+            let slot = worker.slot_of(id).expect("has a slot");
+            let players = std::sync::Arc::new(PlayerBank::new(worker.slots_needed()));
+            let bank = std::sync::Arc::new(NoteBank::new(worker.slots_needed()));
+            let mut mixer = Mixer::new();
+            let channel = mixer.add(ChannelKind::Track, "Keys");
+            if let Some(strip) = mixer.get_mut(channel) {
+                strip.notes = Some(slot);
+            }
+            let mut plan = mixer
+                .to_graph(wavelyne_audio::graph::MAX_BLOCK_FRAMES, &mut NoVoices)
+                .expect("the plan builds");
+            plan.set_notes(std::sync::Arc::clone(&bank));
+            let (plans, audio) = wavelyne_audio::schedule::channel();
+            plans.publish(Box::new(plan));
+            let (timings, timing) = wavelyne_audio::schedule::channel();
+            let mut transport = Transport::new(48_000);
+            assert!(transport.set_loop(Some(LoopRegion {
+                start: 0,
+                end: 3_840,
+                enabled: true,
+            })));
+            let controls = wavelyne_audio::engine::Controls::default();
+            controls.locate(at * SUBTICKS_PER_TICK);
+            controls.play();
+            Self {
+                project,
+                worker,
+                players,
+                notes: bank,
+                slot: slot as usize,
+                audio,
+                timing,
+                _plans: plans,
+                _timings: timings,
+                transport,
+                controls,
+                meters: wavelyne_audio::meter::Meters::new(4),
+                click: wavelyne_audio::click::Metronome::new(),
+            }
+        }
+
+        /// One 480-frame block of the callback, then the worker's pass, as
+        /// `main.rs` runs it.
+        fn step(&mut self) {
+            use wavelyne_audio::engine::{render_block, Block};
+            const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+            let mut output = [0.0_f32; 480 * 2];
+            render_block(
+                &mut self.audio,
+                &mut self.timing,
+                &mut self.transport,
+                &self.controls,
+                &self.meters,
+                &wavelyne_audio::taps::Taps::none(),
+                Block {
+                    input: &[],
+                    input_channels: 0,
+                    output: &mut output,
+                    output_channels: 2,
+                },
+                None,
+                &mut self.click,
+            );
+            let players = std::sync::Arc::clone(&self.players);
+            let (seen, clocks) = self.controls.observe(|| players.clocks());
+            let frame = frame_of_subtick(&self.project, seen.position, 48_000);
+            self.worker.follow(
+                &self.project,
+                &self.players,
+                Some(&self.notes),
+                &Playhead {
+                    frame,
+                    subtick: seen.position,
+                    jumps: seen.jumps,
+                    looping: seen.looping,
+                    laps: seen.laps,
+                    clocks,
+                },
+            );
+            self.worker.plan_notes(
+                &self.project,
+                &self.notes,
+                seen.position,
+                seen.position + 960 * PER,
+            );
+        }
+
+        /// Runs `blocks` blocks, counting how many times each of `pitches`
+        /// went down.
+        fn strikes(&mut self, blocks: usize, pitches: &[u8]) -> Vec<usize> {
+            let mut struck = vec![0_usize; pitches.len()];
+            let mut down = vec![false; pitches.len()];
+            for _ in 0..blocks {
+                self.step();
+                let ring = self.notes.ring(self.slot).expect("has a ring");
+                for (at, pitch) in pitches.iter().enumerate() {
+                    let now = ring.is_down(*pitch);
+                    if now && !down[at] {
+                        struck[at] += 1;
+                    }
+                    down[at] = now;
+                }
+            }
+            struck
+        }
+    }
+
+    /// ⛔⛔ **R1 (review item 1) — A LOOP'S FIRST NOTE PLAYS ON EVERY PASS.**
+    ///
+    /// ▶ `plan_notes` knew nothing of the loop. It pushed a beat past the loop
+    /// end in straight timeline, so after the wrap the ring's head was an event
+    /// the playhead would never reach and nothing drained; the worker's next
+    /// pass then saw the playhead go backwards, called it a seek, and re-pushed
+    /// from wherever the playhead had got to — skipping everything between the
+    /// loop start and there. The note ON the loop start was lost on every
+    /// repeat after the first. Audio clips were fine; only MIDI.
+    ///
+    /// ⚠ Driven the way the product runs it: the real callback
+    /// (`engine::render_block`, with a real `Transport` wrapping a real loop)
+    /// and the worker's own pass after every block, fed from `observe`.
+    #[test]
+    fn a_looping_transport_plays_the_note_on_the_loop_start_on_every_pass() {
+        // One bar: a C on the downbeat — the loop start — and an E on beat 3;
+        // the loop entered a sixteenth before its end.
+        let mut rig = LoopRig::new(&[(0, 480, 60), (1_920, 480, 64)], 1, 3_600);
+        // 240 000 frames: the last sixteenth of pass 1, passes 2 and 3 whole,
+        // and 42 000 frames of pass 4 — so the C (the downbeat) is owed on
+        // passes 2, 3 and 4, and the E (beat 3, 48 000 frames in) on 2 and 3.
+        let struck = rig.strikes(500, &[60, 64]);
+        assert_eq!(
+            struck[0], 3,
+            "⛔ the note on the loop start was struck {} times in three repeats — dropped at the wrap",
+            struck[0]
+        );
+        assert_eq!(
+            struck[1], 2,
+            "the note mid-loop was struck {} times",
+            struck[1]
+        );
+        let ring = rig.notes.ring(rig.slot).expect("has a ring");
+        assert!(
+            ring.sounding() <= 1,
+            "notes were left sounding: {}",
+            ring.sounding()
+        );
+    }
+
+    /// ⛔⛔ **R1 — A LOOP SWITCHED OFF AFTER ITS NEXT PASS WAS PUSHED PLAYS
+    /// STRAIGHT ON.**
+    ///
+    /// ⚠ The next pass's notes wait in the ring for a wrap. Switch the loop off
+    /// before it comes and that wrap never does — the ring's head would be a
+    /// pass the transport never reaches, and every note behind it would wait
+    /// for ever. The worker abandons them when the loop changes under them.
+    #[test]
+    fn a_loop_switched_off_after_its_next_pass_was_pushed_plays_straight_on() {
+        // Two bars: a C on bar 1's downbeat and a G on bar 2's; bar 1 loops.
+        let mut rig = LoopRig::new(&[(0, 480, 60), (3_840, 480, 67)], 2, 3_600);
+        // Six blocks: still inside the loop, with its next pass pushed.
+        let _ = rig.strikes(6, &[]);
+        assert_eq!(rig.controls.laps(), 0, "the fixture wrapped already");
+        rig.transport.set_loop(None);
+        // On past the old loop's end and through bar 2's downbeat.
+        let struck = rig.strikes(40, &[60, 67]);
+        assert_eq!(
+            struck,
+            vec![0, 1],
+            "⛔ with the loop switched off, bar 2's downbeat did not play (or bar 1's did)"
+        );
+    }
+
+    /// ⛔⛔ **CRPA11 — AND IT WRAPS WHERE THE TRANSPORT WRAPS, EVERY TIME.**
+    ///
+    /// ⚠ A loop is rarely a whole number of frames. The transport carries the
+    /// fraction; a worker that wrapped on whole frames would drift half a frame
+    /// a pass here, and be ten frames out after twenty repeats.
+    #[test]
+    fn the_worker_wraps_where_the_transport_wraps_without_drifting() {
+        use wavelyne_audio::transport::{LoopRegion, TempoMap, Transport, SUBTICKS_PER_TICK};
+        let (mut project, track, _, path) = placed("loop-fraction", 96_000, 7_680, |frame| {
+            #[allow(clippy::cast_precision_loss)]
+            let value = frame as f32 / 96_000.0;
+            value
+        });
+        // ⚠ Ten ticks at 96 BPM is 312.5 frames.
+        project
+            .commit(ops::set_tempo(96.0), 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut transport = Transport::new(48_000);
+        transport.set_tempo(TempoMap::new(96.0));
+        assert!(transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: 10,
+            enabled: true,
+        })));
+        transport.play();
+        // Where the transport wraps, in output frames.
+        //
+        // ⚠ **A wrap is a span that starts BEHIND where the one before it would
+        // have reached**, not one that starts behind the one before's START.
+        // This compared starts at first, and the very first wrap lands half a
+        // frame past the loop start — AFTER a first span that began at the loop
+        // start — so the transport's first wrap was never counted and every
+        // comparison was one wrap out.
+        let per_frame = transport.tempo().subticks_per_sample(0, 48_000);
+        let mut wraps: Vec<usize> = Vec::new();
+        let mut played = 0_usize;
+        let mut reached: Option<f64> = None;
+        while wraps.len() < 24 {
+            let timeline = transport.advance(480);
+            for span in timeline.spans() {
+                // ⚠ Across blocks as well as inside one: a wrap can land on the
+                // first frame of a block.
+                #[allow(clippy::cast_precision_loss)]
+                let start = span.start_subtick as f64;
+                if reached.is_some_and(|continued| start < continued - per_frame / 2.0) {
+                    wraps.push(played + span.start_frame);
+                }
+                #[allow(clippy::cast_precision_loss)]
+                let frames = span.frames as f64;
+                reached = Some(start + frames * per_frame);
+            }
+            played += 480;
+        }
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        worker.follow(
+            &project,
+            &bank,
+            None,
+            &Playhead {
+                looping: Some((0, 10)),
+                ..Playhead::default()
+            },
+        );
+        let slot = worker.slot_of(track).expect("has a slot") as usize;
+        let length = 312.5_f64;
+        let out = heard_with(&mut worker, &project, &bank, slot, played, |consumed| {
+            // ⚠ The published playhead, looped the way the transport loops it.
+            #[allow(
+                clippy::cast_precision_loss,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss
+            )]
+            let at = (consumed as f64 % length) as u64;
+            let _ = SUBTICKS_PER_TICK;
+            at
+        });
+        // Where the ring's material restarts.
+        let restarts: Vec<usize> = (1..out.len())
+            .filter(|&at| out[at] + 1e-6 < out[at - 1])
+            .collect();
+        assert!(
+            restarts.len() >= wraps.len(),
+            "the ring restarted {} times where the transport wrapped {}",
+            restarts.len(),
+            wraps.len()
+        );
+        for (index, (ring, transport)) in restarts.iter().zip(wraps.iter()).enumerate() {
+            assert!(
+                ring.abs_diff(*transport) <= 1,
+                "wrap {index}: the ring restarted at frame {ring} and the transport at {transport}"
+            );
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔⛔ **CRAPP14 — A REVERSED CLIP RUNNING PAST ITS FILE IS SILENCE, THEN
+    /// THE FILE BACKWARDS.**
+    ///
+    /// ▶ The short read at the end of the file was reversed into the HEAD of
+    /// the pass rather than its tail, and the next pass re-read the same frames:
+    /// the end of the file played, then played again — a stutter.
+    #[test]
+    fn a_reversed_clip_past_its_file_is_silent_then_plays_backwards() {
+        // A 10 000-frame ramp under a 12 000-frame clip (480 ticks at 120 BPM).
+        let (mut project, track, clip, path) = placed("reverse-short", 10_000, 480, |frame| {
+            #[allow(clippy::cast_precision_loss)]
+            let value = (frame + 1) as f32 / 10_000.0;
+            value
+        });
+        let Some(gesture) =
+            ops::edit_audio_clip(&project, clip, ops::AudioClipEdit::Reversed(true))
+        else {
+            panic!("the reverse was refused");
+        };
+        project
+            .commit(gesture, 5)
+            .expect("commits")
+            .expect("applies");
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        let slot = worker.slot_of(track).expect("has a slot") as usize;
+        let out = heard(&mut worker, &project, &bank, slot, 12_000);
+        assert!(
+            out[..2_000].iter().all(|sample| sample.abs() < 1e-6),
+            "the frames before the file's end were not silence: {:?}",
+            &out[..4]
+        );
+        for (at, got) in out[2_000..].iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let expected = (10_000 - at) as f32 / 10_000.0;
+            assert!(
+                (got - expected).abs() < 1e-5,
+                "output frame {} played {got} where the file backwards holds {expected}",
+                2_000 + at
+            );
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ **CRAPP16 — A FADE-OUT IS AS LONG AS THE TIME IT COVERS.** It was
+    /// converted at the clip's START, so across a tempo change the fade the
+    /// producer drew over the last beat came out the length of the first.
+    #[test]
+    fn a_fade_out_is_measured_over_the_ticks_it_covers() {
+        let (mut project, _, clip, path) = placed("fade-tempo", 96_000, 1_920, |_| 0.5);
+        project
+            .commit(
+                ops::set_tempo_map(vec![
+                    wavelyne_project::project::TempoMark {
+                        tick: 0,
+                        bpm: 120.0,
+                        curve: wavelyne_project::project::TempoCurve::Instant,
+                    },
+                    wavelyne_project::project::TempoMark {
+                        tick: 960,
+                        bpm: 60.0,
+                        curve: wavelyne_project::project::TempoCurve::Instant,
+                    },
+                ]),
+                5,
+            )
+            .expect("commits")
+            .expect("applies");
+        let fade = wavelyne_project::clip::Fade {
+            length_ticks: 960,
+            curve: wavelyne_project::clip::FadeCurve::default(),
+        };
+        let Some(gesture) = ops::set_clip_fades(
+            &project,
+            clip,
+            wavelyne_project::clip::Fade {
+                length_ticks: 0,
+                ..fade
+            },
+            fade,
+        ) else {
+            panic!("the fades were refused");
+        };
+        project
+            .commit(gesture, 6)
+            .expect("commits")
+            .expect("applies");
+        let worker = Playback::new(48_000);
+        let Some(held) = project.clip(clip) else {
+            panic!("the clip is gone");
+        };
+        let piece = worker.piece_of(&project, held, 0).expect("a piece");
+        // The last beat is at 60 BPM: one second.
+        assert_eq!(
+            piece.fade_out_frames, 48_000,
+            "the fade-out over the last beat was measured at the first beat's tempo"
+        );
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ **A slot handed to a new track does not play the old one's leftovers.**
+    ///
+    /// ⚠ Slots are reused — `reproject` mints `max + 1` — so deleting the
+    /// highest track and adding another gave the new one a ring still holding up
+    /// to 680 ms of the deleted track's audio, which played first, on the new
+    /// track's strip, and made the new track that late.
+    #[test]
+    fn a_reused_slot_does_not_play_the_old_tracks_leftovers() {
+        let (mut project, first, _, path) = placed("slot-a", 48_000, 1_920, |_| 0.25);
+        // A second track, whose stream gets the second slot.
+        let second = Track::new(TrackKind::Audio, "Gone");
+        let second_id = second.id;
+        project
+            .commit(ops::add_track(second), 3)
+            .expect("commits")
+            .expect("applies");
+        let source = |value_path: &std::path::Path| AudioSource {
+            id: AudioSourceId::new(),
+            name: "leftover".to_owned(),
+            path: Some(value_path.to_string_lossy().into_owned()),
+            embedded: false,
+            channels: 1,
+            sample_rate: 48_000,
+            frames: 48_000,
+            peaks_chunk: None,
+            sha256: [0; 32],
+            need: None,
+            recorded: false,
+        };
+        let gone_path = std::env::temp_dir().join(format!(
+            "wavelyne-playback-slot-b-{}.wav",
+            std::process::id()
+        ));
+        wav(&gone_path, 48_000, |_| 0.75);
+        project
+            .commit(
+                ops::import_audio(source(&gone_path), second_id, 0, 1_920, "gone"),
+                4,
+            )
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let bank = PlayerBank::new(worker.slots_needed());
+        worker.seek(&bank, 0);
+        let wanted = worker.plan(&project, &bank, 0);
+        worker.render(&wanted, &bank);
+        let reused = worker.slot_of(second_id).expect("has a slot");
+
+        // The second track goes, and a new one arrives in its slot.
+        let remove = ops::remove_track(&project, second_id);
+        project
+            .commit(remove, 5)
+            .expect("commits")
+            .expect("applies");
+        worker.reproject(&project);
+        let fresh = Track::new(TrackKind::Audio, "New");
+        let fresh_id = fresh.id;
+        project
+            .commit(ops::add_track(fresh), 6)
+            .expect("commits")
+            .expect("applies");
+        let fresh_path = std::env::temp_dir().join(format!(
+            "wavelyne-playback-slot-c-{}.wav",
+            std::process::id()
+        ));
+        wav(&fresh_path, 48_000, |_| 0.5);
+        project
+            .commit(
+                ops::import_audio(source(&fresh_path), fresh_id, 0, 1_920, "fresh"),
+                7,
+            )
+            .expect("commits")
+            .expect("applies");
+        worker.reproject(&project);
+        assert_eq!(
+            worker.slot_of(fresh_id),
+            Some(reused),
+            "the fixture expects the slot reused"
+        );
+        let _ = first;
+
+        let out = heard(&mut worker, &project, &bank, reused as usize, 64);
+        assert!(
+            (out[0] - 0.5).abs() < 1e-4,
+            "the new track's slot played {} — the deleted track's leftovers",
+            out[0]
+        );
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(&gone_path);
+        let _ = std::fs::remove_file(&fresh_path);
+    }
+
     /// ⚠ **The bound is not decoration.** `read_resampled` asks for
     /// `run * rate` source frames in one pass, so an unclamped ratio -- which a
     /// warp mark dragged beside its neighbour produces -- is an unbounded read
@@ -2301,5 +3672,22 @@ mod tests {
         // ⚠ A ratio outside it clamps rather than reaching the read.
         assert!((100.0_f64).clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end()) <= 4.0);
         assert!((0.0001_f64).clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end()) >= 0.25);
+    }
+
+    /// ⛔ **CRAPP8 — THE PLAYHEAD'S FRAME KEEPS ITS SUB-TICK FRACTION.** The
+    /// worker used to divide the published subticks down to whole ticks before
+    /// converting, so it placed the playhead up to a tick — 25 frames at 120 BPM
+    /// — early, and a stamped seek to it landed that early.
+    #[test]
+    fn the_playhead_frame_keeps_the_fraction_of_a_tick() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let project = Project::new(AuthorId::nil(), "Fraction", 0);
+        // At 120 BPM a tick is 25 frames; three-quarters of the way through
+        // tick 960 is frame 24 000 + 18.75.
+        assert_eq!(
+            frame_of_subtick(&project, 960 * PER + PER * 3 / 4, 48_000),
+            24_018
+        );
+        assert_eq!(frame_of_subtick(&project, 960 * PER, 48_000), 24_000);
     }
 }

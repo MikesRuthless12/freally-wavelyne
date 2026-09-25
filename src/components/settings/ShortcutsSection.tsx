@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import {
   SHORTCUTS,
   chordFromEvent,
+  conflictFor,
   defaultChordFor,
   formatChord,
   resetChord,
@@ -81,6 +82,10 @@ export function ShortcutsSection() {
                         setCapturing(null);
                         return;
                       }
+                      // ⛔ CRB8: the space bar comes back as `Space`, the
+                      // table's own spelling — `chordFromEvent` normalises it,
+                      // so the conflict check below can see Play/Pause owns it.
+                      // `shortcuts.test.tsx` holds this section to that.
                       const next = chordFromEvent(event);
                       // ⚠ A bare modifier is not a chord — the user is on their
                       // way to one, and capturing `Shift` would bind the key
@@ -112,7 +117,19 @@ export function ShortcutsSection() {
                     })}
                     title={t('settings.resetAction', { action: t(`shortcuts.${shortcut.id}`) })}
                     onClick={() => {
+                      // ⛔⛔ **CRB14 — RESET IS REFUSED THE SAME WAY A CAPTURE
+                      // IS.** `resetChord` puts the shipped chord back without
+                      // asking whether another action has taken it since — so
+                      // move Pencil off `P`, give `P` to Fold, reset Pencil, and
+                      // two actions shared one key with the second unreachable:
+                      // the exact state this section exists to refuse.
+                      const clash = conflictFor(defaultChordFor(shortcut.id), shortcut.id);
+                      if (clash !== undefined) {
+                        setConflict({ id: shortcut.id, with: clash });
+                        return;
+                      }
                       resetChord(shortcut.id);
+                      setConflict(null);
                     }}
                   >
                     ↺

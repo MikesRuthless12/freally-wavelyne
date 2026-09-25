@@ -368,7 +368,11 @@
 .wavelyne-arr-thumb {
   position: absolute;
   inset-block: 2px;
-  inset-inline-start: 0;
+  /* ⛔ CRA11: PHYSICAL left, because `Scrollbar` moves it with a physical
+     `translateX` and the timeline it scrolls never mirrors. `inset-inline-start`
+     is the right edge under `dir="rtl"`, which pushed the thumb off the end of
+     its own track in Arabic. `ClipMenu` places itself the same way. */
+  left: 0;
   border-radius: var(--radius-control);
   background: var(--color-text-3);
   cursor: grab;
@@ -935,12 +939,17 @@
   border-radius: var(--radius-control);
 }
 
+/* ⛔ `direction: ltr` — review of 2026-09-25. A right-to-left locale mirrors
+   the row (the voice column moves right), and that is correct; but the steps
+   are TIME, which runs left to right in every locale, and the automation lane
+   under the grid measures them as such. Mirrored, step 1 drew at the right. */
 .wavelyne-drums-steps {
   display: flex;
   flex: 1 1 auto;
   gap: 2px;
   min-width: 0;
   overflow-x: auto;
+  direction: ltr;
 }
 
 .wavelyne-drums-cell {
@@ -980,10 +989,13 @@
   padding: var(--space-1);
 }
 
+/* ⚠ `direction: ltr` for the same reason as the steps: the lane is a
+   timeline, and it is measured against them. */
 .wavelyne-auto-surface {
   position: relative;
   flex: 0 0 auto;
   height: 96px;
+  direction: ltr;
 }
 
 /* ⛔ Take lanes and comping — TASK-059, FR-021. */

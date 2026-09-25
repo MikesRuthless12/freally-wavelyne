@@ -42,9 +42,12 @@ pub struct Stream {
 ///
 /// ⚠ The domain is a path — `"note/random"`, `"fx/feint"`, `"grain"` — and the
 /// convention matters only in that two devices must never pick the same one.
-/// The gate in `tests/determinism.rs` walks every registered device and asserts
-/// the domains are distinct, because a collision is silent: both devices work,
-/// and re-rolling one moves the other.
+/// ⛔ **Nothing checks that.** There is no `tests/determinism.rs`, whatever
+/// this used to say; Gate 4 of `tests/the_gate_suite.rs`
+/// (`every_device_renders_the_same_thing_twice`) proves a device repeats
+/// itself, not that two devices' domains differ. A collision is silent — both
+/// devices work, and re-rolling one moves the other — so a new domain string
+/// is checked against the others by eye.
 #[must_use]
 pub fn stream(seed: u64, domain: &str) -> Stream {
     let mut hash = FNV_OFFSET ^ seed;

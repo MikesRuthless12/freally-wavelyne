@@ -18,6 +18,7 @@
  * keep true.
  */
 
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const { callBackendResult } = vi.hoisted(() => ({
@@ -32,6 +33,59 @@ vi.mock('../../lib/backend', () => ({
 
 const { resetRoom, useRoom } = await import('../../state/room');
 const { codeFor } = await import('../../lib/room/peer');
+const { RoomPanel } = await import('./RoomPanel');
+
+describe('the answer box, for every joiner', () => {
+  /** The host's half, waiting on the answer to `code`. */
+  function hostWaitingOn(code: string): void {
+    act(() => {
+      useRoom.setState({ phase: 'ready', hosting: true, code, refusal: null });
+    });
+  }
+
+  /** What `takeAnswer` does on success: flag it, then make the next code. */
+  function answerTakenThenNewCode(next: string): void {
+    act(() => {
+      useRoom.setState({ refusal: null, problem: null, answerCode: null, answerTaken: true });
+    });
+    act(() => {
+      useRoom.setState({ phase: 'preparing', code: null });
+    });
+    hostWaitingOn(next);
+  }
+
+  it('⛔⛔ is emptied for the SECOND joiner too, not only the first', () => {
+    // ▶ The effect watched `answerTaken`, which goes true on the first success
+    // and stays true for the rest of the room. So joiner two's answer was left
+    // in the box under joiner THREE's fresh code, and pasting on top of it read
+    // as "incomplete — copy all of it", blaming the producer for the panel.
+    resetRoom();
+    hostWaitingOn('CODE-ONE');
+    render(<RoomPanel />);
+
+    fireEvent.change(screen.getByTestId('room-answer'), { target: { value: 'ANSWER-ONE' } });
+    answerTakenThenNewCode('CODE-TWO');
+    expect(screen.getByTestId('room-answer')).toHaveValue('');
+
+    fireEvent.change(screen.getByTestId('room-answer'), { target: { value: 'ANSWER-TWO' } });
+    answerTakenThenNewCode('CODE-THREE');
+    expect(screen.getByTestId('room-answer')).toHaveValue('');
+  });
+
+  it('⚠ THE NEGATIVE CONTROL — a refused answer keeps the paste', () => {
+    // ⛔ Clearing on refusal destroyed the producer's paste as well as saying
+    // nothing; a fix that emptied the box on every store write would pass the
+    // case above and bring that back.
+    resetRoom();
+    hostWaitingOn('CODE-ONE');
+    render(<RoomPanel />);
+    fireEvent.change(screen.getByTestId('room-answer'), { target: { value: 'ANSWER-BAD' } });
+    act(() => {
+      useRoom.setState({ refusal: 'that code carried no answer', problem: null });
+    });
+    expect(screen.getByTestId('room-answer')).toHaveValue('ANSWER-BAD');
+  });
+});
 
 describe('the way back out of a half-made room', () => {
   it('⛔⛔ 1 — resetRoom returns the panel to idle, where the join box lives', () => {

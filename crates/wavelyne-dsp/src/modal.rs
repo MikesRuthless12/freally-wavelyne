@@ -61,25 +61,52 @@ struct Resonator {
     state: [f64; 2],
 }
 
+/// ⛔ **T60 to a pole radius.** `r^(T60·fs) = 10^(−3)`, so
+/// `r = 10^(−3/(T60·fs))`. One line, and it is why the measured decay is the
+/// decay a producer set.
+///
+/// ⚠ **Public because it depends on the decay alone**, and an object retuned
+/// every sample — `Skin`'s pitch sweep — keeps its decays: it solves these once
+/// a block and hands them to [`Bank::set_solved`] rather than paying a `powf`
+/// per mode per sample for the same numbers.
+#[must_use]
+pub fn pole_radius(decay_s: f64, sample_rate: f64) -> f64 {
+    10.0_f64.powf(-3.0 / (decay_s * sample_rate))
+}
+
 impl Resonator {
     /// ⛔ **Lay in a mode.** Keeps the state, so retuning a ringing object
     /// bends it rather than restarting it — which is what a pitch envelope on a
     /// kick drum is.
     fn set(&mut self, mode: Mode, sample_rate: f64) {
+        // ⚠ The radius only for a mode that rings — a cymbal's top partials sit
+        // above Nyquist, and their `powf` would be thrown away.
+        let radius = if Self::rings(mode, sample_rate) {
+            pole_radius(mode.decay_s, sample_rate)
+        } else {
+            0.0
+        };
+        self.set_solved(mode, radius, sample_rate);
+    }
+
+    /// Whether `mode` is laid in at all.
+    ///
+    /// ⚠ A mode above Nyquist is silenced rather than folded: a partial that
+    /// aliased down would be a frequency the object does not have, and on a
+    /// cymbal there are sixty-three others to hear it against.
+    fn rings(mode: Mode, sample_rate: f64) -> bool {
         let nyquist = sample_rate * 0.5;
-        // ⚠ A mode above Nyquist is silenced rather than folded: a partial that
-        // aliased down would be a frequency the object does not have, and on a
-        // cymbal there are sixty-three others to hear it against.
-        if mode.freq_hz <= 0.0 || mode.freq_hz >= nyquist * 0.98 || mode.decay_s <= 0.0 {
+        !(mode.freq_hz <= 0.0 || mode.freq_hz >= nyquist * 0.98 || mode.decay_s <= 0.0)
+    }
+
+    /// The same, with the mode's [`pole_radius`] already solved.
+    fn set_solved(&mut self, mode: Mode, radius: f64, sample_rate: f64) {
+        if !Self::rings(mode, sample_rate) {
             self.a1 = 0.0;
             self.a2 = 0.0;
             self.gain = 0.0;
             return;
         }
-        // ⛔ **T60 to a pole radius.** `r^(T60·fs) = 10^(−3)`, so
-        // `r = 10^(−3/(T60·fs))`. One line, and it is why the measured decay is
-        // the decay a producer set.
-        let radius = 10.0_f64.powf(-3.0 / (mode.decay_s * sample_rate));
         let omega = core::f64::consts::TAU * mode.freq_hz / sample_rate;
         self.a1 = 2.0 * radius * omega.cos();
         self.a2 = -radius * radius;
@@ -136,6 +163,23 @@ impl Bank {
         self.count = modes.len().min(MAX_MODES);
         for (resonator, mode) in self.modes.iter_mut().zip(modes.iter().take(self.count)) {
             resonator.set(*mode, sample_rate);
+        }
+    }
+
+    /// ⛔ **The same, with every mode's [`pole_radius`] already solved** —
+    /// `radii[n]` for `modes[n]`.
+    ///
+    /// ⚠ The answer is [`Self::set`]'s to the bit: the radius is the one value
+    /// that depends on the decay alone, and it is solved by the same function.
+    pub fn set_solved(&mut self, modes: &[Mode], radii: &[f64], sample_rate: f64) {
+        self.count = modes.len().min(MAX_MODES);
+        for ((resonator, mode), radius) in self
+            .modes
+            .iter_mut()
+            .zip(modes.iter().take(self.count))
+            .zip(radii)
+        {
+            resonator.set_solved(*mode, *radius, sample_rate);
         }
     }
 

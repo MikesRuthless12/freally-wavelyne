@@ -22,6 +22,8 @@ import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
+// ⛔ Imported for its registration: another window's language reaches this one.
+import './state/language';
 import { setCountIn } from './state/transport';
 import { watchDrops } from './state/drop';
 import { connectWindows } from './state/windows';
@@ -68,9 +70,9 @@ void loadPreferences().then(async () => {
   // Recording panel, which mounts only when a producer navigates to it — so on
   // every launch the engine counted in by nothing while the stored preference
   // said four bars, until the one screen that could tell it was visited. ⚠ The
-  // effect there is still right for a *change*; this is the missing half, and
-  // it belongs beside the theme and the language, which are applied here for
-  // exactly the same reason.
+  // picker there sends a *change*; this is the other half, and it belongs
+  // beside the theme and the language, which are applied here for exactly the
+  // same reason.
   const { countIn } = usePreferences.getState();
   const count = countInFor(countIn);
   void setCountIn(count.mode, count.amount);
@@ -94,27 +96,14 @@ void loadPreferences().then(async () => {
   // serves every window — see `state/drop.ts`.
   watchDrops(region);
 
-  // ⛔⛔ **THE LAUNCH UPDATE CHECK — TASK-128, § F-32, AND IT USUALLY DOES
-  // NOTHING.**
-  //
-  // ⛔ **It asks; Rust decides.** `update_check('launch')` returns `refused`
-  // without opening a socket unless `updateCheckAtLaunch` is `true` in the
-  // stored document — which it is not in a fresh install and is not unless
-  // somebody switched it on. Deciding here instead would put charter rule 3's
-  // one exception inside the page, where a bug or a tampered bundle could get
-  // it wrong; see `wavelyne_app::update::may_check`.
-  //
-  // ⛔ **Only the application window**, never a detached panel. Four panels out
-  // would otherwise be four requests for one launch — and the producer opted in
-  // to *a* check, not to one per window.
-  //
   root.render(
     <StrictMode>
-      {/* ⛔ Outside `App`, not inside it. The window is borderless, so
-          everything a user can press — including the close button — is drawn by
-          `App`; a boundary within it would leave a window that cannot be closed
-          or moved. ⚠ A detached panel is borderless for the same reason and
-          gets the same treatment. */}
+      {/* ⛔ **The LAST resort, not the only boundary** — CRB17. `App` and
+          `PanelWindow` each wrap everything below their own titlebar in a
+          boundary, so a panel that throws leaves ✕ mounted; this one only
+          catches a throw in a titlebar itself, where there is nothing left to
+          keep. It used to be the only one, and a blank panel took the window's
+          close button with it. */}
       <ErrorBoundary>
         {region === undefined ? <App /> : <PanelWindow region={region} />}
       </ErrorBoundary>

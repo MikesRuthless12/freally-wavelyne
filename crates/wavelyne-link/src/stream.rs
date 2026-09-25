@@ -16,8 +16,8 @@
 //! ⚠ **So this module is deliberately small and deliberately optional.** A
 //! producer standing at their desk wanting to hear the master on a phone speaker
 //! is the whole use. Nothing in prompts 1 to 9 may depend on it, and
-//! `mixsir_stream.rs` asserts that by driving the delivery path with the stream
-//! never started.
+//! `tests/mixsir_offline.rs` asserts that by driving the delivery path with the
+//! stream never started.
 //!
 //! ## ▶ Pure Rust again, and the licence checked first
 //!

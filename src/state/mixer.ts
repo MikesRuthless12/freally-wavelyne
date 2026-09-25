@@ -24,9 +24,10 @@
 
 import { readAttention, shareAttention } from './across';
 import type { SeamState } from '../bindings/SeamState';
-import { callBackend, callBackendResult } from '../lib/backend';
+import { callBackend } from '../lib/backend';
 import { sendLatest } from '../lib/sendLatest';
 
+import { commitSeam } from './commit';
 import { absorb, useMixer } from './seam';
 
 export { useMixer } from './seam';
@@ -93,14 +94,19 @@ export async function refreshMixer(): Promise<void> {
  * asserted on the rack that came back, which was correct the whole time.
  */
 async function change(command: string, args: Record<string, unknown>): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState>(command, args);
-  if (error !== undefined) {
-    useMixer.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
-  absorb(value);
-  return true;
+  // ⛔ **Through `commitSeam`, with the rack's one `refuse`** — DRIFT, code
+  // review 2026-09-24. This kept its refusal and left clearing it to `absorb`,
+  // which did it on ANY newer answer — so a peer's edit, or a press sent before
+  // the refused one, wiped the sentence. See `state/commit.ts` for the rule.
+  return commitSeam(command, args, refuseMixer);
+}
+
+/**
+ * ⚠ **One function, not an arrow per call**, because `commitSeam` keeps its
+ * ordering per `refuse` — see its `decided`.
+ */
+function refuseMixer(problem: string | undefined): void {
+  useMixer.setState({ problem });
 }
 
 /** Clears whatever was refused last. */

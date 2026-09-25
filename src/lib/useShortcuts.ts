@@ -21,7 +21,7 @@
 import { openSessionCard } from '../state/sessionCard';
 import { useEffect } from 'react';
 
-import { actionFor, isTyping, ROLL_TOGGLES, type RollToggle } from './shortcuts';
+import { actionFor, ROLL_TOGGLES, type RollToggle } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
 import { togglePlayback } from '../state/transport';
@@ -87,6 +87,9 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // it — "nothing works" has to mean nothing.
       if (!accepted) return;
 
+      // ⛔ **`actionFor` answers nothing while the producer is typing**, so every
+      // branch below is already past `isTyping` — `Mod+,` in a track-name field
+      // types a comma, and no branch needs to ask again.
       const action = actionFor(event);
       if (action === undefined) return;
 
@@ -98,14 +101,13 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         return;
       }
 
-      // ⛔ **The project chords, and `isTyping` guards them.** `Mod+Z` inside a
-      // track-name field has to be the field's own undo, not the project's —
-      // otherwise renaming a track and pressing undo once deletes the track
-      // instead of taking back a letter, which is the kind of bug a producer
-      // reports as "it ate my session".
+      // ⛔ **The project chords, and `isTyping` guards them** — inside
+      // `actionFor`, above. `Mod+Z` inside a track-name field has to be the
+      // field's own undo, not the project's — otherwise renaming a track and
+      // pressing undo once deletes the track instead of taking back a letter,
+      // which is the kind of bug a producer reports as "it ate my session".
       const run = PROJECT_ACTIONS[action];
       if (run !== undefined) {
-        if (isTyping(event.target)) return;
         event.preventDefault();
         void run();
         return;
@@ -135,7 +137,6 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // never with `Space`. So the stand-down is for buttons that are *not*
       // rows, which is the distinction § 7 spells out in its last sentence.
       if (action === 'transport.playPause') {
-        if (isTyping(event.target)) return;
         if (ownsSpace(event.target)) return;
         // ⛔ **A HELD SPACE BAR IS ONE GESTURE, NOT THIRTY.** After the
         // operating system's repeat delay a held key auto-repeats at about 30
@@ -163,15 +164,9 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         return;
       }
 
-      // ⛔ **Home and End move the arrangement's view** — owner's
-      // requirement. ⚠ `defaultPrevented` is the whole guard: a fader, a
-      // knob and a splitter all bind `Home`/`End` to their own minimum and
-      // maximum and all of them call `preventDefault`, and this listener is on
-      // the window so it runs after they have. Without the check, pulling a
-      // fader to minimum would also throw the timeline back to bar 1.
       // ⛔ **The blade, and the way back** — TASK-061, FR-020, § F-09.
       if (action === 'arrangement.blade' || action === 'arrangement.pointer') {
-        if (isTyping(event.target) || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         event.preventDefault();
         setTool(action === 'arrangement.blade' ? 'blade' : 'pointer');
         return;
@@ -183,7 +178,7 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // is not one of those. Putting it there would have made every surface
       // that answers editor commands have to say it does not do this one.
       if (action === 'editor.pencil') {
-        if (isTyping(event.target) || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         event.preventDefault();
         togglePencil();
         return;
@@ -199,14 +194,20 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // chord pressed with nothing open is a no-op rather than a toggle a
       // producer cannot see the effect of.
       if ((ROLL_TOGGLES as readonly string[]).includes(action)) {
-        if (isTyping(event.target) || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         event.preventDefault();
         toggleRollView(action as RollToggle);
         return;
       }
 
+      // ⛔ **Home and End move the arrangement's view** — owner's
+      // requirement. ⚠ `defaultPrevented` is the whole guard: a fader, a
+      // knob and a splitter all bind `Home`/`End` to their own minimum and
+      // maximum and all of them call `preventDefault`, and this listener is on
+      // the window so it runs after they have. Without the check, pulling a
+      // fader to minimum would also throw the timeline back to bar 1.
       if (action === 'arrangement.home' || action === 'arrangement.end') {
-        if (isTyping(event.target) || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         event.preventDefault();
         if (action === 'arrangement.home') scrollToStart();
         else scrollToEnd();
@@ -218,12 +219,12 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // it is dispatched from the one window listener like everything else.
       //
       // ⚠ **Guarded exactly as Home and End are**, and for the same reasons:
-      // `isTyping` keeps `Mod+A` from stealing select-all inside a track-name
-      // field, and `defaultPrevented` keeps the arrows off a fader — a slider
-      // binds them to its own step and calls `preventDefault`, and this
-      // listener is on the window so it runs afterwards.
+      // `isTyping` (in `actionFor`) keeps `Mod+A` from stealing select-all
+      // inside a track-name field, and `defaultPrevented` keeps the arrows off a
+      // fader — a slider binds them to its own step and calls `preventDefault`,
+      // and this listener is on the window so it runs afterwards.
       if (isEditorAction(action)) {
-        if (isTyping(event.target) || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         const command = commandFor(action);
         if (command === undefined) return;
         event.preventDefault();

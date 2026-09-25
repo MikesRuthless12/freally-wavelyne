@@ -81,7 +81,6 @@ export async function reopenDevice(): Promise<void> {
   await read();
 }
 
-/** ⚠ Tests only. */
 /**
  * ⛔⛔ **PUT THE DROPOUT COUNT BACK TO ZERO.**
  *
@@ -102,6 +101,7 @@ export async function clearXruns(): Promise<void> {
   await callBackend('audio_clear_xruns');
 }
 
+/** ⚠ Tests only. */
 export function resetAudioForTest(): void {
   useAudioStatus.setState({ status: null });
   if (timer !== undefined) clearInterval(timer);

@@ -30,88 +30,95 @@
 
 import { create } from 'zustand';
 
-import type { Turn } from '../bindings/Turn';
+import type { SeamState } from '../bindings/SeamState';
 import { callBackendResult } from '../lib/backend';
 
-/** ⛔ What the panel and the ruler read. */
+/*
+ * ⛔⛔ **THE BATTLE IS PROJECT STATE NOW, AND THIS STORE DOES NOT HOLD IT** —
+ * CRB5, RC review of 2026-09-24.
+ *
+ * ▶ This store kept the schedule `kumite_start` answered on THE MACHINE THAT
+ * PRESSED START, and nowhere else: every other machine had no battle at all, so
+ * a peer's clip in somebody else's bars landed there and the room disagreed
+ * about the arrangement for good — and any machine that did build a turn order
+ * built its own from its own roster, in its own order.
+ *
+ * ⛔ **The battle is an operation now** (`ops::open_battle`), so it reaches
+ * every machine the way a fader move does, and it arrives in every answer the
+ * seam gives as `ArrangementView.battle` — the ONE turn order, read by the panel
+ * from `useArrangement`. ⚠ What is left here is the one thing that is this
+ * window's own: the sentence about the last press that did not work.
+ */
+
+/** ⛔ What the panel reads besides the battle itself. */
 export interface KumiteState {
-  /** ⚠ Empty when no battle is running. Disjoint and in order when one is. */
-  readonly schedule: readonly Turn[];
-  /** ⚠ The last refusal from `kumite_start`, as a sentence. */
+  /** ⚠ The last refusal from `kumite_start` or `kumite_stop`, as a sentence. */
   readonly problem: string | null;
 }
 
 export const useKumite = create<KumiteState>(() => ({
-  schedule: [],
   problem: null,
 }));
 
-/*
- * ⛔⛔ **THERE IS NO COUNTDOWN HERE, AND THAT IS A DECISION.**
- *
- * ⚠ A first pass carried an `endsAt` timestamp and a `markTheClock` that wrote
- * it on every `startBattle`. ▶ **Nothing ever read it** — the panel subscribes
- * to `schedule` and `problem`, and no clock element was built. A field, a
- * function and three write sites describing a UI that did not exist: this
- * project's most-recorded defect, committed inside the change that documents it.
- *
- * ⛔ **Removed rather than half-wired.** The rule a producer needs is on screen
- * already — `room.kumiteRule` says the bars decide and the clock does not — and
- * that sentence is true whether or not a countdown is ever drawn. ▶ If one is
- * added later it is display, it belongs in the component, and it still gates
- * nothing.
- */
-
 /**
- * ⛔ **Every command answers with the whole schedule**, so there is one way the
- * store is written and no path that updates it optimistically and then drifts.
+ * ⛔ **Where a battle command's answer lands** — the seam, registered by
+ * `state/seam.ts`'s neighbours rather than imported, for the reason
+ * `state/room.ts` gives: this module must not import the seam's graph.
  */
+let absorbAnswer: ((state: SeamState) => void) | null = null;
+
+/** ⚠ Registered by `components/room/Kumite.tsx`'s module, which may import the seam. */
+export function whenBattleAnswers(absorb: (state: SeamState) => void): void {
+  absorbAnswer = absorb;
+}
+
+/** ⛔ One command, one answer: the whole seam, or a sentence. */
 async function apply(command: string, args: Record<string, unknown>): Promise<boolean> {
-  const answer = await callBackendResult<Turn[]>(command, args);
+  const answer = await callBackendResult<SeamState>(command, args);
   if (answer.error !== undefined) {
     useKumite.setState({ problem: answer.error });
     return false;
   }
   if (answer.value === undefined) return false;
-  useKumite.setState({ schedule: answer.value, problem: null });
+  useKumite.setState({ problem: null });
+  absorbAnswer?.(answer.value);
   return true;
 }
 
 /**
- * ⛔⛔ **BEGIN.**
+ * ⛔⛔ **BEGIN — FOR THE WHOLE ROOM.**
  *
  * `order` is the turn order as a list of peer ids — **fixed for the whole
- * battle**, which is what makes the design convergent. `origin` is a tick,
+ * battle**, which is what makes the design convergent — and `me` is this
+ * machine's own, so Rust can seat this producer as themselves. Every other peer
+ * is seated by the author they introduced themselves as. `origin` is a tick,
  * passed as a string because a `u64` tick can exceed what a JSON number carries
  * exactly.
  */
 export async function startBattle(
   order: readonly string[],
+  me: string,
   origin: number,
   barsPerTurn: number,
   rounds: number,
 ): Promise<boolean> {
   return apply('kumite_start', {
     order: [...order],
+    me,
     origin: String(origin),
     barsPerTurn,
     rounds,
   });
 }
 
-/** ⛔ **Over.** ⚠ Everything written during it stays written. */
+/** ⛔ **Over — for everybody.** ⚠ Only its host may end a running battle. */
 export async function stopBattle(): Promise<void> {
   await apply('kumite_stop', {});
 }
 
-/** ⚠ Read the schedule without changing it — on opening the panel. */
-export async function refreshSchedule(): Promise<void> {
-  await apply('kumite_schedule', {});
-}
-
-/** ⛔ The room closed. Rust drops its battle too — see `Session::set_sharing`. */
+/** ⛔ The room closed: the sentence about it goes too. */
 export function forgetBattle(): void {
-  useKumite.setState({ schedule: [], problem: null });
+  useKumite.setState({ problem: null });
 }
 
 /*

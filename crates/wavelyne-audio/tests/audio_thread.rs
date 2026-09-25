@@ -548,6 +548,162 @@ fn a_deferred_swap_allocates_nothing_either() {
 }
 
 #[test]
+fn a_swap_that_carries_the_running_devices_allocates_nothing_and_frees_nothing() {
+    // ⛔⛔ ST1. The swap now MOVES every running stock device from the old plan
+    // into the new one — `Option::take` of a `Box`, the changed controls of an
+    // effect moved with `set_param`, and the latency read back. All of it is on
+    // the audio thread, so all of it is under the counter: a move that cloned,
+    // a control list that grew, or an old slot dropped here instead of in the
+    // scheduler would each show up as an allocation or a free.
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+
+    let slot = |type_id: &str, params: Vec<f64>, key: u8| -> ChainSlot {
+        StockSlot {
+            type_id: type_id.to_owned(),
+            params,
+            key: Some([key; 16]),
+        }
+        .into()
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let vox = mixer.add(ChannelKind::Track, "Vox");
+    let keys = mixer.add(ChannelKind::Track, "Keys");
+    let chain = |mix: f64, cut: f64, lookahead: f64| -> Vec<ChainSlot> {
+        let mut limiter = vec![-18.0, 4.0, 10.0, 100.0, 6.0, 0.0, 0.0, 0.0, 20.0];
+        limiter.push(lookahead);
+        vec![
+            slot("hilt", vec![cut], 1),
+            slot("vise", limiter, 2),
+            slot(
+                "chamber",
+                vec![
+                    20.0, 4.0, 0.0, 80.0, 8.0, 1.2, 0.0, 100.0, 20.0, 20_000.0, 0.0, mix,
+                ],
+                3,
+            ),
+        ]
+    };
+    match mixer.get_mut(vox) {
+        Some(strip) => {
+            strip.input = Some(0);
+            strip.monitor = true;
+            strip.chain = chain(100.0, 20.0, 1.0);
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+    match mixer.get_mut(keys) {
+        Some(strip) => {
+            strip.notes = Some(0);
+            strip.instrument = Some(slot("crucible", Vec::new(), 4));
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+    let publish = |mixer: &Mixer| {
+        scheduler.collect();
+        match mixer.to_graph_carrying(128, &mut NoVoices, scheduler.carry()) {
+            Ok(plan) => scheduler.publish(Box::new(plan)),
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+    };
+    publish(&mixer);
+    audio.take_pending();
+    let input = vec![0.2_f32; 128];
+    let mut output = vec![0.0_f32; 128 * 2];
+    // ⚠ Built out here: a bank made inside `armed` is the fixture allocating,
+    // not the swap — which is what the first run of this gate measured.
+    let meters = Meters::new(4);
+    audio.render(
+        &input,
+        1,
+        &mut output,
+        2,
+        128,
+        &meters,
+        &wavelyne_audio::taps::Taps::none(),
+    );
+
+    // ⚠ Three knobs moved — the EQ, the limiter's look-ahead (which moves its
+    // latency) and the reverb's mix — so the swap has controls to move as well
+    // as devices to carry.
+    match mixer.get_mut(vox) {
+        Some(strip) => strip.chain = chain(40.0, 90.0, 4.0),
+        None => panic!("the strip went away"),
+    }
+    publish(&mixer);
+
+    let (swapped, counted) = armed(|| {
+        let swapped = audio.take_pending();
+        audio.render(
+            &input,
+            1,
+            &mut output,
+            2,
+            128,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+        swapped
+    });
+    assert!(swapped, "the plan was not picked up");
+    assert!(
+        counted.is_clean(),
+        "carrying the running devices allocated {} and freed {} on the audio thread",
+        counted.allocations,
+        counted.deallocations
+    );
+    // ⚠ And it really carried: the limiter's new latency was read back by the
+    // swap, which only a carried device can do.
+    assert!(
+        scheduler.latency_moved(),
+        "nothing was carried, so this measured an ordinary swap"
+    );
+}
+
+#[test]
+fn every_control_the_swap_may_move_allocates_nothing() {
+    // ⛔⛔ ST1's other half. The swap moves an EFFECT's or a NOTE DEVICE's
+    // changed controls on the audio thread (`rack::move_controls`); an
+    // instrument's never, because four of them rebuild an engine inside
+    // `set_param`. This holds every control on every device the swap is
+    // allowed to touch to that promise — each at its minimum, its maximum and
+    // its default — so a `set_param` that learns to allocate fails HERE rather
+    // than in a producer's session.
+    use wavelyne_dsp::device::{Domain, Status};
+    use wavelyne_dsp::registry;
+
+    let mut checked = 0_usize;
+    let mut dirty: Vec<String> = Vec::new();
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && spec.domain != Domain::Instrument)
+    {
+        let Some(mut device) = registry::build(spec.type_id, 48_000.0, 512) else {
+            continue;
+        };
+        let ((), counted) = armed(|| {
+            for (index, param) in spec.params.iter().enumerate() {
+                for value in [param.min, param.max, param.default] {
+                    device.set_param(index, value);
+                }
+            }
+            let _ = device.latency_samples();
+        });
+        checked += 1;
+        if !counted.is_clean() {
+            dirty.push(format!("{} ({counted:?})", spec.type_id));
+        }
+    }
+    assert!(checked > 20, "the sweep reached only {checked} devices");
+    assert!(
+        dirty.is_empty(),
+        "moving a control allocated on the audio thread in: {dirty:?}"
+    );
+}
+
+#[test]
 fn reading_automation_allocates_nothing() {
     // ⛔ **TASK-058 under the one rule.** A curve is a fixed-size `Copy` value
     // for exactly this reason: it crosses the seam inside the plan and the
@@ -1788,5 +1944,359 @@ fn the_unsafe_registry_is_complete() {
         missing.is_empty(),
         "these files allow unsafe code and the registry beside `unsafe_code = \"warn\"` in          Cargo.toml does not name them: {missing:?}
 ⛔ A new site is a conversation, not an edit."
+    );
+}
+
+#[test]
+fn every_note_device_plays_its_notes_without_allocating() {
+    // ⛔⛔ **THE HALF OF THE ROSTER THE PROCESS SWEEP SKIPS.** The sweep above
+    // walks every built device except `Domain::Note` — a note device writes
+    // notes rather than audio — so the arpeggiators, the chord builders and
+    // the humanisers ran on the audio thread with nothing counting what their
+    // `process_notes` did. They now carry real per-block state (per-pitch
+    // emitted tables, a transport-locked step clock, a humanise queue, an
+    // ordered walk), and a table that grows on the first chord is a `Vec` on
+    // the audio thread every time a producer plays one.
+    //
+    // ⚠ Rolling, with a playhead that moves at 120 BPM (25 frames a tick at
+    // 960 ppq) and a section ahead, so the clock- and structure-driven paths
+    // run; a chord, a note on and off inside the block, and a pressure — every
+    // tenth block, so the between-notes paths run too.
+    use wavelyne_dsp::device::{
+        Context, Domain, Lookahead, NoteMessage, NoteStream, Status, TimedNote, MAX_BLOCK_NOTES,
+    };
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 480;
+    const BLOCKS: usize = 59;
+
+    let on = |frame: u32, note: u8| TimedNote {
+        frame,
+        message: NoteMessage::On {
+            note,
+            velocity: 0.8,
+        },
+    };
+    let played = [
+        on(0, 60),
+        on(0, 64),
+        on(0, 67),
+        on(100, 72),
+        TimedNote {
+            frame: 300,
+            message: NoteMessage::Off { note: 72 },
+        },
+        TimedNote {
+            frame: 400,
+            message: NoteMessage::Pressure {
+                note: 60,
+                amount: 0.5,
+            },
+        },
+    ];
+    let context = |block: usize| Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        ppq: 960,
+        rolling: true,
+        playhead_ticks: u64::try_from(block * FRAMES / 25).unwrap_or(u64::MAX),
+        lookahead: Lookahead {
+            next_section_ticks: Some(960),
+            ..Lookahead::default()
+        },
+        ..Context::default()
+    };
+    // ⚠ Pre-sized, as the plan's own note scratch is: the device writes into
+    // it and never grows it.
+    let mut output = vec![
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::AllOff,
+        };
+        MAX_BLOCK_NOTES
+    ];
+
+    let mut checked = 0_usize;
+    let mut dirty: Vec<String> = Vec::new();
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && spec.domain == Domain::Note)
+    {
+        let Some(mut device) = registry::build(spec.type_id, 48_000.0, FRAMES) else {
+            continue;
+        };
+        // ⚠ Warmed outside the window, notes and all: a device is entitled to
+        // allocate on its first block.
+        {
+            let mut stream = NoteStream::new(&played, &mut output, FRAMES, context(0));
+            device.process_notes(&mut stream);
+        }
+        let ((), counted) = armed(|| {
+            for block in 1..=BLOCKS {
+                let input: &[TimedNote] = if block % 10 == 0 { &played } else { &[] };
+                let mut stream = NoteStream::new(input, &mut output, FRAMES, context(block));
+                device.process_notes(&mut stream);
+            }
+        });
+        checked += 1;
+        if !counted.is_clean() {
+            dirty.push(format!(
+                "{} allocated {} and freed {}",
+                spec.type_id, counted.allocations, counted.deallocations
+            ));
+        }
+    }
+
+    assert!(
+        dirty.is_empty(),
+        "⛔ a note device allocated on the audio thread:
+  {}",
+        dirty.join(
+            "
+  "
+        )
+    );
+    // ⛔ The presence half: an absence is green against a roster nothing walked.
+    assert!(
+        checked >= 16,
+        "only {checked} note devices were measured, which is not the roster"
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The input side: rate conversion, settling, the take tap, flush-to-zero —
+// CRPA9, CRPA10 and CRD20 (wave-2 A2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **CONVERTING THE INPUT'S RATE ALLOCATES NOTHING** — CRPA9.
+///
+/// ▶ `record::InputFeed` runs in the INPUT callback, which is an audio thread
+/// too: a 44.1 kHz microphone under a 48 kHz output is converted there, block
+/// by block. Its filter and scratch are sized in `new`; this is the gate that
+/// says `push` never reaches the allocator — including for a callback longer
+/// than one internal chunk.
+#[test]
+fn converting_the_input_rate_allocates_nothing() {
+    let ring = SampleRing::new(1 << 16);
+    let mut feed = wavelyne_audio::record::InputFeed::new(44_100, 48_000, 2);
+    assert!(feed.converting(), "the fixture is not converting anything");
+    let block = vec![0.25_f32; 441 * 2];
+    let long = vec![0.25_f32; 9_000 * 2];
+    let mut out = vec![0.0_f32; 480 * 2];
+    // Warm it once, outside the window.
+    feed.push(&block, &ring);
+    let _ = ring.drain(&mut out);
+
+    let ((), counted) = armed(|| {
+        for _ in 0..50 {
+            feed.push(&block, &ring);
+            let _ = ring.drain_live(&mut out, 2, false);
+        }
+        feed.push(&long, &ring);
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ converting the input's rate allocated on the input thread: {counted:?}"
+    );
+}
+
+/// ⛔⛔ **SETTLING THE INPUT, TAPPING A TAKE BY FRAME, AND FLUSH-TO-ZERO
+/// ALLOCATE NOTHING** — CRPA9, CRPA10 and CRD20.
+///
+/// ⚠ The three new things the output callback does: the input ring's backlog
+/// is thrown away when the transport is not writing, the take is decided per
+/// frame and pushed a lane at a time, and the block runs under a
+/// `denormal::Guard` — constructed and dropped inside the window.
+#[test]
+fn settling_the_input_and_tapping_a_take_allocate_nothing() {
+    let input = SampleRing::new(1 << 16);
+    let take = SampleRing::new(1 << 16);
+    let arm = Arm::default();
+    arm.set_armed(true);
+    arm.set_input(1);
+    assert!(arm.set_punch(Some(wavelyne_audio::record::Punch {
+        start: 100_000,
+        end: 900_000,
+    })));
+    // ⚠ A backlog built from input-period pushes, as a real one is — a single
+    // 20 000-sample push would itself be the "period" and nothing would settle.
+    let period = vec![0.5_f32; 480 * 2];
+    let interleaved = vec![0.5_f32; 512 * 2];
+    let mut out = vec![0.0_f32; 512 * 2];
+    for _ in 0..20 {
+        input.push(&period);
+    }
+
+    let ((), counted) = armed(|| {
+        let flush = wavelyne_audio::denormal::Guard::new();
+        let _ = input.drain_live(&mut out, 2, true);
+        let keep = wavelyne_audio::record::writable(&arm, 0, 2_621.44, 512, 0);
+        let _ = take.push_lane(&interleaved, 2, arm.input(), keep);
+        drop(flush);
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ settling, tapping or flushing allocated on the audio thread: {counted:?}"
+    );
+    assert!(
+        !take.is_empty(),
+        "the fixture tapped nothing, so it measured nothing"
+    );
+    // ⚠ R1 (review item 12): settled to a period plus the jitter slack —
+    // this was `<= 480 * 2`, the old slack-free level.
+    assert!(
+        input.len() <= 480 * 2 + 2 * wavelyne_audio::record::JITTER_FRAMES,
+        "the fixture settled nothing"
+    );
+}
+
+/// ⛔⛔ **A LIVE NOTE FROM EITHER DOOR, DRAINED, ALLOCATES NOTHING** — TASK-034.
+///
+/// ▶ `LiveNotes` gained a lane per door (the virtual keyboard's and a MIDI
+/// port's), a producer guard, and a clear the READER applies at its next
+/// drain. The drain is the audio thread's and the push is `midir`'s real-time
+/// thread; neither may allocate, and until now nothing counted either.
+#[test]
+fn a_live_note_from_either_door_allocates_nothing() {
+    use wavelyne_audio::live::{Door, LiveNotes};
+    use wavelyne_audio::midi::{decode, Filter, Message};
+
+    let live = LiveNotes::new(4);
+    let filter = Filter::default();
+    let wire: [[u8; 3]; 3] = [[0x90, 60, 100], [0xB0, 64, 127], [0x80, 60, 0]];
+    let mut out = [Message::AllNotesOff; 16];
+
+    let (taken, counted) = armed(|| {
+        for data in &wire {
+            if let Ok(message) = decode(data, &filter) {
+                live.push_from(Door::Port, 1, message);
+            }
+        }
+        live.push_from(
+            Door::Screen,
+            1,
+            Message::NoteOn {
+                note: 64,
+                velocity: 90,
+            },
+        );
+        live.clear_door(Door::Screen);
+        live.push_from(
+            Door::Screen,
+            1,
+            Message::NoteOff {
+                note: 64,
+                velocity: 0,
+            },
+        );
+        live.drain(1, &mut out)
+    });
+    assert!(counted.is_clean(), "a live note allocated: {counted:?}");
+    // ⚠ The port's on and off (the pedal is refused by the note queue), and the
+    // screen's release — the screen's note-on was cleared.
+    assert_eq!(taken, 3);
+}
+
+/// ⛔⛔ **R1 (review item 4) — A SWAP THAT CARRIES THE COMPENSATION LINES
+/// ALLOCATES NOTHING AND FREES NOTHING.**
+///
+/// ▶ `RenderPlan::take_over` now moves every `Delay` line's audio from the old
+/// plan into the new one, on the audio thread. A line is a `Vec` of up to ten
+/// seconds of samples: cloned, or dropped here instead of in the scheduler,
+/// it would be the largest allocation the callback could ever make.
+#[test]
+fn a_swap_that_carries_the_compensation_lines_allocates_nothing() {
+    use wavelyne_audio::mixer::{ChannelKind, Mixer, StockSlot};
+
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let vox = mixer.add(ChannelKind::Track, "Vox");
+    let keys = mixer.add(ChannelKind::Track, "Keys");
+    match mixer.get_mut(vox) {
+        Some(strip) => {
+            strip.input = Some(0);
+            strip.monitor = true;
+            // ⚠ A look-ahead limiter: it declares latency, so the keys are
+            // levelled against it through compensation lines.
+            strip.chain = vec![StockSlot {
+                type_id: "vise".to_owned(),
+                params: vec![-18.0, 4.0, 10.0, 100.0, 6.0, 0.0, 0.0, 0.0, 20.0, 4.0],
+                key: Some([2; 16]),
+            }
+            .into()];
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+    match mixer.get_mut(keys) {
+        Some(strip) => {
+            strip.notes = Some(0);
+            strip.instrument = Some(
+                StockSlot {
+                    type_id: "crucible".to_owned(),
+                    params: Vec::new(),
+                    key: Some([4; 16]),
+                }
+                .into(),
+            );
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+    match mixer.to_graph(128, &mut NoVoices) {
+        Ok(plan) => assert!(
+            plan.total_delay_frames() > 0,
+            "the fixture compensates nothing, so this would measure an ordinary swap"
+        ),
+        Err(error) => panic!("the plan did not build: {error:?}"),
+    }
+
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+    let publish = |mixer: &Mixer| {
+        scheduler.collect();
+        match mixer.to_graph_carrying(128, &mut NoVoices, scheduler.carry()) {
+            Ok(plan) => scheduler.publish(Box::new(plan)),
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+    };
+    publish(&mixer);
+    audio.take_pending();
+    let input = vec![0.2_f32; 128];
+    let mut output = vec![0.0_f32; 128 * 2];
+    let meters = Meters::new(4);
+    audio.render(
+        &input,
+        1,
+        &mut output,
+        2,
+        128,
+        &meters,
+        &wavelyne_audio::taps::Taps::none(),
+    );
+
+    // A fader move: the same graph, the same compensation, a new plan.
+    match mixer.get_mut(keys) {
+        Some(strip) => strip.gain_db = -6.0,
+        None => panic!("the strip went away"),
+    }
+    publish(&mixer);
+
+    let (swapped, counted) = armed(|| {
+        let swapped = audio.take_pending();
+        audio.render(
+            &input,
+            1,
+            &mut output,
+            2,
+            128,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+        swapped
+    });
+    assert!(swapped, "the plan was not picked up");
+    assert!(
+        counted.is_clean(),
+        "carrying the compensation lines allocated {} and freed {} on the audio thread",
+        counted.allocations,
+        counted.deallocations
     );
 }

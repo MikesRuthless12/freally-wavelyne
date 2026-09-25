@@ -77,6 +77,103 @@ pub fn render_stereo(
     (out_left, out_right)
 }
 
+/// ⛔⛔ **THE BLOCK SIZES THE HOST ACTUALLY HANDS OUT**, and one that is not.
+///
+/// ▶ WASAPI shared mode runs a 10 ms period — **480 frames at 48 kHz and 441
+/// at 44.1 kHz** — and every gate in this crate used to run at a power of two.
+/// Several defects lived exactly there: state that only lined up when a block
+/// filled a ring, a gain taken once per block, a read head moved once per
+/// block. One frame at a time is the reference, because a device that is
+/// right one frame at a time has no block boundary to be wrong at; 512 is the
+/// power of two that used to hide everything.
+pub const HOST_BLOCKS: [usize; 4] = [480, 441, 1, 512];
+
+/// ⛔ **A stereo test signal with something in it for every kind of device**:
+/// two tones and noise, different on each side, a loud stretch and a quiet one
+/// so a dynamics device moves, and a silence so a tail rings out.
+///
+/// ⚠ Seeded, so two runs hand a device the same samples.
+#[must_use]
+pub fn host_signal(frames: usize) -> (Vec<f64>, Vec<f64>) {
+    let mut noise = crate::rng::stream(17, "testing/host-signal");
+    let mut left = Vec::with_capacity(frames);
+    let mut right = Vec::with_capacity(frames);
+    for n in 0..frames {
+        #[allow(clippy::cast_precision_loss)]
+        let at = n as f64 / GATE_RATE;
+        #[allow(clippy::cast_precision_loss)]
+        let travel = n as f64 / frames.max(1) as f64;
+        // Loud for the first third, quiet for the second, silent for the last.
+        let level = if travel < 0.34 {
+            0.8
+        } else if travel < 0.67 {
+            0.12
+        } else {
+            0.0
+        };
+        let tones_left = 0.3f64.mul_add(
+            (core::f64::consts::TAU * 220.0 * at).sin(),
+            0.1 * (core::f64::consts::TAU * 3_100.0 * at).sin(),
+        );
+        let tones_right = 0.25f64.mul_add(
+            (core::f64::consts::TAU * 330.0 * at).sin(),
+            0.08 * (core::f64::consts::TAU * 5_300.0 * at).sin(),
+        );
+        left.push(level * 0.1f64.mul_add(noise.bipolar(), tones_left));
+        right.push(level * 0.1f64.mul_add(noise.bipolar(), tones_right));
+    }
+    (left, right)
+}
+
+/// ⛔⛔ **How far `type_id`'s output moves with the host's block size.**
+///
+/// ▶ Builds a fresh device per block size — with `params` applied through
+/// [`registry::build_with`], as the engine builds one — renders the same stereo
+/// signal one frame at a time and then at every size in [`HOST_BLOCKS`], and
+/// answers the block size that differed most and by how much. `None` for a
+/// device that is not built.
+///
+/// ⚠ **A device's output must not depend on how the host splits the stream.**
+/// Anything above a part in a billion is state that changes at a block
+/// boundary — a click at the period, and a different click on every machine.
+#[must_use]
+pub fn block_size_deviation(
+    type_id: &str,
+    params: &[(usize, f64)],
+    left: &[f64],
+    right: &[f64],
+) -> Option<(usize, f64)> {
+    let run = |block: usize| -> Option<(Vec<f64>, Vec<f64>)> {
+        let mut device = registry::build_with(type_id, params, GATE_RATE, 512)?;
+        Some(render_stereo(device.as_mut(), left, right, block))
+    };
+    let (reference_left, reference_right) = run(1)?;
+    let mut worst = (0, 0.0_f64);
+    for block in HOST_BLOCKS {
+        if block == 1 {
+            continue;
+        }
+        let (out_left, out_right) = run(block)?;
+        let apart = out_left
+            .iter()
+            .zip(&reference_left)
+            .chain(out_right.iter().zip(&reference_right))
+            .fold(0.0_f64, |most, (a, b)| {
+                // ⚠ A NaN on either side is the largest difference there is.
+                let gap = (a - b).abs();
+                if gap.is_nan() {
+                    f64::INFINITY
+                } else {
+                    most.max(gap)
+                }
+            });
+        if apart > worst.1 {
+            worst = (block, apart);
+        }
+    }
+    Some(worst)
+}
+
 /// A sine of `freq_hz` and amplitude `amplitude`, `frames` long.
 #[must_use]
 pub fn sine(freq_hz: f64, amplitude: f64, frames: usize, sample_rate: f64) -> Vec<f64> {

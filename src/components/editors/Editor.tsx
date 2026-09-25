@@ -38,8 +38,9 @@ import {
 } from '../../state/audioEditor';
 
 import type { EditorGhostChoice } from '../../bindings/EditorGhostChoice';
+import type { ScaleKind } from '../../bindings/ScaleKind';
 
-import { PITCH_NAMES } from '../../lib/notes';
+import { PITCH_NAMES, SCALE_KEYS, SCALE_KINDS } from '../../lib/notes';
 import { useChords } from '../../lib/shortcuts';
 import { showEditorFace, useEditorFace, type EditorFace } from '../../state/layout';
 
@@ -51,6 +52,7 @@ import { AutomationPanel } from './automation/AutomationPanel';
 import { CompLanes } from './comp/CompLanes';
 import { DrumGrid } from './drumgrid/DrumGrid';
 import { CcLane } from './pianoroll/CcLane';
+import { ccName } from './pianoroll/ccName';
 import { Keyboard } from './keyboard/Keyboard';
 import { PianoRoll } from './pianoroll/PianoRoll';
 import { ChanceLane } from './pianoroll/ChanceLane';
@@ -149,23 +151,6 @@ const CHORDS = [
 /** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
 const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
 
-/** The scale kinds the picker offers. ⚠ Mirrors `ScaleKind`. */
-const KINDS = [
-  'major',
-  'minor',
-  'harmonicMinor',
-  'melodicMinor',
-  'dorian',
-  'phrygian',
-  'lydian',
-  'mixolydian',
-  'locrian',
-  'pentatonicMajor',
-  'pentatonicMinor',
-  'blues',
-  'chromatic',
-] as const;
-
 /**
  * ⛔ **The Editor region's two tabs** — TASK-071A.
  *
@@ -179,6 +164,77 @@ const KINDS = [
 // error rather than a tab nothing can reach — the type system as the gate,
 // which this codebase prefers to a test that checks the two lists match.
 const EDITOR_TABS: readonly EditorFace[] = ['clip', 'rack'];
+
+/**
+ * ⚠ **One of the roll's on/off switches** — a mode rather than an action, so
+ * `aria-pressed` says whether it is on without a producer pressing it to find
+ * out. Four of them sat in the toolbar as four copies of the same button.
+ */
+function RollToggle({
+  on,
+  onToggle,
+  testId,
+  label,
+}: {
+  readonly on: boolean;
+  readonly onToggle: (on: boolean) => void;
+  readonly testId: string;
+  readonly label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="wavelyne-roll-button"
+      aria-pressed={on}
+      data-testid={testId}
+      title={label}
+      onClick={() => {
+        onToggle(!on);
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+/**
+ * ⚠ **A note tool whose argument is a step size** — arpeggiate and chop, over
+ * the same three [[TOOL_STEPS]]. The picker stays on `…`: a choice is a PRESS,
+ * so the next one has to be pickable even when it is the same step again.
+ */
+function StepSelect({
+  label,
+  testId,
+  onBeats,
+}: {
+  readonly label: string;
+  readonly testId: string;
+  readonly onBeats: (beats: number) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label className="wavelyne-roll-field">
+      <span className="wavelyne-strip-input-label">{label}</span>
+      <select
+        className="wavelyne-roll-select"
+        value=""
+        data-testid={testId}
+        onChange={(event) => {
+          const beats = Number(event.target.value);
+          if (!Number.isFinite(beats) || beats <= 0) return;
+          onBeats(beats);
+        }}
+      >
+        <option value="">…</option>
+        {TOOL_STEPS.map((step) => (
+          <option key={step.key} value={String(step.beats)}>
+            {t(`editor.snaps.${step.key}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export function Editor() {
   const { t } = useTranslation();
@@ -288,7 +344,10 @@ export function Editor() {
       <div className="wavelyne-editor" data-testid="editor-drums">
         {tabs}
         <DrumGrid />
-        <AutomationPanel />
+        {/* ⛔ CRA3 — the lane measures the grid's STEPS (where they start,
+            their scroll and their span) rather than following the HIDDEN
+            roll's scroll or spreading the pattern over its whole width. */}
+        <AutomationPanel axis="fit" />
         <CompLanes />
       </div>
     );
@@ -464,13 +523,15 @@ export function Editor() {
             void editNote({
               do: 'setScale',
               root: view.scale.root,
-              kind: event.target.value as (typeof KINDS)[number],
+              kind: event.target.value as ScaleKind,
             });
           }}
         >
-          {KINDS.map((kind) => (
+          {/* ⚠ `SCALE_KEYS`, the keys the session card uses: a kind added in
+              Rust is a compile error there rather than a raw key drawn here. */}
+          {SCALE_KINDS.map((kind) => (
             <option key={kind} value={kind}>
-              {t(`editor.kinds.${kind}`)}
+              {t(SCALE_KEYS[kind])}
             </option>
           ))}
         </select>
@@ -499,31 +560,14 @@ export function Editor() {
         </button>
 
         {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={folded}
-          data-testid="roll-fold"
-          title={t('editor.fold')}
-          onClick={() => {
-            setFolded(!folded);
-          }}
-        >
-          {t('editor.fold')}
-        </button>
+        <RollToggle on={folded} onToggle={setFolded} testId="roll-fold" label={t('editor.fold')} />
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={velocityLane}
-          data-testid="roll-velocity"
-          title={t('editor.velocity')}
-          onClick={() => {
-            setVelocityLane(!velocityLane);
-          }}
-        >
-          {t('editor.velocity')}
-        </button>
+        <RollToggle
+          on={velocityLane}
+          onToggle={setVelocityLane}
+          testId="roll-velocity"
+          label={t('editor.velocity')}
+        />
 
         {/* ⛔⛔ **PER-NOTE CHANCE AND PER-NOTE VELOCITY DEVIATION** — B5-2 and
             B5-3, owner 2026-09-16. Ableton 11 has both; FL has neither.
@@ -533,31 +577,19 @@ export function Editor() {
             feature whose only control is a lane that is hidden is a feature
             with no caller, which is the defect this codebase has now found
             eighteen times. These two buttons ARE the callers. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={chanceLane}
-          data-testid="roll-chance"
-          title={t('editor.chance')}
-          onClick={() => {
-            setChanceLane(!chanceLane);
-          }}
-        >
-          {t('editor.chance')}
-        </button>
+        <RollToggle
+          on={chanceLane}
+          onToggle={setChanceLane}
+          testId="roll-chance"
+          label={t('editor.chance')}
+        />
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={deviationLane}
-          data-testid="roll-deviation"
-          title={t('editor.deviation')}
-          onClick={() => {
-            setDeviationLane(!deviationLane);
-          }}
-        >
-          {t('editor.deviation')}
-        </button>
+        <RollToggle
+          on={deviationLane}
+          onToggle={setDeviationLane}
+          testId="roll-deviation"
+          label={t('editor.deviation')}
+        />
 
         {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
             pattern already has is always showing, because a curve a producer
@@ -576,11 +608,7 @@ export function Editor() {
             <option value="">…</option>
             {COMMON_CC.map((controller) => (
               <option key={controller} value={String(controller)}>
-                {controller === 1
-                  ? t('editor.cc.modWheel')
-                  : controller === 11
-                    ? t('editor.cc.expression')
-                    : t('editor.ccNumbered', { controller })}
+                {ccName(t, controller)}
               </option>
             ))}
           </select>
@@ -715,29 +743,16 @@ export function Editor() {
             ⛔ The step is computed from **this clip's** `ppq`, never a constant:
             a table of tick counts would be silently wrong in a project at any
             other resolution. */}
-        <label className="wavelyne-roll-field">
-          <span className="wavelyne-strip-input-label">{t('editor.tools.arpeggiate')}</span>
-          <select
-            className="wavelyne-roll-select"
-            value=""
-            data-testid="roll-arpeggiate"
-            onChange={(event) => {
-              const beats = Number(event.target.value);
-              if (!Number.isFinite(beats) || beats <= 0) return;
-              void runNoteTool({
-                do: 'arpeggiate',
-                step: Math.max(1, Math.round(view.ppq * beats)),
-              });
-            }}
-          >
-            <option value="">…</option>
-            {TOOL_STEPS.map((step) => (
-              <option key={step.key} value={String(step.beats)}>
-                {t(`editor.snaps.${step.key}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <StepSelect
+          label={t('editor.tools.arpeggiate')}
+          testId="roll-arpeggiate"
+          onBeats={(beats) => {
+            void runNoteTool({
+              do: 'arpeggiate',
+              step: Math.max(1, Math.round(view.ppq * beats)),
+            });
+          }}
+        />
 
         <label className="wavelyne-roll-field">
           <span className="wavelyne-strip-input-label">{t('editor.tools.strum')}</span>
@@ -759,26 +774,13 @@ export function Editor() {
           </select>
         </label>
 
-        <label className="wavelyne-roll-field">
-          <span className="wavelyne-strip-input-label">{t('editor.tools.chop')}</span>
-          <select
-            className="wavelyne-roll-select"
-            value=""
-            data-testid="roll-chop"
-            onChange={(event) => {
-              const beats = Number(event.target.value);
-              if (!Number.isFinite(beats) || beats <= 0) return;
-              void runNoteTool({ do: 'chop', piece: Math.max(1, Math.round(view.ppq * beats)) });
-            }}
-          >
-            <option value="">…</option>
-            {TOOL_STEPS.map((step) => (
-              <option key={step.key} value={String(step.beats)}>
-                {t(`editor.snaps.${step.key}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <StepSelect
+          label={t('editor.tools.chop')}
+          testId="roll-chop"
+          onBeats={(beats) => {
+            void runNoteTool({ do: 'chop', piece: Math.max(1, Math.round(view.ppq * beats)) });
+          }}
+        />
 
         {/* ⛔ **A chord stamp** — B5-5. ⚠ Semitones above the note, so the note
             a producer clicked stays put and becomes the root. */}

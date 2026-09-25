@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openApp } from './support';
+import { openApp, openSettings } from './support';
 
 /**
  * ⛔ **Plugin hosting, end to end** — TASK-075, Phase 6.
@@ -47,8 +47,7 @@ test.describe('the plugins panel', () => {
     // nothing — which `Settings.tsx` argues at length is worse than an empty
     // one.
     await openApp(page);
-    await page.getByTestId('panel-button-settings').click();
-    await page.getByTestId('settings-tab-plugins').click();
+    await openSettings(page, 'plugins');
     await expect(page.getByTestId('plugin-paths-empty')).toBeVisible();
   });
 });

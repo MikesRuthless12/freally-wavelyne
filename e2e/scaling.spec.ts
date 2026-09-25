@@ -132,36 +132,71 @@ for (const viewport of VIEWPORTS) {
  * ⛔ **Fixed strings that must never be truncated, in any language.**
  *
  * ⚠ These are the product's own words — not a producer's — so their length is
- * something Wavelyne chose and can lay out for. ▶ An ellipsis on one of these is
- * a localisation defect: the sentence the product uses to describe itself,
- * cut off mid-word.
+ * something Wavelyne chose and can lay out for. ▶ A cut one is a localisation
+ * defect: a word the product uses for its own controls, missing its end.
+ *
+ * ⛔⛔ **THIS LIST WAS `.wavelyne-tagline` ALONE, AND THE TAGLINE WAS REMOVED
+ * ON 2026-09-16** (owner: *"remove the tag line … from the left side"* — see
+ * `Titlebar.tsx`). The loop below skipped a selector that matched nothing, so
+ * all eight tests in this group ran **zero** assertions for a week and reported
+ * green (CRH6, 2026-09-24). ▶ A selector that matches nothing, or matches only
+ * hidden boxes, now FAILS, and the list names strings that exist today:
+ *
+ * - **The menu names** (`File`, `Edit`, `View` …) — the first words of the
+ *   window, fixed per language, and `flex: none` in `menus.css`: they are never
+ *   meant to shrink, so any cut means the row itself overflowed.
+ * - **The transport's state word** (`Stopped`, `Playing` …) — the one readout a
+ *   producer glances at mid-take, and short enough in English that a longer
+ *   translation is exactly what would clip it.
+ *
+ * ⚠ These are also caught by the general sweep above TODAY, because neither
+ * carries `text-overflow: ellipsis`. ⛔ Listing them here is what keeps them
+ * checked the day somebody adds one: the sweep deliberately skips ellipsised
+ * text, and this does not.
  */
-const MUST_FIT = [{ selector: '.wavelyne-tagline', what: "the product's own strapline" }] as const;
+const MUST_FIT = [
+  { selector: '.wavelyne-menu-button', what: 'a menu name on the titlebar' },
+  { selector: '[data-testid="transport-state"]', what: "the transport's state word" },
+] as const;
 
 for (const viewport of VIEWPORTS) {
   test.describe(`fixed strings at ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
     for (const language of LANGUAGES) {
-      test(`${language.code} — a fixed string is shown whole or not at all`, async ({ page }) => {
+      test(`${language.code} — every fixed string is shown whole`, async ({ page }) => {
         await openApp(page);
         await chooseLanguage(page, language.code);
 
         for (const fixed of MUST_FIT) {
-          const element = page.locator(fixed.selector);
-          if ((await element.count()) === 0) continue;
-          // ⛔ **Hidden is fine. Truncated is not.** The titlebar drops the
-          // tagline below `DESIGN_WIDTH` rather than cutting it — see
-          // `shell.css`.
-          if (!(await element.first().isVisible())) continue;
-          const cut = await element.first().evaluate((node) => {
-            const box = node as HTMLElement;
-            return box.scrollWidth - box.clientWidth;
-          });
+          const elements = await page.locator(fixed.selector).all();
+          // ⛔ **Nothing matched is a failure, not a pass.** That exact `continue`
+          // is how this group asserted nothing for a week.
           expect(
-            cut,
-            `${language.code} at ${viewport.name}: ${fixed.what} is cut by ${cut}px`,
-          ).toBeLessThanOrEqual(1);
+            elements.length,
+            `${fixed.selector} (${fixed.what}) matched nothing — this check would be vacuous`,
+          ).toBeGreaterThan(0);
+
+          for (const element of elements) {
+            await expect(element, `${fixed.what} is not shown`).toBeVisible();
+            const box = await element.evaluate((node) => {
+              const html = node as HTMLElement;
+              return {
+                cut: html.scrollWidth - html.clientWidth,
+                width: html.clientWidth,
+                text: (html.textContent ?? '').trim(),
+              };
+            });
+            // ⚠ A box with no width measures nothing — an inline element
+            // reports 0 for both sides and would pass with any text in it.
+            expect(box.width, `${fixed.what} "${box.text}" has no measurable box`).toBeGreaterThan(
+              0,
+            );
+            expect(
+              box.cut,
+              `${language.code} at ${viewport.name}: ${fixed.what} "${box.text}" is cut by ${box.cut}px`,
+            ).toBeLessThanOrEqual(1);
+          }
         }
       });
     }

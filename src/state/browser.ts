@@ -122,22 +122,55 @@ export function laneOfSelection(): string | null {
   return laneOf(useMixer.getState());
 }
 
+/**
+ * ⛔ **Which load is the current one** — the ticket `preview.ts` claims for the
+ * same reason.
+ *
+ * ▶ Found by reading, 2026-09-24. `load` took whichever reply arrived LAST, so a
+ * slow listing of a folder the producer had already clicked away from — a
+ * network drive, a folder of four thousand one-shots — painted over the one they
+ * were in, under a location bar that still named the right folder. ⚠ Module
+ * scope: nothing renders it.
+ */
+let loading = 0;
+
 /** Load whatever a view shows, without touching the history. */
 async function load(view: View): Promise<void> {
+  // ⛔ **Claimed before any await, by every branch** — Categories included, or a
+  // listing still in flight when Back was pressed draws a folder under it.
+  const ticket = ++loading;
   if (view.kind === 'place') {
     const devices = await callBackend<DeviceRow[]>('browser_place', {
       place: view.place,
       lane: laneOfSelection(),
     });
+    if (ticket !== loading) return;
     useBrowser.setState({ devices: devices ?? [], listing: EMPTY_LISTING });
     return;
   }
   if (view.kind === 'folder') {
     const listing = await callBackend<BrowseListing>('preview_browse', { path: view.path });
+    if (ticket !== loading) return;
     useBrowser.setState({ listing: listing ?? EMPTY_LISTING, devices: [] });
     return;
   }
   useBrowser.setState({ devices: [], listing: EMPTY_LISTING });
+}
+
+/**
+ * ⛔ **Whether `path` is `root` or somewhere under it.**
+ *
+ * ▶ A bare `startsWith` said `D:\Samples 2` was inside `D:\Samples`, so
+ * forgetting one folder purged the trail into its sibling. ⚠ **Both
+ * separators**: Windows hands back `\`, everything else `/`, and a root that
+ * already ends in one — a drive, `D:\` — needs no second.
+ */
+function isWithin(path: string, root: string): boolean {
+  if (path === root) return true;
+  if (!path.startsWith(root)) return false;
+  if (root.endsWith('\\') || root.endsWith('/')) return true;
+  const next = path.charAt(root.length);
+  return next === '\\' || next === '/';
 }
 
 /**
@@ -245,7 +278,8 @@ export async function addFolder(): Promise<void> {
 export async function forgetFolder(path: string): Promise<void> {
   const home = await callBackend<Home>('browser_forget', { path });
   const { history } = useBrowser.getState();
-  const inside = (d: Destination): boolean => d.kind === 'folder' && d.path.startsWith(path);
+  // ⛔ At a separator, never a bare prefix — see [[isWithin]].
+  const inside = (d: Destination): boolean => d.kind === 'folder' && isWithin(d.path, path);
   const wasInside = inside(current(history));
 
   // ⛔⛔ **EVERY ENTRY INTO THAT FOLDER GOES, NOT JUST THE CURRENT ONE.**
@@ -281,6 +315,7 @@ export async function forgetFolder(path: string): Promise<void> {
  * module over for the same reason.
  */
 export function resetBrowserForTest(): void {
+  loading = 0;
   useBrowser.setState({
     home: HOME,
     devices: [],

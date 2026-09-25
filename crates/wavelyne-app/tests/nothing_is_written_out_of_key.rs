@@ -371,6 +371,7 @@ fn a_duplicated_note_lands_in_the_scale_too() {
             source: source.to_string(),
             notes: vec![id.to_string()],
             offset_ticks: 960,
+            pitches: None,
         },
         12,
     );

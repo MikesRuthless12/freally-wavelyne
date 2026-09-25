@@ -28,6 +28,19 @@ import { setPanelSize, usePanelSize } from '../../state/layout';
 /** How far one arrow-key press moves the boundary. */
 const KEYBOARD_STEP = 8;
 
+/**
+ * Is this element laid out right to left?
+ *
+ * ⚠ The computed value when the engine has one, and the nearest `dir`
+ * attribute otherwise — `i18n/index.ts` sets it on `<html>`, and jsdom's
+ * computed style does not inherit `direction`.
+ */
+function isRtl(element: Element): boolean {
+  const computed = getComputedStyle(element).direction;
+  if (computed === 'rtl') return true;
+  return element.closest('[dir]')?.getAttribute('dir') === 'rtl';
+}
+
 export interface SplitterProps {
   /** Which stored size this boundary owns. */
   readonly id: SplitId;
@@ -49,23 +62,39 @@ export interface SplitterProps {
 export function Splitter({ id, orientation, grows, label }: SplitterProps) {
   const { t } = useTranslation();
   const size = usePanelSize(id);
-  const start = useRef<{ pointer: number; size: number } | null>(null);
+  const start = useRef<{ pointer: number; size: number; mirror: number } | null>(null);
 
   const axis = orientation === 'vertical' ? 'x' : 'y';
   const direction = grows === 'start' ? 1 : -1;
+
+  /**
+   * ⛔⛔ CRB9: **−1 for a VERTICAL boundary in a right-to-left layout.** The
+   * frame's row is mirrored in Arabic, so the column that grows at the start
+   * sits on the RIGHT, and a boundary dragged right takes width from it. The
+   * maths assumed the start was on the left, and the splitter ran away from the
+   * cursor. ⚠ A horizontal boundary is never mirrored: up is up in every script.
+   */
+  const mirrorOf = useCallback(
+    (element: Element) => (orientation === 'vertical' && isRtl(element) ? -1 : 1),
+    [orientation],
+  );
 
   const onPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
       event.preventDefault();
-      start.current = { pointer: axis === 'x' ? event.clientX : event.clientY, size };
+      start.current = {
+        pointer: axis === 'x' ? event.clientX : event.clientY,
+        size,
+        mirror: mirrorOf(event.currentTarget),
+      };
       event.currentTarget.setPointerCapture(event.pointerId);
       // ⛔ § F-35: "never reflow mid-drag". `uiScale` holds its recomputation
       // until every drag is up — a knob's included — so a control under the hand
       // cannot jump because the window changed shape.
       holdReflow('splitter');
     },
-    [axis, size],
+    [axis, mirrorOf, size],
   );
 
   const onPointerMove = useCallback(
@@ -73,7 +102,7 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       const from = start.current;
       if (from === null) return;
       const now = axis === 'x' ? event.clientX : event.clientY;
-      setPanelSize(id, from.size + (now - from.pointer) * direction);
+      setPanelSize(id, from.size + (now - from.pointer) * direction * from.mirror);
     },
     [axis, direction, id],
   );
@@ -94,7 +123,8 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       if (event.key === grow || event.key === shrink) {
         event.preventDefault();
         const step = event.key === grow ? KEYBOARD_STEP : -KEYBOARD_STEP;
-        setPanelSize(id, size + step * direction);
+        // ⛔ CRB9: `→` moves the boundary right in Arabic too — mirrored.
+        setPanelSize(id, size + step * direction * mirrorOf(event.currentTarget));
         return;
       }
       // ⚠ `Home` collapses to the minimum rather than to zero: a region dragged
@@ -110,7 +140,7 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
         setPanelSize(id, SPLIT_MAX);
       }
     },
-    [direction, id, orientation, size],
+    [direction, id, mirrorOf, orientation, size],
   );
 
   return (

@@ -13,6 +13,12 @@
  * ⚠ **It sits under whichever editor is open, for that clip's TRACK.** A
  * parameter belongs to a track, and the clip a producer has open is the one they
  * are automating around.
+ *
+ * ⛔⛔ **TWO AXES MEET HERE, AND THEY ARE CONVERTED BOTH WAYS** — CRA3. The roll
+ * draws in the PATTERN's ticks; a track's automation is in the SONG's. The lane
+ * is drawn on the roll's axis (`onSourceAxis`) and committed on the timeline
+ * (`onTimeline`), so a point drawn over a clip at bar 9 lands at bar 9 — it
+ * landed at bar 1 before.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,18 +28,23 @@ import type { AutomationMode } from '../../../bindings/AutomationMode';
 import type { AutomationPoint } from '../../../bindings/AutomationPoint';
 import type { AutomationTarget } from '../../../bindings/AutomationTarget';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
-import { edit as editorEdit, useEditor } from '../../../state/editor';
+import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
 
+import { stepCount, stepTicksFor } from '../drumgrid/layout';
+import { tracedTick } from '../ticks';
 import {
   applyTool,
+  onSourceAxis,
+  onSteps,
+  onTimeline,
   pointAt,
   tickToX,
-  tracedTick,
   valueToY,
   xToTick,
   yToValue,
   type AutoLayout,
   type AutoTool,
+  type StepsBox,
 } from './layout';
 
 /** The tools, in the order FR-021 lists them. */
@@ -42,7 +53,10 @@ const TOOLS: readonly AutoTool[] = ['draw', 'pencil', 'line', 'curve'];
 /** The modes, in the order every DAW shows them. */
 const MODES: readonly AutomationMode[] = ['read', 'write', 'latch', 'touch', 'off'];
 
-/** The parameters the picker offers. ⚠ Device parameters arrive with Phase 6. */
+/**
+ * The parameters the picker offers. ⚠ The TRACK's three only: a device's own
+ * parameters are not offered here.
+ */
 const TARGETS: readonly AutomationTarget[] = [{ on: 'volume' }, { on: 'pan' }, { on: 'mute' }];
 
 /** How far a `curve` drag bends per pixel. */
@@ -53,7 +67,47 @@ function nameOf(target: AutomationTarget): string {
   return target.on;
 }
 
-export function AutomationPanel() {
+/**
+ * ⛔ **Which horizontal axis the lane shares.**
+ *
+ * - `roll` — the piano roll's scroll and zoom, which is what it sits under.
+ * - `fit` — the drum grid's STEPS. ⛔ The lane used to follow the HIDDEN roll's
+ *   scroll, so it drew somewhere nothing above it was — CRA3; and then it
+ *   spread the pattern over its whole width, while the steps begin after the
+ *   voice column, scroll on their own and span whole steps — review of
+ *   2026-09-25. It now measures where the steps are.
+ */
+export type AutoAxis = 'roll' | 'fit';
+
+/**
+ * ⛔ **Where the drum grid beside this lane has its steps**, in client pixels —
+ * or `undefined` when there is no laid-out grid to measure.
+ *
+ * ⚠ The FIRST row's cells: every row draws the same steps. The step size is
+ * the grid's own (`data-step-ticks`), so the two cannot disagree about it.
+ */
+function measureSteps(lane: HTMLElement | null): StepsBox | undefined {
+  const root = lane?.closest('.wavelyne-editor') ?? document;
+  const steps = root.querySelector<HTMLElement>('.wavelyne-drums-steps');
+  if (steps === null) return undefined;
+  const stepTicks = Number(steps.dataset.stepTicks);
+  const cells = steps.querySelectorAll<HTMLElement>('.wavelyne-drums-cell');
+  const first = cells[0];
+  const last = cells[cells.length - 1];
+  if (!(stepTicks > 0) || first === undefined || last === undefined) return undefined;
+  const firstBox = first.getBoundingClientRect();
+  // ⚠ Nothing laid out — a hidden window, or a test's document.
+  if (firstBox.width <= 0) return undefined;
+  return {
+    firstLeft: firstBox.left,
+    lastLeft: last.getBoundingClientRect().left,
+    cellWidth: firstBox.width,
+    count: cells.length,
+    stepTicks,
+  };
+}
+
+export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } = {}) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -62,7 +116,6 @@ export function AutomationPanel() {
   const traced = useRef(new Map<number, number>());
   const anchor = useRef<{ tick: number; value: number; y: number } | null>(null);
   const grabbed = useRef<number | undefined>(undefined);
-  const [, redraw] = useState(0);
 
   const view = useEditor((state) => state.view);
   const [tool, setTool] = useState<AutoTool>('draw');
@@ -73,7 +126,14 @@ export function AutomationPanel() {
     () => view?.automation.find((each) => each.target.on === target.on),
     [view?.automation, target],
   );
-  const points = useMemo(() => lane?.points ?? [], [lane]);
+  // ⛔ CRA3 — the lane's points on the ROLL's axis. Everything drawn, grabbed
+  // and merged below is in these ticks; `commit` puts them back on the timeline.
+  const clipStartTick = view?.clipStartTick ?? 0;
+  const windowStartTick = view?.windowStartTick ?? 0;
+  const points = useMemo(
+    () => onSourceAxis(lane?.points ?? [], { clipStartTick, windowStartTick }),
+    [lane, clipStartTick, windowStartTick],
+  );
   // ⛔ **What the lane actually does**, points and Kata stamps together —
   // resolved by the engine's own function and sent with the view. See
   // `EditorView::resolved`.
@@ -104,6 +164,29 @@ export function AutomationPanel() {
     }),
     [rollScroll, rollPixels],
   );
+  const patternTicks = view?.lengthTicks ?? 1;
+  const ppq = view?.ppq ?? 960;
+  // ⚠ `snapTicks()` reads the snap itself, so naming `snap` below is what
+  // re-derives the fallback span when the producer changes it — the same
+  // load-bearing dependency `DrumGrid`'s `step` carries, and for its reason.
+  const snap = useEditor((state) => state.snap);
+  /**
+   * The axis for a lane box at `left`, `width` × `height` — the roll's, or the
+   * drum grid's steps. ⚠ With no grid laid out to measure, the steps' own span
+   * (whole steps, `stepCount`) across the lane.
+   */
+  const layoutAt = useCallback(
+    (left: number, width: number, height: number): AutoLayout => {
+      if (axis !== 'fit') return { ...layout, width, height };
+      const steps = measureSteps(box.current);
+      if (steps !== undefined) return onSteps(steps, left, width, height);
+      const step = stepTicksFor(snapTicks(), ppq);
+      const span = stepCount(patternTicks, step) * step;
+      return { scrollTicks: 0, pixelsPerTick: width / span, width, height };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [axis, layout, patternTicks, ppq, snap],
+  );
 
   const frame = useCallback((): void => {
     const element = canvas.current;
@@ -114,7 +197,7 @@ export function AutomationPanel() {
     const { ctx, width, height } = prepared;
     if (palette.current === null) palette.current = readPalette(holder);
     const colours = palette.current;
-    const drawn: AutoLayout = { ...layout, width, height };
+    const drawn = layoutAt(holder.getBoundingClientRect().left, width, height);
 
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = colours.surface;
@@ -151,7 +234,10 @@ export function AutomationPanel() {
       ctx.lineWidth = 1;
       ctx.beginPath();
       resolved.forEach((value, at) => {
-        const tick = (view.lengthTicks * at) / resolved.length;
+        // ⛔ CRA3 — the samples cover the clip's WINDOW, which starts at
+        // `windowStartTick` on this axis. Spreading them over the whole
+        // pattern stretched the curve past the notes it belongs under.
+        const tick = view.windowStartTick + (view.windowLengthTicks * at) / resolved.length;
         const x = tickToX(tick, drawn);
         const y = valueToY(value, drawn);
         if (at === 0) ctx.moveTo(x, y);
@@ -179,7 +265,7 @@ export function AutomationPanel() {
         ctx.fillRect(tickToX(point.tick, drawn) - 3, valueToY(point.value, drawn) - 3, 6, 6);
       }
     }
-  }, [view, points, resolved, layout, tool]);
+  }, [view, points, resolved, layoutAt, tool]);
 
   useEffect(() => {
     let handle = 0;
@@ -210,15 +296,16 @@ export function AutomationPanel() {
 
   const measured = (event: React.PointerEvent<HTMLDivElement>): AutoLayout => {
     const rect = event.currentTarget.getBoundingClientRect();
-    return { ...layout, width: rect.width, height: rect.height };
+    return layoutAt(rect.left, rect.width, rect.height);
   };
 
+  /** ⛔ CRA3 — back onto the TIMELINE, where the track keeps its lanes. */
   const commit = (next: AutomationPoint[]): void => {
     void editorEdit({
       do: 'setAutomation',
       track: view.track,
       target,
-      points: next,
+      points: onTimeline(next, view),
     });
   };
 
@@ -320,17 +407,20 @@ export function AutomationPanel() {
               data-testid="kata-save"
               title={t('editor.saveKata')}
               onClick={() => {
+                // ⛔ CRA3 — the span the CLIP covers on the timeline, which is
+                // where the lane's points are. `0 … lengthTicks` was the
+                // pattern's own span, and saved bar 1 for a clip at bar 9.
                 void editorEdit({
                   do: 'saveKata',
                   track: view.track,
                   target,
-                  fromTick: 0,
-                  toTick: view.lengthTicks,
+                  fromTick: view.clipStartTick,
+                  toTick: view.clipStartTick + view.windowLengthTicks,
                   // ⚠ Named for the parameter it came from, which is what a
                   // producer would have typed. Renaming is one edit away and a
                   // dialog before every save is a dialog before every save.
                   name: t(`editor.parameters.${nameOf(target)}`),
-                  lengthBeats: Math.max(1, view.lengthTicks / view.ppq),
+                  lengthBeats: Math.max(1, view.windowLengthTicks / view.ppq),
                 });
               }}
             >
@@ -352,10 +442,11 @@ export function AutomationPanel() {
                     do: 'stampKata',
                     track: view.track,
                     target,
+                    // ⛔ CRA3 — over the clip, on the timeline.
                     stamp: {
                       kata: chosen,
-                      startTick: 0,
-                      lengthTicks: view.lengthTicks,
+                      startTick: view.clipStartTick,
+                      lengthTicks: view.windowLengthTicks,
                       amount: 1,
                       offset: 0,
                       variance: 0,
@@ -422,7 +513,6 @@ export function AutomationPanel() {
             const held = { tick: tracedTick(xToTick(x, drawn)), value: yToValue(y, drawn), y };
             anchor.current = held;
             traced.current = new Map([[held.tick, held.value]]);
-            redraw((n) => n + 1);
           }}
           onPointerMove={(event) => {
             if (anchor.current === null) return;
@@ -433,7 +523,6 @@ export function AutomationPanel() {
             if (grabbed.current === undefined) {
               traced.current.set(tracedTick(xToTick(x, drawn)), yToValue(y, drawn));
             }
-            redraw((n) => n + 1);
           }}
           onPointerUp={(event) => {
             const held = anchor.current;

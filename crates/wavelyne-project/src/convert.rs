@@ -261,7 +261,8 @@ pub fn midi_to_audio_replacing(
     // the audio where it was; an edit list that took it away first would be
     // planning against a project that no longer had it. ⚠ `Project::apply`
     // walks the edits in order, so the order here is the order it happens.
-    edits.extend(ops::remove_clips(&[clip_id]).1);
+    // ⛔ CRPA6: and no pattern row goes on playing the clip that left.
+    edits.extend(ops::remove_clips_from(project, &[clip_id]).1);
     // ⚠ **`AddClip` still**, because that is what a producer sees: audio
     // appeared. The undo menu naming it *"remove clip"* would describe the
     // smaller half of what the gesture did.

@@ -17,8 +17,8 @@
 //! # ⛔ Why the bank is small
 //!
 //! [`crate::meter::MAX_METER_CHANNELS`] is 1,024, and a ring per slot at
-//! [`RING_SLOTS`] samples would be **sixteen megabytes** allocated eagerly for a
-//! session with four tracks in it. ⚠ The meter bank can afford that because a
+//! [`RING_SLOTS`] samples would be **a quarter of a gigabyte**, mid and side,
+//! allocated eagerly for a session with four tracks in it. ⚠ The meter bank can afford that because a
 //! slot is two floats; a tap slot is four thousand. So the tap bank stops at
 //! [`MAX_RADAR_CHANNELS`] and a slot past the end is **dropped, and reported as
 //! dropped** — never silently ignored, because a track the radar cannot see must
@@ -37,9 +37,11 @@ use wavelyne_dsp::ring::SampleRing;
 /// ⛔ **How many tracks the radar can watch at once.**
 ///
 /// ⚠ **Thirty-two, and the number is a memory decision rather than a musical
-/// one.** 8,192 slots × 4 bytes × 32 rings is **1 MiB** for the whole bank. The
-/// alternative — one ring per meter slot — is 1,024 rings, or **32 MiB**, on a
-/// machine this project has already recorded as too small for two builds at once.
+/// one.** [`RING_SLOTS`] × 4 bytes × 32 rings, mid and side, is **8 MiB** for
+/// the whole bank since review item 14 sized the ring for 192 kHz. The
+/// alternative — one ring per meter slot — is 2,048 rings, or **256 MiB**, on
+/// a machine this project has already recorded as too small for two builds at
+/// once.
 ///
 /// ⚠ **Both figures were stated at half their real value until `/simplify`
 /// measured them.** [[ronin-declared-number-is-not-a-measurement]] applies to a
@@ -52,16 +54,42 @@ pub const MAX_RADAR_CHANNELS: usize = 32;
 
 /// ⛔ **How many samples each tap keeps.**
 ///
-/// ⚠ **Twice the analysis window**, so a reader that arrives mid-block still
-/// finds a whole window behind it. At 48 kHz this is ~171 ms of history, which
-/// bounds how slowly the worker may tick before it starts losing audio:
-/// `SampleRing` reports that as `skipped`, and the worker is expected to run far
-/// inside it.
-pub const RING_SLOTS: usize = 8_192;
+/// ⚠ **At least twice the analysis window**, so a reader that arrives
+/// mid-block still finds a whole window behind it. It bounds how slowly the
+/// worker may tick before it starts losing audio: `SampleRing` reports that as
+/// `skipped`, and the worker is expected to run far inside it.
+///
+/// ⛔⛔ **SIZED FOR THE FASTEST RATE THE PRODUCT OPENS, NOT FOR 48 kHz** —
+/// review item 14, 2026-09-25. ▶ It was 8 192: ~171 ms at 48 kHz, and the
+/// loudness worker drains every 100 ms — so at 88.2 kHz a single tick (8 820
+/// samples) was more than the ring held, every drain found audio already
+/// overwritten, and the Loudness panel called every figure *incomplete* for the
+/// whole session at 88.2, 96, 176.4 and 192 kHz. ⚠ 32 768 is ~171 ms at
+/// 192 kHz — the head-room 48 kHz had — and ~680 ms at 48.
+///
+/// ⚠ **The cost, measured rather than declared**: 32 768 × 4 bytes is 128 KiB a
+/// ring, and the bank is [`MAX_RADAR_CHANNELS`] mids plus as many sides — 64
+/// rings, **8 MiB**, allocated once at setup in [`Taps::new`] and never on the
+/// audio thread (which only stores into it).
+pub const RING_SLOTS: usize = 32_768;
 
 /// ⛔ **The tap bank — one ring per watched track.**
+///
+/// ⛔⛔ **MID AND SIDE, since IPA3.** ▶ The graph tapped lane 0 alone, so the
+/// radar never heard the right side of anything and the loudness meter fed the
+/// LEFT channel into both of BS.1770's. Now `rings` carries the MID,
+/// `(L + R) / 2` — what [`Self::read`], [`Self::read_since`] and
+/// [`Self::written`] have always answered, "the track, as one signal", so the
+/// radar reads both sides with no change of its own — and `sides` carries
+/// `(L − R) / 2`, from which a stereo reader rebuilds `L = M + S` and
+/// `R = M − S` exactly. See [`Self::read_side_since`].
+///
+/// ⚠ The side bank is written BEFORE the mid for every block, so a reader that
+/// can see a mid sample can always see the side sample that goes with it.
 pub struct Taps {
     rings: Vec<SampleRing>,
+    /// ⛔ `(L − R) / 2`, slot for slot with `rings`. See the type's note.
+    sides: Vec<SampleRing>,
     on: AtomicBool,
     /// ⛔ How many pushes were refused because their slot was past the bank.
     dropped: AtomicUsize,
@@ -79,11 +107,16 @@ impl Taps {
     #[must_use]
     pub fn new() -> Self {
         let mut rings = Vec::with_capacity(MAX_RADAR_CHANNELS);
+        let mut sides = Vec::with_capacity(MAX_RADAR_CHANNELS);
         for _ in 0..MAX_RADAR_CHANNELS {
             rings.push(SampleRing::new(RING_SLOTS));
+            // ⚠ The other half of the bank: the price of a loudness meter that measures
+            // both channels. Still one per watched track, never per meter slot.
+            sides.push(SampleRing::new(RING_SLOTS));
         }
         Self {
             rings,
+            sides,
             on: AtomicBool::new(false),
             dropped: AtomicUsize::new(0),
         }
@@ -105,6 +138,7 @@ impl Taps {
     pub const fn none() -> Self {
         Self {
             rings: Vec::new(),
+            sides: Vec::new(),
             on: AtomicBool::new(false),
             dropped: AtomicUsize::new(0),
         }
@@ -139,17 +173,68 @@ impl Taps {
     ///
     /// ⚠ Returns without touching the ring when the radar is off, which is the
     /// common case and must stay the cheap one.
+    ///
+    /// ⚠ A MONO block: it is the mid, and the side is silence — a centred
+    /// signal, `L = R`. The graph calls [`Self::push_stereo`].
     pub fn push(&self, slot: usize, block: &[f32]) {
         if !self.on.load(Ordering::Acquire) {
             return;
         }
-        match self.rings.get(slot) {
-            Some(ring) => ring.push(block),
+        match (self.rings.get(slot), self.sides.get(slot)) {
+            (Some(ring), Some(side)) => {
+                // ⚠ Side first — see the type's note.
+                for _ in 0..block.len() {
+                    side.push_one(0.0);
+                }
+                ring.push(block);
+            }
             // ⛔ Counted, not ignored. See the module header.
-            None => {
+            _ => {
                 self.dropped.fetch_add(1, Ordering::Relaxed);
             }
         }
+    }
+
+    /// ⛔⛔ **CALLED ON THE AUDIO THREAD with a strip's two lanes** — IPA3.
+    /// Allocates nothing, locks nothing: one relaxed load while the radar is
+    /// off, and a store per sample into a preallocated ring while it is on.
+    ///
+    /// ⚠ The two lanes become mid and side — see the type's note — sample by
+    /// sample into the rings themselves, so no temporary block is needed.
+    pub fn push_stereo(&self, slot: usize, left: &[f32], right: &[f32]) {
+        if !self.on.load(Ordering::Acquire) {
+            return;
+        }
+        match (self.rings.get(slot), self.sides.get(slot)) {
+            (Some(ring), Some(side)) => {
+                let frames = left.len().min(right.len());
+                // ⚠ Side first — see the type's note.
+                for (l, r) in left[..frames].iter().zip(&right[..frames]) {
+                    side.push_one((l - r) * 0.5);
+                }
+                for (l, r) in left[..frames].iter().zip(&right[..frames]) {
+                    ring.push_one((l + r) * 0.5);
+                }
+            }
+            // ⛔ Counted, not ignored. See the module header.
+            _ => {
+                self.dropped.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// ⛔ **The SIDE of one slot, drained losslessly** — the stereo half of
+    /// [`Self::read_since`], for the loudness meter. `L = mid + side`,
+    /// `R = mid − side`, sample for sample at the same cursor.
+    ///
+    /// Returns `None` for a slot past the end of the bank.
+    pub fn read_side_since(
+        &self,
+        slot: usize,
+        out: &mut [f32],
+        since: u64,
+    ) -> Option<wavelyne_dsp::ring::ReadResult> {
+        self.sides.get(slot).map(|ring| ring.read_since(out, since))
     }
 
     /// ⛔⛔ **Drains one slot losslessly** — the loudness meter's door.

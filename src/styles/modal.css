@@ -39,6 +39,21 @@
   -webkit-backdrop-filter: blur(6px) saturate(0.7);
 }
 
+/* ⛔⛔ **THE CRASH REPORT STOPS SHORT OF THE TITLEBAR** — CRB17.
+ *
+ * ▶ The window is borderless, so the titlebar's ✕ is the only way to close it.
+ * A report that covered it would leave a producer whose panel throws on every
+ * render with no way out but the task manager — the boundary keeps the bar
+ * mounted, and this keeps it reachable. ⚠ Two heights, because a detached
+ * panel's bar is the region header's height, not the application's. */
+.wavelyne-modal-scrim[data-below-titlebar='app'] {
+  top: var(--titlebar-height);
+}
+
+.wavelyne-modal-scrim[data-below-titlebar='panel'] {
+  top: calc(var(--ruler-height) * var(--ui-scale));
+}
+
 /* ⚠ **A viewer who has asked for less motion still gets the separation.**
  * `backdrop-filter` is not motion, but it is a heavy compositing effect on a
  * low-powered machine, and the scrim alone already says "this is modal". */

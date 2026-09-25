@@ -23,7 +23,7 @@ import { callBackend } from '../../lib/backend';
 import { mediaGap } from '../../lib/room/media';
 import { OPEN_DB } from '../../lib/room/gate';
 import { roomBudget } from '../../lib/room/voice';
-import { IS_APPLE } from '../../lib/shortcuts';
+import { IS_APPLE, isTyping } from '../../lib/shortcuts';
 import {
   gateIsOpen,
   holdTalk,
@@ -106,9 +106,16 @@ export function Voice({ peers }: { readonly peers: number }) {
   useEffect(() => {
     if (!pushToTalk || !on.voice) return;
     const down = (event: KeyboardEvent) => {
+      // ⛔⛔ **NOT WHILE SOMEBODY IS TYPING — a privacy rule, not a nicety.** ▶ The
+      // backtick is a character: typed into the chat box, a lyric line or a
+      // track name it opened the microphone to the whole room. `isTyping` is the
+      // same test every shortcut already passes through.
+      if (isTyping(event.target)) return;
       if (event.code === 'Backquote' && !event.repeat) void holdTalk(true);
     };
     const up = (event: KeyboardEvent) => {
+      // ⛔ **No typing guard on the way UP.** A key held outside a field and let
+      // go inside one must still close the microphone.
       if (event.code === 'Backquote') void holdTalk(false);
     };
     const gone = () => {
@@ -240,14 +247,24 @@ export function Voice({ peers }: { readonly peers: number }) {
       ) : null}
 
       {/* ⛔ The named cause, per slot. Three lines rather than one: a camera that
-          failed and a microphone that failed are two different things to fix. */}
-      {(['voice', 'camera', 'screen'] as const).map((slot) =>
-        problem[slot] === null ? null : (
+          failed and a microphone that failed are two different things to fix.
+          ⛔⛔ **And three SENTENCES, not one sentence three times.** Every slot
+          drew `room.voiceProblem`, so a camera another program held read "another
+          program is holding the MICROPHONE" — sending a producer to close the
+          wrong thing. */}
+      {(['voice', 'camera', 'screen'] as const).map((slot) => {
+        const cause = problem[slot];
+        if (cause === null) return null;
+        return (
           <p key={slot} className="wavelyne-voice-problem" data-testid={`room-${slot}-problem`}>
-            {t(`room.voiceProblem.${problem[slot]}`)}
+            {slot === 'voice'
+              ? t(`room.voiceProblem.${cause}`)
+              : slot === 'camera'
+                ? t(`room.cameraProblem.${cause}`)
+                : t(`room.screenProblem.${cause}`)}
           </p>
-        ),
-      )}
+        );
+      })}
 
       {/* ⛔⛔ Drawn only when it is BAD news. A green tick beside every session
           would train a producer to stop reading these lines, which costs exactly

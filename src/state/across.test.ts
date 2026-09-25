@@ -23,7 +23,11 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MeterSnapshot } from '../lib/meterBridge';
+import type { ChannelStrip } from '../bindings/ChannelStrip';
+import type { EditorView } from '../bindings/EditorView';
 import type { SeamState } from '../bindings/SeamState';
+import { resetEditorForTest, useEditor } from './editor';
+import { resetPluginsForTest, useRack } from './plugins';
 import { absorb, resetSeamForTest, seamSerial, useArrangement, useMixer, useProject } from './seam';
 import { awayFromMask, resetPanelsForTest, takePanelMask, usePanels } from './panels';
 import { DETACHABLE_IDS } from './preferences';
@@ -34,12 +38,15 @@ import { idleSignals } from '../test/snapshot';
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 /** What `attention` answers, per test. */
 let attention: unknown = { selected: null, clip: null };
+/** What a re-read of the seam answers, per test. */
+let reread: SeamState | undefined;
 
 vi.mock('../lib/backend', () => ({
   hasBackend: () => true,
   callBackend: vi.fn((name: string, args: Record<string, unknown> = {}) => {
     asked.push({ name, args });
     if (name === 'attention') return Promise.resolve(attention);
+    if (name === 'arrangement_state' || name === 'mixer_state') return Promise.resolve(reread);
     return Promise.resolve(undefined);
   }),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown> = {}) => {
@@ -75,16 +82,31 @@ async function settle(): Promise<void> {
   await Promise.resolve();
 }
 
+/** ⚠ An editor and a device panel open, as a producer would have them — IT1. */
+function openSomething(): void {
+  useEditor.setState({ view: { clip: 'clip-1' } as unknown as EditorView });
+  // ⚠ The rack is the selected track's, as it always is on screen.
+  useMixer.setState({ selected: 'track-1' });
+  useRack.setState({
+    panelFor: 'device-1',
+    view: { ...useRack.getState().view, track: 'track-1' },
+  });
+}
+
 describe('two windows agreeing', () => {
   beforeEach(() => {
     asked.length = 0;
     attention = { selected: null, clip: null };
+    reread = undefined;
     resetSeamForTest();
     resetPanelsForTest();
     resetMetersForTest();
     useProject.setState({ summary: undefined });
     useMixer.setState({ strips: [], selected: null, loaded: false, problem: undefined });
     useArrangement.setState({ view: undefined, problem: undefined });
+    resetEditorForTest();
+    resetPluginsForTest();
+    useRack.setState({ panel: undefined, panelFor: undefined });
   });
 
   it('⛔ an edit made in another window is noticed and re-read', async () => {
@@ -94,11 +116,31 @@ describe('two windows agreeing', () => {
     const { connectWindows } = await import('./windows');
     const stop = connectWindows(undefined);
     asked.length = 0;
+    reread = { ...seam(7), mixer: { strips: [{ id: 1, name: 'Kick' } as ChannelStrip] } };
 
     publishSnapshot(snapshot({ seam: 7 }));
     await settle();
     expect(asked.some((call) => call.name === 'arrangement_state')).toBe(true);
-    expect(asked.some((call) => call.name === 'mixer_state')).toBe(true);
+    // ⚠ **The rack arrives on that same answer.** `arrangement_state` and
+    // `mixer_state` are one `seam_state` in Rust, so the mixer is re-read
+    // without a second call — and it is the strips landing that says so.
+    expect(useMixer.getState().strips).toHaveLength(1);
+    stop();
+  });
+
+  it('⚠ and it is re-read ONCE per edit, not once per frame', async () => {
+    // ⚠ Rust bumps the counter before it builds the reply, so several snapshots
+    // can see this window behind before the first re-read lands. Each used to
+    // start another full re-read — four calls a frame, in every window.
+    const { connectWindows } = await import('./windows');
+    const stop = connectWindows(undefined);
+    asked.length = 0;
+
+    publishSnapshot(snapshot({ seam: 7 }));
+    publishSnapshot(snapshot({ seam: 7 }));
+    publishSnapshot(snapshot({ seam: 7 }));
+    await settle();
+    expect(asked.filter((call) => call.name === 'arrangement_state')).toHaveLength(1);
     stop();
   });
 
@@ -254,6 +296,84 @@ describe('two windows agreeing', () => {
     await openEditorFor({ id: 'clip-3', content: 'midi' }, false);
     await settle();
     expect(asked.every((call) => call.name !== 'set_attention')).toBe(true);
+  });
+
+  it('⛔ a peer’s edit re-reads the open editor and the open device panel — IT1', async () => {
+    // ▶ CRA1/CRA9: the roll, the audio editor and a device's panel were read
+    // when opened and after their OWN gestures, and after nothing else — so an
+    // undo, a redo or a peer's edit left them drawing the project as it was.
+    const { connectWindows } = await import('./windows');
+    const stop = connectWindows(undefined);
+    openSomething();
+    asked.length = 0;
+
+    absorb(seam(8), false);
+    await settle();
+
+    expect(asked.map((call) => call.name)).toContain('editor_view');
+    expect(asked.map((call) => call.name)).toContain('device_panel');
+    stop();
+  });
+
+  it('⚠ a gesture of this window’s own — a fader — re-reads neither', async () => {
+    // ⚠ The knob path already carries its own panel, and a device panel read
+    // per fader move is the freeze the owner reported on 2026-09-06.
+    const { connectWindows } = await import('./windows');
+    const stop = connectWindows(undefined);
+    openSomething();
+    asked.length = 0;
+
+    absorb(seam(9));
+    await settle();
+
+    expect(asked.map((call) => call.name)).not.toContain('editor_view');
+    expect(asked.map((call) => call.name)).not.toContain('device_panel');
+    stop();
+  });
+
+  it('⛔ an edit made in another window re-reads them too', async () => {
+    const { connectWindows } = await import('./windows');
+    const stop = connectWindows(undefined);
+    openSomething();
+    asked.length = 0;
+
+    publishSnapshot(snapshot({ seam: 7 }));
+    await settle();
+
+    expect(asked.map((call) => call.name)).toContain('editor_view');
+    expect(asked.map((call) => call.name)).toContain('device_panel');
+    stop();
+  });
+
+  it('⛔ an undo re-reads them', async () => {
+    const { connectWindows } = await import('./windows');
+    const { undo } = await import('./project');
+    const stop = connectWindows(undefined);
+    openSomething();
+    const { callBackendResult } = await import('../lib/backend');
+    vi.mocked(callBackendResult).mockImplementationOnce((name: string) => {
+      asked.push({ name, args: {} });
+      return Promise.resolve({ value: seam(11) });
+    });
+    asked.length = 0;
+
+    await undo();
+    await settle();
+
+    expect(asked.map((call) => call.name)).toContain('editor_view');
+    stop();
+  });
+
+  it('⚠ a window that disconnected stops following', async () => {
+    const { connectWindows } = await import('./windows');
+    connectWindows(undefined)();
+    openSomething();
+    asked.length = 0;
+
+    absorb(seam(12), false);
+    await settle();
+
+    expect(asked.map((call) => call.name)).not.toContain('editor_view');
   });
 
   it('⚠ what crosses is what the routing rule needs, not just an id', async () => {

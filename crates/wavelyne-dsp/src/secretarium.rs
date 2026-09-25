@@ -182,12 +182,14 @@ fn pitched(instrument: wavelyne_factory::Instrument) -> bool {
 
 /// ⛔⛔ **BUILT ONCE.**
 ///
-/// ⚠ `all()` allocates a `String` id for each of 248 instruments. `find` used to
-/// call a fresh walk, and `registry::build` calls `find` for **every device it
-/// constructs** — so building the roster was 197 × 197 allocations, and a gate
-/// that renders all of them spent most of its time rebuilding this list rather
-/// than making sound. It is a property of the binary; it cannot change while the
-/// process runs.
+/// ⚠ Building the list allocates a `String` id for each of the **1,648**
+/// instruments — the 248 on the Factory shelf and the expansions' 1,400. `find`
+/// used to call a fresh walk, and `registry::build` calls `find` for **every
+/// device it constructs** — so a gate that built every instrument once rebuilt
+/// the whole list once per instrument (197 × 197 allocations when this was
+/// written; 1,648 × 1,648 at today's count), and spent most of its time doing
+/// that rather than making sound. It is a property of the binary; it cannot
+/// change while the process runs.
 static CATALOGUE: std::sync::LazyLock<Vec<Instrument>> = std::sync::LazyLock::new(build_catalogue);
 
 /// ⛔ **Every instrument the factory library has**, in its own order.

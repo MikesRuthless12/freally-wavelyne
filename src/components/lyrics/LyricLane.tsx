@@ -84,6 +84,19 @@ export function LyricLane() {
   /** Whether *Remove these lyrics* has been asked once. See the button. */
   const [confirming, setConfirming] = useState(false);
 
+  // ⛔⛔ **A DIFFERENT TRACK IS A DIFFERENT SHEET, AND BOTH STATES ARE ABOUT ONE.**
+  // ▶ `confirming` and `editing` outlived a track change: arm *Remove* on vocal
+  // A, select vocal B, press once — and B's sheet, with takes cut against it,
+  // was gone. ⚠ Reset during render, keyed on the track the SHOWN sheet belongs
+  // to, so no frame ever draws B's controls with A's arming.
+  const shownTrack = view?.track ?? null;
+  const [armedFor, setArmedFor] = useState(shownTrack);
+  if (armedFor !== shownTrack) {
+    setArmedFor(shownTrack);
+    setEditing(null);
+    setConfirming(false);
+  }
+
   // ⛔ **The highlight comes from `highlight.ts`, which the prompter also
   // reads** — TASK-119. It was a subscription of this lane's own until the
   // floating and detached modes arrived; two copies of the tick arithmetic would
@@ -160,7 +173,11 @@ export function LyricLane() {
               type="button"
               className="wavelyne-lyric-block"
               aria-current={index === line}
-              style={{ insetInlineStart: `${left}px`, width: `${width}px` }}
+              // ⛔ CRB9: **physical `left`, never `inset-inline-start`.** `tickToX`
+              // measures from the left edge — time runs left to right in every
+              // language — and the logical property is the RIGHT edge in Arabic,
+              // which mirrored every block away from its tick.
+              style={{ left: `${left}px`, width: `${width}px` }}
               title={entry.text}
               aria-label={entry.text}
               data-testid={index === line ? 'lyric-block-current' : `lyric-block-${index}`}
@@ -231,6 +248,11 @@ export function LyricLane() {
                   aria-label={t('lyrics.lineText')}
                   data-testid="lyric-line-text"
                   onBlur={(event) => {
+                    // ⛔⛔ CRB4: **nothing changed, nothing sent.** Rust's
+                    // `SetLine` clears the line's syllables, so tabbing past an
+                    // untouched line wiped its timing — and added an undo step
+                    // and a room message for an edit nobody made.
+                    if (event.target.value === drawn[editing]?.text) return;
                     void editLyrics(view.track, {
                       kind: 'setLine',
                       line: editing,

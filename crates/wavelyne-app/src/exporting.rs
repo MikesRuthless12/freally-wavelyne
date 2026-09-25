@@ -49,6 +49,19 @@ pub struct FormatRow {
     pub available: bool,
     /// ⚠ Whether bit depth means anything to it — see [`Options::depths`].
     pub lossless: bool,
+    /// ⛔ **The highest rate it can hold**, or `None` — `Format::max_rate`.
+    ///
+    /// ▶ Review item 7, 2026-09-25: MP3 stops at 48 kHz, and an MP3 export at
+    /// 96 rendered the whole song and then failed at the encoder. It renders
+    /// at this rate now ([`ExportSettings::render_rate`]), and the picker says
+    /// so beside the rate rather than letting the file's header say it after.
+    pub max_rate: Option<u32>,
+    /// ⛔ **The depths at which dither does anything** — `Format::dithers_at`.
+    ///
+    /// ⚠ The picker's switch asks this rather than a rule of its own: FLAC
+    /// asked for float is written at 24 bits, so dither applies there, and a
+    /// copy of "not at 32" on the page disabled it (review item 16).
+    pub dither_depths: Vec<u16>,
 }
 
 /// ⛔ **Everything the export picker draws**, from the one place each list
@@ -76,6 +89,12 @@ pub fn options() -> Options {
                 token: format.token().to_owned(),
                 available: format.available(),
                 lossless: format.lossless(),
+                max_rate: format.max_rate(),
+                dither_depths: Depth::ALL
+                    .iter()
+                    .filter(|depth| format.dithers_at(**depth))
+                    .map(|depth| depth.bits())
+                    .collect(),
             })
             .collect(),
         // ⛔ **THE ONE PLACE.** See the module note.
@@ -249,21 +268,69 @@ impl ExportSettings {
             .unwrap_or(Format::Wav)
     }
 
+    /// ⛔⛔ **THE RATE AN EXPORT RENDERS AT** — IA6.
+    ///
+    /// ▶ `sample_rate` had no production reader: Settings ▸ Export offered 44.1
+    /// to 192 kHz and every file came out at the interface's rate. ⚠ One of
+    /// `PREFERRED_RATES` or 48 kHz — the rule [`Self::sanitised`] applies, asked
+    /// here too so an unsanitised value can never reach the renderer as a
+    /// division by zero.
+    ///
+    /// ⛔⛔ **AND NEVER ABOVE WHAT THE FORMAT CAN HOLD** — review item 7,
+    /// 2026-09-25. ▶ MPEG-1 Layer III stops at 48 kHz: an MP3 export at 96
+    /// rendered the whole song at 96 and then the encoder refused it, every
+    /// time, after the wait. ⚠ Rendered AT the format's ceiling rather than
+    /// resampled down to it — the render already runs at any rate, so this is
+    /// the same song through the same devices with no second resampler. The
+    /// picker says so beside the rate (`FormatRow::max_rate`).
+    #[must_use]
+    pub fn render_rate(&self) -> u32 {
+        let chosen = if wavelyne_audio::device::PREFERRED_RATES.contains(&self.sample_rate) {
+            self.sample_rate
+        } else {
+            48_000
+        };
+        self.chosen_format()
+            .max_rate()
+            .map_or(chosen, |max| chosen.min(max))
+    }
+
+    /// The chosen depth, or `None` for a bit count no encoder writes —
+    /// [`Self::sanitised`] replaces one of those with 24.
+    #[must_use]
+    pub fn chosen_depth(&self) -> Option<Depth> {
+        Depth::ALL.iter().copied().find(|d| d.bits() == self.depth)
+    }
+
     /// ⛔ **Whether dither would do anything at the chosen depth and format.**
     ///
     /// ⚠ Answered here so the interface and the encoder cannot disagree: the
-    /// checkbox is disabled by the same question the encoder asks.
+    /// checkbox is disabled by the same question the encoder asks —
+    /// `Format::dithers_at`, which `FormatRow::dither_depths` carries.
+    ///
+    /// ⛔ **Of the depth WRITTEN** — review item 16, 2026-09-25. ▶ This asked
+    /// the picker's label, so a FLAC asked for as 32-bit float — which FLAC
+    /// writes at 24, throwing bits away — was refused dither, and the dither
+    /// the encoder applies there was unreachable from the product. ⚠ A lossy
+    /// format never takes one: it re-quantises to its own representation.
     #[must_use]
     pub fn dither_applies(&self) -> bool {
-        if !self.chosen_format().lossless() {
-            // ⚠ A lossy format re-quantises to its own representation; a dither
-            // aimed at a bit depth it does not have is noise for nothing.
-            return false;
-        }
-        Depth::ALL
-            .iter()
-            .find(|d| d.bits() == self.depth)
-            .is_some_and(|d| d.takes_dither())
+        self.chosen_depth()
+            .is_some_and(|depth| self.chosen_format().dithers_at(depth))
+    }
+
+    /// ⛔⛔ **WHETHER THIS EXPORT IS DITHERED** — the switch AND whether it
+    /// does anything. What the encoder is told.
+    ///
+    /// ▶ `companion::write_stem` passed [`Self::dither_applies`] — *"would
+    /// dither do anything here"*, the question that greys the switch — and
+    /// never asked the switch itself. So every 16- and 24-bit export was
+    /// dithered whether the producer ticked it or not, and it defaults to OFF.
+    /// ⚠ Found 2026-09-25 when dither was seeded per file (review item 16) and
+    /// a mix and a stem of the same audio stopped matching byte for byte.
+    #[must_use]
+    pub fn dithers(&self) -> bool {
+        self.dither && self.dither_applies()
     }
 
     /// ⛔⛔ **THE GAIN THAT BRINGS A RENDER TO THE TARGET PEAK** — `normalise`.
@@ -448,6 +515,29 @@ mod tests {
         }
     }
 
+    /// ⛔ **The picker's two rules are the encoder's, carried rather than
+    /// copied** — the ceiling a format has, and the depths dither means
+    /// anything at.
+    #[test]
+    fn every_row_carries_its_formats_own_limits() {
+        for row in options().formats {
+            assert_eq!(row.max_rate, row.format.max_rate(), "{}", row.token);
+            let dithers: Vec<u16> = Depth::ALL
+                .iter()
+                .filter(|depth| row.format.dithers_at(**depth))
+                .map(|depth| depth.bits())
+                .collect();
+            assert_eq!(row.dither_depths, dithers, "{}", row.token);
+        }
+        let mp3 = options()
+            .formats
+            .into_iter()
+            .find(|row| row.format == Format::Mp3)
+            .expect("MP3 is offered");
+        assert_eq!(mp3.max_rate, Some(48_000));
+        assert!(mp3.dither_depths.is_empty());
+    }
+
     #[test]
     fn the_depths_are_the_encoders_own_list() {
         assert_eq!(options().depths, vec![16, 24, 32]);
@@ -570,6 +660,84 @@ mod tests {
             !at(32),
             "dither was offered for a float export, which throws no bits away"
         );
+    }
+
+    /// ⛔⛔ **Review item 16 — FLAC ASKED FOR AS FLOAT IS WRITTEN AT 24 BITS,
+    /// SO DITHER APPLIES.** The question is the depth WRITTEN, which is the
+    /// rule the encoder already follows; asked of the picker's label, the
+    /// encoder's dither for that case was unreachable from the product.
+    #[test]
+    fn dither_applies_to_a_flac_asked_for_as_float() {
+        let flac = ExportSettings {
+            format: "flac".to_owned(),
+            depth: 32,
+            ..ExportSettings::default()
+        };
+        assert!(
+            flac.dither_applies(),
+            "⛔ a float-asked FLAC is written at 24 bits and was refused dither"
+        );
+        // ⚠ And a float WAV still is not: it keeps every bit.
+        let wav = ExportSettings {
+            format: "wav".to_owned(),
+            depth: 32,
+            ..ExportSettings::default()
+        };
+        assert!(!wav.dither_applies());
+    }
+
+    /// ⛔⛔ **The switch OFF never dithers**, and ON dithers only where dither
+    /// does anything — see `ExportSettings::dithers`.
+    #[test]
+    fn the_switch_off_never_dithers() {
+        let at = |format: &str, depth: u16, dither: bool| {
+            ExportSettings {
+                format: format.to_owned(),
+                depth,
+                dither,
+                ..ExportSettings::default()
+            }
+            .dithers()
+        };
+        assert!(!at("wav", 24, false), "⛔ the default — OFF — dithered");
+        assert!(!at("wav", 16, false), "⛔ OFF dithered at 16 bits");
+        assert!(at("wav", 16, true));
+        assert!(at("flac", 32, true), "FLAC writes float at 24");
+        assert!(!at("wav", 32, true), "a float WAV keeps every bit");
+        assert!(!at("mp3", 16, true), "a lossy format never");
+    }
+
+    /// ⛔⛔ **Review item 7 — AN MP3 RENDERS AT 48 kHz AT MOST.** MPEG-1 Layer
+    /// III stops there and the encoder refuses above it, so a 96 kHz MP3
+    /// rendered the whole song and then failed.
+    #[test]
+    fn an_mp3_renders_at_48_khz_at_most() {
+        for (rate, expected) in [
+            (44_100, 44_100),
+            (48_000, 48_000),
+            (88_200, 48_000),
+            (96_000, 48_000),
+            (176_400, 48_000),
+            (192_000, 48_000),
+        ] {
+            let mp3 = ExportSettings {
+                format: "mp3".to_owned(),
+                sample_rate: rate,
+                ..ExportSettings::default()
+            };
+            assert_eq!(
+                mp3.render_rate(),
+                expected,
+                "⛔ an MP3 asked for at {rate} Hz renders at {}",
+                mp3.render_rate()
+            );
+        }
+        // ⚠ And nothing else is touched: a WAV at 192 kHz is a WAV at 192 kHz.
+        let wav = ExportSettings {
+            sample_rate: 192_000,
+            ..ExportSettings::default()
+        };
+        assert_eq!(wav.render_rate(), 192_000);
     }
 
     #[test]

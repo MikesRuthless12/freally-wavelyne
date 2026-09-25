@@ -28,8 +28,10 @@ import {
   usePreviewPolling,
 } from '../../state/preview';
 
+import { formatSeconds } from '../../lib/bars';
+
 import { PreviewStrip } from './PreviewStrip';
-import { formatSeconds, outlineOf } from './waveform';
+import { outlineOf } from './waveform';
 
 export function PreviewPlayer() {
   const { t } = useTranslation();

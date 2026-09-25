@@ -946,7 +946,13 @@ fn note_track(track: &OutTrack) -> Vec<u8> {
     // ⚠ Note-offs before note-ons at the same tick, so a repeated pitch is
     // released before it is struck again — otherwise the second strike is
     // silenced by the first note's off.
-    edges.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)));
+    //
+    // ⛔⛔ CRAPP6 — **ASCENDING by status, and the comment above was always the
+    // intent.** `0x80 < 0x90`, so the off sorts first; the old `b.1.cmp(&a.1)`
+    // was DESCENDING and wrote every on first. Our own reader pairs a second on
+    // as a new note, so the round-trip test passed — and every other DAW, which
+    // pairs an off with the latest on, silenced each repeated note at birth.
+    edges.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
 
     let mut last = 0_u64;
     for (tick, status, pitch, velocity) in edges {
@@ -1082,11 +1088,33 @@ mod writer_tests {
                 ],
             }],
         };
-        let read_back = read(&write(&repeated)).expect("readable");
+        let bytes = write(&repeated);
+        let read_back = read(&bytes).expect("readable");
         assert_eq!(
             read_back.notes.len(),
             2,
             "a repeated pitch collapsed to one note"
+        );
+
+        // ⛔⛔ **CRAPP6 — AND IN THE FILE, NOT JUST THROUGH OUR OWN READER.** The
+        // count above passes whatever the order, because `read` pairs a second
+        // on as a new note. Another DAW pairs the OFF with the most recent on,
+        // so an on-before-off at tick 480 is a second note killed at birth.
+        let off = [0x80, 42, 0];
+        let on = [0x90, 42, 100];
+        let at = |needle: [u8; 3], nth: usize| {
+            bytes
+                .windows(3)
+                .enumerate()
+                .filter(|(_, window)| *window == needle)
+                .nth(nth)
+                .map(|(at, _)| at)
+                .expect("the event is in the file")
+        };
+        assert!(
+            at(off, 0) < at(on, 1),
+            "⛔ the second strike was written before the first note's release — \
+             another DAW silences it the instant it starts"
         );
     }
 

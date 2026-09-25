@@ -26,6 +26,7 @@ use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 /// The folder name, identical on all three operating systems.
 ///
@@ -114,6 +115,68 @@ pub fn write_document(name: &str, contents: &str) -> io::Result<()> {
     write_atomic(&dir.join(name), contents)
 }
 
+/// ⛔⛔ **ONE LOCK FOR EVERY READ-MODIFY-WRITE OF A DOCUMENT IN THIS PROCESS** —
+/// CRS4/CRB3, RC review of 2026-09-24.
+///
+/// ▶ `preferences.json` has four writers in this process: the page (once per
+/// window — a detached panel is its own webview), the window's geometry on
+/// close, and the splash's flag. Each read the file, changed its keys and wrote
+/// the whole thing back, with nothing between the read and the write — so two
+/// that overlapped each wrote the file as it was BEFORE the other, and one of
+/// them lost: a theme chosen in one window put back by a splitter dragged in
+/// another.
+///
+/// ⚠ **One lock for every document**, not one per file: they are small, they
+/// are written on a person's timescale, and a map of locks keyed by name is a
+/// second thing to get wrong for no measurable gain.
+static DOCUMENTS: Mutex<()> = Mutex::new(());
+
+/// ⛔⛔ **READ, CHANGE AND WRITE A DOCUMENT AS ONE STEP** — the only way a
+/// document shared by more than one writer may be written.
+///
+/// `change` is handed the document as it is on disk now (or `None`) and
+/// answers the whole new text, or `None` to leave the file alone. ⚠ It runs
+/// under the lock, so it must be quick and must not write documents itself.
+///
+/// Answers whether anything was written.
+///
+/// # Errors
+/// Any filesystem failure writing the result — see [`write_document`].
+pub fn update_document(
+    name: &str,
+    change: impl FnOnce(Option<&str>) -> Option<String>,
+) -> io::Result<bool> {
+    let dir = data_dir().ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::NotFound,
+            "this machine has no application data directory",
+        )
+    })?;
+    update_document_in(&dir, name, change)
+}
+
+/// [`update_document`] in a given folder — the whole of it, so a test can
+/// drive it without this machine's data directory.
+fn update_document_in(
+    dir: &Path,
+    name: &str,
+    change: impl FnOnce(Option<&str>) -> Option<String>,
+) -> io::Result<bool> {
+    // ⚠ A poisoned lock means a writer panicked mid-change; the file itself is
+    // whole (the write is atomic), so carrying on is safe.
+    let _held = DOCUMENTS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let path = dir.join(name);
+    let before = fs::read_to_string(&path).ok();
+    let Some(after) = change(before.as_deref()) else {
+        return Ok(false);
+    };
+    fs::create_dir_all(dir)?;
+    write_atomic(&path, &after)?;
+    Ok(true)
+}
+
 /// ⛔⛔ **DELEGATED. THERE IS ONE ATOMIC WRITER AND THIS IS NOT IT.**
 ///
 /// ▶ This file used to carry its own `write_atomic`, and it was weaker than
@@ -179,6 +242,54 @@ mod tests {
         env::set_var(key, "x");
         assert_eq!(non_empty_var(key), Some(OsString::from("x")));
         env::remove_var(key);
+    }
+
+    /// ⛔⛔ **CRS4/CRB3 — TWO WRITERS OF DIFFERENT KEYS BOTH SURVIVE.**
+    ///
+    /// ▶ Every writer of `preferences.json` read the file, set its keys and
+    /// wrote the whole thing back, so two that overlapped each wrote the file as
+    /// it stood BEFORE the other — and the loser's setting silently reverted.
+    /// ⚠ Many writers at once, so an unlocked read-modify-write loses keys on
+    /// any ordinary run rather than once in a thousand.
+    #[test]
+    fn concurrent_writers_of_different_keys_both_survive() {
+        let dir = env::temp_dir().join("wavelyne-store-concurrent-test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("temp directory");
+        let writers: Vec<std::thread::JoinHandle<()>> = (0..16)
+            .map(|writer| {
+                let dir = dir.clone();
+                std::thread::spawn(move || {
+                    for round in 0..8 {
+                        let key = format!("writer{writer}");
+                        update_document_in(&dir, "shared.json", |before| {
+                            // ⚠ A pause between the read and the write, as a
+                            // real writer's parse and merge take.
+                            std::thread::sleep(std::time::Duration::from_micros(200));
+                            crate::prefs::merge_patch(
+                                &serde_json::json!({ key: round }).to_string(),
+                                before,
+                            )
+                        })
+                        .expect("the write goes through");
+                    }
+                })
+            })
+            .collect();
+        for writer in writers {
+            writer.join().expect("a writer finished");
+        }
+        let stored: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(dir.join("shared.json")).expect("read"))
+                .expect("json");
+        for writer in 0..16 {
+            assert_eq!(
+                stored.get(format!("writer{writer}")),
+                Some(&serde_json::json!(7)),
+                "⛔⛔ writer {writer}'s key was lost to a writer that overlapped it"
+            );
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

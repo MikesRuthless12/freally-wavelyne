@@ -2,25 +2,32 @@
 /**
  * ⛔⛔ **WRITES `latest.json`, OR FAILS THE RELEASE — TASK-129, § F-32.**
  *
- * ▶ Two modes, and they answer two different questions:
+ * ▶ Three modes, and they answer three different questions:
  *
- *   `--build`  given a directory of release artifacts, write the manifest.
- *   `--verify` given a manifest and a list of published asset names, say
- *              whether a running Wavelyne could actually use it.
+ *   `--extract-notes` the CHANGELOG.md section for exactly this version.
+ *   `--build`         given a directory of release artifacts, write the manifest.
+ *   `--verify`        given a manifest and a list of published asset names, say
+ *                     whether a running Wavelyne could actually use it.
  *
- * ⛔ **Neither ever warns.** § F-32: a missing `.sig` or a missing `latest.json`
- * makes the updater do **nothing at all**, which a producer reads as "there is
- * no update" — so every problem here exits non-zero and the release stops.
+ * ⛔ **None of them ever warns.** § F-32: a missing `.sig` or a missing
+ * `latest.json` makes the updater do **nothing at all**, which a producer reads
+ * as "there is no update" — so every problem here exits non-zero and the
+ * release stops. ⚠ That now includes EMPTY NOTES, which used to be a warning
+ * that let a manifest ship with nothing for a producer to read.
  *
  * ## Usage
  *
  * ```
+ * node scripts/build-updater-manifest.mjs --extract-notes \
+ *   --changelog CHANGELOG.md --version 1.0.0-rc --out notes.md
+ *
  * node scripts/build-updater-manifest.mjs --build \
- *   --dir dist/release --version 1.0.0b --tag v1.0.0b \
- *   --notes-file NOTES.md --out latest.json \n *   --platforms windows-x86_64
+ *   --dir dist/release --version 1.0.0-rc --tag v1.0.0RC \
+ *   --notes-file notes.md --out latest.json \
+ *   --platforms windows-x86_64
  *
  * node scripts/build-updater-manifest.mjs --verify \
- *   --manifest latest.json --assets assets.txt
+ *   --manifest latest.json --assets assets.txt --platforms-from-manifest
  * ```
  *
  * ⚠ The decisions live in `scripts/lib/updater-manifest.mjs` and are unit
@@ -31,7 +38,13 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { REQUIRED_PLATFORMS, buildManifest, verifyManifest } from './lib/updater-manifest.mjs';
+import {
+  REQUIRED_PLATFORMS,
+  buildManifest,
+  declaredPlatforms,
+  releaseNotes,
+  verifyManifest,
+} from './lib/updater-manifest.mjs';
 import { walk } from './lib/files.mjs';
 
 /** The repository the release lives on. ⚠ One place, and the app agrees with it. */
@@ -96,14 +109,16 @@ function build() {
     }
   }
   if (notes.trim() === '') {
-    // ⛔ Not fatal, and said out loud. § F-32 requires the producer to see a
-    // changelog before agreeing to an install; an empty one is a real state the
-    // panel renders ("This release came with no notes.") but it is almost
-    // always somebody forgetting, so it must not pass in silence.
-    process.stderr.write(
-      '⚠ this release has NO NOTES. Producers are shown the changelog before they agree to ' +
-        'install — an empty one is legal and is nearly always a mistake.\n',
-    );
+    // ⛔⛔ **FATAL, AND IT USED TO BE A WARNING.** § F-32 requires the producer
+    // to see a changelog before agreeing to an install. The panel can render
+    // "This release came with no notes." — but a release pipeline that lets
+    // that happen is one where `release.yml`'s extraction matched nothing and
+    // a `⚠` scrolled past in a green run. Review, 2026-09-24 (CRH16).
+    fail([
+      '⛔⛔ this release has NO NOTES. Producers are shown the changelog before they agree to ' +
+        'install, and an empty one is somebody forgetting. Give CHANGELOG.md a ' +
+        `"## [${version}]" section and extract it with --extract-notes.`,
+    ]);
   }
 
   // ⛔⛔ **WHICH PLATFORMS THIS RELEASE COVERS, STATED BY A HUMAN.**
@@ -111,7 +126,7 @@ function build() {
   // ▶ It defaults to all four, so nothing that was already correct changes.
   // ⛔ It exists because the release stopped being built on three runners:
   // the owner signs locally on Windows and uploads a draft, so `.app.tar.gz`
-  // and `.AppImage.tar.gz` cannot exist and the manifest step exited 1 on
+  // and `.AppImage` cannot exist and the manifest step exited 1 on
   // **every run** — the draft could never be finished at all.
   //
   // ⚠ **A flag, not a scan of the folder.** `REQUIRED_PLATFORMS` records why:
@@ -216,8 +231,20 @@ function verify() {
   // A release that covers one platform has to be verified against the one it
   // covers, or every narrow release fails for the three it never claimed.
   const expectList = argument('platforms');
-  const expected =
-    expectList === undefined
+  const fromManifest = process.argv.includes('--platforms-from-manifest');
+  if (fromManifest && expectList !== undefined) {
+    fail(['⛔ pass --platforms OR --platforms-from-manifest, not both — which one decides?']);
+  }
+  // ⛔⛔ **`--platforms-from-manifest` IS WHAT `verify-downloads.yml` USES.**
+  // ▶ It passed nothing, so every Windows-only release was verified against all
+  // four platforms and went red for the three it never claimed (CRH3). The
+  // release's own `--platforms` was a dispatch input to a workflow that has
+  // since finished; what is still on the page is the manifest. So its own keys
+  // are verified in full, and `declaredPlatforms` keeps Windows as a floor that
+  // no manifest can narrow itself out of.
+  const expected = fromManifest
+    ? declaredPlatforms(manifest)
+    : expectList === undefined
       ? undefined
       : expectList
           .split(',')
@@ -230,7 +257,39 @@ function verify() {
   const described = Object.keys(manifest.platforms ?? {});
   process.stdout.write(
     `latest.json: sound — version ${manifest.version}, ${described.length} platform(s) ` +
-      `(${described.join(', ')})${published.length > 0 ? `, checked against ${published.length} published assets` : ''}\n`,
+      `(${described.join(', ')}), verified against ${(expected ?? REQUIRED_PLATFORMS).join(', ')}` +
+      `${published.length > 0 ? `, checked against ${published.length} published assets` : ''}\n`,
+  );
+}
+
+/**
+ * ⛔⛔ **THE NOTES, CUT OUT OF CHANGELOG.md BY THE TESTED FUNCTION.**
+ *
+ * ▶ This was an `awk` one-liner inside `release.yml`, where it matched the
+ * version as a prefix with dots as wildcards and warned — rather than failed —
+ * when it matched nothing. ⚠ It lives here so `releaseNotes` is the only
+ * implementation, and it is unit tested.
+ */
+function extractNotes() {
+  const changelogPath = argument('changelog', 'CHANGELOG.md');
+  const version = argument('version');
+  const out = argument('out');
+  if (version === undefined) fail(['⛔ --version is required']);
+  if (out === undefined) fail(['⛔ --out is required: where the notes are written']);
+
+  let changelog;
+  try {
+    changelog = readFileSync(changelogPath, 'utf8');
+  } catch (error) {
+    fail([`⛔ cannot read ${changelogPath}: ${error.message}`]);
+  }
+
+  const { notes, problems } = releaseNotes(changelog, version);
+  if (problems.length > 0) fail(problems);
+
+  writeFileSync(out, `${notes}\n`, 'utf8');
+  process.stdout.write(
+    `notes: ${out} — the "## [${version}]" section, ${notes.split('\n').length} line(s)\n`,
   );
 }
 
@@ -238,6 +297,8 @@ if (process.argv.includes('--verify')) {
   verify();
 } else if (process.argv.includes('--build')) {
   build();
+} else if (process.argv.includes('--extract-notes')) {
+  extractNotes();
 } else {
-  fail(['⛔ pass --build or --verify. See the header of this file.']);
+  fail(['⛔ pass --extract-notes, --build or --verify. See the header of this file.']);
 }

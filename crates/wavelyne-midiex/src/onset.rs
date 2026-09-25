@@ -93,33 +93,80 @@ pub struct Onset {
     pub strength: f64,
 }
 
-/// One frame's worth of magnitude spectrum, from a real signal.
+/// ⛔ **The window and the transform's rotations, computed once per [`detect`].**
 ///
-/// ⚠ **A naive DFT of a Hann-windowed frame**, not an FFT — and that is a
-/// deliberate trade. This runs once per conversion, off the audio thread, over a
-/// clip a producer chose; a hand-written FFT is two hundred lines of index
-/// arithmetic to save time nobody is waiting on. ⛔ **The audio thread has
-/// `wavelyne_dsp::fft`**; this is not the audio thread.
-fn spectrum(samples: &[f32], at: usize, into: &mut [f64]) {
-    let bins = into.len();
-    for (bin, slot) in into.iter_mut().enumerate() {
-        let mut real = 0.0_f64;
-        let mut imaginary = 0.0_f64;
-        for index in 0..WINDOW {
-            let sample = samples.get(at + index).copied().unwrap_or(0.0);
-            // ⚠ **Hann**, so a note that does not start on a window boundary does
-            // not smear its energy across every bin — which is what makes flux
-            // usable at all.
-            #[allow(clippy::cast_precision_loss)]
-            let window = 0.5 - 0.5 * (std::f64::consts::TAU * index as f64 / WINDOW as f64).cos();
-            #[allow(clippy::cast_precision_loss)]
-            let angle = std::f64::consts::TAU * (bin * index) as f64 / WINDOW as f64;
-            let value = f64::from(sample) * window;
-            real += value * angle.cos();
-            imaginary -= value * angle.sin();
+/// ▶ **The same numbers [`Analysis::spectrum`] used to compute inline** — a
+/// Hann value per sample and a `cos`/`sin` pair per sample per bin, for every
+/// frame. On a ten-second clip that was about a billion trigonometric calls
+/// for half a million distinct answers.
+///
+/// ⛔ **Bit-identical, not approximately so.** Each entry is the same expression
+/// over the same integers, evaluated once instead of once per frame — and the
+/// rotations are indexed by the whole product `bin · index`, never reduced
+/// modulo the window: reducing it would hand `cos` a different argument and
+/// change the last bits of every spectrum.
+struct Analysis {
+    /// The Hann window, one value per sample of it.
+    hann: Vec<f64>,
+    /// `(cos, sin)` of `TAU · step / WINDOW`, for every `step = bin · index`
+    /// the half-spectrum reaches. ⚠ About eight megabytes at the default
+    /// window, allocated once per clip, off the audio thread.
+    rotations: Vec<(f64, f64)>,
+    /// One frame of samples, already windowed — the same product for every
+    /// bin, so it is taken once per frame rather than once per bin.
+    windowed: Vec<f64>,
+}
+
+impl Analysis {
+    /// The tables for a spectrum of `bins` bins.
+    fn new(bins: usize) -> Self {
+        // ⚠ **Hann**, so a note that does not start on a window boundary does
+        // not smear its energy across every bin — which is what makes flux
+        // usable at all.
+        #[allow(clippy::cast_precision_loss)]
+        let hann = (0..WINDOW)
+            .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * index as f64 / WINDOW as f64).cos())
+            .collect();
+        let steps = bins.saturating_sub(1) * (WINDOW - 1) + 1;
+        #[allow(clippy::cast_precision_loss)]
+        let rotations = (0..steps)
+            .map(|step| {
+                let angle = std::f64::consts::TAU * step as f64 / WINDOW as f64;
+                (angle.cos(), angle.sin())
+            })
+            .collect();
+        Self {
+            hann,
+            rotations,
+            windowed: vec![0.0; WINDOW],
         }
-        *slot = real.hypot(imaginary);
-        let _ = bins;
+    }
+
+    /// One frame's worth of magnitude spectrum, from a real signal.
+    ///
+    /// ⚠ **A naive DFT of a Hann-windowed frame**, not an FFT. It runs off the
+    /// audio thread, once per conversion, over a clip a producer chose — and
+    /// they are watching a *Hearing* progress state while it does, so it is
+    /// time somebody waits on; the tables above are what keep it affordable.
+    /// ⚠ `wavelyne_dsp::fft` is a worker's transform too — nothing in it runs
+    /// on the audio thread either — and swapping to it would change the
+    /// numbers every conversion produces, so that is a decision of its own
+    /// rather than a tidy-up.
+    fn spectrum(&mut self, samples: &[f32], at: usize, into: &mut [f64]) {
+        for (index, slot) in self.windowed.iter_mut().enumerate() {
+            let sample = samples.get(at + index).copied().unwrap_or(0.0);
+            *slot = f64::from(sample) * self.hann[index];
+        }
+        for (bin, slot) in into.iter_mut().enumerate() {
+            let mut real = 0.0_f64;
+            let mut imaginary = 0.0_f64;
+            for (index, value) in self.windowed.iter().enumerate() {
+                let (cos, sin) = self.rotations[bin * index];
+                real += value * cos;
+                imaginary -= value * sin;
+            }
+            *slot = real.hypot(imaginary);
+        }
     }
 }
 
@@ -141,6 +188,7 @@ pub fn detect(samples: &[f32], sample_rate: f64) -> Vec<Onset> {
     let mut current = vec![0.0_f64; bins];
     let mut previous = vec![0.0_f64; bins];
     let mut flux: Vec<f64> = Vec::new();
+    let mut analysis = Analysis::new(bins);
 
     // ⛔⛔ **THE FIRST FRAME HAS NOTHING TO BE COMPARED WITH, AND ITS "FLUX" IS
     // A LIE** — found by this module's own gate. Against an all-zero `previous`
@@ -151,10 +199,10 @@ pub fn detect(samples: &[f32], sample_rate: f64) -> Vec<Onset> {
     //
     // ▶ So the first spectrum is the *baseline*, and the flux starts at the
     // second window.
-    spectrum(samples, 0, &mut previous);
+    analysis.spectrum(samples, 0, &mut previous);
     let mut at = HOP;
     while at + WINDOW <= samples.len() {
-        spectrum(samples, at, &mut current);
+        analysis.spectrum(samples, at, &mut current);
         // ⛔ **Half-wave rectified.** Energy LEAVING a bin is a note ending.
         let change: f64 = current
             .iter()
@@ -186,6 +234,8 @@ fn peaks(flux: &[f64], sample_rate: f64) -> Vec<Onset> {
     const CONTEXT: usize = 9;
 
     let mut found: Vec<Onset> = Vec::new();
+    // ⛔ **The flux index of the last onset kept**, for the gap test below.
+    let mut last_index: Option<usize> = None;
     let mut strongest = 0.0_f64;
     #[allow(
         clippy::cast_precision_loss,
@@ -218,11 +268,18 @@ fn peaks(flux: &[f64], sample_rate: f64) -> Vec<Onset> {
         }
 
         // ⛔ **Too close to the last one is the same hit's own body.**
-        if let Some(last) = found.last() {
-            if index.saturating_sub(last.frame / HOP) < min_gap_frames {
+        //
+        // ⛔⛔ **CRPA22: MEASURED IN FLUX INDICES ON BOTH SIDES.** This compared
+        // `index` with `last.frame / HOP` — and `frame` is stored a hop late,
+        // `(index + 1) · HOP` (see below) — so every gap came out one hop short
+        // and the minimum was really `MIN_GAP_SECONDS` plus a hop: two hits
+        // 53 ms apart, outside the 50 ms rule, became one note.
+        if let Some(last) = last_index {
+            if index - last < min_gap_frames {
                 continue;
             }
         }
+        last_index = Some(index);
 
         strongest = strongest.max(*value);
         found.push(Onset {
@@ -382,6 +439,34 @@ mod tests {
         // 20 ms apart at 48 kHz — inside `MIN_GAP_SECONDS`.
         let samples = clicks(&[8_000, 8_960], 48_000);
         assert_eq!(detect(&samples, 48_000.0).len(), 1);
+    }
+
+    /// ⛔⛔ **CRPA22: TWO HITS JUST OUTSIDE THE MINIMUM GAP ARE TWO NOTES.**
+    ///
+    /// ▶ The gap was measured from `last.frame / HOP`, and `frame` is stored one
+    /// hop late (`(index + 1) * HOP`) — so every gap came out one hop short and
+    /// the minimum was really `MIN_GAP_SECONDS` plus a hop. Two hits ten hops
+    /// (53 ms) apart are outside the 50 ms rule and were merged into one.
+    #[test]
+    fn two_hits_just_outside_the_minimum_gap_are_two_notes() {
+        // ⚠ Both on the hop grid, the same way, so their peaks land exactly
+        // ten hops apart whatever the window does to them.
+        let first = 32 * HOP;
+        let second = first + 10 * HOP;
+        #[allow(clippy::cast_precision_loss)]
+        let gap_seconds = (10 * HOP) as f64 / 48_000.0;
+        assert!(
+            gap_seconds > MIN_GAP_SECONDS,
+            "the fixture is inside the gap"
+        );
+
+        let found = detect(&clicks(&[first, second], 48_000), 48_000.0);
+        assert_eq!(
+            found.len(),
+            2,
+            "two hits {:.1} ms apart came back as {found:?}",
+            gap_seconds * 1_000.0
+        );
     }
 
     /// ⛔⛔ **A HELD NOTE IS ONE NOTE, NOT NINE.**

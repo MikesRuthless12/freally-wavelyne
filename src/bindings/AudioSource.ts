@@ -86,10 +86,18 @@ need: Need | null,
  * describing an intention is the *declared number* failure mode applied to
  * a security property.
  *
- * ⛔ `shared()` clears it, and `shared()` is on **both** doors — the
- * snapshot out (`Session::snapshot`), the operation out (`Sync::publish`)
- * and the snapshot in (`Session::adopt_snapshot`). Each machine therefore
- * vouches only for what it recorded itself.
+ * ⛔ `shared()` clears it, and `shared()` is on **all four** doors — the
+ * snapshot out (`Session::snapshot`), the operation out (`Sync::publish`),
+ * the snapshot in (`Session::adopt_snapshot`) and the operation in
+ * (`Sync::admit`). Each machine therefore vouches only for what it recorded
+ * itself.
+ *
+ * ⛔⛔ **The fourth door was missing until SEC-R1** (RC review, 2026-09-24).
+ * ▶ This comment said *"both doors"* and listed three, and the one it did
+ * not list — a peer's live operation — handed this field, and `path`, to
+ * the project exactly as the peer wrote them. A list of doors is only as
+ * true as its shortest entry; `tests/a_peer_op_is_stripped_on_the_way_in.rs`
+ * is the gate on the fourth.
  *
  * ⚠ **Opening a `.wavelyne` somebody emailed you does NOT clear it**, and
  * that is deliberate rather than forgotten: clearing it there would also

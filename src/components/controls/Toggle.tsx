@@ -1,8 +1,8 @@
 /**
  * The toggle — a switch with a label, used everywhere a setting is on or off.
  *
- * ⛔ **A real `<button>` with `aria-pressed`**, not a styled `<div>` and not a
- * checkbox pretending to be a switch. It gets keyboard activation, focus and
+ * ⛔ **A real `<button>` with `role="switch"` and `aria-checked`**, not a
+ * styled `<div>` and not a checkbox pretending to be a switch. It gets keyboard activation, focus and
  * the right announcement for free, and every one of those has to be
  * reimplemented — badly — by anything else.
  *

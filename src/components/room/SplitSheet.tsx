@@ -42,15 +42,23 @@
  * rather than borrowing somebody else's name.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { displayName } from '../../lib/room/cursor';
 import { callBackend } from '../../lib/backend';
 import { useArrangement } from '../../state/arrangement';
+import { useProject } from '../../state/project';
 import { useRoom } from '../../state/room';
 
 import type { SplitSheet as Sheet } from '../../bindings/SplitSheet';
+
+/**
+ * ⚠ **The most often the sheet re-walks the log**, however fast the log moves.
+ * ▶ A second is well inside "the sheet is current" for somebody reading it and
+ * far outside a fader drag's sixty operations a second.
+ */
+const REREAD_MS = 1_000;
 
 export function SplitSheet() {
   const { t } = useTranslation();
@@ -58,13 +66,36 @@ export function SplitSheet() {
   /** ⚠ `authorId → peerId`, from the binding. Empty until a peer has written. */
   const [channels, setChannels] = useState<ReadonlyMap<string, string>>(new Map());
   const members = useRoom((state) => state.members);
+  /** ⛔ This machine's own author and channel — CRB13. */
+  const myAuthor = useRoom((state) => state.myAuthor);
+  const me = useRoom((state) => state.me);
+  /** ⚠ `authorId → peerId` from the introductions Rust accepted — CRB5. */
+  const introduced = useRoom((state) => state.authors);
   const tracks = useArrangement((state) => state.view?.tracks);
+  /** ⚠ Moves on every operation the log takes — local, undone or a peer's. */
+  const operations = useProject((state) => state.summary?.operations);
 
-  // ⚠ Read on mount rather than pushed: the ledger derives from a log that only
-  // changes when somebody acts, and a panel that re-derived on every operation
-  // would walk the whole log inside a room's busiest moment.
+  /** ⚠ The newest read asked for; an older answer landing after it is dropped. */
+  const asked = useRef(0);
+  /** When the last read was issued, for the throttle below. */
+  const lastRead = useRef(Number.NEGATIVE_INFINITY);
+
+  // ⛔⛔ **READ AGAIN WHEN THE LOG MOVES — AT MOST ONCE PER `REREAD_MS`.**
+  //
+  // ▶ It was read ONCE, on mount — and the panel mounts the moment the second
+  // peer arrives, before anybody has written anything. So a room that worked
+  // for an hour ended on a sheet saying nobody had contributed, and the only
+  // way to a true one was to leave and rejoin.
+  //
+  // ⚠ **Throttled, not per operation**, because the reason it was read once is
+  // still true: the derivation walks the whole log, and a fader drag is an
+  // operation per frame. The trailing read means the sheet always ends on the
+  // log as it stands once the burst is over.
   useEffect(() => {
-    void (async () => {
+    const read = async () => {
+      lastRead.current = Date.now();
+      asked.current += 1;
+      const mine = asked.current;
       // ⚠ **Together, not one after the other.** ▶ The channel map does not
       // depend on the sheet, and the sheet walks the whole operation log — so
       // serialising them meant the second request was not even issued until the
@@ -73,10 +104,25 @@ export function SplitSheet() {
         callBackend<Sheet>('split_sheet'),
         callBackend<[string, string][]>('split_sheet_channels'),
       ]);
+      // ⛔ Two reads can be in flight now: the older walk must not land last.
+      if (mine !== asked.current) return;
       if (next) setSheet(next);
       if (pairs) setChannels(new Map(pairs));
-    })();
-  }, []);
+    };
+    const wait = lastRead.current + REREAD_MS - Date.now();
+    // ⚠ Straight away when nothing was read recently — on mount above all, so
+    // opening the panel shows the sheet rather than a second of nothing.
+    if (wait <= 0) {
+      void read();
+      return;
+    }
+    const timer = setTimeout(() => {
+      void read();
+    }, wait);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [operations]);
 
   /**
    * ⛔ **An id becomes a name, or it stays an id.**
@@ -87,7 +133,12 @@ export function SplitSheet() {
    * people sign.
    */
   const nameOf = (author: string): string => {
-    const peer = channels.get(author);
+    // ⛔⛔ **THIS PRODUCER'S OWN ROW IS THEIR OWN NAME** — CRB13, RC review of
+    // 2026-09-24. ▶ The binding only ever holds OTHER channels, so the row for
+    // the work done at this machine printed as a hex id in a document people
+    // sign. `myAuthor` is the answer Rust gives for this machine.
+    const peer =
+      author === myAuthor && me !== null ? me : (channels.get(author) ?? introduced.get(author));
     const member = peer === undefined ? undefined : members.find((one) => one.id === peer);
     return member === undefined ? author.slice(0, 8) : displayName(member);
   };

@@ -35,6 +35,8 @@ export function idleSignals(over: Partial<Signals> = {}): Signals {
     exportFile: 0,
     exportFiles: 0,
     exportPermille: 0,
+    // ⛔ Layout 8, CRS4 — the preferences counter.
+    prefs: 0,
     ...over,
   };
 }

@@ -182,8 +182,8 @@ fn a_collection_filter_narrows_the_list_too() {
     // anything here uses it.
     //
     // ⚠ **Passing `None` at both call sites above would have compiled and told
-    // nobody anything.** This product's own browser reaches the library through
-    // `presets_for_instrument` today, so the narrowing is exercised by nothing
+    // nobody anything.** This product's own browser does not reach the library
+    // through `presets_for` with a shelf, so the narrowing is exercised by nothing
     // else; an upstream change to it would be silent here until a producer found
     // it.
     let genre = Genre::ALL[0];

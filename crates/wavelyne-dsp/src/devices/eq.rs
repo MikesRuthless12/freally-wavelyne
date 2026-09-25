@@ -12,7 +12,7 @@
 
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{Params, Smoothed};
-use crate::filter::{Band, Shape, Svf};
+use crate::filter::{Band, Coefficients, Shape, Svf};
 use crate::level;
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
@@ -74,7 +74,7 @@ impl Whetstone {
         Self {
             params: Params::new(spec),
             bands: [[Svf::default(); BANDS]; CHANNELS],
-            trim: Smoothed::new(0.0, 4.0),
+            trim: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -94,24 +94,31 @@ impl Whetstone {
         }
     }
 
+    /// ⛔ **Every band's design, solved once** — what the filters run, what
+    /// the panel draws and what auto-gain probes.
+    fn designs(&self) -> [Coefficients; BANDS] {
+        core::array::from_fn(|index| self.band(index).coefficients(self.sample_rate))
+    }
+
     /// ⛔ **The curve the panel draws**, at one frequency, in decibels.
     ///
     /// Reached through [`StockDevice::curve_db_at`] so the panel, the analyser
     /// overlay and the gate all ask one function. See [`crate::filter`]'s
     /// header.
-    fn response_db_at(&self, freq_hz: f64) -> f64 {
+    fn response_db_at(designs: &[Coefficients; BANDS], freq_hz: f64, sample_rate: f64) -> f64 {
         let mut total = 0.0;
-        for index in 0..BANDS {
-            total += self
-                .band(index)
-                .coefficients(self.sample_rate)
-                .magnitude_db_at(freq_hz, self.sample_rate);
+        for design in designs {
+            total += design.magnitude_db_at(freq_hz, sample_rate);
         }
         total
     }
 
     /// The compensation auto-gain applies, in decibels.
-    fn auto_gain_db(&self) -> f64 {
+    ///
+    /// ⚠ **The four designs are solved once, not once per probe.** Thirty-one
+    /// probes used to solve all four bands each — 124 `tan`s a block for four
+    /// designs that cannot change inside it.
+    fn auto_gain_db(&self, designs: &[Coefficients; BANDS]) -> f64 {
         if !self.params.on(W_AUTO_GAIN) {
             return 0.0;
         }
@@ -120,7 +127,7 @@ impl Whetstone {
             #[allow(clippy::cast_precision_loss)]
             let travel = step as f64 / (AUTO_GAIN_PROBES - 1) as f64;
             let freq = 20.0 * 1_000.0_f64.powf(travel);
-            sum += self.response_db_at(freq);
+            sum += Self::response_db_at(designs, freq, self.sample_rate);
         }
         #[allow(clippy::cast_precision_loss)]
         let mean = sum / AUTO_GAIN_PROBES as f64;
@@ -141,7 +148,18 @@ impl StockDevice for Whetstone {
                 self.bands[channel][index] = Svf::new(band, sample_rate);
             }
         }
-        self.trim.jump(level::from_db(self.params.get(W_OUTPUT)));
+        self.trim.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
+        // ⚠ With the auto-gain it will apply, not without it — `prepare` used
+        // to jump to the Output alone and glide to the compensated trim on the
+        // first block of every build.
+        let designs = self.designs();
+        let compensation = self.auto_gain_db(&designs);
+        self.trim
+            .jump(level::from_db(self.params.get(W_OUTPUT) + compensation));
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -168,37 +186,45 @@ impl StockDevice for Whetstone {
     }
 
     fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
-        Some(self.response_db_at(freq_hz) + self.params.get(W_OUTPUT) + self.auto_gain_db())
+        let designs = self.designs();
+        Some(
+            Self::response_db_at(&designs, freq_hz, self.sample_rate)
+                + self.params.get(W_OUTPUT)
+                + self.auto_gain_db(&designs),
+        )
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
         // ⛔ Coefficients once per block, not once per sample — and once per
         // block for BOTH channels, because the design is shared even though
-        // the state is not. Four `tan` and four `powf` per block is nothing;
-        // per sample per channel it is the device.
-        for index in 0..BANDS {
-            let band = self.band(index);
-            for channel in 0..CHANNELS {
-                self.bands[channel][index].set(band, self.sample_rate);
+        // the state is not. Four `tan` and at most four `powf` per block is
+        // nothing; per sample per channel it is the device.
+        let designs = self.designs();
+        for channel in &mut self.bands {
+            for (band, design) in channel.iter_mut().zip(designs) {
+                band.set_coefficients(design);
             }
         }
-        // ⚠ Computed before the borrow, not inside it: `auto_gain_db` walks
-        // the bands, which needs `&self` while `trim` needs `&mut self`.
-        let compensation = self.auto_gain_db();
+        // ⚠ Computed before the borrow, not inside it: `auto_gain_db` reads
+        // the controls, which needs `&self` while `trim` needs `&mut self`.
+        let compensation = self.auto_gain_db(&designs);
         self.trim
             .set(level::from_db(self.params.get(W_OUTPUT) + compensation));
-        // ⚠ Advanced ONCE per block, not once per channel: two advances would
-        // move the smoothing at twice the rate the token says.
-        let trim = self.trim.advance();
+        // ⛔ Per SAMPLE (CRD16), and the same glide for both channels: each
+        // runs a copy from where the block starts — two advances of one
+        // smoother would move it at twice the rate its time says.
+        let trim_from = self.trim;
 
         for (lane, bands) in block.lanes.iter_mut().zip(self.bands.iter_mut()) {
+            let mut trim = trim_from;
             for sample in lane.iter_mut() {
                 let mut signal = *sample;
                 for band in bands.iter_mut() {
                     signal = band.process(signal);
                 }
-                *sample = signal * trim;
+                *sample = signal * trim.advance();
             }
+            self.trim = trim;
         }
     }
 }
@@ -249,7 +275,7 @@ impl Hilt {
         Self {
             params: Params::new(spec),
             stages: [[Svf::default(); 5]; CHANNELS],
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -298,6 +324,11 @@ impl Hilt {
             })
             .sum()
     }
+
+    /// ⛔ The five designs, solved once for both channels.
+    fn designs(&self) -> [Coefficients; 5] {
+        self.bands().map(|band| band.coefficients(self.sample_rate))
+    }
 }
 
 impl StockDevice for Hilt {
@@ -315,6 +346,11 @@ impl StockDevice for Hilt {
                 *stage = Svf::new(band, sample_rate);
             }
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(hilt::OUTPUT)));
     }
@@ -344,24 +380,28 @@ impl StockDevice for Hilt {
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let bands = self.bands();
+        // ⛔ Solved once, set on both channels — see `Whetstone::bands`.
+        let designs = self.designs();
         for channel in &mut self.stages {
-            for (stage, band) in channel.iter_mut().zip(bands) {
-                stage.set(band, self.sample_rate);
+            for (stage, design) in channel.iter_mut().zip(designs) {
+                stage.set_coefficients(design);
             }
         }
         self.output
             .set(level::from_db(self.params.get(hilt::OUTPUT)));
-        let output = self.output.advance();
+        // ⛔ Per SAMPLE (CRD16) — see `Whetstone::process`.
+        let output_from = self.output;
 
         for (lane, stages) in block.lanes.iter_mut().zip(self.stages.iter_mut()) {
+            let mut output = output_from;
             for sample in lane.iter_mut() {
                 let mut signal = *sample;
                 for stage in stages.iter_mut() {
                     signal = stage.process(signal);
                 }
-                *sample = signal * output;
+                *sample = signal * output.advance();
             }
+            self.output = output;
         }
     }
 }
@@ -488,7 +528,7 @@ impl Temper {
                 Oversampler::new(TEMPER_OVERSAMPLE, 1),
             ],
             scratch: Vec::new(),
-            trim: Smoothed::new(1.0, 4.0),
+            trim: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -559,6 +599,11 @@ impl StockDevice for Temper {
             self.shapers[channel] = Shaper::new(Curve::Tanh);
         }
         self.scratch = vec![0.0; max_block.max(1)];
+        self.trim.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.trim
             .jump(level::from_db(self.params.get(temper::OUTPUT)));
     }
@@ -603,15 +648,14 @@ impl StockDevice for Temper {
     fn process(&mut self, block: &mut Block<'_>) {
         // ⛔ Designed once per block for both channels: the design is shared,
         // the integrators are not.
-        let bands = self.bands();
-        for channel in 0..CHANNELS {
-            for (section, band) in self.sections[channel].iter_mut().zip(bands) {
-                section.set(band, self.sample_rate);
+        let designs = self.bands().map(|band| band.coefficients(self.sample_rate));
+        for channel in &mut self.sections {
+            for (section, design) in channel.iter_mut().zip(designs) {
+                section.set_coefficients(design);
             }
         }
         self.trim
             .set(level::from_db(self.params.get(temper::OUTPUT)));
-        let trim = self.trim.advance();
         let drive_db = self.params.get(temper::DRIVE);
         let driving = drive_db > 0.0;
         let drive = level::from_db(drive_db);
@@ -681,10 +725,14 @@ impl StockDevice for Temper {
             }
         }
 
+        // ⛔ Per SAMPLE (CRD16) — see `Whetstone::process`.
+        let trim_from = self.trim;
         for lane in [&mut *left, &mut *right] {
+            let mut trim = trim_from;
             for sample in lane.iter_mut() {
-                *sample *= trim;
+                *sample *= trim.advance();
             }
+            self.trim = trim;
         }
     }
 }
@@ -780,7 +828,7 @@ mod tests {
         device.set_param(10, -3.0);
         device.set_param(W_AUTO_GAIN, 1.0);
 
-        let compensation = device.auto_gain_db();
+        let compensation = device.auto_gain_db(&device.designs());
         assert!(compensation < 0.0, "a net boost was not compensated");
         assert!(
             compensation.abs() > 0.2,

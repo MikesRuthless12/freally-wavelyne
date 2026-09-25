@@ -56,6 +56,7 @@ fn session(instrument: Option<&str>) -> Mixer {
                 StockSlot {
                     type_id: type_id.to_owned(),
                     params: Vec::new(),
+                    key: None,
                 }
                 .into()
             });
@@ -210,6 +211,7 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
             strip.chain = vec![StockSlot {
                 type_id: "hilt".to_owned(),
                 params: Vec::new(),
+                key: None,
             }
             .into()];
         }

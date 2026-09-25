@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
+import { SCALE_KEYS } from '../lib/notes';
 import { SHORTCUTS } from '../lib/shortcuts';
 import { isTestFile, walk } from '../test/files';
 
@@ -104,7 +105,10 @@ const PRESERVED = new Set<string>([
   // render it would write `pads`. ⛔ Not a convenience: the four locales that
   // DO translate it (German `Pads` is capitalised, Polish inflects, and the
   // non-Latin scripts all have their own) are translated.
-  'kits.pads',
+  // ⚠ Both counted forms (CRB15): Italian, Turkish and Polish write the
+  // singular `pad` exactly as English does, too.
+  'kits.pads_one',
+  'kits.pads_other',
   // ⚠ **"CC 74" is what every manual and every synth calls it**, in every
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.
@@ -456,8 +460,10 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.treble': ['id', 'vi'],
   'controlLabels.velocity': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlLabels.wow': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
-  // ⚠ French spells "moments" exactly as English does.
-  'history.moments': ['fr'],
+  // ⚠ French spells "moment"/"moments" exactly as English does, and Dutch the
+  // singular (its plural is `momenten`).
+  'history.moments_one': ['fr', 'nl'],
+  'history.moments_other': ['fr'],
   // ⛔ **"±24 dB" is a number and a unit, and `dB` is on the PRESERVED list.**
   // ⚠ So the whole string is identical in every language that writes the unit
   // in Latin script — there is nothing in it to translate. Russian and
@@ -677,6 +683,12 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // machine — and telling somebody "no microphone" there would send them to buy
   // hardware they already own.
   'room.voiceProblem': ['refused', 'noDevice', 'inUse', 'unsupported', 'unavailable', 'unknown'],
+  // ⛔ **The camera and the screen name their own device.** They used to render
+  // the microphone's sentences — "no microphone" for a camera that would not
+  // open — because every slot read `room.voiceProblem`. ⚠ Same six arms of
+  // `VoiceProblem`, drawn per slot in `Voice.tsx`.
+  'room.cameraProblem': ['refused', 'noDevice', 'inUse', 'unsupported', 'unavailable', 'unknown'],
+  'room.screenProblem': ['refused', 'noDevice', 'inUse', 'unsupported', 'unavailable', 'unknown'],
   // ⛔⛔ **WHAT WAVELYNE'S OWN PERMISSION HANDLER DID** — TASK-109A. ⚠ Only the two
   // states that are BUGS are drawn: `unasked`, `allowed` and `denied` are
   // ordinary and need no sentence, and a message beside every normal session
@@ -829,21 +841,10 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // are that whole array; a ninth added there without a translation would put
   // the literal key into the picker.
   'editor.chords': ['major', 'minor', 'dim', 'aug', 'sus4', 'seventh', 'minorSeventh', 'octave'],
-  'editor.kinds': [
-    'major',
-    'minor',
-    'harmonicMinor',
-    'melodicMinor',
-    'dorian',
-    'phrygian',
-    'lydian',
-    'mixolydian',
-    'locrian',
-    'pentatonicMajor',
-    'pentatonicMinor',
-    'blues',
-    'chromatic',
-  ],
+  // ⚠ **`editor.kinds` is not here any more, and that is not a gap.** The scale
+  // names are no longer a template: `Editor.tsx` and the session card both look
+  // them up through `SCALE_KEYS` in `lib/notes.ts`, so the table IS the list.
+  // ▶ `every scale kind's name resolves` below checks that table directly.
   // ⛔ **The note transforms** — TASK-056. Every one of the seven, including
   // the two the toolbar reaches and the keyboard cannot.
   'editor.transforms': [
@@ -1288,12 +1289,30 @@ describe('the registries', () => {
     return english?.get(`${key}_other`) !== undefined;
   }
 
+  /**
+   * Every non-test `.ts`/`.tsx` file under `src/`, with its text — read once
+   * and shared by the two scans below.
+   *
+   * ⚠ **Lazily**, so the walk lands inside the first test that asks for it —
+   * under that test's timeout — rather than at collection, where a slow disk
+   * would fail the whole file before any test had run.
+   */
+  let sources: readonly { readonly file: string; readonly source: string }[] | undefined;
+  function productionSources(): readonly { readonly file: string; readonly source: string }[] {
+    sources ??= walk(SRC_DIR)
+      .filter((file) => /\.(ts|tsx)$/.test(file) && !isTestFile(file))
+      .map((file) => ({ file, source: readFileSync(file, 'utf8') }));
+    return sources;
+  }
+
   // ⛔ **15 s, because five is where this one actually lands.** ▶ It walks every
   // file in `src/` for literal keys and resolves each through i18next, and it
   // measured **5 089 ms** in a full parallel run — 89 ms past vitest's default,
   // on a machine with nothing else on it. ⚠ A gate that fails on load rather
   // than on content is a gate people learn to re-run, and a re-run that passes
   // teaches them the suite is unreliable rather than that the code is fine.
+  // ⚠ The walk is `productionSources`, shared with the case below — this one
+  // runs first and pays for it.
   it('resolves every literal key used in src/', { timeout: 15_000 }, () => {
     // ⛔ **A `t()` key that does not exist renders as the key itself.** Nothing
     // throws, nothing warns, and `transport.showTakes` sits in the middle of a
@@ -1303,9 +1322,7 @@ describe('the registries', () => {
     // ⚠ Only LITERAL keys. Templated ones are `TEMPLATED_GROUPS`' business and
     // are checked, member by member, by the two cases below.
     const missing: string[] = [];
-    for (const file of walk(SRC_DIR)) {
-      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
-      const source = readFileSync(file, 'utf8');
+    for (const { file, source } of productionSources()) {
       for (const match of source.matchAll(/\bt\(\s*'([^']+)'/g)) {
         const key = match[1] ?? '';
         // ⚠ A key with no dot is not one of ours — `t` is a common name.
@@ -1316,13 +1333,47 @@ describe('the registries', () => {
     expect(missing).toEqual([]);
   });
 
+  /**
+   * ⛔⛔ **A KEY A COUNT IS PASSED TO MUST BE A COUNTED KEY.** (CRB15)
+   *
+   * ▶ Thirteen keys — `status.xruns`, `history.moments`, `kits.pads`, the
+   * recovery sentences — shipped as ONE bare string and were called as
+   * `t(key, { count })`. i18next finds no `_one`/`_few`, falls back to the bare
+   * key, and prints *"1 dropouts"*, *"Моментов: 1"*, *"1 pads"* — in every
+   * language, at every count the bare string does not happen to fit. ⚠ Every
+   * gate above was green: the key existed, it was translated, the placeholder
+   * matched, and the per-locale plural check only looks at keys English already
+   * pluralises. So neither half could see a count key that was never counted.
+   */
+  it('⛔ passes a count only to a key that has plural forms', { timeout: 15_000 }, () => {
+    const bare: string[] = [];
+    for (const { file, source } of productionSources()) {
+      for (const match of source.matchAll(/\bt\(\s*'([^']+)'\s*,\s*\{([^}]*)\}/g)) {
+        const key = match[1] ?? '';
+        if (!key.includes('.')) continue;
+        // ⚠ `count` as a PROPERTY (`count: n` or shorthand `count`), not as a
+        // value — `{ number: count + 1 }` names a track, it counts nothing.
+        if (!/(?:^|,)\s*count\s*(?::|,|$)/.test(match[2] ?? '')) continue;
+        if (!isPlural(key)) bare.push(`${key} (${file})`);
+      }
+    }
+    expect(bare).toEqual([]);
+  });
+
+  it('⛔ interpolates {{count}} only in a counted key', () => {
+    // ⚠ The catalogue half of the same rule, so a key that is called through a
+    // variable — invisible to the scan above — is still caught by its string.
+    const bare = [...english.keys()].filter(
+      (key) => baseKey(key) === key && placeholders(english.get(key) ?? '').includes('count'),
+    );
+    expect(bare).toEqual([]);
+  });
+
   it('registers every templated key group used in src/', () => {
     // ⛔ `` t(`theme.${choice}`) `` is invisible to any "is this key used" scan,
     // so a typo in the group prefix renders the key itself and nothing complains.
     const found = new Set<string>();
-    for (const file of walk(SRC_DIR)) {
-      if (!/\.(ts|tsx)$/.test(file) || isTestFile(file)) continue;
-      const source = readFileSync(file, 'utf8');
+    for (const { source } of productionSources()) {
       for (const match of source.matchAll(/\bt\(\s*`([^`$]*)\$\{/g)) {
         const prefix = (match[1] ?? '').replace(/\.$/, '');
         if (prefix !== '') found.add(prefix);
@@ -1331,6 +1382,19 @@ describe('the registries', () => {
     expect([...found].sort((a, b) => a.localeCompare(b))).toEqual(
       Object.keys(TEMPLATED_GROUPS).sort((a, b) => a.localeCompare(b)),
     );
+  });
+
+  it("resolves every scale kind's name, in every locale", () => {
+    // ⛔ **The scale picker and the session card read `SCALE_KEYS`, not a
+    // template**, so neither scan above sees these keys. A kind whose key is
+    // missing in one catalogue would put the literal key into the picker.
+    const keys = Object.values(SCALE_KEYS);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      for (const code of LOCALE_CODES) {
+        expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
+      }
+    }
   });
 
   it('resolves every member of every templated group, in every locale', () => {

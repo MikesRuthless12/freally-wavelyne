@@ -324,22 +324,35 @@ fn every_pattern_gesture_is_one_undo_press() {
 }
 
 #[test]
-fn a_row_naming_a_track_that_is_not_there_is_refused() {
-    // ⛔⛔ **A `.wavelyne` FILE AND A PEER'S OPERATION ARE UNTRUSTED INPUT.** ▶ A
-    // dangling row draws a device chain belonging to nothing, and the clip it
-    // names would play into silence.
+fn a_row_naming_a_track_that_is_not_there_is_accepted_and_inert() {
+    // ⛔⛔ **A `.wavelyne` FILE AND A PEER'S OPERATION ARE UNTRUSTED INPUT** — and
+    // what that means for a row naming nothing changed on 2026-09-25 (S1, item
+    // 1). ▶ **This test used to assert the row was REFUSED, and that encoded a
+    // room divergence:** a peer adds a row for a track in the same instant
+    // somebody removes it, and the row landed wherever the removal had not yet
+    // arrived and was refused wherever it had — two patterns, for good. ⚠ A row
+    // naming nothing is inert: the rack draws nothing for it
+    // (`patternrack::view` skips a row whose track is gone) and no row is ever
+    // rendered — clips are. So it is accepted everywhere alike, and changes
+    // nothing else. ⛔ What a hostile pattern can still not do is break the
+    // rack's SHAPE: see `two_rows_for_one_track_are_refused` and `MAX_ROWS`.
     let (mut project, _drums, _bass) = a_session();
+    let tracks_before = project.track_count();
     let mut pattern = Pattern::new("Hostile");
+    let nowhere = TrackId::new();
     pattern.rows.push(PatternRow {
-        track: TrackId::new(),
+        track: nowhere,
         clip: None,
     });
-    let refused = project.commit(ops::add_pattern(pattern), 10);
+    let landed = project.commit(ops::add_pattern(pattern), 10);
     assert!(
-        refused.is_err(),
-        "a pattern naming a track this project does not have was accepted"
+        matches!(landed, Ok(Some(_))),
+        "⛔⛔ a row naming a track this machine does not have was refused — the \
+         divergence a crossing removal makes: {landed:?}"
     );
-    assert!(project.patterns().is_empty());
+    assert_eq!(project.patterns().len(), 1);
+    assert!(project.track(nowhere).is_none(), "⚠ the row made no track");
+    assert_eq!(project.track_count(), tracks_before);
 }
 
 #[test]
@@ -421,18 +434,15 @@ fn a_project_written_before_patterns_existed_still_opens() {
 
 #[test]
 fn a_hostile_file_carrying_a_dangling_row_does_not_panic_anything() {
-    // ⛔⛔ **A `.wavelyne` IS UNTRUSTED INPUT, AND THE READER DOES NOT VALIDATE.**
+    // ⛔⛔ **A `.wavelyne` IS UNTRUSTED INPUT.**
     //
-    // ▶ `manifest::parse` deserialises and calls `reindex()`; it runs no semantic
-    // check. That is true of every collection in the model — a file can carry a
-    // clip on a track that is not there — and it is why `Project::apply` is where
-    // validation lives: the OPERATION path (a peer, the page) is checked, the
-    // FILE path is not.
-    //
-    // ⚠ **So the question is not "can a bad pattern get in" — it can — but "does
-    // anything crash when one does".** ▶ A row naming a track that is not in the
-    // project must draw nothing rather than panic, and the rack must still be
-    // readable around it.
+    // ▶ This used to say *"and the reader does not validate"*, and until CRPA14
+    // (RC review, 2026-09-24) it did not: `manifest::parse` deserialised and
+    // called `reindex()`. ⚠ It now runs `Project::repaired` — which, since S1
+    // (review of 2026-09-25), KEEPS a row naming a track that is gone: that is
+    // a legal, inert state (see the end of this test). ▶ The question below
+    // still matters: a row naming a track that is not in the project must draw
+    // nothing rather than panic, and the rack must still be readable around it.
     let (mut project, drums, _bass) = a_session();
     let mut pattern = Pattern::new("Verse");
     pattern.rows.push(PatternRow {
@@ -442,7 +452,7 @@ fn a_hostile_file_carrying_a_dangling_row_does_not_panic_anything() {
     committed(&mut project, ops::add_pattern(pattern.clone()), 10);
 
     // ⛔ Straight into the serialised form, which is exactly what a hostile file
-    // would carry — `commit` would have refused this.
+    // would carry.
     let mut raw: serde_json::Value = serde_json::to_value(&project).expect("a project serialises");
     let ghost = TrackId::new().to_string();
     let rows = raw
@@ -464,13 +474,57 @@ fn a_hostile_file_carrying_a_dangling_row_does_not_panic_anything() {
         "the hostile row is in the model, as expected"
     );
 
-    // ⛔⛔ **AND IT IS NOT VALID**, which is what stops it being written back out
-    // through an operation — a producer who edits this rack cannot commit the
-    // ghost, because `apply` checks every row.
+    // ⛔⛔ **A ROW ALREADY STANDING IS NOT RE-JUDGED; A NEW GHOST IS REFUSED** —
+    // CRPA6, RC review of 2026-09-24.
+    //
+    // ▶ **This assertion was changed, deliberately, because it encoded the
+    // bug.** It required that committing this pattern back be REFUSED, because
+    // `apply` re-checked every row — and that is exactly how one dangling row
+    // (left by `ops::remove_track`, which did not take the rows with it) froze
+    // every later rename, new row and reorder of the pattern for the life of the
+    // project. ⚠ The check now judges only rows that are new or different, so
+    // a rename lands — and a NEW row naming no track is still refused, which is
+    // the half of the old guarantee that was worth keeping.
     let mut writing = hostile.clone();
+    let mut renamed = found.clone();
+    renamed.name = "Chorus".to_owned();
     assert!(
-        writing.commit(ops::set_pattern(found.clone()), 20).is_err(),
-        "a pattern carrying a row for a track that is not there was committed"
+        matches!(writing.commit(ops::set_pattern(renamed), 20), Ok(Some(_))),
+        "⛔⛔ an old dangling row froze the pattern — the rename was refused"
+    );
+    // ⚠ S1, review of 2026-09-25 (item 1): a NEW row naming no track is no
+    // longer refused either. ▶ **Reversed deliberately, because it encoded a
+    // room divergence** — a peer's row for a track somebody removed in the same
+    // instant landed on some machines and was refused on others. A row naming
+    // nothing is inert, so it is accepted everywhere alike.
+    let mut widened = found.clone();
+    widened.rows.push(PatternRow {
+        track: TrackId::new(),
+        clip: None,
+    });
+    assert!(
+        matches!(writing.commit(ops::set_pattern(widened), 21), Ok(Some(_))),
+        "⛔ a new row naming no track froze the pattern"
+    );
+
+    // ⛔ **And the FILE door keeps it, and says nothing** — S1: it is not
+    // damage. ▶ This used to require the reader to DROP the ghost row and
+    // report a repair. ⚠ Stripped on open, a row a crossing removal left would
+    // make two collaborators' saved copies of one room disagree, would be gone
+    // when an undo of the removal brought its track back, and would put a
+    // repair banner in front of the producer every time.
+    let bytes = wavelyne_project::file::to_bytes(&hostile, &serde_json::Map::new());
+    let Ok(opened) = wavelyne_project::file::from_bytes(&bytes) else {
+        panic!("⚠ a dangling row must not cost the producer the project");
+    };
+    let Some(reopened) = opened.project.pattern(found.id) else {
+        panic!("the pattern did not survive the reader");
+    };
+    assert_eq!(reopened.rows.len(), 2, "⛔ the reader dropped a legal row");
+    assert!(
+        opened.repairs.is_empty(),
+        "⚠ an inert row was reported as damage: {:?}",
+        opened.repairs
     );
 
     // ⚠ And reading it is safe: no panic, and the real row is still there.

@@ -591,9 +591,9 @@
     "clipMute": "Tắt tiếng clip này",
     "clipUnmute": "Bật lại tiếng clip này",
     "effects": "Hiệu ứng: {{effects}}",
-    "heard": "Tìm thấy {{count}} nốt",
+    "heard_other": "Tìm thấy {{count}} nốt",
     "hearing": "Đang tìm các nốt…",
-    "makeUnique": "Làm riêng ({{count}} vị trí)",
+    "makeUnique_other": "Làm riêng ({{count}} vị trí)",
     "menu": "Thao tác với clip",
     "percent": "{{percent}}%",
     "reading": "Đang đọc clip…",
@@ -603,7 +603,7 @@
     "through": "Qua {{voice}}",
     "toAudio": "Kết xuất thành âm thanh",
     "toMidi": "Chuyển thành MIDI",
-    "unpitched": "{{count}} tiếng gõ không đọc được cao độ",
+    "unpitched_other": "{{count}} tiếng gõ không đọc được cao độ",
     "writing": "Đang lưu âm thanh…"
   },
   "countIn": {
@@ -670,7 +670,9 @@
     "renameGroup": "Đổi tên nhóm này",
     "switchOff": "Tắt",
     "switchOn": "Bật",
-    "ungroup": "Bỏ nhóm"
+    "ungroup": "Bỏ nhóm",
+    "addToGroup": "Thêm mục đã chọn",
+    "addToGroupHint": "Thêm các thiết bị đã chọn vào nhóm này"
   },
   "editor": {
     "acrossClips_other": "Trên {{count}} đoạn",
@@ -781,7 +783,7 @@
     "scaleLock": "Khoá theo giọng",
     "scaleLockWhy": "Mọi nốt bạn vẽ hoặc chơi đều rơi vào âm giai của phiên. Track trống không bao giờ bị dời — ở đó cao độ là một tiếng.",
     "shadowSize": "Giữ {{megabytes}} MB",
-    "shadowTakes": "{{count}} bản thu ẩn",
+    "shadowTakes_other": "{{count}} bản thu ẩn",
     "silence": "Làm im lặng",
     "slip": "Vật liệu bắt đầu tại",
     "slipHint": "Trượt âm thanh bên trong clip mà không dời clip",
@@ -887,7 +889,8 @@
     },
     "writes": "Ghi những gì",
     "writesNothing": "Chưa chọn gì — sẽ không ghi tệp nào.",
-    "writing": "Đang ghi tệp {{file}} trên {{files}}"
+    "writing": "Đang ghi tệp {{file}} trên {{files}}",
+    "rateCapped": "{{format}} không hỗ trợ quá {{rate}} Hz, nên bản xuất này được kết xuất ở {{rate}} Hz."
   },
   "folders": {
     "filter": "Lọc thư mục này",
@@ -983,17 +986,19 @@
   "history": {
     "branchFromHere": "Rẽ nhánh từ đây",
     "branchName": "Nhánh tại {{lamport}}",
-    "moments": "{{count}} thời điểm",
+    "moments_other": "{{count}} thời điểm",
     "noEngine": "Wavelyne không chạy engine âm thanh, nên không thể đọc phiên làm việc.",
     "nothingYet": "Chưa có gì diễn ra trong phiên này. Hãy chỉnh sửa một lần và nó sẽ xuất hiện ở đây.",
     "reading": "Đang đọc phiên làm việc…",
     "returnToNow": "Trở về hiện tại",
     "scrub": "Rà soát phiên",
     "sessionRewind": "Tua lại phiên",
-    "undoToHere": "Hoàn tác đến đây"
+    "undoToHere": "Hoàn tác đến đây",
+    "branchFailed": "Chưa tạo được nhánh: {{reason}}",
+    "undoToHereUnavailable": "Chưa khả dụng — Wavelyne chưa thể hoàn tác về một thời điểm đã chọn. “Rẽ nhánh từ đây” giữ lại thời điểm này mà không mất gì."
   },
   "kits": {
-    "pads": "{{count}} pad"
+    "pads_other": "{{count}} pad"
   },
   "language": {
     "label": "Ngôn ngữ"
@@ -1014,7 +1019,7 @@
     "show": "Lời bài hát",
     "snapshotClear": "Xóa lời của bản thu đã chọn",
     "snapshotSet": "Gán bản thu đã chọn cho lời này",
-    "snapshots": "{{count}} bản thu theo lời này",
+    "snapshots_other": "{{count}} bản thu theo lời này",
     "split": "Tách dòng này thành các âm tiết",
     "start": "Thêm lời"
   },
@@ -1064,7 +1069,7 @@
     "radarBand": "Chồng lấn quanh {{hz}} Hz",
     "radarBehind": "Phân tích bị chậm; các số này đã cũ một chút.",
     "radarCost": "Cho biết hai bản nhạc nào chồng lấn trong cùng dải tần. Tốn CPU khi đang bật.",
-    "radarDropped": "Phiên này có nhiều bản nhạc hơn số ra-đa theo dõi ({{count}}). Phần còn lại không hiển thị.",
+    "radarDropped_other": "Phiên này có nhiều bản nhạc hơn số ra-đa theo dõi ({{count}}). Phần còn lại không hiển thị.",
     "radarNote": "Một phép tính chồng lấn giữa năng lượng dải của hai bản nhạc. Không có gì ở đây là dự đoán.",
     "radarNothing": "Không có gì chồng lấn.",
     "radarSlot": "Khe {{slot}}",
@@ -1073,7 +1078,9 @@
     "removeTrackNamed": "Xoá {{track}}",
     "renameTrack": "Đổi tên {{channel}}",
     "solo": "Solo {{channel}}",
-    "trackKind": "Loại"
+    "trackKind": "Loại",
+    "inputMissing": "Đầu vào {{number}} (không có trên thiết bị này)",
+    "inputMissingHint": "Track này đang nghe đầu vào {{number}}, nhưng thiết bị đang mở không có đầu vào đó. Nó sẽ ghi lại im lặng cho đến khi bạn chọn đầu vào khác."
   },
   "op": {
     "addClip": "Thêm clip",
@@ -1138,7 +1145,8 @@
     "removeRow": "Bỏ {{name}}",
     "rename": "Đổi tên",
     "rowEmpty": "Chưa có gì",
-    "search": "Tìm pattern"
+    "search": "Tìm pattern",
+    "clipGone": "Đoạn mà hàng này phát đã bị xóa. Hãy chọn đoạn khác trong danh sách."
   },
   "places": {
     "audioEffects": "Hiệu ứng âm thanh",
@@ -1209,8 +1217,8 @@
     "recentEmpty": "Chưa có gì. Các dự án bạn mở hoặc lưu sẽ hiện ở đây.",
     "recentMissing": "không còn ở chỗ cũ",
     "recoveryAccept": "Khôi phục công việc của tôi",
-    "recoveryBody": "Wavelyne đã không đóng đúng cách. {{count}} thay đổi với {{name}} đã được ghi lại và có thể lấy về.",
-    "recoveryBodyUnsaved": "Wavelyne đã không đóng đúng cách. {{count}} thay đổi từ một phiên chưa từng được lưu đã được ghi lại và có thể lấy về.",
+    "recoveryBody_other": "Wavelyne đã không đóng đúng cách. {{count}} thay đổi với {{name}} đã được ghi lại và có thể lấy về.",
+    "recoveryBodyUnsaved_other": "Wavelyne đã không đóng đúng cách. {{count}} thay đổi từ một phiên chưa từng được lưu đã được ghi lại và có thể lấy về.",
     "recoveryDiscard": "Bỏ",
     "recoveryTitle": "Còn công việc chưa lưu từ lần trước",
     "recoveryUntouched": "Dự án đã lưu của bạn chưa hề thay đổi. Không có gì được ghi cho tới khi bạn lưu.",
@@ -1245,7 +1253,6 @@
   "regions": {
     "arrangement": "Bố cục",
     "arrangementHint": "Dòng thời gian — mọi track, clip và làn tự động hoá trong dự án.",
-    "pending": "Chưa có gì ở đây — {{region}} vẫn đang được xây dựng.",
     "prompter": "Máy nhắc chữ",
     "prompterHint": "Lời hát cỡ đọc được, khóa theo đầu phát — cho màn hình của ca sĩ."
   },
@@ -1383,7 +1390,23 @@
       "unknown": "Không mở được micrô, và lý do không nằm trong những gì bản dựng này nhận biết.",
       "unsupported": "Không micrô nào ở đây đáp ứng được yêu cầu của phòng."
     },
-    "you": "Bạn"
+    "you": "Bạn",
+    "cameraProblem": {
+      "inUse": "Một chương trình khác đang giữ camera. Hãy đóng nó rồi thử lại.",
+      "noDevice": "Không tìm thấy camera nào trên máy này.",
+      "refused": "Wavelyne bị từ chối camera. Hãy cho phép rồi bấm Camera lại.",
+      "unavailable": "Bản dựng này hoàn toàn không thể truy cập camera. Đó là vấn đề của ứng dụng đã cài, không phải máy của bạn.",
+      "unknown": "Không mở được camera, và lý do không nằm trong những gì bản dựng này nhận biết.",
+      "unsupported": "Không camera nào ở đây đáp ứng được yêu cầu của phòng."
+    },
+    "screenProblem": {
+      "inUse": "Không ghi được màn hình của bạn. Có thể một chương trình khác đang chặn — hãy đóng nó rồi thử lại.",
+      "noDevice": "Không có màn hình hay cửa sổ nào để chia sẻ.",
+      "refused": "Việc chia sẻ màn hình đã bị hủy hoặc bị từ chối. Hãy cho phép rồi bấm Chia sẻ màn hình lại.",
+      "unavailable": "Bản dựng này hoàn toàn không thể chia sẻ màn hình. Đó là vấn đề của ứng dụng đã cài, không phải máy của bạn.",
+      "unknown": "Không chia sẻ được màn hình của bạn, và lý do không nằm trong những gì bản dựng này nhận biết.",
+      "unsupported": "Không thể chia sẻ màn hình của bạn theo dạng mà phòng cần."
+    }
   },
   "sessionCard": {
     "clips_other": "{{count}} đoạn",
@@ -1409,7 +1432,7 @@
     "collaboration": "Cộng tác",
     "conflict": "Đó đã là phím tắt của {{action}}.",
     "credits": "Ghi công",
-    "creditsBuildOnly": "{{count}} thành phần khác chỉ là công cụ dựng bản và không bao giờ vào ứng dụng đã cài.",
+    "creditsBuildOnly_other": "{{count}} thành phần khác chỉ là công cụ dựng bản và không bao giờ vào ứng dụng đã cài.",
     "creditsFailed": "Không đọc được danh sách thành phần.",
     "creditsKindAsset": "Hình ảnh và tài nguyên",
     "creditsKindCodec": "Bộ mã hoá âm thanh",
@@ -1418,14 +1441,13 @@
     "creditsKindNpm": "Gói npm",
     "creditsKindSdk": "SDK plug-in",
     "creditsLoading": "Đang đọc danh sách thành phần…",
-    "creditsShipped": "{{count}} thành phần nằm bên trong Freally Wavelyne — tất cả đều miễn phí và có giấy phép thoáng.",
+    "creditsShipped_other": "{{count}} thành phần nằm bên trong Freally Wavelyne — tất cả đều miễn phí và có giấy phép thoáng.",
     "export": "Xuất",
     "general": "Chung",
     "language": "Ngôn ngữ",
     "languageDescription": "Ngôn ngữ giao diện. Tiếng Anh trước, phần còn lại theo bảng chữ cái.",
     "midi": "MIDI",
     "noBackend": "Không chạy trong ứng dụng",
-    "notYet": "Chưa có gì để đặt ở đây — cài đặt {{section}} sẽ nằm tại đây.",
     "plugins": "Plugin",
     "pressAKey": "Hãy bấm một phím…",
     "privacy": "Không tài khoản, không đo đạc từ xa. Wavelyne chỉ kết nối khi bạn yêu cầu — một phòng bạn mở, hoặc một lần kiểm tra cập nhật bạn yêu cầu.",
@@ -1525,7 +1547,7 @@
     "resume": "Tiếp tục",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Thiết bị âm thanh",
-    "xruns": "{{count}} lần rớt"
+    "xruns_other": "{{count}} lần rớt"
   },
   "tags": {
     "clear": "Xoá bộ lọc",
@@ -1619,12 +1641,29 @@
     "notNow": "Để sau",
     "privacy": "Wavelyne chỉ tìm bản cập nhật khi bạn nhấn nút bên dưới, hoặc lúc khởi động nếu bạn bật tuỳ chọn đó. Nó xin một tệp và không gửi bất cứ điều gì về bạn, máy này hay các dự án của bạn.",
     "size": "Danh sách cho biết bản tải về nặng {{size}}.",
-    "sizeUnknown": "Danh sách không cho biết dung lượng bản tải về."
+    "sizeUnknown": "Danh sách không cho biết dung lượng bản tải về.",
+    "installFailedTitle": "Bản cập nhật chưa được cài đặt",
+    "installFailed": "Quá trình cài đặt đã dừng: {{reason}}",
+    "close": "Đóng"
   },
   "window": {
     "close": "Đóng",
     "maximize": "Phóng to",
     "minimize": "Thu nhỏ",
     "restore": "Khôi phục"
+  },
+  "midi": {
+    "input": "Đầu vào MIDI",
+    "inputDescription": "Bàn phím hoặc bộ điều khiển chơi rãnh đã sẵn sàng ghi, giống hệt bàn phím ảo.",
+    "none": "Không có",
+    "missing": "{{port}} (chưa cắm)",
+    "connected": "Đã kết nối {{port}}.",
+    "disconnected": "{{port}} chưa được cắm. Thiết bị sẽ tự kết nối lại khi được cắm trở lại.",
+    "failed": "Không mở được {{port}}. Có thể một ứng dụng khác đang dùng nó.",
+    "noPorts": "Không tìm thấy đầu vào MIDI nào. Hãy cắm bàn phím và nó sẽ xuất hiện ở đây.",
+    "refresh": "Làm mới",
+    "activity": "Hoạt động nốt",
+    "nothingArmed": "Chưa có rãnh nào sẵn sàng ghi, nên bàn phím không có chỗ để chơi. Hãy cho một rãnh sẵn sàng ghi để nghe.",
+    "unsaved": "Không lưu được lựa chọn này, nên nó chỉ có hiệu lực cho đến khi đóng Wavelyne."
   }
 }

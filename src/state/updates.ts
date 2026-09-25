@@ -119,6 +119,9 @@ export function loadUpdateEndpoint(): Promise<void> {
   return endpointPending;
 }
 
+/** Why a check happened -- and, for a `found`, how its offer is drawn. */
+export type CheckReason = 'pressed' | 'launch';
+
 /**
  * ⛔ Asks Rust whether there is a newer build.
  *
@@ -127,9 +130,6 @@ export function loadUpdateEndpoint(): Promise<void> {
  * still be a lie, and it would still open the socket; what stops that is that
  * this function has two callers and both are named in the module header.
  */
-/** Why a check happened -- and, for a `found`, how its offer is drawn. */
-export type CheckReason = 'pressed' | 'launch';
-
 async function check(reason: CheckReason): Promise<void> {
   useUpdates.setState({ phase: { kind: 'checking' } });
   const { value, error } = await callBackendResult<UpdateCheck>('update_check', { reason });

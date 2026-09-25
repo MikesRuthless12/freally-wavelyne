@@ -591,9 +591,9 @@
     "clipMute": "Bisukan klip ini",
     "clipUnmute": "Nyalakan lagi klip ini",
     "effects": "Efek: {{effects}}",
-    "heard": "{{count}} not ditemukan",
+    "heard_other": "{{count}} not ditemukan",
     "hearing": "Mencari not…",
-    "makeUnique": "Jadikan unik ({{count}} penempatan)",
+    "makeUnique_other": "Jadikan unik ({{count}} penempatan)",
     "menu": "Tindakan klip",
     "percent": "{{percent}}%",
     "reading": "Membaca klip…",
@@ -603,7 +603,7 @@
     "through": "Melalui {{voice}}",
     "toAudio": "Render ke audio",
     "toMidi": "Ubah ke MIDI",
-    "unpitched": "{{count}} pukulan tanpa nada yang terbaca",
+    "unpitched_other": "{{count}} pukulan tanpa nada yang terbaca",
     "writing": "Menyimpan audio…"
   },
   "countIn": {
@@ -670,7 +670,9 @@
     "renameGroup": "Ganti nama grup ini",
     "switchOff": "Matikan",
     "switchOn": "Nyalakan",
-    "ungroup": "Batalkan grup"
+    "ungroup": "Batalkan grup",
+    "addToGroup": "Tambahkan yang dicentang",
+    "addToGroupHint": "Menambahkan perangkat yang dicentang ke grup ini"
   },
   "editor": {
     "acrossClips_other": "Di {{count}} klip",
@@ -781,7 +783,7 @@
     "scaleLock": "Kunci ke nada dasar",
     "scaleLockWhy": "Setiap not yang kamu gambar atau mainkan jatuh di tangga nada sesi. Trek drum tidak pernah dipindah — di sana pitch adalah suara.",
     "shadowSize": "{{megabytes}} MB disimpan",
-    "shadowTakes": "{{count}} take bayangan",
+    "shadowTakes_other": "{{count}} take bayangan",
     "silence": "Senyapkan",
     "slip": "Materi mulai di",
     "slipHint": "Menggeser audio di dalam klip tanpa memindahkan klipnya",
@@ -887,7 +889,8 @@
     },
     "writes": "Apa yang ditulis",
     "writesNothing": "Tidak ada yang dipilih — tidak ada berkas yang ditulis.",
-    "writing": "Menulis berkas {{file}} dari {{files}}"
+    "writing": "Menulis berkas {{file}} dari {{files}}",
+    "rateCapped": "{{format}} tidak bisa lebih dari {{rate}} Hz, jadi ekspor ini dirender pada {{rate}} Hz."
   },
   "folders": {
     "filter": "Saring folder ini",
@@ -983,17 +986,19 @@
   "history": {
     "branchFromHere": "Cabangkan dari sini",
     "branchName": "Cabang di {{lamport}}",
-    "moments": "{{count}} momen",
+    "moments_other": "{{count}} momen",
     "noEngine": "Wavelyne tidak menjalankan mesin audionya, jadi sesi tidak dapat dibaca.",
     "nothingYet": "Belum ada yang terjadi di sesi ini. Buat satu suntingan dan akan muncul di sini.",
     "reading": "Membaca sesi…",
     "returnToNow": "Kembali ke sekarang",
     "scrub": "Telusuri sesi",
     "sessionRewind": "Putar balik sesi",
-    "undoToHere": "Urungkan sampai sini"
+    "undoToHere": "Urungkan sampai sini",
+    "branchFailed": "Cabang tidak dibuat: {{reason}}",
+    "undoToHereUnavailable": "Belum tersedia — Wavelyne belum bisa mengurungkan sampai momen yang dipilih. \"Cabangkan dari sini\" menyimpan momen ini tanpa kehilangan apa pun."
   },
   "kits": {
-    "pads": "{{count}} pad"
+    "pads_other": "{{count}} pad"
   },
   "language": {
     "label": "Bahasa"
@@ -1014,7 +1019,7 @@
     "show": "Lirik",
     "snapshotClear": "Hapus lirik dari take terpilih",
     "snapshotSet": "Tautkan take terpilih ke lirik ini",
-    "snapshots": "{{count}} take yang direkam dengan lirik ini",
+    "snapshots_other": "{{count}} take yang direkam dengan lirik ini",
     "split": "Pisahkan baris ini menjadi suku kata",
     "start": "Tambahkan lirik"
   },
@@ -1064,7 +1069,7 @@
     "radarBand": "Tumpang tindih sekitar {{hz}} Hz",
     "radarBehind": "Analisis tertinggal; angka ini sudah sesaat lalu.",
     "radarCost": "Menunjukkan dua trek mana yang tumpang tindih di pita frekuensi yang sama. Memakan CPU selama aktif.",
-    "radarDropped": "Sesi ini memiliki lebih banyak trek daripada yang diawasi radar ({{count}}). Sisanya tidak ditampilkan.",
+    "radarDropped_other": "Sesi ini memiliki lebih banyak trek daripada yang diawasi radar ({{count}}). Sisanya tidak ditampilkan.",
     "radarNote": "Perhitungan tumpang tindih antara energi pita dua trek. Tidak ada yang merupakan prediksi.",
     "radarNothing": "Tidak ada yang tumpang tindih.",
     "radarSlot": "Slot {{slot}}",
@@ -1073,7 +1078,9 @@
     "removeTrackNamed": "Hapus {{track}}",
     "renameTrack": "Ganti nama {{channel}}",
     "solo": "Solo {{channel}}",
-    "trackKind": "Jenis"
+    "trackKind": "Jenis",
+    "inputMissing": "Masukan {{number}} (tidak ada di perangkat ini)",
+    "inputMissingHint": "Trek ini mendengarkan masukan {{number}}, yang tidak dimiliki perangkat yang terbuka. Trek merekam hening sampai Anda memilih masukan lain."
   },
   "op": {
     "addClip": "Tambah klip",
@@ -1138,7 +1145,8 @@
     "removeRow": "Hapus {{name}}",
     "rename": "Ganti nama",
     "rowEmpty": "Belum ada",
-    "search": "Cari pola"
+    "search": "Cari pola",
+    "clipGone": "Klip yang dimainkan baris ini sudah dihapus. Pilih klip lain dari daftar."
   },
   "places": {
     "audioEffects": "Efek Audio",
@@ -1209,8 +1217,8 @@
     "recentEmpty": "Belum ada apa-apa. Proyek yang kamu buka atau simpan akan muncul di sini.",
     "recentMissing": "tidak lagi di tempatnya",
     "recoveryAccept": "Pulihkan pekerjaanku",
-    "recoveryBody": "Wavelyne tidak tertutup dengan bersih. {{count}} perubahan pada {{name}} tercatat dan bisa dikembalikan.",
-    "recoveryBodyUnsaved": "Wavelyne tidak tertutup dengan bersih. {{count}} perubahan dari sesi yang belum pernah disimpan tercatat dan bisa dikembalikan.",
+    "recoveryBody_other": "Wavelyne tidak tertutup dengan bersih. {{count}} perubahan pada {{name}} tercatat dan bisa dikembalikan.",
+    "recoveryBodyUnsaved_other": "Wavelyne tidak tertutup dengan bersih. {{count}} perubahan dari sesi yang belum pernah disimpan tercatat dan bisa dikembalikan.",
     "recoveryDiscard": "Buang",
     "recoveryTitle": "Ada pekerjaan yang belum tersimpan dari sebelumnya",
     "recoveryUntouched": "Proyek tersimpanmu tidak berubah. Tidak ada yang ditulis sampai kamu menyimpan.",
@@ -1245,7 +1253,6 @@
   "regions": {
     "arrangement": "Aransemen",
     "arrangementHint": "Garis waktu — setiap trek, klip, dan jalur otomasi dalam proyek.",
-    "pending": "Belum ada apa-apa di sini — {{region}} masih dibangun.",
     "prompter": "Teleprompter",
     "prompterHint": "Lirik seukuran baca, terkunci pada kepala main — untuk layar penyanyi."
   },
@@ -1383,7 +1390,23 @@
       "unknown": "Mikrofon tidak bisa dibuka, dan alasannya bukan yang dikenali versi ini.",
       "unsupported": "Tidak ada mikrofon di sini yang bisa memenuhi kebutuhan ruang."
     },
-    "you": "Kamu"
+    "you": "Kamu",
+    "cameraProblem": {
+      "inUse": "Program lain sedang memakai kamera. Tutup lalu coba lagi.",
+      "noDevice": "Tidak ada kamera yang ditemukan di komputer ini.",
+      "refused": "Wavelyne ditolak aksesnya ke kamera. Izinkan lalu tekan Kamera lagi.",
+      "unavailable": "Versi ini sama sekali tidak bisa menjangkau kamera. Itu masalah aplikasi yang terpasang, bukan komputermu.",
+      "unknown": "Kamera tidak bisa dibuka, dan alasannya bukan yang dikenali versi ini.",
+      "unsupported": "Tidak ada kamera di sini yang bisa memenuhi kebutuhan ruang."
+    },
+    "screenProblem": {
+      "inUse": "Layarmu tidak bisa ditangkap. Mungkin ada program lain yang menghalanginya — tutup lalu coba lagi.",
+      "noDevice": "Tidak ada layar atau jendela untuk dibagikan.",
+      "refused": "Berbagi layar dibatalkan atau ditolak. Izinkan lalu tekan Bagikan layarmu lagi.",
+      "unavailable": "Versi ini sama sekali tidak bisa membagikan layar. Itu masalah aplikasi yang terpasang, bukan komputermu.",
+      "unknown": "Layarmu tidak bisa dibagikan, dan alasannya bukan yang dikenali versi ini.",
+      "unsupported": "Layarmu tidak bisa dibagikan dalam bentuk yang dibutuhkan ruang."
+    }
   },
   "sessionCard": {
     "clips_other": "{{count}} klip",
@@ -1409,7 +1432,7 @@
     "collaboration": "Kolaborasi",
     "conflict": "Itu sudah menjadi pintasan untuk {{action}}.",
     "credits": "Penghargaan",
-    "creditsBuildOnly": "{{count}} lainnya hanya alat build dan tidak pernah masuk ke aplikasi yang terpasang.",
+    "creditsBuildOnly_other": "{{count}} lainnya hanya alat build dan tidak pernah masuk ke aplikasi yang terpasang.",
     "creditsFailed": "Daftar komponen tidak dapat dibaca.",
     "creditsKindAsset": "Karya seni dan aset",
     "creditsKindCodec": "Kodek audio",
@@ -1418,14 +1441,13 @@
     "creditsKindNpm": "Paket npm",
     "creditsKindSdk": "SDK plugin",
     "creditsLoading": "Membaca daftar komponen…",
-    "creditsShipped": "{{count}} komponen ikut terpasang di Freally Wavelyne — semuanya gratis dan berlisensi permisif.",
+    "creditsShipped_other": "{{count}} komponen ikut terpasang di Freally Wavelyne — semuanya gratis dan berlisensi permisif.",
     "export": "Ekspor",
     "general": "Umum",
     "language": "Bahasa",
     "languageDescription": "Bahasa antarmuka. Inggris dulu, sisanya menurut abjad.",
     "midi": "MIDI",
     "noBackend": "Tidak berjalan di dalam aplikasi",
-    "notYet": "Belum ada yang bisa diatur di sini — pengaturan {{section}} akan ada di sini.",
     "plugins": "Plugin",
     "pressAKey": "Tekan sebuah tombol…",
     "privacy": "Tanpa akun, tanpa telemetri. Wavelyne hanya terhubung bila kamu memintanya — ruang yang kamu buka, atau pemeriksaan pembaruan yang kamu minta.",
@@ -1525,7 +1547,7 @@
     "resume": "Lanjutkan",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Perangkat audio",
-    "xruns": "{{count}} putus"
+    "xruns_other": "{{count}} putus"
   },
   "tags": {
     "clear": "Hapus filter",
@@ -1619,12 +1641,29 @@
     "notNow": "Nanti saja",
     "privacy": "Wavelyne mencari pembaruan hanya ketika kamu menekan tombol di bawah, atau saat dibuka bila kamu menyalakannya. Ia meminta satu berkas dan tidak mengirim apa pun tentang kamu, komputer ini, atau proyekmu.",
     "size": "Daftar menyebut unduhan sebesar {{size}}.",
-    "sizeUnknown": "Daftar tidak menyebut ukuran unduhan."
+    "sizeUnknown": "Daftar tidak menyebut ukuran unduhan.",
+    "installFailedTitle": "Pembaruan tidak terpasang",
+    "installFailed": "Pemasangan berhenti: {{reason}}",
+    "close": "Tutup"
   },
   "window": {
     "close": "Tutup",
     "maximize": "Perbesar",
     "minimize": "Perkecil",
     "restore": "Kembalikan"
+  },
+  "midi": {
+    "input": "Input MIDI",
+    "inputDescription": "Keyboard atau controller yang memainkan trek yang siap rekam, sama seperti keyboard virtual.",
+    "none": "Tidak ada",
+    "missing": "{{port}} (tidak tersambung)",
+    "connected": "{{port}} tersambung.",
+    "disconnected": "{{port}} tidak tersambung. Perangkat ini tersambung lagi dengan sendirinya saat dicolokkan kembali.",
+    "failed": "{{port}} tidak dapat dibuka. Mungkin aplikasi lain sedang menggunakannya.",
+    "noPorts": "Tidak ada input MIDI. Colokkan keyboard dan keyboard itu akan muncul di sini.",
+    "refresh": "Muat ulang",
+    "activity": "Aktivitas not",
+    "nothingArmed": "Tidak ada trek yang siap rekam, jadi keyboard tidak punya tempat untuk bermain. Siapkan sebuah trek untuk mendengarnya.",
+    "unsaved": "Pilihan ini tidak dapat disimpan, jadi hanya berlaku sampai Wavelyne ditutup."
   }
 }

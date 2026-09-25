@@ -36,7 +36,7 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::smf::{self, SmfError};
+use crate::smf;
 
 /// ⛔ **One note, as a rectangle to draw.**
 ///
@@ -98,16 +98,7 @@ pub struct MidiShape {
     pub high_key: u8,
 }
 
-/// ⛔ **Read a `.mid` into a drawable clip.**
-///
-/// # Errors
-/// [`SmfError`], one variant per reason, straight from [`crate::smf::read`].
-pub fn shape_of(bytes: &[u8]) -> Result<MidiShape, SmfError> {
-    let midi = smf::read(bytes)?;
-    Ok(shape_from(&midi))
-}
-
-/// The same, for a [`smf::Midi`] already read.
+/// ⛔ **A `.mid`, already read by [`smf::read`], as a drawable clip.**
 #[must_use]
 pub fn shape_from(midi: &smf::Midi) -> MidiShape {
     if midi.notes.is_empty() || midi.seconds <= 0.0 {
@@ -152,6 +143,13 @@ pub fn shape_from(midi: &smf::Midi) -> MidiShape {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::smf::SmfError;
+
+    /// Read a `.mid` into a drawable clip, the way the seam does: [`smf::read`]
+    /// and then [`shape_from`].
+    fn shape_of(bytes: &[u8]) -> Result<MidiShape, SmfError> {
+        Ok(shape_from(&smf::read(bytes)?))
+    }
 
     fn varint(mut value: u32) -> Vec<u8> {
         let mut out = vec![u8::try_from(value & 0x7F).expect("7 bits")];

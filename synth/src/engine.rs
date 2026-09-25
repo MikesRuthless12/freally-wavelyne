@@ -45,6 +45,8 @@ pub struct SynthEngine {
     /// coefficients computed for 48k and every band landed an octave low — a 6 kHz
     /// shelf acting at 3 kHz. Found by the Freally Wavelyne session, 2026-09-17.
     eq_rate: f32,
+    /// The Pitch Mod stage — one per part, after the voices are summed.
+    pitch_fx: crate::pitch_fx::PitchFx,
 }
 
 impl SynthEngine {
@@ -69,6 +71,7 @@ impl SynthEngine {
             eq: Default::default(),
             eq_for: crate::patch::EqParams::default(),
             eq_rate: sample_rate,
+            pitch_fx: crate::pitch_fx::PitchFx::new(sample_rate),
         }
     }
 
@@ -86,6 +89,7 @@ impl SynthEngine {
         }
         self.delay.set_sample_rate(sr);
         self.reverb.set_sample_rate(sr);
+        self.pitch_fx = crate::pitch_fx::PitchFx::new(sr);
     }
 
     pub fn set_patch(&mut self, patch: Patch) {
@@ -131,6 +135,9 @@ impl SynthEngine {
         }
         self.delay = StereoDelay::new(self.sample_rate);
         self.reverb = Reverb::new(self.sample_rate);
+        // ⚠ Rebuilt, not cleared: its seeds start again from the top, so an
+        // offline render of the same clip is the same file every time.
+        self.pitch_fx = crate::pitch_fx::PitchFx::new(self.sample_rate);
         // ⛔ **The tone control's memory too**, for the reason this function's own
         // comment gives about the DC blockers: two samples of state carried into
         // the next render measurably changed the *next* preset's level.
@@ -270,6 +277,9 @@ impl SynthEngine {
                 }
             }
 
+            // ⛔ Pitch Mod first, so the echo and the room act on the lifted
+            // sound. At zero it hands `l, r` back untouched — see `pitch_fx`.
+            let (l, r) = self.pitch_fx.process(l, r, patch.fx.pitch_fx);
             let (dl, dr) = self.delay.process(l, r, &patch.fx.delay);
             let (rl, rr) = self.reverb.process(dl, dr, &patch.fx.reverb);
             let g = patch.master_gain;

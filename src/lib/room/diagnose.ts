@@ -90,12 +90,12 @@ const OURS: Readonly<Record<PeerProblem, Cause>> = {
  *
  * `ours` is a failure this side already identified, or `null` to have the
  * sidecar read the evidence in `sdp`.
+ *
+ * ⚠ **Only ever asked about a link that did NOT form**, so `connected` goes to
+ * the sidecar as `false`. Every caller passed `false`; a parameter that is one
+ * value everywhere is a question nobody is asking.
  */
-export async function diagnose(
-  ours: PeerProblem | null,
-  sdp: string,
-  connected: boolean,
-): Promise<Diagnosis> {
+export async function diagnose(ours: PeerProblem | null, sdp: string): Promise<Diagnosis> {
   if (ours !== null) {
     const cause = OURS[ours];
     // ⚠ A relay cannot help with any of this side's own failures: there is no
@@ -103,7 +103,7 @@ export async function diagnose(
     return { cause, turnWouldHelp: false };
   }
 
-  const answer = await callBackendResult<string>('room_diagnose', { connected, sdp });
+  const answer = await callBackendResult<string>('room_diagnose', { connected: false, sdp });
   if (answer.error !== undefined || answer.value === undefined) {
     // ⛔ **Still not a spinner.** A sidecar that could not be reached is itself a
     // fact worth saying, and `unknown` has a sentence of its own.

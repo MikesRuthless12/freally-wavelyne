@@ -17,18 +17,12 @@
 //
 // Usage: node scripts/live-to-do.mjs
 
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { chromium } from 'playwright';
-
+import { ROOT } from './lib/files.mjs';
 import { decodePng, encodePng } from './lib/png.mjs';
-import { waitForDebugger } from './lib/shipped-app.mjs';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+import { driveShippedApp, replaceSection } from './lib/shipped-app.mjs';
 
 // ⛔⛔ **THE VERSION IS READ, NOT TYPED.**
 //
@@ -38,14 +32,11 @@ const root = resolve(here, '..');
 // leave the old section in the document. ⚠ The reader was then given two
 // contradictory walkthroughs, the stale one insisting the correct build is
 // stale. Found by `/code-review` on the v0.3.0 → v0.4.0 bump.
-const VERSION = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-const shots = join(root, 'private', 'live-to-do');
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+const shots = join(ROOT, 'private', 'live-to-do');
 
 /** ⛔ The port WebView2 is told to listen on. */
 const PORT = 9223;
-
-/** How long to wait for the window to answer. */
-const READY_MS = 40_000;
 
 /**
  * ⛔ **Draw a red rectangle on a PNG**, in place, four pixels thick.
@@ -84,7 +75,6 @@ function box(image, { x, y, width, height }, thickness = 4) {
   }
 }
 
-/** Wait until the debugger answers, or give up loudly. */
 /**
  * ⛔ **One figure**: screenshot the window, box `selector`, save it.
  *
@@ -143,35 +133,14 @@ async function figure(page, name, selector, { optional = false } = {}) {
 }
 
 async function main() {
-  const exe = join(root, 'target', 'release', 'freally-wavelyne.exe');
-  if (!existsSync(exe)) {
-    throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
-  }
   mkdirSync(shots, { recursive: true });
 
-  console.log(`▶ launching ${exe}`);
-  const app = spawn(exe, [], {
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
-    stdio: 'ignore',
-    detached: false,
-  });
+  // ⚠ The launch, the attach and the wait for the transport are
+  // `scripts/lib/shipped-app.mjs`'s — see its header for why there is one copy.
+  const { page, kill } = await driveShippedApp(PORT);
 
   const steps = [];
   try {
-    await waitForDebugger(PORT);
-    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-    const context = browser.contexts()[0];
-    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-    await page.waitForLoadState('domcontentloaded');
-    // ⚠ The splash has its own time; the transport is the first thing that is
-    // definitely the application.
-    await page.waitForSelector('[data-testid="transport-play"]', {
-      timeout: READY_MS,
-    });
-
     steps.push({
       title: 'The window opens',
       figure: await figure(page, '01-window', '[data-testid="app-identity"]'),
@@ -408,10 +377,8 @@ async function main() {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
     }
-
-    await browser.close();
   } finally {
-    app.kill();
+    kill();
   }
 
   const lines = [
@@ -434,20 +401,10 @@ async function main() {
     lines.push('');
   });
 
-  const doc = join(root, 'Live-To-Do.md');
-  const existing = readFileSync(doc, 'utf8');
   // ⛔ **Matches ANY previous walkthrough, whatever version it names**, so the
   // section is replaced rather than accumulated. A version-specific search is
   // how the v0.3.0 section would have survived the bump.
-  const previous = /^## ▶▶▶ HOW TO TEST `v[^`]+` BY HAND/m.exec(existing);
-  const at = previous === null ? -1 : previous.index;
-  const next = at === -1 ? -1 : existing.indexOf('\n## ', at + previous[0].length);
-  const section = `${lines.join('\n')}\n`;
-  const updated =
-    at === -1
-      ? `${section}\n${existing}`
-      : existing.slice(0, at) + section + (next === -1 ? '' : existing.slice(next + 1));
-  writeFileSync(doc, updated);
+  replaceSection(/^## ▶▶▶ HOW TO TEST `v[^`]+` BY HAND/m, `${lines.join('\n')}\n`);
   console.log(`✔ ${steps.length} steps written into Live-To-Do.md`);
 }
 

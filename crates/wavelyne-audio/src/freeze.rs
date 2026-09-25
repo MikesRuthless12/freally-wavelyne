@@ -213,6 +213,33 @@ pub fn render_offline(
     channels: u16,
     meters: &Meters,
 ) -> Result<Vec<f32>, FreezeError> {
+    let mut rendered = Vec::new();
+    render_offline_into(plan, frames, channels, meters, &mut rendered)?;
+    Ok(rendered)
+}
+
+/// ⛔ **[`render_offline`], appended to a buffer the caller already has.**
+///
+/// ▶ **For a caller that renders a block at a time into one growing buffer** —
+/// a bounce, whose note and clip windows have to advance between blocks.
+/// `render_offline` allocates the whole result and a block of scratch per call,
+/// and that caller then copied the result again into its own; here each block
+/// is rendered straight into the tail of `out`.
+///
+/// ⚠ **Appends, never clears.** On success `out` has grown by `channels`
+/// samples per frame rendered — fewer than `frames` only when the plan stops
+/// producing, which is the same early stop `render_offline` makes. On an error
+/// nothing is written.
+///
+/// # Errors
+/// As [`render_offline`].
+pub fn render_offline_into(
+    plan: &mut RenderPlan,
+    frames: usize,
+    channels: u16,
+    meters: &Meters,
+    out: &mut Vec<f32>,
+) -> Result<(), FreezeError> {
     if channels == 0 {
         return Err(FreezeError::NoOutput);
     }
@@ -220,25 +247,33 @@ pub fn render_offline(
         return Err(FreezeError::TooLong { frames });
     }
 
+    // ⛔⛔ **FLUSH-TO-ZERO FOR THE WHOLE RENDER** — CRD20. A freeze is a tail
+    // rendered to silence by design, which is exactly where a feedback path
+    // sinks into the subnormals and every sample costs microcode. The caller's
+    // mode comes back when this returns.
+    let _flush = crate::denormal::Guard::new();
     let block = plan.max_frames();
     let lanes = usize::from(channels);
-    let mut rendered = Vec::with_capacity(frames * lanes);
+    out.reserve(frames * lanes);
     // ⛔ **Nothing at all, not a block of zeroes.** An offline render has no
     // live input, and `process` reads its input only for the channels it is
     // told there are — so `input_channels: 0` means the slice is never touched.
     // A `vec![0.0; block * lanes]` here would be up to sixty-four kilobytes
     // allocated to be ignored.
     let silence: [f32; 0] = [];
-    let mut output = vec![0.0_f32; block * lanes];
 
     let mut done = 0;
     while done < frames {
         let wanted = block.min(frames - done);
-        output[..wanted * lanes].fill(0.0);
+        // ⚠ **Zeroed, then rendered in place.** `process` writes only the
+        // lanes the plan emits, so a lane nothing reaches stays silent rather
+        // than holding whatever the buffer had.
+        let start = out.len();
+        out.resize(start + wanted * lanes, 0.0);
         let produced = plan.process(
             &silence,
             0,
-            &mut output,
+            &mut out[start..],
             channels,
             wanted,
             meters,
@@ -247,15 +282,15 @@ pub fn render_offline(
             // as a burst of audio with no relation to the transport.
             &crate::taps::Taps::none(),
         );
+        out.truncate(start + produced * lanes);
         if produced == 0 {
             // ⛔ A plan that renders nothing would loop for ever. Stopping and
             // returning what there is beats a bounce that never finishes.
             break;
         }
-        rendered.extend_from_slice(&output[..produced * lanes]);
         done += produced;
     }
-    Ok(rendered)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -424,6 +459,53 @@ mod tests {
             1_000 * 2,
             "interleaved stereo, exact length"
         );
+    }
+
+    /// ⚠ **Appended, never cleared** — a bounce renders a block at a time into
+    /// one buffer, and a render that overwrote what came before would keep only
+    /// the last block.
+    #[test]
+    fn rendering_into_a_buffer_appends_to_what_is_already_there() {
+        let mut plan = constant_plan(1.0, 128);
+        let meters = Meters::new(4);
+        let mut out = vec![0.5_f32; 6];
+        render_offline_into(&mut plan, 300, 2, &meters, &mut out).expect("renders");
+        render_offline_into(&mut plan, 5, 2, &meters, &mut out).expect("renders");
+        assert_eq!(out.len(), 6 + (300 + 5) * 2);
+        assert_eq!(out[..6], [0.5; 6], "what was there before survived");
+        assert_eq!(
+            render_offline_into(&mut plan, 5, 0, &meters, &mut out),
+            Err(FreezeError::NoOutput)
+        );
+        assert_eq!(out.len(), 6 + (300 + 5) * 2, "a refusal writes nothing");
+    }
+
+    /// ⛔ **CRD20: the render gives the caller its mode back.**
+    ///
+    /// ⚠ What flushing does to arithmetic is `denormal`'s own gate; what this
+    /// pins is the contract a caller relies on — its own thread's arithmetic
+    /// is not changed by asking for a freeze, in either direction.
+    #[test]
+    fn an_offline_render_leaves_the_callers_mode_as_it_found_it() {
+        if !crate::denormal::SUPPORTED {
+            return;
+        }
+        let mut plan = constant_plan(1.0, 128);
+        let meters = Meters::new(4);
+        assert!(!crate::denormal::flushing());
+        let _ = render_offline(&mut plan, 1_000, 2, &meters).expect("renders");
+        assert!(
+            !crate::denormal::flushing(),
+            "a freeze left the caller's thread flushing"
+        );
+        // ⚠ And a caller that was already flushing stays flushing.
+        let outer = crate::denormal::Guard::new();
+        let _ = render_offline(&mut plan, 1_000, 2, &meters).expect("renders");
+        assert!(
+            crate::denormal::flushing(),
+            "a freeze cleared the caller's mode"
+        );
+        drop(outer);
     }
 
     #[test]

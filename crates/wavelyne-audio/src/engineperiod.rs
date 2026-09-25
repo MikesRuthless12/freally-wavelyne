@@ -78,15 +78,11 @@ pub fn output_periods() -> std::collections::HashMap<String, u32> {
 #[cfg(target_os = "windows")]
 mod windows_impl {
     use std::collections::HashMap;
-    use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
-    use windows::Win32::Media::Audio::{
-        eRender, IAudioClient3, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
-    };
+    use windows::Win32::Media::Audio::IAudioClient3;
 
-    use windows::Win32::System::Com::{
-        CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_MULTITHREADED,
-        STGM_READ,
-    };
+    use windows::Win32::System::Com::{CoTaskMemFree, CLSCTX_ALL};
+
+    use crate::wasapi::RenderEndpoints;
 
     /// ⛔ **Ask Windows what every render endpoint's engine period really is.**
     ///
@@ -101,41 +97,17 @@ mod windows_impl {
         // through a vtable; the safety argument is that each pointer comes from
         // the call above it and is checked before use.
         unsafe {
-            // ⛔ **Initialising COM here is safe to do more than once.** A
-            // second call on an already-initialised thread answers
-            // `RPC_E_CHANGED_MODE` or `S_FALSE`, both of which are fine — the
-            // result is deliberately ignored rather than `?`-ed, because a
-            // thread the host already initialised must not make this fail.
-            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-
-            let Ok(enumerator) =
-                CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)
-            else {
-                return found;
-            };
             // ⛔ **Render endpoints only**, and the caller asks only about
             // outputs. An input device has no shared-mode engine period to
             // report here, and matching one against a render endpoint by name
-            // would hand it somebody else's number.
-            let Ok(endpoints) = enumerator.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE) else {
-                return found;
-            };
-            let Ok(count) = endpoints.GetCount() else {
+            // would hand it somebody else's number. ⚠ The walk — COM
+            // initialisation included — is `wasapi`'s, shared with both of its
+            // acquires; see `RenderEndpoints`.
+            let Ok(endpoints) = RenderEndpoints::list() else {
                 return found;
             };
 
-            for index in 0..count {
-                let Ok(endpoint) = endpoints.Item(index) else {
-                    continue;
-                };
-                let Ok(store) = endpoint.OpenPropertyStore(STGM_READ) else {
-                    continue;
-                };
-                let Ok(value) = store.GetValue(&PKEY_Device_FriendlyName) else {
-                    continue;
-                };
-                let name = value.to_string();
-
+            for (endpoint, name) in endpoints {
                 // ⛔⛔ **`IAudioClient3` — Windows 10 1607 and later.** An older
                 // Windows has `IAudioClient` and not this, so `Activate` fails
                 // and this endpoint is simply absent from the map: unknown,

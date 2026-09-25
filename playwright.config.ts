@@ -32,7 +32,21 @@ export default defineConfig({
   // because the hosted runners have two cores and oversubscribing them makes
   // the suite slower and flakier at once.
   ...(process.env.CI !== undefined ? { workers: 2 } : {}),
-  reporter: process.env.CI !== undefined ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  // ⛔⛔ **THE JSON REPORTER IS WHAT MAKES A FLAKY TEST VISIBLE** — CRH12,
+  // 2026-09-24. Under `CI` a test that fails and then passes its retry counts as
+  // passed, and `github` / `html` were the only record — reporters nobody opens
+  // after a green run. `scripts/ci-local.mjs` reads `stats.flaky` out of this
+  // file after every Playwright gate and prints it in the row and under the
+  // verdict. ⚠ `scripts/lib/ci-plan.mjs` spells the same path, and
+  // `scripts/ci-plan.test.mjs` fails if the two disagree.
+  reporter:
+    process.env.CI !== undefined
+      ? [
+          ['github'],
+          ['html', { open: 'never' }],
+          ['json', { outputFile: 'test-results/playwright.json' }],
+        ]
+      : [['list']],
 
   use: {
     baseURL: `http://127.0.0.1:${PREVIEW_PORT}`,
@@ -100,10 +114,12 @@ export default defineConfig({
       // ⛔⛔ **THE ANNOTATED DOCUMENTATION SCREENSHOTS — TASK-132A, § F-33.**
       //
       // ▶ Its own project for two reasons, and the second is the one that
-      // matters: it **writes files into the repository**, which no other spec
-      // does, and it has two modes — `DOCS_SHOTS=write` renders them,
-      // `DOCS_SHOTS=check` compares. Leaving it in `e2e` would mean every
-      // ordinary test run silently rewrote `docs/img/`.
+      // matters: it **can write files into the repository**, which no other
+      // spec does, and it has two modes — `DOCS_SHOTS=check` compares, and is
+      // the default; `DOCS_SHOTS=write` renders, and only `npm run docs:shots`
+      // sets it. ⛔ Write was the default until 2026-09-24 (CRH10), so a bare
+      // `npm run test:e2e` — every project, this one included — silently
+      // rewrote `docs/img/`. See `scripts/lib/docs-shots-mode.mjs`.
       //
       // ⛔ **A pinned viewport and no device scale factor**, because a
       // screenshot taken at a different size is a different picture and the

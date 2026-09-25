@@ -25,8 +25,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { ArrangementEdit } from '../../../bindings/ArrangementEdit';
 import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
+import { THRESHOLD_PX } from '../../../lib/pointerDrag';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit, peaksFor } from '../../../state/arrangement';
 import {
@@ -34,6 +36,7 @@ import {
   clearTransients,
   dismissEditorProblem,
   findTransients,
+  refreshAudioEditor,
   scrollTicksBy,
   select,
   setCanvasWidth,
@@ -46,11 +49,9 @@ import {
 import { playheadNow } from '../../../state/meters';
 
 import { NumberField } from '../../controls/NumberField';
+import { mergeByTick, spanBetween, tracedTick } from '../ticks';
 import { paintWave } from './draw';
-import { clampFade, gripAt, spanBetween, xToTick, type WaveGrip } from './layout';
-
-/** How far apart two drawn envelope points may be, in ticks. */
-const RESOLUTION = 30;
+import { gripAt, gripOutcome, xToTick, type WaveGrip } from './layout';
 
 /** How far a wheel notch zooms. ⚠ The arrangement's own factor. */
 const ZOOM_STEP = 1.15;
@@ -61,10 +62,23 @@ export function AudioClipEditor() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
-  const pending = useRef(new Map<number, number>());
-  /** What the current press has hold of, and where it began. */
-  const grip = useRef<{ readonly kind: WaveGrip['kind']; readonly fromTick: number } | null>(null);
-  const [, redraw] = useState(0);
+  const pending = useRef(new Map<number, EditorGainPoint>());
+  /**
+   * What the current press has hold of, where it began, and — for a handle —
+   * where the pointer is now and whether it has travelled far enough to be a
+   * drag.
+   *
+   * ⛔ `at` is read by the FRAME (IB5), so a dragged fade or edge is drawn where
+   * it is rather than where it was; `dragging` is the threshold every other
+   * surface uses (CRA13), so a press that never moved commits nothing.
+   */
+  const grip = useRef<{
+    readonly kind: WaveGrip['kind'];
+    readonly fromTick: number;
+    readonly fromX: number;
+    at: number;
+    dragging: boolean;
+  } | null>(null);
 
   const view = useAudioEditor((state) => state.view);
   const problem = useAudioEditor((state) => state.problem);
@@ -126,12 +140,26 @@ export function AudioClipEditor() {
     const now = playheadNow();
     const playheadTick = now === null ? null : now.position / SUBTICKS_PER_TICK - view.startTick;
 
+    // ⛔⛔ **THE HANDLE IN FLIGHT, DRAWN WHERE IT IS** — IB5. ▶ The paint never
+    // read the gesture, so a fade or an edge moved on screen only after the
+    // release had committed it. ⚠ `gripOutcome` is the same function the
+    // release commits through, so what is drawn is what lands.
+    const held = grip.current;
+    const outcome =
+      held === null || held.kind === 'surface' || !held.dragging
+        ? null
+        : gripOutcome(held.kind, held.at, view);
+
     paintWave({
       ctx,
       width: drawn,
       height,
       colours: palette.current,
-      view,
+      view:
+        outcome?.kind === 'fades'
+          ? { ...view, fadeInTicks: outcome.fadeInTicks, fadeOutTicks: outcome.fadeOutTicks }
+          : view,
+      trim: outcome?.kind === 'trim' ? outcome.keep : undefined,
       layout: { ...layout, width: drawn },
       transients,
       peaks: peaks ?? undefined,
@@ -180,23 +208,69 @@ export function AudioClipEditor() {
 
   const paintPoint = (event: React.PointerEvent<HTMLDivElement>): void => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const tick = Math.max(0, Math.round(tickUnder(event) / RESOLUTION) * RESOLUTION);
+    const tick = tracedTick(tickUnder(event));
     const gain = Math.min(1, Math.max(0, (rect.height - (event.clientY - rect.top)) / rect.height));
-    pending.current.set(tick, gain);
-    redraw((n) => n + 1);
+    pending.current.set(tick, { tick, gain });
   };
 
   const commitEnvelope = (): void => {
     const drawn = pending.current;
     pending.current = new Map();
     if (drawn.size === 0) return;
-    const merged = new Map<number, number>();
-    for (const point of view.gainPoints) merged.set(point.tick, point.gain);
-    for (const [tick, gain] of drawn) merged.set(tick, gain);
-    const points: EditorGainPoint[] = [...merged.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .map(([tick, gain]) => ({ tick, gain }));
+    const points = [...mergeByTick(view.gainPoints, drawn)];
     void audioEdit({ do: 'drawEnvelope', clip: view.clip, points });
+  };
+
+  /**
+   * ⛔⛔ **AN EDIT ROUTED THROUGH THE ARRANGEMENT, AND THEN THIS VIEW RE-READ** —
+   * CRA1.
+   *
+   * ▶ The fades, the trims and the clip gain are the arrangement's operations
+   * (see the header), and `arrangementEdit` refreshes the ARRANGEMENT. Nothing
+   * refreshed this panel: it kept drawing the clip as it was, and a second trim
+   * was computed from that stale view and overwrote the first. ⚠ `audioEdit`
+   * re-reads for itself; this is the same promise for the other door.
+   */
+  const routed = (change: ArrangementEdit): void => {
+    void arrangementEdit(change).then((landed) => (landed ? refreshAudioEditor() : undefined));
+  };
+
+  /**
+   * ⛔ **Where the clip's window over its source begins** — IB3.
+   *
+   * ▶ A trim here sent `contentOffsetTicks` as if the clip had never been
+   * trimmed: the start sent only the distance it moved and the end sent zero,
+   * so an earlier trim from the arrangement was thrown away and the audio
+   * slid. ⛔ **Read off the view, which carries it now.** It was read off the
+   * ARRANGEMENT's loaded clips, which a detached window — or an arrangement
+   * scrolled far from this clip — does not have, and fell back to zero there.
+   */
+  const contentOffset = (): number => view.contentOffsetTicks;
+
+  /** ⛔ A handle's release, through the one function the preview draws with. */
+  const commitGrip = (kind: Exclude<WaveGrip['kind'], 'surface'>, at: number): void => {
+    const outcome = gripOutcome(kind, at, view);
+    if (outcome.kind === 'fades') {
+      routed({
+        do: 'setClipFades',
+        clip: view.clip,
+        fadeInTicks: outcome.fadeInTicks,
+        fadeOutTicks: outcome.fadeOutTicks,
+        curve: 'linear',
+      });
+      return;
+    }
+    const { fromTick, toTick } = outcome.keep;
+    if (fromTick === 0 && toTick === view.lengthTicks) return;
+    const offset = contentOffset();
+    routed({
+      do: 'trimClip',
+      clip: view.clip,
+      startTick: view.startTick + fromTick,
+      lengthTicks: toTick - fromTick,
+      // ⛔ IB3: the start adds to the offset already there; the end keeps it.
+      contentOffsetTicks: offset + fromTick,
+    });
   };
 
   return (
@@ -316,28 +390,23 @@ export function AudioClipEditor() {
 
             ⚠ Zero clears the warp, which is how a producer says "I guessed
             wrong" without deleting the clip. */}
-        <label className="wavelyne-roll-field">
-          <span className="wavelyne-strip-input-label">{t('editor.warpBars')}</span>
-          <input
-            className="wavelyne-strip-input"
-            type="number"
-            min={0}
-            max={512}
-            step={1}
-            data-testid="audio-warp-bars"
-            disabled={!view.canRepitch}
-            title={view.canRepitch ? t('editor.warpBars') : t('editor.noRepitch')}
-            value={view.warpBars}
-            onChange={(event) => {
-              const bars = Number.parseInt(event.target.value, 10);
-              // ⚠ A field a producer is mid-way through typing is empty, which
-              // parses as NaN. Sending that would clear the warp on the way to a
-              // two-digit number.
-              if (!Number.isFinite(bars) || bars < 0) return;
-              void audioEdit({ do: 'warpBars', clip: view.clip, bars });
-            }}
-          />
-        </label>
+        {/* ⛔ **A NumberField, so a number is committed ONCE** — found by review.
+            It was a bare input that committed on every keystroke: typing `16`
+            sent `1` first (an undo step and an audible re-warp nobody meant),
+            and it never clamped. ⚠ Committed on Enter or blur, clamped to
+            0…512, and an emptied field puts the value back rather than clearing
+            the warp. */}
+        <NumberField
+          label={t('editor.warpBars')}
+          value={view.warpBars}
+          min={0}
+          max={512}
+          step={1}
+          testId="audio-warp-bars"
+          disabled={!view.canRepitch}
+          {...(view.canRepitch ? {} : { description: t('editor.noRepitch') })}
+          onChange={(bars) => audioEdit({ do: 'warpBars', clip: view.clip, bars })}
+        />
 
         {/* ⛔⛔ **CLIP GAIN, AND THE ENGINE HAS HONOURED IT ALL ALONG.**
 
@@ -363,7 +432,8 @@ export function AudioClipEditor() {
           unit="dB"
           testId="audio-clip-gain"
           onChange={(gainDb) => {
-            void arrangementEdit({ do: 'setClipGain', clip: view.clip, gainDb });
+            // ⛔ CRA1: through `routed`, so the field reads back what landed.
+            routed({ do: 'setClipGain', clip: view.clip, gainDb });
           }}
         />
 
@@ -491,8 +561,10 @@ export function AudioClipEditor() {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           const rect = event.currentTarget.getBoundingClientRect();
-          const held = gripAt(event.clientX - rect.left, view, { ...layout, width: rect.width });
-          grip.current = { kind: held.kind, fromTick: tickUnder(event) };
+          const x = event.clientX - rect.left;
+          const held = gripAt(x, event.clientY - rect.top, view, { ...layout, width: rect.width });
+          const fromTick = tickUnder(event);
+          grip.current = { kind: held.kind, fromTick, fromX: x, at: fromTick, dragging: false };
 
           if (held.kind !== 'surface') return;
           // ⛔ **Alt draws the envelope; a plain drag selects a range.** One
@@ -509,7 +581,12 @@ export function AudioClipEditor() {
             else select(spanBetween(held.fromTick, tickUnder(event), view.lengthTicks));
             return;
           }
-          redraw((n) => n + 1);
+          // ⚠ Where the handle is now, for the frame to draw (IB5) — and
+          // LATCHED once past the threshold, like every other drag here.
+          const rect = event.currentTarget.getBoundingClientRect();
+          held.at = tickUnder(event);
+          if (Math.abs(event.clientX - rect.left - held.fromX) >= THRESHOLD_PX)
+            held.dragging = true;
         }}
         onPointerUp={(event) => {
           const held = grip.current;
@@ -521,47 +598,14 @@ export function AudioClipEditor() {
             return;
           }
 
-          const at = Math.round(tickUnder(event));
-          if (held.kind === 'fadeIn') {
-            void arrangementEdit({
-              do: 'setClipFades',
-              clip: view.clip,
-              fadeInTicks: clampFade(at, view.fadeOutTicks, view.lengthTicks),
-              fadeOutTicks: view.fadeOutTicks,
-              curve: 'linear',
-            });
-            return;
-          }
-          if (held.kind === 'fadeOut') {
-            void arrangementEdit({
-              do: 'setClipFades',
-              clip: view.clip,
-              fadeInTicks: view.fadeInTicks,
-              fadeOutTicks: clampFade(view.lengthTicks - at, view.fadeInTicks, view.lengthTicks),
-              curve: 'linear',
-            });
-            return;
-          }
-          if (held.kind === 'start') {
-            // ⚠ The sample start: how far into the source the clip begins. The
-            // clip keeps its place on the timeline and loses its front.
-            const moved = Math.max(0, Math.min(at, view.lengthTicks - 1));
-            void arrangementEdit({
-              do: 'trimClip',
-              clip: view.clip,
-              startTick: view.startTick + moved,
-              lengthTicks: view.lengthTicks - moved,
-              contentOffsetTicks: moved,
-            });
-            return;
-          }
-          void arrangementEdit({
-            do: 'trimClip',
-            clip: view.clip,
-            startTick: view.startTick,
-            lengthTicks: Math.max(1, at),
-            contentOffsetTicks: 0,
-          });
+          // ⛔⛔ **A PRESS THAT NEVER TRAVELLED IS NOT A TRIM** — CRA13. ▶ An
+          // edge committed on release wherever the pointer was, so a click on
+          // the edge took a few ticks off the clip. The same threshold every
+          // other drag in the product uses.
+          const rect = event.currentTarget.getBoundingClientRect();
+          const travelled = Math.abs(event.clientX - rect.left - held.fromX) >= THRESHOLD_PX;
+          if (!held.dragging && !travelled) return;
+          commitGrip(held.kind, tickUnder(event));
         }}
         onPointerCancel={() => {
           // ⛔ A cancelled gesture changes nothing.

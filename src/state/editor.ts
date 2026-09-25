@@ -17,11 +17,12 @@ import type { EditorEdit } from '../bindings/EditorEdit';
 import type { EditorView } from '../bindings/EditorView';
 import type { GhostSource } from '../bindings/GhostSource';
 import type { NoteTransform } from '../bindings/NoteTransform';
-import { callBackend, callBackendResult } from '../lib/backend';
-import { snapTo } from '../lib/bars';
+import { callBackendResult } from '../lib/backend';
+import { FOUR_FOUR, snapTicks as gridTicks, snapTo } from '../lib/bars';
 import type { RollToggle } from '../lib/shortcuts';
-import { absorb } from './seam';
+import { commitSeam } from './commit';
 import { useArrangement } from './arrangement';
+import { refreshAudioEditor } from './audioEditor';
 
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import {
@@ -124,6 +125,10 @@ export async function openClip(clip: string): Promise<boolean> {
   // ⚠ **`OPENING` resets the ghost choice**, so the read that opens a clip is
   // the one read that always asks for none — sending the store's current value
   // here would draw the previous clip's ghosts for one frame.
+  //
+  // ⛔ CRS6: opening is a read too, and it outranks any refresh still in flight
+  // for whatever was open before. See [[newestRead]].
+  newestRead += 1;
   const { value, error } = await callBackendResult<EditorView>('editor_view', {
     clip,
     ghostOf: OPENING.ghostOf,
@@ -168,24 +173,61 @@ function openingScrollY(view: EditorView): number {
   return Math.max(0, row * OPENING.rowHeight - 200);
 }
 
+/**
+ * ⛔ **Which read of the view is the newest** — CRS6.
+ *
+ * ▶ `refreshEditor` used to apply whatever came back, unconditionally. A read
+ * issued for clip A that answered after the producer had opened clip B put A's
+ * notes back on screen under B's toolbar — and the next gesture then named A's
+ * notes against B's source. Two reads of the SAME clip can cross as well (two
+ * edits in quick succession), and the older answer landing last undoes the
+ * newer one on screen. ⚠ Bumped by `openClip` too, so a refresh still in flight
+ * when a different clip opens can never land over it.
+ */
+let newestRead = 0;
+
 /** Reloads what is open, after something else changed the project. */
 export async function refreshEditor(): Promise<void> {
   const { view: open, ghostOf } = useEditor.getState();
   if (open === undefined) return;
+  newestRead += 1;
+  const ticket = newestRead;
   const { value } = await callBackendResult<EditorView>('editor_view', {
     clip: open.clip,
     ghostOf,
   });
+  // ⛔ CRS6: only the newest read, and only while the clip it asked about is
+  // still the one open. See [[newestRead]].
+  if (ticket !== newestRead || useEditor.getState().view?.clip !== open.clip) return;
   if (value !== undefined) {
-    useEditor.setState({ view: value });
     // ⚠ **The selection is pruned, not kept.** A note somebody else deleted
     // would otherwise stay selected, and the next gesture would name a note the
     // model does not have.
     const alive = new Set(value.notes.map((note) => note.id));
     useEditor.setState((state) => ({
+      view: value,
       selection: state.selection.filter((id) => alive.has(id)),
     }));
   }
+}
+
+/**
+ * ⛔⛔ **RE-READS WHICHEVER EDITOR IS OPEN** — CRA1.
+ *
+ * ▶ The piano roll re-read its view after ITS OWN edits and after nothing else,
+ * and the audio editor the same. An undo, a redo, a peer's operation, or an
+ * edit routed through the arrangement (a trim, a fade, a clip gain) changed the
+ * project and left the open editor drawing the project as it was — and the
+ * audio editor's next trim was then computed from that stale view and
+ * overwrote the one before it.
+ *
+ * ⚠ **Every path that changes the project without going through an editor's
+ * own door must call this** — `absorb` in `state/seam.ts` is the one place all
+ * of them pass through. Both halves are no-ops when nothing is open, so calling
+ * it on every seam answer costs one read per OPEN editor and nothing otherwise.
+ */
+export async function refreshOpenEditors(): Promise<void> {
+  await Promise.all([refreshEditor(), refreshAudioEditor()]);
 }
 
 /**
@@ -196,31 +238,22 @@ export async function refreshEditor(): Promise<void> {
  * notes it drew now have ids only the model knows.
  */
 export async function edit(change: EditorEdit): Promise<boolean> {
-  const { value, error } = await callBackendResult<Parameters<typeof absorb>[0]>('editor_edit', {
-    edit: change,
-  });
-  if (error !== undefined) {
-    useEditor.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
-  useEditor.setState({ problem: undefined });
-  absorb(value);
+  const landed = await commitSeam('editor_edit', { edit: change }, refuseEditor);
+  if (!landed) return false;
   await refreshEditor();
   return true;
 }
 
 /**
- * ⛔ **What an editor key does to the piano roll** — TASK-055, FR-021.
- *
- * ⛔ **The same commands the arrangement answers**, decided by the same
- * `lib/shortcuts` table and the same `gestures/commands` mapping. The roll is
- * the second consumer of TASK-054's layer, which is what makes it a layer
- * rather than a file the arrangement happens to import.
- *
- * ⚠ **This is the phase's demoable outcome** — *write a part in the piano roll
- * using only the keyboard.* Every branch is one operation and one undo press.
+ * ⚠ **Where every roll gesture shows a refusal — one function, not an arrow per
+ * call**, because `commitSeam` keeps its ordering per `refuse`: an arrow made
+ * fresh for each edit was a new key every time, so an older reply could clear a
+ * newer refusal.
  */
+function refuseEditor(problem: string | undefined): void {
+  useEditor.setState({ problem });
+}
+
 /**
  * ⛔ **How hard a quantize pulls, and how far a humanize wanders.**
  *
@@ -396,12 +429,25 @@ export async function runNoteTool(tool: NoteTransform): Promise<boolean> {
   });
 }
 
+/**
+ * ⛔ **What an editor key does to the piano roll** — TASK-055, FR-021.
+ *
+ * ⛔ **The same commands the arrangement answers**, decided by the same
+ * `lib/shortcuts` table and the same `gestures/commands` mapping. The roll is
+ * the second consumer of TASK-054's layer, which is what makes it a layer
+ * rather than a file the arrangement happens to import.
+ *
+ * ⚠ **This is the phase's demoable outcome** — *write a part in the piano roll
+ * using only the keyboard.* Every branch is one operation and one undo press.
+ */
 export function runRollCommand(command: EditorCommand): boolean {
   const state = useEditor.getState();
   const view = state.view;
   if (view === undefined) return false;
 
-  const chosen = view.notes.filter((note) => state.selection.includes(note.id));
+  // ⚠ A `Set`, not `Array.includes`: `Ctrl`+`A` selects every note in the clip.
+  const selected = new Set(state.selection);
+  const chosen = view.notes.filter((note) => selected.has(note.id));
 
   switch (command.kind) {
     case 'selectAll':
@@ -568,29 +614,18 @@ export function dismissEditorProblem(): void {
   useEditor.setState({ problem: undefined });
 }
 
-/** How many ticks the current snap is worth. ⚠ Zero when snapping is off. */
+/**
+ * How many ticks the current snap is worth. ⚠ Zero when snapping is off.
+ *
+ * ⚠ **Against 4/4, through the arrangement's own grid rule.** The roll edits a
+ * SOURCE, which has no metre of its own — a pattern is a length in ticks, and
+ * the bar it is drawn against comes from wherever it is placed. Four quarters is
+ * the honest default.
+ */
 export function snapTicks(): number {
   const state = useEditor.getState();
-  const ppq = state.view?.ppq ?? 960;
-  switch (state.snap) {
-    case 'off':
-      return 0;
-    case 'bar':
-      // ⚠ Four quarters. The roll edits a SOURCE, which has no metre of its own
-      // — a pattern is a length in ticks, and the bar it is drawn against comes
-      // from wherever it is placed. Four is the honest default.
-      return ppq * 4;
-    case 'half':
-      return ppq * 2;
-    case 'quarter':
-      return ppq;
-    case 'eighth':
-      return Math.round(ppq / 2);
-    case 'sixteenth':
-      return Math.round(ppq / 4);
-    default:
-      return Math.round(ppq / 3);
-  }
+  // ⚠ Zoom is only read by `adaptive`, which the roll does not offer.
+  return gridTicks(state.snap, FOUR_FOUR, state.view?.ppq ?? 960, 0);
 }
 
 /** A tick, snapped. */
@@ -750,13 +785,52 @@ export async function editNotes(make: (source: string) => EditorEdit): Promise<b
   return edit(make(open.sourceId));
 }
 
-/** What the roll should act on: the selection, or the note under the pointer. */
-export function targets(id: string): readonly string[] {
-  const selection = useEditor.getState().selection;
-  return selection.includes(id) ? selection : [id];
-}
+/**
+ * ⛔⛔ **A COPY-DRAG: THE NOTES DUPLICATED WHERE THEY WERE DROPPED, IN ONE
+ * STEP** — CRA4.
+ *
+ * ▶ The roll treated a `Ctrl`/`Alt`-drag — a `copy`, by the gesture layer's own
+ * rule — exactly like a move, so the phrase a producer meant to keep was moved
+ * away from where it was.
+ *
+ * ⛔ **`duplicateNotes`, never `addNotes`** — the copy happens in Rust so every
+ * field of a note is carried (see `runRollCommand`'s duplicate).
+ *
+ * ⛔⛔ **AND THE PITCH RIDES IN THE SAME EDIT.** ▶ A diagonal copy used to be a
+ * duplicate and then a transpose of the copies: two operations, and the first
+ * press of undo left the copies sitting ON TOP of the originals. ⚠ The pitch
+ * each copy lands on is named by the note it copies, because in a roll folded
+ * to a scale a row is not a semitone — `pitchOf` is the roll's own row rule.
+ *
+ * ⚠ The copies are what is selected afterwards: the thing a producer just made
+ * is the thing their next gesture is about.
+ */
+export async function copyNotes(
+  notes: readonly string[],
+  offsetTicks: number,
+  pitchOf: (pitch: number) => number,
+): Promise<boolean> {
+  const open = useEditor.getState().view;
+  if (open === undefined || notes.length === 0) return false;
+  const chosen = new Set(notes);
+  const before = new Set(open.notes.map((note) => note.id));
+  const originals = open.notes.filter((note) => chosen.has(note.id));
+  const starts = new Set(originals.map((note) => Math.max(0, note.startTick + offsetTicks)));
+  const pitches = originals
+    .filter((note) => pitchOf(note.pitch) !== note.pitch)
+    .map((note) => ({ note: note.id, pitch: pitchOf(note.pitch) }));
+  const landed = await edit({
+    do: 'duplicateNotes',
+    source: open.sourceId,
+    notes: [...notes],
+    offsetTicks,
+    ...(pitches.length > 0 ? { pitches } : {}),
+  });
+  if (!landed) return false;
 
-/** ⚠ Re-exported so a caller does not reach past the store for the transport. */
-export async function playFrom(tick: number): Promise<void> {
-  await callBackend('transport_locate', { subticks: Math.max(0, Math.round(tick)) });
+  const now = useEditor.getState().view;
+  if (now?.clip !== open.clip) return true;
+  const copies = now.notes.filter((note) => !before.has(note.id) && starts.has(note.startTick));
+  selectNotes(copies.map((note) => note.id));
+  return true;
 }

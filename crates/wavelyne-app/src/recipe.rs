@@ -23,6 +23,7 @@
 //! anything — as **one gesture**, so one press of `Ctrl+Z` undoes the whole
 //! paste rather than one control of it.
 
+use wavelyne_dsp::device::{Block, DeviceSpec, StockDevice};
 use wavelyne_dsp::preset::{self, RecipeError};
 use wavelyne_project::track::{Device, DeviceKind};
 use serde::Serialize;
@@ -73,16 +74,17 @@ pub struct RecipePreview {
 /// Whatever [`wavelyne_dsp::preset::from_recipe`] refuses it for, which is a
 /// sentence a producer can act on.
 pub fn preview(text: &str, target: Option<&Device>) -> Result<RecipePreview, RecipeError> {
-    let parsed = preset::from_recipe(text)?;
-    // ⚠ `from_recipe` already refused an unknown device, so this cannot miss.
-    let spec = wavelyne_dsp::registry::find(parsed.type_id).ok_or_else(|| {
-        RecipeError::UnknownDevice {
-            name: parsed.type_id.to_owned(),
-        }
+    let (type_id, parsed) = read_line(text)?;
+    // ⚠ `read_line` already refused an unknown device, so this cannot miss.
+    let spec = crate::panel::spec_of(&type_id).ok_or_else(|| RecipeError::UnknownDevice {
+        name: type_id.clone(),
     })?;
+    // ⚠ What a freshly built one holds — a factory instrument's engine is not
+    // `Crucible`'s default. See `panel::defaults_of`.
+    let fresh = crate::panel::defaults_of(&type_id);
 
     let current = target.and_then(|device| match &device.kind {
-        DeviceKind::Stock { type_id } if type_id == parsed.type_id => Some(&device.params),
+        DeviceKind::Stock { type_id: on } if *on == type_id => Some(&device.params),
         _ => None,
     });
 
@@ -95,6 +97,7 @@ pub fn preview(text: &str, target: Option<&Device>) -> Result<RecipePreview, Rec
             // defaults, exactly as the panel does — one rule, in both places.
             let was = current
                 .and_then(|params| params.get(index).copied())
+                .or_else(|| fresh.get(index).copied())
                 .unwrap_or(param.default);
             let now = parsed.values.get(index).copied().unwrap_or(param.default);
             let (was, now) = (param.clamp(was), param.clamp(now));
@@ -118,11 +121,67 @@ pub fn preview(text: &str, target: Option<&Device>) -> Result<RecipePreview, Rec
         .collect();
 
     Ok(RecipePreview {
-        type_id: parsed.type_id.to_owned(),
-        name: spec.name.to_owned(),
+        name: crate::plugins::device_name(&DeviceKind::Stock {
+            type_id: type_id.clone(),
+        }),
+        type_id,
         matches: current.is_some(),
         changes,
     })
+}
+
+/// ⛔⛔ **A pasted line, and the device it names — the factory library's too.**
+///
+/// ▶ CRAPP15. `preset::from_recipe` knows the 75 roster ids and refuses the rest
+/// by name, and a factory instrument's line — `wavelyne:1:factory.cello:…` —
+/// is one of the rest. ⚠ A factory instrument IS `Crucible` with a patch, so its
+/// settings are Crucible's: the line is read against that spec, with every rule
+/// `from_recipe` enforces, and handed back under the instrument's own id.
+fn read_line(text: &str) -> Result<(String, preset::Recipe), RecipeError> {
+    let trimmed = text.trim();
+    // ⛔ The length first, before anything is copied — `from_recipe`'s rule.
+    if trimmed.len() > preset::MAX_RECIPE {
+        return Err(RecipeError::TooLong { got: trimmed.len() });
+    }
+    let mut parts = trimmed.splitn(4, ':');
+    if let (Some(scheme), Some(version), Some(name), Some(body)) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    {
+        if wavelyne_dsp::secretarium::find(name).is_some() {
+            let recipe = preset::from_recipe(&format!("{scheme}:{version}:crucible:{body}"))?;
+            return Ok((name.to_owned(), recipe));
+        }
+    }
+    let recipe = preset::from_recipe(trimmed)?;
+    Ok((recipe.type_id.to_owned(), recipe))
+}
+
+/// ⚠ **The two things `preset::to_recipe` reads — a spec and each control's
+/// value — without building the device.** A factory instrument is a `Crucible`,
+/// and priming one costs about 1.6 s; a recipe is its numbers and nothing else.
+struct Settings {
+    spec: &'static DeviceSpec,
+    values: Vec<f64>,
+}
+
+impl StockDevice for Settings {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.spec
+    }
+    fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {}
+    fn set_param(&mut self, index: usize, value: f64) {
+        if let Some(slot) = self.values.get_mut(index) {
+            *slot = value;
+        }
+    }
+    fn param(&self, index: usize) -> f64 {
+        self.values.get(index).copied().unwrap_or_default()
+    }
+    fn latency_samples(&self) -> u32 {
+        0
+    }
+    fn reset(&mut self) {}
+    fn process(&mut self, _block: &mut Block<'_>) {}
 }
 
 /// ⛔ **A device's settings as a pasteable line**, or `None` for a plugin.
@@ -139,10 +198,39 @@ pub fn of(device: &Device) -> Option<String> {
     let DeviceKind::Stock { type_id } = &device.kind else {
         return None;
     };
-    let mut built = wavelyne_dsp::registry::build(type_id, 48_000.0, 512)?;
-    for (index, value) in device.params.iter().enumerate() {
-        built.set_param(index, *value);
+    // ⛔⛔ CRAPP15 — **A FACTORY INSTRUMENT'S LINE NAMES THE INSTRUMENT.** Built
+    // through the registry, a Cello IS a `Crucible`, so its line said
+    // `crucible` — and pasting it back onto the Cello it came from was refused
+    // as a recipe for another device, while pasting it onto a track made a
+    // default Crucible rather than a Cello.
+    if wavelyne_dsp::secretarium::find(type_id).is_some() {
+        let spec = crate::panel::spec_of(type_id)?;
+        let fresh = crate::panel::defaults_of(type_id);
+        let values = spec
+            .params
+            .iter()
+            .enumerate()
+            .map(|(index, param)| {
+                param.clamp(
+                    device
+                        .params
+                        .get(index)
+                        .or_else(|| fresh.get(index))
+                        .copied()
+                        .unwrap_or(param.default),
+                )
+            })
+            .collect();
+        let line = preset::to_recipe(&Settings { spec, values });
+        // ⚠ `wavelyne:<version>:crucible:<body>` → the instrument's own id.
+        let mut parts = line.splitn(4, ':');
+        let (scheme, version, _, body) =
+            (parts.next()?, parts.next()?, parts.next()?, parts.next()?);
+        return Some(format!("{scheme}:{version}:{type_id}:{body}"));
     }
+    // ⚠ `build_with`, so what is read back is the saved values, settled.
+    let saved: Vec<(usize, f64)> = device.params.iter().copied().enumerate().collect();
+    let built = wavelyne_dsp::registry::build_with(type_id, &saved, 48_000.0, 512)?;
     Some(preset::to_recipe(built.as_ref()))
 }
 
@@ -159,12 +247,11 @@ pub fn of(device: &Device) -> Option<String> {
 /// # Errors
 /// A sentence a producer can act on.
 pub fn values_for(text: &str, device: &Device) -> Result<Vec<f64>, String> {
-    let parsed = preset::from_recipe(text).map_err(|error| error.to_string())?;
+    let (named, parsed) = read_line(text).map_err(|error| error.to_string())?;
     match &device.kind {
-        DeviceKind::Stock { type_id } if type_id == parsed.type_id => Ok(parsed.values),
+        DeviceKind::Stock { type_id } if *type_id == named => Ok(parsed.values),
         DeviceKind::Stock { type_id } => Err(format!(
-            "that is a recipe for {} and this is a {type_id}",
-            parsed.type_id
+            "that is a recipe for {named} and this is a {type_id}"
         )),
         _ => Err("a recipe only fits one of Wavelyne's own devices".to_owned()),
     }

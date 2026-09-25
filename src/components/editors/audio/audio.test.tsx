@@ -71,6 +71,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
       looping: false,
       clipFrames: 96_000,
       sourceStartFrame: 0,
+      contentOffsetTicks: 0,
       sourceFrames: 96_000,
       sourceRate: 48_000,
       sessionRate: 48_000,
@@ -329,8 +330,35 @@ describe('the audio clip editor', () => {
     // and time-signature maps are.
     open();
     render(<AudioClipEditor />);
-    fireEvent.change(screen.getByTestId('audio-warp-bars'), { target: { value: '4' } });
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '4' } });
+    fireEvent.blur(field);
     expect(sent.at(-1)).toEqual({ do: 'warpBars', clip: 'clip-1', bars: 4 });
+  });
+
+  it('⛔ typing 16 is ONE edit of 16, not a 1 and then a 16', () => {
+    // ⛔ The field committed on every keystroke: typing `16` sent `1` first —
+    // an undo step and an audible re-warp to a number nobody meant — and it
+    // never clamped, so `9999` went straight to the model.
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '1' } });
+    fireEvent.change(field, { target: { value: '16' } });
+    expect(sent, 'a keystroke committed').toHaveLength(0);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(sent).toEqual([{ do: 'warpBars', clip: 'clip-1', bars: 16 }]);
+  });
+
+  it('⚠ clamps a typed number to the 512 bars the field allows', () => {
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '9999' } });
+    fireEvent.blur(field);
+    expect(sent.at(-1)).toEqual({ do: 'warpBars', clip: 'clip-1', bars: 512 });
   });
 
   it('⚠ a half-typed number does not clear the warp', () => {
@@ -339,7 +367,9 @@ describe('the audio clip editor', () => {
     open();
     render(<AudioClipEditor />);
     sent.length = 0;
-    fireEvent.change(screen.getByTestId('audio-warp-bars'), { target: { value: '' } });
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.blur(field);
     expect(sent).toHaveLength(0);
   });
 

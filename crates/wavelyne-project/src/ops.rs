@@ -127,8 +127,15 @@ pub fn set_length(ticks: u64) -> Gesture {
 ///
 /// ⚠ Different from [`set_tempo`], which moves the mark at tick zero. This is
 /// what an import, a template and a tempo-map editor use.
+///
+/// ⛔ **Sorted, one mark per tick, the LATER of two kept** — IPA5, RC review of
+/// 2026-09-24. ▶ The model now refuses a map out of tick order (the transport
+/// and `tempo_at` walk it in order, and answered the wrong tempo after the first
+/// inversion), so the builder a page calls tidies what the page sent rather than
+/// having a producer's edit refused for the order they clicked in.
 #[must_use]
-pub fn set_tempo_map(map: Vec<TempoMark>) -> Gesture {
+pub fn set_tempo_map(mut map: Vec<TempoMark>) -> Gesture {
+    let _ = crate::project::sort_marks(&mut map, |mark| mark.tick);
     (
         OpKind::EditProject,
         vec![edit(
@@ -141,8 +148,11 @@ pub fn set_tempo_map(map: Vec<TempoMark>) -> Gesture {
 }
 
 /// Replaces the whole time-signature map.
+///
+/// ⛔ Tidied as [`set_tempo_map`] is — IPA5's twin.
 #[must_use]
-pub fn set_time_sig_map(map: Vec<TimeSigMark>) -> Gesture {
+pub fn set_time_sig_map(mut map: Vec<TimeSigMark>) -> Gesture {
+    let _ = crate::project::sort_marks(&mut map, |mark| mark.tick);
     (
         OpKind::EditProject,
         vec![edit(
@@ -360,7 +370,69 @@ pub fn remove_track(project: &Project, id: TrackId) -> Gesture {
         ),
     );
     edits.push(edit(Target::Track { id }, Value::Absent));
-    (OpKind::RemoveTrack, edits)
+    (OpKind::RemoveTrack, with_patterns_unlinked(project, edits))
+}
+
+/// ⛔⛔ **THE PATTERN ROWS A REMOVAL WOULD LEAVE NAMING NOTHING** — CRPA6, RC
+/// review of 2026-09-24.
+///
+/// ▶ A pattern row names a track and, optionally, a clip. [`remove_track`] and
+/// the clip removals took the track or the clip away and left every row naming
+/// it standing. ⚠ Nothing broke at once: the next rack gesture on that pattern
+/// wrote it whole, `check` re-validated every row, the dangling one answered
+/// *"no such track"*, and the pattern was frozen for the rest of the project's
+/// life.
+///
+/// ⛔ So every builder that removes a track or a clip gets these edits IN THE
+/// SAME OPERATION: a row naming a removed track goes; a row playing a removed
+/// clip keeps its track and plays nothing. One press of undo puts them back.
+///
+/// ⚠ **They go FIRST**, so the inverse — which runs backwards — restores the
+/// track and its clips before the rows that name them.
+///
+/// ⚠ **Tidiness, not correctness** — S1, review of 2026-09-25. A row naming a
+/// track or a clip that is gone is a legal, inert state (a peer's rack edit
+/// crossing this removal makes one), so these edits are ordinary whole-pattern
+/// writes that `Sync::admit` resolves edit by edit like any other: in a race,
+/// the newer of this cleanup and a peer's rack edit stands on every machine.
+fn with_patterns_unlinked(project: &Project, edits: Vec<Edit>) -> Vec<Edit> {
+    let mut tracks = std::collections::BTreeSet::new();
+    let mut clips = std::collections::BTreeSet::new();
+    for edit in &edits {
+        match (&edit.target, &edit.after) {
+            (Target::Track { id }, Value::Absent) => {
+                tracks.insert(*id);
+            }
+            (Target::Clip { id }, Value::Absent) => {
+                clips.insert(*id);
+            }
+            _ => {}
+        }
+    }
+    if tracks.is_empty() && clips.is_empty() {
+        return edits;
+    }
+    let mut unlinked: Vec<Edit> = project
+        .patterns()
+        .iter()
+        .filter_map(|pattern| {
+            let mut next = pattern.clone();
+            next.rows.retain(|row| !tracks.contains(&row.track));
+            for row in &mut next.rows {
+                if row.clip.is_some_and(|clip| clips.contains(&clip)) {
+                    row.clip = None;
+                }
+            }
+            (next != *pattern).then(|| {
+                edit(
+                    Target::Pattern { id: pattern.id },
+                    Value::Pattern(Box::new(next)),
+                )
+            })
+        })
+        .collect();
+    unlinked.extend(edits);
+    unlinked
 }
 
 /// Renames a track.
@@ -825,13 +897,24 @@ fn head_of(clip: &Clip, at_tick: u64) -> Clip {
 /// and `clear_span` reuses the original when the head is being thrown away.
 fn tail_of(clip: &Clip, at_tick: u64, id: ClipId) -> Clip {
     let moved = at_tick.saturating_sub(clip.start_tick);
+    let offset = clip.content_offset_ticks.saturating_add(moved);
     Clip {
         id,
         start_tick: at_tick,
         length_ticks: clip.end_tick().saturating_sub(at_tick),
-        content_offset_ticks: clip.content_offset_ticks.saturating_add(moved),
+        content_offset_ticks: offset,
         // ⚠ And the fade in belonged to the other edge.
         fade_in: Fade::default(),
+        // ⛔⛔ **AND THE ENVELOPE STAYS ON THE MATERIAL** — CRPA13, RC review
+        // of 2026-09-24. ▶ Its ticks are from the clip's start, and this half
+        // starts `moved` ticks into what the whole clip played: carried as they
+        // were, a duck drawn under one word landed `moved` ticks later, on
+        // another. See `clip::rebased_envelope`.
+        gain_points: crate::clip::rebased_envelope(
+            &clip.gain_points,
+            clip.content_offset_ticks,
+            offset,
+        ),
         ..clip.clone()
     }
 }
@@ -1103,7 +1186,8 @@ pub fn record_over(
     // stated once, in the builder that owns it.
     let (_, mut landing) = import_audio(source, track_id, start_tick, length_ticks, name);
     edits.append(&mut landing);
-    (OpKind::AddClip, edits)
+    // ⛔ CRPA6: a take the span swallowed whole leaves no row playing it.
+    (OpKind::AddClip, with_patterns_unlinked(project, edits))
 }
 
 /// ⛔ **Cuts a clip in two at a tick** — the blade, TASK-048.
@@ -1341,6 +1425,10 @@ pub fn set_clip_fades(
 }
 
 /// Removes clips. ⚠ Plural — deleting a selection is one gesture.
+///
+/// ⚠ It cannot see the project, so a pattern row playing one of these clips is
+/// left naming it — see [`remove_clips_from`], which is the one a surface that
+/// holds the project should call.
 #[must_use]
 pub fn remove_clips(ids: &[ClipId]) -> Gesture {
     (
@@ -1349,6 +1437,19 @@ pub fn remove_clips(ids: &[ClipId]) -> Gesture {
             .map(|id| edit(Target::Clip { id: *id }, Value::Absent))
             .collect(),
     )
+}
+
+/// ⛔ **Removes clips, and stops every pattern row playing them** — CRPA6, RC
+/// review of 2026-09-24.
+///
+/// ▶ [`remove_clips`] takes no project, so it could not see the rack: a row
+/// kept playing a clip that was gone. ⚠ The same removals, with the pattern
+/// edits that clear those rows' clips in the same operation — one undo puts
+/// both back.
+#[must_use]
+pub fn remove_clips_from(project: &Project, ids: &[ClipId]) -> Gesture {
+    let (kind, edits) = remove_clips(ids);
+    (kind, with_patterns_unlinked(project, edits))
 }
 
 /// Moves clips along the timeline.
@@ -1374,11 +1475,11 @@ pub fn move_clips(moves: &[(ClipId, u64)]) -> Gesture {
     )
 }
 
-/// Trims a clip from one end or the other.
+/// ⛔ **Trims a clip from one end or the other — its edges moved in one
+/// gesture.**
 ///
 /// ⚠ **A trim from the left moves the content offset as well as the start**, or
-/// the material slides along with the edge — which is a move, not a trim. Both
-/// ⛔ **Moves a clip's edges, in one gesture.**
+/// the material slides along with the edge — which is a move, not a trim.
 ///
 /// ⛔ **The edit that SHRINKS the clip goes first, and that is not tidiness.**
 /// `check` validates every edit against the clip the ones before it built, so an
@@ -1409,6 +1510,32 @@ pub fn trim_clip(
     length_ticks: u64,
     content_offset: u64,
 ) -> Gesture {
+    // ⛔⛔ **A TRIM THAT MOVES THE MATERIAL UNDER AN ENVELOPE CARRIES THE
+    // ENVELOPE WITH IT** — CRPA13, RC review of 2026-09-24. ▶ There is no field
+    // for the envelope, so the three field edits below left it where it was and
+    // a left trim slid every duck onto different material. ⚠ One whole-clip
+    // replace instead, and only when there is an envelope to move: a whole
+    // write is checked in its final state, so the edit-order care below is not
+    // needed for it.
+    if let Some(clip) = project.clip(id) {
+        if !clip.gain_points.is_empty() && content_offset != clip.content_offset_ticks {
+            let trimmed = Clip {
+                start_tick,
+                length_ticks,
+                content_offset_ticks: content_offset,
+                gain_points: crate::clip::rebased_envelope(
+                    &clip.gain_points,
+                    clip.content_offset_ticks,
+                    content_offset,
+                ),
+                ..clip.clone()
+            };
+            return (
+                OpKind::TrimClip,
+                vec![edit(Target::Clip { id }, Value::Clip(Box::new(trimmed)))],
+            );
+        }
+    }
     let from_start_tick = project
         .clip(id)
         .map_or(start_tick, |found| found.start_tick);
@@ -1771,6 +1898,45 @@ pub fn remove_lyrics(id: crate::id::LyricTrackId) -> Gesture {
     )
 }
 
+/// ⛔⛔ **OPENS THE ROOM'S BATTLE — ONE OPERATION, SO EVERY MACHINE HOLDS THE
+/// SAME ONE** — CRB5, RC review of 2026-09-24.
+///
+/// ▶ A Kumite battle lived on the one machine that pressed Start, and every
+/// other machine either held none — so a clip in somebody else's bars landed
+/// there — or built its own turn order from its own roster. ⛔ This is the
+/// battle as project state: committed like any edit, it reaches every peer,
+/// the journal and a joiner's snapshot, and `Sync::admit` reads it on every
+/// machine alike. The turn order is the one in `arena.order`, so it is the same
+/// everywhere by construction.
+///
+/// ⚠ `arena.host` must be the author committing it — `Project::apply` refuses
+/// an arena opened *as* somebody else. ⚠ S1, review of 2026-09-25: two opens
+/// at once are two writes to one target and resolve by stamp, like any other.
+/// ⚠ `OpKind::EditProject`, but **never on anybody's undo stack** — F1, final
+/// review of 2026-09-25: `History::observe` skips every operation that touches
+/// `Target::Battle`, so a battle is ended with End, not `Ctrl+Z`, and ending
+/// somebody else's battle cannot leave an undo that the wire refuses. ⚠ A file
+/// never keeps it — see `Project::without_battle`.
+#[must_use]
+pub fn open_battle(arena: crate::kumite::Arena) -> Gesture {
+    (
+        OpKind::EditProject,
+        vec![edit(Target::Battle, Value::Battle(Box::new(arena)))],
+    )
+}
+
+/// ⛔ **Closes the room's battle** — CRB5. ⛔ **Anybody may** — S1, review of
+/// 2026-09-25: closing only removes a restriction, and a battle whose host
+/// has gone must still be endable. Everything written during it stays
+/// written: a battle is a permission, not a container.
+#[must_use]
+pub fn close_battle() -> Gesture {
+    (
+        OpKind::EditProject,
+        vec![edit(Target::Battle, Value::Absent)],
+    )
+}
+
 /// ⛔ **Records which sheet a take was cut against** — § F-14, TASK-118.
 ///
 /// ⚠ **A whole-clip replace**, for exactly the reason [`set_clip_color`] is one:
@@ -1991,20 +2157,20 @@ pub fn delete_take(project: &Project, id: ClipId) -> Option<Gesture> {
     // ⛔ **Only when nothing else plays it.** A source shared with another clip
     // is one another clip needs.
     if let Some(source) = source {
-        // ⚠ On this TRACK. A source shared across tracks is a case the model
-        // allows and nothing in the product creates — and looking at every clip
-        // in the session is the walk `two_hundred_tracks` measured at 119 ms.
-        let others = project
-            .clips_on(track_id)
-            .iter()
-            .filter(|other| other.id != id && other.content.audio_source() == Some(source))
-            .count();
-        if others == 0 {
+        // ⛔⛔ **ON EVERY TRACK** — CRPA12, RC review of 2026-09-24. ▶ This
+        // counted the other users on the take's own track, on the stated grounds
+        // that *"a source shared across tracks is a case the model allows and
+        // nothing in the product creates"* — and `duplicate_clips` and
+        // `move_clips_to` both create it. A `Ctrl`-dragged copy on the next
+        // track lost its audio, silent and unrelinkable. ⚠ The project keeps the
+        // count in an index (`Project::audio_placements_of`), so this is not the
+        // 119 ms walk of every clip the old comment was avoiding.
+        if project.audio_placements_of(source) <= 1 {
             edits.push(edit(Target::AudioSource { id: source }, Value::Absent));
         }
     }
 
-    Some((OpKind::RemoveClip, edits))
+    Some((OpKind::RemoveClip, with_patterns_unlinked(project, edits)))
 }
 
 /// ⛔ **One swipe across the take lanes** — TASK-059, FR-021.

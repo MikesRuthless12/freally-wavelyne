@@ -100,6 +100,16 @@ pub const MAX_KATA_POINTS: usize = 4_096;
 /// The most stamps one automation lane may carry.
 pub const MAX_STAMPS: usize = 1_024;
 
+/// ⛔ **The most Katas one session may hold** — CRPA21, RC review of
+/// 2026-09-24.
+///
+/// ▶ Every other list a session keeps had a bound and this one had none: a
+/// `.wavelyne` or a peer could carry a million shapes, and every stamp looks
+/// its shape up by id on each planning pass. ⚠ The same number as a lane's
+/// stamps — a producer who has named a thousand shapes has a library, not a
+/// session.
+pub const MAX_KATAS: usize = 1_024;
+
 /// The longest a Kata may be, in beats. ⚠ Sixty-four bars of 4/4.
 pub const MAX_LENGTH_BEATS: f32 = 256.0;
 

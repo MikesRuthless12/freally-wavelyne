@@ -252,6 +252,221 @@ fn the_punch_the_prompter_jumps_to_is_the_recorders_own() {
 }
 
 #[test]
+fn a_line_dropped_exactly_on_another_lines_start_lands_rather_than_being_refused() {
+    // ⛔⛔ CRAPP11 — **equal starts.** `reorder` shortened the earlier of two
+    // lines to end where the next began, which for two lines starting on the
+    // SAME tick is no room at all: it made a one-tick line that still overlapped,
+    // and `Project::check` refused the whole drag.
+    let (mut project, track) = session();
+    edit(
+        &mut project,
+        track,
+        &LyricEdit::Link {
+            name: "Verse".to_owned(),
+        },
+        2,
+    );
+    for (at, (start, text)) in [(0, "first"), (BAR, "second")].into_iter().enumerate() {
+        edit(
+            &mut project,
+            track,
+            &LyricEdit::AddLine {
+                start_tick: start,
+                end_tick: start + BAR,
+                text: text.to_owned(),
+            },
+            3 + at as i64,
+        );
+    }
+    // The second line, dragged onto the first one's start.
+    let gesture = lyrics::gesture(
+        &project,
+        &track.to_string(),
+        &LyricEdit::MoveLine {
+            line: 1,
+            start_tick: 0,
+            end_tick: BAR,
+        },
+    )
+    .unwrap_or_else(|why| panic!("the seam refused the drag: {why}"));
+    // ⚠ Review of 2026-09-25 (item 6): the line after `first` is exactly where
+    // `second` came from, so under the rule below this drop changes nothing —
+    // `Ok(None)`, an empty gesture, which is not a refusal. (This asserted
+    // `Ok(Some(_))`, which only the squashing rule could produce.)
+    if let Err(refused) = project.commit(gesture, 9) {
+        panic!("⛔ a drop on another line's start was refused: {refused:?}");
+    }
+    let sheet = match project.lyrics_for(track) {
+        Some(sheet) => sheet.clone(),
+        None => panic!("the track lost its words"),
+    };
+    assert!(wavelyne_project::lyrics::is_valid(&sheet));
+    assert_eq!(sheet.lines.len(), 2, "a line was lost");
+    // ⛔⛔ Review of 2026-09-25 (item 6): this used to accept the dragged line at
+    // tick 1 — which it only reached by squashing the line it landed on to ONE
+    // tick, gone from the prompter. ⚠ The rule now: a line dropped exactly on
+    // another's start lands directly AFTER that line, and the line it landed on
+    // is not touched. Here that is where it came from.
+    let landed_on = sheet
+        .lines
+        .iter()
+        .find(|line| line.text == "first")
+        .expect("the line it landed on");
+    assert_eq!(
+        (landed_on.start_tick, landed_on.end_tick),
+        (0, BAR),
+        "⛔ the line it landed on was squashed"
+    );
+    let dragged = sheet
+        .lines
+        .iter()
+        .find(|line| line.text == "second")
+        .expect("the dragged line");
+    assert_eq!(
+        (dragged.start_tick, dragged.end_tick),
+        (BAR, BAR * 2),
+        "the dragged line did not land after the line it was dropped on"
+    );
+}
+
+/// Lines — the first carrying two syllables when it has room for them — and
+/// one line moved, by the same seam the lane's drag uses.
+fn drop_line(lines: &[(u64, u64, &str)], line: u32, start_tick: u64, end_tick: u64) -> LyricTrack {
+    let (mut project, track) = session();
+    edit(
+        &mut project,
+        track,
+        &LyricEdit::Link {
+            name: "Verse".to_owned(),
+        },
+        2,
+    );
+    for (at, (start, end, text)) in lines.iter().enumerate() {
+        edit(
+            &mut project,
+            track,
+            &LyricEdit::AddLine {
+                start_tick: *start,
+                end_tick: *end,
+                text: (*text).to_owned(),
+            },
+            3 + at as i64,
+        );
+    }
+    if lines[0].1 - lines[0].0 >= 2 {
+        edit(
+            &mut project,
+            track,
+            &LyricEdit::SplitSyllables {
+                line: 0,
+                syllables: vec![
+                    wavelyne_project::lyrics::LyricSyllable {
+                        tick: lines[0].0,
+                        text: "ver".to_owned(),
+                    },
+                    wavelyne_project::lyrics::LyricSyllable {
+                        tick: lines[0].0 + (lines[0].1 - lines[0].0) / 2,
+                        text: "ses".to_owned(),
+                    },
+                ],
+            },
+            20,
+        );
+    }
+    let gesture = lyrics::gesture(
+        &project,
+        &track.to_string(),
+        &LyricEdit::MoveLine {
+            line,
+            start_tick,
+            end_tick,
+        },
+    )
+    .unwrap_or_else(|why| panic!("the seam refused the drag: {why}"));
+    match project.commit(gesture, 21) {
+        Ok(Some(_)) => {}
+        other => panic!("⛔ the drop was refused: {other:?}"),
+    }
+    match project.lyrics_for(track) {
+        Some(sheet) => sheet.clone(),
+        None => panic!("the track lost its words"),
+    }
+}
+
+fn line<'a>(sheet: &'a LyricTrack, text: &str) -> &'a wavelyne_project::lyrics::LyricLine {
+    match sheet.lines.iter().find(|line| line.text == text) {
+        Some(found) => found,
+        None => panic!("⛔ the line {text:?} was lost: {:?}", sheet.lines),
+    }
+}
+
+#[test]
+fn a_line_dropped_on_another_lines_start_leaves_that_line_and_its_words_alone() {
+    // ⛔⛔ Review of 2026-09-25 (item 6): the line landed on was shortened to
+    // ONE tick — its second syllable deleted with the part that was cut — and
+    // vanished from the prompter.
+    let sheet = drop_line(
+        &[
+            (0, BAR, "first"),
+            (BAR * 2, BAR * 3, "second"),
+            (BAR * 4, BAR * 5, "third"),
+        ],
+        2,
+        0,
+        BAR,
+    );
+    assert!(wavelyne_project::lyrics::is_valid(&sheet));
+    let first = line(&sheet, "first");
+    assert_eq!(
+        (first.start_tick, first.end_tick),
+        (0, BAR),
+        "⛔ the line it landed on was squashed to {}..{}",
+        first.start_tick,
+        first.end_tick
+    );
+    assert_eq!(
+        first.syllables.len(),
+        2,
+        "⛔ the line it landed on lost its words: {:?}",
+        first.syllables
+    );
+    // ⚠ The dropped line lands directly after it, keeping its own length.
+    let third = line(&sheet, "third");
+    assert_eq!((third.start_tick, third.end_tick), (BAR, BAR * 2));
+    let second = line(&sheet, "second");
+    assert_eq!((second.start_tick, second.end_tick), (BAR * 2, BAR * 3));
+}
+
+#[test]
+fn a_drop_on_a_start_never_moves_a_line_nobody_touched() {
+    // ⛔⛔ Review of 2026-09-25 (item 6): a line starting one tick after the one
+    // landed on was BUMPED a tick by the tie-break — a line the producer never
+    // touched, moved.
+    let sheet = drop_line(
+        &[
+            (0, 1, "first"),
+            (1, BAR, "neighbour"),
+            (BAR * 4, BAR * 5, "dropped"),
+        ],
+        2,
+        0,
+        BAR,
+    );
+    assert!(wavelyne_project::lyrics::is_valid(&sheet));
+    let first = line(&sheet, "first");
+    assert_eq!((first.start_tick, first.end_tick), (0, 1));
+    let neighbour = line(&sheet, "neighbour");
+    assert_eq!(
+        (neighbour.start_tick, neighbour.end_tick),
+        (1, BAR),
+        "⛔ a line nobody touched was moved"
+    );
+    // ⚠ After the first line is the neighbour's start, so after THAT one.
+    let dropped = line(&sheet, "dropped");
+    assert_eq!((dropped.start_tick, dropped.end_tick), (BAR, BAR * 2));
+}
+
+#[test]
 fn every_edit_the_lane_can_make_becomes_an_operation_the_model_accepts() {
     // ⛔ **Every variant, driven through the real `commit`.** A `LyricEdit` arm
     // that built a gesture `Project::check` refuses would look exactly like one

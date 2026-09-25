@@ -119,13 +119,18 @@ function VoiceOf({ track, peer }: { readonly track: MediaStreamTrack; readonly p
   return <audio ref={element} autoPlay data-testid={`room-voice-${peer}`} hidden />;
 }
 
+/** One member and the track they are sending on one slot. */
+interface Sending {
+  readonly member: Member;
+  readonly track: MediaStreamTrack;
+}
+
 export function Tiles({ members }: { readonly members: readonly Member[] }) {
-  const { t } = useTranslation();
   const media = useRoom((state) => state.media);
 
   // ⚠ One helper: the two differed only in which slot they read, and a pair of
   // near-identical `flatMap`s is where a fix to one silently misses the other.
-  const sending = (slot: MediaSlot) =>
+  const sending = (slot: MediaSlot): Sending[] =>
     members.flatMap((member) => {
       const track = media.get(member.id)?.[slot];
       return track == null ? [] : [{ member, track }];
@@ -141,21 +146,37 @@ export function Tiles({ members }: { readonly members: readonly Member[] }) {
   // only microphones are on would mean a room where everybody can talk and
   // nobody is heard — which is exactly the state this component was in before
   // `VoiceOf` existed.
-  if (faces.length === 0 && presenting.length === 0) {
-    return (
-      <>
-        {voices.map(({ member, track }) => (
-          <VoiceOf key={`voice-${member.id}`} track={track} peer={member.id} />
-        ))}
-      </>
-    );
-  }
+  //
+  // ⛔⛔ **ONE ROOT, AND THE VOICES ARE ALWAYS ITS FIRST CHILD.** ▶ This returned
+  // a fragment of `<audio>`s with no camera on and a `<section>` holding them
+  // with one on — a different root type, so React tore down and rebuilt every
+  // voice element in the room whenever anybody pressed Camera: `srcObject`
+  // cleared, `play()` asked again, and on an engine that wants a fresh gesture
+  // for that, the room went silent. ⚠ The voices now sit outside the section,
+  // which comes and goes on its own.
+  const pictures = faces.length > 0 || presenting.length > 0;
 
   return (
-    <section className="wavelyne-tiles" data-testid="room-tiles">
+    <>
       {voices.map(({ member, track }) => (
         <VoiceOf key={`voice-${member.id}`} track={track} peer={member.id} />
       ))}
+      {pictures ? <Pictures faces={faces} presenting={presenting} /> : null}
+    </>
+  );
+}
+
+/** The drawn half: whoever is presenting, then the faces. */
+function Pictures({
+  faces,
+  presenting,
+}: {
+  readonly faces: readonly Sending[];
+  readonly presenting: readonly Sending[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className="wavelyne-tiles" data-testid="room-tiles">
       {/*
         ⛔⛔ **THE SHARED SCREEN COMES FIRST AND IS BIGGER.** ▶ § 2.5:
         *"sharing a DAW is sharing text and grid lines. Legibility matters."*

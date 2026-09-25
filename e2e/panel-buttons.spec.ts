@@ -41,7 +41,7 @@ import type { Page } from '@playwright/test';
  */
 const PANELS = PANEL_IDS.filter((id) => id !== 'patterns');
 
-import { chooseLanguage, openApp } from './support';
+import { chooseLanguage, openApp, storedPreferences } from './support';
 import { PANEL_IDS } from '../src/state/preferences';
 
 const button = (page: Page, id: string) => page.getByTestId(`panel-button-${id}`);
@@ -162,12 +162,7 @@ test.describe('the panel button row', () => {
     // a fixed delay is the difference between a test that is slow and one that
     // is flaky.
     await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const raw = localStorage.getItem('freally-wavelyne.preferences');
-          return raw === null ? null : (JSON.parse(raw) as { panels?: Record<string, boolean> });
-        }),
-      )
+      .poll(() => storedPreferences<{ panels?: Record<string, boolean> }>(page))
       .toMatchObject({ panels: { mixer: false, room: false } });
 
     await page.reload();

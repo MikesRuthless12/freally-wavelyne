@@ -127,15 +127,8 @@ impl Held {
             NoteMessage::On { note, velocity } => self.press(note, velocity),
             NoteMessage::Off { note } => self.release(note),
             NoteMessage::AllOff => self.clear(),
-            // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-            //
-            // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-            // hundreds of times a second. Mistaking one for a note-on would fire
-            // two hundred notes a second; mistaking one for a note-off would cut
-            // the note the moment a finger moved.
-            //
-            // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-            // this stops compiling instead of quietly swallowing it.
+            // ⛔ **MPE expression is not a note event**, and it is listed rather
+            // than `_` — see `NoteMessage::is_expression`.
             // ⚠ **Ignored here.** This match is bookkeeping about which pitches
             // are sounding, and an expression message changes none of them.
             NoteMessage::Pressure { .. }
@@ -157,6 +150,463 @@ impl Held {
 /// to be.
 fn frames_per_beat(context: &Context) -> f64 {
     context.sample_rate * 60.0 / context.tempo_bpm.max(1.0)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// What went out, so every On gets its Off
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **How many pitches one played key may have sounding at once** — a
+/// seven-voice `Stack` chord struck twice without an Off between, or a key a
+/// one-to-one device saw struck sixteen times.
+const MAX_SOUNDED: usize = 16;
+
+/// ⛔⛔ **WHAT A NOTE DEVICE SOUNDED, KEPT SO EVERY ON GETS ITS OFF AT THE PITCH
+/// THAT WAS ACTUALLY EMITTED** — CRD4 and CRD17.
+///
+/// ▶ **Five devices got this wrong five ways.** `Scatter` moved an On and
+/// passed its Off through at the pitch that was *played*; `Turn` inverted the
+/// On and carried the Off untouched; `Hone` and `Stack` recomputed the Off
+/// from the controls as they were *at the Off*, so a control moved while a key
+/// was down sent it somewhere else; `Yield` looked the Off up in a decision
+/// table an exempt note never wrote. Every one of them is a stuck note, and a
+/// stuck note is the one failure a producer cannot work around from a panel.
+/// So what a device emitted is **remembered, per input pitch**, and the Off
+/// goes to exactly that.
+///
+/// ⛔ **And an Off goes out only when nothing else still holds the pitch.** An
+/// instrument lets up every voice at a pitch on one Off, so a repeat, a fill or
+/// an arpeggio step sounding a pitch the player is also holding released the
+/// player's note with its own. `holders` counts, per OUTPUT pitch, how many
+/// things are keeping it down; the Off waits for the last.
+///
+/// ⚠ **Frames, too.** A device that moves Ons in time (`Scatter`, `Hand`,
+/// `Turn`, `Rake`) could push a short note's On past its own Off, which sorted
+/// the Off first and held the note for ever; an Off here is never earlier than
+/// its own On, and an On is never earlier than an Off of its pitch this block.
+///
+/// ⚠ **Fixed arrays, no allocation**: a little over a kilobyte per device.
+#[derive(Clone, Copy, Debug)]
+struct Emitted {
+    /// Per input pitch, the pitches its On became.
+    to: [[u8; MAX_SOUNDED]; 128],
+    /// How many of [`Self::to`] are real, per input pitch.
+    width: [u8; 128],
+    /// How many Ons of each input pitch have not had their Off yet.
+    strikes: [u8; 128],
+    /// ⛔ Per OUTPUT pitch, how many things are holding it down.
+    holders: [u8; 128],
+    /// Per input pitch, the frame its latest On went out at in this block.
+    on_at: [u32; 128],
+    /// Per output pitch, the latest frame an Off went out at in this block.
+    off_at: [u32; 128],
+}
+
+impl Emitted {
+    /// Nothing sounded.
+    const fn new() -> Self {
+        Self {
+            to: [[0; MAX_SOUNDED]; 128],
+            width: [0; 128],
+            strikes: [0; 128],
+            holders: [0; 128],
+            on_at: [0; 128],
+            off_at: [0; 128],
+        }
+    }
+
+    /// ⚠ **At the top of every block**: the frames kept here are this block's.
+    fn begin_block(&mut self) {
+        self.on_at = [0; 128];
+        self.off_at = [0; 128];
+    }
+
+    /// ⛔ **Everything stopped** — an all-off went out, so nothing is held.
+    fn clear(&mut self) {
+        *self = Self::new();
+    }
+
+    /// Something struck output `note`.
+    fn hold(&mut self, note: u8) {
+        let at = usize::from(note & 0x7f);
+        self.holders[at] = self.holders[at].saturating_add(1);
+    }
+
+    /// ⛔ **Something let output `note` up** — answers whether its Off should
+    /// go out, which it should only when nothing else still holds the pitch.
+    ///
+    /// ⚠ An Off for a pitch nobody is holding answers `true`: a stray Off
+    /// costs nothing, and swallowing one that belonged to a note this device
+    /// never saw — one struck before a plan swap — would strand it.
+    fn let_up(&mut self, note: u8) -> bool {
+        let at = usize::from(note & 0x7f);
+        if self.holders[at] > 1 {
+            self.holders[at] -= 1;
+            false
+        } else {
+            self.holders[at] = 0;
+            true
+        }
+    }
+
+    /// ⛔ **Sound output `note`**, never before an Off of the same pitch in
+    /// this block. Answers the frame it went out at, or `None` if the stream
+    /// had no room — in which case nothing is recorded as held.
+    fn on(
+        &mut self,
+        stream: &mut NoteStream<'_>,
+        frame: u32,
+        note: u8,
+        velocity: f32,
+    ) -> Option<u32> {
+        let at = usize::from(note & 0x7f);
+        let frame = frame.max(self.off_at[at]);
+        if !stream.emit(TimedNote {
+            frame,
+            message: NoteMessage::On { note, velocity },
+        }) {
+            return None;
+        }
+        self.hold(note);
+        Some(frame)
+    }
+
+    /// ⛔ **Let output `note` up at `frame`**, if nothing else holds it.
+    fn off(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8) {
+        if self.let_up(note)
+            && stream.emit(TimedNote {
+                frame,
+                message: NoteMessage::Off { note },
+            })
+        {
+            let at = usize::from(note & 0x7f);
+            self.off_at[at] = self.off_at[at].max(frame);
+        }
+    }
+
+    /// ⛔ **An On of `input` arrived.**
+    ///
+    /// ⚠ A key struck again while it still sounds keeps BOTH strikes until
+    /// its last Off — which is what an instrument does with two Ons and what a
+    /// device with nothing in the chain would have given it. Letting the first
+    /// up at the second would add an Off nobody played.
+    fn strike(&mut self, input: u8) {
+        let at = usize::from(input & 0x7f);
+        self.strikes[at] = self.strikes[at].saturating_add(1);
+    }
+
+    /// ⛔ **Sound `note` on behalf of `input`**, after [`Self::strike`].
+    fn sound(
+        &mut self,
+        stream: &mut NoteStream<'_>,
+        frame: u32,
+        input: u8,
+        note: u8,
+        velocity: f32,
+    ) -> bool {
+        let at = usize::from(input & 0x7f);
+        if usize::from(self.width[at]) >= MAX_SOUNDED {
+            // ⚠ **Full — the oldest strike is let up to make room**, so every
+            // pitch recorded here is exactly one holder and nothing is ever
+            // held without a way to let it go. A key re-struck more than
+            // sixteen times without an Off is the only way here.
+            let oldest = self.to[at][0];
+            self.off(stream, frame.max(self.on_at[at]), oldest);
+            self.to[at].copy_within(1.., 0);
+            self.width[at] -= 1;
+        }
+        let Some(went) = self.on(stream, frame, note, velocity) else {
+            return false;
+        };
+        let width = usize::from(self.width[at]);
+        self.to[at][width] = note;
+        self.width[at] += 1;
+        self.on_at[at] = self.on_at[at].max(went);
+        true
+    }
+
+    /// ⛔ **An Off of `input` arrived.** Answers `false` when nothing is known
+    /// about it — a note struck before this device existed — and the caller
+    /// passes it through with [`Self::stray`].
+    ///
+    /// ⚠ A key struck twice is let up by its LAST Off — see
+    /// [`Self::strike`].
+    fn unstrike(&mut self, stream: &mut NoteStream<'_>, frame: u32, input: u8) -> bool {
+        let at = usize::from(input & 0x7f);
+        if self.strikes[at] == 0 {
+            return false;
+        }
+        self.strikes[at] -= 1;
+        if self.strikes[at] == 0 {
+            self.release(stream, frame, input);
+        }
+        true
+    }
+
+    /// Let up everything `input` sounded — never before its own On.
+    fn release(&mut self, stream: &mut NoteStream<'_>, frame: u32, input: u8) {
+        let at = usize::from(input & 0x7f);
+        let frame = frame.max(self.on_at[at]);
+        for which in 0..usize::from(self.width[at]) {
+            let note = self.to[at][which];
+            self.off(stream, frame, note);
+        }
+        self.width[at] = 0;
+    }
+
+    /// ⚠ **An Off nothing is known about**, passed through at its own pitch —
+    /// unless something this device sounded is holding that pitch, which an
+    /// unknown Off must not cut.
+    fn stray(&mut self, stream: &mut NoteStream<'_>, frame: u32, note: u8) {
+        if self.holders[usize::from(note & 0x7f)] == 0 {
+            let _ = stream.emit(TimedNote {
+                frame,
+                message: NoteMessage::Off { note },
+            });
+        }
+    }
+
+    /// ⛔ **The whole of a one-to-one device's note handling**: an On becomes
+    /// `moved` (or nothing, for `None`), its Off follows whatever it became,
+    /// and anything else passes through. Answers `false` when the stream is
+    /// full.
+    fn map(
+        &mut self,
+        stream: &mut NoteStream<'_>,
+        event: TimedNote,
+        moved: Option<(u32, u8, f32)>,
+    ) -> bool {
+        match event.message {
+            NoteMessage::On { note, .. } => {
+                self.strike(note);
+                match moved {
+                    Some((frame, pitch, velocity)) => {
+                        self.sound(stream, frame, note, pitch, velocity)
+                    }
+                    // ⚠ Thinned or dropped: struck, so its Off is swallowed.
+                    None => true,
+                }
+            }
+            NoteMessage::Off { note } => {
+                if !self.unstrike(stream, event.frame, note) {
+                    self.stray(stream, event.frame, note);
+                }
+                true
+            }
+            NoteMessage::AllOff => {
+                self.clear();
+                stream.emit(event)
+            }
+            // ⛔ **MPE expression is not a note event**, and it is listed rather
+            // than `_` — see `NoteMessage::is_expression`.
+            NoteMessage::Pressure { .. }
+            | NoteMessage::Timbre { .. }
+            | NoteMessage::Bend { .. } => self.follow(stream, event),
+        }
+    }
+
+    /// ⛔ **Per-note expression goes where its note went.** A pressure for
+    /// the 61 that was corrected to 62 has to reach the 62, or the voice that
+    /// is sounding never hears it. ⚠ A note this device knows nothing about
+    /// passes its expression through untouched.
+    fn follow(&mut self, stream: &mut NoteStream<'_>, event: TimedNote) -> bool {
+        let Some(input) = event.message.note() else {
+            return stream.emit(event);
+        };
+        let at = usize::from(input & 0x7f);
+        let width = usize::from(self.width[at]);
+        if width == 0 {
+            return stream.emit(event);
+        }
+        let frame = event.frame.max(self.on_at[at]);
+        for which in 0..width {
+            let note = self.to[at][which];
+            let message = match event.message {
+                NoteMessage::Pressure { amount, .. } => NoteMessage::Pressure { note, amount },
+                NoteMessage::Timbre { amount, .. } => NoteMessage::Timbre { note, amount },
+                NoteMessage::Bend { semitones, .. } => NoteMessage::Bend { note, semitones },
+                other => other,
+            };
+            if !stream.emit(TimedNote { frame, message }) {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Randomness that does not restart per block
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **WHEN A NOTE DEVICE'S RANDOMNESS STARTS AGAIN** — SD17.
+///
+/// ▶ **Seven devices rebuilt their stream at the top of EVERY block.** So
+/// every block drew the same numbers from the start of the stream: the first
+/// note of every block got the same roll, a 480-frame period and a 512-frame
+/// one played two different parts, and `Scatter`'s timing axis at one frame
+/// per block was a constant. The stream now starts again only when there is a
+/// reason to: the project's seed changed (a re-roll), or the transport started
+/// rolling — so a pass from the same place plays the same part, which is what
+/// "a bounce must sound like what was heard" needs.
+#[derive(Clone, Copy, Debug, Default)]
+struct Reseed {
+    /// The seed the stream was last built from, or `None` if never.
+    seed: Option<u64>,
+    /// Whether the transport was rolling last block.
+    rolling: bool,
+}
+
+impl Reseed {
+    /// Answers whether the stream must be rebuilt from `seed` this block.
+    fn due(&mut self, seed: u64, rolling: bool) -> bool {
+        let due = self.seed != Some(seed) || (rolling && !self.rolling);
+        self.seed = Some(seed);
+        self.rolling = rolling;
+        due
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A step grid locked to the transport
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **A STEP GRID LOCKED TO THE TRANSPORT** — CRD17's "step clocks ignore
+/// `playhead_ticks`".
+///
+/// ▶ `Runner`, `Approach` and `Revoice` each counted their own frames from
+/// wherever the device happened to be built, so a sixteenth-note pattern
+/// started a whole step after play was pressed, sat at an arbitrary phase to
+/// the bar after every locate, and swung whichever steps its private counter
+/// called odd. The grid is now the transport's: step `k` falls on beat
+/// `k × step`, and the clock re-anchors to the playhead when the transport
+/// starts, jumps or changes tempo.
+///
+/// ⚠ **Frames between anchors, not the playhead every block.** The host hands
+/// the playhead in whole ticks, truncated — up to 25 frames early at 120 BPM —
+/// so reading it per block would move every step by a different amount at 480
+/// frames than at 441. The anchor is taken once and the clock counts frames
+/// from it, which makes the grid exact and the same at every block size.
+#[derive(Clone, Copy, Debug)]
+struct StepClock {
+    /// Frames this device has processed.
+    now: u64,
+    /// The beat position `anchor_frame` sits on.
+    anchor_beats: f64,
+    /// The device frame the anchor was taken at.
+    anchor_frame: u64,
+    /// Frames per beat since the anchor.
+    per_beat: f64,
+    /// Whether there is an anchor at all.
+    anchored: bool,
+    /// Whether the transport was rolling last block.
+    was_rolling: bool,
+    /// Where the playhead was last block, in ticks.
+    last_ticks: u64,
+}
+
+impl StepClock {
+    /// No anchor yet.
+    const fn new() -> Self {
+        Self {
+            now: 0,
+            anchor_beats: 0.0,
+            anchor_frame: 0,
+            per_beat: 24_000.0,
+            anchored: false,
+            was_rolling: false,
+            last_ticks: 0,
+        }
+    }
+
+    /// Take the anchor: device frame [`Self::now`] is on `beats`.
+    fn anchor(&mut self, beats: f64, per_beat: f64) {
+        self.anchor_beats = beats;
+        self.anchor_frame = self.now;
+        self.per_beat = per_beat.max(1e-9);
+        self.anchored = true;
+    }
+
+    /// ⛔ **At the top of every block.** Re-anchors to the transport when it
+    /// starts, when it jumps (a locate, a loop wrap) and when the tempo moves.
+    ///
+    /// ⚠ **A jump is a playhead that MOVED and disagrees by more than two
+    /// ticks.** Truncation alone is under one. And a playhead that did not
+    /// move at all while frames passed is a host that is not advancing it —
+    /// a rendered preview, a test — which free-runs rather than snapping back
+    /// to the same beat every block.
+    fn begin(&mut self, context: &Context) {
+        let per_beat = frames_per_beat(context);
+        let ppq = f64::from(context.ppq.max(1));
+        #[allow(clippy::cast_precision_loss)]
+        let host = context.playhead_ticks as f64 / ppq;
+        if self.anchored {
+            let here = self.beats_at(self.now);
+            if (per_beat - self.per_beat).abs() > 1e-9 {
+                // ⚠ A tempo change keeps the position and changes the rate
+                // from here on.
+                self.anchor(here, per_beat);
+            }
+            let moved = context.playhead_ticks != self.last_ticks;
+            if context.rolling && (!self.was_rolling || (moved && (here - host).abs() > 2.0 / ppq))
+            {
+                self.anchor(host, per_beat);
+            }
+        } else {
+            // ⚠ Stopped, a device free-runs from zero: a producer playing
+            // live into a stopped transport still gets a pattern.
+            self.anchor(if context.rolling { host } else { 0.0 }, per_beat);
+        }
+        self.was_rolling = context.rolling;
+        self.last_ticks = context.playhead_ticks;
+    }
+
+    /// The beat position of device frame `frame`.
+    fn beats_at(&self, frame: u64) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let since = frame.saturating_sub(self.anchor_frame) as f64;
+        self.anchor_beats + since / self.per_beat
+    }
+
+    /// ⛔ **The first device frame at or after `beats`** — signed, because an
+    /// onset before the anchor is a frame in the past and must read as one.
+    fn frame_of(&self, beats: f64) -> i64 {
+        let offset = ((beats - self.anchor_beats) * self.per_beat - 1e-6).ceil();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+        let frame = self.anchor_frame as i64 + offset as i64;
+        frame
+    }
+
+    /// ⛔ **The first step `k` whose onset is at or after device frame
+    /// `from`**, for a grid of `step` beats whose odd steps are pushed late by
+    /// `swing` of a step.
+    fn first_step(&self, from: u64, step: f64, swing: f64) -> u64 {
+        let beats = self.beats_at(from);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let mut k = ((beats / step).floor() - 1.0).max(0.0) as u64;
+        #[allow(clippy::cast_possible_wrap)]
+        while self.frame_of(onset(k, step, swing)) < from as i64 {
+            k += 1;
+        }
+        k
+    }
+
+    /// The block is over.
+    fn end(&mut self, frames: usize) {
+        self.now += frames as u64;
+    }
+}
+
+/// ⛔ **Where step `k` of a swung grid falls**, in beats.
+///
+/// ⚠ **The parity is the GRID's.** Swing is the off-beats arriving late, and
+/// which steps are off-beats is a property of the bar, not of how many steps a
+/// pattern's lane happens to have.
+fn onset(k: u64, step: f64, swing: f64) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let whole = k as f64;
+    let late = if k % 2 == 1 { swing } else { 0.0 };
+    (whole + late) * step
 }
 
 /// The note-length divisions every device here offers, in beats.
@@ -215,22 +665,37 @@ const MODE_ORDER: usize = 3;
 /// Seeded random.
 const MODE_RANDOM: usize = 4;
 
+/// ⛔ **How many pattern notes may overlap.** A 400 % gate on the shortest
+/// swung step reaches seven steps ahead; the eighth slot is the margin, and a
+/// ninth ends the note closest to its own end rather than being refused.
+const RUNNER_OVERLAP: usize = 8;
+
 /// `Runner` — the arpeggiator.
 pub(crate) struct Runner {
     /// Its controls.
     params: Params,
     /// What is held.
     held: Held,
-    /// Where in the step the transport is, in frames.
-    into_step: f64,
-    /// Which step the lane is on.
-    step: usize,
-    /// What is currently sounding, so it can be let up.
-    sounding: Option<u8>,
-    /// How many frames until that happens.
-    until_off: f64,
+    /// ⛔ **The transport's grid**, not a private frame count — see
+    /// [`StepClock`].
+    clock: StepClock,
+    /// Which position in the lane plays next. ⚠ Back to the start whenever a
+    /// chord is struck from nothing, so a pattern begins where a player
+    /// expects it to rather than wherever the last one stopped.
+    lane: usize,
+    /// ⛔ **What the pattern is sounding, and for how many more frames.**
+    /// More than one at once as soon as Gate passes 100 % — CRD17: every
+    /// step used to let the previous note up, so Gate above 100 % did nothing.
+    sounding: [(u8, f64); RUNNER_OVERLAP],
+    /// How many of [`Self::sounding`] are real.
+    sounding_count: usize,
+    /// ⛔ What went out, so a pattern note never lets up the latched chord's
+    /// note at the same pitch — see [`Emitted`].
+    emitted: Emitted,
     /// The order's own randomness.
     dice: rng::Stream,
+    /// When [`Self::dice`] starts again — SD17, see [`Reseed`].
+    reseed: Reseed,
 }
 
 impl Runner {
@@ -239,16 +704,23 @@ impl Runner {
         Self {
             params: Params::new(spec),
             held: Held::default(),
-            into_step: 0.0,
-            step: 0,
-            sounding: None,
-            until_off: 0.0,
+            clock: StepClock::new(),
+            lane: 0,
+            sounding: [(0, 0.0); RUNNER_OVERLAP],
+            sounding_count: 0,
+            emitted: Emitted::new(),
             dice: rng::stream(0, "note/runner"),
+            reseed: Reseed::default(),
         }
     }
 
-    /// ⛔ **Which pitch step `index` plays**, or `None` if nothing is held.
-    fn pitch_at(&mut self, index: usize, octaves: usize) -> Option<u8> {
+    /// ⛔ **Which pitch lane position `index` plays**, and which held note it
+    /// was lifted from — or `None` if nothing is held.
+    ///
+    /// ⛔ **The held note travels with the pitch.** The velocity used to be
+    /// looked up by the LIFTED pitch, which is not held, so every note above
+    /// the first octave was struck at the lowest note's velocity.
+    fn pitch_at(&mut self, index: usize, octaves: usize) -> Option<(u8, usize)> {
         let pitches = self.held.pitches();
         if pitches.is_empty() {
             return None;
@@ -282,7 +754,16 @@ impl Runner {
         let within = position % pitches.len();
         #[allow(clippy::cast_possible_truncation)]
         let lifted = u16::from(pitches[within]) + (octave as u16) * 12;
-        Some(lifted.min(127) as u8)
+        #[allow(clippy::cast_possible_truncation)]
+        Some((lifted.min(127) as u8, within))
+    }
+
+    /// Let up the pattern note in `slot`.
+    fn end_note(&mut self, stream: &mut NoteStream<'_>, frame: u32, slot: usize) {
+        let (note, _) = self.sounding[slot];
+        self.emitted.off(stream, frame, note);
+        self.sounding[slot] = self.sounding[self.sounding_count - 1];
+        self.sounding_count -= 1;
     }
 }
 
@@ -311,10 +792,10 @@ impl StockDevice for Runner {
 
     fn reset(&mut self) {
         self.held.clear();
-        self.into_step = 0.0;
-        self.step = 0;
-        self.sounding = None;
-        self.until_off = 0.0;
+        self.clock = StepClock::new();
+        self.lane = 0;
+        self.sounding_count = 0;
+        self.emitted.clear();
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {
@@ -322,12 +803,19 @@ impl StockDevice for Runner {
     }
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        self.dice = rng::stream(stream.context.seed, "note/runner");
+        // ⛔ SD17: rebuilt when the seed moves or the transport starts, never
+        // per block — see `Reseed`.
+        if self.reseed.due(stream.context.seed, stream.context.rolling) {
+            self.dice = rng::stream(stream.context.seed, "note/runner");
+        }
+        self.emitted.begin_block();
+        self.clock.begin(&stream.context);
+
         let beats = NOTE_DIVISIONS
             .get(self.params.index_at(runner::RATE))
             .copied()
             .unwrap_or(0.25);
-        let step_frames = (beats * frames_per_beat(&stream.context)).max(1.0);
+        let per_beat = frames_per_beat(&stream.context);
         let gate = self.params.get(runner::GATE) / 100.0;
         let swing = self.params.get(runner::SWING) / 100.0;
         let octaves = self.params.index_at(runner::OCTAVES) + 1;
@@ -335,104 +823,126 @@ impl StockDevice for Runner {
         let velocity_scale = self.params.get(runner::VELOCITY) / 100.0;
         let latch = self.params.on(runner::LATCH);
 
+        // ⛔ **The next step on the transport's grid**, and the device frame
+        // it lands on.
+        let start = self.clock.now;
+        let mut next = self.clock.first_step(start, beats, swing);
+        let mut next_at = self.clock.frame_of(onset(next, beats, swing));
+
         // ⚠ **Events are applied at their own frame**, so a chord pressed in the
         // middle of a block is not heard from its start.
+        let input = stream.input();
         let mut next_event = 0;
         for frame in 0..stream.frames {
-            while next_event < stream.input().len()
-                && stream.input()[next_event].frame as usize <= frame
-            {
-                let event = stream.input()[next_event];
-                self.held.apply(event.message);
-                if matches!(event.message, NoteMessage::AllOff) {
-                    // ⛔ An all-off has to stop what the pattern is sounding
-                    // too, or the arpeggiator holds a note the transport left.
-                    if let Some(note) = self.sounding.take() {
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off { note },
-                        });
-                    }
-                }
-                // ⚠ **The held notes are consumed, not passed on.** An
-                // arpeggiator that also let the chord through would play the
-                // chord and its own pattern at once.
-                if latch {
-                    // ⛔ Latched, the chord sounds under the pattern — which is
-                    // what the control is for.
-                    #[allow(clippy::cast_possible_truncation)]
-                    stream.emit(TimedNote {
-                        frame: frame as u32,
-                        message: event.message,
-                    });
-                }
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = input[next_event];
                 next_event += 1;
-            }
-
-            // Let the sounding note up when its gate has run out.
-            if self.sounding.is_some() {
-                self.until_off -= 1.0;
-                if self.until_off <= 0.0 {
-                    if let Some(note) = self.sounding.take() {
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off { note },
+                if matches!(event.message, NoteMessage::On { .. }) && self.held.pitches().is_empty()
+                {
+                    self.lane = 0;
+                }
+                self.held.apply(event.message);
+                // ⚠ **The held notes are consumed, not passed on**, unless
+                // latched. An arpeggiator that also let the chord through would
+                // play the chord and its own pattern at once.
+                match event.message {
+                    // ⛔⛔ **AN ALL-OFF IS PASSED ON, ALWAYS** — CRD20. It was
+                    // forwarded only when latched, so a device after an
+                    // unlatched arpeggiator never heard the transport stop.
+                    NoteMessage::AllOff => {
+                        self.sounding_count = 0;
+                        self.emitted.clear();
+                        self.lane = 0;
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: NoteMessage::AllOff,
                         });
                     }
+                    // ⛔ Latched, the chord sounds under the pattern — which is
+                    // what the control is for. ⚠ Through `emitted`, so the
+                    // pattern and the chord share a pitch without either
+                    // cutting the other.
+                    NoteMessage::On { note, velocity } if latch => {
+                        let _ = self.emitted.on(stream, at, note, velocity);
+                    }
+                    NoteMessage::Off { note } if latch => self.emitted.off(stream, at, note),
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. }
+                        if latch =>
+                    {
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: event.message,
+                        });
+                    }
+                    NoteMessage::On { .. }
+                    | NoteMessage::Off { .. }
+                    | NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
                 }
             }
 
-            self.into_step += 1.0;
-            // ⛔ **Swing pushes the ODD steps late**, which is what swing is:
-            // the off-beats arrive after halfway rather than on it.
-            let this_step = if self.step % 2 == 1 {
-                step_frames * (1.0 - swing)
-            } else {
-                step_frames * (1.0 + swing)
-            };
-            if self.into_step >= this_step {
-                self.into_step -= this_step;
-                self.step = (self.step + 1) % steps.max(1);
-                if let Some(note) = self.sounding.take() {
-                    #[allow(clippy::cast_possible_truncation)]
-                    stream.emit(TimedNote {
-                        frame: frame as u32,
-                        message: NoteMessage::Off { note },
-                    });
+            // Let up every pattern note whose gate has run out.
+            let mut slot = 0;
+            while slot < self.sounding_count {
+                self.sounding[slot].1 -= 1.0;
+                if self.sounding[slot].1 <= 0.0 {
+                    self.end_note(stream, at, slot);
+                } else {
+                    slot += 1;
                 }
-                if let Some(pitch) = self.pitch_at(self.step, octaves) {
-                    let at = self
-                        .held
-                        .pitches()
+            }
+
+            #[allow(clippy::cast_possible_wrap)]
+            let global = (start + frame as u64) as i64;
+            while next_at <= global {
+                // ⛔ **The length is THIS step's**, swung, so a 100 % gate
+                // reaches exactly to the next onset whichever side of the
+                // swing the step is on.
+                let length = (onset(next + 1, beats, swing) - onset(next, beats, swing)) * per_beat;
+                if let Some((pitch, from)) = self.pitch_at(self.lane, octaves) {
+                    self.lane = (self.lane + 1) % steps.max(1);
+                    // ⚠ The same pitch still ringing from an earlier step is
+                    // let up first: a retrigger, not two notes one Off stops.
+                    if let Some(slot) = self.sounding[..self.sounding_count]
                         .iter()
-                        .position(|held| *held == pitch % 128)
-                        .unwrap_or(0);
+                        .position(|(note, _)| *note == pitch)
+                    {
+                        self.end_note(stream, at, slot);
+                    }
+                    if self.sounding_count >= RUNNER_OVERLAP {
+                        let mut soonest = 0;
+                        for slot in 1..self.sounding_count {
+                            if self.sounding[slot].1 < self.sounding[soonest].1 {
+                                soonest = slot;
+                            }
+                        }
+                        self.end_note(stream, at, soonest);
+                    }
                     #[allow(clippy::cast_possible_truncation)]
-                    let velocity = (self.held.velocity[at.min(MAX_HELD - 1)]
-                        * velocity_scale as f32)
-                        .clamp(0.0, 1.0);
-                    #[allow(clippy::cast_possible_truncation)]
-                    stream.emit(TimedNote {
-                        frame: frame as u32,
-                        message: NoteMessage::On {
-                            note: pitch,
-                            velocity,
-                        },
-                    });
-                    self.sounding = Some(pitch);
-                    self.until_off = (this_step * gate).max(1.0);
+                    let velocity =
+                        (self.held.velocity[from] * velocity_scale as f32).clamp(0.0, 1.0);
+                    if self.emitted.on(stream, at, pitch, velocity).is_some() {
+                        self.sounding[self.sounding_count] = (pitch, (length * gate).max(1.0));
+                        self.sounding_count += 1;
+                    }
                 }
+                next += 1;
+                next_at = self.clock.frame_of(onset(next, beats, swing));
             }
         }
 
         // ⚠ Anything still in the input after the last frame — an event on the
         // very last sample — is applied so the next block starts right.
-        while next_event < stream.input().len() {
-            self.held.apply(stream.input()[next_event].message);
+        while next_event < input.len() {
+            self.held.apply(input[next_event].message);
             next_event += 1;
         }
+        self.clock.end(stream.frames);
         stream.sort();
     }
 }
@@ -466,6 +976,8 @@ pub(crate) struct Weight {
     params: Params,
     /// The jitter's stream.
     dice: rng::Stream,
+    /// When [`Self::dice`] starts again — SD17, see [`Reseed`].
+    reseed: Reseed,
 }
 
 impl Weight {
@@ -474,6 +986,7 @@ impl Weight {
         Self {
             params: Params::new(spec),
             dice: rng::stream(0, "note/weight"),
+            reseed: Reseed::default(),
         }
     }
 
@@ -493,20 +1006,11 @@ impl Weight {
 
         let mut value = velocity + gain;
 
-        // ⛔ The same quadratic knee `dynamics.rs` uses, in velocity rather
-        // than decibels — so "4:1 with a 12-unit knee" means the shape a
-        // producer already knows.
-        let over = value - threshold;
-        let half = knee * 0.5;
-        if over > -half {
-            let reduction = if over >= half || knee <= 0.0 {
-                over * (1.0 / ratio - 1.0)
-            } else {
-                let inside = over + half;
-                (1.0 / ratio - 1.0) * inside * inside / (2.0 * knee.max(1e-9))
-            };
-            value += reduction;
-        }
+        // ⛔ The same quadratic knee `dynamics.rs` uses — the same FUNCTION, in
+        // velocity rather than decibels — so "4:1 with a 12-unit knee" means
+        // the shape a producer already knows. ⚠ Below the knee it answers
+        // zero, and adding zero is no move.
+        value += super::dynamics::gain_reduction_db(value, threshold, ratio, knee);
 
         // ⚠ The gamma runs on the normalised value, so a curve of 1.0 is
         // exactly no curve at any level.
@@ -549,18 +1053,28 @@ impl StockDevice for Weight {
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         // ⛔ **Seeded from the project, never from a clock.** A bounce has to
-        // sound like what was heard.
-        self.dice = rng::stream(stream.context.seed, "note/weight");
+        // sound like what was heard. ⛔ SD17: and never per block — see
+        // `Reseed`.
+        if self.reseed.due(stream.context.seed, stream.context.rolling) {
+            self.dice = rng::stream(stream.context.seed, "note/weight");
+        }
         for index in 0..stream.input().len() {
             let event = stream.input()[index];
             let message = match event.message {
                 NoteMessage::On { note, velocity } => {
-                    let shaped = self.shape(f64::from(velocity) * 127.0);
-                    NoteMessage::On {
-                        note,
-                        #[allow(clippy::cast_possible_truncation)]
-                        velocity: (shaped / 127.0) as f32,
+                    let shaped = self.shape(f64::from(velocity) * 127.0) / 127.0;
+                    // ⛔ **Rounded UP into `f32`, never down.** The nearest
+                    // `f32` to 1/127 is just BELOW it, so a note shaped to the
+                    // floor of 1 came out at 0.999 99 of a velocity unit — a
+                    // velocity of zero, a note-off, on any seam that truncates.
+                    // It only surfaced once the jitter stopped drawing the same
+                    // number every block (SD17).
+                    #[allow(clippy::cast_possible_truncation)]
+                    let mut velocity = shaped as f32;
+                    if f64::from(velocity) < shaped {
+                        velocity = velocity.next_up();
                     }
+                    NoteMessage::On { note, velocity }
                 }
                 // ⚠ A note-off's velocity is not a thing a producer shapes, and
                 // rewriting it would be rewriting a release nobody asked about.
@@ -599,21 +1113,26 @@ mod hold {
     pub(super) const COUNT: usize = MAX + 1;
 }
 
-/// A note `Hold` is holding open.
-#[derive(Clone, Copy, Debug)]
-struct Holding {
-    /// Which pitch.
-    note: u8,
-    /// How many frames until it should stop.
-    remaining: f64,
-}
-
 /// `Hold` — the note-length device.
+///
+/// ⛔⛔ **ONE TIMER PER PITCH, NOT SIXTEEN SLOTS.** A seventeenth note found no
+/// free slot, sounded anyway, and had its Off swallowed like every other —
+/// so it never stopped. A pitch can only be held once, so 128 timers are the
+/// whole set and there is no seventeenth; a key struck again while it is held
+/// restarts its own timer rather than taking a second one.
 pub(crate) struct Hold {
     /// Its controls.
     params: Params,
-    /// What is being held open.
-    holding: [Option<Holding>; MAX_HELD],
+    /// Frames until each pitch is let up. ⚠ `f64::INFINITY` while `Scale`
+    /// waits for the player's Off, which is the only thing that can say how
+    /// long the note was played.
+    remaining: [f64; 128],
+    /// Frames since each pitch was struck.
+    age: [f64; 128],
+    /// The pitches being held, so a frame visits only those.
+    active: [u8; 128],
+    /// How many of [`Self::active`] are real.
+    active_count: usize,
 }
 
 impl Hold {
@@ -621,11 +1140,21 @@ impl Hold {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            holding: [None; MAX_HELD],
+            remaining: [0.0; 128],
+            age: [0.0; 128],
+            active: [0; 128],
+            active_count: 0,
         }
     }
 
-    /// The length one note should get, in frames.
+    /// The shortest and longest a note may be, in frames.
+    fn bounds(&self, context: &Context) -> (f64, f64) {
+        let floor = self.params.get(hold::MIN) / 1_000.0 * context.sample_rate;
+        let ceiling = self.params.get(hold::MAX) / 1_000.0 * context.sample_rate;
+        (floor.min(ceiling), ceiling.max(floor))
+    }
+
+    /// The length one note should get, in frames, in `Fixed` or `Beats`.
     fn length_frames(&self, context: &Context) -> f64 {
         let per_beat = frames_per_beat(context);
         let mode = self.params.index_at(hold::MODE);
@@ -638,9 +1167,26 @@ impl Hold {
                 .unwrap_or(0.5)
                 * per_beat
         };
-        let floor = self.params.get(hold::MIN) / 1_000.0 * context.sample_rate;
-        let ceiling = self.params.get(hold::MAX) / 1_000.0 * context.sample_rate;
-        frames.clamp(floor.min(ceiling), ceiling.max(floor))
+        let (floor, ceiling) = self.bounds(context);
+        frames.clamp(floor, ceiling)
+    }
+
+    /// Whether `note` is being held.
+    fn holding(&self, note: u8) -> Option<usize> {
+        self.active[..self.active_count]
+            .iter()
+            .position(|held| *held == note)
+    }
+
+    /// Let up the pitch at `slot` of [`Self::active`].
+    fn let_go(&mut self, stream: &mut NoteStream<'_>, frame: u32, slot: usize) {
+        let note = self.active[slot];
+        self.active[slot] = self.active[self.active_count - 1];
+        self.active_count -= 1;
+        let _ = stream.emit(TimedNote {
+            frame,
+            message: NoteMessage::Off { note },
+        });
     }
 }
 
@@ -666,94 +1212,120 @@ impl StockDevice for Hold {
     }
 
     fn reset(&mut self) {
-        self.holding = [None; MAX_HELD];
+        self.active_count = 0;
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         let length = self.length_frames(&stream.context);
+        let (floor, ceiling) = self.bounds(&stream.context);
         let scale = self.params.get(hold::SCALE) / 100.0;
         let scaling = self.params.index_at(hold::MODE) == 2;
 
+        let input = stream.input();
         let mut next_event = 0;
         for frame in 0..stream.frames {
-            while next_event < stream.input().len()
-                && stream.input()[next_event].frame as usize <= frame
-            {
-                let event = stream.input()[next_event];
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+
+            // ⚠ **What is due goes first**, so a key struck again on the frame
+            // its last note ends is let up and then struck — not struck and
+            // then cut.
+            let mut slot = 0;
+            while slot < self.active_count {
+                if self.remaining[usize::from(self.active[slot])] <= 0.0 {
+                    self.let_go(stream, at, slot);
+                } else {
+                    slot += 1;
+                }
+            }
+
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = input[next_event];
                 next_event += 1;
                 match event.message {
                     NoteMessage::On { note, velocity } => {
-                        stream.emit(TimedNote {
-                            frame: event.frame,
+                        if !stream.emit(TimedNote {
+                            frame: at,
                             message: NoteMessage::On { note, velocity },
-                        });
-                        if let Some(slot) = self.holding.iter_mut().find(|slot| slot.is_none()) {
-                            *slot = Some(Holding {
-                                note,
-                                remaining: length,
-                            });
+                        }) {
+                            continue;
+                        }
+                        let pitch = usize::from(note & 0x7f);
+                        self.age[pitch] = 0.0;
+                        self.remaining[pitch] = if scaling { f64::INFINITY } else { length };
+                        if self.holding(note).is_none() {
+                            self.active[self.active_count] = note;
+                            self.active_count += 1;
                         }
                     }
                     // ⛔ **The original note-off is SWALLOWED**, which is the
                     // whole device: the length comes from the control rather
                     // than from what was played. ⚠ Except in Scale mode, where
-                    // the original length is the thing being scaled and has to
-                    // be known.
+                    // the original length is the thing being scaled.
+                    //
+                    // ⛔⛔ **SCALE IS THE PLAYED LENGTH TIMES THE SCALE, FROM
+                    // THE ON** — CRD17. It used to add the scaled length AFTER
+                    // the Off, so 100 % doubled every note, and it ran the
+                    // Beats timer meanwhile, so a note held past it was cut
+                    // there whatever Scale said.
+                    //
+                    // ⚠ **The honest limit:** below 100 % the note would have
+                    // to end before the Off that says how long it is, and a
+                    // device with no latency cannot know that in time. It ends
+                    // at the Off — never later than it was played.
                     NoteMessage::Off { note } => {
-                        if scaling {
-                            if let Some(slot) = self
-                                .holding
-                                .iter_mut()
-                                .find(|slot| slot.is_some_and(|held| held.note == note))
-                            {
-                                if let Some(held) = slot.as_mut() {
-                                    // ⚠ What is left of the original length,
-                                    // scaled — so 200 % is twice as long as it
-                                    // was played.
-                                    held.remaining = (length - held.remaining).max(0.0) * scale;
+                        let pitch = usize::from(note & 0x7f);
+                        if self.holding(note).is_some() && self.remaining[pitch].is_infinite() {
+                            let target = (self.age[pitch] * scale).clamp(floor, ceiling);
+                            self.remaining[pitch] = target - self.age[pitch];
+                            if self.remaining[pitch] <= 0.0 {
+                                if let Some(slot) = self.holding(note) {
+                                    self.let_go(stream, at, slot);
                                 }
                             }
                         }
                     }
                     NoteMessage::AllOff => {
-                        stream.emit(event);
-                        self.holding = [None; MAX_HELD];
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: NoteMessage::AllOff,
+                        });
+                        self.active_count = 0;
                     }
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Passed straight through.** A note device that swallowed
                     // expression would break MPE for every instrument downstream of it,
                     // and silently — the notes would still sound.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {
-                        let _ = stream.emit(event);
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: event.message,
+                        });
                     }
                 }
             }
 
-            for slot in &mut self.holding {
-                let Some(held) = slot.as_mut() else {
-                    continue;
-                };
-                held.remaining -= 1.0;
-                if held.remaining <= 0.0 {
-                    let note = held.note;
-                    *slot = None;
-                    #[allow(clippy::cast_possible_truncation)]
-                    stream.emit(TimedNote {
-                        frame: frame as u32,
-                        message: NoteMessage::Off { note },
-                    });
+            for slot in 0..self.active_count {
+                let pitch = usize::from(self.active[slot]);
+                self.age[pitch] += 1.0;
+                if self.remaining[pitch].is_infinite() {
+                    if !scaling {
+                        // ⚠ The mode left Scale while a note waited for its
+                        // Off: it gets the length from its own strike now,
+                        // rather than waiting for an Off this mode swallows.
+                        self.remaining[pitch] = length - self.age[pitch];
+                    } else if self.age[pitch] >= ceiling {
+                        // ⚠ No scale can make it longer than Max, so a note
+                        // held past it ends there rather than at the Off.
+                        self.remaining[pitch] = 0.0;
+                    }
+                } else {
+                    self.remaining[pitch] -= 1.0;
                 }
             }
         }
@@ -792,6 +1364,10 @@ pub(crate) struct Scatter {
     velocity: rng::Stream,
     /// The timing's.
     timing: rng::Stream,
+    /// When the streams start again — SD17, see [`Reseed`].
+    reseed: Reseed,
+    /// ⛔ **What each played note became**, so its Off follows it — CRD4.
+    emitted: Emitted,
 }
 
 impl Scatter {
@@ -802,6 +1378,8 @@ impl Scatter {
             pitch: rng::stream(0, "note/scatter/pitch"),
             velocity: rng::stream(0, "note/scatter/vel"),
             timing: rng::stream(0, "note/scatter/time"),
+            reseed: Reseed::default(),
+            emitted: Emitted::new(),
         }
     }
 }
@@ -825,7 +1403,9 @@ impl StockDevice for Scatter {
         0
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        self.emitted.clear();
+    }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
@@ -833,11 +1413,15 @@ impl StockDevice for Scatter {
         // ⛔ **Three streams under one seed.** § 2: *"re-rolling one axis leaves
         // the others byte-identical."* One generator drawn from three times
         // would make moving the pitch move the timing, which is a device a
-        // producer cannot use to fix one thing.
+        // producer cannot use to fix one thing. ⛔ SD17: rebuilt when the seed
+        // moves or the transport starts, never per block — see `Reseed`.
         let seed = stream.context.seed;
-        self.pitch = rng::stream(seed, "note/scatter/pitch");
-        self.velocity = rng::stream(seed, "note/scatter/vel");
-        self.timing = rng::stream(seed, "note/scatter/time");
+        if self.reseed.due(seed, stream.context.rolling) {
+            self.pitch = rng::stream(seed, "note/scatter/pitch");
+            self.velocity = rng::stream(seed, "note/scatter/vel");
+            self.timing = rng::stream(seed, "note/scatter/time");
+        }
+        self.emitted.begin_block();
 
         let pitch_amount = self.params.get(scatter::PITCH);
         let pitch_bias = self.params.get(scatter::PITCH_BIAS) / 100.0;
@@ -846,8 +1430,8 @@ impl StockDevice for Scatter {
         let timing_frames = timing_ms / 1_000.0 * stream.context.sample_rate;
         let thin = self.params.get(scatter::THIN) / 100.0;
 
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
+        let input = stream.input();
+        for event in input {
             // ⚠ Every axis is drawn for every note whether or not it is used,
             // so turning one control to zero does not change what the others
             // do — which is the same promise as three streams, one block down.
@@ -856,38 +1440,33 @@ impl StockDevice for Scatter {
             let timing_roll = self.timing.gaussian();
             let thin_roll = self.pitch.unit();
 
-            let NoteMessage::On { note, velocity } = event.message else {
-                // ⛔ A note-off must never be dropped or moved past its own
-                // note-on: that is a stuck note, and it is the one failure
-                // nobody can work around.
-                stream.emit(event);
-                continue;
+            let moved = match event.message {
+                NoteMessage::On { note, velocity } if !(thin > 0.0 && thin_roll < thin) => {
+                    let moved = f64::from(note) + (pitch_roll + pitch_bias) * pitch_amount;
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let moved = moved.round().clamp(0.0, 127.0) as u8;
+                    #[allow(clippy::cast_possible_truncation)]
+                    let shifted = (f64::from(velocity) + velocity_roll * velocity_amount)
+                        .clamp(1.0 / 127.0, 1.0) as f32;
+                    // ⚠ **Never earlier than the block starts and never past its
+                    // end.** A note moved out of its own block would arrive in
+                    // the wrong one.
+                    #[allow(clippy::cast_precision_loss)]
+                    let frame = (f64::from(event.frame) + timing_roll * timing_frames)
+                        .clamp(0.0, (stream.frames.max(1) - 1) as f64);
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let frame = frame as u32;
+                    Some((frame, moved, shifted))
+                }
+                // ⚠ A thinned note is struck and not sounded, so its Off is
+                // swallowed rather than letting up somebody else's pitch.
+                _ => None,
             };
-            if thin > 0.0 && thin_roll < thin {
-                continue;
-            }
-
-            let moved = f64::from(note) + (pitch_roll + pitch_bias) * pitch_amount;
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let moved = moved.round().clamp(0.0, 127.0) as u8;
-            #[allow(clippy::cast_possible_truncation)]
-            let shifted = (f64::from(velocity) + velocity_roll * velocity_amount)
-                .clamp(1.0 / 127.0, 1.0) as f32;
-            // ⚠ **Never earlier than the block starts and never past its end.**
-            // A note moved out of its own block would arrive in the wrong one.
-            let frame = (f64::from(event.frame) + timing_roll * timing_frames)
-                .clamp(0.0, (stream.frames.max(1) - 1) as f64);
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let frame = frame as u32;
-            if !stream.emit(TimedNote {
-                frame,
-                message: NoteMessage::On {
-                    note: moved,
-                    velocity: shifted,
-                },
-            }) {
-                break;
-            }
+            // ⛔⛔ **THE OFF GOES WHERE THE ON WENT** — CRD4. It used to pass
+            // through at the pitch that was PLAYED, so every moved note stuck;
+            // and a note moved late could land after its own Off. See
+            // `Emitted`.
+            let _ = self.emitted.map(stream, *event, moved);
         }
         stream.sort();
     }
@@ -938,8 +1517,9 @@ pub(crate) struct Trail {
     params: Params,
     /// What is in flight. ⛔ Fixed, allocated once.
     pending: [Option<Repeat>; MAX_TRAIL],
-    /// How many repeats have been dropped for want of room.
-    dropped: u64,
+    /// ⛔ **What is sounding, played or repeated**, so a repeat's Off never
+    /// lets up the note it echoes while the player still holds it — CRD17.
+    emitted: Emitted,
 }
 
 impl Trail {
@@ -948,19 +1528,22 @@ impl Trail {
         Self {
             params: Params::new(spec),
             pending: [None; MAX_TRAIL],
-            dropped: 0,
+            emitted: Emitted::new(),
         }
     }
 
     /// Put a repeat in flight. ⚠ Answers `false` if there was no room.
+    ///
+    /// ⚠ **A repeat that finds no room is DROPPED, and nothing reports it.**
+    /// § 2 asks this device to report overflow rather than lose notes; it does
+    /// not — the caller stops scheduling that note's later repeats, and that is
+    /// all. There used to be a counter here that looked like the report and
+    /// that nothing ever read.
     fn schedule(&mut self, repeat: Repeat) -> bool {
         if let Some(slot) = self.pending.iter_mut().find(|slot| slot.is_none()) {
             *slot = Some(repeat);
             true
         } else {
-            // ⛔ Counted rather than dropped silently — § 2 asks this device to
-            // report overflow rather than lose notes.
-            self.dropped += 1;
             false
         }
     }
@@ -989,6 +1572,7 @@ impl StockDevice for Trail {
 
     fn reset(&mut self) {
         self.pending = [None; MAX_TRAIL];
+        self.emitted.clear();
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
@@ -1004,23 +1588,35 @@ impl StockDevice for Trail {
         let interval = self.params.get(trail::INTERVAL);
         let length =
             (self.params.get(trail::LENGTH) / 1_000.0 * stream.context.sample_rate).max(1.0);
+        self.emitted.begin_block();
 
+        let input = stream.input();
         let mut next_event = 0;
         for frame in 0..stream.frames {
-            while next_event < stream.input().len()
-                && stream.input()[next_event].frame as usize <= frame
-            {
-                let event = stream.input()[next_event];
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = input[next_event];
                 next_event += 1;
-                // ⚠ The original passes through untouched: an echo adds
-                // repeats, it does not replace what was played.
-                stream.emit(event);
+                // ⚠ The original passes through: an echo adds repeats, it does
+                // not replace what was played. ⛔ Through `emitted`, so a repeat
+                // at the played pitch and the played note share it without
+                // either one's Off cutting the other — CRD17.
                 let NoteMessage::On { note, velocity } = event.message else {
-                    if matches!(event.message, NoteMessage::AllOff) {
-                        self.pending = [None; MAX_TRAIL];
+                    match event.message {
+                        NoteMessage::Off { note } => self.emitted.off(stream, at, note),
+                        NoteMessage::AllOff => {
+                            self.pending = [None; MAX_TRAIL];
+                            self.emitted.clear();
+                            let _ = stream.emit(event);
+                        }
+                        _ => {
+                            let _ = stream.emit(event);
+                        }
                     }
                     continue;
                 };
+                let _ = self.emitted.on(stream, at, note, velocity);
                 for which in 1..=repeats {
                     #[allow(clippy::cast_precision_loss)]
                     let step = which as f64;
@@ -1059,25 +1655,23 @@ impl StockDevice for Trail {
                     if repeat.length <= 0.0 {
                         let note = repeat.note;
                         *slot = None;
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off { note },
-                        });
+                        self.emitted.off(stream, at, note);
                     }
                     continue;
                 }
                 repeat.delay -= 1.0;
                 if repeat.delay <= 0.0 {
-                    repeat.sounding = true;
-                    #[allow(clippy::cast_possible_truncation)]
-                    stream.emit(TimedNote {
-                        frame: frame as u32,
-                        message: NoteMessage::On {
-                            note: repeat.note,
-                            velocity: repeat.velocity,
-                        },
-                    });
+                    if self
+                        .emitted
+                        .on(stream, at, repeat.note, repeat.velocity)
+                        .is_some()
+                    {
+                        repeat.sounding = true;
+                    } else {
+                        // ⚠ No room: the repeat never sounded, so it has no
+                        // Off to send either.
+                        *slot = None;
+                    }
                 }
             }
         }
@@ -1173,6 +1767,8 @@ mod hone {
 pub(crate) struct Hone {
     /// Its controls.
     params: Params,
+    /// ⛔ **What each played note was corrected to**, so its Off follows it.
+    emitted: Emitted,
 }
 
 impl Hone {
@@ -1180,7 +1776,33 @@ impl Hone {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
+            emitted: Emitted::new(),
         }
+    }
+
+    /// ⛔ **Where `note` goes** under the controls as they are now.
+    fn correct(&self, note: u8) -> u8 {
+        let root = self.params.index_at(hone::ROOT);
+        let scale = self.params.index_at(hone::SCALE);
+        let direction = self.params.index_at(hone::DIRECTION);
+        let upward = self.params.index_at(hone::TIE_BREAK) == 0;
+        let strength = self.params.get(hone::STRENGTH) / 100.0;
+        let snapped = snap(note, root, scale, upward);
+        // ⚠ **Direction is a veto, not a second snap.** "Up only" means a note
+        // that would have to fall stays where it is, rather than being pushed
+        // up to the next degree — which would be a correction of an octave and
+        // a bit.
+        let allowed = match direction {
+            1 if snapped < note => note,
+            2 if snapped > note => note,
+            _ => snapped,
+        };
+        // ⛔ **Strength is a partial move**, so a producer can pull a
+        // performance toward a key without flattening it.
+        let moved = f64::from(note) + (f64::from(allowed) - f64::from(note)) * strength;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let moved = moved.round().clamp(0.0, 127.0) as u8;
+        moved
     }
 }
 
@@ -1205,66 +1827,30 @@ impl StockDevice for Hone {
         0
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        self.emitted.clear();
+    }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        let root = self.params.index_at(hone::ROOT);
-        let scale = self.params.index_at(hone::SCALE);
-        let direction = self.params.index_at(hone::DIRECTION);
-        let upward = self.params.index_at(hone::TIE_BREAK) == 0;
-        let strength = self.params.get(hone::STRENGTH) / 100.0;
-
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
-            let message = match event.message {
+        self.emitted.begin_block();
+        let input = stream.input();
+        for event in input {
+            let moved = match event.message {
                 NoteMessage::On { note, velocity } => {
-                    let snapped = snap(note, root, scale, upward);
-                    // ⚠ **Direction is a veto, not a second snap.** "Up only"
-                    // means a note that would have to fall stays where it is,
-                    // rather than being pushed up to the next degree — which
-                    // would be a correction of an octave and a bit.
-                    let allowed = match direction {
-                        1 if snapped < note => note,
-                        2 if snapped > note => note,
-                        _ => snapped,
-                    };
-                    // ⛔ **Strength is a partial move**, so a producer can pull
-                    // a performance toward a key without flattening it.
-                    let moved = f64::from(note) + (f64::from(allowed) - f64::from(note)) * strength;
-                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                    let moved = moved.round().clamp(0.0, 127.0) as u8;
-                    NoteMessage::On {
-                        note: moved,
-                        velocity,
-                    }
+                    Some((event.frame, self.correct(note), velocity))
                 }
-                // ⛔ **A note-off has to move the SAME WAY as its note-on** or
-                // the note it belongs to never stops. ⚠ The correction is a
-                // pure function of the pitch and the controls, so re-running it
-                // gives the same answer — which is why this device keeps no
-                // state at all.
-                NoteMessage::Off { note } => {
-                    let snapped = snap(note, root, scale, upward);
-                    let allowed = match direction {
-                        1 if snapped < note => note,
-                        2 if snapped > note => note,
-                        _ => snapped,
-                    };
-                    let moved = f64::from(note) + (f64::from(allowed) - f64::from(note)) * strength;
-                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                    let moved = moved.round().clamp(0.0, 127.0) as u8;
-                    NoteMessage::Off { note: moved }
-                }
-                other => other,
+                _ => None,
             };
-            if !stream.emit(TimedNote {
-                frame: event.frame,
-                message,
-            }) {
-                break;
-            }
+            // ⛔⛔ **A NOTE-OFF GOES WHERE ITS NOTE-ON WENT** — CRD4. It used to
+            // be RECOMPUTED from the controls, on the grounds that the
+            // correction is a pure function of them; but the controls move
+            // while a key is down (a swap moves them on the running device),
+            // and an Off corrected under the new ones let up a pitch that was
+            // never struck. What was sounded is remembered instead — see
+            // `Emitted`.
+            let _ = self.emitted.map(stream, *event, moved);
         }
     }
 }
@@ -1292,13 +1878,21 @@ mod stack {
     pub(super) const COUNT: usize = VOICE_LEVEL + 1;
 }
 
-/// How many voices `Stack` can add to one note.
-const MAX_STACK: usize = 6;
+/// ⛔ **How many voices `Stack` can add to one note** — root, third, fifth,
+/// seventh, ninth, eleventh and thirteenth.
+///
+/// ⚠ **Seven, and it was six.** The panel offers "13th", which is seven
+/// stacked thirds; with six the control's last setting sounded exactly like
+/// the one before it (CRD20).
+const MAX_STACK: usize = 7;
 
 /// `Stack` — the chord builder.
 pub(crate) struct Stack {
     /// Its controls.
     params: Params,
+    /// ⛔ **Every voice each played note sounded**, so its Off lets up exactly
+    /// those — see [`Emitted`].
+    emitted: Emitted,
 }
 
 impl Stack {
@@ -1306,6 +1900,7 @@ impl Stack {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
+            emitted: Emitted::new(),
         }
     }
 
@@ -1324,11 +1919,21 @@ impl Stack {
         let spread = self.params.index_at(stack::SPREAD);
 
         // Which degree of the scale the input note is.
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_possible_wrap,
+            clippy::cast_sign_loss
+        )]
         let relative = (i16::from(note) - root as i16).rem_euclid(12) as u8;
+        // ⛔ **A note above the scale's last degree stacks from the ROOT ABOVE
+        // it** — CRD20. `unwrap_or(0)` took the root of the octave the note was
+        // in, which is below it: B in C major pentatonic built its chord from
+        // the C eleven semitones down. Position `len` is the first degree of
+        // the next octave, which the octave arithmetic below already handles.
         let position = degrees
             .iter()
             .position(|degree| *degree >= relative)
-            .unwrap_or(0);
+            .unwrap_or(degrees.len());
 
         let mut written = 0;
         for step in 0..count.min(MAX_STACK) {
@@ -1337,6 +1942,7 @@ impl Stack {
             let which = position + step * 2;
             let octave = which / degrees.len();
             let degree = degrees[which % degrees.len()];
+            #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
             let base =
                 i16::from(note) - i16::from(relative) + i16::from(degree) + (octave as i16) * 12;
             // ⛔ **Inversion lifts the lowest voices**, which is what an
@@ -1345,6 +1951,7 @@ impl Stack {
             let inverted = if step < inversion { base + 12 } else { base };
             // ⚠ Spread opens the voicing by pushing every other voice up an
             // octave, which is how a pianist opens a chord across two hands.
+            #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
             let opened = if spread > 0 && step % 2 == 1 {
                 inverted + 12 * spread as i16
             } else {
@@ -1381,70 +1988,59 @@ impl StockDevice for Stack {
         0
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        self.emitted.clear();
+    }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         let level = self.params.get(stack::VOICE_LEVEL) / 100.0;
         let mut voices = [0_u8; MAX_STACK];
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
+        self.emitted.begin_block();
+        let input = stream.input();
+        for event in input {
             match event.message {
                 NoteMessage::On { note, velocity } => {
+                    self.emitted.strike(note);
                     let written = self.voices(note, &mut voices);
                     for (which, pitch) in voices[..written].iter().enumerate() {
                         // ⚠ Each added voice a little quieter, so the played
                         // note stays the melody rather than one of five.
-                        #[allow(clippy::cast_precision_loss)]
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
                         let scaled = f64::from(velocity) * level.powi(which as i32);
                         #[allow(clippy::cast_possible_truncation)]
-                        if !stream.emit(TimedNote {
-                            frame: event.frame,
-                            message: NoteMessage::On {
-                                note: *pitch,
-                                velocity: scaled.clamp(1.0 / 127.0, 1.0) as f32,
-                            },
-                        }) {
+                        let velocity = scaled.clamp(1.0 / 127.0, 1.0) as f32;
+                        if !self
+                            .emitted
+                            .sound(stream, event.frame, note, *pitch, velocity)
+                        {
                             break;
                         }
                     }
                 }
-                // ⛔ **Every voice the note-on made has to be let up**, or the
-                // chord holds after the key does. The voicing is a pure
-                // function of the pitch and the controls, so it is recomputed
-                // rather than remembered — a table would go stale the moment a
-                // control moved between the on and the off.
+                // ⛔⛔ **EVERY VOICE THE NOTE-ON MADE IS LET UP — THE ONES IT
+                // MADE, NOT THE ONES THE CONTROLS WOULD MAKE NOW** — CRD4. The
+                // voicing was recomputed at the Off on the grounds that it is
+                // a pure function of the pitch and the controls; a scale moved
+                // while the key was down then let up C E♭ G under a C E G. What
+                // was sounded is remembered — see `Emitted`.
                 NoteMessage::Off { note } => {
-                    let written = self.voices(note, &mut voices);
-                    for pitch in &voices[..written] {
-                        if !stream.emit(TimedNote {
-                            frame: event.frame,
-                            message: NoteMessage::Off { note: *pitch },
-                        }) {
-                            break;
-                        }
+                    if !self.emitted.unstrike(stream, event.frame, note) {
+                        self.emitted.stray(stream, event.frame, note);
                     }
                 }
                 NoteMessage::AllOff => {
-                    stream.emit(event);
+                    self.emitted.clear();
+                    let _ = stream.emit(*event);
                 }
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
-                // ⚠ **Passed straight through.** A note device that swallowed
-                // expression would break MPE for every instrument downstream of it,
-                // and silently — the notes would still sound.
+                // ⛔ **MPE expression is not a note event**, and it is listed rather
+                // than `_` — see `NoteMessage::is_expression`. ⚠ It follows the
+                // note it belongs to onto every voice that note became.
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
                 | NoteMessage::Bend { .. } => {
-                    let _ = stream.emit(event);
+                    let _ = self.emitted.follow(stream, *event);
                 }
             }
         }
@@ -1482,6 +2078,11 @@ pub(crate) struct Hand {
     timing: rng::Stream,
     /// The velocity's.
     velocity: rng::Stream,
+    /// When the streams start again — SD17, see [`Reseed`].
+    reseed: Reseed,
+    /// ⛔ What was struck and when, so an Off never lands before the On it
+    /// ends — see [`Emitted`].
+    emitted: Emitted,
 }
 
 impl Hand {
@@ -1491,8 +2092,33 @@ impl Hand {
             params: Params::new(spec),
             timing: rng::stream(0, "note/hand/time"),
             velocity: rng::stream(0, "note/hand/vel"),
+            reseed: Reseed::default(),
+            emitted: Emitted::new(),
         }
     }
+}
+
+/// ⛔⛔ **WHETHER `frame` OF THIS BLOCK IS A BAR'S DOWNBEAT**, from the
+/// transport.
+///
+/// ▶ `Hand` used to call frame zero of the BLOCK the downbeat — at a 480-frame
+/// period, fifty notes a second that merely happened to open a block were
+/// struck harder, and the real downbeat was not unless it did.
+///
+/// ⚠ **Two ticks either side**, because the host hands the playhead in whole
+/// ticks, truncated: a note exactly on the downbeat reads up to one tick
+/// early. ⚠ Stopped, there is no bar to be on, and nothing is lifted.
+fn on_downbeat(context: &Context, frame: u32) -> bool {
+    if !context.rolling {
+        return false;
+    }
+    let ppq = f64::from(context.ppq.max(1));
+    let bar = f64::from(context.time_sig.0.max(1)) * 4.0 / f64::from(context.time_sig.1.max(1));
+    #[allow(clippy::cast_precision_loss)]
+    let beats = context.playhead_ticks as f64 / ppq + f64::from(frame) / frames_per_beat(context);
+    let into = beats.rem_euclid(bar);
+    let tolerance = 2.0 / ppq;
+    into < tolerance || bar - into < tolerance
 }
 
 impl StockDevice for Hand {
@@ -1519,14 +2145,21 @@ impl StockDevice for Hand {
         0
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        self.emitted.clear();
+    }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        // ⛔ SD17: rebuilt when the seed moves or the transport starts, never
+        // per block — see `Reseed`.
         let seed = stream.context.seed;
-        self.timing = rng::stream(seed, "note/hand/time");
-        self.velocity = rng::stream(seed, "note/hand/vel");
+        if self.reseed.due(seed, stream.context.rolling) {
+            self.timing = rng::stream(seed, "note/hand/time");
+            self.velocity = rng::stream(seed, "note/hand/vel");
+        }
+        self.emitted.begin_block();
 
         let amount = self.params.get(hand::AMOUNT) / 100.0;
         let mean_ms = self.params.get(hand::TIMING_MEAN);
@@ -1535,55 +2168,59 @@ impl StockDevice for Hand {
         let velocity_sigma = self.params.get(hand::VELOCITY_SIGMA) / 127.0;
         let downbeat = self.params.get(hand::DOWNBEAT) / 127.0;
         let per_ms = stream.context.sample_rate / 1_000.0;
+        let context = stream.context;
 
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
+        let input = stream.input();
+        for event in input {
             let timing_roll = self.timing.gaussian();
             let velocity_roll = self.velocity.gaussian();
 
-            let NoteMessage::On { note, velocity } = event.message else {
-                stream.emit(event);
-                continue;
-            };
+            let moved = match event.message {
+                NoteMessage::On { note, velocity } => {
+                    // ⛔ **Skewed, because a player is.** A gaussian is symmetric
+                    // and a human is not: the long tail is on the early side,
+                    // because the hand commits before the beat and rarely after
+                    // it. ⚠ Squaring the draw and keeping its sign is the
+                    // cheapest skew there is, and it is the shape rather than a
+                    // fitted distribution — which is the honest limit against
+                    // § 2's log-normal.
+                    let skewed = if skew.abs() > 1e-9 {
+                        let magnitude = timing_roll.abs().powf(1.0 + skew.abs());
+                        if skew < 0.0 {
+                            -magnitude * timing_roll.signum().abs().max(1.0)
+                        } else {
+                            magnitude * timing_roll.signum()
+                        }
+                    } else {
+                        timing_roll
+                    };
+                    let offset_ms = (mean_ms + skewed * sigma_ms) * amount;
+                    #[allow(clippy::cast_precision_loss)]
+                    let frame = (f64::from(event.frame) + offset_ms * per_ms)
+                        .clamp(0.0, (stream.frames.max(1) - 1) as f64);
 
-            // ⛔ **Skewed, because a player is.** A gaussian is symmetric and a
-            // human is not: the long tail is on the early side, because the
-            // hand commits before the beat and rarely after it. ⚠ Squaring the
-            // draw and keeping its sign is the cheapest skew there is, and it
-            // is the shape rather than a fitted distribution — which is the
-            // honest limit against § 2's log-normal.
-            let skewed = if skew.abs() > 1e-9 {
-                let magnitude = timing_roll.abs().powf(1.0 + skew.abs());
-                if skew < 0.0 {
-                    -magnitude * timing_roll.signum().abs().max(1.0)
-                } else {
-                    magnitude * timing_roll.signum()
+                    // ⚠ Downbeats are struck harder, which is the other half of
+                    // what makes a part sound played rather than drawn. ⛔ The
+                    // BAR's downbeat — see `on_downbeat`.
+                    let lift = if on_downbeat(&context, event.frame) {
+                        downbeat
+                    } else {
+                        0.0
+                    };
+                    #[allow(clippy::cast_possible_truncation)]
+                    let shifted = (f64::from(velocity)
+                        + (velocity_roll * velocity_sigma + lift) * amount)
+                        .clamp(1.0 / 127.0, 1.0) as f32;
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let frame = frame as u32;
+                    Some((frame, note, shifted))
                 }
-            } else {
-                timing_roll
+                _ => None,
             };
-            let offset_ms = (mean_ms + skewed * sigma_ms) * amount;
-            let frame = (f64::from(event.frame) + offset_ms * per_ms)
-                .clamp(0.0, (stream.frames.max(1) - 1) as f64);
-
-            // ⚠ Downbeats are struck harder, which is the other half of what
-            // makes a part sound played rather than drawn.
-            let on_beat = event.frame == 0;
-            let lift = if on_beat { downbeat } else { 0.0 };
-            #[allow(clippy::cast_possible_truncation)]
-            let shifted = (f64::from(velocity) + (velocity_roll * velocity_sigma + lift) * amount)
-                .clamp(1.0 / 127.0, 1.0) as f32;
-
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            if !stream.emit(TimedNote {
-                frame: frame as u32,
-                message: NoteMessage::On {
-                    note,
-                    velocity: shifted,
-                },
-            }) {
-                break;
-            }
+            // ⛔⛔ **AN ON MOVED LATE NEVER LANDS AFTER ITS OWN OFF.** The Offs
+            // passed through where they were, so a short note pushed later
+            // than its release sorted Off-first and stuck. See `Emitted`.
+            let _ = self.emitted.map(stream, *event, moved);
         }
         stream.sort();
     }
@@ -1616,6 +2253,9 @@ pub(crate) struct Rake {
     params: Params,
     /// Which way the last stroke went, for Alternate.
     downward: bool,
+    /// ⛔ What was struck and when, so a strummed note's Off never lands
+    /// before its own On — see [`Emitted`].
+    emitted: Emitted,
 }
 
 impl Rake {
@@ -1624,6 +2264,7 @@ impl Rake {
         Self {
             params: Params::new(spec),
             downward: true,
+            emitted: Emitted::new(),
         }
     }
 }
@@ -1651,11 +2292,13 @@ impl StockDevice for Rake {
 
     fn reset(&mut self) {
         self.downward = true;
+        self.emitted.clear();
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
+        self.emitted.begin_block();
         let stroke = self.params.index_at(rake::STROKE);
         let spread_ms = self.params.get(rake::SPREAD);
         let curve = self.params.index_at(rake::CURVE);
@@ -1674,7 +2317,11 @@ impl StockDevice for Rake {
         // ⛔ **A chord is the notes that land on the SAME FRAME.** Anything else
         // is a phrase, and spreading a phrase would be moving notes a producer
         // placed. ⚠ The input is sorted by frame, so a chord is a run.
-        let input = stream.input().to_owned();
+        // ⚠ **Held, not copied.** This read `stream.input().to_owned()` — a
+        // `Vec` allocated on the audio thread on every block with a note in
+        // it — because the slice used to borrow the stream `emit` needs. See
+        // `NoteStream::input`.
+        let input = stream.input();
         let mut at = 0;
         while at < input.len() {
             let frame = input[at].frame;
@@ -1693,7 +2340,14 @@ impl StockDevice for Rake {
                 .count();
             if ons <= 1 {
                 for note in group {
-                    stream.emit(*note);
+                    let moved = match note.message {
+                        NoteMessage::On {
+                            note: pitch,
+                            velocity,
+                        } => Some((note.frame, pitch, velocity)),
+                        _ => None,
+                    };
+                    let _ = self.emitted.map(stream, *note, moved);
                 }
                 continue;
             }
@@ -1716,7 +2370,7 @@ impl StockDevice for Rake {
                     velocity,
                 } = note.message
                 else {
-                    stream.emit(*note);
+                    let _ = self.emitted.map(stream, *note, None);
                     continue;
                 };
                 #[allow(clippy::cast_precision_loss)]
@@ -1741,16 +2395,13 @@ impl StockDevice for Rake {
                     (f64::from(frame) + offset).clamp(0.0, (stream.frames.max(1) - 1) as f64);
                 #[allow(clippy::cast_possible_truncation)]
                 let level = (f64::from(velocity) - position * tilt).clamp(1.0 / 127.0, 1.0) as f32;
+                // ⛔ **A strummed note's Off follows it.** The Offs passed
+                // through where they were, so a short chord whose later
+                // strings were strummed past its release stuck. See `Emitted`.
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                if !stream.emit(TimedNote {
-                    frame: placed as u32,
-                    message: NoteMessage::On {
-                        note: pitch,
-                        velocity: level,
-                    },
-                }) {
-                    break;
-                }
+                let _ = self
+                    .emitted
+                    .map(stream, *note, Some((placed as u32, pitch, level)));
                 which += 1;
             }
         }
@@ -1781,14 +2432,25 @@ mod turn {
     pub(super) const COUNT: usize = THIN + 1;
 }
 
+/// One event of a block, and what `Turn` made of it.
+type Turned = (TimedNote, Option<(u32, u8, f32)>);
+
 /// `Turn` — the phrase mutator.
 pub(crate) struct Turn {
     /// Its controls.
     params: Params,
     /// The mutation's stream.
     dice: rng::Stream,
-    /// Scratch for the passes. ⛔ Allocated once, in `prepare`.
-    scratch: Vec<TimedNote>,
+    /// When [`Self::dice`] starts again — SD17, see [`Reseed`].
+    reseed: Reseed,
+    /// Scratch for the block: each event as played, and what it became.
+    /// ⛔ Allocated once, in `prepare`.
+    scratch: Vec<Turned>,
+    /// ⛔ **How many strikes of each played pitch are down**, so the pivot
+    /// is the phrase that is actually sounding.
+    down: [u8; 128],
+    /// ⛔ What each played note became, so its Off follows it — CRD4.
+    emitted: Emitted,
 }
 
 impl Turn {
@@ -1797,8 +2459,22 @@ impl Turn {
         Self {
             params: Params::new(spec),
             dice: rng::stream(0, "note/turn"),
+            reseed: Reseed::default(),
             scratch: Vec::new(),
+            down: [0; 128],
+            emitted: Emitted::new(),
         }
+    }
+
+    /// The lowest played pitch that is down, if any.
+    fn lowest_down(&self) -> Option<u8> {
+        #[allow(clippy::cast_possible_truncation)]
+        let lowest = self
+            .down
+            .iter()
+            .position(|count| *count > 0)
+            .map(|at| at as u8);
+        lowest
     }
 }
 
@@ -1809,10 +2485,13 @@ impl StockDevice for Turn {
 
     fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {
         self.scratch = vec![
-            TimedNote {
-                frame: 0,
-                message: NoteMessage::AllOff,
-            };
+            (
+                TimedNote {
+                    frame: 0,
+                    message: NoteMessage::AllOff,
+                },
+                None,
+            );
             MAX_BLOCK_NOTES
         ];
     }
@@ -1829,7 +2508,10 @@ impl StockDevice for Turn {
         0
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        self.down = [0; 128];
+        self.emitted.clear();
+    }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
@@ -1840,8 +2522,12 @@ impl StockDevice for Turn {
         }
         // ⛔ **The same seed and the same input give the same phrase.** § 2 asks
         // for it by name: *"re-rolls identically from seed."* A mutator a
-        // producer cannot get back to is one nobody will touch.
-        self.dice = rng::stream(stream.context.seed, "note/turn");
+        // producer cannot get back to is one nobody will touch. ⛔ SD17: and
+        // the stream is NOT rebuilt per block — see `Reseed`.
+        if self.reseed.due(stream.context.seed, stream.context.rolling) {
+            self.dice = rng::stream(stream.context.seed, "note/turn");
+        }
+        self.emitted.begin_block();
 
         let folds = self.params.index_at(turn::FOLDS) + 1;
         let strength = self.params.get(turn::STRENGTH) / 100.0;
@@ -1850,36 +2536,76 @@ impl StockDevice for Turn {
         let inverting = self.params.on(turn::INVERT);
         let thin = self.params.get(turn::THIN) / 100.0 * strength;
         let per_ms = stream.context.sample_rate / 1_000.0;
+        #[allow(clippy::cast_precision_loss)]
+        let last = (stream.frames.max(1) - 1) as f64;
 
-        let mut count = stream.input().len().min(self.scratch.len());
-        self.scratch[..count].copy_from_slice(&stream.input()[..count]);
+        let input = stream.input();
+        let count = input.len().min(self.scratch.len());
+        // ⚠ Which scratch entries chose to swap, one bit each.
+        let mut swapping = [false; MAX_BLOCK_NOTES];
 
-        // ⛔ **The pivot is the LOWEST note in the phrase**, and it is taken
-        // before any pass moves anything: an inversion round a moving pivot is
-        // not an inversion.
-        let pivot = self.scratch[..count]
-            .iter()
-            .filter_map(|note| match note.message {
-                NoteMessage::On { note, .. } => Some(note),
-                _ => None,
-            })
-            .min()
-            .unwrap_or(60);
+        let mut at = 0;
+        while at < count {
+            // ⛔⛔ **THE PIVOT IS THE LOWEST NOTE OF THE PHRASE THAT IS
+            // SOUNDING** — what is held, plus what is struck on this frame, less
+            // what is let up on it. It used to be the lowest On of the BLOCK,
+            // which is ten milliseconds of whatever: at one frame per block
+            // every note was its own pivot and Invert did nothing at all.
+            let frame = input[at].frame;
+            let mut end = at;
+            let mut lowest_struck = u8::MAX;
+            while end < count && input[end].frame == frame {
+                match input[end].message {
+                    NoteMessage::Off { note } => {
+                        let slot = &mut self.down[usize::from(note & 0x7f)];
+                        *slot = slot.saturating_sub(1);
+                    }
+                    NoteMessage::On { note, .. } => lowest_struck = lowest_struck.min(note),
+                    NoteMessage::AllOff => self.down = [0; 128],
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
+                }
+                end += 1;
+            }
+            let pivot = self
+                .lowest_down()
+                .map_or(lowest_struck, |low| low.min(lowest_struck));
 
-        for _ in 0..folds {
-            let mut kept = 0;
-            for index in 0..count {
-                let event = self.scratch[index];
+            for index in at..end {
+                let event = input[index];
                 let NoteMessage::On { note, velocity } = event.message else {
-                    // ⚠ Note-offs are carried untouched. Moving one past its
-                    // own note-on is a stuck note.
-                    self.scratch[kept] = event;
-                    kept += 1;
+                    self.scratch[index] = (event, None);
                     continue;
                 };
-                if thin > 0.0 && self.dice.unit() < thin {
-                    continue;
+                let slot = &mut self.down[usize::from(note & 0x7f)];
+                *slot = slot.saturating_add(1);
+
+                // ⛔ **Every fold draws the same three numbers for every note**,
+                // used or not, and all of one note's folds before the next
+                // note's — so what one note becomes does not depend on how
+                // many others shared its block.
+                let mut kept = true;
+                let mut shift = 0.0;
+                let mut swaps = false;
+                for _ in 0..folds {
+                    let thin_roll = self.dice.unit();
+                    let shift_roll = self.dice.bipolar();
+                    let swap_roll = self.dice.unit();
+                    if thin > 0.0 && thin_roll < thin {
+                        kept = false;
+                    }
+                    shift += shift_roll * displace_ms * per_ms;
+                    // ⚠ Two swaps are none.
+                    if swap_roll < swap {
+                        swaps = !swaps;
+                    }
                 }
+                swapping[index] = swaps && kept;
+                // ⛔⛔ **INVERTED ONCE, NOT ONCE PER FOLD.** A reflection
+                // applied twice is the identity, so at 2, 4 or 6 folds `Invert`
+                // did nothing at all (CRD20).
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                 let pitch = if inverting {
                     // ⚠ Reflected about the pivot: a fifth above becomes a
                     // fifth below.
@@ -1887,37 +2613,41 @@ impl StockDevice for Turn {
                 } else {
                     note
                 };
-                let shift = self.dice.bipolar() * displace_ms * per_ms;
-                let frame =
-                    (f64::from(event.frame) + shift).clamp(0.0, (stream.frames.max(1) - 1) as f64);
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                {
-                    self.scratch[kept] = TimedNote {
-                        frame: frame as u32,
-                        message: NoteMessage::On {
-                            note: pitch,
-                            velocity,
-                        },
-                    };
-                }
-                kept += 1;
+                let moved = (f64::from(event.frame) + shift).clamp(0.0, last) as u32;
+                self.scratch[index] = (event, kept.then_some((moved, pitch, velocity)));
             }
-            count = kept;
-
-            // ⚠ Swaps run after the pass, over what survived it.
-            for index in 1..count {
-                if self.dice.unit() < swap {
-                    let frame = self.scratch[index].frame;
-                    self.scratch[index].frame = self.scratch[index - 1].frame;
-                    self.scratch[index - 1].frame = frame;
-                }
-            }
+            at = end;
         }
 
-        for index in 0..count {
-            if !stream.emit(self.scratch[index]) {
-                break;
+        // ⛔ **Swaps exchange two NOTE-ONS' frames, never an Off's.** Any two
+        // neighbours used to swap, so a note's Off could take the frame before
+        // its own On (CRD20). ⚠ With the note before it that survived.
+        let mut previous: Option<usize> = None;
+        for (index, swaps) in swapping.iter().enumerate().take(count) {
+            if self.scratch[index].1.is_none() {
+                continue;
             }
+            if *swaps {
+                if let Some(before) = previous {
+                    // ⚠ Two entries of one slice, so split rather than index
+                    // twice: `before` is always the earlier.
+                    let (head, tail) = self.scratch.split_at_mut(index);
+                    if let (Some(earlier), Some(this)) =
+                        (head[before].1.as_mut(), tail[0].1.as_mut())
+                    {
+                        core::mem::swap(&mut earlier.0, &mut this.0);
+                    }
+                }
+            }
+            previous = Some(index);
+        }
+
+        // ⛔⛔ **EVERY OFF FOLLOWS WHAT ITS ON BECAME** — CRD4: an inverted
+        // note's Off used to go out at the pitch that was played, and a
+        // displaced On could land after its own Off. See `Emitted`.
+        for &(event, moved) in &self.scratch[..count] {
+            let _ = self.emitted.map(stream, event, moved);
         }
         stream.sort();
     }
@@ -1957,16 +2687,17 @@ pub(crate) struct Approach {
     params: Params,
     /// What is held.
     held: Held,
-    /// Where in the subdivision the transport is.
-    into_step: f64,
-    /// Which step it is on.
-    step: usize,
-    /// What the fill is currently sounding.
-    sounding: Option<u8>,
-    /// How long until that stops.
-    until_off: f64,
+    /// ⛔ **The transport's grid** — see [`StepClock`].
+    clock: StepClock,
+    /// What the fill is sounding, and for how many more frames.
+    sounding: Option<(u8, f64)>,
     /// The fill's own randomness, for the density gate.
     dice: rng::Stream,
+    /// When [`Self::dice`] starts again — SD17, see [`Reseed`].
+    reseed: Reseed,
+    /// ⛔ **What is sounding, played or filled**, so the fill's Off never
+    /// lets up a note the player is holding at the same pitch — CRD17.
+    emitted: Emitted,
 }
 
 impl Approach {
@@ -1975,11 +2706,11 @@ impl Approach {
         Self {
             params: Params::new(spec),
             held: Held::default(),
-            into_step: 0.0,
-            step: 0,
+            clock: StepClock::new(),
             sounding: None,
-            until_off: 0.0,
             dice: rng::stream(0, "note/approach"),
+            reseed: Reseed::default(),
+            emitted: Emitted::new(),
         }
     }
 }
@@ -2011,34 +2742,21 @@ impl StockDevice for Approach {
 
     fn reset(&mut self) {
         self.held.clear();
-        self.into_step = 0.0;
-        self.step = 0;
+        self.clock = StepClock::new();
         self.sounding = None;
-        self.until_off = 0.0;
+        self.emitted.clear();
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
 
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
-        self.dice = rng::stream(stream.context.seed, "note/approach");
-        for event in stream.input() {
-            self.held.apply(event.message);
+        // ⛔ SD17: rebuilt when the seed moves or the transport starts, never
+        // per block — see `Reseed`.
+        if self.reseed.due(stream.context.seed, stream.context.rolling) {
+            self.dice = rng::stream(stream.context.seed, "note/approach");
         }
-        // ⚠ Everything played passes through: a fill is an addition.
-        stream.pass_through();
-
-        let Some(until_section) = stream.context.lookahead.next_section_ticks else {
-            // ⛔ **No boundary in range is not a bug, it is most of a song.**
-            // The device does nothing rather than filling into a marker that
-            // is not there.
-            return;
-        };
-        let ppq = f64::from(stream.context.ppq.max(1));
-        let beats_away = until_section as f64 / ppq;
-        let length_beats = self.params.get(approach::LENGTH) * 4.0;
-        if beats_away > length_beats {
-            return;
-        }
+        self.emitted.begin_block();
+        self.clock.begin(&stream.context);
 
         let subdivision = NOTE_DIVISIONS
             .get(self.params.index_at(approach::SUBDIVISION))
@@ -2047,55 +2765,113 @@ impl StockDevice for Approach {
         let step_frames = (subdivision * frames_per_beat(&stream.context)).max(1.0);
         let start = self.params.get(approach::DENSITY_START) / 100.0;
         let end = self.params.get(approach::DENSITY_END) / 100.0;
-        // ⛔ **The density RAMPS toward the boundary**, which is what makes it a
-        // fill rather than a burst: `0` is the far edge of the window and `1` is
-        // the boundary itself.
-        let across = (1.0 - beats_away / length_beats.max(1e-6)).clamp(0.0, 1.0);
-        let density = start + (end - start) * across;
+        let length_beats = self.params.get(approach::LENGTH) * 4.0;
         let velocity_scale = self.params.get(approach::VELOCITY) / 100.0;
+        // ⛔ **Where the boundary IS, in beats**, rather than how far away it
+        // was at the top of the block. The marker sits on a whole tick, so
+        // this is exact — and each step measures its own distance to it, so
+        // the density ramps step by step at every block size rather than once
+        // per block.
+        //
+        // ⛔ **No boundary in range is not a bug, it is most of a song.** The
+        // device fills nothing rather than filling into a marker that is not
+        // there.
+        let ppq = f64::from(stream.context.ppq.max(1));
+        #[allow(clippy::cast_precision_loss)]
+        let section = stream
+            .context
+            .lookahead
+            .next_section_ticks
+            .map(|ahead| stream.context.playhead_ticks.saturating_add(ahead) as f64 / ppq);
 
-        if self.held.pitches().is_empty() {
-            return;
-        }
+        let from = self.clock.now;
+        let mut next = self.clock.first_step(from, subdivision, 0.0);
+        let mut next_at = self.clock.frame_of(onset(next, subdivision, 0.0));
 
+        let input = stream.input();
+        let mut next_event = 0;
         for frame in 0..stream.frames {
-            if self.sounding.is_some() {
-                self.until_off -= 1.0;
-                if self.until_off <= 0.0 {
-                    if let Some(note) = self.sounding.take() {
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off { note },
-                        });
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+            // ⚠ Everything played passes through: a fill is an addition.
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = input[next_event];
+                next_event += 1;
+                self.held.apply(event.message);
+                match event.message {
+                    NoteMessage::On { note, velocity } => {
+                        let _ = self.emitted.on(stream, at, note, velocity);
+                    }
+                    NoteMessage::Off { note } => self.emitted.off(stream, at, note),
+                    NoteMessage::AllOff => {
+                        self.sounding = None;
+                        self.emitted.clear();
+                        let _ = stream.emit(event);
+                    }
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {
+                        let _ = stream.emit(event);
                     }
                 }
             }
-            self.into_step += 1.0;
-            if self.into_step < step_frames {
-                continue;
+
+            // ⛔⛔ **THE FILL'S OWN NOTE IS LET UP WHETHER OR NOT A SECTION IS
+            // STILL IN RANGE** — CRD4. This countdown sat after three early
+            // returns (no section, section too far, nothing held), so a fill
+            // note struck just before any of them kept a frozen countdown that
+            // fired whenever the next fill began — into whatever the player
+            // was holding by then.
+            if let Some((note, left)) = self.sounding.as_mut() {
+                *left -= 1.0;
+                if *left <= 0.0 {
+                    let note = *note;
+                    self.sounding = None;
+                    self.emitted.off(stream, at, note);
+                }
             }
-            self.into_step -= step_frames;
-            self.step += 1;
-            if self.dice.unit() > density {
-                continue;
-            }
-            let pitches = self.held.pitches();
-            let pitch = pitches[self.step % pitches.len()];
-            #[allow(clippy::cast_possible_truncation)]
-            let velocity = (0.8 * velocity_scale).clamp(0.0, 1.0) as f32;
-            #[allow(clippy::cast_possible_truncation)]
-            if stream.emit(TimedNote {
-                frame: frame as u32,
-                message: NoteMessage::On {
-                    note: pitch,
-                    velocity,
-                },
-            }) {
-                self.sounding = Some(pitch);
-                self.until_off = step_frames * 0.8;
+
+            #[allow(clippy::cast_possible_wrap)]
+            let global = (from + frame as u64) as i64;
+            while next_at <= global {
+                let beats = onset(next, subdivision, 0.0);
+                let step = next;
+                next += 1;
+                next_at = self.clock.frame_of(onset(next, subdivision, 0.0));
+
+                let Some(section) = section else {
+                    continue;
+                };
+                let away = section - beats;
+                if away <= 0.0 || away > length_beats || self.held.pitches().is_empty() {
+                    continue;
+                }
+                // ⛔ **The density RAMPS toward the boundary**, which is what
+                // makes it a fill rather than a burst: `0` is the far edge of
+                // the window and `1` is the boundary itself.
+                let across = (1.0 - away / length_beats.max(1e-6)).clamp(0.0, 1.0);
+                let density = start + (end - start) * across;
+                if self.dice.unit() > density {
+                    continue;
+                }
+                let pitches = self.held.pitches();
+                #[allow(clippy::cast_possible_truncation)]
+                let pitch = pitches[(step % pitches.len() as u64) as usize];
+                if let Some((note, _)) = self.sounding.take() {
+                    self.emitted.off(stream, at, note);
+                }
+                #[allow(clippy::cast_possible_truncation)]
+                let velocity = (0.8 * velocity_scale).clamp(0.0, 1.0) as f32;
+                if self.emitted.on(stream, at, pitch, velocity).is_some() {
+                    self.sounding = Some((pitch, step_frames * 0.8));
+                }
             }
         }
+        while next_event < input.len() {
+            self.held.apply(input[next_event].message);
+            next_event += 1;
+        }
+        self.clock.end(stream.frames);
         stream.sort();
     }
 }
@@ -2209,6 +2985,36 @@ impl Weave {
         }
         out[..written].sort_unstable();
         written
+    }
+
+    /// ⛔⛔ **WHICH ENTRY OF `tones` THE DOUBLING CONTROL NAMES** — CRD20.
+    ///
+    /// ▶ `tones` is the chord's pitch classes sorted from C, and Doubling was
+    /// used as an index into it: "Root" doubled whichever class was lowest
+    /// from C, so on G major (D G B) it doubled D — the fifth — and "Third"
+    /// doubled the root. The root is the bass the player is holding; the
+    /// third and fifth are found above it by interval.
+    fn doubled(&self, tones: &[u8]) -> usize {
+        let Some(lowest) = self.held.pitches().first() else {
+            return 0;
+        };
+        let root = lowest % 12;
+        let intervals: &[u8] = match self.params.index_at(weave::DOUBLING) {
+            // ⚠ Major before minor, perfect before diminished or augmented —
+            // a chord has one third and one fifth, and which it is decides
+            // nothing here but which class to look for first.
+            1 => &[4, 3],
+            2 => &[7, 6, 8],
+            _ => &[0],
+        };
+        for interval in intervals {
+            let class = (root + interval) % 12;
+            if let Some(at) = tones.iter().position(|tone| *tone == class) {
+                return at;
+            }
+        }
+        // ⚠ A chord without the named tone doubles its root.
+        tones.iter().position(|tone| *tone == root).unwrap_or(0)
     }
 
     /// ⛔ **Whether two voices moving from `a` to `b` are parallel** at
@@ -2355,7 +3161,7 @@ impl Weave {
         } else {
             (low, low + 12)
         };
-        let doubling = self.params.index_at(weave::DOUBLING);
+        let doubling = self.doubled(tones);
 
         if tones.is_empty() || voices == 0 {
             return 0;
@@ -2471,22 +3277,22 @@ impl StockDevice for Weave {
         // Voice leading is about the motion between chords, so the device has to
         // know where one chord ends and the next begins, and in a note stream
         // that boundary is the frame.
-        // ⚠ **`stream.input()` is re-borrowed per access rather than held**, the
-        // way every other device in this module does it: `emit` needs the
-        // stream mutably, and a binding kept across the loop body borrows it
-        // immutably for the whole of it. A `TimedNote` is `Copy`, so an index
-        // costs nothing.
+        // ⚠ **The input is held across the loop** although `emit` needs the
+        // stream mutably: `NoteStream::input` lends the plan's slice for its own
+        // lifetime rather than the stream's, so holding it borrows nothing
+        // `emit` wants.
+        let input = stream.input();
         let mut at = 0;
-        while at < stream.input().len() {
-            let frame = stream.input()[at].frame;
+        while at < input.len() {
+            let frame = input[at].frame;
             // ⚠ The run of events sharing this frame. The stream is sorted by
             // frame — the trait says so — so a run is contiguous.
             let mut end = at;
             let mut struck = false;
             let mut velocity = 0.8_f32;
             let mut all_off = false;
-            while end < stream.input().len() && stream.input()[end].frame == frame {
-                match stream.input()[end].message {
+            while end < input.len() && input[end].frame == frame {
+                match input[end].message {
                     NoteMessage::On {
                         note,
                         velocity: hit,
@@ -2499,15 +3305,8 @@ impl StockDevice for Weave {
                     }
                     NoteMessage::Off { note } => self.held.release(note),
                     NoteMessage::AllOff => all_off = true,
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored here.** This match is bookkeeping about which pitches
                     // are sounding, and an expression message changes none of them.
                     NoteMessage::Pressure { .. }
@@ -2628,8 +3427,11 @@ const MAX_SLOTS: usize = 32;
 /// ⛔ **How many notes may be in flight at once.**
 ///
 /// ⚠ A note is held for at most `Max Shift`, which is a quarter of a second;
-/// 256 events inside that is a chord every millisecond. Overflow is **reported**
-/// rather than dropped silently — the same rule `Trail` and `Runner` follow.
+/// 256 events inside that is a chord every millisecond. ⚠ **Overflow is NOT
+/// reported**: a note that finds the queue full is dropped, `schedule` answers
+/// `false` and the caller stops — the same as `Trail`, and nothing counts it.
+/// `tread_reports_an_overflow_rather_than_losing_a_note` fills the queue only
+/// to show the device survives it.
 const MAX_PENDING: usize = 256;
 
 /// One measured step of a groove.
@@ -2859,9 +3661,10 @@ impl StockDevice for Tread {
                         // it was still measuring would fold the template into
                         // itself.
                         self.learn(slot_index, deviation, f64::from(velocity));
-                        if !self.schedule(arrival + shift as u64, event.message) {
-                            break;
-                        }
+                        // ⚠ A strike the queue has no room for is lost — but
+                        // only it: the events after it, Offs included, still
+                        // go through (CRD20).
+                        let _ = self.schedule(arrival + shift as u64, event.message);
                         continue;
                     }
 
@@ -2891,8 +3694,12 @@ impl StockDevice for Tread {
                         note,
                         velocity: scaled.clamp(1.0 / 127.0, 1.0) as f32,
                     };
+                    // ⛔ A strike the queue has no room for is lost — but only
+                    // it. This used to `break`, which dropped every event after
+                    // it in the block, the Offs of notes already sounding
+                    // included (CRD20).
                     if !self.schedule(at, message) {
-                        break;
+                        continue;
                     }
                     // ⚠ Remembered against the note, so its release can be
                     // measured from it. A repeat of the same pitch replaces the
@@ -2936,8 +3743,14 @@ impl StockDevice for Tread {
                         // is passed through at the hold rather than dropped.
                         None => held_by,
                     };
+                    // ⛔ **An Off is never lost.** With no room to hold it, it
+                    // goes out now — early is a shortened note, dropped is a
+                    // stuck one.
                     if !self.schedule(at, NoteMessage::Off { note }) {
-                        break;
+                        let _ = stream.emit(TimedNote {
+                            frame: event.frame,
+                            message: NoteMessage::Off { note },
+                        });
                     }
                 }
                 // ⛔ **An all-off is immediate and empties the queue.** The
@@ -2953,15 +3766,8 @@ impl StockDevice for Tread {
                         break;
                     }
                 }
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
+                // ⛔ **MPE expression is not a note event**, and it is listed rather
+                // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Passed straight through.** A note device that swallowed
                 // expression would break MPE for every instrument downstream of it,
                 // and silently — the notes would still sound.
@@ -2976,26 +3782,33 @@ impl StockDevice for Tread {
         // ⛔ **Everything due inside this block, in place.** ⚠ The queue is
         // compacted rather than drained, so a note due three blocks from now
         // survives the ones in between.
+        //
+        // ⛔⛔ **A NOTE THE STREAM HAD NO ROOM FOR STAYS IN THE QUEUE** — CRD20.
+        // A refused emit used to `break` out of this loop, and the queue was
+        // then cut to what had been kept so far: every note after the first
+        // refusal, due now or due in three blocks, was gone. It now waits and
+        // goes out at the top of the next block.
         let mut kept = 0;
+        let mut full = false;
         for index in 0..self.pending_count {
             let due = self.pending[index];
-            if due.at < block_end {
+            if !full && due.at < block_end {
                 // ⚠ A note whose moment has already passed — a tempo jump, a
-                // locate — fires at the top of this block rather than being
-                // dropped.
+                // locate, a full stream last block — fires at the top of this
+                // block rather than being dropped.
                 let into = due.at.saturating_sub(block_start).min(frames.max(1) - 1);
                 #[allow(clippy::cast_possible_truncation)]
                 let frame = into as u32;
-                if !stream.emit(TimedNote {
+                if stream.emit(TimedNote {
                     frame,
                     message: due.message,
                 }) {
-                    break;
+                    continue;
                 }
-            } else {
-                self.pending[kept] = due;
-                kept += 1;
+                full = true;
             }
+            self.pending[kept] = due;
+            kept += 1;
         }
         self.pending_count = kept;
 
@@ -3089,12 +3902,17 @@ pub(crate) struct Revoice {
     voicing_count: usize,
     /// What is sounding, so it can be let up.
     sounding: [bool; MAX_HELD],
-    /// Which step the pattern is on.
-    step: usize,
-    /// How far into the step, in frames.
-    into_step: f64,
+    /// ⛔ **A humanised strike waiting for its frame**: the device frame it
+    /// is due at, per voice, or `u64::MAX` for none. See `process_notes`.
+    due: [u64; MAX_HELD],
+    /// How hard each waiting strike will be.
+    level: [f32; MAX_HELD],
+    /// ⛔ **The transport's grid** — see [`StepClock`].
+    clock: StepClock,
     /// The seeded stream, for the humanising.
     dice: rng::Stream,
+    /// When [`Self::dice`] starts again — SD17, see [`Reseed`].
+    reseed: Reseed,
 }
 
 impl Revoice {
@@ -3106,9 +3924,68 @@ impl Revoice {
             voicing: [0; MAX_HELD],
             voicing_count: 0,
             sounding: [false; MAX_HELD],
-            step: 0,
-            into_step: 0.0,
+            due: [u64::MAX; MAX_HELD],
+            level: [0.0; MAX_HELD],
+            clock: StepClock::new(),
             dice: rng::stream(0, "note/revoice"),
+            reseed: Reseed::default(),
+        }
+    }
+
+    /// ⛔⛔ **HOW HARD VOICE `index` IS STRUCK** — the velocity of the held
+    /// note it voices.
+    ///
+    /// ▶ It was read by VOICE index from a table kept in PITCH order, which
+    /// agree only until a shape re-sorts the voicing: after `Open` lifted the
+    /// middle voice an octave, the fifth was struck at the third's velocity.
+    /// The voice's pitch class names its held note.
+    fn velocity_of(&self, index: usize) -> f32 {
+        let class = self.voicing[index] % 12;
+        let held = self.held.pitches();
+        held.iter().position(|note| note % 12 == class).map_or_else(
+            || {
+                self.held.velocity[..held.len()]
+                    .iter()
+                    .copied()
+                    .fold(0.0, f32::max)
+            },
+            |at| self.held.velocity[at],
+        )
+    }
+
+    /// ⛔ **Adopt `shaped` as the voicing**, letting up what left it and
+    /// carrying what stayed — sounding or waiting — to its new place.
+    fn adopt(&mut self, stream: &mut NoteStream<'_>, frame: u32, shaped: &[u8]) {
+        let previous = self.voicing;
+        let previous_count = self.voicing_count;
+        let carried = self.sounding;
+        let waiting = self.due;
+        let levels = self.level;
+        // ⚠ Let up anything that is no longer in the voicing before the new
+        // one is adopted, or a chord change leaves the old chord ringing
+        // under it. A strike still waiting simply never happens.
+        for (note, sounding) in previous.iter().zip(carried).take(previous_count) {
+            if sounding && !shaped.contains(note) {
+                let _ = stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::Off { note: *note },
+                });
+            }
+        }
+        self.voicing[..shaped.len()].copy_from_slice(shaped);
+        self.voicing_count = shaped.len();
+        // ⚠ A voice that survived the change keeps sounding rather than being
+        // retriggered — which is what makes a comping pattern through a chord
+        // change sound like one player.
+        for index in 0..MAX_HELD {
+            let was = shaped.get(index).and_then(|pitch| {
+                previous[..previous_count]
+                    .iter()
+                    .position(|note| note == pitch)
+            });
+            self.sounding[index] = was.is_some_and(|at| carried[at]);
+            self.due[index] = was.map_or(u64::MAX, |at| waiting[at]);
+            self.level[index] = was.map_or(0.0, |at| levels[at]);
         }
     }
 
@@ -3275,8 +4152,8 @@ impl StockDevice for Revoice {
         self.held.clear();
         self.voicing_count = 0;
         self.sounding = [false; MAX_HELD];
-        self.step = 0;
-        self.into_step = 0.0;
+        self.due = [u64::MAX; MAX_HELD];
+        self.clock = StepClock::new();
     }
 
     fn process(&mut self, _block: &mut crate::device::Block<'_>) {}
@@ -3284,14 +4161,19 @@ impl StockDevice for Revoice {
     fn process_notes(&mut self, stream: &mut NoteStream<'_>) {
         // ⛔ **The project's seed XOR this device's own** — one re-rolls every
         // seeded device together, the other re-rolls just this one. See
-        // `ProjectSettings::seed`.
+        // `ProjectSettings::seed`. ⛔ SD17: rebuilt when either moves or the
+        // transport starts, never per block — see `Reseed`.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let own = self.params.get(revoice::SEED) as u64;
-        self.dice = rng::stream(stream.context.seed ^ own, "note/revoice");
+        let seed = stream.context.seed ^ own;
+        if self.reseed.due(seed, stream.context.rolling) {
+            self.dice = rng::stream(seed, "note/revoice");
+        }
+        self.clock.begin(&stream.context);
 
         let per_beat = frames_per_beat(&stream.context);
         // ⚠ A sixteenth, because a template is a bar of them.
-        let step_frames = (per_beat / 4.0).max(1.0);
+        let sixteenth = 0.25;
         let swing = self.params.get(revoice::SWING) / 100.0;
         let density = self.params.get(revoice::DENSITY) / 100.0;
         let pattern = self
@@ -3302,21 +4184,95 @@ impl StockDevice for Revoice {
         let accent = self.params.get(revoice::ACCENT) / 127.0;
         let sustain = self.params.on(revoice::SUSTAIN);
 
+        let start = self.clock.now;
+        let mut next = self.clock.first_step(start, sixteenth, swing);
+        let mut next_at = self.clock.frame_of(onset(next, sixteenth, swing));
+
+        let input = stream.input();
         let mut next_event = 0;
         let mut shaped = [0_u8; MAX_HELD];
+        // ⚠ Whether the held chord or the controls may have moved since the
+        // voicing was last shaped — true at the top of every block, because
+        // the controls can only move between blocks.
+        let mut stale = true;
 
         for frame in 0..stream.frames {
-            while next_event < stream.input().len()
-                && stream.input()[next_event].frame as usize <= frame
-            {
-                let event = stream.input()[next_event];
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+            let global = start + frame as u64;
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = input[next_event];
                 self.held.apply(event.message);
                 if matches!(event.message, NoteMessage::AllOff) {
+                    // ⛔⛔ **THE ALL-OFF IS PASSED ON** — CRD20. It was
+                    // consumed: the voices this device sounded were let up,
+                    // and a device after it never heard the transport stop.
+                    self.sounding = [false; MAX_HELD];
+                    self.due = [u64::MAX; MAX_HELD];
+                    self.voicing_count = 0;
+                    let _ = stream.emit(TimedNote {
+                        frame: at,
+                        message: NoteMessage::AllOff,
+                    });
+                }
+                next_event += 1;
+                stale = true;
+            }
+
+            // ⛔ **The voicing is recomputed when the chord changes**, and
+            // § 2.3's gate is that it lands *"within one block of the change"* —
+            // which is what recomputing it here, inside the frame loop, at the
+            // frame the event lands on, buys.
+            //
+            // ⚠ **And only then.** `shape` reads the held chord and the controls
+            // and nothing else, so on a frame where neither moved it answers
+            // what it answered last time — which the voicing has already
+            // adopted.
+            if stale {
+                stale = false;
+                let written = self.shape(&mut shaped);
+                if written != self.voicing_count || shaped[..written] != self.voicing[..written] {
+                    self.adopt(stream, at, &shaped[..written]);
+                }
+            }
+
+            // ⛔ **A humanised strike goes out at its own frame**, in whichever
+            // block that falls — see below.
+            for index in 0..self.voicing_count {
+                if self.due[index] <= global {
+                    self.due[index] = u64::MAX;
+                    if stream.emit(TimedNote {
+                        frame: at,
+                        message: NoteMessage::On {
+                            note: self.voicing[index],
+                            velocity: self.level[index],
+                        },
+                    }) {
+                        self.sounding[index] = true;
+                    }
+                }
+            }
+
+            #[allow(clippy::cast_possible_wrap)]
+            while next_at <= global as i64 {
+                let step = next;
+                // ⛔ Swing pushes the ODD steps of the GRID late, exactly as
+                // `Runner` does — see `onset`.
+                let length =
+                    (onset(step + 1, sixteenth, swing) - onset(step, sixteenth, swing)) * per_beat;
+                next += 1;
+                next_at = self.clock.frame_of(onset(next, sixteenth, swing));
+
+                // ⛔ **Everything sounding is let up at the step boundary**
+                // unless the pedal is down. A comp that never released would
+                // be a pad. ⚠ A strike still waiting belonged to the step that
+                // just ended, so it never happens.
+                if !sustain {
                     for index in 0..self.voicing_count {
+                        self.due[index] = u64::MAX;
                         if self.sounding[index] {
-                            #[allow(clippy::cast_possible_truncation)]
-                            stream.emit(TimedNote {
-                                frame: frame as u32,
+                            let _ = stream.emit(TimedNote {
+                                frame: at,
                                 message: NoteMessage::Off {
                                     note: self.voicing[index],
                                 },
@@ -3324,115 +4280,59 @@ impl StockDevice for Revoice {
                             self.sounding[index] = false;
                         }
                     }
-                    self.voicing_count = 0;
                 }
-                next_event += 1;
-            }
 
-            // ⛔ **The voicing is recomputed when the chord changes**, and
-            // § 2.3's gate is that it lands *"within one block of the change"* —
-            // which is what recomputing it here, inside the frame loop, buys.
-            let written = self.shape(&mut shaped);
-            if written != self.voicing_count || shaped[..written] != self.voicing[..written] {
-                // ⚠ Let up anything that is no longer in the voicing before the
-                // new one is adopted, or a chord change leaves the old chord
-                // ringing under it.
-                for index in 0..self.voicing_count {
-                    if self.sounding[index] && !shaped[..written].contains(&self.voicing[index]) {
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off {
-                                note: self.voicing[index],
-                            },
-                        });
-                        self.sounding[index] = false;
-                    }
-                }
-                let carried = self.sounding;
-                let previous = self.voicing;
-                self.voicing[..written].copy_from_slice(&shaped[..written]);
-                self.voicing_count = written;
-                // ⚠ A voice that survived the change keeps sounding rather than
-                // being retriggered — which is what makes a comping pattern
-                // through a chord change sound like one player.
-                for index in 0..written {
-                    let was = previous
-                        .iter()
-                        .position(|note| *note == self.voicing[index]);
-                    self.sounding[index] = was.is_some_and(|at| carried[at]);
-                }
-                for index in written..MAX_HELD {
-                    self.sounding[index] = false;
-                }
-            }
-
-            self.into_step += 1.0;
-            // ⛔ Swing pushes the ODD steps late, exactly as `Runner` does.
-            let this_step = if self.step % 2 == 1 {
-                step_frames * (1.0 - swing)
-            } else {
-                step_frames * (1.0 + swing)
-            };
-            if self.into_step < this_step {
-                continue;
-            }
-            self.into_step -= this_step;
-
-            // ⛔ **Everything sounding is let up at the step boundary** unless
-            // the pedal is down. A comp that never released would be a pad.
-            if !sustain {
-                for index in 0..self.voicing_count {
-                    if self.sounding[index] {
-                        #[allow(clippy::cast_possible_truncation)]
-                        stream.emit(TimedNote {
-                            frame: frame as u32,
-                            message: NoteMessage::Off {
-                                note: self.voicing[index],
-                            },
-                        });
-                        self.sounding[index] = false;
-                    }
-                }
-            }
-
-            self.step = (self.step + 1) % REVOICE_STEPS;
-            if self.voicing_count == 0 {
-                continue;
-            }
-
-            let mask = Self::mask(pattern, self.step);
-            let loud = Self::accented(self.step);
-            for index in 0..self.voicing_count {
-                // ⚠ Density thins the template rather than replacing it: the
-                // same steps in the same order, fewer of them.
-                if mask & (1 << (index % 8)) == 0 {
+                if self.voicing_count == 0 {
                     continue;
                 }
-                if self.dice.unit() > density {
-                    continue;
-                }
-                // ⛔ **Humanise spreads a stroke**, which is what makes it a
-                // hand rather than a grid. Seeded, so a render repeats.
-                let spread = self.dice.unit() * humanise;
-                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                let at = (frame + spread as usize).min(stream.frames.saturating_sub(1)) as u32;
-
-                let base =
-                    f64::from(self.held.velocity[index.min(self.held.count.saturating_sub(1))])
-                        .max(0.5);
-                let level = if loud { base + accent } else { base };
+                // ⚠ **The bar's own step**: sixteen sixteenths from the grid,
+                // so pattern 7 starts on the downbeat of every bar in 4/4.
                 #[allow(clippy::cast_possible_truncation)]
-                let message = NoteMessage::On {
-                    note: self.voicing[index],
-                    velocity: level.clamp(1.0 / 127.0, 1.0) as f32,
-                };
-                if !stream.emit(TimedNote { frame: at, message }) {
-                    break;
+                let in_bar = (step % REVOICE_STEPS as u64) as usize;
+                let mask = Self::mask(pattern, in_bar);
+                let loud = Self::accented(in_bar);
+                for index in 0..self.voicing_count {
+                    // ⚠ Density thins the template rather than replacing it: the
+                    // same steps in the same order, fewer of them.
+                    if mask & (1 << (index % 8)) == 0 {
+                        continue;
+                    }
+                    if self.dice.unit() > density {
+                        continue;
+                    }
+                    // ⛔⛔ **HUMANISE SPREADS A STROKE, AND THE STROKE STAYS IN
+                    // ITS STEP.** A late strike used to be clamped to the last
+                    // frame of the BLOCK — so the spread a note got depended on
+                    // where the block happened to end — and at a fast tempo a
+                    // spread longer than the step put the On after the Off that
+                    // ended it. It now waits for its own frame, across a block
+                    // if it must, and is held to half the step.
+                    let spread = self.dice.unit() * humanise.min(length * 0.5);
+                    let base = f64::from(self.velocity_of(index)).max(0.5);
+                    let level = if loud { base + accent } else { base };
+                    #[allow(clippy::cast_possible_truncation)]
+                    let velocity = level.clamp(1.0 / 127.0, 1.0) as f32;
+                    if spread >= 1.0 {
+                        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                        {
+                            self.due[index] = global + spread as u64;
+                        }
+                        self.level[index] = velocity;
+                        continue;
+                    }
+                    if stream.emit(TimedNote {
+                        frame: at,
+                        message: NoteMessage::On {
+                            note: self.voicing[index],
+                            velocity,
+                        },
+                    }) {
+                        self.sounding[index] = true;
+                    }
                 }
-                self.sounding[index] = true;
             }
         }
+        self.clock.end(stream.frames);
         stream.sort();
     }
 }
@@ -3507,6 +4407,9 @@ pub(crate) struct Yield {
     cached_bar: u64,
     /// The rate it was prepared at.
     sample_rate: f64,
+    /// ⛔ **Where each played note was actually sent**, so its Off follows —
+    /// see [`Emitted`].
+    emitted: Emitted,
 }
 
 impl Yield {
@@ -3520,6 +4423,7 @@ impl Yield {
             cached: PitchSet::new(),
             cached_bar: u64::MAX,
             sample_rate: 48_000.0,
+            emitted: Emitted::new(),
         }
     }
 
@@ -3551,12 +4455,16 @@ impl Yield {
     }
 
     /// ⛔ **Which bar `context` is in**, or `0` if the session has no beat.
+    ///
+    /// ⛔⛔ **IN THE METER THE SONG IS IN** — CRD17. This assumed four beats to
+    /// the bar, on the grounds that `Context` carried no time signature; it
+    /// has carried one for a while (`time_sig`), and in 3/4 `Per Bar` held a
+    /// decision for a bar and a third. ⚠ The honest limit: the bar is counted
+    /// from zero in the meter at the playhead, so after a meter change
+    /// mid-song the boundaries are the new meter's, laid from the top.
     fn bar_of(context: &Context) -> u64 {
-        // ⚠ Four beats to a bar. `Context` carries no time signature, and § 2
-        // asks for "per bar" rather than for a meter-aware boundary; a device
-        // that guessed a different bar length than the ruler would be worse
-        // than one that is honestly in 4/4.
-        let bar = u64::from(context.ppq) * 4;
+        let (beats, unit) = context.time_sig;
+        let bar = u64::from(context.ppq) * 4 * u64::from(beats.max(1)) / u64::from(unit.max(1));
         if bar == 0 {
             return 0;
         }
@@ -3644,6 +4552,7 @@ impl StockDevice for Yield {
     fn reset(&mut self) {
         self.decided = [0; 128];
         self.holding = [0; 128];
+        self.emitted.clear();
         // ⚠ The cache goes too: the playhead moved, so the bar it was read in
         // says nothing about the bar it is in now.
         self.cached = PitchSet::new();
@@ -3716,9 +4625,10 @@ impl StockDevice for Yield {
         }
 
         let frames = stream.frames;
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
-            let moved = match event.message {
+        self.emitted.begin_block();
+        let input = stream.input();
+        for event in input {
+            let placed = match event.message {
                 NoteMessage::On { note, velocity } => {
                     // ⛔ **Above `Bypass Above`, nothing moves.** A lead sitting
                     // over the whole arrangement is not competing with anything
@@ -3747,7 +4657,7 @@ impl StockDevice for Yield {
                             _ => false,
                         };
                     if exempt {
-                        Some(event)
+                        Some((event.frame, note, velocity))
                     } else {
                         let slot = usize::from(note);
                         // ⛔ **A decision that is still held is re-used**, set
@@ -3766,8 +4676,7 @@ impl StockDevice for Yield {
                                 }
                                 None => {
                                     // ⚠ A drop is a decision too, and it is
-                                    // held for the same time — otherwise the
-                                    // note-off would find nothing to release.
+                                    // held for the same time.
                                     self.decided[slot] = i8::MIN;
                                     self.holding[slot] = hold_frames;
                                     i32::from(i8::MIN)
@@ -3781,27 +4690,9 @@ impl StockDevice for Yield {
                             if octaves != 0 {
                                 self.moved = self.moved.saturating_add(1);
                             }
-                            Self::transpose(note, octaves).map(|note| TimedNote {
-                                frame: event.frame,
-                                message: NoteMessage::On { note, velocity },
-                            })
+                            Self::transpose(note, octaves)
+                                .map(|moved| (event.frame, moved, velocity))
                         }
-                    }
-                }
-                // ⛔⛔ **AN OFF FOLLOWS ITS OWN ON.** ⚠ A note moved up an
-                // octave whose note-off went out at the original pitch is the
-                // stuck note this whole crate is careful about — and it would
-                // only appear when a watched track happened to be sounding.
-                NoteMessage::Off { note } => {
-                    let slot = usize::from(note);
-                    let octaves = i32::from(self.decided[slot]);
-                    if octaves == i32::from(i8::MIN) {
-                        None
-                    } else {
-                        Self::transpose(note, octaves).map(|note| TimedNote {
-                            frame: event.frame,
-                            message: NoteMessage::Off { note },
-                        })
                     }
                 }
                 NoteMessage::AllOff => {
@@ -3809,25 +4700,23 @@ impl StockDevice for Yield {
                     // nothing that was sounding is sounding now.
                     self.decided = [0; 128];
                     self.holding = [0; 128];
-                    Some(event)
+                    None
                 }
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
-                // ⚠ **Passed straight through**, for the reason above.
-                NoteMessage::Pressure { .. }
+                NoteMessage::Off { .. }
+                | NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => Some(event),
+                | NoteMessage::Bend { .. } => None,
             };
-            if let Some(event) = moved {
-                let _ = stream.emit(event);
-            }
+            // ⛔⛔ **AN OFF FOLLOWS ITS OWN ON — THE ONE THAT WAS SENT.** ⚠ A
+            // note moved up an octave whose note-off went out at the original
+            // pitch is the stuck note this whole crate is careful about. The
+            // Off used to look the pitch up in `decided` — which only a MOVED
+            // note writes, so a note played exempt later (the same pitch no
+            // longer the chord's root) sent its Off to where an earlier note
+            // had been moved, and stuck (CRD17). What was sent is remembered
+            // per note instead — see `Emitted`. ⚠ A dropped note is struck and
+            // not sounded, so its Off is swallowed.
+            let _ = self.emitted.map(stream, *event, placed);
         }
 
         // ⚠ Held decisions age by the block, not by the note — a decision must
@@ -3905,8 +4794,12 @@ pub(crate) struct Press {
     /// own, and the next note would land on a channel another note was still
     /// bending.
     members: [Option<u8>; PRESS_MEMBERS],
-    /// How far through its life each sounding note is, in frames.
-    age: [u32; PRESS_MEMBERS],
+    /// ⛔ **The device frame each sounding note was struck at**, so its
+    /// place in the release shape is measured from its own On — not from the
+    /// top of the block it arrived in.
+    started: [u64; PRESS_MEMBERS],
+    /// Frames this device has processed.
+    now: u64,
     /// The last value each member sent, for the smoother.
     last: [Expression; PRESS_MEMBERS],
     /// ⛔ **How many notes were refused for want of a channel** — § 2's
@@ -3935,7 +4828,8 @@ impl Press {
         Self {
             params: Params::new(spec),
             members: [None; PRESS_MEMBERS],
-            age: [0; PRESS_MEMBERS],
+            started: [0; PRESS_MEMBERS],
+            now: 0,
             last: [Expression::default(); PRESS_MEMBERS],
             overflow: 0,
             until_next: 0.0,
@@ -3982,7 +4876,6 @@ impl Press {
         }
         let free = self.members[..allowed].iter().position(Option::is_none)?;
         self.members[free] = Some(note);
-        self.age[free] = 0;
         self.last[free] = Expression::default();
         Some(free)
     }
@@ -3997,19 +4890,20 @@ impl Press {
         match self.params.index_at(press::QUANTISE) {
             // Chromatic — the nearest semitone.
             1 => semitones.round(),
-            // ⛔ **Scale.** ⚠ `ScaleModel` lives in `note::scale`; the degrees
-            // of the major scale are what a slide lands on when a producer has
-            // not said otherwise, and `Approach` and `Flint` read the same
-            // table so three devices cannot disagree about what a scale is.
+            // ⛔ **Scale.** The major row of [`SCALES`] — the one table `Hone`
+            // and `Stack` read, so three devices cannot disagree about what a
+            // major scale is. ⚠ Major because `Press` has no Root or Scale
+            // control to say otherwise. (This used to carry its own copy, under
+            // a note citing a `note::scale` and a `ScaleModel` that do not
+            // exist.)
             2 => {
-                const MAJOR: [i32; 7] = [0, 2, 4, 5, 7, 9, 11];
                 let rounded = semitones.round() as i32;
                 let octave = rounded.div_euclid(12);
                 let degree = rounded.rem_euclid(12);
-                let nearest = MAJOR
+                let nearest = SCALES[0]
                     .iter()
-                    .min_by_key(|step| (**step - degree).abs())
-                    .copied()
+                    .map(|step| i32::from(*step))
+                    .min_by_key(|step| (step - degree).abs())
                     .unwrap_or(0);
                 #[allow(clippy::cast_precision_loss)]
                 let snapped = (octave * 12 + nearest) as f32;
@@ -4029,7 +4923,7 @@ impl StockDevice for Press {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.members = [None; PRESS_MEMBERS];
-        self.age = [0; PRESS_MEMBERS];
+        self.started = [0; PRESS_MEMBERS];
         self.last = [Expression::default(); PRESS_MEMBERS];
         self.until_next = 0.0;
         self.overflow = 0;
@@ -4051,7 +4945,7 @@ impl StockDevice for Press {
 
     fn reset(&mut self) {
         self.members = [None; PRESS_MEMBERS];
-        self.age = [0; PRESS_MEMBERS];
+        self.started = [0; PRESS_MEMBERS];
         self.last = [Expression::default(); PRESS_MEMBERS];
         self.until_next = 0.0;
     }
@@ -4070,84 +4964,97 @@ impl StockDevice for Press {
         let release_s = self.params.get(press::RELEASE) / 1_000.0;
         let smoothing_s = self.params.get(press::SMOOTHING) / 1_000.0;
         let rate_hz = self.params.get(press::RATE).max(1.0);
-        let frames = stream.frames;
-
-        // ⛔ **The claim and the release, first**, so a note claiming a channel
-        // in this block gets its expression in this block too.
-        for index in 0..stream.input().len() {
-            let event = stream.input()[index];
-            match event.message {
-                NoteMessage::On { note, .. } => {
-                    if self.member_for(note).is_none() {
-                        // ⛔ **Refused, counted, and NOT emitted.** § 2 asks for
-                        // an overflow rather than a steal; a note that cannot
-                        // have a channel of its own cannot be shaped, and
-                        // passing it through unshaped would put it on somebody
-                        // else's bend.
-                        self.overflow = self.overflow.saturating_add(1);
-                        continue;
-                    }
-                    let _ = stream.emit(event);
-                }
-                NoteMessage::Off { note } => {
-                    if let Some(slot) = self.members.iter().position(|held| *held == Some(note)) {
-                        self.members[slot] = None;
-                    }
-                    let _ = stream.emit(event);
-                }
-                NoteMessage::AllOff => {
-                    self.members = [None; PRESS_MEMBERS];
-                    self.age = [0; PRESS_MEMBERS];
-                    let _ = stream.emit(event);
-                }
-                // ⛔⛔ **INCOMING EXPRESSION IS REPLACED, NOT FORWARDED.**
-                //
-                // ▶ This device's whole job is to *rewrite* pressure, timbre
-                // and bend along its curves. Passing the controller's own
-                // through as well would put two values on the same axis in the
-                // same block, and which one an instrument saw would depend on
-                // the order they happened to arrive in.
-                NoteMessage::Pressure { .. }
-                | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => {}
-            }
-        }
-
+        // ⛔ **Smoothed towards the target**, § 2's `Smoothing`. ⚠ A step on a
+        // bend is a click on every instrument that reads it.
+        let coefficient = if smoothing_s > 0.0 {
+            #[allow(clippy::cast_possible_truncation)]
+            let step = (1.0 - (-1.0 / (smoothing_s * rate_hz)).exp()) as f32;
+            step
+        } else {
+            1.0
+        };
         // ⛔⛔ **THE CURVES, RESAMPLED ON A CLOCK.**
         //
         // ▶ § 2: *"resampled at 200 Hz"*. ⚠ A clock rather than once a block,
         // so the rate a producer dials is the rate they get at every buffer
         // size — the same reason `Filings` sows grains on one.
         let period = self.sample_rate / rate_hz;
-        let mut at = 0.0;
-        while at < frames as f64 {
+
+        // ⛔⛔ **ONE WALK, IN TIME ORDER** — the notes and the resample clock
+        // together. The notes used to be claimed and emitted for the whole
+        // block first and the expression written after, so the output was
+        // never sorted — every note event ahead of every expression event,
+        // whatever their frames — and a note struck at frame 300 had its
+        // channel from frame 0 and was pressed and bent for 300 frames before
+        // it began.
+        let input = stream.input();
+        let mut next_event = 0;
+        for frame in 0..stream.frames {
+            #[allow(clippy::cast_possible_truncation)]
+            let at = frame as u32;
+            while next_event < input.len() && input[next_event].frame as usize <= frame {
+                let event = TimedNote {
+                    frame: at,
+                    message: input[next_event].message,
+                };
+                next_event += 1;
+                match event.message {
+                    NoteMessage::On { note, .. } => {
+                        let Some(slot) = self.member_for(note) else {
+                            // ⛔ **Refused, counted, and NOT emitted.** § 2 asks
+                            // for an overflow rather than a steal; a note that
+                            // cannot have a channel of its own cannot be
+                            // shaped, and passing it through unshaped would
+                            // put it on somebody else's bend.
+                            self.overflow = self.overflow.saturating_add(1);
+                            continue;
+                        };
+                        // ⚠ A key struck again starts its shape again.
+                        self.started[slot] = self.now + frame as u64;
+                        let _ = stream.emit(event);
+                    }
+                    NoteMessage::Off { note } => {
+                        if let Some(slot) = self.members.iter().position(|held| *held == Some(note))
+                        {
+                            self.members[slot] = None;
+                        }
+                        let _ = stream.emit(event);
+                    }
+                    NoteMessage::AllOff => {
+                        self.members = [None; PRESS_MEMBERS];
+                        let _ = stream.emit(event);
+                    }
+                    // ⛔⛔ **INCOMING EXPRESSION IS REPLACED, NOT FORWARDED.**
+                    //
+                    // ▶ This device's whole job is to *rewrite* pressure, timbre
+                    // and bend along its curves. Passing the controller's own
+                    // through as well would put two values on the same axis in
+                    // the same block, and which one an instrument saw would
+                    // depend on the order they happened to arrive in.
+                    NoteMessage::Pressure { .. }
+                    | NoteMessage::Timbre { .. }
+                    | NoteMessage::Bend { .. } => {}
+                }
+            }
+
             self.until_next -= 1.0;
             if self.until_next > 0.0 {
-                at += 1.0;
                 continue;
             }
             self.until_next += period;
 
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let frame = at as u32;
             for slot in 0..PRESS_MEMBERS {
                 let Some(note) = self.members[slot] else {
                     continue;
                 };
-                // ⚠ Where the note is in its release shape, `0.0 ..= 1.0`. A
-                // release of zero holds the curve at its start for ever, which
-                // is a producer asking for a static shape.
-                // ⛔⛔ **THE FRAME WITHIN THE BLOCK COUNTS.**
-                //
-                // ⚠ `age` advances once per block, so reading it alone makes
-                // the curve a staircase with a 10.7 ms tread at a 512-frame
-                // buffer — measured 3.07 semitones out against the curve it
-                // claims to follow, which is five hundred steps of a 14-bit
-                // bend. Adding the offset of this resample makes the curve
-                // continuous and, more to the point, independent of the buffer
-                // size.
+                // ⚠ Where the note is in its release shape, `0.0 ..= 1.0`,
+                // measured from its own On. A release of zero holds the curve
+                // at its start for ever, which is a producer asking for a
+                // static shape.
+                #[allow(clippy::cast_precision_loss)]
+                let lived = (self.now + frame as u64).saturating_sub(self.started[slot]) as f64;
                 let travel = if release_s > 0.0 {
-                    (f64::from(self.age[slot]) + at) / (release_s * self.sample_rate)
+                    lived / (release_s * self.sample_rate)
                 } else {
                     0.0
                 };
@@ -4161,15 +5068,6 @@ impl StockDevice for Press {
                     },
                 );
 
-                // ⛔ **Smoothed towards the target**, § 2's `Smoothing`. ⚠ A
-                // step on a bend is a click on every instrument that reads it.
-                let coefficient = if smoothing_s > 0.0 {
-                    #[allow(clippy::cast_possible_truncation)]
-                    let step = (1.0 - (-1.0 / (smoothing_s * rate_hz)).exp()) as f32;
-                    step
-                } else {
-                    1.0
-                };
                 let previous = self.last[slot];
                 #[allow(clippy::cast_possible_truncation)]
                 let target = Expression {
@@ -4186,21 +5084,21 @@ impl StockDevice for Press {
                 self.last[slot] = sent;
 
                 let _ = stream.emit(TimedNote {
-                    frame,
+                    frame: at,
                     message: NoteMessage::Pressure {
                         note,
                         amount: sent.pressure.clamp(0.0, 1.0),
                     },
                 });
                 let _ = stream.emit(TimedNote {
-                    frame,
+                    frame: at,
                     message: NoteMessage::Timbre {
                         note,
                         amount: sent.timbre.clamp(-1.0, 1.0),
                     },
                 });
                 let _ = stream.emit(TimedNote {
-                    frame,
+                    frame: at,
                     message: NoteMessage::Bend {
                         note,
                         #[allow(clippy::cast_possible_truncation)]
@@ -4208,18 +5106,11 @@ impl StockDevice for Press {
                     },
                 });
             }
-            at += 1.0;
         }
-
-        // ⚠ Ages advance by the block, so a note's place in its release shape
-        // does not depend on how often the curve happened to be resampled.
-        #[allow(clippy::cast_possible_truncation)]
-        let elapsed = frames as u32;
-        for (slot, age) in self.age.iter_mut().enumerate() {
-            if self.members[slot].is_some() {
-                *age = age.saturating_add(elapsed);
-            }
-        }
+        self.now += stream.frames as u64;
+        // ⚠ Already in order — one walk — and sorted anyway, which is what the
+        // trait asks of any device that emits more than it was given.
+        stream.sort();
     }
 }
 
@@ -4378,15 +5269,8 @@ mod tests {
                 NoteMessage::On { .. } => sounding += 1,
                 NoteMessage::Off { .. } => sounding -= 1,
                 NoteMessage::AllOff => sounding = 0,
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
+                // ⛔ **MPE expression is not a note event**, and it is listed rather
+                // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored here.** This match is bookkeeping about which pitches
                 // are sounding, and an expression message changes none of them.
                 NoteMessage::Pressure { .. }
@@ -4555,15 +5439,8 @@ mod tests {
                         *sounding.entry(note).or_insert(0_i32) -= 1;
                     }
                     NoteMessage::AllOff => sounding.clear(),
-                    // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                    //
-                    // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                    // hundreds of times a second. Mistaking one for a note-on would fire
-                    // two hundred notes a second; mistaking one for a note-off would cut
-                    // the note the moment a finger moved.
-                    //
-                    // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                    // this stops compiling instead of quietly swallowing it.
+                    // ⛔ **MPE expression is not a note event**, and it is listed rather
+                    // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored here.** This match is bookkeeping about which pitches
                     // are sounding, and an expression message changes none of them.
                     NoteMessage::Pressure { .. }
@@ -4750,15 +5627,8 @@ mod tests {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
                 NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
-                // ⛔⛔ **MPE EXPRESSION IS NOT A NOTE EVENT.**
-                //
-                // ▶ Pressure, timbre and bend arrive between a note-on and its off,
-                // hundreds of times a second. Mistaking one for a note-on would fire
-                // two hundred notes a second; mistaking one for a note-off would cut
-                // the note the moment a finger moved.
-                //
-                // ⚠ **Listed rather than `_`**, so the day a fourth message is added
-                // this stops compiling instead of quietly swallowing it.
+                // ⛔ **MPE expression is not a note event**, and it is listed rather
+                // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored here.** This match is bookkeeping about which pitches
                 // are sounding, and an expression message changes none of them.
                 NoteMessage::Pressure { .. }
@@ -4919,10 +5789,18 @@ mod tests {
             ..context()
         };
         let filled = run(close.as_mut(), &held, 24_000, near);
+        // ⚠ **Counted in STRIKES, not events.** This counted every event and
+        // wanted more than four — which the fill's own Offs supplied by
+        // letting up the held 60 each time (CRD17). Those Offs now wait for
+        // the player's, so what proves a fill is the strikes: the held note
+        // and at least two fill notes before the boundary.
+        let strikes = filled
+            .iter()
+            .filter(|note| matches!(note.message, NoteMessage::On { .. }))
+            .count();
         assert!(
-            filled.len() > 4,
-            "a fill half a beat from a section played {} notes",
-            filled.len()
+            strikes >= 3,
+            "a fill half a beat from a section struck {strikes} notes: {filled:?}"
         );
     }
 

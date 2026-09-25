@@ -7,43 +7,15 @@
  * `playwright-report` — so `fonts.test.ts` was regex-scanning a 500 KB
  * Playwright report after every e2e run. Four places to fix when a new
  * generated directory appears, with nothing to say the other three exist.
- */
-
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
-
-/**
- * Directories no test wants to look inside.
  *
- * ⚠ Build output and vendored trees. `docs/` is deliberately **not** here —
- * `docs/index.html` is a hand-authored public page from Phase 11 and a test
- * that scans the tree should see it.
+ * ⛔ **And then it was a fifth copy — of `scripts/lib/files.mjs`.** The gate
+ * scripts and the tests answered the same question from two skip lists, so it
+ * is re-exported from there rather than repeated. ⚠ `docs/` is deliberately
+ * **not** skipped — `docs/index.html` is a hand-authored public page from
+ * Phase 11 and a test that scans the tree should see it.
  */
-export const BUILD_DIRECTORIES = new Set([
-  'node_modules',
-  'target',
-  'dist',
-  '.git',
-  'playwright-report',
-  'test-results',
-  'gen', // src-tauri/gen — Tauri regenerates it on every build
-]);
 
-/** Every file under `dir`, recursively. */
-export function walk(dir: string, options: { skip?: ReadonlySet<string> } = {}): string[] {
-  const skip = options.skip ?? BUILD_DIRECTORIES;
-  const out: string[] = [];
-  const visit = (current: string): void => {
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
-      if (skip.has(entry.name)) continue;
-      const path = join(current, entry.name);
-      if (entry.isDirectory()) visit(path);
-      else out.push(path);
-    }
-  };
-  visit(dir);
-  return out;
-}
+export { BUILD_DIRECTORIES, walk } from '../../scripts/lib/files.mjs';
 
 /** Is this one of our own test files? */
 export const isTestFile = (path: string): boolean => /\.(test|spec)\.tsx?$/.test(path);

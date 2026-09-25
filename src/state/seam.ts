@@ -26,6 +26,7 @@
  */
 
 import { create } from 'zustand';
+import { shallow } from 'zustand/shallow';
 
 import type { ArrangementClip } from '../bindings/ArrangementClip';
 import type { ArrangementView } from '../bindings/ArrangementView';
@@ -151,28 +152,6 @@ export const useArrangement = create<ArrangementStore>(() => ({
 // ── The one landing ─────────────────────────────────────────────────────────
 
 /**
- * ⛔ **Takes a whole-seam answer apart into the three stores that read it.**
- *
- * ⚠ It clears the mixer's and the arrangement's `problem` slots, because this
- * only ever runs on an answer that succeeded — leaving the previous refusal on
- * screen through the next successful action makes it look like a permanent
- * fault. Those two are transient: a sentence about the gesture just refused.
- *
- * ⛔ **`useProject.problem` is deliberately NOT cleared here, and that is the
- * whole point of the exception.** It is not a transient refusal — it is a
- * sentence **with an action attached**. *"That project was saved by a newer
- * Wavelyne"* is rendered with the `problem-read-only` button beside it, and that
- * button is the **only** route to `openReadOnly`. Clearing it from here meant
- * any unrelated success took the offer away: opening the Mixer panel calls
- * `refreshMixer`, which lands here, which wiped the banner and the only way to
- * open the file. ⚠ Found by the Phase Gate 4 code review, and reachable the
- * moment every mixer command started answering with a `SeamState`.
- *
- * ⚠ The project's own refusal is cleared by the thing that raised it — a
- * successful `post` in `state/project.ts` — which is the only code that knows
- * the producer has moved on from it.
- */
-/**
  * ⚠ **Whether a reply really is a `SeamState`.**
  *
  * A predicate rather than a check of the two fields whose absence happened to
@@ -227,8 +206,35 @@ export function seamSerial(): number {
 /** ⚠ Tests only. */
 export function resetSeamForTest(): void {
   newest = NOTHING_YET;
+  following = null;
+  followAgain = false;
 }
 
+/**
+ * ⛔ **Takes a whole-seam answer apart into the three stores that read it.**
+ *
+ * ⛔⛔ **IT CLEARS NO REFUSAL** — code review, 2026-09-24. It used to clear the
+ * mixer's and the arrangement's `problem` on every newer answer, which made the
+ * rule for those two *"anything newer landed"* — a peer's edit, another
+ * window's, the answer to a press sent BEFORE the refused one. None of those is
+ * this producer's gesture succeeding, and each wiped the sentence about the one
+ * that failed. ▶ A refusal is now cleared by `commitSeam` alone, when a gesture
+ * on the same surface sent after it lands — see `state/commit.ts`.
+ *
+ * ⛔ **`useProject.problem` was never cleared here either, and that was the
+ * first exception.** It is not a transient refusal — it is a
+ * sentence **with an action attached**. *"That project was saved by a newer
+ * Wavelyne"* is rendered with the `problem-read-only` button beside it, and that
+ * button is the **only** route to `openReadOnly`. Clearing it from here meant
+ * any unrelated success took the offer away: opening the Mixer panel calls
+ * `refreshMixer`, which lands here, which wiped the banner and the only way to
+ * open the file. ⚠ Found by the Phase Gate 4 code review, and reachable the
+ * moment every mixer command started answering with a `SeamState`.
+ *
+ * ⚠ The project's own refusal is cleared by the thing that raised it — a
+ * successful `post` in `state/project.ts` — which is the only code that knows
+ * the producer has moved on from it.
+ */
 export function absorb(state: SeamState | undefined, local = true): void {
   // ⛔⛔ **THE ROOM HEARS ABOUT A LOCAL EDIT BEFORE ANY EARLY RETURN** —
   // TASK-106.
@@ -265,11 +271,29 @@ export function absorb(state: SeamState | undefined, local = true): void {
   // the `problem` above, and a malformed one has no serial to compare.
   if (state.serial <= newest) return;
   newest = state.serial;
-  useProject.setState({ summary: state.summary });
-  useMixer.setState({ strips: state.mixer.strips, loaded: true, problem: undefined });
+  // ⛔⛔ **A PEER MOVED THE PROJECT UNDER THIS WINDOW — the open editors and
+  // device panel follow** — IT1/CRA1/CRA9, 2026-09-24. ⚠ Only for `local:
+  // false`: this window's own gestures re-read what they changed themselves,
+  // and a device panel read per fader move is the freeze of 2026-09-06. Undo,
+  // redo and the arrangement's edits say so explicitly — see
+  // [[projectMovedUnder]].
+  if (!local) projectMovedUnder();
+  useProject.setState({
+    summary: state.summary,
+    // ⛔⛔ **THE CRASH OFFER RIDES THE SUMMARY** — CRPA1, RC review of
+    // 2026-09-24. ▶ It was read only when the File menu MOUNTED, so a project
+    // opened afterwards — from the menu, a recent row, a double-click — never
+    // showed its journal's work, and the next Save deleted the journal. ⚠ Every
+    // door that replaces the project answers with a summary, so whichever one
+    // was taken, the offer arrives with it; an answered one arrives as absent.
+    recovery: state.summary.recovery ?? undefined,
+  });
+  useMixer.setState({
+    strips: shareStrips(useMixer.getState().strips, state.mixer.strips),
+    loaded: true,
+  });
   useArrangement.setState({
     view: state.arrangement,
-    problem: undefined,
     // ⛔⛔ **THE SNAP GRID COMES FROM THE PROJECT, NOT FROM THIS STORE'S
     // DEFAULT.**
     //
@@ -293,6 +317,80 @@ export function absorb(state: SeamState | undefined, local = true): void {
     // press does nothing and nothing says why.
     snap: snapModeOf((state.arrangement as { settings?: { snap?: unknown } }).settings?.snap),
   });
+}
+
+/**
+ * ⛔ **What re-reads itself when the project moves under this window** — the
+ * open editors, the open device panel. ⚠ Module scope: nothing renders it.
+ */
+const followers = new Set<() => Promise<void>>();
+
+/** The follow in flight, if one is, and whether another is owed after it. */
+let following: Promise<void> | null = null;
+let followAgain = false;
+
+/**
+ * ⛔⛔ **REGISTERS SOMETHING THAT FOLLOWS THE PROJECT** — IT1, 2026-09-24.
+ *
+ * ▶ `refreshOpenEditors` and `refreshOpenDevicePanel` must run on every path
+ * that changes the project without going through their own doors — and they
+ * cannot be imported here: both reach this module back through `commit.ts`, a
+ * cycle. ⚠ **Registered, the way `whenPeerEdits` is**, by `state/windows.ts`,
+ * which every window runs. Returns the unregister.
+ */
+export function whenProjectMovesUnder(follow: () => Promise<void>): () => void {
+  followers.add(follow);
+  return () => {
+    followers.delete(follow);
+  };
+}
+
+/**
+ * ⛔ **The project changed by a path this window's editors did not take** — a
+ * peer, an undo or redo, an open, an arrangement edit.
+ *
+ * ⚠ **Coalesced**: one round of re-reads in flight at a time, and at most one
+ * more owed after it — a burst of peer operations must not become a burst of
+ * editor reads.
+ */
+export function projectMovedUnder(): void {
+  if (following !== null) {
+    followAgain = true;
+    return;
+  }
+  following = (async () => {
+    do {
+      followAgain = false;
+      await Promise.allSettled([...followers].map((follow) => follow()));
+    } while (followAgain);
+    following = null;
+  })();
+}
+
+/**
+ * ⚠ **The strips an answer did not change keep the objects already held.**
+ *
+ * Every answer is a whole rack rebuilt in Rust, so every strip arrives as a new
+ * object — and a `ChannelStrip` selecting its own strip out of the array would
+ * re-render on every fader move anywhere in the session. ⚠ **What lands is the
+ * same data either way**: an object is reused only when it has the same fields
+ * as the fresh one and every one is `Object.is` to it, and the held array is
+ * kept only when every strip in it was.
+ */
+function shareStrips(
+  held: readonly ChannelStrip[],
+  fresh: readonly ChannelStrip[],
+): readonly ChannelStrip[] {
+  let changed = held.length !== fresh.length;
+  const shared = fresh.map((strip, at) => {
+    const before = held[at];
+    // ⚠ `shallow` is enough: a `ChannelStrip` is flat, every field a primitive
+    // or `null`.
+    if (before !== undefined && shallow(before, strip)) return before;
+    changed = true;
+    return strip;
+  });
+  return changed ? shared : held;
 }
 
 /**

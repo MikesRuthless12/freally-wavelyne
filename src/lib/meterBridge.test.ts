@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x07,
+  0x08,
   0x00,
   0x00,
   0x00, // version
@@ -123,6 +123,10 @@ const GOLDEN = new Uint8Array([
   0x01,
   0x00,
   0x00, // export permille — 333
+  0x29,
+  0x00,
+  0x00,
+  0x00, // preferences serial — 41, layout 8 (CRS4)
   0x00,
   0x00,
   0x00,
@@ -183,6 +187,9 @@ describe('the meter snapshot layout', () => {
       exportFile: 7,
       exportFiles: 24,
       exportPermille: 333,
+      // ⛔ **Layout 8, CRS4.** The preferences counter: a window whose copy
+      // differs re-reads what another window wrote. ⚠ Not a plausible zero.
+      prefs: 41,
     });
   });
 

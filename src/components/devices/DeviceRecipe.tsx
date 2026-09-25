@@ -23,40 +23,53 @@
  * written in words a producer can act on.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useCopyText } from '../controls/useCopyText';
 
 import type { RecipePreview } from '../../bindings/RecipePreview';
 
 export interface DeviceRecipeProps {
-  /** The device's own line, or `undefined` while it is being fetched. */
-  readonly recipe: string | undefined;
+  /**
+   * Fetches the device's own line. ⛔ Asked only while the recipe is OPEN, and
+   * again whenever it is a new function — which is how the rack says the
+   * device's values moved under an open line.
+   */
+  readonly load: () => Promise<string | undefined>;
   /** Read a pasted line and say what it would change. */
   readonly onPreview: (text: string) => Promise<RecipePreview | string>;
   /** Put it in. ⛔ One gesture, so one undo step. */
   readonly onApply: (text: string) => Promise<void>;
 }
 
-export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) {
+export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  /** The device's own line, or `undefined` while it is being fetched. */
+  const [recipe, setRecipe] = useState<string | undefined>(undefined);
   const [pasted, setPasted] = useState('');
   const [preview, setPreview] = useState<RecipePreview | undefined>(undefined);
   const [refusal, setRefusal] = useState<string | undefined>(undefined);
-  const [copied, setCopied] = useState(false);
+  // ⚠ One copy button behaviour for the whole app — see `useCopyText`.
+  const { copied, copy } = useCopyText();
 
-  async function copy(): Promise<void> {
-    if (recipe === undefined) return;
-    try {
-      await navigator.clipboard.writeText(recipe);
-      setCopied(true);
-    } catch {
-      // ⚠ **Not an error a producer needs to read.** The line is on screen and
-      // selectable; a clipboard the webview was not granted is a reason to
-      // select it by hand, not a failure of the feature.
-      setCopied(false);
+  // ⛔ **Nothing is fetched while the recipe is closed.** ⚠ And a closed
+  // recipe forgets its line, so opening it again cannot show — or copy — a line
+  // the knobs have moved on from while it was shut.
+  useEffect(() => {
+    if (!open) {
+      setRecipe(undefined);
+      return;
     }
-  }
+    let current = true;
+    void load().then((got) => {
+      if (current) setRecipe(got);
+    });
+    return () => {
+      current = false;
+    };
+  }, [open, load]);
 
   async function look(): Promise<void> {
     const answer = await onPreview(pasted);
@@ -103,7 +116,13 @@ export function DeviceRecipe({ recipe, onPreview, onApply }: DeviceRecipeProps) 
               data-testid="device-recipe-line"
               onFocus={(event) => event.currentTarget.select()}
             />
-            <button type="button" onClick={() => void copy()} data-testid="device-recipe-copy">
+            <button
+              type="button"
+              onClick={() => {
+                if (recipe !== undefined) copy(recipe);
+              }}
+              data-testid="device-recipe-copy"
+            >
               {copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
             </button>
           </label>

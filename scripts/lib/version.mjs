@@ -83,9 +83,12 @@ const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
  * member crate, so it is the version the compiled binary reports — which is the
  * only number the updater ever compares against.
  *
- * ⚠ The match is anchored to the start of a line (`^version`), so a `version`
- * key nested under a dependency table — which is indented — cannot be picked up
- * by mistake.
+ * ⛔⛔ **Inside `[workspace.package]` and nowhere else.** ▶ It used to take the
+ * first `^version =` anywhere in the file, which this sentence did not say and
+ * the code did not do (CRH19): a `[package]` table added above the workspace's
+ * — or a `version` key in any table when the workspace had none — became "the
+ * version" silently, and every release check compared against a crate that is
+ * not the binary. ⚠ The section runs from its header to the next `[` header.
  *
  * @param {string} root the repository root
  * @returns {{ npm: string | undefined, cargo: string | undefined }}
@@ -100,13 +103,33 @@ export function readVersions(root) {
 
   let cargo;
   try {
-    const toml = readFileSync(join(root, 'Cargo.toml'), 'utf8');
-    cargo = /^version *= *"([^"]*)"/m.exec(toml)?.[1];
+    cargo = workspaceVersionOf(readFileSync(join(root, 'Cargo.toml'), 'utf8'));
   } catch {
     cargo = undefined;
   }
 
   return { npm, cargo };
+}
+
+/**
+ * The `version` key of `[workspace.package]`, read line by line.
+ *
+ * @param {string} toml the text of a `Cargo.toml`
+ * @returns {string | undefined}
+ */
+function workspaceVersionOf(toml) {
+  let inside = false;
+  for (const line of String(toml).split(/\r?\n/)) {
+    const header = /^\s*\[([^\]]*)\]\s*(?:#.*)?$/.exec(line);
+    if (header !== null) {
+      inside = header[1].trim() === 'workspace.package';
+      continue;
+    }
+    if (!inside) continue;
+    const version = /^version\s*=\s*"([^"]*)"/.exec(line);
+    if (version !== null) return version[1];
+  }
+  return undefined;
 }
 
 /**
@@ -210,6 +233,77 @@ export function versionProblems({ tag, npm, cargo }) {
   }
 
   return problems;
+}
+
+/**
+ * Does this semver carry a pre-release suffix — `1.0.0-rc`, `1.0.0-b.2`?
+ *
+ * ⚠ A hyphen straight after the patch number, and nothing else: `+build`
+ * metadata is not a pre-release, and a version that is not semver at all is not
+ * one either (`versionProblems` is where that is refused).
+ *
+ * @param {string} version
+ */
+export function hasPreRelease(version) {
+  return /^\d+\.\d+\.\d+-/.test(String(version));
+}
+
+/**
+ * ⛔ The bundle formats `tauri build --bundles` accepts on each host. ⚠ Anything
+ * configured that is not in the host's list is silently skipped by Tauri
+ * itself — this makes that filter visible.
+ */
+const HOST_BUNDLES = Object.freeze({
+  win32: ['msi', 'nsis'],
+  darwin: ['app', 'dmg'],
+  linux: ['deb', 'rpm', 'appimage'],
+});
+
+/**
+ * ⛔⛔ **WHICH INSTALLERS A RELEASE BUILD ASKS FOR — DECIDED BY THE VERSION.**
+ *
+ * ▶ Tauri refuses an MSI for a non-numeric pre-release (*"optional pre-release
+ * identifier in app version must be numeric-only and cannot be greater than
+ * 65535 for msi target"*), and `msi` is FIRST in `bundle.targets` — so a plain
+ * `tauri build` at `1.0.0-rc` aborts before NSIS is attempted and produces no
+ * installer at all. That hit `release-local.mjs` on 2026-09-19 and was still
+ * true of CI's `release` job on 2026-09-24 (CRH4).
+ *
+ * ⛔ **And the first fix was a permanent one.** `tauri.updater.conf.json` pins
+ * `targets: ["nsis"]`, so `release-local.mjs`' promise that *"MSI returns by
+ * itself at 1.0.0 final"* was false — the final would have shipped without it.
+ * ▶ So the choice is made here, from the version, and passed as `--bundles`,
+ * which overrides the config's `targets` for both callers.
+ *
+ * ⚠ Only Windows is narrowed, and only by the suffix. Every other host builds
+ * exactly the configured formats it can build — the same set `tauri build`
+ * would have chosen without being asked.
+ *
+ * @param {object} input
+ * @param {string} input.version the workspace version
+ * @param {string} input.platform `process.platform`
+ * @param {readonly string[]} input.configured `bundle.targets` from `tauri.conf.json`
+ * @returns {string[]} the formats to pass as `--bundles`, never empty
+ */
+export function bundlesFor({ version, platform, configured }) {
+  const host = HOST_BUNDLES[platform];
+  if (host === undefined) {
+    throw new Error(`⛔ ${platform} is not a host Tauri bundles on — nothing to build here.`);
+  }
+  // ⚠ In `bundle.targets`' own order, so the answer reads like the config it
+  // was taken from.
+  const wanted = configured.filter(
+    (format) =>
+      host.includes(format) &&
+      !(platform === 'win32' && format === 'msi' && hasPreRelease(version)),
+  );
+  if (wanted.length === 0) {
+    throw new Error(
+      `⛔ at ${version} on ${platform} there is nothing to bundle: bundle.targets is ` +
+        `${JSON.stringify(configured)}. A build that bundles nothing "succeeds" and ships nothing.`,
+    );
+  }
+  return wanted;
 }
 
 /**

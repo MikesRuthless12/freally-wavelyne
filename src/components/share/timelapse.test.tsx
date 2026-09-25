@@ -182,6 +182,16 @@ describe('the states a session can be in', () => {
     expect(screen.getByTestId('timelapse-saved').textContent).not.toBe(withoutList);
   });
 
+  it('⛔ SB9 — its three pickers are the styled selector, under the ids they always had', () => {
+    // ⚠ They were bare `<select>`s: the platform's unstyled default inside a
+    // dialog whose every other control is the product's own.
+    open(planned());
+    render(<Timelapse />);
+    for (const id of ['timelapse-length', 'timelapse-rate', 'timelapse-size']) {
+      expect(screen.getByTestId(id), id).toHaveClass('wavelyne-select');
+    }
+  });
+
   it('⚠ shows the frame count the BACKEND planned, never seconds × fps computed here', () => {
     // ⛔ The plan clamps against MAX_FRAMES; a page that multiplied would promise
     // 3 600 over a file holding 1 800.

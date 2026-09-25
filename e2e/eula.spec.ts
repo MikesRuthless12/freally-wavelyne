@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { answerUpdateConsent, dismissSplash, seedPreferences } from './support';
+import {
+  answerUpdateConsent,
+  dismissSplash,
+  openSettings,
+  seedPreferences,
+  storedPreferences,
+} from './support';
 
 /**
  * The first-run agreement — § F-27's `eula_gate.spec.ts`.
@@ -152,13 +158,8 @@ test.describe('the first-run agreement', () => {
     // preferences module's own debounced save and lost — a test failing for a
     // reason that had nothing to do with the hash. This is also closer to the
     // real case: somebody who agreed to last year's text and then updated.
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'freally-wavelyne.preferences',
-        JSON.stringify({
-          eula: { versionHash: 'deadbeefdeadbeef', acceptedAt: 1, appVersion: '0.0.1' },
-        }),
-      );
+    await seedPreferences(page, {
+      eula: { versionHash: 'deadbeefdeadbeef', acceptedAt: 1, appVersion: '0.0.1' },
     });
 
     await page.goto('/');
@@ -175,18 +176,24 @@ test.describe('the first-run agreement', () => {
     await expect(page.getByTestId('app-frame')).toBeVisible();
 
     await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const raw = localStorage.getItem('freally-wavelyne.preferences');
-          return raw === null
-            ? null
-            : ((JSON.parse(raw) as { eula?: { versionHash?: string } }).eula?.versionHash ?? null);
-        }),
+      .poll(
+        async () =>
+          (await storedPreferences<{ eula?: { versionHash?: string } }>(page))?.eula?.versionHash ??
+          null,
       )
       .not.toBeNull();
 
     await page.reload();
     await dismissSplash(page);
+    // ⛔⛔ **THE FRAME FIRST, OR THE ASSERTION BELOW CANNOT FAIL** — CRH5,
+    // 2026-09-24. `main.tsx` renders nothing until `loadPreferences()` has
+    // resolved, so straight after `reload()` there is no React tree at all and
+    // "the agreement is absent" is true of an empty page — including on a build
+    // that WOULD ask again a moment later. ⚠ `App` draws the frame and the
+    // agreement in the same render (`{!accepted && <Eula />}` beside the
+    // `app-frame` it covers), so once the frame is visible the decision has
+    // been made, and a count of zero means it was "do not ask".
+    await expect(page.getByTestId('app-frame')).toBeVisible();
     await expect(page.getByTestId('eula')).toHaveCount(0);
   });
 
@@ -204,8 +211,7 @@ test.describe('the first-run agreement', () => {
     // and sat retrying against the scrim until the test timed out.
     await answerUpdateConsent(page);
 
-    await page.getByTestId('panel-button-settings').click();
-    await page.getByTestId('settings-tab-about').click();
+    await openSettings(page, 'about');
     await page.getByTestId('about-view-agreement').click();
 
     await expect(page.getByTestId('eula')).toBeVisible();

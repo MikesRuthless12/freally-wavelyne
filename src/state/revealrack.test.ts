@@ -68,6 +68,18 @@ describe('⛔ adding a device reveals the rack', () => {
     expect(useEditorFace.getState().face).toBe('clip');
   });
 
+  it('⛔ reveals nothing when there is no backend to have added anything', async () => {
+    // ▶ DRIFT, 2026-09-24: `addDeviceOnce` took `undefined` — `vite dev`,
+    // Playwright, a command that never answered — as a success: it absorbed
+    // nothing, cleared the refusal, re-read the rack and moved the producer to
+    // it. Nothing had been added.
+    backend.mockResolvedValue({});
+
+    await addDevice('track-1', 'vise', 0);
+
+    expect(useEditorFace.getState().face).toBe('clip');
+  });
+
   it('⚠ does not drag a producer off the rack once they are on it', async () => {
     // A second add while already looking at the rack is a no-op for the face,
     // which is what "reveal" means as opposed to "toggle".

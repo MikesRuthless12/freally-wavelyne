@@ -38,8 +38,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
-import { isTyping } from '../../../lib/shortcuts';
+import { pitchName } from '../../../lib/notes';
+import { sendLatest } from '../../../lib/sendLatest';
+import { actionFor, isTyping } from '../../../lib/shortcuts';
 import { useMixer } from '../../../state/mixer';
+import { setDeviceParam } from '../../../state/plugins';
 import { usePreferences } from '../../../state/preferences';
 
 import { MacroRow } from './MacroRow';
@@ -52,7 +55,6 @@ import {
   clampStart,
   keyAt,
   layout,
-  noteName,
   typedNote,
   velocityAt,
   type KeyBox,
@@ -146,18 +148,24 @@ export function Keyboard() {
   // ⚠ **Read at call time, not subscribed to** — the same rule `laneOfSelection`
   // follows: a store read inside a fetch is not a re-render dependency, and the
   // effect below is what re-reads when the selection moves.
-  const refresh = useCallback(() => {
-    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
-      selected: useMixer.getState().selected,
-    }).then((answer) => {
-      setArmed(answer.value ?? null);
-    });
-  }, []);
+  // ⚠ It answers its promise, so a macro move can coalesce the re-read through
+  // `sendLatest` — see `Board`.
+  const refresh = useCallback(
+    (): Promise<void> =>
+      callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
+        selected: useMixer.getState().selected,
+      }).then((answer) => {
+        setArmed(answer.value ?? null);
+      }),
+    [],
+  );
 
   // ⚠ **Re-read when the selection changes**, or the board would keep showing
   // the instrument of whichever track happened to be selected on mount.
   const selected = useMixer((store) => store.selected);
-  useEffect(refresh, [refresh, selected]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh, selected]);
 
   // ⛔ **Nothing at all — not a disabled board, not an empty one, and not the
   // toggle either.** ▶ The toggle exists so a producer who closed the board can
@@ -215,7 +223,7 @@ interface BoardProps {
    */
   readonly armed: ArmedPanel;
   /** Re-reads the instrument after a macro move, so the knob and the DSP agree. */
-  readonly onRefresh: () => void;
+  readonly onRefresh: () => Promise<void>;
   readonly onStart: (start: number) => void;
   readonly onOctaves: (octaves: OctaveRange) => void;
 }
@@ -227,6 +235,8 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
   const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   /** Which note each pointer is on, so a drag across the board re-triggers. */
   const pointers = useRef(new Map<number, number>());
+  /** Which note each typed key sounded, by `KeyboardEvent.code`. */
+  const typed = useRef(new Map<string, number>());
 
   const keys = useMemo(() => layout(start, octaves), [start, octaves]);
 
@@ -273,16 +283,31 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
       // ⚠ `MixerRack.tsx` records killing this exact pattern once already;
       // this was the survivor. Found by `/simplify`, 2026-09-16.
       if (isTyping(event.target)) return;
+      // ⛔⛔ **A KEY THAT IS A SHORTCUT IS THE SHORTCUT'S** — CRA7.
+      //
+      // ▶ `B`, `V`, `P`, `F`, `G` and `Shift`+`V`/`C`/`D` are notes here AND
+      // chords in the shortcut table, and both listen on the window — so the
+      // outcome depended on which listener registered first. Dispatcher first:
+      // the key did both, a tool changed AND a note sounded. Board first: this
+      // `preventDefault`ed, the dispatcher's `defaultPrevented` guard stood
+      // down, and the chord died for as long as the keyboard was open. ⚠ The
+      // bed yields either way — to a key the table maps to an action, and to one
+      // somebody else has already claimed — so the order stops mattering.
+      if (event.defaultPrevented || actionFor(event) !== undefined) return;
       const note = typedNote(event.code, start);
       if (note === null) return;
       event.preventDefault();
+      // ⚠ Remembered by the physical key, so its release lets up the note THIS
+      // press sounded — and a key the bed yielded releases nothing.
+      typed.current.set(event.code, note);
       // ⚠ A typed note has no travel to read a velocity from, so it takes a
       // firm default rather than a guess.
       down(note, 100);
     };
     const onUp = (event: KeyboardEvent): void => {
-      const note = typedNote(event.code, start);
-      if (note === null) return;
+      const note = typed.current.get(event.code);
+      if (note === undefined) return;
+      typed.current.delete(event.code);
       up(note);
     };
     window.addEventListener('keydown', onDown);
@@ -350,13 +375,16 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
       <MacroRow
         armed={armed}
         onChange={(index, value) => {
-          if (armed === null) return;
-          void callBackend('device_set_param', {
-            track: armed.track,
-            device: armed.device,
-            index,
-            value,
-          }).then(onRefresh);
+          // ⛔⛔ **THROUGH `setDeviceParam`, THE DOOR THE PANEL USES** — SA3.
+          // ▶ This called `device_set_param` straight from every pointer move:
+          // no `sendLatest`, so a drag's values raced each other for the lock
+          // and could land out of order, and no `absorb`, so a change that WAS
+          // in the project never lit Undo or the unsaved dot. ⚠ The re-read of
+          // the instrument is coalesced the same way, so a drag that queued
+          // twenty values asks for the panel once or twice, not twenty times.
+          void setDeviceParam(armed.track, armed.device, index, value).then(() =>
+            sendLatest('armed-instrument-panel', onRefresh),
+          );
         }}
       />
 
@@ -472,7 +500,7 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
               data-landmark={key.note % 12 === 0}
               aria-hidden="true"
             >
-              {noteName(key.note)}
+              {pitchName(key.note)}
             </span>
           </span>
         ))}

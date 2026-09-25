@@ -50,9 +50,10 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { setGain, setPan } from '../../../state/mixer';
+import { setGain, setPan, useMixer } from '../../../state/mixer';
 import { Knob } from '../../controls/Knob';
-import { travelFromValue, valueFromTravel } from '../../devices/taper';
+import { ParamKnob } from '../../devices/ParamKnob';
+import { PAN_TYPED, formatPan } from '../../mixer/pan';
 
 import type { ArmedPanel } from '../../../bindings/ArmedPanel';
 
@@ -94,6 +95,16 @@ export interface MacroRowProps {
 export function MacroRow({ armed, onChange }: MacroRowProps) {
   const { t } = useTranslation();
 
+  // ⛔⛔ **GAIN AND PAN, READ FROM THE STRIP ITSELF** — IB4. ▶ They drew from
+  // `armed.gainDb` / `armed.pan`, a snapshot read when the track was selected
+  // and never again — so the fader, or these very knobs, moved the strip and
+  // the rack stayed where it was. ⚠ The header calls these a VIEW over the
+  // mixer strip; this is what makes that true. Above the gate, because a hook
+  // may not follow an early return.
+  const strip = useMixer((store) =>
+    armed === null ? undefined : store.strips.find((each) => each.trackId === armed.track),
+  );
+
   // ⛔⛔ **THE GATE.** Not drawn at all on an instrument whose pitch cannot be
   // modulated — the owner's instruction above. `pitchMod` is answered by
   // `secretarium::has_pitch_mod`, the same function the browser's pill narrows
@@ -119,27 +130,16 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
       aria-label={t('editor.sound.label')}
     >
       {macros.map(({ param, index, word }) => (
-        <Knob
+        // ⛔⛔ **The same knob `DevicePanel` and the device card draw** — in
+        // travel, with the backend's readouts; see `ParamKnob`.
+        <ParamKnob
           key={param.id}
+          param={param}
           // ⛔ **The plugin's word, not the DSP's name.** See the header.
           label={t(`editor.sound.${word}`)}
-          // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` does it.** A knob's value
-          // here is 0..1 and the taper turns it back into the parameter's own
-          // units. ⚠ Doing it any other way would be a second opinion about
-          // what a knob's position means, and the two would disagree the first
-          // time a logarithmic control appeared in the row.
-          value={param.travel}
-          min={0}
-          max={1}
-          defaultValue={travelFromValue(param, param.default)}
-          step={0.01}
           testId={`macro-${param.id}`}
-          // ⛔ The readouts the BACKEND made, so the row and the device card
-          // cannot format the same number differently.
-          format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
-          detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
-          onChange={(travel) => {
-            onChange(index, valueFromTravel(param, travel));
+          onChange={(value) => {
+            onChange(index, value);
           }}
         />
       ))}
@@ -148,7 +148,8 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
           are a view over the track rather than two more device parameters. */}
       <Knob
         label={t('editor.sound.gain')}
-        value={armed.gainDb}
+        // ⚠ The snapshot only until the mixer has answered — see IB4 above.
+        value={strip?.gainDb ?? armed.gainDb}
         min={GAIN_MIN_DB}
         max={GAIN_MAX_DB}
         defaultValue={0}
@@ -165,19 +166,19 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
       />
       <Knob
         label={t('editor.sound.pan')}
-        value={armed.pan}
+        value={strip?.pan ?? armed.pan}
         min={-1}
         max={1}
         defaultValue={0}
         step={0.01}
         testId="macro-pan"
         // ⚠ `C` at centre, then `L`/`R` with the percentage — the reading every
-        // DAW uses, and the one the mixer strip already shows.
-        format={(value) => {
-          const at = Math.round(Math.abs(value) * 100);
-          if (at === 0) return 'C';
-          return `${value < 0 ? 'L' : 'R'}${at}`;
-        }}
+        // DAW uses, and ONE formatter with the mixer strip's, so the two cannot
+        // read one pan two ways.
+        format={formatPan}
+        // ⛔ **CRB6: typed in the same percentage.** `50` is R50, not the far
+        // right — see `PAN_TYPED`.
+        typed={PAN_TYPED}
         detent={0}
         onChange={(value) => {
           void setPan(armed.track, value);

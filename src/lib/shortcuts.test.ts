@@ -22,9 +22,12 @@ import {
   actionFor,
   chordFor,
   chordFromEvent,
+  conflictFor,
   formatChord,
   matchesChord,
+  normaliseChord,
 } from './shortcuts';
+import { usePreferences } from '../state/preferences';
 
 /** A keyboard event as the browser would deliver it. */
 function keydown(init: Partial<KeyboardEventInit> & { code?: string }): KeyboardEvent {
@@ -219,5 +222,39 @@ describe('⛔ Space, and the reason the table spells it as a word', () => {
   it('is not a chord some other action already owns', () => {
     const owners = SHORTCUTS.filter((shortcut) => shortcut.chord === 'Space');
     expect(owners.map((shortcut) => shortcut.id)).toEqual(['transport.playPause']);
+  });
+
+  /**
+   * ⛔⛔ **CRB8: BINDING THE SPACE BAR IN SETTINGS STOLE PLAY/PAUSE.**
+   *
+   * ▶ `chordFromEvent` captured the space bar as a literal `' '` and the table
+   * spells it `Space`, so `conflictFor` compared two different strings, saw no
+   * clash and let `setChord` store it — and `matchesChord` matched both, so
+   * whichever action came first in the table took the key.
+   */
+  it('⛔ is captured in the spelling the table uses', () => {
+    expect(chordFromEvent(keydown({ key: ' ', code: 'Space' }))).toBe('Space');
+    expect(chordFromEvent(keydown({ key: ' ', code: 'Space', ...primary(true) }))).toBe(
+      'Mod+Space',
+    );
+  });
+
+  it('⛔ binding it to something else is refused as play/pause’s', () => {
+    const captured = chordFromEvent(keydown({ key: ' ', code: 'Space' }));
+    expect(captured).toBeDefined();
+    expect(conflictFor(captured ?? '', 'panel.explorer')).toBe('transport.playPause');
+  });
+
+  it('⚠ a legacy `Mod+ ` binding conflicts with a captured `Mod+Space`', () => {
+    usePreferences.setState({ shortcuts: { 'panel.explorer': 'Mod+ ' } });
+    try {
+      expect(conflictFor('Mod+Space', 'panel.mixer')).toBe('panel.explorer');
+      // ⚠ And the two spellings match the same keystroke.
+      const press = keydown({ key: ' ', code: 'Space', ...primary(true) });
+      expect(matchesChord(press, 'Mod+ ')).toBe(matchesChord(press, 'Mod+Space'));
+      expect(normaliseChord('Mod+ ')).toBe('Mod+Space');
+    } finally {
+      usePreferences.setState({ shortcuts: {} });
+    }
   });
 });

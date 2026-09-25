@@ -278,38 +278,38 @@ pub fn read_frame(source: &mut impl Read, buffer: &mut Vec<u8>) -> Result<Kind, 
 pub fn answer(kind: Kind, payload: &[u8], sink: &mut impl Write) -> Result<(), IpcError> {
     match kind {
         Kind::Ping => write_frame(sink, Kind::Pong, &[]),
-        Kind::MakeCode => match std::str::from_utf8(payload) {
-            Ok(offer) => match crate::code::encode(offer) {
-                Ok(code) => write_frame(sink, Kind::Code, code.as_bytes()),
-                Err(refusal) => write_frame(sink, Kind::Refused, refusal.to_string().as_bytes()),
-            },
-            Err(_) => write_frame(sink, Kind::Refused, b"that offer is not text"),
-        },
-        Kind::ReadCode => match std::str::from_utf8(payload) {
-            Ok(code) => match crate::code::decode(code) {
-                Ok(offer) => write_frame(sink, Kind::Offer, offer.as_bytes()),
-                Err(refusal) => write_frame(sink, Kind::Refused, refusal.to_string().as_bytes()),
-            },
-            Err(_) => write_frame(sink, Kind::Refused, b"that code is not text"),
-        },
-        Kind::RelayMake => match std::str::from_utf8(payload) {
-            Ok(parts) => match relay_make(parts) {
-                Ok(wire) => write_frame(sink, Kind::Envelope, wire.as_bytes()),
-                Err(refusal) => write_frame(sink, Kind::Refused, refusal.as_bytes()),
-            },
-            Err(_) => write_frame(sink, Kind::Refused, b"that message is not text"),
-        },
-        Kind::RelayRead => match std::str::from_utf8(payload) {
-            Ok(request) => match relay_read(request) {
-                Ok(wire) => write_frame(sink, Kind::Envelope, wire.as_bytes()),
-                Err(refusal) => write_frame(sink, Kind::Refused, refusal.as_bytes()),
-            },
-            // ⛔ **A peer's bytes need not be UTF-8 and this is where that is
-            // discovered.** ⚠ It is a refusal, not a crash and not a lossy
-            // conversion: a message that is not text is a message from something
-            // that is not Wavelyne.
-            Err(_) => write_frame(sink, Kind::Refused, b"that message is not text"),
-        },
+        Kind::MakeCode => reply(
+            sink,
+            payload,
+            b"that offer is not text",
+            Kind::Code,
+            crate::code::encode,
+        ),
+        Kind::ReadCode => reply(
+            sink,
+            payload,
+            b"that code is not text",
+            Kind::Offer,
+            crate::code::decode,
+        ),
+        Kind::RelayMake => reply(
+            sink,
+            payload,
+            b"that message is not text",
+            Kind::Envelope,
+            relay_make,
+        ),
+        // ⛔ **A peer's bytes need not be UTF-8 and this is where that is
+        // discovered.** ⚠ It is a refusal, not a crash and not a lossy
+        // conversion: a message that is not text is a message from something
+        // that is not Wavelyne.
+        Kind::RelayRead => reply(
+            sink,
+            payload,
+            b"that message is not text",
+            Kind::Envelope,
+            relay_read,
+        ),
         Kind::Diagnose => match std::str::from_utf8(payload) {
             Ok(request) => {
                 let (connected, sdp) = request.split_once('\n').unwrap_or(("no", ""));
@@ -329,6 +329,25 @@ pub fn answer(kind: Kind, payload: &[u8], sink: &mut impl Write) -> Result<(), I
         Kind::Pong | Kind::Code | Kind::Offer | Kind::Refused | Kind::Envelope | Kind::Cause => {
             write_frame(sink, Kind::Refused, b"that is an answer, not a request")
         }
+    }
+}
+
+/// ⚠ **One text request, answered.** A payload that is not UTF-8 is refused as
+/// `not_text`; otherwise `handle` either answers as `ok` or is refused with its
+/// own reason.
+fn reply<E: std::fmt::Display>(
+    sink: &mut impl Write,
+    payload: &[u8],
+    not_text: &[u8],
+    ok: Kind,
+    handle: impl FnOnce(&str) -> Result<String, E>,
+) -> Result<(), IpcError> {
+    let Ok(text) = std::str::from_utf8(payload) else {
+        return write_frame(sink, Kind::Refused, not_text);
+    };
+    match handle(text) {
+        Ok(answer) => write_frame(sink, ok, answer.as_bytes()),
+        Err(refusal) => write_frame(sink, Kind::Refused, refusal.to_string().as_bytes()),
     }
 }
 

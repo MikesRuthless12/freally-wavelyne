@@ -175,8 +175,18 @@ fn standing(log: &[Operation]) -> Vec<&Operation> {
     // ⚠ `History::observe` was never exposed to this: it keys every stack by
     // `operation.author`, so a foreign `undoes` only ever pops the sender's own.
     // ▶ This is the same invariant, written where the ledger can see it.
+    //
+    // ⚠ **Only the operations some undo names**, because nothing else is ever
+    // looked up — a map of every id to its author was a second copy of the log
+    // beside the two small sets below. The same entries win as before: later
+    // operations overwrite earlier ones with the same id, in log order.
+    let targets: BTreeSet<OpId> = log
+        .iter()
+        .filter_map(|operation| operation.undoes)
+        .collect();
     let author_of: BTreeMap<OpId, AuthorId> = log
         .iter()
+        .filter(|operation| targets.contains(&operation.id))
         .map(|operation| (operation.id, operation.author))
         .collect();
 
@@ -213,7 +223,40 @@ fn standing(log: &[Operation]) -> Vec<&Operation> {
 /// second opinion about authorship that could disagree with the first.
 #[must_use]
 pub fn derive(log: &[Operation]) -> SplitSheet {
-    let live = standing(log);
+    // ⛔⛔ **NOBODY'S WORK IS NOT ON THE SHEET** — CRPA17, RC review of
+    // 2026-09-24.
+    //
+    // ▶ `Template::open` commits a new session's tracks, tempo, metre, settings
+    // and master through `Project::commit_as(AuthorId::nil(), ..)` — *"authored
+    // by nobody"*, which is what keeps them off every producer's undo stack. ⚠
+    // This derivation counted them anyway: a row for `00000000-…` holding the
+    // scaffolding of every session — in a short session, the LARGEST share of a
+    // document people sign — and every nil operation swelled
+    // `total_operations`, so each real share was a fraction of work nobody did.
+    //
+    // ⚠ Filtered AFTER `standing`, not before: an undo is only ever of its
+    // author's own work, so a nil operation cannot reverse anybody else's — but
+    // the reversal walk is the one place that decides what stands, and it must
+    // see the whole log to decide it.
+    let live: Vec<&Operation> = standing(log)
+        .into_iter()
+        .filter(|operation| !operation.author.is_nil())
+        .collect();
+    // ⛔⛔ **ONE ID IS ONE OPERATION** — S1, review of 2026-09-25. ▶ A peer's
+    // drag keeps one id for every frame, and a frame that arrived after an edit
+    // of this producer's is a second log entry under it: the sheet counted that
+    // drag twice here and once on the machine that made it. ⚠ The LAST entry
+    // for an id is the one counted — it holds the drag as it ended.
+    let mut last_of: BTreeMap<OpId, usize> = BTreeMap::new();
+    for (at, operation) in live.iter().enumerate() {
+        last_of.insert(operation.id, at);
+    }
+    let live: Vec<&Operation> = live
+        .iter()
+        .enumerate()
+        .filter(|(at, operation)| last_of.get(&operation.id) == Some(at))
+        .map(|(_, operation)| *operation)
+        .collect();
 
     let mut rows: BTreeMap<AuthorId, Row> = BTreeMap::new();
     for operation in &live {

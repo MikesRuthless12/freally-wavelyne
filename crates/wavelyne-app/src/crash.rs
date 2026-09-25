@@ -300,20 +300,47 @@ pub fn write_in(dir: &Path, kind: CrashKind, message: &str, detail: &str) -> io:
     // silently replaced the first, on a feature whose whole rule is "never ask
     // a user to reproduce before collecting the file".
     let at = now_seconds();
-    let mut path = dir.join(format!("{}-{}.txt", kind.prefix(), at));
-    let mut suffix = 1;
-    while path.exists() {
-        suffix += 1;
-        path = dir.join(format!("{}-{}-{}.txt", kind.prefix(), at, suffix));
-    }
+    let report = compose(kind, message, detail);
 
+    // ⛔⛔ IA9 — **THE NAME IS CLAIMED AND CREATED IN ONE CALL.** It was chosen
+    // with `exists()` and then written with `fs::write`, and two threads
+    // panicking together both passed the check before either wrote — so the
+    // second silently replaced the first. `create_new` makes the check and the
+    // claim one operation, and the loser of a race simply takes the next name.
+    //
     // ⛔ A plain write, not the atomic sibling-and-rename `store` uses. On a
     // panic the process is going: a rename is a second syscall that may not
     // happen, and half a report is worth more than no report. Nothing reads
     // these while they are being written.
-    fs::write(&path, compose(kind, message, detail))?;
-    Ok(path)
+    for suffix in 1..=MAX_SAME_SECOND {
+        let path = if suffix == 1 {
+            dir.join(format!("{}-{}.txt", kind.prefix(), at))
+        } else {
+            dir.join(format!("{}-{}-{}.txt", kind.prefix(), at, suffix))
+        };
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut file) => {
+                use std::io::Write as _;
+                file.write_all(report.as_bytes())?;
+                return Ok(path);
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "every name for a report in this second is taken",
+    ))
 }
+
+/// ⚠ **How many reports one second may hold** — a bound on the name search, far
+/// past any real burst: [`KEEP`] prunes to twenty anyway.
+const MAX_SAME_SECOND: u32 = 10_000;
 
 /// Every report on disk, newest first.
 #[must_use]
@@ -623,6 +650,44 @@ mod tests {
             let out = redact(line);
             assert_eq!(out, line, "redacted something it should not have");
         }
+    }
+
+    /// ⛔⛔ **IA9 — TWO THREADS PANICKING AT ONCE KEEP BOTH REPORTS.** The name
+    /// was chosen with `exists()` and then written with `fs::write`: two threads
+    /// between those two calls both saw the same name free, and the second
+    /// silently overwrote the first — on a feature whose rule is "never ask a
+    /// user to reproduce before collecting the file".
+    #[test]
+    fn reports_written_at_the_same_moment_are_all_kept() {
+        const THREADS: usize = 24;
+        let dir = std::env::temp_dir().join("wavelyne-crash-race-test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("temp directory");
+
+        let start = std::sync::Arc::new(std::sync::Barrier::new(THREADS));
+        let written: Vec<PathBuf> = (0..THREADS)
+            .map(|at| {
+                let start = std::sync::Arc::clone(&start);
+                let dir = dir.clone();
+                std::thread::spawn(move || {
+                    start.wait();
+                    write_in(&dir, CrashKind::Panic, &format!("report {at}"), "").expect("writes")
+                })
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|handle| handle.join().expect("the writer did not panic"))
+            .collect();
+
+        let distinct: std::collections::BTreeSet<&PathBuf> = written.iter().collect();
+        assert_eq!(
+            distinct.len(),
+            THREADS,
+            "⛔ {} of {THREADS} reports were written over another",
+            THREADS - distinct.len()
+        );
+        assert_eq!(list_in(&dir).len(), THREADS);
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -593,9 +593,13 @@
     "clipMute": "Rendre ce clip muet",
     "clipUnmute": "Réactiver ce clip",
     "effects": "Effets : {{effects}}",
-    "heard": "{{count}} notes trouvées",
+    "heard_one": "{{count}} note trouvée",
+    "heard_many": "{{count}} notes trouvées",
+    "heard_other": "{{count}} notes trouvées",
     "hearing": "Recherche des notes…",
-    "makeUnique": "Rendre unique ({{count}} placements)",
+    "makeUnique_one": "Rendre unique ({{count}} placement)",
+    "makeUnique_many": "Rendre unique ({{count}} placements)",
+    "makeUnique_other": "Rendre unique ({{count}} placements)",
     "menu": "Actions du clip",
     "percent": "{{percent}} %",
     "reading": "Lecture du clip…",
@@ -605,7 +609,9 @@
     "through": "Via {{voice}}",
     "toAudio": "Rendre en audio",
     "toMidi": "Convertir en MIDI",
-    "unpitched": "{{count}} frappes sans hauteur lisible",
+    "unpitched_one": "{{count}} frappe sans hauteur lisible",
+    "unpitched_many": "{{count}} frappes sans hauteur lisible",
+    "unpitched_other": "{{count}} frappes sans hauteur lisible",
     "writing": "Enregistrement de l’audio…"
   },
   "countIn": {
@@ -674,7 +680,9 @@
     "renameGroup": "Renommer ce groupe",
     "switchOff": "Éteindre",
     "switchOn": "Allumer",
-    "ungroup": "Dégrouper"
+    "ungroup": "Dégrouper",
+    "addToGroup": "Ajouter la sélection",
+    "addToGroupHint": "Ajoute les appareils cochés à ce groupe"
   },
   "editor": {
     "acrossClips_many": "Sur {{count}} clips",
@@ -787,7 +795,9 @@
     "scaleLock": "Verrouiller sur la tonalité",
     "scaleLockWhy": "Chaque note que vous dessinez ou jouez tombe dans la gamme de la session. Les pistes de batterie ne bougent jamais — là, une hauteur est une voix.",
     "shadowSize": "{{megabytes}} Mo conservés",
-    "shadowTakes": "{{count}} prises fantômes",
+    "shadowTakes_one": "{{count}} prise fantôme",
+    "shadowTakes_many": "{{count}} prises fantômes",
+    "shadowTakes_other": "{{count}} prises fantômes",
     "silence": "Rendre silencieux",
     "slip": "Le matériau commence à",
     "slipHint": "Fait glisser l’audio dans le clip sans déplacer le clip",
@@ -893,7 +903,8 @@
     },
     "writes": "Ce qui est écrit",
     "writesNothing": "Rien n’est sélectionné : un bounce n’écrirait aucun fichier.",
-    "writing": "Écriture du fichier {{file}} sur {{files}}"
+    "writing": "Écriture du fichier {{file}} sur {{files}}",
+    "rateCapped": "Le {{format}} ne dépasse pas {{rate}} Hz : cet export est donc rendu à {{rate}} Hz."
   },
   "folders": {
     "filter": "Filtrer ce dossier",
@@ -989,17 +1000,23 @@
   "history": {
     "branchFromHere": "Bifurquer ici",
     "branchName": "Branche à {{lamport}}",
-    "moments": "{{count}} moments",
+    "moments_one": "{{count}} moment",
+    "moments_many": "{{count}} moments",
+    "moments_other": "{{count}} moments",
     "noEngine": "Wavelyne n’exécute pas son moteur audio, la session ne peut donc pas être lue.",
     "nothingYet": "Rien ne s’est encore passé dans cette session. Faites une modification et elle apparaîtra ici.",
     "reading": "Lecture de la session…",
     "returnToNow": "Revenir au présent",
     "scrub": "Parcourir la session",
     "sessionRewind": "Retour de session",
-    "undoToHere": "Annuler jusqu'ici"
+    "undoToHere": "Annuler jusqu'ici",
+    "branchFailed": "La bifurcation n’a pas été créée : {{reason}}",
+    "undoToHereUnavailable": "Pas encore disponible : Wavelyne ne sait pas encore annuler jusqu’à un moment choisi. « Bifurquer ici » garde ce moment sans rien perdre."
   },
   "kits": {
-    "pads": "{{count}} pads"
+    "pads_one": "{{count}} pad",
+    "pads_many": "{{count}} pads",
+    "pads_other": "{{count}} pads"
   },
   "language": {
     "label": "Langue"
@@ -1020,7 +1037,9 @@
     "show": "Paroles",
     "snapshotClear": "Effacer les paroles de la prise sélectionnée",
     "snapshotSet": "Associer la prise sélectionnée à ces paroles",
-    "snapshots": "{{count}} prises enregistrées sur ces paroles",
+    "snapshots_one": "{{count}} prise enregistrée sur ces paroles",
+    "snapshots_many": "{{count}} prises enregistrées sur ces paroles",
+    "snapshots_other": "{{count}} prises enregistrées sur ces paroles",
     "split": "Diviser cette ligne en syllabes",
     "start": "Ajouter des paroles"
   },
@@ -1070,7 +1089,9 @@
     "radarBand": "Chevauchement autour de {{hz}} Hz",
     "radarBehind": "L’analyse a pris du retard ; ces chiffres datent d’un instant.",
     "radarCost": "Montre quelles deux pistes se chevauchent dans la même bande de fréquence. Consomme du processeur tant qu’il est actif.",
-    "radarDropped": "Cette session compte plus de pistes que le radar n’en surveille ({{count}}). Les autres ne sont pas affichées.",
+    "radarDropped_one": "Cette session compte plus de pistes que le radar n’en surveille ({{count}}). Les autres ne sont pas affichées.",
+    "radarDropped_many": "Cette session compte plus de pistes que le radar n’en surveille ({{count}}). Les autres ne sont pas affichées.",
+    "radarDropped_other": "Cette session compte plus de pistes que le radar n’en surveille ({{count}}). Les autres ne sont pas affichées.",
     "radarNote": "Un calcul de recouvrement entre les énergies de bande de deux pistes. Rien ici n’est une prédiction.",
     "radarNothing": "Aucun chevauchement.",
     "radarSlot": "Emplacement {{slot}}",
@@ -1079,7 +1100,9 @@
     "removeTrackNamed": "Supprimer {{track}}",
     "renameTrack": "Renommer {{channel}}",
     "solo": "Isoler {{channel}}",
-    "trackKind": "Type"
+    "trackKind": "Type",
+    "inputMissing": "Entrée {{number}} (absente de cet appareil)",
+    "inputMissingHint": "Cette piste écoute l'entrée {{number}}, que l'appareil ouvert n'a pas. Elle enregistre du silence jusqu'à ce que vous choisissiez une autre entrée."
   },
   "op": {
     "addClip": "Ajouter un clip",
@@ -1144,7 +1167,8 @@
     "removeRow": "Retirer {{name}}",
     "rename": "Renommer",
     "rowEmpty": "Rien pour l’instant",
-    "search": "Rechercher un motif"
+    "search": "Rechercher un motif",
+    "clipGone": "Le clip que jouait cette ligne a été supprimé. Choisissez-en un autre dans la liste."
   },
   "places": {
     "audioEffects": "Effets audio",
@@ -1215,8 +1239,12 @@
     "recentEmpty": "Rien pour l'instant. Les projets que tu ouvres ou enregistres apparaîtront ici.",
     "recentMissing": "plus à sa place",
     "recoveryAccept": "Récupérer mon travail",
-    "recoveryBody": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications de {{name}} ont été journalisées et peuvent être récupérées.",
-    "recoveryBodyUnsaved": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications d'une session jamais enregistrée ont été journalisées et peuvent être récupérées.",
+    "recoveryBody_one": "Wavelyne ne s'est pas fermé proprement. {{count}} modification de {{name}} a été journalisée et peut être récupérée.",
+    "recoveryBody_many": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications de {{name}} ont été journalisées et peuvent être récupérées.",
+    "recoveryBody_other": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications de {{name}} ont été journalisées et peuvent être récupérées.",
+    "recoveryBodyUnsaved_one": "Wavelyne ne s'est pas fermé proprement. {{count}} modification d'une session jamais enregistrée a été journalisée et peut être récupérée.",
+    "recoveryBodyUnsaved_many": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications d'une session jamais enregistrée ont été journalisées et peuvent être récupérées.",
+    "recoveryBodyUnsaved_other": "Wavelyne ne s'est pas fermé proprement. {{count}} modifications d'une session jamais enregistrée ont été journalisées et peuvent être récupérées.",
     "recoveryDiscard": "Abandonner",
     "recoveryTitle": "Il reste du travail non enregistré de la dernière fois",
     "recoveryUntouched": "Ton projet enregistré n'a pas été modifié. Rien n'est écrit tant que tu n'enregistres pas.",
@@ -1251,7 +1279,6 @@
   "regions": {
     "arrangement": "Arrangement",
     "arrangementHint": "La ligne temporelle — chaque piste, clip et couloir d'automation du projet.",
-    "pending": "Rien ici pour l'instant — {{region}} est encore en construction.",
     "prompter": "Téléprompteur",
     "prompterHint": "Les paroles à taille de lecture, calées sur la tête de lecture — pour l'écran du chanteur."
   },
@@ -1389,7 +1416,23 @@
       "unknown": "Le micro n'a pas pu être ouvert, et la raison n'en est pas une que cette version connaît.",
       "unsupported": "Aucun micro ici ne peut faire ce qu'une salle demande."
     },
-    "you": "Toi"
+    "you": "Toi",
+    "cameraProblem": {
+      "inUse": "Un autre programme occupe la caméra. Fermez-le et réessayez.",
+      "noDevice": "Aucune caméra n'a été trouvée sur cet ordinateur.",
+      "refused": "La caméra a été refusée à Wavelyne. Autorisez-la et appuyez de nouveau sur Caméra.",
+      "unavailable": "Cette version n'atteint aucune caméra. Le problème vient de l'application installée, pas de votre ordinateur.",
+      "unknown": "La caméra n'a pas pu être ouverte, et la raison n'en est pas une que cette version connaît.",
+      "unsupported": "Aucune caméra ici ne peut faire ce qu'une salle demande."
+    },
+    "screenProblem": {
+      "inUse": "Votre écran n'a pas pu être capturé. Un autre programme l'en empêche peut-être : fermez-le et réessayez.",
+      "noDevice": "Il n'y avait aucun écran ni aucune fenêtre à partager.",
+      "refused": "Le partage d'écran a été annulé ou refusé. Autorisez-le et appuyez de nouveau sur Partager votre écran.",
+      "unavailable": "Cette version ne peut partager aucun écran. Le problème vient de l'application installée, pas de votre ordinateur.",
+      "unknown": "Votre écran n'a pas pu être partagé, et la raison n'en est pas une que cette version connaît.",
+      "unsupported": "Votre écran ne peut pas être partagé sous la forme qu'une salle demande."
+    }
   },
   "sessionCard": {
     "clips_many": "{{count}} clips",
@@ -1419,7 +1462,9 @@
     "collaboration": "Collaboration",
     "conflict": "C'est déjà le raccourci de {{action}}.",
     "credits": "Remerciements",
-    "creditsBuildOnly": "{{count}} autres ne servent qu’à la compilation et n’atteignent jamais l’application installée.",
+    "creditsBuildOnly_one": "{{count}} autre ne sert qu’à la compilation et n’atteint jamais l’application installée.",
+    "creditsBuildOnly_many": "{{count}} autres ne servent qu’à la compilation et n’atteignent jamais l’application installée.",
+    "creditsBuildOnly_other": "{{count}} autres ne servent qu’à la compilation et n’atteignent jamais l’application installée.",
     "creditsFailed": "Impossible de lire la liste des composants.",
     "creditsKindAsset": "Illustrations et ressources",
     "creditsKindCodec": "Codecs audio",
@@ -1428,14 +1473,15 @@
     "creditsKindNpm": "Paquets npm",
     "creditsKindSdk": "SDK de plug-ins",
     "creditsLoading": "Lecture de la liste des composants…",
-    "creditsShipped": "{{count}} composants sont intégrés à Freally Wavelyne — tous gratuits et sous licence permissive.",
+    "creditsShipped_one": "{{count}} composant est intégré à Freally Wavelyne — gratuit et sous licence permissive.",
+    "creditsShipped_many": "{{count}} composants sont intégrés à Freally Wavelyne — tous gratuits et sous licence permissive.",
+    "creditsShipped_other": "{{count}} composants sont intégrés à Freally Wavelyne — tous gratuits et sous licence permissive.",
     "export": "Exportation",
     "general": "Général",
     "language": "Langue",
     "languageDescription": "La langue de l'interface. L'anglais d'abord, le reste par ordre alphabétique.",
     "midi": "MIDI",
     "noBackend": "Ne s'exécute pas dans l'application",
-    "notYet": "Rien à régler ici pour l'instant — c'est ici que viendront les réglages {{section}}.",
     "plugins": "Plugins",
     "pressAKey": "Appuyez sur une touche…",
     "privacy": "Aucun compte, aucune télémétrie. Wavelyne ne se connecte que si vous le demandez : un salon que vous ouvrez, ou une recherche de mise à jour que vous avez demandée.",
@@ -1535,7 +1581,9 @@
     "resume": "Reprendre",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "Le périphérique audio",
-    "xruns": "{{count}} coupures"
+    "xruns_one": "{{count}} coupure",
+    "xruns_many": "{{count}} coupures",
+    "xruns_other": "{{count}} coupures"
   },
   "tags": {
     "clear": "Effacer les filtres",
@@ -1633,12 +1681,29 @@
     "notNow": "Pas maintenant",
     "privacy": "Wavelyne cherche des mises à jour uniquement quand vous appuyez sur le bouton ci-dessous, ou au démarrage si vous l'activez. Il demande un fichier et n'envoie rien sur vous, cette machine ou vos projets.",
     "size": "La liste annonce un téléchargement de {{size}}.",
-    "sizeUnknown": "La liste n'indique pas la taille du téléchargement."
+    "sizeUnknown": "La liste n'indique pas la taille du téléchargement.",
+    "installFailedTitle": "La mise à jour n'a pas été installée",
+    "installFailed": "L'installation s'est arrêtée : {{reason}}",
+    "close": "Fermer"
   },
   "window": {
     "close": "Fermer",
     "maximize": "Agrandir",
     "minimize": "Réduire",
     "restore": "Restaurer"
+  },
+  "midi": {
+    "input": "Entrée MIDI",
+    "inputDescription": "Le clavier ou contrôleur qui joue la piste armée, exactement comme le clavier virtuel.",
+    "none": "Aucune",
+    "missing": "{{port}} (non branché)",
+    "connected": "{{port}} est connecté.",
+    "disconnected": "{{port}} n'est pas branché. Il se reconnecte tout seul dès qu'il revient.",
+    "failed": "Impossible d'ouvrir {{port}}. Une autre application l'utilise peut-être.",
+    "noPorts": "Aucune entrée MIDI trouvée. Branchez un clavier et il apparaîtra ici.",
+    "refresh": "Actualiser",
+    "activity": "Activité des notes",
+    "nothingArmed": "Aucune piste n'est armée, le clavier ne peut donc jouer nulle part. Armez une piste pour l'entendre.",
+    "unsaved": "Ce choix n'a pas pu être enregistré ; il ne vaut que jusqu'à la fermeture d'Wavelyne."
   }
 }

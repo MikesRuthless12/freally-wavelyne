@@ -27,6 +27,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   MAX_TAKES_CHARS_PER_ROOM,
+  MAX_TAKES_IN_FLIGHT,
   MAX_TAKE_BYTES,
   Room,
   STRIKES_ALLOWED,
@@ -429,6 +430,127 @@ describe('a peer cannot speak as somebody else', () => {
 
     expect(dropped, 'the peer named on the envelope was punished').toEqual([B]);
     expect(room.view().members, 'the innocent peer was dropped').toContain(C);
+  });
+
+  /**
+   * ⛔⛔ **AN OFFER CANNOT TAKE OVER A PEER THIS MACHINE ALREADY HOLDS** —
+   * security review, 2026-09-24.
+   *
+   * ▶ C, a member with a direct link to A, relays an `offer` that says it comes
+   * from B — somebody A already holds. ⚠ It used to be answered: the answer
+   * went back down C's own channel, the new connection replaced B's in the
+   * transport, and from then on C *was* B on A's machine — its edits credited to
+   * B in the Split Sheet, inside tracks A had handed only to B, and in B's name
+   * in chat. ▶ So the offer is refused, and it is **C** that is struck: C is the
+   * one who handed it over, and B did nothing.
+   */
+  it('refuses a relayed offer that names a peer already held, and strikes the relayer', async () => {
+    const answered: PeerId[] = [];
+    const refusedFrom: PeerId[] = [];
+    const transport: Transport = {
+      read: () =>
+        Promise.resolve({
+          routed: {
+            verdict: 'mine',
+            onward: [],
+            envelope: { from: B, to: A, kind: 'offer', body: 'sdp-offer:forged' },
+          },
+        }),
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: (to) => {
+        answered.push(to);
+        return Promise.resolve(`sdp-answer:${A}->${to}`);
+      },
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (peer) => refusedFrom.push(peer),
+    });
+    await room.admit(B);
+    await room.admit(C);
+
+    await room.receive(C, 'anything');
+
+    expect(answered, 'a peer already held was answered again').toEqual([]);
+    expect(refusedFrom, 'the relayer was not the one struck').toEqual([C]);
+    expect(room.view().members).toEqual([B, C]);
+  });
+
+  /** ⚠ And a full room answers no offer at all, relayed or not. */
+  it('answers no offer once the room is full', async () => {
+    const answered: PeerId[] = [];
+    const E: PeerId = '00000000000000ee';
+    const transport: Transport = {
+      read: () =>
+        Promise.resolve({
+          routed: {
+            verdict: 'mine',
+            onward: [],
+            envelope: { from: E, to: A, kind: 'offer', body: 'sdp-offer:fifth' },
+          },
+        }),
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: (to) => {
+        answered.push(to);
+        return Promise.resolve(`sdp-answer:${A}->${to}`);
+      },
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike');
+    await room.admit(B);
+    await room.admit(C);
+    await room.admit(D);
+
+    await room.receive(B, 'anything');
+
+    expect(answered, 'a fifth person was answered').toEqual([]);
+    expect(room.view().members).toHaveLength(3);
+  });
+
+  /**
+   * ⚠ **And a full room does not OFFER to a fifth person either.** `reach`
+   * counted `held + offered` against `MAX_PEERS` where `admit` counts against
+   * `MAX_PEERS - 1` — so with three peers held, a greeting naming a stranger
+   * still started a connection to them.
+   */
+  it('does not reach out to a fifth peer it hears about', async () => {
+    const offeredTo: PeerId[] = [];
+    // ⚠ Lower than A, so the glare rule would have A do the offering.
+    const E: PeerId = '0000000000000fff';
+    const me: PeerId = '0000000000000001';
+    const transport: Transport = {
+      read: () =>
+        Promise.resolve({
+          routed: {
+            verdict: 'broadcast',
+            onward: [],
+            envelope: { from: E, to: '*', kind: 'hello', body: 'stranger' },
+          },
+        }),
+      write: (from, to, kind, body) => Promise.resolve(wire(from, to, kind, body)),
+      send: () => {},
+      offer: (to) => {
+        offeredTo.push(to);
+        return Promise.resolve(`sdp-offer:${me}->${to}`);
+      },
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(me, transport, 'mike');
+    await room.admit(B);
+    await room.admit(C);
+    await room.admit(D);
+
+    await room.receive(B, 'anything');
+
+    expect(offeredTo, 'a fifth person was offered a connection').toEqual([]);
   });
 
   /** ⛔ A room is four people, on the paste path as well as the relayed one. */
@@ -987,10 +1109,12 @@ new one — the take handed over is a file that never existed',
   /**
    * ⛔⛔ **A TAKE THAT ARRIVES BEFORE THE PROJECT IS HELD, NOT REFUSED.**
    *
-   * ⚠ `state/room.ts` starts each `receive` without awaiting the last, so a take
-   * piece can reach this class while `room_adopt_snapshot` is still running. ▶ A
-   * strike there would disconnect the host for being fast. Held in arrival order
-   * and replayed the moment the project lands — the `heldOps` rule, for takes.
+   * ⚠ Until CRS2 `state/room.ts` started each `receive` without awaiting the
+   * last, so a take piece could reach this class while `room_adopt_snapshot` was
+   * still running; `listen` serialises per peer now and this is the defence for
+   * any other caller. ▶ A strike there would disconnect the host for being fast.
+   * Held in arrival order and replayed the moment the project lands — the
+   * `heldOps` rule, for takes.
    */
   it('holds a take that arrives before the project it names', async () => {
     const taken: string[] = [];
@@ -1010,6 +1134,136 @@ new one — the take handed over is a file that never existed',
 
     await room.receive(B, project('p1', 0, 1, '{"schemaVersion":1}'));
     expect(taken, '⛔⛔ a take held for a project was never replayed').toEqual(['Zm9v']);
+  });
+
+  /**
+   * ⛔⛔ **TWO TAKES WHOSE PIECES INTERLEAVE BOTH ARRIVE** — CRS2, 2026-09-24.
+   *
+   * ▶ Reassembly held ONE take at a time, and a piece of any other abandoned it.
+   * The pieces of one peer's takes are not guaranteed to be handled in order —
+   * `relay_read` is async behind a mutex that is not FIFO — so two takes whose
+   * pieces crossed were BOTH silently lost: no strike, no error, two clips that
+   * never appeared.
+   */
+  it('⛔ puts two interleaved takes back together, both of them', async () => {
+    const taken: Array<{ id: string; text: string }> = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: (_from, id, text) => {
+        taken.push({ id, text });
+        return Promise.resolve(null);
+      },
+    });
+    await joined(room);
+    const OTHER = '1a2b3c4d-5e6f-4a70-8b9c-0d1e2f3a4b5c';
+
+    await room.receive(B, take(SOURCE, 0, 2, 'first-'));
+    await room.receive(B, take(OTHER, 0, 2, 'second-'));
+    await room.receive(B, take(SOURCE, 1, 2, 'take'));
+    await room.receive(B, take(OTHER, 1, 2, 'take'));
+
+    expect(refusals).toEqual([]);
+    expect(taken).toEqual([
+      { id: SOURCE, text: 'first-take' },
+      { id: OTHER, text: 'second-take' },
+    ]);
+  });
+
+  it('⛔ and the same when every piece was held for the project first', async () => {
+    const taken: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: (_from, _id, text) => {
+        taken.push(text);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+    const OTHER = '1a2b3c4d-5e6f-4a70-8b9c-0d1e2f3a4b5c';
+
+    await room.receive(B, take(SOURCE, 0, 2, 'first-'));
+    await room.receive(B, take(OTHER, 0, 2, 'second-'));
+    await room.receive(B, take(SOURCE, 1, 2, 'take'));
+    await room.receive(B, take(OTHER, 1, 2, 'take'));
+    await room.receive(B, project('p1', 0, 1, '{"schemaVersion":1}'));
+
+    expect(refusals).toEqual([]);
+    expect(taken).toEqual(['first-take', 'second-take']);
+  });
+
+  it('⚠ bounds how many takes may be in flight at once', async () => {
+    const { room, refusals } = receiver({ onProject: () => Promise.resolve(null) });
+    await joined(room);
+
+    for (let at = 0; at < MAX_TAKES_IN_FLIGHT; at += 1) {
+      await room.receive(B, take(`${SOURCE}-${at}`, 0, 2, 'half'));
+    }
+    expect(refusals, 'a legitimate number of takes in flight was refused').toEqual([]);
+
+    await room.receive(B, take(`${SOURCE}-one-too-many`, 0, 2, 'half'));
+    expect(refusals).toEqual(['that is more takes at once than this room carries']);
+  });
+
+  /**
+   * ⛔⛔ **A TAKE OR A PROJECT THAT FAILED *HERE* IS NOBODY'S STRIKE** — CRS1.
+   *
+   * ▶ `Admitted` says three things and the relay heard two: taken, or refused.
+   * So a project this machine could not adopt — its own disk, its own model —
+   * came back to the relay as *taken*: it cleared the wait, named the host as
+   * the project's owner, and replayed every held take against a project that was
+   * never replaced. And each take that then failed locally counted as one more
+   * thing the host did wrong: three, and the host was dropped.
+   */
+  it('⛔⛔ a project that failed here abandons the wait, strikes nobody, and takes no take', async () => {
+    const taken: string[] = [];
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve({ failed: 'this machine could not write the project' }),
+      onTake: (_from, _id, text) => {
+        taken.push(text);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    room.expectProject(B);
+
+    // ⚠ One held before the project, and three that follow it, as a host sends.
+    await room.receive(B, take(SOURCE, 0, 1, 'early'));
+    await room.receive(B, project('p1', 0, 1, '{"schemaVersion":1}'));
+    for (let at = 0; at < STRIKES_ALLOWED; at += 1) {
+      await room.receive(B, take(`${SOURCE}-${at}`, 0, 1, 'late'));
+    }
+
+    expect(refusals, '⛔⛔ the host was struck for a failure on this machine').toEqual([]);
+    expect(taken, 'a take was taken for a project that never landed').toEqual([]);
+    expect(room.view().members, 'the host was dropped').toContain(B);
+  });
+
+  it('⛔ a take that failed here is not a strike, however many there are', async () => {
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: () => Promise.resolve({ failed: 'that take is already in the takes folder' }),
+    });
+    await joined(room);
+
+    for (let at = 0; at < STRIKES_ALLOWED + 1; at += 1) {
+      await room.receive(B, take(`${SOURCE}-${at}`, 0, 1, 'Zm9v'));
+    }
+
+    expect(refusals).toEqual([]);
+    expect(room.view().members).toContain(B);
+  });
+
+  it('⚠ a take REFUSED by the model is still the peer’s strike', async () => {
+    const { room, refusals } = receiver({
+      onProject: () => Promise.resolve(null),
+      onTake: () => Promise.resolve('that is not a WAV file'),
+    });
+    await joined(room);
+
+    await room.receive(B, take(SOURCE, 0, 1, 'Zm9v'));
+
+    expect(refusals).toEqual(['that is not a WAV file']);
   });
 
   /**
@@ -1122,5 +1376,90 @@ describe('two producers compare sample packs', () => {
 
     await room.receive(B, wire(B, '*', 'packs', 'not json at all'));
     expect(refusals).toEqual(['that is not a list of sample packs']);
+  });
+});
+
+describe('⛔⛔ a peer says which author they are — CRB5', () => {
+  function pair(events: Partial<ConstructorParameters<typeof Room>[3]> = {}) {
+    const sent: Array<{ kind: RelayKind; to: string; body: string }> = [];
+    const refusals: Array<{ from: PeerId; why: string }> = [];
+    const transport: Transport = {
+      read: (_self, _via, _members, raw) => Promise.resolve(parseRouted(`mine\n\n${raw}`)),
+      write: (from, to, kind, body) => {
+        sent.push({ kind, to, body });
+        return Promise.resolve(wire(from, to, kind, body));
+      },
+      send: () => {},
+      offer: () => Promise.resolve(null),
+      answer: () => Promise.resolve(null),
+      settle: () => Promise.resolve(false),
+      drop: () => {},
+    };
+    const room = new Room(A, transport, 'mike', {
+      onRefused: (from, why) => refusals.push({ from, why }),
+      ...events,
+    });
+    return { room, sent, refusals };
+  }
+
+  const MINE = '11111111-1111-4111-8111-111111111111';
+  const BS = '22222222-2222-4222-8222-222222222222';
+
+  /**
+   * ⛔ **Every link that comes up carries it, addressed to the peer at its far
+   * end.** ▶ A battle seats authors, and a channel's author was only ever
+   * learned from its first operation — so a producer who had joined and not yet
+   * edited could not be given a turn.
+   */
+  it('introduces this machine to a peer that arrives', async () => {
+    const { room, sent } = pair({ provideAuthor: () => Promise.resolve(MINE) });
+    await room.admit(B);
+
+    const told = sent.filter((each) => each.kind === 'author');
+    expect(told, 'a joiner was never told who this machine is').toEqual([
+      { kind: 'author', to: B, body: MINE },
+    ]);
+  });
+
+  it('hands a direct introduction to the application', async () => {
+    const got: Array<[PeerId, string]> = [];
+    const { room, refusals } = pair({
+      onAuthor: (from, body) => {
+        got.push([from, body]);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+
+    await room.receive(B, wire(B, A, 'author', BS));
+    expect(got).toEqual([[B, BS]]);
+    expect(refusals).toEqual([]);
+  });
+
+  /** ⛔ One handed over by somebody else is not an introduction; it is a lie. */
+  it('strikes the peer that relays an introduction in somebody else’s name', async () => {
+    const got: string[] = [];
+    const { room, refusals } = pair({
+      onAuthor: (_from, body) => {
+        got.push(body);
+        return Promise.resolve(null);
+      },
+    });
+    await room.admit(B);
+    await room.admit(C);
+
+    await room.receive(C, wire(B, A, 'author', BS));
+    expect(got, '⛔ a relayed introduction bound a channel').toEqual([]);
+    expect(refusals.map((each) => each.from)).toEqual([C]);
+  });
+
+  it('counts a refused introduction against the peer that sent it', async () => {
+    const { room, refusals } = pair({
+      onAuthor: () => Promise.resolve('that channel is already somebody else'),
+    });
+    await room.admit(B);
+
+    await room.receive(B, wire(B, A, 'author', BS));
+    expect(refusals).toEqual([{ from: B, why: 'that channel is already somebody else' }]);
   });
 });

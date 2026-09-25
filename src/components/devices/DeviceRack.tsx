@@ -16,11 +16,12 @@
  * the mixer's reorder at Phase 4. See `lib/pointerDrag.ts`.
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PLUGIN_DRAG_GROUP, type PointerDrag } from '../../lib/pointerDrag';
 import {
+  addToGroup,
   applyDeviceRecipe,
   closeDevicePanel,
   deviceRecipe,
@@ -66,28 +67,28 @@ export function DeviceRack() {
   const picked = useRack((state) => state.picked);
   const panel = useRack((state) => state.panel);
   const panelFor = useRack((state) => state.panelFor);
-  // ⛔ **The device's own line, fetched when its panel opens** — TASK-084.
+  // ⛔ **The device's own line, fetched by the recipe only while it is OPEN** —
+  // TASK-084.
   //
   // ⚠ **Not derived in this file from the panel's values.** The format, the
   // version and the encoding all live in `wavelyne_dsp::preset`, and a second
   // writer here would produce lines the reader there stopped accepting the
   // first time either changed.
-  const [line, setLine] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    // ⚠ No track selected is an ordinary state, not an error — the rack draws
-    // its empty message and there is nothing to make a line out of.
-    if (panelFor === undefined || track === null) {
-      setLine(undefined);
-      return;
-    }
-    let current = true;
-    void deviceRecipe(track, panelFor).then((got) => {
-      if (current) setLine(got);
-    });
-    return () => {
-      current = false;
-    };
-  }, [track, panelFor, panel]);
+  //
+  // ⛔ **`panel` is what makes it a new function.** Every `setDeviceParam`
+  // reply replaces the panel, and a new `load` is how an open recipe learns its
+  // line moved. ▶ This used to be an effect here that asked `device_recipe` on
+  // every one of those replies — once per knob move, for a line that is only on
+  // screen while the recipe is expanded, which it is not until somebody asks.
+  const loadRecipe = useCallback(
+    (): Promise<string | undefined> =>
+      // ⚠ No panel, or no track selected, is an ordinary state rather than an
+      // error — there is nothing to make a line out of.
+      panel === undefined || panelFor === undefined || track === null
+        ? Promise.resolve(undefined)
+        : deviceRecipe(track, panelFor),
+    [track, panelFor, panel],
+  );
   const openEditors = useRack((store) => store.openEditors);
   const [dragging, setDragging] = useState<string | null>(null);
   // ⚠ Which group's header is being renamed, or `null`. One at a time: two
@@ -349,6 +350,36 @@ export function DeviceRack() {
                           {group.name}
                         </span>
                       )}
+                      {/* ⛔⛔ **ADD WHAT IS TICKED TO THIS GROUP** — TASK-102.
+                          ▶ A group could be made and never grown: `addToGroup`
+                          and `device_group_add` behind it had no caller, so the
+                          only way to put one more device in was to ungroup and
+                          group again, losing the name and the switch. ⚠ Offered
+                          only while a device OUTSIDE this group is ticked —
+                          a button that can only do nothing is not drawn. */}
+                      {picking.some(
+                        (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
+                      ) ? (
+                        <button
+                          type="button"
+                          className="wavelyne-device-groupundo"
+                          data-testid={`group-add-${group.id}`}
+                          title={t('devices.addToGroupHint')}
+                          onClick={() => {
+                            const joining = picking.filter(
+                              (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
+                            );
+                            setPicking([]);
+                            void (async () => {
+                              for (const device of joining) {
+                                await addToGroup(track, device, group.id);
+                              }
+                            })();
+                          }}
+                        >
+                          {t('devices.addToGroup')}
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="wavelyne-device-groupundo"
@@ -445,7 +476,7 @@ export function DeviceRack() {
                 onBypass={(enabled) => void setDeviceEnabled(track, card.id, enabled)}
                 onParam={(at, value) => void setDeviceParam(track, card.id, at, value)}
                 recipe={{
-                  recipe: line,
+                  load: loadRecipe,
                   onPreview: (text) => previewDeviceRecipe(track, card.id, text),
                   onApply: (text) => applyDeviceRecipe(track, card.id, text),
                 }}

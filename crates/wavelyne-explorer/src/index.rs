@@ -74,6 +74,14 @@ impl SourceKey {
     #[must_use]
     pub fn of(path: impl AsRef<Path>) -> Option<Self> {
         let path = path.as_ref();
+        // ⛔⛔ SEC-F1 — **the guard BEFORE the stat.** `arrangement_peaks` asks
+        // the cache first with a path out of an untrusted `.wavelyne` or a
+        // peer's op, and on Windows `metadata` on `\\attacker\share\x.wav` is
+        // itself the SMB request that leaks the producer's NetNTLMv2 exchange.
+        // ⚠ The same rule `peaks::open_wave` opens with, asked first.
+        if !crate::peaks::is_local_file(path) {
+            return None;
+        }
         let meta = std::fs::metadata(path).ok()?;
         if !meta.is_file() {
             return None;
@@ -260,6 +268,10 @@ impl Indexing {
     ///
     /// ⚠ **An empty pass is DONE, not zero.** `0 / 0` drawn as an empty bar is
     /// a pass that looks stuck; there was nothing to do and it is finished.
+    ///
+    /// ⚠ Test-only: the page draws the bar from `done` and `total` itself, and
+    /// this is the rule the tests below hold the counter to.
+    #[cfg(test)]
     #[must_use]
     pub fn progress(&self) -> f64 {
         if self.total == 0 {
@@ -268,7 +280,8 @@ impl Indexing {
         f64::from(self.done) / f64::from(self.total)
     }
 
-    /// Whether every file has been looked at.
+    /// Whether every file has been looked at. ⚠ Test-only, like [`Self::progress`].
+    #[cfg(test)]
     #[must_use]
     pub fn finished(&self) -> bool {
         self.done >= self.total
@@ -352,6 +365,44 @@ mod tests {
         let _ = cache.get(&file.0);
 
         assert_eq!(cache.len(), 0, "the stale entry survived being missed");
+    }
+
+    /// ⛔⛔ **SEC-F1: A PATH THAT IS NOT A LOCAL FILE IS NEVER STAT'ED.**
+    ///
+    /// ▶ `arrangement_peaks` asks this cache first, with a path straight out of
+    /// an untrusted `.wavelyne` or a peer's op. `SourceKey::of` used to call
+    /// `fs::metadata` on it before anything looked at what it named — and on
+    /// Windows a stat of `\\attacker\share\x.wav` is enough for the SMB
+    /// redirector to hand over the producer's NetNTLMv2 exchange.
+    ///
+    /// ⚠ **Proved with the device namespace, which reaches a REAL local file.**
+    /// `\\.\C:\…\x.wav` is refused by `peaks::local_file` exactly as UNC is, but
+    /// unlike an attacker's share it answers — so a key coming back for it can
+    /// only mean the metadata call was made, and `None` can only mean the guard
+    /// stopped it first.
+    #[cfg(windows)]
+    #[test]
+    fn a_path_that_is_not_a_local_file_is_never_stated() {
+        let file = Scratch::new("device-namespace.wav", b"aaaa");
+        let device = std::path::PathBuf::from(format!(r"\\.\{}", file.0.display()));
+        assert!(
+            std::fs::metadata(&device).is_ok(),
+            "precondition: {} must reach the scratch file, or this test proves nothing",
+            device.display()
+        );
+
+        assert!(
+            SourceKey::of(&device).is_none(),
+            "⛔ {} was stat'ed — a UNC path would have been too",
+            device.display()
+        );
+        let mut cache = PeakCache::new();
+        cache.insert(&device, peaks(3));
+        assert_eq!(cache.len(), 0, "a non-local path was keyed and cached");
+        assert!(cache.get(&device).is_none());
+
+        // ⚠ And an attacker's share is refused the same way.
+        assert!(SourceKey::of(r"\\attacker.example.com\share\take.wav").is_none());
     }
 
     #[test]

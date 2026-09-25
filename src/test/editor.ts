@@ -41,6 +41,9 @@ export function emptyClip(over: Partial<EditorView> = {}): EditorView {
     lengthTicks: FIXTURE_BAR,
     windowStartTick: 0,
     windowLengthTicks: FIXTURE_BAR,
+    // ⚠ CRA3 — at bar 1, so the source and timeline axes agree unless a test
+    // moves the clip.
+    clipStartTick: 0,
     looping: false,
     resolved: [],
     ppq: FIXTURE_PPQ,

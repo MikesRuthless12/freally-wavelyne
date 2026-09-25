@@ -15,7 +15,7 @@
 
 use crate::delay::DelayLine;
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed, Wobble};
+use crate::devices::{DryPath, Params, Smoothed, Wobble};
 use crate::filter::{Band, DcBlocker, OnePole, Svf};
 use crate::level;
 use crate::oversample::Oversampler;
@@ -106,6 +106,13 @@ pub(crate) struct Gild {
     envelope: [OnePole; CHANNELS],
     /// ⛔ **What the input is normalised BY**, per channel — see `process`.
     level: [f64; CHANNELS],
+    /// ⛔ **That level, delayed by as long as the oversampler takes to hand a
+    /// sample to the kernel** — so the scale a sample is divided by is the one
+    /// its own arrival set. Per channel.
+    level_delay: Vec<DryPath>,
+    /// The delayed level, one per frame of the block, per channel — what the
+    /// kernel reads. ⚠ Sized in `prepare`.
+    levels: Vec<Vec<f64>>,
     /// Scratch for the oversampled pass, per channel.
     scratch: Vec<Vec<f64>>,
     /// ⛔ **Where the delay-matched dry sits while the wet is shaped.**
@@ -133,38 +140,54 @@ impl Gild {
             blockers: [DcBlocker::default(); CHANNELS],
             envelope: [OnePole::default(); CHANNELS],
             level: [0.0; CHANNELS],
+            level_delay: Vec::new(),
+            levels: Vec::new(),
             scratch: Vec::new(),
             dry_scratch: Vec::new(),
             dry: Vec::new(),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
+}
 
-    /// ⛔ **The weighted basis, normalised.**
-    ///
-    /// ⚠ The fundamental is always there at unity — a saturator that could turn
-    /// its own input off would be a ring modulator. What the four controls set
-    /// is what is added to it.
-    fn shape(weights: [f64; 4], bias: f64, x: f64) -> f64 {
-        let driven = (x + bias).clamp(-1.5, 1.5);
-        let mut sum = driven;
-        for (index, order) in [2_usize, 3, 5, 7].into_iter().enumerate() {
-            if weights[index].abs() > 1e-9 {
-                sum += weights[index] * chebyshev(order, driven);
-            }
-        }
+/// The orders `Gild`'s four controls weight, in panel order.
+const GILD_ORDERS: [usize; 4] = [2, 3, 5, 7];
+
+/// ⛔ **The weighted basis, set up once a block.**
+///
+/// ⚠ Everything here but the input depends on the four weights and the Bias
+/// alone, so it is solved when the block starts — the resting value and the
+/// normaliser used to be re-solved for every OVERSAMPLED sample, eight times a
+/// base sample, for numbers that cannot change inside a block.
+#[derive(Clone, Copy, Debug)]
+struct GildBasis {
+    /// The four controls, as weights.
+    weights: [f64; 4],
+    /// The offset, before the basis.
+    bias: f64,
+    /// The highest order with a weight, so the recurrence stops there.
+    top: usize,
+    /// ⛔ **What the basis answers for SILENCE** — taken back off.
+    rest: f64,
+    /// What the weighted sum is divided by.
+    total: f64,
+}
+
+impl GildBasis {
+    /// The basis `weights` and `bias` describe.
+    fn new(weights: [f64; 4], bias: f64) -> Self {
         // ⛔ **What the shape answers for SILENCE, taken back off.**
         //
         // ▶ With a Bias set, the basis answers a non-zero number for a zero
         // input — `T₂(0.4)` is not nothing — so a silent track comes out with a
         // DC offset on it. The blocker removes it eventually; eventually is not
         // the same as never, and `silence_in_silence_out` is the gate that says
-        // so. Subtracting the resting value costs one evaluation per block's
-        // worth of arithmetic and makes the answer exact.
+        // so. Subtracting the resting value — solved once a block, because it
+        // depends on nothing that moves inside one — makes the answer exact.
         let rest = {
             let mut resting = bias;
-            for (index, order) in [2_usize, 3, 5, 7].into_iter().enumerate() {
+            for (index, order) in GILD_ORDERS.into_iter().enumerate() {
                 if weights[index].abs() > 1e-9 {
                     resting += weights[index] * chebyshev(order, bias);
                 }
@@ -172,7 +195,50 @@ impl Gild {
             resting
         };
         let total: f64 = 1.0 + weights.iter().map(|w| w.abs()).sum::<f64>();
-        (sum - rest) / total
+        let top = GILD_ORDERS
+            .into_iter()
+            .zip(weights)
+            .filter(|(_, weight)| weight.abs() > 1e-9)
+            .map(|(order, _)| order)
+            .max()
+            .unwrap_or(1);
+        Self {
+            weights,
+            bias,
+            top,
+            rest,
+            total,
+        }
+    }
+
+    /// ⛔ **The weighted basis, normalised.**
+    ///
+    /// ⚠ The fundamental is always there at unity — a saturator that could
+    /// turn its own input off would be a ring modulator. What the four controls
+    /// set is what is added to it.
+    ///
+    /// ⚠ **One run of the recurrence for all four orders.** [`chebyshev`] runs
+    /// it from the start for each, so `T₇` redid the steps `T₅` had just taken;
+    /// every `Tₙ` here is the value that function answers, step for step, so
+    /// the sum is the same to the bit.
+    fn shape(&self, x: f64) -> f64 {
+        let driven = (x + self.bias).clamp(-1.5, 1.5);
+        let mut sum = driven;
+        let mut previous = 1.0;
+        let mut current = driven;
+        let mut slot = 0;
+        for order in 2..=self.top {
+            let next = 2.0 * driven * current - previous;
+            previous = current;
+            current = next;
+            if order == GILD_ORDERS[slot] {
+                if self.weights[slot].abs() > 1e-9 {
+                    sum += self.weights[slot] * current;
+                }
+                slot += 1;
+            }
+        }
+        (sum - self.rest) / self.total
     }
 }
 
@@ -188,6 +254,12 @@ impl StockDevice for Gild {
             .collect();
         self.scratch = (0..CHANNELS).map(|_| vec![0.0; max_block.max(1)]).collect();
         self.dry_scratch = (0..CHANNELS).map(|_| vec![0.0; max_block.max(1)]).collect();
+        self.levels = (0..CHANNELS).map(|_| vec![0.0; max_block.max(1)]).collect();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let kernel_late = Oversampler::kernel_latency_at(GILD_OVERSAMPLE).round() as usize;
+        self.level_delay = (0..CHANNELS)
+            .map(|_| DryPath::delayed(kernel_late))
+            .collect();
         self.dry = (0..CHANNELS)
             .map(|_| {
                 let mut path = crate::devices::DryPath::default();
@@ -199,6 +271,11 @@ impl StockDevice for Gild {
             self.blockers[channel] = DcBlocker::new(10.0, sample_rate);
             self.envelope[channel] = OnePole::from_time(0.03, sample_rate);
         }
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(gild::OUTPUT)));
     }
@@ -238,6 +315,9 @@ impl StockDevice for Gild {
         for path in &mut self.dry {
             path.reset();
         }
+        for path in &mut self.level_delay {
+            path.reset();
+        }
         self.level = [0.0; CHANNELS];
     }
 
@@ -253,11 +333,14 @@ impl StockDevice for Gild {
             self.params.get(gild::SEVENTH) / 100.0,
         ];
         let bias = self.params.get(gild::BIAS) / 100.0 * 0.4;
+        let basis = GildBasis::new(weights, bias);
         let dynamics = self.params.get(gild::DYNAMICS) / 100.0;
         let mix = self.params.get(gild::MIX) / 100.0;
         self.output
             .set(level::from_db(self.params.get(gild::OUTPUT)));
-        let output = self.output.advance();
+        // ⛔ Per SAMPLE (CRD16), the same glide for both channels: each runs a
+        // copy from where the block starts.
+        let output_from = self.output;
         let latency = self.latency_samples() as usize;
 
         for channel in 0..CHANNELS {
@@ -270,6 +353,7 @@ impl StockDevice for Gild {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+            let mut output = output_from;
             let taken = frames.min(self.scratch[channel].len());
             // ⛔ **The delayed dry, captured BEFORE the wet pass overwrites the
             // lane** — the rule `DryPath` exists for, and the single most common
@@ -298,29 +382,43 @@ impl StockDevice for Gild {
                 self.level[channel] = self.level[channel].max(pre.abs()) * GILD_LEVEL_DECAY
                     + pre.abs() * (1.0 - GILD_LEVEL_DECAY);
                 self.scratch[channel][index] = pre;
+                // ⚠ Floored AFTER the delay too: the line starts empty, and a
+                // scale of zero is a divide by zero.
+                self.levels[channel][index] = self.level_delay[channel]
+                    .tick(self.level[channel])
+                    .max(1e-4);
             }
 
-            // ⚠ One scale for the whole block, from the envelope — per sample
-            // it would modulate the harmonic mix at audio rate, which is a ring
-            // modulator.
-            let scale = self.level[channel].max(1e-4);
+            // ⛔⛔ **CRD11 — THE SCALE FOLLOWS PER SAMPLE, NOT PER BLOCK.** It
+            // used to be one scale for the whole block, taken from the level at
+            // the block's END — and the scale multiplies the harmonics back up,
+            // so a scale that jumped at a boundary was a step in the output
+            // there: a click every 480 frames on a bass note, whose envelope
+            // ripples within a cycle, and a different set of clicks at every
+            // host period. ⚠ The level is the slow follower above, so this is
+            // not the audio-rate ring modulation a per-sample |x| would be.
+            let levels = &self.levels[channel][..taken];
             let result =
                 self.oversamplers[channel].run(&mut self.scratch[channel][..taken], |run| {
-                    for sample in run.iter_mut() {
-                        *sample = Self::shape(weights, bias, *sample / scale) * scale;
+                    for (group, scale) in run.chunks_mut(GILD_OVERSAMPLE).zip(levels) {
+                        for sample in group {
+                            *sample = basis.shape(*sample / scale) * scale;
+                        }
                     }
                 });
             if result.is_err() {
-                for sample in &mut self.scratch[channel][..taken] {
-                    *sample = Self::shape(weights, bias, *sample / scale) * scale;
+                for (sample, scale) in self.scratch[channel][..taken].iter_mut().zip(levels) {
+                    *sample = basis.shape(*sample / scale) * scale;
                 }
             }
 
             for index in 0..taken {
-                let shaped = self.blockers[channel].process(self.scratch[channel][index]) * output;
+                let shaped =
+                    self.blockers[channel].process(self.scratch[channel][index]) * output.advance();
                 let dry = self.dry_scratch[channel][index];
                 lane[index] = mix.mul_add(shaped - dry, dry);
             }
+            self.output = output;
         }
     }
 }
@@ -362,8 +460,11 @@ pub(crate) struct Wear {
     params: Params,
     /// The wobble's delay line, per channel.
     lines: Vec<DelayLine>,
-    /// The transport's wobble, per channel.
-    wobble: [Wobble; CHANNELS],
+    /// ⛔ **The transport's wobble — ONE, for both channels.** A dropout is the
+    /// tape lifting off both, and a wobble is the tape moving under both.
+    /// ⚠ There used to be one per channel, started, reset and advanced
+    /// together with the same arguments — the same numbers twice.
+    wobble: Wobble,
     /// The groove wear, per channel.
     groove: [Svf; CHANNELS],
     /// ⛔ **The defect map's stream.** Seeded, never from a clock.
@@ -396,7 +497,7 @@ impl Wear {
         Self {
             params: Params::new(spec),
             lines: Vec::new(),
-            wobble: [Wobble::default(); CHANNELS],
+            wobble: Wobble::default(),
             groove: [Svf::default(); CHANNELS],
             defects: rng::stream(0, "fx/wear/defect"),
             crackle: rng::stream(0, "fx/wear/crackle"),
@@ -404,8 +505,67 @@ impl Wear {
             dropout: 0.0,
             dropout_depth: 1.0,
             activity: 0.0,
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
+        }
+    }
+}
+
+/// ⛔⛔ **What each Medium IS — the transport, the surface and the gaps.**
+///
+/// ▶ The selector used to be read and dropped (`let _ = depth;`): Tape, Vinyl
+/// and Converter rendered the same bytes. Each is now the machine its name
+/// says:
+///
+/// - **Tape** — the transport as the controls set it, the head's wear, the tape
+///   lifting off the head for a dropout. ⚠ Unchanged, so a session saved on the
+///   default renders what it did.
+/// - **Vinyl** — an off-centre record turning at 33⅓: the wow at the platter's
+///   own 0.556 Hz rather than a capstan's, very little flutter (a platter has
+///   mass a capstan does not), and the surface's crackle doubled.
+/// - **Converter** — no transport at all, so no wow, no flutter and no surface;
+///   what ages is the conversion, and a dropout is a digital mute rather than a
+///   tape lifting.
+#[derive(Clone, Copy, Debug)]
+struct WearMedium {
+    /// How much of the Wow control reaches the transport.
+    wow: f64,
+    /// And of the Flutter control.
+    flutter: f64,
+    /// How fast the transport turns against a tape machine's capstan.
+    rate_scale: f64,
+    /// How much of the Crackle control is heard.
+    crackle: f64,
+    /// Whether a dropout silences outright.
+    mutes: bool,
+}
+
+impl WearMedium {
+    /// The medium the selector's `index` names.
+    const fn of(index: usize) -> Self {
+        match index {
+            // ⚠ 33⅓ rpm is 0.556 Hz, against the tape's 0.61 Hz wow.
+            1 => Self {
+                wow: 1.0,
+                flutter: 0.25,
+                rate_scale: 0.556 / 0.61,
+                crackle: 2.0,
+                mutes: false,
+            },
+            2 => Self {
+                wow: 0.0,
+                flutter: 0.0,
+                rate_scale: 1.0,
+                crackle: 0.0,
+                mutes: true,
+            },
+            _ => Self {
+                wow: 1.0,
+                flutter: 1.0,
+                rate_scale: 1.0,
+                crackle: 1.0,
+                mutes: false,
+            },
         }
     }
 }
@@ -420,8 +580,13 @@ impl StockDevice for Wear {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reserve = (0.02 * sample_rate) as usize + 64;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
-        self.mix.jump(self.params.get(wear::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.settle();
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(wear::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -444,9 +609,7 @@ impl StockDevice for Wear {
         for line in &mut self.lines {
             line.reset();
         }
-        for wobble in &mut self.wobble {
-            wobble.reset();
-        }
+        self.wobble.reset();
         for filter in &mut self.groove {
             filter.reset();
         }
@@ -463,10 +626,11 @@ impl StockDevice for Wear {
         if self.lines.len() < CHANNELS {
             return;
         }
+        let medium = WearMedium::of(self.params.index_at(wear::MEDIUM));
         let age = self.params.get(wear::AGE) / 20.0;
         let per_minute = self.params.get(wear::DROPOUTS);
-        let wow = self.params.get(wear::WOW) / 100.0;
-        let flutter = self.params.get(wear::FLUTTER) / 100.0;
+        let wow = self.params.get(wear::WOW) / 100.0 * medium.wow;
+        let flutter = self.params.get(wear::FLUTTER) / 100.0 * medium.flutter;
         let wear_hz = self.params.get(wear::WEAR_KHZ) * 1_000.0;
         let bits = self.params.get(wear::BITS);
         let dithering = self.params.on(wear::DITHER);
@@ -474,18 +638,15 @@ impl StockDevice for Wear {
         let crackle = if crackle_db <= -90.0 {
             0.0
         } else {
-            level::from_db(crackle_db)
+            level::from_db(crackle_db) * medium.crackle
         };
         self.mix.set(self.params.get(wear::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         // ⛔ **A Poisson process, one draw per sample.** § 2 asks for a seeded
         // defect map at a rate per second; the probability that a defect starts
         // in any one sample is the rate over the sample rate, which is exactly
         // what a Poisson process is and costs one comparison.
         let chance = (per_minute / 60.0) / self.sample_rate;
-        let depth = self.params.get(wear::MEDIUM);
-        let _ = depth;
 
         for channel in 0..CHANNELS {
             self.groove[channel].set(
@@ -512,7 +673,9 @@ impl StockDevice for Wear {
                 // ⚠ 3 to 40 ms, which is § 2's range.
                 let length = self.defects.range(3.0, 40.0) / 1_000.0 * self.sample_rate;
                 self.dropout = length;
-                self.dropout_depth = self.defects.range(0.05, 0.6);
+                let depth = self.defects.range(0.05, 0.6);
+                // ⚠ A converter does not lift off a head: a dropout is a mute.
+                self.dropout_depth = if medium.mutes { 0.0 } else { depth };
             } else {
                 self.dropout_depth = 1.0;
             }
@@ -531,10 +694,16 @@ impl StockDevice for Wear {
                 (self.activity - loudest).mul_add(0.9999, loudest)
             };
             let alive = self.activity > 1e-6;
+            // ⚠ Once a frame, for both channels — see `Wear::wobble` — and at
+            // the medium's own speed.
+            let wander =
+                self.wobble
+                    .advance_scaled(wow, flutter, self.sample_rate, medium.rate_scale);
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
 
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                 let dry = lane[index];
-                let wander = self.wobble[channel].advance(wow, flutter, self.sample_rate);
                 self.lines[channel].write(dry);
                 let mut signal =
                     self.lines[channel].read(wander.mul_add(wobble_depth, centre).max(1.0));
@@ -661,7 +830,7 @@ impl Feint {
             read: 0.0,
             gate: 1.0,
             step: 0,
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -678,8 +847,13 @@ impl StockDevice for Feint {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let reserve = (FEINT_BARS * 4.0 * 60.0 / 20.0 * sample_rate) as usize + 8;
         self.lines = (0..CHANNELS).map(|_| DelayLine::new(reserve)).collect();
-        self.mix.jump(self.params.get(feint::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.settle();
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(feint::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -704,8 +878,18 @@ impl StockDevice for Feint {
         // ⛔ **Back to the start.** § 2: *"a render is reproducible and a
         // re-roll is a seed change written as one undoable Operation."*
         self.dice = rng::stream(0, "fx/feint");
+        // ⛔ **Every field a fresh device starts with**, not only the counters.
+        // `slice_length` used to survive: after a stop the first slice waited
+        // out the old slice's length instead of rolling at once, so a render
+        // after a stop was the pattern shifted by a slice — not the record a
+        // fresh one makes.
         self.into_slice = 0.0;
+        self.slice_length = 1.0;
         self.firing = false;
+        self.offset = 0.0;
+        self.rate = 1.0;
+        self.read = 0.0;
+        self.gate = 1.0;
         self.step = 0;
     }
 
@@ -727,7 +911,6 @@ impl StockDevice for Feint {
         let gate = self.params.get(feint::GATE) / 100.0;
         let repeats = self.params.index_at(feint::REPEAT) + 1;
         self.mix.set(self.params.get(feint::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         for channel in 0..CHANNELS {
             self.filter[channel].set(
@@ -739,6 +922,8 @@ impl StockDevice for Feint {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             self.into_slice += 1.0;
             if self.into_slice >= self.slice_length {
                 self.into_slice = 0.0;
@@ -868,7 +1053,7 @@ impl Skywave {
             dice: rng::stream(0, "fx/skywave"),
             squelch: 1.0,
             activity: 0.0,
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -888,8 +1073,13 @@ impl StockDevice for Skywave {
             // ⚠ 3 ms attack — § 2's compander.
             self.envelope[channel] = OnePole::from_time(0.003, sample_rate);
         }
-        self.mix.jump(self.params.get(skywave::MIX) / 100.0);
+        self.mix.prepare(sample_rate);
+        self.settle();
         self.reset();
+    }
+
+    fn settle(&mut self) {
+        self.mix.jump(self.params.get(skywave::MIX) / 100.0);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -941,7 +1131,6 @@ impl StockDevice for Skywave {
         };
         let squelch_db = self.params.get(skywave::SQUELCH);
         self.mix.set(self.params.get(skywave::MIX) / 100.0);
-        let mix = self.mix.advance();
 
         for channel in 0..CHANNELS {
             self.band[channel][0].set(Band::high_pass(SKYWAVE_LOW_HZ, FLAT_Q), self.sample_rate);
@@ -958,6 +1147,8 @@ impl StockDevice for Skywave {
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let mix = self.mix.advance();
             self.fade = (self.fade + fade_step).fract();
             self.carrier = (self.carrier + carrier_step).fract();
             // ⛔ **Selective fading is two paths that come and go against each
@@ -1049,6 +1240,67 @@ mod tests {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id}");
             assert_eq!(spec.params[0].id, first, "{type_id}");
+        }
+    }
+
+    #[test]
+    fn gilds_normaliser_does_not_step_where_the_host_splits_the_blocks() {
+        // ⛔ **CRD11 — one normalising scale a block, taken from the block's
+        // END.** The scale multiplies the harmonics back up, so a scale that
+        // jumps at a block boundary is a step in the output at the boundary —
+        // a click every 480 frames on a bass note, whose envelope ripples
+        // within a cycle — and a different set of steps at every host period.
+        let input = sine(80.0, 0.6, 24_000, GATE_RATE);
+        let run = |block: usize| -> Vec<f64> {
+            let mut gild = device("gild");
+            gild.set_param(gild::THIRD, 60.0);
+            gild.set_param(gild::FIFTH, 40.0);
+            render(gild.as_mut(), &input, block)
+        };
+        let reference = run(1);
+        // ⚠ A NaN anywhere is a failure, not a zero: `f64::max` drops a NaN,
+        // and a Gild that answered NaN on every sample passed this once.
+        assert!(reference.iter().all(|s| s.is_finite()), "Gild answered NaN");
+        for block in [480_usize, 441] {
+            let rendered = run(block);
+            assert!(rendered.iter().all(|s| s.is_finite()), "Gild answered NaN");
+            let worst = rendered
+                .iter()
+                .zip(&reference)
+                .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+            assert!(
+                worst < 1e-9,
+                "Gild in {block}-frame blocks differed from one frame at a time by {worst:.5}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_medium_selector_is_a_different_machine() {
+        // ⛔ **`let _ = depth;` — the Medium selector was read and dropped.**
+        // Tape, Vinyl and Converter rendered the same bytes. Each medium now
+        // wobbles at its own rate and depth and wears its own way, so the
+        // selector is a machine rather than a label.
+        let input = sine(3_000.0, 0.4, 48_000, GATE_RATE);
+        let run = |medium: f64| -> Vec<f64> {
+            let mut wear = device("wear");
+            wear.set_param(wear::MEDIUM, medium);
+            wear.set_param(wear::DROPOUTS, 0.0);
+            wear.set_param(wear::CRACKLE, -90.0);
+            render(wear.as_mut(), &input, 480)
+        };
+        let media: Vec<Vec<f64>> = (0..3).map(|medium| run(f64::from(medium))).collect();
+        for first in 0..3 {
+            for second in first + 1..3 {
+                let apart = media[first]
+                    .iter()
+                    .zip(&media[second])
+                    .fold(0.0_f64, |w, (a, b)| w.max((a - b).abs()));
+                assert!(
+                    apart > 0.01,
+                    "media {first} and {second} rendered the same thing (max difference {apart:e})"
+                );
+            }
         }
     }
 

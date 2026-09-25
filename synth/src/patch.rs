@@ -249,8 +249,21 @@ impl Default for ReverbParams {
 /// `SynthEngine` asks before spending a biquad per sample, and it is also the
 /// promise that adding this control changed nobody's existing sound — every
 /// session ever saved deserializes with these defaults.
+/// ⛔⛔ **`rename_all` IS NOT RECURSIVE, AND THIS CONTROL DID NOTHING FOR IT.**
+/// [`PartSound`] and [`PartControls`] in `library/src/part_fx.rs` both carry
+/// `rename_all = "camelCase"`, and serde does **not** push that down into a
+/// nested struct — so these fields stayed `low_db` while `state/partFx.ts` sent
+/// `lowDb`. Every key was therefore unknown, `#[serde(default)]` quietly filled
+/// them flat, [`Self::is_flat`] answered true and `SynthEngine` bypassed the
+/// stage. Dragging Lows to −18 dB changed nothing — live, in an exported stem or
+/// in a dragged file — and `part_sound_get` answered `low_db`, so the slider
+/// could not read itself back either.
+///
+/// ⚠ **The two casings had nothing holding them together**: `wire_names.rs`
+/// pinned `PartControls`'s own field names and asserted `eq` was among them, but
+/// never looked inside it. It does now.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, rename_all = "camelCase")]
 pub struct EqParams {
     /// Low shelf gain in dB, −18..+18. 0 is flat.
     pub low_db: f32,
@@ -342,11 +355,19 @@ pub struct FxParams {
     /// bypassed outright.
     #[serde(default)]
     pub eq: EqParams,
+    /// The Pitch Mod knob, 0..=1 — see [`crate::pitch_fx`].
+    ///
+    /// ⚠ **`#[serde(default)]` is zero, and zero is the instrument untouched**,
+    /// so every patch and session saved before this existed renders exactly as
+    /// it did.
+    #[serde(default)]
+    pub pitch_fx: f32,
 }
 
 impl Default for FxParams {
     fn default() -> Self {
         FxParams {
+            pitch_fx: 0.0,
             drive: 0.0,
             eq: EqParams::default(),
             delay: DelayParams::default(),

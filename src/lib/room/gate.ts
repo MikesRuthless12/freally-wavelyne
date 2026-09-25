@@ -141,6 +141,11 @@ export interface GatedMic extends MicMeter {
  * becoming part of it. ▶ The track on the wire remains the one `getUserMedia`
  * handed over, untouched, which is what keeps the engine's own echo canceller
  * the only thing in the path.
+ *
+ * ⚠ **Measured when asked, not on a timer.** Nothing here decides anything —
+ * there is no gate to open — and the one reader polls on an animation frame. A
+ * 100 Hz timer measured every window whether or not anything drew it, for as long
+ * as the microphone was open.
  */
 export function attachMeter(context: AudioContext, microphone: MediaStream): MicMeter {
   const source = context.createMediaStreamSource(microphone);
@@ -149,16 +154,13 @@ export function attachMeter(context: AudioContext, microphone: MediaStream): Mic
   source.connect(analyser);
 
   const frame = new Float32Array(analyser.fftSize);
-  let level = Number.NEGATIVE_INFINITY;
-  const ticking = setInterval(() => {
-    analyser.getFloatTimeDomainData(frame);
-    level = rmsDb(frame);
-  }, TICK_MS);
 
   return {
-    level: () => level,
+    level: () => {
+      analyser.getFloatTimeDomainData(frame);
+      return rmsDb(frame);
+    },
     stop: () => {
-      clearInterval(ticking);
       source.disconnect();
       analyser.disconnect();
     },

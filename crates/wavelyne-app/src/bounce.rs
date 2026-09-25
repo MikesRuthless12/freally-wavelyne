@@ -25,16 +25,26 @@
 //!
 //! | Step | The same call the audio callback makes |
 //! |---|---|
-//! | Build the graph | [`Mixer::to_graph`] |
+//! | Build the graph | [`Mixer::to_graph_carrying`], through a scheduler |
 //! | Fill the audio rings | [`Playback::plan`] then [`Playback::render`] |
 //! | Push the notes | [`Playback::plan_notes`] |
 //! | Sweep automation | [`Projection::automate`] |
-//! | Turn a block into samples | [`RenderPlan::process`], through `render_offline` |
+//! | Move the playhead | [`Transport::advance`], on the project's own maps |
+//! | Tell the plan where it is | `set_span`, `set_tempo`, `set_seconds`, `set_time_sig` |
+//! | Turn a block into samples | [`RenderPlan::process`], through `render_offline_into` |
 //!
 //! ⚠ **The only difference is the clock.** The live worker is paced by a real
-//! device callback; this one advances the playhead itself, as fast as the
+//! device callback; this one advances its own transport, as fast as the
 //! machine allows. Nothing else changes, which is what makes the bounce sound
 //! like the session.
+//!
+//! ⛔⛔ **CRAPP1 — AND UNTIL 2026-09-24 THE TABLE ABOVE WAS HALF TRUE.** The
+//! render never moved the plan's playhead: no `set_span`, no `set_tempo`, no
+//! `set_seconds`, no `set_time_sig`, no arrangement — so every block was at
+//! subtick zero at 120 BPM. A note at tick zero played and never stopped, every
+//! other note never played, automation froze, and every export shipped that
+//! way. The gates used notes at tick zero, held: the one shape that could not
+//! tell.
 //!
 //! ## ⛔ A stem is a whole arranged track, not a loop
 //!
@@ -49,13 +59,13 @@
 //! group's own processing. Soloing renders each stem *through the same master
 //! chain the mix uses*, so the stems sum to the mix.
 
-use wavelyne_audio::freeze::{render_offline, FreezeError};
-use wavelyne_audio::graph::MAX_BLOCK_FRAMES;
+use wavelyne_audio::freeze::{render_offline_into, FreezeError};
+use wavelyne_audio::graph::{RenderPlan, MAX_BLOCK_FRAMES};
 use wavelyne_audio::meter::Meters;
 use wavelyne_audio::mixer::{Mixer, SoloMode};
 use wavelyne_audio::notes::NoteBank;
 use wavelyne_audio::player::PlayerBank;
-use wavelyne_audio::transport::SUBTICKS_PER_TICK;
+use wavelyne_audio::transport::{TempoCurve, Transport, SUBTICKS_PER_TICK};
 use wavelyne_project::id::TrackId;
 use wavelyne_project::project::Project;
 use std::sync::Arc;
@@ -68,14 +78,53 @@ use crate::playback::Playback;
 /// a second shape for every consumer to handle.
 pub const CHANNELS: u16 = 2;
 
-/// ⛔ **The longest song this will render**, in frames.
+/// ⛔⛔ **THE LONGEST SONG AN EXPORT RENDERS, IN SECONDS — AT ANY RATE.**
 ///
-/// ⚠ **Ten minutes at 48 kHz, and it is a refusal rather than a truncation.** A
-/// bounce that quietly stopped at ten minutes would hand a producer a song with
-/// its last verse missing and nothing to say so. `render_offline` has its own
-/// cap for the same reason; this one is lower and named, so the message a
-/// producer sees names the song rather than the buffer.
-pub const MAX_SONG_FRAMES: usize = 48_000 * 60 * 10;
+/// ⚠ **A refusal rather than a truncation.** A bounce that quietly stopped at
+/// ten minutes would hand a producer a song with its last verse missing and
+/// nothing to say so.
+///
+/// ▶ **Owner, 2026-09-25: *"10 minutes at any rate"*.** It was `48 000 × 600`
+/// FRAMES, which was ten minutes only at 48 kHz: once IA6 made exports render
+/// at the chosen rate, the cap was five minutes at 96 kHz and two and a half at
+/// 192. ⚠ The render holds the whole song in memory, so ten minutes at 192 kHz
+/// is about 0.9 GB — and [`preflight`] refuses up front, naming the minutes and
+/// the rate, when the machine cannot set that aside.
+pub const MAX_SONG_SECONDS: u32 = 600;
+
+/// ⛔ **The cap in frames, at `sample_rate`** — [`MAX_SONG_SECONDS`] of them.
+#[must_use]
+pub fn max_song_frames(sample_rate: u32) -> usize {
+    usize::try_from(u64::from(sample_rate) * u64::from(MAX_SONG_SECONDS)).unwrap_or(usize::MAX)
+}
+
+/// ⛔ **How many frames the offline render advances per block.**
+///
+/// ⚠ **Shorter than a beat at any tempo the project allows** — 2 048 frames is
+/// 43 ms, and a beat at 999 BPM is 60. The note planner treats a playhead that
+/// moved more than a beat as a jump and silences what was sounding
+/// (`Playback::plan_notes`), so a block longer than a beat cut every held note
+/// at every block of a fast song. ⚠ Within the live engine's own range, too.
+///
+/// ⛔ **And a block never runs across a tempo mark** — see [`tempo_block`].
+const BLOCK_FRAMES: usize = 2_048;
+
+/// ⛔⛔ **HOW LONG A BLOCK MAY BE INSIDE A TEMPO RAMP** — review item 13.
+///
+/// ⚠ `Transport::advance` reads the tempo once per block and holds it, which
+/// is exact between marks and a first-order step through a ramp: the playhead
+/// drifts by about half a block's worth of the ramp's change. At 2 048 frames a
+/// 120 → 60 ramp put every note after it ~15 ms early; at 128 it is ~1 ms,
+/// inside what the live engine's own blocks do. ⚠ Only inside a ramp, so a song
+/// without one renders at full block size.
+const RAMP_BLOCK_FRAMES: usize = 128;
+
+/// ⚠ What one frame of a render holds: interleaved stereo `f32`.
+const BYTES_PER_FRAME: u64 = CHANNELS as u64 * std::mem::size_of::<f32>() as u64;
+
+/// ⛔ **What an export leaves the rest of the machine**, at least, over what its
+/// buffers take — see [`preflight`].
+const SPARE_BYTES: u64 = 256 * 1024 * 1024;
 
 /// What went wrong, named.
 #[derive(Debug, thiserror::Error)]
@@ -86,15 +135,38 @@ pub enum BounceError {
     /// pressed *Send to phone* on an empty project gets a sentence, not silence.
     #[error("the arrangement is empty — there is nothing to render")]
     Empty,
-    /// The song is longer than [`MAX_SONG_FRAMES`].
+    /// ⛔ **The song is longer than [`MAX_SONG_SECONDS`]**, tail included.
+    ///
+    /// ⚠ **In minutes and seconds**, review item 9: it was a frame count — *"the
+    /// song is 34608000 frames long"* — which no producer can read.
     #[error(
-        "the song is {frames} frames long, and {max} is the most that can be rendered at once"
+        "the song runs {minutes} min {seconds:02} s with its tail, and {limit} minutes is the longest export Wavelyne renders at once, at any sample rate"
     )]
     TooLong {
-        /// How long it is.
-        frames: usize,
-        /// How long it may be.
-        max: usize,
+        /// Whole minutes of it.
+        minutes: u64,
+        /// And the seconds past them.
+        seconds: u64,
+        /// The cap, in minutes.
+        limit: u32,
+    },
+    /// ⛔⛔ **The machine cannot set aside what the render holds** — review item 9.
+    ///
+    /// ▶ Owner, 2026-09-25: refuse UP FRONT, naming the minutes and the rate,
+    /// rather than start a render the machine cannot finish — an allocation
+    /// that fails half-way aborts the whole application, session and all.
+    #[error(
+        "a {minutes} min {seconds:02} s export at {khz} kHz holds about {megabytes} MB of audio while it renders, and this machine cannot set that much aside right now — close something, or export at a lower sample rate"
+    )]
+    NoMemory {
+        /// Whole minutes of it.
+        minutes: u64,
+        /// And the seconds past them.
+        seconds: u64,
+        /// The rate, in kHz — `96`, `44.1`.
+        khz: f64,
+        /// How much it holds, in megabytes.
+        megabytes: u64,
     },
     /// The graph could not be built from the project's mixer.
     #[error("the mixer does not build a graph: {0}")]
@@ -155,14 +227,8 @@ pub fn song_frames(project: &Project, sample_rate: u32) -> usize {
     if end == 0 {
         return 0;
     }
-    let seconds = project.seconds_at(end);
-    #[allow(
-        clippy::cast_precision_loss,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss
-    )]
-    let frames = (seconds * f64::from(sample_rate)) as usize;
-    frames
+    let frames = crate::clipwindow::frames_between(project, 0, end, sample_rate);
+    usize::try_from(frames).unwrap_or(usize::MAX)
 }
 
 /// ⛔ **Every track whose channel can be heard through this mixer.**
@@ -189,6 +255,215 @@ pub fn audible_tracks(
                 .is_some_and(|channel| mixer.audible_with(channel, any_solo))
         })
         .collect()
+}
+
+/// ⛔⛔ **EVERY TRACK A RENDER MUST READ** — the audible ones, and every track
+/// whose notes an audible one plays.
+///
+/// ▶ Review item 16, 2026-09-25: a track can take its notes from another
+/// (`TrackInput::notes_from`), and live that works whatever the source's mute
+/// says — the source's instrument node runs and publishes its notes; only its
+/// own fader is at zero. ⛔ The export read only the AUDIBLE set, so a muted
+/// source was never read, its notes were never pushed, and the track playing
+/// them rendered silence — in the mix, and in that track's own stem, where the
+/// source is not soloed either.
+///
+/// ⚠ **Followed to the end of the chain**, and a cycle — which the graph refuses
+/// anyway — cannot loop here: a track is added once.
+#[must_use]
+pub fn tracks_to_read(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+) -> std::collections::BTreeSet<TrackId> {
+    let mut read = audible_tracks(project, mixer, projection);
+    let mut walking: Vec<TrackId> = read.iter().copied().collect();
+    while let Some(track) = walking.pop() {
+        let source = project
+            .track(track)
+            .and_then(|track| track.input.notes_from);
+        if let Some(source) = source {
+            if read.insert(source) {
+                walking.push(source);
+            }
+        }
+    }
+    read
+}
+
+/// Minutes and the seconds past them, of `frames` at `sample_rate`.
+fn clock(frames: usize, sample_rate: u32) -> (u64, u64) {
+    let seconds = (frames as u64).div_ceil(u64::from(sample_rate.max(1)));
+    (seconds / 60, seconds % 60)
+}
+
+/// ⛔ **Refuses a length past [`MAX_SONG_SECONDS`]**, in minutes.
+fn check_length(frames: usize, sample_rate: u32) -> Result<(), BounceError> {
+    if frames > max_song_frames(sample_rate) {
+        let (minutes, seconds) = clock(frames, sample_rate);
+        return Err(BounceError::TooLong {
+            minutes,
+            seconds,
+            limit: MAX_SONG_SECONDS / 60,
+        });
+    }
+    Ok(())
+}
+
+/// ⛔⛔ **CAN THE MACHINE SET ASIDE `buffers` RENDERS OF `frames`?**
+///
+/// ⚠ **Two questions, both safe code** — the owner's choice, 2026-09-25, over a
+/// new `unsafe` site:
+///
+/// 1. **Linux**: `/proc/meminfo`'s `MemAvailable`, which is the kernel's own
+///    estimate of what can be had without swapping. ⚠ The one platform where
+///    that figure is a file.
+/// 2. **Everywhere**: ask the allocator for all of it, with `try_reserve_exact`,
+///    and hand it straight back. ⚠ On Windows and macOS that checks COMMIT —
+///    physical memory plus the page file — not physical memory, so a machine
+///    that would have to page can still pass. What it does guarantee is the
+///    thing that matters most: an export that cannot get its memory says so,
+///    instead of aborting the application half-way through the song.
+///
+/// ⚠ **With room to spare**: a quarter again, and never less than
+/// [`SPARE_BYTES`], so the export does not take the last of the machine from
+/// the session it came from.
+fn can_hold(frames: usize, sample_rate: u32, buffers: usize) -> Result<(), BounceError> {
+    let needed = (frames as u64)
+        .saturating_mul(BYTES_PER_FRAME)
+        .saturating_mul(buffers.max(1) as u64);
+    let asked = needed.saturating_add(SPARE_BYTES.max(needed / 4));
+    let refusal = || no_memory(frames, sample_rate, buffers);
+    if available_memory().is_some_and(|available| available < asked) {
+        return Err(refusal());
+    }
+    let Ok(bytes) = usize::try_from(asked) else {
+        return Err(refusal());
+    };
+    let mut probe: Vec<u8> = Vec::new();
+    if probe.try_reserve_exact(bytes).is_err() {
+        return Err(refusal());
+    }
+    Ok(())
+}
+
+/// ⛔ **The refusal [`can_hold`] makes**, in minutes and kHz.
+fn no_memory(frames: usize, sample_rate: u32, buffers: usize) -> BounceError {
+    let (minutes, seconds) = clock(frames, sample_rate);
+    let needed = (frames as u64)
+        .saturating_mul(BYTES_PER_FRAME)
+        .saturating_mul(buffers.max(1) as u64);
+    BounceError::NoMemory {
+        minutes,
+        seconds,
+        khz: f64::from(sample_rate) / 1_000.0,
+        megabytes: needed.div_ceil(1_000_000),
+    }
+}
+
+/// ⚠ What the machine can give without swapping, where the platform says so
+/// safely — see [`can_hold`].
+#[cfg(target_os = "linux")]
+fn available_memory() -> Option<u64> {
+    mem_available(&std::fs::read_to_string("/proc/meminfo").ok()?)
+}
+
+/// ⚠ No safe way to ask on this platform — see [`can_hold`].
+#[cfg(not(target_os = "linux"))]
+const fn available_memory() -> Option<u64> {
+    None
+}
+
+/// `MemAvailable` out of a `/proc/meminfo`, in bytes.
+#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
+fn mem_available(meminfo: &str) -> Option<u64> {
+    meminfo.lines().find_map(|line| {
+        let kib: u64 = line
+            .strip_prefix("MemAvailable:")?
+            .trim()
+            .strip_suffix("kB")?
+            .trim()
+            .parse()
+            .ok()?;
+        kib.checked_mul(1_024)
+    })
+}
+
+/// ⛔⛔ **CAN THIS EXPORT BE RENDERED AT ALL — ASKED BEFORE ANYTHING IS.**
+///
+/// ▶ Review item 9, 2026-09-25. The companion export made its folder, rendered
+/// file after file, and only the render itself said the song was too long —
+/// in frames. ⚠ This is the same two refusals `render` makes, asked once, up
+/// front: past [`MAX_SONG_SECONDS`], and more than the machine can set aside.
+///
+/// `buffers` is how many copies of one render the export holds at its peak —
+/// the render itself, plus a normalised copy, plus FLAC's integer copy; see
+/// `companion::export`. ⚠ The graph's output latency is not known before a
+/// plan is built, so the most compensation a plan may carry is allowed for.
+///
+/// Answers the song's length in frames, tail included.
+///
+/// # Errors
+/// [`BounceError::Empty`], [`BounceError::TooLong`] or [`BounceError::NoMemory`].
+pub fn preflight(
+    project: &Project,
+    sample_rate: u32,
+    tail_frames: usize,
+    buffers: usize,
+) -> Result<usize, BounceError> {
+    let song = song_frames(project, sample_rate);
+    if song == 0 {
+        return Err(BounceError::Empty);
+    }
+    let frames = song.saturating_add(tail_frames);
+    check_length(frames, sample_rate)?;
+    let latency = wavelyne_audio::pdc::MAX_COMPENSATION_FRAMES as usize;
+    can_hold(frames.saturating_add(latency), sample_rate, buffers)?;
+    Ok(frames)
+}
+
+/// ⛔⛔ **HOW MANY FRAMES THE NEXT BLOCK MAY RUN** — review item 13.
+///
+/// ▶ The transport reads the tempo once per block, so a 2 048-frame block that
+/// crossed a 120 → 60 step ran all of it at 120: every note after the step
+/// played up to a block — 43 ms — early, while the audio clips, placed by
+/// frame, stayed where they were. ⚠ So a block ends AT the next tempo mark,
+/// rounded up to the frame that reaches it, and inside a ramp it is
+/// [`RAMP_BLOCK_FRAMES`] long. The transport itself is untouched: this is the
+/// offline caller choosing its blocks, as a device callback cannot.
+fn tempo_block(transport: &Transport, sample_rate: u32, wanted: usize) -> usize {
+    let tempo = transport.tempo();
+    let tick = transport.tick();
+    let points = tempo.points();
+    let next = points.partition_point(|point| point.tick <= tick);
+    let Some(mark) = points.get(next) else {
+        return wanted;
+    };
+    let ramping = next
+        .checked_sub(1)
+        .and_then(|current| points.get(current))
+        .is_some_and(|point| point.curve == TempoCurve::Linear);
+    let wanted = if ramping {
+        wanted.min(RAMP_BLOCK_FRAMES)
+    } else {
+        wanted
+    };
+    let rate = tempo.subticks_per_sample(tick, sample_rate);
+    if rate <= 0.0 {
+        return wanted;
+    }
+    let distance = mark
+        .tick
+        .saturating_mul(SUBTICKS_PER_TICK)
+        .saturating_sub(transport.position());
+    #[allow(clippy::cast_precision_loss)]
+    let (reach, limit) = ((distance as f64 / rate).ceil(), wanted as f64);
+    if reach >= limit {
+        return wanted;
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = reach as usize;
+    frames.max(1)
 }
 
 /// ⛔⛔ **HOW MUCH OF THE DISK ONE RENDER IS ALLOWED TO TOUCH.**
@@ -239,18 +514,24 @@ pub enum Reading {
 /// ringing coming out. That is exactly what a tail is.
 ///
 /// ⚠ Added BEFORE the length bound, so a mistyped tail cannot walk past
-/// [`MAX_SONG_FRAMES`] — `sanitised` already clamps it to
+/// [`MAX_SONG_SECONDS`] — `sanitised` already clamps it to
 /// [`crate::exporting::MAX_TAIL_SECONDS`], and this is the second lock.
+///
+/// ⛔⛔ **THE RESULT STARTS AT THE SONG'S FIRST FRAME, WHATEVER THE GRAPH'S
+/// LATENCY** — review item 10, 2026-09-25. ▶ A plan whose devices look ahead
+/// (a limiter, a linear-phase EQ, a hosted plugin's declared delay) is late at
+/// its output by the latency it compensates to, and this wrote what came out:
+/// with a look-ahead limiter on one track, the mix and every stem started up to
+/// 250 ms after the companion MIDI and the tempo map said they did, and lost as
+/// much off the end. ⚠ So it renders `RenderPlan::output_latency` frames MORE
+/// and drops that many from the front — the same length, lined up.
 ///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 pub fn render(
     project: &Project,
     mixer: &Mixer,
-    playback: &mut Playback,
-    players: &Arc<PlayerBank>,
-    notes: &Arc<NoteBank>,
     projection: &Projection,
     sample_rate: u32,
     solo: Option<TrackId>,
@@ -266,18 +547,20 @@ pub fn render(
         return Err(BounceError::Empty);
     }
     let frames = frames.saturating_add(tail_frames);
-    if frames > MAX_SONG_FRAMES {
-        return Err(BounceError::TooLong {
-            frames,
-            max: MAX_SONG_FRAMES,
-        });
-    }
+    // ⛔ Review item 9: ten minutes at ANY rate — see `MAX_SONG_SECONDS`.
+    check_length(frames, sample_rate)?;
 
     // ⛔ **A copy of the mixer, because soloing is a change to it.** The
     // producer's own solo state is theirs and a bounce must not move it — a
     // stem export that left one track soloed when it finished is a session that
     // plays wrong afterwards, and nothing would say why.
     let mut mixer = mixer.clone();
+    // ⛔⛔ **IA6 — THE DEVICES RUN AT THE RATE BEING RENDERED.** A plan built
+    // from the session's mixer carries the session's rate, so a 96 kHz export
+    // would have run every filter, delay and oscillator as though it were at
+    // 48 — an octave off in every tuned device. ⚠ The worker below opens its
+    // files at this rate too, through the resampler playback already uses.
+    mixer.set_sample_rate(f64::from(sample_rate));
     if let Some(track) = solo {
         mixer.clear_solos();
         // ⚠ **The projection is the one thing that knows which channel a track
@@ -288,38 +571,27 @@ pub fn render(
         }
     }
 
-    let mut plan = mixer
-        // ⛔⛔ **THE VOICES A BOUNCE IS GIVEN, AND TODAY THAT IS NONE.**
-        //
-        // ▶ **This line silently exported without the producer's plugins.** It
-        // read `.to_graph(MAX_BLOCK_FRAMES)` against an entry point that
-        // defaulted the supplier, so every bounce and every stem came out
-        // missing every VST 3 and CLAP on the session — the defect TASK-088D
-        // fixed for playback, alive in the export path. Found by `/simplify`.
-        //
-        // ⛔ **Saying `NoVoices` out loud is the point.** `bounce` runs on a
-        // worker thread and does not own the sandboxes — `src-tauri` does — so
-        // it genuinely has none to give, and the export is still wrong. ▶ **The
-        // fix is to hand them in**, which needs `render` to take a supplier from
-        // its caller; that is TASK-098's carried debt and it is written down
-        // rather than hidden behind a default.
-        .to_graph(MAX_BLOCK_FRAMES, &mut wavelyne_audio::mixer::NoVoices)
-        .map_err(|error| BounceError::Graph(format!("{error:?}")))?;
-
-    // ⛔⛔ **THE SAME FIVE STEPS `publish_plan` MAKES.** A plan that reached the
-    // renderer without its player bank, note bank or arrangement would render
-    // silence for every clip and turn three devices into ordinary ones — which
-    // is exactly what happened once when the recipe was written twice.
-    // ⚠ **The SAME banks the live path publishes**, cloned as `Arc`s rather
-    // than rebuilt. A bounce with banks of its own would render from a second
-    // copy of the audio, and the two would diverge the moment a clip was
-    // re-imported.
-    plan.set_players(Arc::clone(players));
-    plan.set_notes(Arc::clone(notes));
-    // ⛔ **Rolling.** A player renders silence when the transport is stopped, and
-    // an offline bounce has no transport to roll — so it is told. Without this
-    // line every stem is silence and every gate that only checks length passes.
-    plan.set_rolling(true);
+    // ⛔⛔ **A WORKER, AND STREAMS, OF THE RENDER'S OWN** — CRAPP3, CRAPP4 /
+    // CRT3.
+    //
+    // ▶ The export used to be handed the session's LIVE banks — single-producer,
+    // single-consumer rings the playback worker pushes into fifty times a second
+    // — so stems had live audio spliced into them, the live streams were moved
+    // by the export, and the notes it queued burst out on the next Play. ⛔ And
+    // the fresh worker its caller built numbered its streams from zero while the
+    // mixer it cloned still named the live worker's slots: after a delete or a
+    // reorder, parts played on each other's channels and the last one rendered
+    // silence.
+    //
+    // ⚠ **So nothing a caller holds can reach this render — the signature
+    // enforces it.** The worker is made here, the banks are sized to it, and the
+    // mixer copy is told its slots by the same `wire_streams` the live path uses.
+    let mut playback = Playback::new(sample_rate);
+    playback.reproject(project);
+    projection.wire_streams(project, &mut mixer, &playback);
+    let slots = playback.slots_needed().max(1);
+    let players = Arc::new(PlayerBank::new(slots));
+    let notes = Arc::new(NoteBank::new(slots));
 
     // ⛔⛔ **READ ONLY WHAT CAN BE HEARD** — the fix for a disk read that grew
     // as the SQUARE of the track count.
@@ -334,67 +606,225 @@ pub fn render(
     // filter that kept only the soloed track would drop real audio in silence.
     // `Mixer::audible` is the one answer to that question, and this asks it.
     //
-    // ⚠ **Set on every call, including to `None`.** A worker handed to one
-    // render and then another must not carry the first one's answer.
+    // ⛔ **And every track an audible one takes its notes from** — review item
+    // 16; see `tracks_to_read`.
     playback.only_read(match reading {
         Reading::Everything => None,
-        Reading::Audible => Some(audible_tracks(project, &mixer, projection)),
+        Reading::Audible => Some(tracks_to_read(project, &mixer, projection)),
     });
+    // ⚠ From the top. A fresh worker and fresh banks start there already; the
+    // seek says so rather than relying on it.
+    playback.seek(&players, 0);
+    playback.seek_notes(&notes, 0);
 
-    // ⚠ From the top, every time. `seek` is what the live path does on a jump,
-    // and a bounce is the biggest jump there is.
-    playback.rewind(players);
-    notes.seek_all();
+    // ⛔⛔ **THE TRANSPORT THE RENDER PLAYS, EXACTLY AS THE ENGINE HOLDS IT** —
+    // CRAPP1. The maps `retime` hands the audio thread, advanced by the same
+    // `Transport::advance`, so every span, tempo and bar the plan is told is the
+    // one the live callback would have told it. ⛔ **Never the loop brace:** an
+    // export plays the song through once.
+    let timing = crate::timing::timing_of(project);
+    let mut transport = Transport::new(sample_rate);
+    transport.set_tempo(timing.tempo);
+    transport.set_signatures(timing.signatures);
+    transport.play();
+
+    // ⛔ **The lookahead the devices read** — `Guard`, `Yield`, `Rein` — from
+    // the same builder the live path uses, over THIS copy of the mixer: the
+    // index is in its channel order.
+    let arrangement = Arc::new(crate::mixer::arrangement_index(project, projection, &mixer));
+
+    // ⛔⛔ **PLANS GO THROUGH A HANDOVER OF THE RENDER'S OWN, AS THEY DO LIVE.**
+    //
+    // ▶ Automation reaches a plan as a curve baked in when it is built, so a
+    // curve that moves needs a new plan — and a new plan built from nothing
+    // would rebuild every device and cut every reverb tail and held voice at
+    // each rebuild. ⚠ The live path solves that with the scheduler's CARRY: a
+    // plan built `to_graph_carrying` takes over the running devices at the
+    // swap. This is that same mechanism, on a channel only this render holds.
+    let (scheduler, mut audio) = wavelyne_audio::schedule::channel::<RenderPlan>();
+    let build = |mixer: &Mixer| -> Result<RenderPlan, BounceError> {
+        let mut plan = mixer
+            // ⛔⛔ **THE VOICES A BOUNCE IS GIVEN, AND TODAY THAT IS NONE.**
+            //
+            // ▶ **This line silently exported without the producer's plugins.**
+            // It read `.to_graph(MAX_BLOCK_FRAMES)` against an entry point that
+            // defaulted the supplier, so every bounce and every stem came out
+            // missing every VST 3 and CLAP on the session — the defect TASK-088D
+            // fixed for playback, alive in the export path. Found by `/simplify`.
+            //
+            // ⛔ **Saying `NoVoices` out loud is the point.** `bounce` runs on a
+            // worker thread and does not own the sandboxes — `src-tauri` does —
+            // so it genuinely has none to give, and the export is still wrong.
+            // ▶ **The fix is to hand them in**, which needs `render` to take a
+            // supplier from its caller; that is TASK-098's carried debt and it is
+            // written down rather than hidden behind a default.
+            .to_graph_carrying(
+                MAX_BLOCK_FRAMES,
+                &mut wavelyne_audio::mixer::NoVoices,
+                scheduler.carry(),
+            )
+            .map_err(|error| BounceError::Graph(format!("{error:?}")))?;
+        // ⛔⛔ **THE SAME STEPS `publish_plan` MAKES.** A plan that reached the
+        // renderer without its player bank, note bank or arrangement would
+        // render silence for every clip and turn three devices into ordinary
+        // ones — which is exactly what happened once when the recipe was
+        // written twice.
+        plan.set_sample_rate(f64::from(sample_rate));
+        plan.set_players(Arc::clone(&players));
+        plan.set_notes(Arc::clone(&notes));
+        plan.set_arrangement(Arc::clone(&arrangement));
+        // ⛔ **Rolling.** A player renders silence when the transport is
+        // stopped, and an offline bounce has no transport to roll — so it is
+        // told. Without this line every stem is silence and every gate that
+        // only checks length passes.
+        plan.set_rolling(true);
+        plan.set_writing(false);
+        plan.set_loop_span(None, None);
+        Ok(plan)
+    };
 
     // ⚠ **Meters the bounce throws away.** `process` writes into them and
     // nothing offline reads them, but the argument is not optional — and a
     // shared set would let a silent bounce move the meters a producer is
     // watching.
     let meters = Meters::new(usize::from(CHANNELS));
-    let block = plan.max_frames();
-    let mut rendered: Vec<f32> = Vec::with_capacity(frames * usize::from(CHANNELS));
+    let beat = u64::from(project.ppq()) * SUBTICKS_PER_TICK;
+
+    // ⛔ **The first sweep and the first plan come before the first block**,
+    // because the plan is what says how late the output is — and so how much
+    // this render holds. ⚠ A beat of curve, as every later sweep takes.
+    // ⚠ The end of the window the curves were last swept over, in subticks.
+    let mut automated_to = beat;
+    let _ = projection.automate(project, &mut mixer, 0, beat);
+    scheduler.publish(Box::new(build(&mixer)?));
+    audio.take_pending();
+    let latency = audio
+        .current()
+        .map_or(0, |plan| plan.output_latency() as usize);
+    // ⛔ Review item 10 — the song, plus the frames the graph takes to deliver
+    // its first one. They are dropped from the front below.
+    //
+    // ⚠ KNOWN LIMIT — final review of 2026-09-25 (item 5): the trim is the
+    // FIRST plan's latency. A later plan built mid-render (a device whose
+    // reported delay changes as automation reaches it, a lane that switches a
+    // latent device in) can deliver later or earlier than this, and the rest
+    // of the file then sits that many frames off the grid. Rare — delays are
+    // reported once at load — and not refused; if it bites, compare each new
+    // plan's `output_latency` with this one and refuse the export on a change.
+    let total = frames.saturating_add(latency);
+
+    // ⛔⛔ **THE BUFFER, ASKED FOR — NOT ASSUMED** — review item 9. An
+    // infallible allocation that the machine cannot grant aborts the whole
+    // application, session and all; this says so in minutes and kHz instead.
+    // `companion::export` asked the same question before its first file.
+    can_hold(total, sample_rate, 1)?;
+    let mut rendered: Vec<f32> = Vec::new();
+    rendered
+        .try_reserve_exact(total.saturating_mul(usize::from(CHANNELS)))
+        .map_err(|_| no_memory(total, sample_rate, 1))?;
     let mut done = 0usize;
 
-    while done < frames {
-        let wanted = block.min(frames - done);
+    // ⛔ **Flush-to-zero for the whole offline loop** — CRD20, as the device
+    // callback runs. A reverb tail decaying into denormals costs a hundred
+    // times a normal multiply on x86, and an export is nothing but tails at the
+    // end. ⚠ Restored on drop; `!Send`, so it stays on this thread.
+    let _flush = wavelyne_audio::denormal::Guard::new();
+    while done < total {
+        // ⛔ Review item 13 — never across a tempo mark; short inside a ramp.
+        let wanted = tempo_block(&transport, sample_rate, BLOCK_FRAMES.min(total - done));
+
+        // ⛔⛔ **PER BLOCK, WHAT THE ENGINE DOES PER BLOCK** — CRAPP1.
+        //
+        // ▶ The render never called `set_span`, `set_tempo`, `set_seconds` or
+        // `set_time_sig`, so every block believed it was at subtick zero at 120
+        // BPM in 4/4: a note at tick zero played and never stopped, every other
+        // note in the song never played, automation froze, and every synced
+        // device ran at 120. ⚠ Mirrors `engine::render_block`: the metre at the
+        // block's start, then the spans the transport advanced through.
+        let signature = transport.signatures().at(transport.tick());
+        let from = transport.position();
+        let timeline = transport.advance(wanted);
+        let to = transport.position();
+        let ahead = to.saturating_add(beat);
 
         // ⛔ **Fill the rings and push the notes for this window before
         // rendering it**, in the order the live worker does. Reversing them
         // renders a block whose notes have not arrived yet, which is a bounce
-        // that drops the first note of every clip.
-        // ⚠ **Where the playhead is, in the project's own subticks.** Derived
-        // by walking the tempo map rather than by a constant: a song with a
-        // tempo change is a different number of frames per tick in each section,
-        // and a bounce that assumed one tempo would drift against the notes.
-        #[allow(clippy::cast_precision_loss)]
-        let seconds = done as f64 / f64::from(sample_rate);
-        let position = subticks_at_seconds(project, seconds);
-        let ahead = position.saturating_add(u64::from(project.ppq()) * SUBTICKS_PER_TICK);
-        playback.plan_notes(project, notes, position, ahead);
+        // that drops the first note of every clip. ⚠ To a beat past the block,
+        // like the live worker, so a note-off on the boundary is not missed.
+        playback.plan_notes(project, &notes, from, ahead);
+        // ⛔⛔ **IA1 — AS MUCH AUDIO AS THE BLOCK WILL TAKE.** See
+        // `Playback::fill_ahead`: one pass per block filled half of each one.
+        playback.fill_ahead(project, &players, done as u64, wanted);
 
-        #[allow(clippy::cast_possible_truncation)]
-        let plans = playback.plan(project, players, done as u64);
-        playback.render(&plans, players);
+        // ⛔⛔ **THE FADER'S AUTOMATION, FOR THIS BLOCK** — CRAPP1. ▶ Nothing
+        // swept automation for a bounce, so the copy carried whatever curve the
+        // live worker had last built around the LIVE playhead, and the plan
+        // read it at subtick zero. ⚠ `Projection::automate` is the live
+        // worker's own sweep, over the same beat-ahead window, and a new plan
+        // is built only when a curve actually moved — see `build` above.
+        //
+        // ⚠ **Swept a beat ahead, and again only when a block would run past
+        // what was swept** — not every block. A curve that moves means a new
+        // plan, and a plan per block would be a rebuild every 40 ms of song.
+        let moved = if to > automated_to {
+            automated_to = ahead;
+            projection.automate(project, &mut mixer, from, ahead)
+        } else {
+            false
+        };
+        if moved {
+            scheduler.publish(Box::new(build(&mixer)?));
+            audio.take_pending();
+            // ⚠ The plan it replaced, freed here: there is no audio thread to
+            // be careful of, and a ten-minute render would otherwise hold every
+            // retired plan until it finished.
+            scheduler.collect();
+        }
+        let Some(plan) = audio.current() else {
+            break;
+        };
+        plan.set_time_sig(
+            u16::from(signature.numerator),
+            u16::from(signature.denominator),
+        );
 
-        // ⚠ **`render_offline` a block at a time rather than in one call**,
-        // because the note and clip windows have to advance between blocks. It
-        // is the same function either way — see its own note about `input`
-        // being silence.
-        let chunk = render_offline(&mut plan, wanted, CHANNELS, &meters)?;
-        if chunk.is_empty() {
+        let before = rendered.len();
+        let spans = timeline.spans();
+        for (at, span) in spans.iter().enumerate() {
+            // ⛔ **Per SPAN, and the end of each is the start of the next** —
+            // the engine's rule, see `render_block`.
+            let end = spans.get(at + 1).map_or(to, |next| next.start_subtick);
+            plan.set_span(span.start_subtick, end);
+            // ⛔ TICKS: `bpm_at` and `seconds_at` both take ticks.
+            let tick = span.start_subtick / SUBTICKS_PER_TICK;
+            plan.set_tempo(transport.tempo().bpm_at(tick));
+            plan.set_seconds(transport.tempo().seconds_at(tick));
+            // ⚠ **`render_offline_into`**, a span at a time straight into the
+            // result — no per-block buffer to allocate and copy.
+            render_offline_into(plan, span.frames, CHANNELS, &meters, &mut rendered)?;
+        }
+        let produced = (rendered.len() - before) / usize::from(CHANNELS);
+        if produced == 0 {
             // ⛔ A plan that renders nothing would loop for ever. Stopping and
             // returning what there is beats a bounce that never finishes.
             break;
         }
-        done += chunk.len() / usize::from(CHANNELS);
-        rendered.extend_from_slice(&chunk);
+        done += produced;
         // ⚠ **Per block, not per sample.** A block at 48 kHz is tens of
         // milliseconds; a figure per sample would be forty-eight thousand
         // writes a second to a courier read at sixty.
         #[allow(clippy::cast_possible_truncation)]
-        report(((done as u64 * 1_000) / frames.max(1) as u64) as u32);
+        report(((done as u64 * 1_000) / total.max(1) as u64) as u32);
     }
 
+    // ⛔⛔ **REVIEW ITEM 10 — THE GRAPH'S LATENCY, DROPPED FROM THE FRONT.** What
+    // came out first is the compensation filling, not the song; without this
+    // every export started late by it and the MIDI beside it did not line up.
+    let skip = latency
+        .saturating_mul(usize::from(CHANNELS))
+        .min(rendered.len());
+    rendered.drain(..skip);
     Ok(rendered)
 }
 
@@ -447,9 +877,6 @@ pub fn render(
 pub fn stems(
     project: &Project,
     mixer: &Mixer,
-    playback: &mut Playback,
-    players: &Arc<PlayerBank>,
-    notes: &Arc<NoteBank>,
     projection: &Projection,
     sample_rate: u32,
     report: crate::exporting::Permille<'_>,
@@ -464,9 +891,6 @@ pub fn stems(
         samples: render(
             project,
             mixer,
-            playback,
-            players,
-            notes,
             projection,
             sample_rate,
             None,
@@ -495,9 +919,6 @@ pub fn stems(
             samples: render(
                 project,
                 mixer,
-                playback,
-                players,
-                notes,
                 projection,
                 sample_rate,
                 Some(track.id),
@@ -513,28 +934,137 @@ pub fn stems(
     Ok(out)
 }
 
-/// ⛔ **Seconds → subticks, through the project's own tempo map.**
-///
-/// ⚠ **A search rather than a division**, because the map can change tempo mid
-/// song and `seconds_at` only runs the other way. The live worker does the same
-/// conversion in the opposite direction; this is the inverse, and it is here
-/// rather than in `wavelyne-project` because nothing else needs it yet.
-///
-/// ⚠ Binary search over ticks, so a ten-minute song costs about twenty
-/// `seconds_at` calls per block rather than a walk.
-fn subticks_at_seconds(project: &Project, seconds: f64) -> u64 {
-    if seconds <= 0.0 {
-        return 0;
-    }
-    let mut low = 0_u64;
-    let mut high = project.content_end_tick().max(1);
-    while low < high {
-        let mid = low + (high - low) / 2;
-        if project.seconds_at(mid) < seconds {
-            low = mid + 1;
-        } else {
-            high = mid;
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wavelyne_audio::transport::{TempoMap, TempoPoint};
+
+    /// ⛔⛔ **Review item 9 — TEN MINUTES AT EVERY RATE THE PRODUCT OFFERS**, and
+    /// one second past it is refused in minutes and seconds.
+    #[test]
+    fn the_cap_is_ten_minutes_at_every_offered_rate() {
+        for rate in wavelyne_audio::device::PREFERRED_RATES {
+            let cap = max_song_frames(rate);
+            assert_eq!(cap, rate as usize * 600, "at {rate} Hz");
+            assert!(check_length(cap, rate).is_ok(), "ten minutes at {rate} Hz");
+            match check_length(cap + usize::try_from(rate).unwrap_or(0), rate) {
+                Err(BounceError::TooLong {
+                    minutes: 10,
+                    seconds: 1,
+                    limit: 10,
+                }) => {}
+                other => panic!("ten minutes and a second at {rate} Hz: {other:?}"),
+            }
         }
     }
-    low.saturating_mul(SUBTICKS_PER_TICK)
+
+    /// ⛔ **The memory refusal names the minutes and the rate** — the owner's
+    /// words, 2026-09-25.
+    #[test]
+    fn a_memory_refusal_names_the_minutes_and_the_rate() {
+        let said = no_memory(580 * 192_000, 192_000, 1).to_string();
+        assert!(said.contains("9 min 40 s"), "{said}");
+        assert!(said.contains("192 kHz"), "{said}");
+        let said = no_memory(90 * 44_100, 44_100, 2).to_string();
+        assert!(said.contains("1 min 30 s"), "{said}");
+        assert!(said.contains("44.1 kHz"), "{said}");
+    }
+
+    /// ⚠ The one platform whose figure is a file.
+    #[test]
+    fn mem_available_is_read_out_of_meminfo() {
+        let meminfo = "MemTotal:       16318340 kB\nMemFree:         1234567 kB\nMemAvailable:    8000000 kB\nBuffers:          123 kB\n";
+        assert_eq!(mem_available(meminfo), Some(8_000_000 * 1_024));
+        assert_eq!(
+            mem_available("MemTotal: 1 kB\n"),
+            None,
+            "no MemAvailable line"
+        );
+        assert_eq!(mem_available("MemAvailable: lots\n"), None);
+    }
+
+    /// ⛔ **More than any machine has is refused up front** — a petabyte, which
+    /// no allocator grants — and what every machine has is not.
+    #[test]
+    fn what_no_machine_has_is_refused_and_what_every_machine_has_is_not() {
+        assert!(
+            matches!(
+                can_hold(1_usize << 47, 48_000, 1),
+                Err(BounceError::NoMemory { .. })
+            ),
+            "a petabyte render was not refused"
+        );
+        assert!(
+            can_hold(48_000, 48_000, 3).is_ok(),
+            "one second was refused"
+        );
+    }
+
+    /// A rolling transport at 48 kHz with `points` for a tempo map.
+    fn rolling(points: &[TempoPoint]) -> Transport {
+        let mut map = TempoMap::new(120.0);
+        for point in points {
+            map.set(*point);
+        }
+        let mut transport = Transport::new(48_000);
+        transport.set_tempo(map);
+        transport.play();
+        transport
+    }
+
+    /// ⛔⛔ **Review item 13 — A BLOCK ENDS AT THE NEXT TEMPO MARK.**
+    #[test]
+    fn a_block_ends_at_the_next_tempo_mark() {
+        let mark = 100;
+        let mut transport = rolling(&[TempoPoint {
+            tick: mark,
+            bpm: 60.0,
+            curve: TempoCurve::Instant,
+        }]);
+        let mut blocks = 0;
+        while transport.tick() < mark {
+            let frames = tempo_block(&transport, 48_000, BLOCK_FRAMES);
+            let before = transport.tick();
+            let _ = transport.advance(frames);
+            if transport.tick() >= mark {
+                // ⛔ The block that reached the mark stopped AT it: within one
+                // frame's worth of ticks, not a block's.
+                let rate = transport.tempo().subticks_per_sample(before, 48_000);
+                let over = transport
+                    .position()
+                    .saturating_sub(mark * SUBTICKS_PER_TICK);
+                #[allow(clippy::cast_precision_loss)]
+                let frames_over = over as f64 / rate;
+                assert!(
+                    frames_over < 1.0,
+                    "the block ran {frames_over} frames past the mark"
+                );
+            }
+            blocks += 1;
+            assert!(blocks < 1_000, "the render never reached the mark");
+        }
+        // ⚠ And past the last mark, full blocks again.
+        assert_eq!(tempo_block(&transport, 48_000, BLOCK_FRAMES), BLOCK_FRAMES);
+    }
+
+    /// ⛔ **Review item 13 — inside a ramp a block is short**, and outside one
+    /// it is not.
+    #[test]
+    fn a_block_inside_a_ramp_is_short() {
+        let ramp = rolling(&[
+            TempoPoint {
+                tick: 0,
+                bpm: 120.0,
+                curve: TempoCurve::Linear,
+            },
+            TempoPoint {
+                tick: 100_000,
+                bpm: 60.0,
+                curve: TempoCurve::Instant,
+            },
+        ]);
+        assert_eq!(tempo_block(&ramp, 48_000, BLOCK_FRAMES), RAMP_BLOCK_FRAMES);
+        let flat = rolling(&[]);
+        assert_eq!(tempo_block(&flat, 48_000, BLOCK_FRAMES), BLOCK_FRAMES);
+    }
 }

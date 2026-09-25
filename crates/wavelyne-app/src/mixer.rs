@@ -83,15 +83,6 @@ impl Projection {
         self.channels.get(&track).copied()
     }
 
-    /// The track a channel draws, if it draws one. ⚠ `None` for the master.
-    #[must_use]
-    pub fn track_of(&self, channel: ChannelId) -> Option<TrackId> {
-        self.channels
-            .iter()
-            .find(|(_, id)| **id == channel)
-            .map(|(track, _)| *track)
-    }
-
     /// ⛔ **Makes the engine's mixer say what the project says.**
     ///
     /// Called after every committed operation, after an undo, and after a
@@ -235,11 +226,21 @@ impl Projection {
     ///
     /// `from` and `to` are subticks, and `to` should be far enough ahead to
     /// cover until the next call.
-    pub fn automate(&self, project: &Project, mixer: &mut Mixer, from: u64, to: u64) {
+    ///
+    /// ⛔⛔ **Answers whether any strip's curve CHANGED** — ST1 / SP24. ▶ The
+    /// playback worker rebuilt and republished the whole plan after every call,
+    /// fifty times a second while the transport rolled, whether or not a single
+    /// track had a lane — and every rebuild reset every device in the session.
+    /// ⚠ "Changed" is judged by [`wavelyne_audio::automation::Curve::sounds_like`]:
+    /// a flat lane re-anchored at a new playhead renders the same plan.
+    /// ⚠ Not `#[must_use]`: a caller that only wants the curves filled may
+    /// ignore it, and two tests do.
+    pub fn automate(&self, project: &Project, mixer: &mut Mixer, from: u64, to: u64) -> bool {
         use wavelyne_audio::automation::{Curve, MAX_BREAKPOINTS};
         use wavelyne_audio::transport::SUBTICKS_PER_TICK;
         use wavelyne_project::automation::{value_at_with, AutomationTarget};
 
+        let mut changed = false;
         for track in project.tracks() {
             let Some(channel) = self.channels.get(&track.id).copied() else {
                 continue;
@@ -262,6 +263,7 @@ impl Projection {
             let Some(lane) = lane else {
                 // ⚠ Cleared, not left: a lane a producer deleted must stop
                 // moving the fader on the very next pass.
+                changed |= strip.automation.is_some();
                 strip.automation = None;
                 continue;
             };
@@ -330,8 +332,14 @@ impl Projection {
                 }
                 fresh
             };
+            // ⛔ ST1: only a curve that would render differently asks for a plan.
+            changed |= !strip
+                .automation
+                .as_ref()
+                .is_some_and(|held| held.sounds_like(&curve));
             strip.automation = Some(curve);
         }
+        changed
     }
 
     /// ⛔ **The rack, as the front end draws it.**
@@ -510,6 +518,9 @@ fn write_strip(strip: &mut Channel, track: &wavelyne_project::Track, kind: Chann
             DeviceKind::Stock { type_id } => StockSlot {
                 type_id: type_id.clone(),
                 params: device.params.clone(),
+                // ⛔ ST1: the device's own id, so the engine carries the running
+                // device (its tail, its voices) across a plan rebuild.
+                key: Some(device.id.to_bytes()),
             }
             .into(),
             // ⚠ **Keyed by the DEVICE's id, not the plugin's.** The same reverb
@@ -598,7 +609,11 @@ const fn channel_kind(kind: TrackKind) -> ChannelKind {
 
 /// What the front end switches on. ⚠ Named rather than numbered — a UI
 /// switching on `2` is a UI whose meaning lives in two files.
-const fn kind_name(kind: TrackKind) -> &'static str {
+///
+/// ⚠ **The one copy of the four words.** `arrangement::view` and the pattern
+/// rack put the same words on the wire, so a strip, a timeline and a rack never
+/// disagree about what a track is.
+pub(crate) const fn kind_name(kind: TrackKind) -> &'static str {
     match kind {
         TrackKind::Audio => "audio",
         TrackKind::Midi => "midi",
@@ -750,7 +765,15 @@ pub fn arrangement_index(
             continue;
         };
 
-        let clips = project.clips_on(track.id);
+        // ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Guard`, `Yield`
+        // and `Rein` read this index, and a muted clip is silent: a gate opened
+        // for it reacts to music nobody hears. ⚠ Its notes go too, through
+        // `clipwindow::placed_notes` below.
+        let clips: Vec<&wavelyne_project::clip::Clip> = project
+            .clips_on(track.id)
+            .into_iter()
+            .filter(|clip| !clip.muted)
+            .collect();
         let mut starts: Vec<u64> = clips.iter().map(|clip| clip.start_tick).collect();
 
         // ⛔ **Note-ONs, in absolute project ticks.** A note lives in a
@@ -767,23 +790,14 @@ pub fn arrangement_index(
         let mut edges: Vec<(u64, u8, bool)> = Vec::new();
         let mut strikes: Vec<(u64, u8)> = Vec::new();
         for clip in &clips {
-            let Some(source) = clip
-                .content
-                .midi_source()
-                .and_then(|id| project.midi_source(id))
-            else {
-                continue;
-            };
-            for note in source.notes.values() {
-                // ⚠ The clip's own offset: a clip trimmed from the left starts
-                // part-way into its pattern.
-                let Some(into) = note.start_tick.checked_sub(clip.content_offset_ticks) else {
-                    continue;
-                };
-                if into >= clip.length_ticks {
-                    continue;
-                }
-                let at = clip.start_tick.saturating_add(into);
+            // ⛔⛔ **SP2 / IA10 — THROUGH THE ONE PLACEMENT RULE.** This loop
+            // wrote its own, and it left out the transposition: `Yield` was told
+            // a clip moved up a fifth was still sounding the pattern's pitch, and
+            // ducked against notes nobody played. `clipwindow::placed_notes`
+            // applies the trim, the clip's end, the transposition and the mute
+            // exactly as the playback worker does.
+            for placed in crate::clipwindow::placed_notes(project, clip) {
+                let (at, note) = (placed.on_tick, placed.note);
                 note_ons.push(at);
                 // ⛔ **The velocity beside the tick**, for `Rein`. ⚠ Kept in
                 // step with `note_ons` below, where the pair is sorted and
@@ -791,18 +805,11 @@ pub fn arrangement_index(
                 // give every note somebody else's velocity, which is the kind
                 // of wrong that still sounds like music.
                 strikes.push((at, note.velocity));
-                // ⚠ **Clipped to the clip**, not to the note: a note running
-                // past the end of a trimmed clip stops when the clip does,
-                // which is what a producer hears.
-                let end = into
-                    .saturating_add(note.length_ticks)
-                    .min(clip.length_ticks);
-                let until = clip
-                    .start_tick
-                    .saturating_add(end)
-                    .max(at.saturating_add(1));
-                edges.push((at, note.pitch, true));
-                edges.push((until, note.pitch, false));
+                // ⚠ **Clipped to the clip**, not to the note — `off_tick` is:
+                // a note running past the end of a trimmed clip stops when the
+                // clip does, which is what a producer hears.
+                edges.push((at, placed.pitch, true));
+                edges.push((placed.off_tick, placed.pitch, false));
             }
             if note_ons.len() > MAX_POSITIONS {
                 break;
@@ -1637,5 +1644,82 @@ mod tests {
         }
         // ⛔ The presence half: an index with no tracks would pass the loop.
         assert!(walked >= 2, "only {walked} tracks were walked");
+    }
+
+    /// A MIDI track with one clip of `notes` (start, length, pitch) at tick 0
+    /// for two bars, and the index built over it.
+    fn indexed(
+        notes: &[(u64, u64, u8)],
+        change: impl FnOnce(&mut Project, wavelyne_project::ClipId),
+    ) -> wavelyne_audio::arrangement::TrackAhead {
+        let (mut project, ids) = project_with(&[(TrackKind::Midi, "Keys")]);
+        let mut source = wavelyne_project::source::MidiSource::empty("Riff", 7_680);
+        for (at, long, pitch) in notes {
+            let note = ops::note(AuthorId::nil(), *at, *long, *pitch, 100);
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 10)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(ids[0], source_id, 0, 7_680, "Riff"), 11)
+            .expect("commits")
+            .expect("applies");
+        let clip = project.clips_on(ids[0])[0].id;
+        change(&mut project, clip);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let index = arrangement_index(&project, &projection, &mixer);
+        let at = projection
+            .channel_of(ids[0])
+            .and_then(|channel| mixer.index_of(channel))
+            .expect("the track has a channel");
+        index.tracks[at].clone()
+    }
+
+    /// ⛔⛔ **IA10 — THE LOOKAHEAD HEARS THE TRANSPOSED PITCH.** `Yield` asks what
+    /// a track is sounding; the index answered with the pattern's pitch, not the
+    /// placement's, so a clip moved up a fifth ducked against notes it no longer
+    /// played.
+    #[test]
+    fn the_lookahead_hears_a_transposed_clip_at_its_placed_pitch() {
+        let ahead = indexed(&[(0, 960, 60)], |project, clip| {
+            project
+                .commit(ops::transpose_clip(clip, 7), 12)
+                .expect("commits")
+                .expect("applies");
+        });
+        let Some((_, sounding)) = ahead.occupancy.first() else {
+            panic!("nothing is sounding at all");
+        };
+        assert!(
+            sounding.contains(67) && !sounding.contains(60),
+            "⛔ the lookahead reports the pattern's pitch, not the placement's"
+        );
+    }
+
+    /// ⛔⛔ **IA10 — A MUTED CLIP IS NOT AHEAD OF ANYTHING.** `Guard`, `Yield`
+    /// and `Rein` read the index; a muted clip is silent, and a device that
+    /// opened a gate for it would be reacting to music nobody hears.
+    #[test]
+    fn the_lookahead_does_not_see_a_muted_clip() {
+        let ahead = indexed(&[(0, 960, 60), (1_920, 960, 62)], |project, clip| {
+            project
+                .commit(ops::set_clip_muted(clip, true), 12)
+                .expect("commits")
+                .expect("applies");
+        });
+        assert!(
+            ahead.note_ons.is_empty(),
+            "⛔ the lookahead reports the notes of a muted clip: {:?}",
+            ahead.note_ons
+        );
+        assert!(
+            ahead.clip_starts.is_empty(),
+            "⛔ the lookahead reports a muted clip starting"
+        );
     }
 }

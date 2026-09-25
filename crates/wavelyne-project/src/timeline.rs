@@ -252,14 +252,28 @@ fn clamp_bpm(bpm: f64) -> f64 {
 /// matters. A third copy is what the header of `scripts/lib/files.mjs` is about.
 #[must_use]
 pub fn signature_at(tick: u64, map: &[TimeSigMark]) -> TimeSigMark {
-    let mut found = map.first().copied();
-    for mark in map {
-        if mark.tick > tick {
-            break;
-        }
-        found = Some(*mark);
-    }
-    found.unwrap_or(FOUR_FOUR)
+    // ⛔⛔ **THE MARK THAT STARTED LAST, WHATEVER ORDER THE LIST IS IN — AND
+    // BEFORE EVERY MARK, THE EARLIEST MARK'S METRE** — P8, RC review of
+    // 2026-09-24.
+    //
+    // ▶ The early `break` read the list as though it were sorted, so a map out
+    // of order — a file read before it was repaired, a page's own copy —
+    // answered the wrong metre from its first inversion on. ⚠ And *before the
+    // first mark* is this function's answer to define, because the transport
+    // seeds tick 0 with the opening mark (`wavelyne_app::timing`) and
+    // `src/lib/bars.ts` answers the first mark too: the earliest mark's metre is
+    // in force before it. `Session::ticks_per_bar` answered 4/4 there, so a
+    // battle's windows were sized in a metre the ruler was not drawing; the
+    // application is to ask this rather than keep its own.
+    //
+    // ⚠ Of two marks on one tick the LATER in the list wins — the rule
+    // `ops::set_time_sig_map` keeps (`max_by_key` answers the last maximum).
+    map.iter()
+        .filter(|mark| mark.tick <= tick)
+        .max_by_key(|mark| mark.tick)
+        .or_else(|| map.iter().max_by_key(|mark| std::cmp::Reverse(mark.tick)))
+        .copied()
+        .unwrap_or(FOUR_FOUR)
 }
 
 /// ⛔⛔ **HOW MANY TICKS ONE BAR OF A SIGNATURE LASTS.**
@@ -465,5 +479,49 @@ mod tests {
         assert_eq!(signature_at(999, &map).numerator, 4);
         assert_eq!(signature_at(1_000, &map).numerator, 3);
         assert_eq!(signature_at(5_000, &map).numerator, 3);
+    }
+
+    /// ⛔⛔ **BEFORE THE FIRST MARK, THE FIRST MARK'S METRE** — P8.
+    ///
+    /// ▶ Three places answered *"what metre is in force at tick 0"* for a map
+    /// whose first mark is later, and they did not agree: this function and
+    /// `src/lib/bars.ts` answer the first mark; the transport seeds tick 0 with
+    /// the opening mark (`wavelyne_app::timing::signatures_of`), which is the
+    /// same answer; and `Session::ticks_per_bar` answered **4/4** — so a battle's
+    /// windows were sized in a metre the ruler was not drawing. ⛔ This is the
+    /// answer, and the app is to ask it rather than keep its own.
+    #[test]
+    fn before_the_first_mark_the_first_marks_metre_is_in_force() {
+        let map = [TimeSigMark {
+            tick: 3_840,
+            numerator: 7,
+            denominator: 8,
+        }];
+        assert_eq!(signature_at(0, &map).numerator, 7);
+        assert_eq!(ticks_per_bar(signature_at(0, &map), PPQ), 3_360);
+    }
+
+    /// ⚠ **A map out of order still answers the mark that STARTED last.**
+    ///
+    /// ▶ The model refuses an unsorted map now (IPA5), but this is also read
+    /// from a file before it is repaired, and from a page's own copy. The early
+    /// `break` read an unsorted map as though it were sorted and answered the
+    /// wrong metre.
+    #[test]
+    fn a_map_out_of_order_still_answers_the_mark_in_force() {
+        let map = [
+            TimeSigMark {
+                tick: 1_000,
+                numerator: 3,
+                denominator: 4,
+            },
+            TimeSigMark {
+                tick: 0,
+                numerator: 4,
+                denominator: 4,
+            },
+        ];
+        assert_eq!(signature_at(2_000, &map).numerator, 3);
+        assert_eq!(signature_at(500, &map).numerator, 4);
     }
 }

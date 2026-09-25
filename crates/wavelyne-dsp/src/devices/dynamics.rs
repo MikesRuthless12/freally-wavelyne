@@ -29,7 +29,7 @@
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{AutoRelease, Detection, Follower};
-use crate::filter::{Band, Svf};
+use crate::filter::{Band, OnePole, Svf};
 use crate::level;
 use crate::oversample::Oversampler;
 
@@ -57,49 +57,79 @@ pub fn gain_reduction_db(level_db: f64, threshold_db: f64, ratio: f64, knee_db: 
 }
 
 /// The sidechain a dynamics device listens through.
+///
+/// ⛔⛔ **CRD9 — THE FILTERS RUN ON EACH CHANNEL'S SIGNAL, AND ONLY THEN IS
+/// ANYTHING RECTIFIED.**
+///
+/// ▶ It used to be handed `max(|L|, |R|)` and filter THAT. A rectified sine is
+/// a DC level of 0.637 of its peak with a ripple on top, and a high-pass — even
+/// at 20 Hz — takes the DC away, so what reached the detector was the ripple:
+/// every threshold in `Vise`, `Weld`, `Parry` and `Peen` sat several decibels
+/// away from where the panel said (−5.7 dB of reduction measured as −1.9), and
+/// `Parry`'s Listen played the rectified ripple — an octave up — instead of
+/// the band. The filters are therefore per channel (state is per channel;
+/// the DETECTOR stays linked — see the module note) and the link is taken
+/// after them, which is where a stereo compressor's link is.
 #[derive(Clone, Copy, Debug, Default)]
-struct Sidechain {
-    /// The high-pass, so a kick does not duck the whole mix.
-    high_pass: Svf,
-    /// The low-pass, for a gate that should not open on cymbals.
-    low_pass: Svf,
+pub(super) struct Sidechain {
+    /// The high-pass, so a kick does not duck the whole mix — per channel.
+    high_pass: [Svf; CHANNELS],
+    /// The low-pass, for a gate that should not open on cymbals — per
+    /// channel.
+    low_pass: [Svf; CHANNELS],
     /// Whether the low-pass is doing anything.
     low_pass_active: bool,
 }
 
 impl Sidechain {
     /// Point the filters somewhere.
-    fn set(&mut self, high_hz: f64, low_hz: Option<f64>, sample_rate: f64) {
-        self.high_pass.set(
-            Band::high_pass(high_hz, core::f64::consts::FRAC_1_SQRT_2),
-            sample_rate,
-        );
+    pub(super) fn set(&mut self, high_hz: f64, low_hz: Option<f64>, sample_rate: f64) {
+        let high =
+            Band::high_pass(high_hz, core::f64::consts::FRAC_1_SQRT_2).coefficients(sample_rate);
+        for filter in &mut self.high_pass {
+            filter.set_coefficients(high);
+        }
         // ⚠ A low-pass at the top of the range is bypassed rather than run: at
         // 20 kHz it is a fraction of a decibel of tilt, and a detector is the
         // one place a fraction of a decibel changes when a gate opens.
         self.low_pass_active = low_hz.is_some_and(|hz| hz < sample_rate * 0.45);
         if let Some(hz) = low_hz {
-            self.low_pass.set(
-                Band::low_pass(hz, core::f64::consts::FRAC_1_SQRT_2),
-                sample_rate,
-            );
+            let low =
+                Band::low_pass(hz, core::f64::consts::FRAC_1_SQRT_2).coefficients(sample_rate);
+            for filter in &mut self.low_pass {
+                filter.set_coefficients(low);
+            }
         }
     }
 
-    /// Empty both.
-    fn reset(&mut self) {
-        self.high_pass.reset();
-        self.low_pass.reset();
+    /// Empty every filter.
+    pub(super) fn reset(&mut self) {
+        for filter in self.high_pass.iter_mut().chain(self.low_pass.iter_mut()) {
+            filter.reset();
+        }
     }
 
-    /// One sample of what the detector hears.
-    fn process(&mut self, input: f64) -> f64 {
-        let high = self.high_pass.process(input);
-        if self.low_pass_active {
-            self.low_pass.process(high)
-        } else {
-            high
+    /// ⛔ **The band each channel's detector hears — signed, not rectified.**
+    /// `Parry`'s Listen plays exactly this.
+    pub(super) fn filter(&mut self, inputs: [f64; CHANNELS]) -> [f64; CHANNELS] {
+        let mut out = [0.0_f64; CHANNELS];
+        for (channel, input) in inputs.into_iter().enumerate() {
+            let high = self.high_pass[channel].process(input);
+            out[channel] = if self.low_pass_active {
+                self.low_pass[channel].process(high)
+            } else {
+                high
+            };
         }
+        out
+    }
+
+    /// ⛔ **One sample of what the linked detector hears**: each channel
+    /// filtered, THEN rectified, and the louder of the two — see the type's
+    /// note.
+    pub(super) fn sense(&mut self, inputs: [f64; CHANNELS]) -> f64 {
+        let [left, right] = self.filter(inputs);
+        left.abs().max(right.abs())
     }
 }
 
@@ -115,16 +145,21 @@ pub(crate) struct Vise {
     opto: AutoRelease,
     /// ⛔ The main path, delayed by the look-ahead — **per channel**, because
     /// a delay line is memory rather than measurement.
+    ///
+    /// ⚠ **It is the dry path too.** The dry has to be delayed by exactly the
+    /// look-ahead to line up, which is exactly this line's output — there used
+    /// to be a second line per channel, prepared, set and fed identically, that
+    /// answered the same sample.
     delay: [DryPath; CHANNELS],
-    /// The dry path, delayed to match — per channel for the same reason.
-    dry: [DryPath; CHANNELS],
     /// Makeup, smoothed.
     makeup: Smoothed,
     /// The last gain reduction applied, in decibels — what the panel's trace
     /// draws and what the gate reads.
     last_reduction_db: f64,
-    /// The feedback topology's previous output level, in decibels.
-    feedback_db: f64,
+    /// ⛔ **The feedback topology's previous OUTPUT, per channel and signed** —
+    /// so feed-back goes through the same per-channel sidechain filters as
+    /// feed-forward does (CRD9) rather than a level being high-passed.
+    last_out: [f64; CHANNELS],
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -177,10 +212,9 @@ impl Vise {
             follower: Follower::new(Detection::Hybrid, 0.01, 0.15, 48_000.0),
             opto: AutoRelease::new(0.06, 0.5, 48_000.0),
             delay: core::array::from_fn(|_| DryPath::default()),
-            dry: core::array::from_fn(|_| DryPath::default()),
-            makeup: Smoothed::new(1.0, 4.0),
+            makeup: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
-            feedback_db: level::SILENCE_DB,
+            last_out: [0.0; CHANNELS],
             sample_rate: 48_000.0,
         }
     }
@@ -198,14 +232,13 @@ impl StockDevice for Vise {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         let reserve = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2;
-        for channel in 0..CHANNELS {
-            self.delay[channel].prepare(reserve);
-            self.dry[channel].prepare(reserve);
+        for path in &mut self.delay {
+            path.prepare(reserve);
         }
         self.follower = Follower::new(Detection::Hybrid, 0.01, 0.15, sample_rate);
         self.opto = AutoRelease::new(0.06, 0.5, sample_rate);
-        self.makeup
-            .jump(level::from_db(self.params.get(vise::MAKEUP)));
+        self.makeup.prepare(sample_rate);
+        self.settle();
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -214,6 +247,11 @@ impl StockDevice for Vise {
 
     fn param(&self, index: usize) -> f64 {
         self.params.get(index)
+    }
+
+    fn settle(&mut self) {
+        self.makeup
+            .jump(level::from_db(self.params.get(vise::MAKEUP)));
     }
 
     fn latency_samples(&self) -> u32 {
@@ -228,12 +266,11 @@ impl StockDevice for Vise {
         self.sidechain.reset();
         self.follower.reset();
         self.opto.reset();
-        for channel in 0..CHANNELS {
-            self.delay[channel].reset();
-            self.dry[channel].reset();
+        for path in &mut self.delay {
+            path.reset();
         }
         self.last_reduction_db = 0.0;
-        self.feedback_db = level::SILENCE_DB;
+        self.last_out = [0.0; CHANNELS];
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -270,34 +307,30 @@ impl StockDevice for Vise {
         );
 
         let lookahead = ms_to_samples(self.params.get(vise::LOOKAHEAD), self.sample_rate);
-        for channel in 0..CHANNELS {
-            self.delay[channel].set_delay(lookahead);
-            self.dry[channel].set_delay(lookahead);
+        for path in &mut self.delay {
+            path.set_delay(lookahead);
         }
         self.sidechain
             .set(self.params.get(vise::SIDECHAIN_HPF), None, self.sample_rate);
         self.makeup
             .set(level::from_db(self.params.get(vise::MAKEUP)));
-        let makeup = self.makeup.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            // ⛔ Per SAMPLE — see `Smoothed` (CRD16).
+            let makeup = self.makeup.advance();
             let inputs = [left[index], right[index]];
-            // ⛔ **One detector, both channels** — see the module note. The
-            // louder side drives it, which is what stops a snare hard left
-            // pulling the whole mix left as it ducks.
-            let loudest = inputs[0].abs().max(inputs[1].abs());
             // ⛔ **Feed-back reads the OUTPUT.** That is what makes the four
             // cells behave differently at the same settings rather than
             // identically with different labels: in feed-back the reduction is
             // level-dependent on what already happened.
-            let detector_input = if feedback {
-                level::from_db(self.feedback_db)
-            } else {
-                loudest
-            };
-            let sensed = self.sidechain.process(detector_input);
+            let detector_input = if feedback { self.last_out } else { inputs };
+            // ⛔ **One detector, both channels** — see the module note. The
+            // louder side drives it, which is what stops a snare hard left
+            // pulling the whole mix left as it ducks — and it is the louder
+            // side AFTER each is filtered (CRD9; see `Sidechain`).
+            let sensed = self.sidechain.sense(detector_input);
             let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
             let mut reduction = gain_reduction_db(level_db, threshold, ratio, knee);
@@ -317,21 +350,22 @@ impl StockDevice for Vise {
 
             self.last_reduction_db = reduction;
             let gain = level::from_db(reduction);
-            let mut loudest_out = 0.0_f64;
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let input = inputs[channel];
-                let delayed = self.delay[channel].tick(input);
-                let wet = delayed * gain * makeup;
-                let dry = self.dry[channel].tick(input);
-                loudest_out = loudest_out.max(wet.abs());
+                // ⚠ The delayed input is the dry as well — see `Vise::delay`.
+                let dry = self.delay[channel].tick(inputs[channel]);
+                let wet = dry * gain * makeup;
+                self.last_out[channel] = wet;
                 lane[index] = mix.mul_add(wet - dry, dry);
             }
-            self.feedback_db = level::to_db(loudest_out.max(1e-12));
         }
     }
 }
 
 /// `Weld` — the bus glue compressor.
+///
+/// ⚠ **No dry path.** `Weld` has no look-ahead and declares no latency, so its
+/// dry is the input itself. It used to run the input through a `DryPath` that
+/// was never given a delay — an identity with a buffer.
 pub(crate) struct Weld {
     /// Its controls.
     params: Params,
@@ -341,8 +375,6 @@ pub(crate) struct Weld {
     follower: Follower,
     /// The program-dependent release.
     auto: AutoRelease,
-    /// The dry path — per channel, because it is memory.
-    dry: [DryPath; CHANNELS],
     /// Makeup, smoothed.
     makeup: Smoothed,
     /// The last reduction, for the trace.
@@ -386,8 +418,7 @@ impl Weld {
             sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Rms, 0.01, 0.3, 48_000.0),
             auto: AutoRelease::new(0.1, 1.2, 48_000.0),
-            dry: core::array::from_fn(|_| DryPath::default()),
-            makeup: Smoothed::new(1.0, 4.0),
+            makeup: Smoothed::glide(1.0),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
         }
@@ -405,11 +436,13 @@ impl StockDevice for Weld {
 
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        for path in &mut self.dry {
-            path.prepare(4);
-        }
         self.follower = Follower::new(Detection::Rms, 0.01, 0.3, sample_rate);
         self.auto = AutoRelease::new(0.1, 1.2, sample_rate);
+        self.makeup.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.makeup
             .jump(level::from_db(self.params.get(weld::MAKEUP)));
     }
@@ -430,9 +463,6 @@ impl StockDevice for Weld {
         self.sidechain.reset();
         self.follower.reset();
         self.auto.reset();
-        for path in &mut self.dry {
-            path.reset();
-        }
         self.last_reduction_db = 0.0;
     }
 
@@ -458,16 +488,16 @@ impl StockDevice for Weld {
             .set(self.params.get(weld::SIDECHAIN_HPF), None, self.sample_rate);
         self.makeup
             .set(level::from_db(self.params.get(weld::MAKEUP)));
-        let makeup = self.makeup.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            let makeup = self.makeup.advance();
             let inputs = [left[index], right[index]];
             // ⛔ One detector, both channels — see the module note. A bus
-            // compressor is the device this matters most for.
-            let loudest = inputs[0].abs().max(inputs[1].abs());
-            let sensed = self.sidechain.process(loudest);
+            // compressor is the device this matters most for. ⛔ Filtered
+            // per channel before it is rectified (CRD9; see `Sidechain`).
+            let sensed = self.sidechain.sense(inputs);
             let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
             let mut reduction = gain_reduction_db(level_db, threshold, ratio, knee);
@@ -484,9 +514,8 @@ impl StockDevice for Weld {
             let gain = level::from_db(reduction);
 
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let input = inputs[channel];
-                let wet = input * gain * makeup;
-                let dry = self.dry[channel].tick(input);
+                let dry = inputs[channel];
+                let wet = dry * gain * makeup;
                 lane[index] = mix.mul_add(wet - dry, dry);
             }
         }
@@ -501,10 +530,9 @@ pub(crate) struct Parry {
     sidechain: Sidechain,
     /// What it measures.
     follower: Follower,
-    /// The main path, delayed by the look-ahead — per channel.
+    /// The main path, delayed by the look-ahead — per channel. ⚠ And the dry
+    /// path, for the reason `Vise::delay` gives.
     delay: [DryPath; CHANNELS],
-    /// The dry path, delayed to match — per channel.
-    dry: [DryPath; CHANNELS],
     /// Whether the gate is open.
     open: bool,
     /// How many samples of hold are left.
@@ -553,7 +581,6 @@ impl Parry {
             sidechain: Sidechain::default(),
             follower: Follower::new(Detection::Peak, 0.0005, 0.1, 48_000.0),
             delay: core::array::from_fn(|_| DryPath::default()),
-            dry: core::array::from_fn(|_| DryPath::default()),
             open: false,
             held: 0,
             gain_db: 0.0,
@@ -570,9 +597,8 @@ impl StockDevice for Parry {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         let reserve = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2;
-        for channel in 0..CHANNELS {
-            self.delay[channel].prepare(reserve);
-            self.dry[channel].prepare(reserve);
+        for path in &mut self.delay {
+            path.prepare(reserve);
         }
         self.follower = Follower::new(Detection::Peak, 0.0005, 0.1, sample_rate);
     }
@@ -596,9 +622,8 @@ impl StockDevice for Parry {
     fn reset(&mut self) {
         self.sidechain.reset();
         self.follower.reset();
-        for channel in 0..CHANNELS {
-            self.delay[channel].reset();
-            self.dry[channel].reset();
+        for path in &mut self.delay {
+            path.reset();
         }
         self.open = false;
         self.held = 0;
@@ -625,9 +650,8 @@ impl StockDevice for Parry {
             self.sample_rate,
         );
         let lookahead = ms_to_samples(self.params.get(parry::LOOKAHEAD), self.sample_rate);
-        for channel in 0..CHANNELS {
-            self.delay[channel].set_delay(lookahead);
-            self.dry[channel].set_delay(lookahead);
+        for path in &mut self.delay {
+            path.set_delay(lookahead);
         }
 
         // Per-sample coefficients for the gain's own attack and release.
@@ -650,8 +674,10 @@ impl StockDevice for Parry {
             // else**: two independent gates on a stereo pair open and close at
             // different moments, which is heard as the image flicking sideways
             // on every quiet passage.
-            let loudest = inputs[0].abs().max(inputs[1].abs());
-            let sensed = self.sidechain.process(loudest);
+            // ⛔ Each channel filtered, THEN rectified (CRD9; see
+            // `Sidechain`) — and the filtered pair is what Listen plays.
+            let band = self.sidechain.filter(inputs);
+            let sensed = band[0].abs().max(band[1].abs());
             let envelope = self.follower.process(sensed);
             let level_db = level::to_db(envelope);
 
@@ -688,28 +714,188 @@ impl StockDevice for Parry {
 
             let gain = level::from_db(self.gain_db);
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let input = inputs[channel];
-                let delayed = self.delay[channel].tick(input);
-                let wet = if listen { sensed } else { delayed * gain };
-                let dry = self.dry[channel].tick(input);
+                // ⚠ The delayed input is the dry as well — see `Parry::delay`.
+                let dry = self.delay[channel].tick(inputs[channel]);
+                // ⛔ **Listen is the BAND, per channel and signed** — it used
+                // to be the rectified detector level, a 1 kHz tone heard as a
+                // 2 kHz buzz (CRD9).
+                let wet = if listen { band[channel] } else { dry * gain };
                 lane[index] = mix.mul_add(wet - dry, dry);
             }
         }
     }
 }
 
+/// ⛔ **The smallest of the last `window` values**, per sample, in constant
+/// amortised time and without allocating after [`Self::prepare`].
+///
+/// ▶ A monotonic queue: every value that can never be the minimum again — one
+/// with a smaller value arriving after it — is dropped as it is overtaken, so
+/// the front is always the answer. `Ceiling`'s look-ahead hold.
+#[derive(Clone, Debug, Default)]
+struct WindowMin {
+    /// The queue's values, a ring.
+    values: Vec<f64>,
+    /// When each arrived, by [`Self::clock`].
+    stamps: Vec<u64>,
+    /// The front of the queue — increasing, masked into the ring.
+    head: usize,
+    /// One past the back.
+    tail: usize,
+    /// The ring's length less one.
+    mask: usize,
+    /// How many values have been pushed.
+    clock: u64,
+}
+
+impl WindowMin {
+    /// Room for a window of up to `capacity`.
+    fn prepare(&mut self, capacity: usize) {
+        let size = (capacity + 2).next_power_of_two();
+        self.values = vec![1.0; size];
+        self.stamps = vec![0; size];
+        self.mask = size - 1;
+        self.reset();
+    }
+
+    /// Empty it.
+    fn reset(&mut self) {
+        self.head = 0;
+        self.tail = 0;
+        self.clock = 0;
+    }
+
+    /// Push `value` and answer the smallest of the last `window` pushed.
+    fn push(&mut self, value: f64, window: usize) -> f64 {
+        if self.values.is_empty() {
+            return value;
+        }
+        while self.tail > self.head && self.values[(self.tail - 1) & self.mask] >= value {
+            self.tail -= 1;
+        }
+        self.values[self.tail & self.mask] = value;
+        self.stamps[self.tail & self.mask] = self.clock;
+        self.tail += 1;
+        // ⚠ The queue holds at most `window` entries, and the ring one more.
+        let window = window.clamp(1, self.mask) as u64;
+        while self.clock - self.stamps[self.head & self.mask] >= window {
+            self.head += 1;
+        }
+        self.clock += 1;
+        self.values[self.head & self.mask]
+    }
+}
+
+/// ⛔ **The mean of the last `window` values**, per sample — `Ceiling`'s
+/// attack ramp. Values before the first push count as one: unity gain.
+#[derive(Clone, Debug, Default)]
+struct WindowMean {
+    /// The last values, a ring.
+    values: Vec<f64>,
+    /// Where the next is written.
+    cursor: usize,
+    /// The ring's length less one.
+    mask: usize,
+    /// The window it averages over.
+    window: usize,
+    /// The running sum of the window.
+    sum: f64,
+}
+
+impl WindowMean {
+    /// Room for a window of up to `capacity`.
+    fn prepare(&mut self, capacity: usize) {
+        let size = (capacity + 1).next_power_of_two();
+        self.values = vec![1.0; size];
+        self.mask = size - 1;
+        self.window = 1;
+        self.reset();
+    }
+
+    /// Back to unity.
+    fn reset(&mut self) {
+        self.values.fill(1.0);
+        self.cursor = 0;
+        #[allow(clippy::cast_precision_loss)]
+        let sum = self.window as f64;
+        self.sum = sum;
+    }
+
+    /// The sum of the last `window` values, from scratch.
+    fn resum(&self, window: usize) -> f64 {
+        (1..=window)
+            .map(|back| self.values[(self.cursor + self.values.len() - back) & self.mask])
+            .sum()
+    }
+
+    /// Push `value` and answer the mean of the last `window` pushed.
+    fn push(&mut self, value: f64, window: usize) -> f64 {
+        if self.values.is_empty() {
+            return value;
+        }
+        let window = window.clamp(1, self.values.len());
+        if window != self.window {
+            // ⚠ The look-ahead moved: re-sum once rather than carry a sum of
+            // the wrong length.
+            self.window = window;
+            self.sum = self.resum(window);
+        }
+        let leaving = self.values[(self.cursor + self.values.len() - window) & self.mask];
+        self.values[self.cursor] = value;
+        self.sum += value - leaving;
+        self.cursor = (self.cursor + 1) & self.mask;
+        if self.cursor == 0 {
+            // ⚠ Once a lap, from scratch — so rounding in the running sum
+            // cannot drift for the length of a session.
+            self.sum = self.resum(window);
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let mean = self.sum / window as f64;
+        mean.min(1.0)
+    }
+}
+
 /// `Ceiling` — the true-peak limiter.
+///
+/// ⛔⛔ **CRD10 — ONE GAIN A SAMPLE, FROM A LOOK-AHEAD HOLD, MEASURED PER
+/// CHANNEL, AT THE FACTOR THE PANEL CHOSE.**
+///
+/// ▶ It used to take ONE gain per block from the whole block's true peak, so a
+/// peak at the end of a 480-frame block ducked the block's first sample — ten
+/// milliseconds of pre-duck against a look-ahead of one and a half, and a
+/// different answer wherever the host's period put the boundary. One
+/// oversampler measured the left channel and then the right, each channel's
+/// history running into the other's. And the Oversample selector's branch was
+/// empty: every setting measured at 8×.
+///
+/// ⛔ **Now:** each channel has its own detector at each factor; every sample
+/// gets a required gain, the smallest over the look-ahead window is held, a
+/// mean over the same window ramps into it so it is fully down exactly when
+/// the peak leaves, and the release follows. ⚠ **The detector sees a sample
+/// [`Oversampler::kernel_latency_samples`] late**, so the audio is delayed by
+/// the look-ahead PLUS that — the look-ahead the panel shows is the look-ahead
+/// the limiter really has, and the declared latency says both.
 pub(crate) struct Ceiling {
     /// Its controls.
     params: Params,
-    /// For the true-peak estimate.
-    oversampler: Oversampler,
+    /// ⛔ The true-peak detectors — per channel, one per factor above 1×
+    /// ([`CEILING_FACTORS`]`[1..]`), all built at `prepare` so the selector
+    /// never allocates.
+    detectors: [Vec<Oversampler>; CHANNELS],
+    /// The selector position the detectors were last run at.
+    active_choice: usize,
     /// The look-ahead line — per channel, because it is memory.
     delay: [DryPath; CHANNELS],
-    /// The gain envelope's two smoothing stages.
+    /// The smallest required gain over the look-ahead.
+    hold: WindowMin,
+    /// The ramp into it.
+    ramp: WindowMean,
+    /// The gain envelope's two release stages.
     smoothing: [f64; 2],
-    /// The oversampled scratch, sized at prepare.
+    /// One block of one channel, gained, for the detector.
     scratch: Vec<f64>,
+    /// The loudest true peak of both channels, per frame of the block.
+    peaks: Vec<f64>,
     /// The last reduction, for the trace.
     last_reduction_db: f64,
     /// The rate it was prepared at.
@@ -744,13 +930,74 @@ impl Ceiling {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            oversampler: Oversampler::new(8, 512),
+            detectors: core::array::from_fn(|_| Vec::new()),
+            active_choice: 0,
             delay: core::array::from_fn(|_| DryPath::default()),
-            smoothing: [0.0; 2],
+            hold: WindowMin::default(),
+            ramp: WindowMean::default(),
+            smoothing: [1.0; 2],
             scratch: Vec::new(),
+            peaks: Vec::new(),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
             max_block: 512,
+        }
+    }
+
+    /// The selector's position, in range.
+    fn choice(&self) -> usize {
+        self.params
+            .index_at(ceiling::OVERSAMPLE)
+            .min(CEILING_FACTORS.len() - 1)
+    }
+
+    /// ⛔ How late the detector at `choice` sees a sample, in whole samples.
+    fn detection_delay(choice: usize) -> usize {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let delay = Oversampler::kernel_latency_at(CEILING_FACTORS[choice]).round() as usize;
+        delay
+    }
+
+    /// The look-ahead the panel shows, in samples.
+    fn lookahead(&self) -> usize {
+        ms_to_samples(self.params.get(ceiling::LOOKAHEAD), self.sample_rate)
+    }
+
+    /// ⛔ **Measure `frames` frames from `start`**: the louder channel's true
+    /// peak per frame, into `peaks`.
+    fn measure(&mut self, lanes: &[&mut [f64]; CHANNELS], start: usize, frames: usize, gain: f64) {
+        let choice = self.choice();
+        if choice != self.active_choice {
+            // ⚠ A detector that sat idle holds history from whenever it last
+            // ran, which would read as a peak that is not there.
+            for detectors in &mut self.detectors {
+                if let Some(detector) = detectors.get_mut(choice.wrapping_sub(1)) {
+                    detector.reset();
+                }
+            }
+            self.active_choice = choice;
+        }
+        let factor = CEILING_FACTORS[choice];
+        let peaks = &mut self.peaks[..frames];
+        peaks.fill(0.0);
+        for (channel, lane) in lanes.iter().enumerate() {
+            let scratch = &mut self.scratch[..frames];
+            for (slot, sample) in scratch.iter_mut().zip(&lane[start..start + frames]) {
+                *slot = sample * gain;
+            }
+            let Some(detector) = self.detectors[channel].get_mut(choice.wrapping_sub(1)) else {
+                // 1×: the samples are the measurement.
+                for (peak, sample) in peaks.iter_mut().zip(scratch.iter()) {
+                    *peak = peak.max(sample.abs());
+                }
+                continue;
+            };
+            let _ = detector.upsample(scratch, |over| {
+                for (peak, group) in peaks.iter_mut().zip(over.chunks_exact(factor)) {
+                    let loudest = group.iter().fold(0.0_f64, |most, s| most.max(s.abs()));
+                    *peak = peak.max(loudest);
+                }
+            });
         }
     }
 }
@@ -767,12 +1014,24 @@ impl StockDevice for Ceiling {
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
         self.max_block = max_block.max(1);
-        self.oversampler = Oversampler::new(8, self.max_block);
-        self.scratch = vec![0.0; self.max_block];
-        for path in &mut self.delay {
-            path.prepare(ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate) + 2);
+        // ⛔ Every factor's detector, per channel, built here — the selector
+        // chooses between them and never builds one on the audio thread.
+        for detectors in &mut self.detectors {
+            *detectors = CEILING_FACTORS[1..]
+                .iter()
+                .map(|factor| Oversampler::new(*factor, self.max_block))
+                .collect();
         }
-        self.smoothing = [1.0; 2];
+        self.scratch = vec![0.0; self.max_block];
+        self.peaks = vec![0.0; self.max_block];
+        let longest = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate);
+        let slowest = Self::detection_delay(CEILING_FACTORS.len() - 1);
+        for path in &mut self.delay {
+            path.prepare(longest + slowest + 2);
+        }
+        self.hold.prepare(longest + 1);
+        self.ramp.prepare(longest + 1);
+        self.reset();
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -784,78 +1043,49 @@ impl StockDevice for Ceiling {
     }
 
     fn latency_samples(&self) -> u32 {
-        // ⛔ **The look-ahead, exactly, and nothing else.** The oversampler is
-        // used for *measurement* rather than in the signal path — the audio
-        // never goes through it — so it contributes no latency, which is what
-        // keeps this number a number a producer can predict.
-        u32::try_from(ms_to_samples(
-            self.params.get(ceiling::LOOKAHEAD),
-            self.sample_rate,
-        ))
-        .unwrap_or(u32::MAX)
+        // ⛔ **The look-ahead, plus how late the detector sees a sample** —
+        // see the type's note (CRD10). The audio never goes through the
+        // oversampler, but it has to wait for it: a limiter that only waited
+        // the look-ahead would have a look-ahead shorter than the panel says,
+        // by 28 samples at 8×, and a short one lets the peak through.
+        u32::try_from(self.lookahead() + Self::detection_delay(self.choice())).unwrap_or(u32::MAX)
     }
 
     fn reset(&mut self) {
         for path in &mut self.delay {
             path.reset();
         }
-        self.oversampler.reset();
+        for detector in self.detectors.iter_mut().flatten() {
+            detector.reset();
+        }
+        self.hold.reset();
+        self.ramp.reset();
         self.smoothing = [1.0; 2];
         self.last_reduction_db = 0.0;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        let frames = block.frames().min(self.max_block);
-        if frames == 0 || self.scratch.len() < frames {
+        let frames = block.frames();
+        if frames == 0 || self.scratch.is_empty() {
             return;
         }
-        let ceiling_db = self.params.get(ceiling::CEILING);
-        let ceiling_linear = level::from_db(ceiling_db);
+        let ceiling_linear = level::from_db(self.params.get(ceiling::CEILING));
         let input_gain = level::from_db(self.params.get(ceiling::GAIN));
         let delta = self.params.on(ceiling::DELTA);
-        let lookahead = ms_to_samples(self.params.get(ceiling::LOOKAHEAD), self.sample_rate);
+        let lookahead = self.lookahead();
+        // ⛔ The audio waits for the look-ahead AND for the detector.
+        let delay = lookahead + Self::detection_delay(self.choice());
         for path in &mut self.delay {
-            path.set_delay(lookahead);
+            path.set_delay(delay);
         }
+        // ⚠ The window a gain is held over and ramped across: the peak a
+        // sample's gain has to answer for is at most `lookahead` ahead of it.
+        let window = lookahead + 1;
 
-        let factor = CEILING_FACTORS
-            .get(self.params.index_at(ceiling::OVERSAMPLE))
-            .copied()
-            .unwrap_or(4);
-        if self.oversampler.factor() != factor {
-            // ⚠ Rebuilding here would allocate on the audio thread. Instead the
-            // oversampler is built at its widest in `prepare` and a lower
-            // setting simply measures with fewer of its stages — which is why
-            // `Oversampler::new` is not called from `process`.
-        }
-
-        // ⛔ **The true peak, measured** — inter-sample peaks live between the
-        // samples, and a limiter that reads the sample values alone lets them
-        // through to whatever converter or codec meets them next.
-        //
-        // ⛔ **Over BOTH channels, into one gain.** A limiter that measured each
-        // side separately would move the image on every peak — the same reason
-        // every other device in this module links its detector. ⚠ The
-        // oversampler is run per channel because it has state, and the peaks
-        // are then taken together.
-        let mut true_peak = 0.0_f64;
-        for lane in block.lanes.iter() {
-            self.scratch[..frames].copy_from_slice(&lane[..frames]);
-            for sample in &mut self.scratch[..frames] {
-                *sample *= input_gain;
-            }
-            let _ = self.oversampler.run(&mut self.scratch[..frames], |over| {
-                for sample in over.iter() {
-                    true_peak = true_peak.max(sample.abs());
-                }
-            });
-        }
-
-        // ⚠ **Character is the smoothing, not a curve.** Transparent smooths
-        // most; Hold barely at all, which is what makes it grab and stay.
-        let character = self.params.index_at(ceiling::CHARACTER);
+        // ⚠ **Character is the release, not a curve.** Transparent smooths
+        // most; Hold barely lets go, which is what makes it grab and stay.
         let release_s = self.params.get(ceiling::RELEASE) / 1_000.0;
-        let release_scale = match character {
+        let release_scale = match self.params.index_at(ceiling::CHARACTER) {
             1 => 0.4, // Punch: lets go quickly.
             2 => 2.5, // Hold.
             _ => 1.0,
@@ -866,33 +1096,58 @@ impl StockDevice for Ceiling {
             (-1.0 / (release_s * release_scale * self.sample_rate)).exp()
         };
 
-        let target = if true_peak > ceiling_linear {
-            ceiling_linear / true_peak
-        } else {
-            1.0
-        };
+        // ⚠ In pieces no longer than the detectors were sized for, so a host
+        // that hands over a longer block still has every frame limited.
+        let mut start = 0;
+        while start < frames {
+            let length = (frames - start).min(self.max_block);
+            // ⛔ **The true peak, measured, per frame** — inter-sample peaks
+            // live between the samples, and a limiter that reads the sample
+            // values alone lets them through to whatever converter or codec
+            // meets them next. ⛔ **Both channels into one gain**: a limiter
+            // that measured each side separately would move the image on
+            // every peak.
+            self.measure(&block.lanes, start, length, input_gain);
 
-        let [left, right] = &mut block.lanes;
-        for index in 0..frames {
-            // Two cascaded one-poles: an attack that is instant on the way down
-            // and smoothed on the way back, which is what stops a limiter
-            // pumping on every transient.
-            for stage in &mut self.smoothing {
-                *stage = if target < *stage {
-                    target
+            let [left, right] = &mut block.lanes;
+            for (offset, peak) in self.peaks[..length].iter().enumerate() {
+                let index = start + offset;
+                let required = if *peak > ceiling_linear {
+                    ceiling_linear / *peak
                 } else {
-                    coefficient.mul_add(*stage - target, target)
+                    1.0
                 };
+                // ⛔ Held over the look-ahead, then ramped across it: the mean
+                // of `window` held values is at most the held value of every
+                // one of them, so the gain is fully down by the time the peak
+                // that asked for it leaves the delay — and not a sample before
+                // the look-ahead can see it.
+                let held = self.hold.push(required, window);
+                let ramped = self.ramp.push(held, window);
+                // Two cascaded one-poles on the way back up: instant down, a
+                // smoothed release, which is what stops a limiter pumping.
+                for stage in &mut self.smoothing {
+                    *stage = if ramped < *stage {
+                        ramped
+                    } else {
+                        coefficient.mul_add(*stage - ramped, ramped)
+                    };
+                }
+                let gain = self.smoothing[1];
+                for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                    let input = lane[index] * input_gain;
+                    let delayed = self.delay[channel].tick(input);
+                    // ⚠ The clamp is the sample-peak backstop, not the
+                    // limiter: with the gain above it very rarely moves.
+                    let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
+                    lane[index] = if delta { delayed - limited } else { limited };
+                }
             }
-            let gain = self.smoothing[1];
-            self.last_reduction_db = level::to_db(gain);
-            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                let input = lane[index] * input_gain;
-                let delayed = self.delay[channel].tick(input);
-                let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
-                lane[index] = if delta { delayed - limited } else { limited };
-            }
+            start += length;
         }
+        // ⚠ The trace reads the last gain of the block, so it is converted
+        // once here rather than a `log10` every sample.
+        self.last_reduction_db = level::to_db(self.smoothing[1]);
     }
 }
 
@@ -940,7 +1195,7 @@ impl Peen {
             fast: Follower::new(Detection::Peak, 0.003, 0.003, 48_000.0),
             slow: Follower::new(Detection::Peak, 0.12, 0.12, 48_000.0),
             sidechain: Sidechain::default(),
-            output: Smoothed::new(1.0, 4.0),
+            output: Smoothed::glide(1.0),
         }
     }
 }
@@ -954,6 +1209,11 @@ impl StockDevice for Peen {
         self.fast = Follower::new(Detection::Peak, 0.003, 0.003, sample_rate);
         self.slow = Follower::new(Detection::Peak, 0.12, 0.12, sample_rate);
         self.sidechain.set(20.0, None, sample_rate);
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.output
             .jump(level::from_db(self.params.get(peen::OUTPUT)));
     }
@@ -997,17 +1257,16 @@ impl StockDevice for Peen {
             .set(self.params.get(peen::SIDECHAIN_HPF), None, rate);
         self.output
             .set(level::from_db(self.params.get(peen::OUTPUT)));
-        let output = self.output.advance();
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for index in 0..frames {
+            let output = self.output.advance();
             let inputs = [left[index], right[index]];
             // ⛔ Linked, like every detector in this module: a transient shaper
             // that moved one side more than the other would smear the image on
-            // every hit.
-            let loudest = inputs[0].abs().max(inputs[1].abs());
-            let sensed = self.sidechain.process(loudest);
+            // every hit. ⛔ Filtered per channel, then rectified (CRD9).
+            let sensed = self.sidechain.sense(inputs);
             let fast = self.fast.process(sensed);
             let slow = self.slow.process(sensed);
 
@@ -1034,6 +1293,16 @@ impl StockDevice for Peen {
     }
 }
 
+/// ⛔ **How long `Quench` averages each band's power over**, in seconds.
+///
+/// ⚠ Five milliseconds: longer than a cycle of anything in the reference band
+/// down to 200 Hz, so a zero crossing is averaged away, and short against an
+/// /s/, which lasts a hundred.
+const QUENCH_POWER_S: f64 = 0.005;
+
+/// Below this total band power — −140 dB — there is nothing to de-ess.
+const QUENCH_SILENT_POWER: f64 = 1e-14;
+
 /// `Quench` — the de-esser.
 pub(crate) struct Quench {
     /// Its controls.
@@ -1042,6 +1311,11 @@ pub(crate) struct Quench {
     sibilant: Svf,
     /// The reference band's energy.
     reference: Svf,
+    /// ⛔ **The sibilant band's POWER, smoothed** — see `Quench::process`
+    /// (CRD5).
+    sibilant_power: OnePole,
+    /// ⛔ **And the reference band's.**
+    reference_power: OnePole,
     /// The follower over the sibilance measure.
     follower: Follower,
     /// The band being reduced, for split mode — **per channel**, because it is
@@ -1086,6 +1360,8 @@ impl Quench {
             params: Params::new(spec),
             sibilant: Svf::default(),
             reference: Svf::default(),
+            sibilant_power: OnePole::from_time(QUENCH_POWER_S, 48_000.0),
+            reference_power: OnePole::from_time(QUENCH_POWER_S, 48_000.0),
             follower: Follower::new(Detection::Rms, 0.001, 0.06, 48_000.0),
             band: [Svf::default(); CHANNELS],
             sample_rate: 48_000.0,
@@ -1103,6 +1379,8 @@ impl StockDevice for Quench {
     fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.follower = Follower::new(Detection::Rms, 0.001, 0.06, sample_rate);
+        self.sibilant_power = OnePole::from_time(QUENCH_POWER_S, sample_rate);
+        self.reference_power = OnePole::from_time(QUENCH_POWER_S, sample_rate);
         self.sibilant = Svf::new(Band::high_pass(5_000.0, 0.707), sample_rate);
         self.reference = Svf::new(Band::low_pass(5_000.0, 0.707), sample_rate);
         self.band = [Svf::new(Band::bell(7_000.0, 2.0, 0.0), sample_rate); CHANNELS];
@@ -1123,6 +1401,8 @@ impl StockDevice for Quench {
     fn reset(&mut self) {
         self.sibilant.reset();
         self.reference.reset();
+        self.sibilant_power.reset();
+        self.reference_power.reset();
         for band in &mut self.band {
             band.reset();
         }
@@ -1179,7 +1459,24 @@ impl StockDevice for Quench {
             self.last_sign = sign;
             self.density = density_pole.mul_add(self.density - crossed, crossed);
 
-            let ratio_db = level::to_db(high.abs().max(1e-9)) - level::to_db(low.abs().max(1e-9));
+            // ⛔⛔ **CRD5 — A RATIO OF SMOOTHED ENERGIES, NOT OF TWO SAMPLES.**
+            //
+            // ▶ It was `|high| / |low|` sample by sample, and a band crosses
+            // zero twice a cycle: at every crossing of the low band the ratio
+            // shot to +180 dB, the RMS follower caught the spike, and a vowel
+            // with nothing above 2 kHz was ducked by the full Range. Each
+            // band's power is averaged first, over a few milliseconds, and the
+            // measure is their quotient — which is what "the ratio of band
+            // energies" in the note below always meant.
+            let high_power = self.sibilant_power.process(high * high);
+            let low_power = self.reference_power.process(low * low);
+            let ratio_db = if high_power + low_power < QUENCH_SILENT_POWER {
+                // ⚠ Nothing in either band is nothing to de-ess, not a ratio
+                // of two zeros.
+                level::SILENCE_DB
+            } else {
+                level::power_to_db(high_power / low_power.max(QUENCH_SILENT_POWER))
+            };
             // The density term lifts the measure when the waveform is crossing
             // often, which is what /s/ does and what a tonal cymbal does not.
             let weighted = shape_sense.mul_add(self.density * 20.0, ratio_db);
@@ -1189,10 +1486,18 @@ impl StockDevice for Quench {
             let over = (measured_db - threshold).max(0.0);
             let reduction = -(over.min(range));
             let gain = level::from_db(reduction);
+            // ⛔ **The split band's design, once a frame for both channels.** It
+            // moves with the reduction, which is per frame and shared — solving
+            // it per channel was the same `tan` and `powf` twice.
+            if split {
+                let design = Band::bell(frequency, q, reduction).coefficients(self.sample_rate);
+                for band in &mut self.band {
+                    band.set_coefficients(design);
+                }
+            }
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                 let input = inputs[channel];
                 let wet = if split {
-                    self.band[channel].set(Band::bell(frequency, q, reduction), self.sample_rate);
                     self.band[channel].process(input)
                 } else {
                     input * gain
@@ -1562,6 +1867,276 @@ mod tests {
         assert!(
             sibilant < broadband - 3.0,
             "the detector did not tell shape from level              (sibilant {sibilant:.2} dB, broadband {broadband:.2} dB)"
+        );
+    }
+
+    /// The steady gain `device` applies to a 1 kHz tone at `level_db`, in
+    /// decibels, once it has settled.
+    fn steady_gain_db(device: &mut dyn StockDevice, level_db: f64) -> f64 {
+        let amplitude = level::from_db(level_db);
+        let input = sine(1_000.0, amplitude, 48_000, GATE_RATE);
+        let output = render(device, &input, 480);
+        let settled_in = crate::testing::magnitude_at(&input[24_000..], 1_000.0, GATE_RATE);
+        let settled_out = crate::testing::magnitude_at(&output[24_000..], 1_000.0, GATE_RATE);
+        level::to_db(settled_out / settled_in)
+    }
+
+    #[test]
+    fn a_compressor_threshold_means_the_level_of_the_signal() {
+        // ⛔⛔ **CRD9 — THE SIDECHAIN HIGH-PASS RAN AFTER THE RECTIFIER.**
+        //
+        // ▶ `|sin|` is a DC level of 0.637 of the peak with ripple on top, and
+        // a high-pass — even at 20 Hz — takes the DC away. What reached the
+        // detector was the ripple alone, 0.36 of the peak: every threshold in
+        // `Vise`, `Weld`, `Parry`, `Peen` and `Guard` sat almost nine decibels
+        // below where the panel said. The filter belongs on each channel's
+        // signal, before anything is rectified.
+        //
+        // ⚠ A −6 dBFS tone against a −12 dB threshold at 20:1, peak sensing,
+        // no knee: six decibels over, so a little under six come off.
+        let spec = registry::find("vise").expect("in the roster");
+        let mut device = Vise::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(vise::THRESHOLD, -12.0);
+        device.set_param(vise::RATIO, 20.0);
+        device.set_param(vise::KNEE, 0.0);
+        device.set_param(vise::ATTACK, 0.1);
+        device.set_param(vise::RELEASE, 200.0);
+        device.set_param(vise::SENSE, 0.0);
+        let measured = steady_gain_db(&mut device, -6.0);
+        let expected = gain_reduction_db(-6.0, -12.0, 20.0, 0.0);
+        assert!(
+            (measured - expected).abs() < 1.0,
+            "a tone 6 dB over the threshold came off by {measured:.2} dB, expected {expected:.2}"
+        );
+
+        let spec = registry::find("weld").expect("in the roster");
+        let mut device = Weld::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(weld::THRESHOLD, -30.0);
+        device.set_param(weld::RATIO, 2.0); // 10:1
+        device.set_param(weld::KNEE, 0.0);
+        device.set_param(weld::RANGE, 40.0);
+        // ⚠ Weld senses RMS: a sine's RMS is 3 dB under its peak, so a −6 dBFS
+        // tone is −9 dB RMS and 21 dB over, and 10:1 takes 18.9 off.
+        let measured = steady_gain_db(&mut device, -6.0);
+        let expected = gain_reduction_db(-9.03, -30.0, 10.0, 0.0);
+        assert!(
+            (measured - expected).abs() < 1.5,
+            "Weld took {measured:.2} dB off a tone its threshold says should lose {expected:.2}"
+        );
+    }
+
+    #[test]
+    fn a_gate_opens_for_a_tone_above_its_threshold() {
+        // ⛔ CRD9 for `Parry`: a steady tone six decibels over the threshold
+        // is a signal, and a gate that heard it nine decibels quieter shut on
+        // it.
+        let spec = registry::find("parry").expect("in the roster");
+        let mut device = Parry::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(parry::THRESHOLD, -36.0);
+        device.set_param(parry::FLOOR, -60.0);
+        device.set_param(parry::RATIO_UP, 1.0);
+        let measured = steady_gain_db(&mut device, -30.0);
+        assert!(
+            measured.abs() < 0.5,
+            "a tone 6 dB above the gate's threshold came through at {measured:.2} dB"
+        );
+    }
+
+    #[test]
+    fn listening_to_the_sidechain_hears_the_filtered_signal_not_its_rectified_octave() {
+        // ⛔ CRD9: `Parry`'s Listen answered the RECTIFIED sidechain — a
+        // 1 kHz tone came back as a buzz at 2 kHz, which is what `|x|` of a
+        // sine is. Listen has to be the band the detector hears.
+        let spec = registry::find("parry").expect("in the roster");
+        let mut device = Parry::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(parry::LISTEN, 1.0);
+        device.set_param(parry::SIDECHAIN_HPF, 20.0);
+        device.set_param(parry::SIDECHAIN_LPF, 20_000.0);
+        let input = sine(1_000.0, 0.5, 24_000, GATE_RATE);
+        let output = render(&mut device, &input, 480);
+        let fundamental = crate::testing::magnitude_at(&output[12_000..], 1_000.0, GATE_RATE);
+        let octave = crate::testing::magnitude_at(&output[12_000..], 2_000.0, GATE_RATE);
+        assert!(
+            fundamental > 0.4 && octave < 0.01,
+            "Listen answered {fundamental:.3} at 1 kHz and {octave:.3} at 2 kHz"
+        );
+    }
+
+    #[test]
+    fn a_de_esser_leaves_a_tone_with_no_top_end_alone() {
+        // ⛔⛔ **CRD5 — THE DETECTOR DIVIDED TWO INSTANTANEOUS SAMPLES.**
+        //
+        // ▶ `|high| / |low|`, per sample: every time the low band crossed zero
+        // — twice a cycle of anything — the ratio went to infinity, the
+        // follower caught the spike, and the de-esser ducked a bass note. The
+        // ratio is of the two bands' ENERGIES, each smoothed first.
+        let spec = registry::find("quench").expect("in the roster");
+        let reduction = |input: &[f64]| -> f64 {
+            let mut device = Quench::new(spec);
+            device.prepare(GATE_RATE, 512);
+            device.set_param(quench::MODE, 1.0); // Wide: the whole signal ducks.
+            let output = render(&mut device, input, 480);
+            let energy =
+                |signal: &[f64]| signal.iter().map(|s| s * s).sum::<f64>() / signal.len() as f64;
+            level::power_to_db(energy(&output[12_000..]) / energy(&input[12_000..]))
+        };
+        // A 220 Hz tone with its first eight harmonics — a voice's vowel,
+        // nothing above 2 kHz.
+        let vowel: Vec<f64> = (0..48_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let at = n as f64 / GATE_RATE;
+                (1..=8)
+                    .map(|k| {
+                        let k = f64::from(k);
+                        0.3 / k * (core::f64::consts::TAU * 220.0 * k * at).sin()
+                    })
+                    .sum()
+            })
+            .collect();
+        let on_vowel = reduction(&vowel);
+        assert!(
+            on_vowel > -0.5,
+            "a vowel with nothing above 2 kHz was de-essed by {on_vowel:.2} dB"
+        );
+        // ⚠ The presence half: /s/ still comes down.
+        let mut rng = crate::rng::stream(3, "test/quench/s");
+        let mut band =
+            crate::filter::Svf::new(crate::filter::Band::band_pass(8_000.0, 1.5), GATE_RATE);
+        let sibilance: Vec<f64> = (0..48_000).map(|_| band.process(rng.bipolar())).collect();
+        let on_sibilance = reduction(&sibilance);
+        assert!(
+            on_sibilance < -3.0,
+            "sibilance came down by only {on_sibilance:.2} dB"
+        );
+    }
+
+    #[test]
+    fn a_limiter_does_not_duck_before_the_look_ahead_can_see_the_peak() {
+        // ⛔⛔ **CRD10 — ONE GAIN A BLOCK, FROM THE WHOLE BLOCK'S PEAK.** A peak
+        // at the end of a 480-frame block ducked everything from the block's
+        // first sample: ten milliseconds of pre-duck, where the look-ahead is
+        // one and a half. And where the block boundaries fell changed the
+        // answer, which the host's period decides.
+        let spec = registry::find("ceiling").expect("in the roster");
+        let mut device = Ceiling::new(spec);
+        device.prepare(GATE_RATE, 512);
+        device.set_param(ceiling::CEILING, -1.0);
+        device.set_param(ceiling::LOOKAHEAD, 1.5);
+        let latency = device.latency_samples() as usize;
+        let lookahead = ms_to_samples(1.5, GATE_RATE);
+        let onset = 10_000;
+        let mut input = sine(500.0, 0.1, 20_000, GATE_RATE);
+        for sample in &mut input[onset..] {
+            *sample *= 18.0;
+        }
+        let output = render(&mut device, &input, 480);
+        // ⚠ Everything that leaves before the look-ahead window opens is the
+        // quiet tone, untouched.
+        let untouched_until = onset - lookahead - 2;
+        let mut worst = 0.0_f64;
+        for index in 1_000..untouched_until {
+            worst = worst.max((output[index + latency] - input[index]).abs());
+        }
+        assert!(
+            worst < 1e-6,
+            "the limiter moved a quiet tone by {worst:.5} before the peak was in sight"
+        );
+        // ⚠ And the peak itself is held — as a TRUE peak, measured by an
+        // oversampler of its own as a meter would. ⛔ The sample values alone
+        // prove nothing here: the limiter's last line is a clamp at the
+        // ceiling, so every sample is under it whatever the gain did.
+        let mut meter = Oversampler::new(8, 480);
+        let mut true_peak = 0.0_f64;
+        let mut held = output[onset + latency..].to_vec();
+        for chunk in held.chunks_mut(480) {
+            let _ = meter.run(chunk, |over| {
+                for sample in over.iter() {
+                    true_peak = true_peak.max(sample.abs());
+                }
+            });
+        }
+        let true_peak_db = level::to_db(true_peak);
+        assert!(
+            true_peak_db < -0.9,
+            "the held peak reached {true_peak_db:.2} dBTP against a -1 dBTP ceiling"
+        );
+    }
+
+    #[test]
+    fn the_limiter_declares_its_latency_at_every_oversampling_setting() {
+        // ⛔ **The look-ahead PLUS the detector's own delay**, and the detector
+        // is a different oversampler at each setting: none at 1×, 16 samples
+        // at 2×, 24 at 4×, 28 at 8×. Declared against measured at all four,
+        // at the host's own period.
+        for choice in 0..4_u8 {
+            let mut device = registry::build("ceiling", GATE_RATE, 512).expect("built");
+            device.set_param(ceiling::OVERSAMPLE, f64::from(choice));
+            device.set_param(ceiling::GAIN, 12.0);
+            let declared = device.latency_samples() as usize;
+            let mut input = vec![0.0_f64; 8_192];
+            input[1_000] = 1.0;
+            let output = render(device.as_mut(), &input, 441);
+            let (peak, _) = output
+                .iter()
+                .enumerate()
+                .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+                .expect("an output");
+            assert_eq!(
+                peak - 1_000,
+                declared,
+                "at oversampling choice {choice} the limiter declared {declared}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_oversample_selector_chooses_how_the_true_peak_is_measured() {
+        // ⛔ **CRD10 — the selector's branch was EMPTY.** Every setting
+        // measured at 8×. At 1× the limiter reads the samples alone, and a
+        // quarter-rate sine at 45° — samples at 0.707 of a peak that is
+        // between them — goes past the ceiling by three decibels between the
+        // samples. At 8× it does not.
+        let spec = registry::find("ceiling").expect("in the roster");
+        let inter_sample_peak = |choice: f64| -> f64 {
+            let mut device = Ceiling::new(spec);
+            device.prepare(GATE_RATE, 512);
+            device.set_param(ceiling::CEILING, -6.0);
+            device.set_param(ceiling::OVERSAMPLE, choice);
+            let input: Vec<f64> = (0..24_000)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let phase =
+                        core::f64::consts::FRAC_PI_2 * n as f64 + core::f64::consts::FRAC_PI_4;
+                    0.9 * phase.sin()
+                })
+                .collect();
+            let mut output = render(&mut device, &input, 480);
+            // ⚠ Measured by an oversampler of its own, as a meter would.
+            let mut meter = Oversampler::new(8, 480);
+            let mut peak = 0.0_f64;
+            for chunk in output[8_000..].chunks_mut(480) {
+                let _ = meter.run(chunk, |over| {
+                    for sample in over.iter() {
+                        peak = peak.max(sample.abs());
+                    }
+                });
+            }
+            level::to_db(peak)
+        };
+        let measured_at_one = inter_sample_peak(0.0);
+        let measured_at_eight = inter_sample_peak(3.0);
+        assert!(
+            measured_at_eight < -5.8,
+            "at 8x the true peak reached {measured_at_eight:.2} dBTP against a -6 ceiling"
+        );
+        assert!(
+            measured_at_one > measured_at_eight + 1.5,
+            "1x and 8x measured the same thing ({measured_at_one:.2} and {measured_at_eight:.2} dBTP)"
         );
     }
 

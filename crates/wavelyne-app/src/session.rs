@@ -23,14 +23,16 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use wavelyne_project::file::KeptChunk;
 use wavelyne_project::history::{History, Step};
 use wavelyne_project::id::{AudioSourceId, AuthorId, TrackId};
 use wavelyne_project::io::{self as project_io, RecentProjects};
 use wavelyne_project::journal::{self, FlushReason, Journal, Recovery};
-use wavelyne_project::kumite::{Battle, Turn};
+use wavelyne_project::kumite::{Arena, Battle, Seat, Verdict as TurnVerdict};
+use wavelyne_project::log::LogMark;
 use wavelyne_project::op::{Edit, OpKind, Operation, Value};
 use wavelyne_project::peer::PeerId;
-use wavelyne_project::project::ApplyError;
+use wavelyne_project::project::{ApplyError, Committed};
 use wavelyne_project::sync::{Permissions, Sync, SyncError, Verdict};
 use wavelyne_project::takeover::{Grant, Grants};
 use wavelyne_project::template::Template;
@@ -102,6 +104,24 @@ pub struct ProjectSummary {
     /// than implied.
     #[ts(type = "number")]
     pub flush_interval_ms: u64,
+    /// ⛔⛔ **A CRASHED SESSION'S WORK THAT HAS NOT BEEN ANSWERED** — CRPA1, RC
+    /// review of 2026-09-24.
+    ///
+    /// ▶ The offer was read by the File menu when it MOUNTED and never again, so
+    /// a project opened afterwards — from the menu, a recent row or a
+    /// double-click — never showed its own journal's work, and the next Save
+    /// deleted the journal. ⚠ It rides the summary now, which every door that
+    /// replaces the project already answers with, so no path can open a project
+    /// without the page hearing its offer. Cheap: held, not recomputed.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<RecoveryOffer>,
+    /// ⛔ **What was repaired as this project opened**, as one sentence — CRPA14.
+    /// ⚠ Present only after an open that changed something, until the next
+    /// save writes the repaired project back.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repaired: Option<String>,
 }
 
 /// What the front end is told about a recovery that is on offer.
@@ -218,11 +238,30 @@ pub enum SessionError {
     /// ⚠ **A variant rather than a `String`, for the reason [`Self::Sync`] is
     /// one.** The caller has to decide *strike or no strike*, and a match arm is
     /// a decision the compiler asks for while a string comparison is one
-    /// somebody remembers. ▶ Every [`TakeError`] is the peer being wrong — bytes
+    /// somebody remembers. ▶ Most [`TakeError`]s are the peer being wrong — bytes
     /// that are not the take they said, a size nothing records, a sample this
-    /// project never held — so this whole variant is a strike.
+    /// project never held — and those are strikes. ⛔ The ones that are this
+    /// machine's own state are not — see [`TakeError::is_local`] (CRS1).
     #[error(transparent)]
     Take(#[from] TakeError),
+    /// ⛔⛔ **THIS PRODUCER'S OWN CLIP GESTURE LANDS IN SOMEBODY ELSE'S KUMITE
+    /// BARS** — CRB5.
+    ///
+    /// ▶ The battle is project state every machine holds, and every other
+    /// machine refuses this operation in `Sync::admit`. ⚠ Committed here it
+    /// would stand on this machine alone and the room would disagree about the
+    /// arrangement for good — so it is refused before it is minted, the way the
+    /// owner lock refuses a handed-over track.
+    #[error("those bars belong to somebody else's turn in the battle")]
+    NotYourBars,
+    /// ⛔ A clip edit whose window the battle cannot decide — refused, as every
+    /// other machine would refuse it.
+    #[error("that clip edit cannot be placed inside the battle's turns")]
+    Unplaceable,
+    /// ⛔ **A battle that could not start**, with the reason in the producer's
+    /// words.
+    #[error("{0}")]
+    Battle(String),
 }
 
 /// ⛔⛔ **WHY A TAKE FROM A PEER WAS NOT WRITTEN** — TASK-106D.
@@ -269,6 +308,56 @@ pub enum TakeError {
     /// their own audio for a clip in somebody else's arrangement.
     #[error("that take is not the recording this project names — its audio does not match")]
     NotThatTake,
+}
+
+impl TakeError {
+    /// ⛔⛔ **THIS MACHINE SAYING NO, WHICH IS NOBODY'S STRIKE** — CRS1, RC
+    /// review of 2026-09-24.
+    ///
+    /// ▶ `room_take_in` answered every one of these as *refused*, and a refusal
+    /// is a strike against the sender. ⚠ A guest who rejoined already held the
+    /// host's takes, so every one came back `AlreadyHere` — and with three or
+    /// more takes the host was struck out of their own room on the guest's
+    /// screen, for sending exactly what an honest host sends.
+    ///
+    /// ⚠ **Exhaustive, with no `_` arm**, for the reason `SessionError::
+    /// is_hostile` gives: a new variant must be decided, not defaulted.
+    #[must_use]
+    pub const fn is_local(&self) -> bool {
+        match self {
+            // ✅ The sample already has its file here (a rejoin), this machine
+            // has nowhere to put one, or its own disk said no.
+            Self::AlreadyHere | Self::NoTakesFolder | Self::NotWritten(_) => true,
+            // ⛔ Bytes that break the bound, name no sample the project holds, or
+            // are not the recording the project names — the sender's doing.
+            Self::TooLarge { .. } | Self::NoSuchSource | Self::NotThatTake => false,
+        }
+    }
+}
+
+/// ⛔⛔ **WHERE A PEER'S TAKE WILL GO, AND WHAT IT MUST HASH TO** — CRT5.
+///
+/// ▶ Decided under the session lock, which is cheap; the write and the hash —
+/// up to 32 MiB — happen with the lock given back. See [`Session::take_plan`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TakePlan {
+    /// Which sample it is.
+    pub id: AudioSourceId,
+    /// ⛔ The file it will be, inside this machine's takes folder, named from
+    /// the parsed id — never from anything the peer sent.
+    pub path: PathBuf,
+    /// What the audio that lands must hash to.
+    pub sha256: [u8; 32],
+}
+
+/// What writing a take to disk came to. See [`write_take`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Landed {
+    /// ✅ The bytes were written and hash to the recording.
+    Written,
+    /// ✅ **The file was already here and IS the recording** — a rejoin, or a
+    /// transfer that finished after a crash. Relinked rather than refused.
+    AlreadyThere,
 }
 
 /// ⛔ **The most operations that may wait to go out to a room.**
@@ -323,26 +412,37 @@ pub struct Session {
     /// `outbox`, or a stale grant locks the owner out of their own project after
     /// everybody has left.
     grants: Grants,
-    /// ⛔ **Whose bars are whose** — TASK-114. ⚠ Session state like `grants`:
-    /// never saved, never loaded, dropped when the room closes.
-    battle: Battle,
+    // ⛔⛔ **NO `battle` FIELD ANY MORE** — CRB5, RC review of 2026-09-24. ▶ A
+    // battle kept here existed only on the machine that pressed Start: peers'
+    // clips landed everywhere else, and every machine built its own turn order.
+    // It is project state now — `wavelyne_project::kumite::Arena`, written by
+    // an operation — so it reaches every machine the way a fader move does.
     history: History,
     journal: Option<Journal>,
     path: Option<PathBuf>,
     /// ⛔ Keys from the file this build did not understand — FR-010. They are
     /// carried through every save.
     unknown_keys: serde_json::Map<String, serde_json::Value>,
-    /// The log length when the project was last written to disk, if it ever was.
+    /// ⛔ **Every chunk of the file besides the manifest, byte for byte** —
+    /// CRPA20. ⚠ A chunk a newer Wavelyne wrote used to be gone after one save
+    /// here; FR-010 is about chunks as much as keys. Empty for a peer's
+    /// snapshot, which carries none.
+    chunks: Vec<KeptChunk>,
+    /// Where the log stood when the project was last written to disk, if it
+    /// ever was.
     ///
     /// ⚠ **Dirtiness is derived rather than flagged.** A boolean somebody has to
     /// remember to set is a boolean that is wrong after the one code path that
-    /// forgot; the log length cannot disagree with the log.
+    /// forgot; the log's own mark cannot disagree with the log.
+    ///
+    /// ⛔⛔ **A MARK, NOT A LENGTH** — CRPA15. ▶ A drag coalesces into the last
+    /// operation IN PLACE, so the length does not move: a fader dragged after a
+    /// save left no unsaved marker, and quitting lost it. `LogMark` moves on a
+    /// merge too.
     ///
     /// ⚠ **`None` means "no file on disk corresponds to this log"** — a recovered
-    /// session, before it is saved. It used to be `usize::MAX`, which is a flag
-    /// wearing the derived field's name, and `log().len() - saved_at` is the
-    /// obvious next expression anybody writes.
-    saved_at: Option<usize>,
+    /// session, before it is saved.
+    saved_mark: Option<LogMark>,
     read_only: bool,
     /// ⛔⛔ **WHAT THIS MACHINE HAS SEEN PER TARGET** — TASK-106's
     /// last-writer-wins table. ⚠ Fed by local commits as well as by peers; see
@@ -356,6 +456,9 @@ pub struct Session {
     /// the overwhelming majority of use. ▶ It is also bounded — see
     /// [`MAX_OUTBOX`].
     outbox: Vec<String>,
+    /// ⛔ **How many of the oldest queued operations the bound may not drop** —
+    /// #6, sync/session review of 2026-09-25. See [`Self::undo_to`].
+    outbox_pinned: usize,
     /// ⛔ What the last adopted project needed, and what was found on this
     /// machine — TASK-106B. See [`Self::needed`].
     needed: std::collections::BTreeMap<AudioSourceId, crate::relink::Found>,
@@ -379,6 +482,44 @@ pub struct Session {
     /// from a newer Wavelyne is refused, and *Open read-only* is the follow-up on
     /// exactly that path.
     offered: Option<PathBuf>,
+    /// ⛔⛔ **WHICH ANSWER THE SEAM IS GIVING** — IT1, RC review of 2026-09-24.
+    ///
+    /// ▶ `SeamState.serial` was a counter bumped by `main.rs`'s `commit` and by
+    /// nothing else — so the answer to an undo, a redo, an open, a save, a
+    /// recovery, a peer's edit or an adopted project carried the SAME serial the
+    /// window already held, and `seam.ts`'s ordering guard threw it away. Undo
+    /// changed the project and the screen stayed where it was.
+    ///
+    /// ⛔ **So it lives here, and moves wherever the session changes** — every
+    /// mutating method below calls [`Self::moved`]. ⚠ It survives *New Project*
+    /// ([`Self::start_over`]), because a window's guard compares against the
+    /// last serial it took, and a count that fell back to zero would drop every
+    /// answer after it.
+    serial: u64,
+    /// ⛔⛔ **HOW MANY TIMES THIS SESSION'S PROJECT HAS BEEN REPLACED** — final
+    /// review of 2026-09-25 (B #13, for F3). See [`Self::generation`].
+    generation: u64,
+    /// ⛔ **The recovery on offer and not yet answered** — CRPA1. See
+    /// [`ProjectSummary::recovery`]. ⚠ While it stands, a save must not throw
+    /// this project's journal away: it holds the work being offered.
+    offer: Option<RecoveryOffer>,
+    /// ⛔ What the last open repaired, as one sentence — CRPA14.
+    repaired: Option<String>,
+    /// ⛔⛔ **THE JOURNAL OF A PROJECT THAT ARRIVED FROM A ROOM** — #5,
+    /// sync/session review of 2026-09-25.
+    ///
+    /// ▶ A journal is named for the project id, and collaborators share one
+    /// `.wavelyne` — so a guest's copy of the host's project carried the id of
+    /// a project this producer may have crashed in, and adopting it deleted that
+    /// crash's journal (`Journal::begin`) before anybody had been asked.
+    /// ⛔ A room's copy journals under a name of its own, new for every
+    /// adoption, so it never opens, appends to or deletes a journal that belongs
+    /// to a file. ⚠ It starts with a snapshot — see [`Self::journal_append`] —
+    /// so a crash in the room is offered back the way an unsaved session's is.
+    room_journal: Option<PathBuf>,
+    /// ⛔ **The journals this launch chose to leave behind** — #17. See
+    /// [`Self::start_over`].
+    passed_over: Vec<PathBuf>,
 }
 
 impl SessionError {
@@ -406,14 +547,17 @@ impl SessionError {
             // something that is not this build's page.
             Self::SnapshotTooLarge { .. } => true,
             // ⛔ **A take is a strike**: it carries audio and asserts *"I recorded
-            // this"*. ⚠ Except the two that are **this machine's own disk saying
-            // no**, which are nobody's fault.
-            Self::Take(error) => {
-                !matches!(error, TakeError::NotWritten(_) | TakeError::NoTakesFolder)
-            }
+            // this"*. ⚠ Except the ones that are **this machine's own state
+            // saying no**, which are nobody's fault — see [`TakeError::is_local`].
+            Self::Take(error) => !error.is_local(),
             // ✅ This machine's own model, its own state, or its own permission —
             // never the sender's doing.
-            Self::Apply(_) | Self::ReadOnly | Self::HandedOver { .. } => false,
+            Self::Apply(_)
+            | Self::ReadOnly
+            | Self::HandedOver { .. }
+            | Self::NotYourBars
+            | Self::Unplaceable
+            | Self::Battle(_) => false,
         }
     }
 }
@@ -427,9 +571,25 @@ impl Session {
         now: i64,
         journal_dir: Option<PathBuf>,
     ) -> Self {
+        let mut session = Self::unoffered(author, template, now, journal_dir, Vec::new());
+        // ⛔ An unsaved session that crashed is offered to a launch that has
+        // not started work of its own — see [`Self::pending_orphan`].
+        session.offer = session.compute_offer();
+        session
+    }
+
+    /// ⚠ A new session whose recovery offer has not been measured yet — what
+    /// [`Self::new`] and [`Self::start_over`] both build, each measuring it once.
+    fn unoffered(
+        author: AuthorId,
+        template: &Template,
+        now: i64,
+        journal_dir: Option<PathBuf>,
+        passed_over: Vec<PathBuf>,
+    ) -> Self {
         let project = template.open(author, now);
         let history = History::from_log(project.log().operations());
-        let saved_at = project.log().len();
+        let saved_mark = project.log().mark();
         let mut session = Self {
             author,
             project,
@@ -437,25 +597,100 @@ impl Session {
             journal: None,
             path: None,
             unknown_keys: serde_json::Map::new(),
+            chunks: Vec::new(),
             // ⚠ A brand-new project is NOT dirty. The tracks a template opened
             // are not work the producer would be upset to lose, and prompting
             // to save an untouched *New Project* on quit is the behaviour every
             // DAW gets complaints about.
-            saved_at: Some(saved_at),
+            saved_mark: Some(saved_mark),
             read_only: false,
             sync: Sync::new(),
             grants: Grants::default(),
-            battle: Battle::default(),
             outbox: Vec::new(),
+            outbox_pinned: 0,
             needed: std::collections::BTreeMap::new(),
             library: Vec::new(),
             sharing: false,
             recent: RecentProjects::new(),
             journal_dir,
             offered: None,
+            serial: 0,
+            generation: 0,
+            offer: None,
+            repaired: None,
+            room_journal: None,
+            passed_over,
         };
         session.attach_journal();
         session
+    }
+
+    /// ⛔⛔ **FILE ▸ NEW, WITHOUT LOSING THE SEAM'S PLACE IN LINE** — IT1.
+    ///
+    /// ▶ `project_new` used to assign a whole fresh [`Session`] over this one,
+    /// which put [`Self::serial`] back to zero — below what every window had
+    /// already taken, so every answer after a New Project was dropped as stale.
+    /// ⚠ The same fresh session, carrying the three things that belong to the
+    /// machine rather than to the song: the recent list, the sample library and
+    /// the serial (moved on, because the project changed).
+    ///
+    /// ⛔⛔ **AND NOT AN OFFER OF THE SESSION JUST LEFT** — #17, sync/session
+    /// review of 2026-09-25. ▶ A never-saved session's journal carries its own
+    /// snapshot, which is exactly what makes it an orphan — so the fresh session
+    /// found it at once and offered to "recover" the work the producer had just
+    /// chosen to leave. ⚠ It is passed over for the rest of this launch, never
+    /// deleted: a later launch finds it where a quit without saving leaves it.
+    pub fn start_over(&mut self, template: &Template, now: i64) {
+        let mut passed_over = std::mem::take(&mut self.passed_over);
+        // ⚠ The handle goes first — its buffer reaches the disk as it drops,
+        // and on Windows an open handle keeps the file from `sweep_empty`.
+        if let Some(left) = self.journal.take() {
+            passed_over.push(left.path().to_path_buf());
+        }
+        let mut fresh = Self::unoffered(
+            self.author,
+            template,
+            now,
+            self.journal_dir.clone(),
+            passed_over,
+        );
+        fresh.offer = fresh.compute_offer();
+        fresh.recent = std::mem::take(&mut self.recent);
+        fresh.library = std::mem::take(&mut self.library);
+        fresh.serial = self.serial;
+        fresh.generation = self.generation;
+        *self = fresh;
+        self.moved();
+        self.replaced();
+    }
+
+    /// ⛔ **The seam's serial** — see [`Self::serial`]'s field note.
+    #[must_use]
+    pub const fn serial(&self) -> u64 {
+        self.serial
+    }
+
+    /// ⛔⛔ **HOW MANY TIMES THIS SESSION'S PROJECT HAS BEEN REPLACED** — New,
+    /// Open, Open read-only, a room's snapshot adopted, a recovery accepted.
+    ///
+    /// ⚠ An edit never moves it, a peer's edit included — that is what
+    /// [`Self::serial`] counts. ▶ The project's id alone cannot say "this is
+    /// still the project that was open": a room's snapshot of the same file,
+    /// and a recovery, both keep it.
+    #[must_use]
+    pub const fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// ⛔ The project was replaced wholesale — see [`Self::generation`].
+    fn replaced(&mut self) {
+        self.generation = self.generation.wrapping_add(1);
+    }
+
+    /// ⛔ **Something every window draws has changed.** The one line every
+    /// mutating method ends with — see the field note on `serial`.
+    fn moved(&mut self) {
+        self.serial = self.serial.wrapping_add(1);
     }
 
     /// The person at this machine.
@@ -479,7 +714,7 @@ impl Session {
     /// Whether there are changes the file on disk does not have.
     #[must_use]
     pub fn dirty(&self) -> bool {
-        self.saved_at != Some(self.project.log().len())
+        self.saved_mark != Some(self.project.log().mark())
     }
 
     /// ⛔ **The one place that decides whether this session may be changed.**
@@ -560,6 +795,8 @@ impl Session {
                 .map(|op| op.kind.label_key().to_owned()),
             operations: self.project.log().len() as u32,
             flush_interval_ms: journal::FLUSH_INTERVAL_MS,
+            recovery: self.offer.clone(),
+            repaired: self.repaired.clone(),
         }
     }
 
@@ -584,11 +821,129 @@ impl Session {
         // journal or the outbox — a refusal after the fact would have to be
         // undone, and undo is the thing this feature is most careful about.
         self.refuse_if_handed_over(&gesture.1)?;
-        let applied = self.editable()?.commit(gesture, now)?;
+        // ⛔ And a battle's bars, for the same reason — CRB5.
+        self.refuse_if_not_my_bars(&gesture.1)?;
+        // ⛔ **And a gesture the room could never be sent** — final review of
+        // F1, 2026-09-25. ▶ `Sync::publish` refuses an operation that writes
+        // one place twice (a peer's `admit` counts it as a strike), and `share`
+        // cannot report that — so it applied here and reached nobody, and the
+        // room split in silence. The bulk MIDI-to-audio bounce did exactly that
+        // for two clips one pattern plays. ⚠ Refused only in a room: alone, the
+        // edits apply in order and nothing else needs to hear them.
+        if self.sharing && wavelyne_project::sync::writes_a_place_twice(&gesture.1) {
+            return Err(SessionError::Sync(SyncError::DuplicateTarget));
+        }
+        // ⛔⛔ F1, final review of 2026-09-25: the history and the journal take
+        // what the log recorded — for a drag, the whole drag — and the room
+        // only what this frame changed. See `wavelyne_project::project::Committed`.
+        let committed = self.editable()?.commit_sending(gesture, now)?;
+        if let Some(committed) = &committed {
+            self.landed(committed.recorded(), Some(committed.sent()));
+        }
+        Ok(committed.map(Committed::into_recorded))
+    }
+
+    /// ⛔⛔ **COMMIT SOMETHING NOBODY DID** — IT3, a hosted plugin's state
+    /// captured at save.
+    ///
+    /// ▶ The capture is scaffolding the application writes on the producer's
+    /// behalf — the same kind of thing a template's tracks are, which
+    /// `Template::open` commits as [`AuthorId::nil`]. Committed as the producer,
+    /// every Save left an *Undo* they never made: pressing it put the plugin's
+    /// old state back into the project while the plugin kept the new one, and
+    /// the capture cleared their redo stack on its way in.
+    ///
+    /// ⚠ **In the log and the journal**, so Session Rewind sees it and a
+    /// recovery replays it; **in nobody's undo stack**, because undo is per
+    /// author and nil is nobody; and ⛔ **never broadcast** — a plugin's state
+    /// belongs to THIS machine's instance of it, and a peer has its own or none.
+    ///
+    /// ⛔ The same two refusals as [`Self::commit`], and for the same reasons:
+    /// a read-only session, and a track handed to a peer.
+    ///
+    /// ⛔⛔ **A PLUGIN'S STATE NO LONGER COMES THROUGH HERE** — H1, review item
+    /// 3: as an operation it was a whole-track copy in the log per save. See
+    /// [`Self::keep_plugin_states`].
+    pub fn commit_unattributed(
+        &mut self,
+        gesture: (OpKind, Vec<Edit>),
+        now: i64,
+    ) -> Result<Option<Operation>, SessionError> {
+        self.refuse_if_handed_over(&gesture.1)?;
+        let applied = self.editable()?.commit_as(AuthorId::nil(), gesture, now)?;
         if let Some(operation) = &applied {
-            self.landed(operation, true);
+            // ⚠ Two of `landed`'s three lines — see there. `share` is the one
+            // left out, on purpose.
+            self.history.observe(operation);
+            self.journal_append(operation);
+            self.moved();
         }
         Ok(applied)
+    }
+
+    /// ⛔⛔ **WHAT THE LOADED PLUGINS REPORTED AS THEIR STATE — KEPT IN THE
+    /// PROJECT, AND NOWHERE ELSE** — H1, review item 3 (2026-09-25).
+    ///
+    /// ▶ Each capture used to be a commit: a WHOLE-TRACK copy, before and after,
+    /// every device's state in both as a JSON array of numbers, in the log for
+    /// good, in RAM twice (the log and the history) and in the journal under
+    /// this lock. Three 5 MB plugins cost about 320 MB per save, and the file
+    /// eventually passed `MAX_FILE_BYTES` and could not be opened again.
+    ///
+    /// ⛔ **Now it is the snapshot's alone** — `Project::keep_device_state`. Not
+    /// in the log (nothing to rewind, nothing to replay), not in the history
+    /// (nobody's undo step), not in the outbox (a plugin's state belongs to THIS
+    /// machine's instance of it), not in the journal (Save writes the file and
+    /// then starts the journal again). ⚠ And it does not make the project
+    /// dirty: it is a report from the plugins, not an edit.
+    ///
+    /// ⚠ **Not refused for a read-only session or a handed-over track**, unlike
+    /// a commit: no operation is made, so there is nothing to protect — a
+    /// read-only project is never written, and a track a peer is editing still
+    /// runs THIS machine's plugins.
+    ///
+    /// Answers how many states changed.
+    pub fn keep_plugin_states(
+        &mut self,
+        captured: Vec<(
+            wavelyne_project::TrackId,
+            wavelyne_project::id::DeviceId,
+            Vec<u8>,
+        )>,
+    ) -> usize {
+        let mut kept = 0;
+        for (track, device, state) in captured {
+            match self.project.keep_device_state(track, device, state) {
+                Ok(true) => kept += 1,
+                Ok(false) => {}
+                Err(error) => eprintln!("[host] {device}: its state was not kept: {error}"),
+            }
+        }
+        kept
+    }
+
+    /// ⛔⛔ **THE DELAY A LOADED PLUGIN REPORTED — KEPT IN THE PROJECT, AND
+    /// NOWHERE ELSE** — H1, review item 5.
+    ///
+    /// ▶ The write-back was a producer-owned, broadcast, whole-track commit on
+    /// every load: dirty the moment a project opened, an undo step nobody made,
+    /// and in a room a whole-track op that wiped everybody's stored states on
+    /// that track. ⚠ And refused on a read-only project or a handed-over track —
+    /// which cut the load short, so the plugin never reached the plan.
+    ///
+    /// ⚠ Moves the seam's serial when it changes, because the compensation the
+    /// mixer shows moves with it. Answers whether it changed.
+    pub fn keep_device_latency(
+        &mut self,
+        track: wavelyne_project::TrackId,
+        device: wavelyne_project::id::DeviceId,
+        samples: u32,
+    ) -> bool {
+        let changed = self.project.keep_device_latency(track, device, samples);
+        if changed {
+            self.moved();
+        }
+        changed
     }
 
     /// ⛔ **Refuses a local gesture that reaches into a track this machine has
@@ -600,7 +955,11 @@ impl Session {
     /// a Lamport stamp on something that may never happen.
     fn refuse_if_handed_over(&self, edits: &[Edit]) -> Result<(), SessionError> {
         for edit in edits {
-            if let Some(track) = self.grants.track_of_edit(&edit.target, &self.project) {
+            // ⛔⛔ **EVERY TRACK THE EDIT TOUCHES, NOT ONLY THE ONE IT LEAVES** —
+            // CRPA7, RC review of 2026-09-24. ▶ `track_of_edit` takes a target,
+            // so a clip dragged INTO a track this producer had handed away was
+            // scoped by the track it came from and landed in the holder's scope.
+            for track in self.grants.tracks_of_edit(edit, &self.project) {
                 // ⛔⛔ **ANY live grant on this track locks this machine out**, and
                 // there is no holder comparison to make: a grant's holder is a
                 // `PeerId`, this producer is not a peer of their own room, and
@@ -615,6 +974,27 @@ impl Session {
         Ok(())
     }
 
+    /// ⛔⛔ **REFUSES A LOCAL CLIP GESTURE IN SOMEBODY ELSE'S BARS** — CRB5.
+    ///
+    /// ▶ Asked of the synced [`Arena`] with this producer's own author — the
+    /// question every other machine's `Sync::admit` asks of the operation this
+    /// would become. ⚠ Only while a room is open: a battle means nothing without
+    /// the room whose producers it seats, and an arena left in a project after
+    /// everybody went home must not lock its owner out of their own bars.
+    fn refuse_if_not_my_bars(&self, edits: &[Edit]) -> Result<(), SessionError> {
+        if !self.sharing {
+            return Ok(());
+        }
+        let Some(arena) = self.project.battle() else {
+            return Ok(());
+        };
+        match arena.verdict_for(self.author, edits, &self.project) {
+            TurnVerdict::Free | TurnVerdict::Yours => Ok(()),
+            TurnVerdict::NotYourBars => Err(SessionError::NotYourBars),
+            TurnVerdict::Unplaceable => Err(SessionError::Unplaceable),
+        }
+    }
+
     /// ⛔ **Hand a track to a peer.** ⚠ Only this machine's own grants bind it —
     /// see `wavelyne_project::takeover`.
     ///
@@ -625,71 +1005,126 @@ impl Session {
         self.grants.give(track, holder);
     }
 
-    /// ⛔⛔ **BEGIN A BATTLE** — TASK-114, § F-01.
+    /// ⛔⛔ **BEGIN A BATTLE — AS AN OPERATION THE WHOLE ROOM RECEIVES** —
+    /// TASK-114, § F-01, rebuilt for CRB5 (RC review of 2026-09-24).
+    ///
+    /// ▶ This used to start a `Battle` held on THIS machine only: a peer's clip
+    /// in somebody else's bars was refused here and landed everywhere else, and
+    /// every machine that did build a turn order built it from its own roster.
+    /// ⛔ Now it commits `ops::open_battle(Arena)` like any other edit, so the
+    /// turn order every machine enforces is the one this operation carries.
+    ///
+    /// ⚠ **`order` is channels, in turn order**, because that is what the room
+    /// holds; each is resolved to the author it is bound to — `me` is this
+    /// machine's own channel, and a peer's comes from its introduction or its
+    /// first operation (`Sync::introduce`). ⛔ A channel nobody can vouch for is
+    /// a refusal naming it, never a guess.
     ///
     /// ⚠ `bars_per_turn` is resolved to ticks **here**, once, against the metre
-    /// as it stands — see `wavelyne_project::kumite`'s header for why that
-    /// conversion must never happen inside the predicate.
+    /// in force at `origin` — see `wavelyne_project::kumite`'s header for why
+    /// that conversion must never happen inside the predicate.
     ///
-    /// ⚠ Answers `false` when the battle could not work: no order, no rounds,
-    /// or more turns than the arena may hold.
+    /// # Errors
+    /// [`SessionError::Battle`] when a channel has no author, or the arena
+    /// could not work — no producers, no bars, no rounds, too many turns, or a
+    /// producer named twice. The commit's own refusals otherwise, including
+    /// `ApplyError::NotTheHost` when somebody else's battle is running.
     pub fn open_battle(
         &mut self,
-        order: Vec<PeerId>,
+        order: &[PeerId],
+        me: &PeerId,
         origin: u64,
         bars_per_turn: u32,
         rounds: u32,
-    ) -> bool {
-        let ticks = u64::from(bars_per_turn).saturating_mul(self.ticks_per_bar(origin));
-        self.battle.start(order, origin, ticks, rounds)
+        now: i64,
+    ) -> Result<Vec<Seat>, SessionError> {
+        let channels = self.sync.channels();
+        let mut authors = Vec::with_capacity(order.len());
+        for peer in order {
+            let author = if peer == me {
+                Some(self.author)
+            } else {
+                channels
+                    .iter()
+                    .find(|(_, channel)| channel == peer)
+                    .map(|(author, _)| *author)
+            };
+            let Some(author) = author else {
+                return Err(SessionError::Battle(format!(
+                    "{} has not said who they are yet, so they cannot be given a turn —                      ask them to reconnect, or start without them",
+                    peer.as_str()
+                )));
+            };
+            authors.push(author);
+        }
+        let ticks_per_turn = u64::from(bars_per_turn).saturating_mul(self.ticks_per_bar(origin));
+        let arena = Arena {
+            host: self.author,
+            order: authors,
+            origin,
+            ticks_per_turn,
+            rounds,
+        };
+        if !arena.is_valid() {
+            return Err(SessionError::Battle(
+                "a battle needs at least one producer, one bar and one round, each producer once"
+                    .to_owned(),
+            ));
+        }
+        self.commit(wavelyne_project::ops::open_battle(arena), now)?;
+        Ok(self.schedule())
     }
 
-    /// ⛔ **Over.** ⚠ Everything written during it stays written.
-    pub fn close_battle(&mut self) {
-        self.battle.stop();
+    /// ⛔ **Over — for everybody.** ⚠ Everything written during it stays
+    /// written; a battle is a permission, not a container. ⚠ Anybody may close
+    /// one (S1), and the close is nobody's undo step (F1, B #2 — see
+    /// `History::observe`), so it never blocks `Ctrl+Z`.
+    pub fn close_battle(&mut self, now: i64) -> Result<Vec<Seat>, SessionError> {
+        if self.project.battle().is_some() {
+            self.commit(wavelyne_project::ops::close_battle(), now)?;
+        }
+        Ok(self.schedule())
     }
 
-    /// Every window, for the ruler and the panel.
+    /// Every window of the battle the project holds, for the ruler and the panel.
     #[must_use]
-    pub fn schedule(&self) -> Vec<Turn> {
-        self.battle.schedule()
+    pub fn schedule(&self) -> Vec<Seat> {
+        self.project
+            .battle()
+            .map(Arena::schedule)
+            .unwrap_or_default()
+    }
+
+    /// ⛔⛔ **A PEER SAYS WHICH AUTHOR THEY ARE** — CRB5.
+    ///
+    /// ▶ What lets a battle seat somebody who has joined and not yet edited.
+    /// Exactly the trust of a first operation — see `Sync::introduce`.
+    ///
+    /// # Errors
+    /// [`SessionError::Sync`], and every refusal is a strike.
+    pub fn introduce(&mut self, from: &PeerId, author: AuthorId) -> Result<(), SessionError> {
+        self.sync.introduce(from, author, self.author)?;
+        Ok(())
     }
 
     /// ⛔ **How long a bar is at this point on the timeline.**
     ///
     /// ⚠ **Read once, at the start of a battle, and then frozen into the
-    /// windows.** A bar is `numerator × (4 / denominator) × ppq`, and the metre
-    /// can change anywhere — so this is a fact about a moment, not a constant.
+    /// windows.** The metre can change anywhere — so this is a fact about a
+    /// moment, not a constant.
+    ///
+    /// ⛔⛔ **THE MODEL'S OWN ANSWER, NOT A THIRD COPY** — P8, RC review of
+    /// 2026-09-24. ▶ This kept its own `rfind` over the map, which read an
+    /// unsorted map wrongly and answered 4/4 before the first mark while the
+    /// ruler (`src/lib/bars.ts`) answered the first mark's metre — so a battle's
+    /// windows were sized in a metre the ruler was not drawing.
+    /// `timeline::signature_at` is the one rule, and `ticks_per_bar` its bar.
     fn ticks_per_bar(&self, at: u64) -> u64 {
-        let metre = self
-            .project
-            .time_sig_map()
-            .iter()
-            .rfind(|mark| mark.tick <= at)
-            .copied()
-            .unwrap_or(wavelyne_project::project::TimeSigMark {
-                tick: 0,
-                numerator: 4,
-                denominator: 4,
-            });
-        // ⛔⛔ **MULTIPLY BEFORE DIVIDING, AND THE THREE `.max(1)` GUARDS WERE
-        // HIDING A WRONG ANSWER.**
-        //
-        // ⚠ This was `4 / denominator`, which is INTEGER division: every
-        // denominator above 4 truncated to zero, and a `.max(1)` quietly rounded
-        // it back up. ▶ A 6/8 project therefore got `6 × 1 × 960 = 5760` ticks
-        // for a bar that is **2880** — and `Battle::start` freezes that into every
-        // window, so the arena silently covered **twice** the bars the panel
-        // claimed. The windows are what `Sync::admit` enforces.
-        //
-        // ⚠ A bar is `numerator × (4 / denominator) × ppq`; done in this order
-        // it is exact for every metre, and `u64` has room to spare — 4/4 at 960
-        // is 3840, and the largest representable metre here is nowhere near the
-        // ceiling.
-        u64::from(metre.numerator.max(1))
-            .saturating_mul(4)
-            .saturating_mul(u64::from(wavelyne_project::project::PPQ))
-            / u64::from(metre.denominator.max(1))
+        use wavelyne_project::timeline;
+        timeline::ticks_per_bar(
+            timeline::signature_at(at, self.project.time_sig_map()),
+            self.project.ppq(),
+        )
     }
 
     /// ⛔ **Take it back, at the current Lamport stamp.**
@@ -721,9 +1156,33 @@ impl Session {
     /// leave without ever writing, so there is nothing bound to look up — and
     /// that is exactly the case where a grant left live would lock this producer
     /// out of their own track for the rest of the session.
-    pub fn release_peer(&mut self, peer: &PeerId) {
+    ///
+    /// ⛔⛔ **AND A PRODUCER BOUND IN THEIR PLACE GETS THEIR EDITS IN** — F1,
+    /// final review of 2026-09-25 (B #4). ▶ A rejoining producer's edits were
+    /// refused while their old link held their author, and never seen again:
+    /// this machine kept a project the rest of the room did not. ⚠ They were
+    /// kept (`Sync::forget`) and land now, in the order they were sent, through
+    /// the same door as any peer's. A sample one of them names is matched at
+    /// the next search, not here: this runs under the session lock.
+    ///
+    /// ⚠ **Answers the ones that landed** — final review of F1, 2026-09-25 —
+    /// so the caller does what it does for any peer's edit that lands: finish
+    /// the relink off the lock, and host a plugin one of them added.
+    pub fn release_peer(&mut self, peer: &PeerId) -> Vec<Admission> {
         self.grants.release_holder(peer);
-        self.sync.forget(peer);
+        let mut landed = Vec::new();
+        if let Some((next, parked)) = self.sync.forget(peer) {
+            for raw in parked {
+                // ⚠ Each is judged as it would have been on arrival; a refusal
+                // here is the same refusal, and there is no strike to count.
+                if let Ok(admission) = self.admit(&next, &raw) {
+                    if admission.operation.is_some() {
+                        landed.push(admission);
+                    }
+                }
+            }
+        }
+        landed
     }
 
     /// ⚠ Which channel each author speaks on — for the Split Sheet's labels
@@ -741,9 +1200,14 @@ impl Session {
 
     /// ⛔⛔ **AN OPERATION LANDED. THE ONE FUNNEL.**
     ///
-    /// ⚠ **Every path that puts an operation in the log ends here** — `commit`,
-    /// `undo`, `redo` and `admit` — so history, the journal and the room are one
-    /// fact rather than three lines each of them has to remember.
+    /// ⚠ **`commit` and `admit` put their operations in the log through here**,
+    /// so history, the journal and the room are one fact rather than three
+    /// lines each of them has to remember.
+    ///
+    /// ⚠ **`undo` and `redo` do not.** `History::undo` and `History::redo`
+    /// record the new operation in the history themselves, so those two journal
+    /// it and share it directly — the other two lines of this funnel, always
+    /// sending the operation itself (an undo never merges).
     ///
     /// ⛔ **It was three lines each, and that is the shape this project keeps
     /// getting wrong.** `share` had to be remembered in `commit`, `undo` and
@@ -752,15 +1216,20 @@ impl Session {
     /// existed. ▶ A fourth path now has to hand its operation to this rather
     /// than remember what to call.
     ///
-    /// `mine` is false for a peer's operation: it goes in the history and the
-    /// journal like any other, and it must **not** be broadcast back.
-    fn landed(&mut self, operation: &Operation, mine: bool) {
+    /// `sent` is `None` for a peer's operation: it goes in the history and the
+    /// journal like any other, and it must **not** be broadcast back. For this
+    /// producer's own it is what the room is told — ⛔ F1, final review of
+    /// 2026-09-25: for a later frame of a drag, that frame alone, never the
+    /// merged drag `operation` is (see `wavelyne_project::project::Committed`).
+    fn landed(&mut self, operation: &Operation, sent: Option<&Operation>) {
         self.history.observe(operation);
         self.journal_append(operation);
+        // ⛔ IT1: every window has to hear it — see the `serial` field note.
+        self.moved();
         // ⚠ **The table is fed for a peer's operation too**, and by
         // `Sync::admit` — see there. What must not happen is the echo.
-        if mine {
-            self.share(operation);
+        if let Some(sent) = sent {
+            self.share(sent);
         }
         // ⛔⛔ **THE SEARCH FOR A PEER'S SAMPLE USED TO HAPPEN HERE, AND IT WAS A
         // REMOTE DENIAL OF SERVICE ON THE AUDIO THREAD** — TASK-116A.
@@ -769,9 +1238,10 @@ impl Session {
         // playback worker takes every 20 ms. `relink_missing` walked up to
         // 200,000 directory entries and hashed up to 64 whole files under that
         // lock, on input a peer chose. ⚠ It has moved to [`Self::admit`], which is
-        // the only path that ever reached it — the branch was guarded on `!mine`
-        // and `admit` is the one caller that passes `false` — and which can hand
-        // the work back to a caller that runs it with **no lock held**.
+        // the only path that ever reached it — the branch was guarded on a
+        // peer's operation and `admit` is the one caller that sends nothing —
+        // and which can hand the work back to a caller that runs it with **no
+        // lock held**.
         //
         // ⛔ **The condition moved with it rather than being duplicated.** See
         // [`crate::relink::Relinkable`].
@@ -801,8 +1271,15 @@ impl Session {
             // goes, because the newest is what a peer needs to catch up to and
             // an operation nobody sent is not a correctness problem —
             // last-writer-wins settles it on the next write.
-            if self.outbox.len() >= MAX_OUTBOX {
-                self.outbox.remove(0);
+            //
+            // ⛔⛔ **EXCEPT AN UNDO, WHICH NOTHING SETTLES** — #6, sync/session
+            // review of 2026-09-25. ▶ A peer that never hears an undo keeps the
+            // change for good, and *Undo to here* queues hundreds in one command
+            // — so the oldest `outbox_pinned` entries are never the ones to go.
+            // See [`Self::undo_to`].
+            let pinned = self.outbox_pinned.min(self.outbox.len());
+            if self.outbox.len() - pinned >= MAX_OUTBOX {
+                self.outbox.remove(pinned);
             }
             self.outbox.push(text);
         }
@@ -823,17 +1300,22 @@ impl Session {
     /// complete for everything committed before the room opened, which is the
     /// property that stops a peer's older edit overwriting this producer's work.
     pub fn set_sharing(&mut self, sharing: bool) {
+        let already = self.sharing;
         self.sharing = sharing;
         if sharing {
-            self.sync = Sync::new();
-            for operation in self.project.log().operations() {
-                self.sync.wrote(operation);
-            }
+            // ⚠ A second "sharing" from the same room keeps who each channel
+            // is — see [`Self::fresh_sync`]; a room newly opened starts from
+            // nobody. ⛔ Either way every stamp is relearned from the log.
+            self.sync = if already {
+                self.fresh_sync()
+            } else {
+                Sync::new().rebuilt(self.project.log().operations())
+            };
         } else {
             // ⚠ Dropped with the room: nothing reads it, and the log can rebuild
             // it the moment another one opens.
             self.sync = Sync::new();
-            self.outbox.clear();
+            self.clear_outbox();
             // ⛔⛔ **AND THE GRANTS, IN THE SAME PLACE** — TASK-112, § F-02.
             //
             // ▶ A grant only means anything while the holder is in the room. ⚠
@@ -843,10 +1325,45 @@ impl Session {
             // `release_holder` exists to prevent on a disconnect, arriving by a
             // different door.
             self.grants.clear();
-            // ⛔ **And the battle**, for the same reason: a turn window means
-            // nothing without the room whose peers it names.
-            self.battle.stop();
+            // ⚠ **The battle is not stopped here any more** — CRB5. It is project
+            // state, written by an operation — and since S1 anybody may close
+            // it; outside a room nothing enforces it — see
+            // [`Self::refuse_if_not_my_bars`] and `Sync::admit`, which only a
+            // room reaches.
         }
+    }
+
+    /// ⛔⛔ **A NEW LAST-WRITER-WINS TABLE THAT STILL KNOWS WHO EACH CHANNEL IS**
+    /// — CRB5.
+    ///
+    /// ▶ The table describes a PROJECT and goes when the project is replaced;
+    /// the binding describes the PEOPLE in the room, who have not changed. ⚠ A
+    /// guest adopts the host's snapshot seconds after the links come up, often
+    /// after other members have already introduced themselves — throwing the
+    /// binding away with the table left those members unseatable in a battle
+    /// until they happened to edit something.
+    ///
+    /// ⛔⛔ **AND IT KNOWS WHAT THE PROJECT'S OWN LOG ALREADY DECIDED** — S1,
+    /// review of 2026-09-25 (item 11). ▶ It used to start EMPTY: after an open
+    /// or an adopt inside a room, a peer's edit stamped below something the new
+    /// log already held overwrote it on this machine and nowhere else, and
+    /// every channel's spent stamps were forgotten. ⚠ Rebuilt from the log only
+    /// while sharing — outside a room the table is not kept, and
+    /// [`Self::set_sharing`] builds it when one opens. See `Sync::rebuilt`.
+    ///
+    /// ⚠ **KNOWN COST — final review of 2026-09-25 (B #15).** Every rebuild
+    /// walks the whole log, under the session lock: once per room opened, per
+    /// snapshot adopted, per file opened or recovery accepted in a room, and
+    /// per repeated "sharing" as links come up. Linear in the log and a few
+    /// milliseconds at ten thousand operations; a table kept alongside the log
+    /// would cost every producer who never opens a room — see `set_sharing`.
+    fn fresh_sync(&self) -> Sync {
+        let log: &[Operation] = if self.sharing {
+            self.project.log().operations()
+        } else {
+            &[]
+        };
+        self.sync.rebuilt(log)
     }
 
     /// ⛔ **Everything waiting to go out**, and the queue is emptied.
@@ -854,7 +1371,16 @@ impl Session {
     /// ⚠ Drained rather than read, because the page broadcasts what it is given
     /// and a second call must not send it all again.
     pub fn drain_outbox(&mut self) -> Vec<String> {
+        // ⚠ Whatever was pinned is on its way now — #6.
+        self.outbox_pinned = 0;
         std::mem::take(&mut self.outbox)
+    }
+
+    /// ⚠ The queue goes with a project or a room, and so does what was pinned
+    /// in it — #6.
+    fn clear_outbox(&mut self) {
+        self.outbox.clear();
+        self.outbox_pinned = 0;
     }
 
     /// ⛔⛔ **A PEER'S OPERATION** — TASK-106, and the most untrusted thing that
@@ -886,13 +1412,36 @@ impl Session {
         // ⚠ **Disjoint field borrows**: `sync` is taken mutably while `project`
         // and `grants` are read. That is legal in one function and is why the
         // lookup is a trait rather than a method on `Session`.
+        // ⚠ No per-machine battle: the synced one rides `clips` — see
+        // `ClipSpans::arena` — and `Battle::default()` is *no battle*, which
+        // allocates nothing.
+        let no_local_battle = Battle::default();
         let permissions = Permissions {
             grants: &self.grants,
             tracks: &self.project,
-            battle: &self.battle,
+            battle: &no_local_battle,
             clips: &self.project,
         };
-        let verdict = self.sync.admit(raw, from, author, clock, permissions)?;
+        // ⚠ S1: `Sync` now asks this project before it records anything, so a
+        // refusal from the project arrives as `SyncError::Refused` — handed on
+        // as the `Apply` refusal it is, exactly as when `accept` said it.
+        let verdict = match self.sync.admit(raw, from, author, clock, permissions) {
+            Ok(verdict) => verdict,
+            Err(SyncError::Refused(error)) => {
+                // ⛔⛔ F1, final review of 2026-09-25 (B #9): **A REFUSED
+                // OPERATION STILL MOVES THE CLOCK.** ▶ Since S1 asks the project
+                // inside `Sync::admit`, a refusal came back before the observe
+                // below, so this machine's next stamp could be one the peer had
+                // already spent — and last-writer-wins then ranked this
+                // producer's newer edit below the peer's older one. ⚠ The stamp
+                // `admit` recorded as spent is the refused operation's own.
+                if let Some(stamp) = self.sync.spent(from) {
+                    self.project.observe(stamp);
+                }
+                return Err(SessionError::Apply(error));
+            }
+            Err(other) => return Err(SessionError::Sync(other)),
+        };
 
         // ⛔⛔ **THE CLOCK MOVES ON EVERY WELL-FORMED ARRIVAL, ABOVE THE MATCH.**
         // ⚠ A dropped operation is still evidence of how far the room has got,
@@ -909,10 +1458,10 @@ impl Session {
         // order `commit` uses and for the same reason: the journal must never
         // hold an operation the project refused.
         let applied = self.project.accept(&operation)?;
-        // ⛔ `mine: false` — it goes in the history and the journal like any
+        // ⛔ Nothing sent — it goes in the history and the journal like any
         // other operation, and it must never be broadcast back to the room it
         // came from.
-        self.landed(&applied, false);
+        self.landed(&applied, None);
 
         // ⛔⛔ **A PEER'S SAMPLE IS LOOKED FOR THE MOMENT IT LANDS — BUT NOT FROM
         // INSIDE THE LOCK** — TASK-106B, corrected by TASK-116A.
@@ -959,21 +1508,21 @@ impl Session {
         // ⚠ **Peeked before the call**, because `History::undo` mutates the
         // stacks: a check afterwards could not be unwound.
         if let Some(next) = self.history.peek_undo(self.author) {
-            // ⚠ Cloned because the guard borrows `self` and `history` is a field
-            // of it — an undo step is one gesture, so this is a few edits.
-            let edits = next.edits.clone();
-            self.refuse_if_handed_over(&edits)?;
+            self.refuse_if_handed_over(&next.edits)?;
+            // ⛔ An undo writes the clip back where it was, which may be in
+            // somebody else's bars now — CRB5.
+            self.refuse_if_not_my_bars(&next.edits)?;
         }
         let step = self.history.undo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
+            self.moved();
             // ⛔⛔ **AN UNDO IS AN OPERATION AND THE ROOM HAS TO HEAR IT.**
             // ⚠ Easy to miss because it does not go through `commit`: an undo is
             // a *new* operation whose `undoes` names what it reversed, so a peer
             // that never received it keeps showing the change that was taken
             // back. ▶ `History::undo` has already told the history about it.
-            let operation = step.operation.clone();
-            self.journal_append(&operation);
-            self.share(&operation);
+            self.journal_append(&step.operation);
+            self.share(&step.operation);
         }
         Ok(step)
     }
@@ -985,18 +1534,76 @@ impl Session {
         }
         // ⛔⛔ **AND A REDO IS A WRITE LIKE ANY OTHER** — see `undo`.
         if let Some(next) = self.history.peek_redo(self.author) {
-            let edits = next.edits.clone();
-            self.refuse_if_handed_over(&edits)?;
+            self.refuse_if_handed_over(&next.edits)?;
+            self.refuse_if_not_my_bars(&next.edits)?;
         }
         let step = self.history.redo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
+            self.moved();
             // ⚠ The same as undo, and for the same reason — a redo is another
             // operation, not the removal of one.
-            let operation = step.operation.clone();
-            self.journal_append(&operation);
-            self.share(&operation);
+            self.journal_append(&step.operation);
+            self.share(&step.operation);
         }
         Ok(step)
+    }
+
+    /// ⛔⛔ **UNDO TO HERE** — CRB10, RC review of 2026-09-24; § F-10's *"Undo
+    /// to here (a normal undo, redoable)"*.
+    ///
+    /// ▶ Session Rewind's button ran ONE ordinary undo whichever moment the
+    /// handle was on, so *Undo to here* from twenty moments back took back only
+    /// the last edit — and the page disabled it. ⚠ This undoes THIS producer's
+    /// operations newer than `lamport`, newest first, each an ordinary undo:
+    /// every one is on the redo stack, and a peer's work in between stays where
+    /// it is — undo is per author, and reaching into somebody else's edits
+    /// would be the one thing undo must never do in a room.
+    ///
+    /// Answers how many were undone. ⚠ Bounded by the undo stack, so it
+    /// terminates however the log is shaped.
+    ///
+    /// # Errors
+    /// The first refusal, as [`Self::undo`] would give it — ⚠ the undos before
+    /// it stand, and each is redoable on its own.
+    pub fn undo_to(&mut self, lamport: u64, now: i64) -> Result<usize, SessionError> {
+        if self.read_only {
+            return Err(SessionError::ReadOnly);
+        }
+        // ⛔⛔ **EVERY ONE OF THEM REACHES THE ROOM** — #6, sync/session review
+        // of 2026-09-25. ▶ The queue keeps at most `MAX_OUTBOX` and drops the
+        // oldest, and the page drains it once per command — so undoing three
+        // hundred edits sent peers the last two hundred, and they kept the
+        // first hundred changes for good. ⚠ Nothing queued here is dropped
+        // until the page has taken it (`drain_outbox`): the queue can hold one
+        // command's undos past the bound, which the undo stack bounds in turn.
+        self.outbox_pinned = usize::MAX;
+        let undone = self.undo_each_to(lamport, now);
+        self.outbox_pinned = self.outbox.len();
+        undone
+    }
+
+    /// ⚠ The walk [`Self::undo_to`] pins the queue around.
+    fn undo_each_to(&mut self, lamport: u64, now: i64) -> Result<usize, SessionError> {
+        let mut undone = 0;
+        let most = self.history.undo_depth(self.author);
+        while undone < most {
+            let Some(next) = self.history.peek_undo(self.author) else {
+                break;
+            };
+            // ⛔ S1, review of 2026-09-25 (item 10): when it last began to
+            // STAND — for one undone and redone, the redo's stamp. ▶ A redo
+            // puts the original back with its original, older stamp, so a
+            // change redone after the moment read as older than it and stayed.
+            let stood = self.history.stood_since(next.id).unwrap_or(next.lamport);
+            if stood <= lamport {
+                break;
+            }
+            if self.undo(now)?.is_none() {
+                break;
+            }
+            undone += 1;
+        }
+        Ok(undone)
     }
 
     /// Writes the project to `path`.
@@ -1013,16 +1620,44 @@ impl Session {
         if self.read_only && self.path.as_deref() == Some(path) {
             return Ok(());
         }
-        project_io::save(&self.project, path, &self.unknown_keys)?;
+        // ⛔ CRPA20: with every chunk the file held when it was opened — a
+        // chunk a newer Wavelyne wrote survives a save here, as its keys do.
+        project_io::save_keeping(&self.project, path, &self.unknown_keys, &self.chunks)?;
 
         self.path = Some(path.to_path_buf());
-        self.saved_at = Some(self.project.log().len());
+        self.saved_mark = Some(self.project.log().mark());
         self.recent.touch(path, self.project.name(), now);
+        // ⚠ What was repaired on the way in is in the file now.
+        self.repaired = None;
 
         if let Some(journal) = &mut self.journal {
             let _ = journal.flush(FlushReason::ProjectSaved);
         }
-        self.reset_journal();
+        // ⛔⛔ **NOT WHILE ITS OWN RECOVERY IS UNANSWERED** — CRPA1, RC review of
+        // 2026-09-24. ▶ This journal holds a crashed session's work; the save
+        // wrote THIS session's, and deleting the journal here destroyed the
+        // other before the producer had been asked. It is kept.
+        //
+        // ⛔⛔ **AND THE OFFER IS NOT RE-MEASURED HERE** — #18, sync/session
+        // review of 2026-09-25. ▶ It was: a whole-project clone and a replay of
+        // the crashed journal, on every save, under the lock the playback worker
+        // takes every 20 ms. ⚠ Nothing a save does changes what the journal
+        // would give back — this session's own operations are in the project
+        // AND the journal, so a replay skips them — and `accept_recovery` and
+        // `discard_recovery` measure it again when it is answered. The offer
+        // only learns where the project now lives.
+        if self
+            .offer
+            .as_ref()
+            .is_some_and(|offer| !offer.from_unsaved_session)
+        {
+            if let Some(offer) = &mut self.offer {
+                offer.path = Some(path.to_string_lossy().into_owned());
+            }
+        } else {
+            self.reset_journal();
+        }
+        self.moved();
         Ok(())
     }
 
@@ -1144,13 +1779,21 @@ impl Session {
         // clears `path`, `embedded` and `peaks_chunk`, derives the `Need`, and
         // drops a stranger's opaque plugin blobs. ▶ It makes `relink` the ONLY
         // thing that can put a path on an adopted project.
-        self.project = opened.project.shared();
+        //
+        // ⚠ `into_shared`, by value — the project was just parsed and nothing
+        // else holds it, so `shared()`'s clone was a third whole copy of a
+        // stranger's project for nothing (RF-2b follow-up).
+        let repairs = opened.repairs;
+        self.project = opened.project.into_shared();
         // ⛔⛔ **A PEER'S UNKNOWN KEYS ARE DROPPED, NOT KEPT** — TASK-106B, found
         // by review. Keeping them would write a stranger's unrecognised JSON into
         // this producer's `.wavelyne` on the next save and re-send it to everybody
         // else in the room. ⚠ FR-010's round-trip promise is about a FILE the
         // producer chose to open, not about relaying bytes nobody can read.
         self.unknown_keys = serde_json::Map::new();
+        // ⚠ And no chunks: a snapshot carries none, and whatever the previous
+        // file held belongs to a project that is no longer open.
+        self.chunks = Vec::new();
         // ⛔ **The person at this machine is the person at this machine** — the
         // same rule `adopt` carries, and for the same reason: the snapshot
         // arrives authored by the peer who sent it, and without this every
@@ -1158,9 +1801,10 @@ impl Session {
         // `Ctrl+Z` would find nothing.
         self.project.reauthor(self.author);
         self.history = History::from_log(self.project.log().operations());
-        // ⚠ Everything derived from whatever was open before goes with it.
-        self.sync = Sync::new();
-        self.outbox.clear();
+        // ⚠ Everything derived from whatever was open before goes with it —
+        // except who each channel is, which is about the room, not the song.
+        self.sync = self.fresh_sync();
+        self.clear_outbox();
         // ⛔⛔ **AND THE SEARCH'S ANSWERS** — found by the code review of
         // 2026-09-10. ▶ `adopt` clears this and its own comment records that
         // forgetting it *there* was itself a review finding: *"this function
@@ -1171,13 +1815,9 @@ impl Session {
         // `AudioSourceId` is a UUID and nothing matches, which is luck rather
         // than design.
         self.needed.clear();
-        if self.sharing {
-            // ⚠ The table is rebuilt from the log that just arrived, so a peer's
-            // older edit cannot overwrite something already in it.
-            for operation in self.project.log().operations() {
-                self.sync.wrote(operation);
-            }
-        }
+        // ⚠ The table was rebuilt from the log that just arrived, above — see
+        // [`Self::fresh_sync`] (S1, item 11) — so a peer's older edit cannot
+        // overwrite something already in it.
         // ⛔⛔ **POINT EVERY SAMPLE AT THIS MACHINE'S OWN COPY** — TASK-106B, and
         // it is the half of the owner's rule that makes the other half livable.
         //
@@ -1208,9 +1848,34 @@ impl Session {
 
         // ⛔ **No path, and never saved.** See the note above.
         self.path = None;
-        self.saved_at = None;
+        self.saved_mark = None;
         self.read_only = matches!(opened.openness, wavelyne_project::file::Openness::ReadOnly);
-        self.attach_journal();
+        self.repaired = repaired_sentence(&repairs);
+        // ⛔⛔ **A FRESH JOURNAL, NOT LAST SESSION'S** — CRPA18, RC review of
+        // 2026-09-24. ▶ A journal is named for the project id, and a guest who
+        // rejoins adopts the host's snapshot of the SAME id — so the append-mode
+        // attach handed them last session's journal, this session's work went
+        // on top, and a recovery replayed a project that never existed.
+        //
+        // ⛔⛔ **AND NOT THE FILE'S EITHER** — #5, sync/session review of
+        // 2026-09-25. ▶ The fix was `Journal::begin`, which DELETES whatever the
+        // id's journal held — and collaborators share one `.wavelyne`, so for a
+        // producer who has that project on disk it held that project's
+        // unanswered crash. ⚠ A room's copy journals under a name of its own,
+        // new for every adoption (see [`Self::room_journal`]): nothing of last
+        // session is appended to, and nothing of anybody's is deleted.
+        self.journal = None;
+        self.room_journal = self
+            .journal_dir
+            .as_deref()
+            .map(|dir| room_journal_path(dir, &self.project));
+        if let Some(path) = self.room_journal.clone() {
+            self.journal = Journal::open(&path).ok();
+        }
+        // ⚠ Nothing of a crash is on offer for a project that just arrived.
+        self.offer = None;
+        self.moved();
+        self.replaced();
         Ok(relink)
     }
 
@@ -1258,6 +1923,8 @@ impl Session {
             return;
         }
         crate::relink::apply(&mut self.project, &found);
+        // ⛔ IT1: a clip that was silent can play — every window redraws it.
+        self.moved();
         // ⚠ **Taken by value so this is a move, not a clone.** Every
         // `Found::Same` owns a `PathBuf`, so cloning was one heap allocation per
         // resolved source **inside the lock this whole change exists to
@@ -1341,106 +2008,103 @@ impl Session {
     /// own takes folder. The rule this supports is exactly *two unmodified
     /// Oscillates only ever exchange takes they actually recorded*; it is not
     /// cryptographic and nothing here pretends it is.
+    ///
+    /// ⛔⛔ **AND NOTHING IS ASKED OF THE DISK ABOUT A PATH THAT IS NOT ON THIS
+    /// MACHINE** — SEC-F1, security review of 2026-09-24. See [`sendable_take`].
     #[must_use]
     pub fn takes_to_send(&self, takes_dir: &Path) -> Vec<AudioSourceId> {
-        let Ok(root) = takes_dir.canonicalize() else {
-            return Vec::new();
-        };
-        let mut ids: Vec<AudioSourceId> = self
-            .project
+        sendable_takes(&self.recorded_takes(), takes_dir)
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect()
+    }
+
+    /// ⛔ **Every source marked `recorded` that names a file, as the project
+    /// says it** — no disk touched, so this is the half that runs under the
+    /// session lock. ⚠ Not yet a promise that any of them may travel: that is
+    /// [`sendable_takes`], which runs with the lock given back.
+    #[must_use]
+    pub fn recorded_takes(&self) -> Vec<(AudioSourceId, String)> {
+        self.project
             .audio_sources()
             .filter(|source| source.recorded)
-            .filter(|source| {
-                source
-                    .path
-                    .as_ref()
-                    .and_then(|path| Path::new(path).canonicalize().ok())
-                    .is_some_and(|path| path.starts_with(&root))
-            })
-            .map(|source| source.id)
-            .collect();
-        // ⚠ Sorted, so the order two machines send in is the order a gate can
-        // assert rather than whatever a map happened to iterate in.
-        ids.sort();
-        ids
+            .filter_map(|source| source.path.clone().map(|path| (source.id, path)))
+            .collect()
     }
 
     /// ⛔ **One take's bytes, ready to encode** — TASK-106D.
     ///
-    /// ⚠ **It re-asks [`Self::takes_to_send`] rather than trusting its caller.**
-    /// The id comes back through the page, and a page can hand a command any
-    /// string; the containment check is the whole licence boundary, so it lives
-    /// on the read and not only on the listing.
+    /// ⚠ **It re-asks the listing rather than trusting its caller.** The id comes
+    /// back through the page, and a page can hand a command any string; the
+    /// containment check is the whole licence boundary, so it lives on the read
+    /// and not only on the listing.
+    ///
+    /// ⛔ **And it reads the CANONICAL path the check approved** — SEC-F1. It
+    /// used to check one spelling and read another, which is a window for the
+    /// file to become somebody else's between the two.
+    ///
+    /// ⚠ This does disk I/O; `room_take_text` runs [`Self::recorded_takes`]
+    /// under the lock and [`sendable_take`] + [`read_take`] outside it (CRT5).
     ///
     /// # Errors
     /// [`TakeError::NoSuchSource`] when the id is not one this machine may send,
     /// [`TakeError::TooLarge`] when the file grew past the bound, and
     /// [`TakeError::NotWritten`] carrying the reader's own sentence.
     pub fn take_bytes(&self, id: AudioSourceId, takes_dir: &Path) -> Result<Vec<u8>, SessionError> {
-        if !self.takes_to_send(takes_dir).contains(&id) {
-            return Err(TakeError::NoSuchSource.into());
-        }
-        let path = self
-            .project
-            .audio_source(id)
-            .and_then(|source| source.path.clone())
-            .ok_or(TakeError::NoSuchSource)?;
-        // ⛔ **The size is asked before the bytes are read**, not after: reading
-        // a file to find out it was too big is how a bound becomes an allocation
-        // somebody else chose. ▶ `metadata` is one syscall.
-        let size = std::fs::metadata(&path)
-            .map_err(|error| TakeError::NotWritten(error.to_string()))?
-            .len();
-        if size > crate::takewire::MAX_TAKE_BYTES as u64 {
-            return Err(TakeError::TooLarge {
-                got: usize::try_from(size).unwrap_or(usize::MAX),
-                limit: crate::takewire::MAX_TAKE_BYTES,
-            }
-            .into());
-        }
-        std::fs::read(&path).map_err(|error| TakeError::NotWritten(error.to_string()).into())
+        let path = sendable_take(&self.recorded_takes(), id, takes_dir)?;
+        Ok(read_take(&path)?)
     }
 
     /// ⛔⛔ **A TAKE ARRIVED FROM A PEER: WRITE IT, AND POINT THE CLIP AT IT** —
     /// TASK-106D.
     ///
-    /// ⛔⛔ **THESE BYTES ARE A STRANGER'S AND THIS FUNCTION WRITES A FILE**, so
-    /// it is the most dangerous thing in the room feature and every step is a
-    /// refusal rather than a fix-up:
-    ///
-    /// - **The id was parsed before it got here**, into an [`AudioSourceId`] —
-    ///   a UUID. ⛔ That is what makes path traversal *structurally* impossible
-    ///   rather than sanitised: the filename is that id, whose `Display` is hex
-    ///   and hyphens, plus a scrubbed stem. See [`crate::takewire::file_name`].
-    /// - **It must name a source this project holds and is missing.** A source
-    ///   that already has a file is refused, which is also the flood bound: one
-    ///   take per source, and the source closes the moment its bytes land.
-    /// - **`create_new`**, so nothing ever overwrites an existing take — not a
-    ///   peer's second attempt, not two peers, not a collision.
-    /// - ⛔⛔ **The audio is hashed and must match what the project records.**
-    ///   `AudioSource::sha256` is over the sample **data**, so this is
-    ///   `data_sha256` and not a hash of the file — two files with different
-    ///   metadata and the same audio are the same take, which is what that field
-    ///   is for. ▶ Without it a peer substitutes their own audio for a clip in
-    ///   somebody else's arrangement and it renders into their bounce.
-    /// - **A file that fails any of it is removed**, so a refusal leaves the
-    ///   takes folder exactly as it was.
-    ///
-    /// ⚠ **`relink_audio`, not `relink`.** `relink` only ever looks at sources
-    /// carrying a `Need`, and a take has none by construction — calling it here
-    /// would be a silent no-op that looked wired.
+    /// ⛔⛔ **THESE BYTES ARE A STRANGER'S AND THIS WRITES A FILE**, so it is the
+    /// most dangerous thing in the room feature and every step is a refusal
+    /// rather than a fix-up — see [`Self::take_plan`], [`write_take`] and
+    /// [`Self::take_landed`], which are its three steps. ⚠ `room_take_in` runs
+    /// them with the session lock given back around the middle one (CRT5): the
+    /// write and the hash are up to 32 MiB, and the playback worker takes that
+    /// lock every 20 ms.
     ///
     /// # Errors
-    /// [`SessionError::Take`], and every variant of it is a **strike**.
+    /// [`SessionError::Take`]. ⚠ Only the variants that are the peer's doing are
+    /// strikes — see [`TakeError::is_local`].
     pub fn take_in(
         &mut self,
         id: AudioSourceId,
         bytes: &[u8],
         takes_dir: &Path,
     ) -> Result<(), SessionError> {
-        if bytes.len() > crate::takewire::MAX_TAKE_BYTES {
+        let plan = self.take_plan(id, bytes.len(), takes_dir)?;
+        let landed = write_take(&plan, bytes, takes_dir)?;
+        self.take_landed(&plan, landed)
+    }
+
+    /// ⛔⛔ **THE FIRST STEP OF A PEER'S TAKE: MAY IT LAND, AND WHERE** — the
+    /// half that runs under the session lock and touches no disk.
+    ///
+    /// - **The size is bounded** before anything else is looked at.
+    /// - **The id was parsed before it got here**, into an [`AudioSourceId`] —
+    ///   a UUID. ⛔ That is what makes path traversal *structurally* impossible
+    ///   rather than sanitised: the filename is that id plus a scrubbed stem.
+    ///   See [`crate::takewire::file_name`].
+    /// - **It must name a source this project holds and is missing.** A source
+    ///   that already has a file is refused ([`TakeError::AlreadyHere`] — this
+    ///   machine's own state, not a strike), which is also the flood bound: one
+    ///   take per source, and the source closes the moment its bytes land.
+    ///
+    /// # Errors
+    /// [`TakeError::TooLarge`], [`TakeError::NoSuchSource`],
+    /// [`TakeError::AlreadyHere`].
+    pub fn take_plan(
+        &self,
+        id: AudioSourceId,
+        size: usize,
+        takes_dir: &Path,
+    ) -> Result<TakePlan, SessionError> {
+        if size > crate::takewire::MAX_TAKE_BYTES {
             return Err(TakeError::TooLarge {
-                got: bytes.len(),
+                got: size,
                 limit: crate::takewire::MAX_TAKE_BYTES,
             }
             .into());
@@ -1452,38 +2116,59 @@ impl Session {
         if source.path.is_some() || source.embedded {
             return Err(TakeError::AlreadyHere.into());
         }
-        let wanted_sha = source.sha256;
-        let name = crate::takewire::file_name(&source.name, id);
+        Ok(TakePlan {
+            id,
+            path: takes_dir.join(crate::takewire::file_name(&source.name, id)),
+            sha256: source.sha256,
+        })
+    }
 
-        std::fs::create_dir_all(takes_dir).map_err(|_| TakeError::NoTakesFolder)?;
-        let path = takes_dir.join(&name);
-        {
-            use std::io::Write as _;
-            let mut file = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&path)
-                .map_err(|error| TakeError::NotWritten(error.to_string()))?;
-            file.write_all(bytes)
-                .and_then(|()| file.flush())
-                .map_err(|error| TakeError::NotWritten(error.to_string()))?;
+    /// ⛔ **The last step of a peer's take: the clip plays** — under the lock,
+    /// no disk.
+    ///
+    /// ⚠ **`relink_audio`, not `relink`.** `relink` only ever looks at sources
+    /// carrying a `Need`, and a take has none by construction — calling it here
+    /// would be a silent no-op that looked wired.
+    ///
+    /// ⚠ **Re-asked, because the lock was given back for the write.** A project
+    /// replaced in between, or the same take landing twice at once, finds the
+    /// source gone or already linked; the file that was just written for it is
+    /// removed rather than left for nothing to point at.
+    ///
+    /// # Errors
+    /// [`TakeError::NoSuchSource`] or [`TakeError::AlreadyHere`] when the
+    /// source changed while the file was being written.
+    pub fn take_landed(&mut self, plan: &TakePlan, landed: Landed) -> Result<(), SessionError> {
+        let written_to = plan.path.to_string_lossy().into_owned();
+        let still_missing = self.project.audio_source(plan.id).map(|source| {
+            source.path.is_none() && !source.embedded && source.sha256 == plan.sha256
+        });
+        // ⚠ The clip already points at this very file — another landing of the
+        // same take got there first (#14).
+        let linked_to_it = self
+            .project
+            .audio_source(plan.id)
+            .is_some_and(|source| source.path.as_deref() == Some(written_to.as_str()));
+        match still_missing {
+            Some(true) => {
+                self.project.relink_audio(plan.id, written_to);
+                self.moved();
+                Ok(())
+            }
+            other => {
+                // ⚠ A file this call wrote is not left behind for nothing to
+                // point at; one that was already there is not ours to delete,
+                // and nor is one the clip already plays.
+                if landed == Landed::Written && !linked_to_it {
+                    let _ = std::fs::remove_file(&plan.path);
+                }
+                Err(match other {
+                    Some(_) => TakeError::AlreadyHere,
+                    None => TakeError::NoSuchSource,
+                }
+                .into())
+            }
         }
-
-        // ⛔⛔ **HASHED FROM THE FILE THAT LANDED, NOT FROM THE BUFFER.** ⚠ It is
-        // the same read the arrangement will make, through the same decoder, so
-        // bytes this build cannot open as audio are refused here rather than
-        // drawing as a clip that plays nothing.
-        let landed = wavelyne_explorer::peaks::data_sha256(&path).ok().flatten();
-        if landed != Some(wanted_sha) {
-            // ⚠ A refusal leaves nothing behind: a peer must not be able to fill
-            // a producer's disk with files their project never points at.
-            let _ = std::fs::remove_file(&path);
-            return Err(TakeError::NotThatTake.into());
-        }
-
-        self.project
-            .relink_audio(id, path.to_string_lossy().into_owned());
-        Ok(())
     }
 
     fn adopt(
@@ -1495,6 +2180,12 @@ impl Session {
     ) {
         self.project = opened.project;
         self.unknown_keys = opened.unknown_keys;
+        // ⛔ CRPA20: every chunk besides the manifest, carried to the next save.
+        self.chunks = opened.chunks;
+        // ⛔ CRPA14: `manifest::read` refused structural damage and brought
+        // out-of-range values inside their range; each change is named, and the
+        // producer is told rather than their mix quietly sounding different.
+        self.repaired = repaired_sentence(&opened.repairs);
         // ⛔⛔ **THE PERSON AT THIS MACHINE IS THE PERSON AT THIS MACHINE.**
         //
         // ⚠ **A project carries the author id of whoever saved it**, and without
@@ -1523,14 +2214,15 @@ impl Session {
         // derived state field by field, so every future one has to be
         // remembered here. Recorded in the roadmap as the deeper change —
         // construct all of it with the project rather than after it.
-        self.sync = Sync::new();
-        self.outbox.clear();
+        // ⚠ Who each channel is stays — see [`Self::fresh_sync`].
+        self.sync = self.fresh_sync();
+        self.clear_outbox();
         // ⚠ **And the search's answers**, which describe the project that was just
         // closed. ▶ Found by review — this function's own comment already records
         // that it patches derived state field by field and that every new field
         // has to be remembered here; `needed` was the third and was forgotten.
         self.needed.clear();
-        self.saved_at = Some(self.project.log().len());
+        self.saved_mark = Some(self.project.log().mark());
         self.path = Some(path.to_path_buf());
         self.read_only = read_only;
         self.recent.touch(path, self.project.name(), now);
@@ -1540,7 +2232,15 @@ impl Session {
         // `a_crash_is_recovered_to_the_last_operation_and_only_when_accepted`,
         // and by nothing else: every piece worked, and the seam threw the
         // recovery away between them.
+        // ⚠ A file's project journals under the file's name — #5.
+        self.room_journal = None;
         self.attach_journal();
+        // ⛔⛔ **AND THE OFFER IS MADE NOW, ON THE WAY IN** — CRPA1. ▶ It used to
+        // be asked for only when the File menu mounted, so a project opened
+        // later never showed its journal's work — and the next save deleted it.
+        self.offer = self.compute_offer();
+        self.moved();
+        self.replaced();
     }
 
     /// Takes the recovery offer, if there is one for this project.
@@ -1550,6 +2250,18 @@ impl Session {
     /// asking is the version of this feature that destroys work.
     #[must_use]
     pub fn recovery_offer(&self) -> Option<RecoveryOffer> {
+        self.offer.clone()
+    }
+
+    /// ⛔ **Measures the offer against the journal and the project as they are
+    /// now.** ⚠ A journal read and a project clone, so it runs at the doors that
+    /// replace the project and at a save — never per summary.
+    fn compute_offer(&self) -> Option<RecoveryOffer> {
+        // ⚠ A read-only session cannot take one — `accept_recovery` refuses —
+        // and an offer with no way to accept it is a dialog that cannot close.
+        if !self.may_edit() {
+            return None;
+        }
         let recovery = self.pending_recovery()?;
         Some(RecoveryOffer {
             name: recovery.recovered.name().to_owned(),
@@ -1558,19 +2270,33 @@ impl Session {
             ended_mid_record: recovery.ended_mid_record,
             skipped: recovery.skipped as u32,
             // ⚠ An orphan's journal is not the one named for this project.
-            from_unsaved_session: self.journal_dir.as_ref().is_some_and(|dir| {
-                recovery.journal_path != journal::journal_path_in(dir, &self.project)
-            }),
+            from_unsaved_session: self
+                .journal_dir
+                .as_ref()
+                .is_some_and(|dir| recovery.journal_path != self.journal_path(dir)),
         })
     }
 
     fn pending_recovery(&self) -> Option<Recovery> {
+        #[cfg(test)]
+        REPLAYS.with(|count| count.set(count.get() + 1));
         let dir = self.journal_dir.as_ref()?;
-        let path = journal::journal_path_in(dir, &self.project);
-        // ⚠ **The journal is read before the project is cloned.** `attach_journal`
-        // creates the file on every launch, so the ordinary no-crash path — every
-        // launch — used to pay a whole-project deep copy to be told `None`.
-        if path.is_file() && !journal::read(&path).map(|r| r.is_empty()).unwrap_or(true) {
+        let path = self.journal_path(dir);
+        // ⚠ **The journal is measured before the project is cloned.**
+        // `attach_journal` creates the file on every launch, so the ordinary
+        // no-crash path — every launch — used to pay a whole-project deep copy to
+        // be told `None`.
+        //
+        // ⚠ **Its LENGTH, not a parse.** A journal with no record in it is
+        // either empty on disk — its header is still in the writer's buffer — or
+        // the header and nothing else, and `journal::read` finds nothing to
+        // recover in either. Anything longer goes to `recover`, which parses it
+        // once and answers `None` for everything the old full-parse gate
+        // turned away: a file that is not a journal, or one whose records are
+        // all torn.
+        let header =
+            (journal::MAGIC.len() + std::mem::size_of_val(&journal::JOURNAL_VERSION)) as u64;
+        if std::fs::metadata(&path).is_ok_and(|meta| meta.is_file() && meta.len() > header) {
             if let Some(recovery) = journal::recover(self.project.clone(), &path)
                 .ok()
                 .flatten()
@@ -1609,8 +2335,12 @@ impl Session {
         {
             return None;
         }
-        let keep = journal::journal_path_in(dir, &self.project);
+        let keep = self.journal_path(dir);
         let orphan = journal::newest_orphan(dir, &keep, SystemTime::now())?;
+        // ⛔ Not the session File ▸ New just left — #17, see [`Self::start_over`].
+        if self.passed_over.contains(&orphan) {
+            return None;
+        }
         journal::recover(self.project.clone(), &orphan)
             .ok()
             .flatten()
@@ -1626,13 +2356,31 @@ impl Session {
             return false;
         }
         let Some(recovery) = self.pending_recovery() else {
+            // ⚠ The offer no longer stands — say so rather than leave it up.
+            self.offer = None;
+            self.moved();
             return false;
         };
         self.project = recovery.recovered;
+        // ⚠ An orphan's journal carries the author of the session that crashed.
+        self.project.reauthor(self.author);
         self.history = History::from_log(self.project.log().operations());
+        // ⛔⛔ **AND WHAT WAS DERIVED FROM THE PROJECT IT REPLACED** — F1, final
+        // review of 2026-09-25 (B #11). ▶ The last-writer-wins table kept the
+        // stamps of the project before the recovery, and the outbox kept edits
+        // queued against it: accepted inside a room, a peer's edit older than
+        // the recovered log overwrote it here only, and those queued edits were
+        // sent as though they applied to this one. The same two lines `adopt`
+        // and `adopt_snapshot` carry.
+        self.sync = self.fresh_sync();
+        self.clear_outbox();
         // ⛔ Dirty by construction: the recovered work is NOT in the file, and
         // saying otherwise would let a producer quit and lose it a second time.
-        self.saved_at = None;
+        self.saved_mark = None;
+        // ⚠ Answered.
+        self.offer = None;
+        self.moved();
+        self.replaced();
         // ⚠ The handle first — see `reset_journal`.
         self.journal = None;
         let _ = journal::discard(&recovery.journal_path);
@@ -1676,12 +2424,17 @@ impl Session {
         // goes instead. ⚠ Discard is the gesture a producer uses to make an offer
         // stop coming back, so getting this wrong makes it come back for ever.
         let Some(recovery) = self.pending_recovery() else {
+            // ⚠ Nothing left to discard is still an answer: the offer goes.
+            self.offer = None;
+            self.moved();
             return false;
         };
         // ⚠ The handle first — see `reset_journal`.
         self.journal = None;
         let gone = journal::discard(&recovery.journal_path).is_ok();
         self.attach_journal();
+        self.offer = None;
+        self.moved();
         gone
     }
 
@@ -1700,6 +2453,15 @@ impl Session {
         Template::from_project(&self.project)
     }
 
+    /// ⛔ **Where THIS session journals** — the name of the project's id for a
+    /// project opened from a file or made here, and a name of its own for a
+    /// copy that arrived from a room (#5, see [`Self::room_journal`]).
+    fn journal_path(&self, dir: &Path) -> PathBuf {
+        self.room_journal
+            .clone()
+            .unwrap_or_else(|| journal::journal_path_in(dir, &self.project))
+    }
+
     /// Opens this project's journal **without touching what is in it**.
     ///
     /// ⚠ The journal is opened in append mode, so an existing one — which
@@ -1712,7 +2474,7 @@ impl Session {
         let Some(dir) = self.journal_dir.clone() else {
             return;
         };
-        let path = journal::journal_path_in(dir.as_path(), &self.project);
+        let path = self.journal_path(dir.as_path());
         self.journal = Journal::open(&path).ok();
         // ⚠ Every launch creates one of these, and a session closed without
         // saving leaves it behind. ⛔ Only provably-empty ones go, and never
@@ -1732,13 +2494,26 @@ impl Session {
     fn reset_journal(&mut self) {
         self.journal = None;
         if let Some(dir) = self.journal_dir.clone() {
-            let path = journal::journal_path_in(dir.as_path(), &self.project);
+            let path = self.journal_path(dir.as_path());
             let _ = journal::discard(&path);
         }
         self.attach_journal();
     }
 
     fn journal_append(&mut self, operation: &Operation) {
+        // ⛔ **An orphan is offered only to a session that has not started work
+        // of its own** — see [`Self::pending_orphan`]. ▶ The offer is held now
+        // (CRPA1) rather than re-asked, so the first piece of this session's own
+        // work withdraws it: putting *somebody else's* session in front of a
+        // producer halfway through a take is an interruption, not a rescue. ⚠ An
+        // offer of THIS project's own crashed work stays until it is answered.
+        if self
+            .offer
+            .as_ref()
+            .is_some_and(|offer| offer.from_unsaved_session)
+        {
+            self.offer = None;
+        }
         // ⛔⛔ **A SNAPSHOT FIRST, FOR A PROJECT THAT HAS NEVER BEEN SAVED.**
         // ▶ `journal::newest_orphan` only offers a journal carrying its own
         // snapshot, because an orphan has no saved file to replay onto. This is
@@ -1750,7 +2525,11 @@ impl Session {
         // leave a zero-length journal so `journal::sweep_empty` can clear it.
         // Snapshotting on attach would leave one un-sweepable file per launch,
         // for ever — the exact litter that function exists to stop.
-        if self.path.is_none()
+        //
+        // ⛔ **And for a room's copy, saved or not** — #5. Its journal is named
+        // for nothing on disk, so it is only ever recovered as an orphan, and an
+        // orphan must carry its own snapshot.
+        if (self.path.is_none() || self.room_journal.is_some())
             && self
                 .journal
                 .as_ref()
@@ -1774,6 +2553,303 @@ impl Session {
             }
         }
     }
+}
+
+/// ⛔⛔ **ONE TAKE'S PATH, IF THIS MACHINE MAY SEND IT** — SEC-F1, security
+/// review of 2026-09-24.
+///
+/// ⛔⛔ **`is_local_file` BEFORE `canonicalize`, AND THAT ORDER IS THE FIX.**
+/// ▶ `AudioSource.path` comes out of a `.wavelyne` or a peer's operation, so it
+/// can name `\\host\share\take.wav`. On Windows the first `canonicalize`,
+/// `metadata` or open of one is a network request the SMB redirector
+/// authenticates on its own — and hosting a room with such a project put this
+/// producer's NetNTLMv2 hash on the wire to whoever named the share. ⚠ Asked of
+/// the path's SHAPE, which touches nothing; a UNC, a device path and a relative
+/// path never reach the disk at all.
+///
+/// Then the old rule: canonicalised, it must sit inside this machine's takes
+/// folder, so `Takes/../..` and a symlink out answer like any path outside.
+/// Answers the CANONICAL path — the one that was checked is the one to read.
+fn contained_take(
+    path: &str,
+    root: &Path,
+    canonical: impl Fn(&Path) -> Option<PathBuf>,
+) -> Option<PathBuf> {
+    let path = Path::new(path);
+    if !wavelyne_explorer::peaks::is_local_file(path) {
+        return None;
+    }
+    canonical(path).filter(|found| found.starts_with(root))
+}
+
+/// ⛔ **The takes that may travel, each with the canonical path that was
+/// checked** — TASK-106D, SEC-F1. ⚠ Disk I/O (a `canonicalize` per take), so a
+/// caller holding the session lock hands in [`Session::recorded_takes`] and
+/// calls this after giving it back.
+///
+/// ⚠ Sorted by id, so the order two machines send in is the order a gate can
+/// assert rather than whatever a map happened to iterate in.
+#[must_use]
+pub fn sendable_takes(
+    recorded: &[(AudioSourceId, String)],
+    takes_dir: &Path,
+) -> Vec<(AudioSourceId, PathBuf)> {
+    let Ok(root) = takes_dir.canonicalize() else {
+        return Vec::new();
+    };
+    let mut found: Vec<(AudioSourceId, PathBuf)> = recorded
+        .iter()
+        .filter_map(|(id, path)| {
+            contained_take(path, &root, |candidate| candidate.canonicalize().ok())
+                .map(|checked| (*id, checked))
+        })
+        .collect();
+    found.sort_by_key(|(id, _)| *id);
+    found
+}
+
+/// ⛔ **The canonical path of ONE take this machine may send.**
+///
+/// # Errors
+/// [`TakeError::NoSuchSource`] when the id is not one of them.
+pub fn sendable_take(
+    recorded: &[(AudioSourceId, String)],
+    id: AudioSourceId,
+    takes_dir: &Path,
+) -> Result<PathBuf, TakeError> {
+    let one: Vec<(AudioSourceId, String)> = recorded
+        .iter()
+        .filter(|(each, _)| *each == id)
+        .cloned()
+        .collect();
+    sendable_takes(&one, takes_dir)
+        .into_iter()
+        .next()
+        .map(|(_, path)| path)
+        .ok_or(TakeError::NoSuchSource)
+}
+
+/// ⛔ **A take's bytes, bounded before they are read.**
+///
+/// ⛔ **The size is asked before the bytes are read**, not after: reading a
+/// file to find out it was too big is how a bound becomes an allocation
+/// somebody else chose. ▶ `metadata` is one syscall. ⚠ Disk I/O — never under
+/// the session lock (CRT5).
+///
+/// # Errors
+/// [`TakeError::TooLarge`], or [`TakeError::NotWritten`] carrying the reader's
+/// own sentence.
+pub fn read_take(path: &Path) -> Result<Vec<u8>, TakeError> {
+    let size = std::fs::metadata(path)
+        .map_err(|error| TakeError::NotWritten(error.to_string()))?
+        .len();
+    if size > crate::takewire::MAX_TAKE_BYTES as u64 {
+        return Err(TakeError::TooLarge {
+            got: usize::try_from(size).unwrap_or(usize::MAX),
+            limit: crate::takewire::MAX_TAKE_BYTES,
+        });
+    }
+    std::fs::read(path).map_err(|error| TakeError::NotWritten(error.to_string()))
+}
+
+/// ⛔⛔ **THE MIDDLE STEP OF A PEER'S TAKE: THE DISK** — TASK-106D, CRT5, CRS1,
+/// and #14 (sync/session review of 2026-09-25).
+///
+/// - ⛔⛔ **Written under a name of its own first, and only then given the
+///   take's** — #14. ▶ The bytes went straight to the final name, so a crash
+///   half way left half a take there, and every later attempt found "a
+///   different file" under that name and refused, for good. ⚠ The partial is
+///   written (`create_new`), synced and hashed; only a verified recording is
+///   ever placed under the take's name.
+/// - **Placed with a hard link, which never replaces anything** — not a
+///   peer's second attempt, not two peers, not a collision. ⚠ A file system
+///   with no hard links (FAT, exFAT) renames, after asking whether the name is
+///   free.
+/// - ⛔⛔ **The audio is hashed and must match what the project records.**
+///   `AudioSource::sha256` is over the sample **data**, so this is
+///   `data_sha256` and not a hash of the file. ▶ Without it a peer substitutes
+///   their own audio for a clip in somebody else's arrangement.
+/// - **A file that fails any of it is removed** (CRS1). A refusal leaves the
+///   takes folder exactly as it was.
+/// - ⛔ **A file already there that IS the recording is kept and linked**
+///   (CRS1) — a guest rejoining holds every take from last time, and refusing
+///   those struck the host out of the room.
+/// - ⛔ **Only this recording's own unfinished beginning is ever replaced** —
+///   what the writer before #14 left when it was cut short. ⚠ Any other file
+///   under the name is refused as before: a project saved from an earlier room
+///   may still play it, and replacing it would put other audio in that song.
+///
+/// ⚠ Runs with the session lock given back: up to 32 MiB written and hashed.
+///
+/// # Errors
+/// [`TakeError::NoTakesFolder`] and [`TakeError::NotWritten`] (this machine's
+/// own disk), or [`TakeError::NotThatTake`] (the peer's bytes).
+pub fn write_take(plan: &TakePlan, bytes: &[u8], takes_dir: &Path) -> Result<Landed, TakeError> {
+    std::fs::create_dir_all(takes_dir).map_err(|_| TakeError::NoTakesFolder)?;
+    // ⚠ Hashed, never trusted by name: the name is ours, the bytes in it may
+    // be anything. ▶ A rejoin holds the take already, and writes nothing.
+    if is_the_take(&plan.path, plan.sha256) {
+        return Ok(Landed::AlreadyThere);
+    }
+    sweep_stale_partials(&plan.path, takes_dir);
+
+    let partial = partial_path(&plan.path);
+    if let Err(error) = write_partial(&partial, bytes) {
+        let _ = std::fs::remove_file(&partial);
+        return Err(TakeError::NotWritten(error.to_string()));
+    }
+    // ⛔⛔ **HASHED FROM THE FILE THAT LANDED, NOT FROM THE BUFFER.** ⚠ It is
+    // the same read the arrangement will make, through the same decoder, so
+    // bytes this build cannot open as audio are refused here rather than
+    // drawing as a clip that plays nothing.
+    if !is_the_take(&partial, plan.sha256) {
+        // ⚠ A refusal leaves nothing behind: a peer must not be able to fill a
+        // producer's disk with files their project never points at.
+        let _ = std::fs::remove_file(&partial);
+        return Err(TakeError::NotThatTake);
+    }
+    let landed = settle_take(&partial, plan, bytes);
+    let _ = std::fs::remove_file(&partial);
+    landed
+}
+
+/// ⚠ How old a partial must be before it is taken for a crash's leftovers
+/// rather than a write still in flight. A 32 MiB take lands in seconds.
+const STALE_PARTIAL: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
+/// Whether the audio in `path` is the recording `sha256` names.
+fn is_the_take(path: &Path, sha256: [u8; 32]) -> bool {
+    wavelyne_explorer::peaks::data_sha256(path).ok().flatten() == Some(sha256)
+}
+
+/// ⚠ A partial's name: the take's own, then this process and a count, so two
+/// landings of the same take at once never write into each other's file.
+fn partial_path(target: &Path) -> PathBuf {
+    static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let count = WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let mut name = target
+        .file_name()
+        .map(std::ffi::OsStr::to_os_string)
+        .unwrap_or_default();
+    name.push(format!(".{}-{count}.partial", std::process::id()));
+    target.with_file_name(name)
+}
+
+/// The bytes, in a file nothing else has, on the platter before it is named.
+fn write_partial(partial: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write as _;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(partial)?;
+    file.write_all(bytes)?;
+    // ⚠ Synced BEFORE it is given the take's name: a power cut must not leave
+    // that name on a file whose bytes never reached the disk.
+    file.sync_all()
+}
+
+/// ⛔ **Gives a verified partial the take's name**, never replacing a file that
+/// is not this recording's own unfinished beginning. ⚠ Twice at most: a name
+/// that frees up and is taken again in between was taken by another landing.
+fn settle_take(partial: &Path, plan: &TakePlan, bytes: &[u8]) -> Result<Landed, TakeError> {
+    for _ in 0..2 {
+        match place_take(partial, &plan.path) {
+            Ok(()) => return Ok(Landed::Written),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                if is_the_take(&plan.path, plan.sha256) {
+                    return Ok(Landed::AlreadyThere);
+                }
+                if !is_cut_short(&plan.path, bytes) {
+                    return Err(TakeError::NotWritten(
+                        "a different file already has this take's name in the takes folder"
+                            .to_owned(),
+                    ));
+                }
+                // ⛔ This recording's own beginning, cut short — the one file
+                // under the take's name that may go.
+                let _ = std::fs::remove_file(&plan.path);
+            }
+            Err(error) => return Err(TakeError::NotWritten(error.to_string())),
+        }
+    }
+    Err(TakeError::NotWritten(
+        "the take's name would not come free in the takes folder".to_owned(),
+    ))
+}
+
+/// ⚠ A hard link fails on an existing name rather than replacing it. Without
+/// hard links, a rename — after asking whether the name is free.
+fn place_take(partial: &Path, target: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(partial, target) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Err(error),
+        Err(_) if target.exists() => Err(std::io::ErrorKind::AlreadyExists.into()),
+        Err(_) => std::fs::rename(partial, target),
+    }
+}
+
+/// ⛔ **Whether `path` holds the first bytes of this very recording and no
+/// more** — what a write cut short by a crash leaves. ⚠ Byte for byte, so
+/// nothing that is anybody else's audio can pass for it.
+fn is_cut_short(path: &Path, bytes: &[u8]) -> bool {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return false;
+    };
+    if !meta.is_file() || meta.len() >= bytes.len() as u64 {
+        return false;
+    }
+    std::fs::read(path).is_ok_and(|there| bytes.starts_with(&there))
+}
+
+/// ⚠ **The partials of THIS take that a crash left behind**, older than any
+/// write still in flight. Never anything but this take's own partials.
+fn sweep_stale_partials(target: &Path, takes_dir: &Path) {
+    let Some(stem) = target.file_name().and_then(std::ffi::OsStr::to_str) else {
+        return;
+    };
+    let prefix = format!("{stem}.");
+    let Ok(entries) = std::fs::read_dir(takes_dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if !(name.starts_with(&prefix) && name.ends_with(".partial")) {
+            continue;
+        }
+        let stale = entry
+            .metadata()
+            .and_then(|meta| meta.modified())
+            .is_ok_and(|at| {
+                SystemTime::now()
+                    .duration_since(at)
+                    .is_ok_and(|age| age > STALE_PARTIAL)
+            });
+        if stale {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// ⚠ Tests only: how many times this thread measured a recovery offer
+    /// against a journal — a replay onto a whole-project copy (#18).
+    static REPLAYS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// ⛔ **What a repaired open says to the producer**, or `None` when nothing
+/// was repaired — CRPA14.
+fn repaired_sentence(repairs: &[String]) -> Option<String> {
+    if repairs.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "Wavelyne repaired this project as it opened: {}.",
+        repairs.join("; ")
+    ))
 }
 
 /// Reads the recent-projects list from Wavelyne's data directory.
@@ -1854,6 +2930,89 @@ pub fn journal_dir() -> Option<PathBuf> {
     store::sub_dir("Journals")
 }
 
+/// ⛔ **A journal name no file's project uses, for one adoption of a room's
+/// project** — #5. See [`Session::room_journal`].
+///
+/// ⚠ The project's id stays at the front so a person looking in the folder can
+/// tell whose it is; the `.oscillatejournal` extension stays so the sweep and
+/// the orphan scan still see it. ⚠ Unique per adoption — the clock and a
+/// process-wide count — so a rejoin never reopens, appends to or deletes last
+/// session's.
+fn room_journal_path(dir: &Path, project: &Project) -> PathBuf {
+    static ADOPTIONS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let count = ADOPTIONS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let nanos = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos());
+    dir.join(format!(
+        "{}.room-{nanos:x}-{count}.oscillatejournal",
+        project.id()
+    ))
+}
+
+/// ⛔⛔ **WHAT THE SEAM COURIER CARRIES, AND IT NEVER GOES BACKWARDS** — #12,
+/// sync/session review of 2026-09-25.
+///
+/// ▶ `main.rs`'s `with_session` publishes a body's serial after giving the
+/// session lock back, so two bodies finishing out of order put the OLDER serial
+/// on the meter snapshot last — and a window that had already absorbed the newer
+/// one read the courier as nothing new, and never re-read the change it missed.
+/// ⚠ The larger of what is there and what this body moved to. Four bytes,
+/// saturating: a session that made four billion changes has other problems.
+#[must_use]
+pub fn publishable(published: u32, serial: u64) -> u32 {
+    published.max(u32::try_from(serial).unwrap_or(u32::MAX))
+}
+
+/// ⛔⛔ **WHAT BECAME OF A PEER'S INTRODUCTION** — CRB5, #16 (sync/session
+/// review of 2026-09-25).
+///
+/// ▶ `sync_introduce` answered with `Admitted`, which carries no author, so the
+/// page keyed the pair by the text the peer sent. ⚠ Rust takes a braced, `urn:`
+/// or upper-case UUID and binds the canonical one — and every lookup by the id
+/// the log carries (the Split Sheet's names, a battle's seats) then missed that
+/// peer. ⛔ The author comes back as THIS machine spells it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct Introduced {
+    /// ⛔ The author the channel is now bound to, canonical — when it was taken.
+    pub author: Option<String>,
+    /// ⛔ **A sentence, and the peer is to blame for it.** ⚠ A strike.
+    pub refused: Option<String>,
+    /// ⚠ **A sentence, and the peer is NOT to blame.** Never a strike.
+    pub failed: Option<String>,
+}
+
+impl Introduced {
+    /// ✅ Taken: the channel speaks for `author`.
+    #[must_use]
+    pub fn taken(author: AuthorId) -> Self {
+        Self {
+            author: Some(author.to_string()),
+            ..Self::default()
+        }
+    }
+
+    /// ⛔ The peer lied or sent nonsense — a strike.
+    #[must_use]
+    pub fn refused(why: String) -> Self {
+        Self {
+            refused: Some(why),
+            ..Self::default()
+        }
+    }
+
+    /// ⚠ This machine could not take it. Not the peer's doing.
+    #[must_use]
+    pub fn failed(why: String) -> Self {
+        Self {
+            failed: Some(why),
+            ..Self::default()
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1903,6 +3062,264 @@ mod tests {
         session.save_as(&path, 2).unwrap();
         assert!(!session.dirty());
         assert_eq!(session.summary().path.as_deref(), path.to_str());
+    }
+
+    /// A track carrying one hosted plugin, and that plugin's id.
+    fn a_track_with_a_plugin() -> (Track, wavelyne_project::id::DeviceId) {
+        use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
+        let mut track = Track::new(TrackKind::Audio, "Vocal");
+        let device = Device {
+            id: wavelyne_project::id::DeviceId::new(),
+            kind: DeviceKind::Clap {
+                identity: PluginIdentity {
+                    uid: "com.example.reverb".to_owned(),
+                    name: "Reverb".to_owned(),
+                    vendor: "Example".to_owned(),
+                    version: "1".to_owned(),
+                },
+            },
+            domain: Domain::Audio,
+            enabled: true,
+            state: b"as it was saved".to_vec(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            group: None,
+            preset_name: None,
+            latency_samples: 0,
+        };
+        let id = device.id;
+        track.chain.devices.push(device);
+        (track, id)
+    }
+
+    /// ⛔⛔ **IT3 — A PLUGIN'S STATE CAPTURED AT SAVE IS NOBODY'S UNDO STEP.**
+    ///
+    /// ▶ Committed as the producer, every Save would leave a *"Undo: change
+    /// track"* the producer never made, and pressing it would put the plugin's
+    /// old state back into the project while the plugin kept the new one.
+    ///
+    /// ⚠ **Changed by H1 (review item 3), and said so**: this drove
+    /// `commit_unattributed`, which kept the capture off the undo stack and out
+    /// of the room — and put a whole-track copy in the log per save. The
+    /// capture is `keep_plugin_states` now, and the same three promises hold
+    /// with nothing in the log at all.
+    #[test]
+    fn a_plugin_state_captured_at_save_is_nobodys_undo_step() {
+        let dir = scratch("unattributed");
+        let mut session = fresh_session(&dir);
+        let (track, device) = a_track_with_a_plugin();
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        let depth = session.history.undo_depth(session.author());
+        let logged = session.project().log().operations().len();
+        // ⚠ In a room, so a broadcast would have somewhere to go.
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+
+        let kept = session.keep_plugin_states(vec![(
+            track_id,
+            device,
+            b"what the plugin holds now".to_vec(),
+        )]);
+
+        assert_eq!(kept, 1);
+        let stored = &session.project().track(track_id).unwrap().chain.devices[0].state;
+        assert_eq!(stored.as_slice(), b"what the plugin holds now");
+        assert_eq!(
+            session.history.undo_depth(session.author()),
+            depth,
+            "the captured state landed on the producer's undo stack"
+        );
+        assert_eq!(
+            session.project().log().operations().len(),
+            logged,
+            "the captured state went into the operation log"
+        );
+        assert!(
+            session.drain_outbox().is_empty(),
+            "one machine's plugin state was broadcast to the room"
+        );
+    }
+
+    /// ⛔⛔ **IT3 — CAPTURED BEFORE THE SAVE, SO A SAVE LEAVES IT CLEAN.**
+    ///
+    /// ⚠ The order is the whole of it: a capture committed AFTER the save
+    /// records its baseline is a change the file does not have, and the title
+    /// bar would show unsaved work the instant Save returned.
+    #[test]
+    fn a_state_captured_before_saving_leaves_the_project_clean() {
+        let dir = scratch("captured-clean");
+        let mut session = fresh_session(&dir);
+        let path = dir.join("song.wavelyne");
+        let (track, device) = a_track_with_a_plugin();
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.save_as(&path, 2).unwrap();
+        assert!(!session.dirty());
+
+        // What `project_save` does: capture, THEN save.
+        // ⚠ H1, review item 3: a capture is a report from the plugin, not an
+        // edit — it no longer makes the project dirty on its own (it used to,
+        // through `commit_unattributed`, until the save that followed it).
+        session.keep_plugin_states(vec![(
+            track_id,
+            device,
+            b"turned a knob in the plugin's window".to_vec(),
+        )]);
+        assert!(session.save(4).unwrap());
+        assert!(
+            !session.dirty(),
+            "a Save that captured the plugins' state still shows unsaved work"
+        );
+        let mut reopened = fresh_session(&dir);
+        reopened.open(&path, 5).unwrap();
+        assert_eq!(
+            reopened.project().track(track_id).unwrap().chain.devices[0].state,
+            b"turned a knob in the plugin's window",
+            "the captured state did not reach the file"
+        );
+    }
+
+    /// ⚠ **What `capture_states_of` in `main.rs` does with what a plugin
+    /// answered** — so the gate below drives the same door the application does.
+    ///
+    /// ⚠ H1's red run drove the door it replaced — `chain::set_state` committed
+    /// through `commit_unattributed` — and the file grew from 1,582,567 to
+    /// 9,455,342 bytes over five saves of a 256 KB state.
+    fn capture(
+        session: &mut Session,
+        track: wavelyne_project::TrackId,
+        device: wavelyne_project::id::DeviceId,
+        state: Vec<u8>,
+    ) {
+        session.keep_plugin_states(vec![(track, device, state)]);
+    }
+
+    /// ⛔⛔ **A PLUGIN'S STATE, SAVED AGAIN AND AGAIN, DOES NOT GROW THE FILE** —
+    /// H1, review item 3.
+    ///
+    /// ▶ Every capture wrote a WHOLE-TRACK copy into the operation log — the
+    /// track before and after, every device's state in both as a JSON array of
+    /// numbers. It stayed in the `.wavelyne` for good, and in RAM twice (the
+    /// log and `History::by_id`), and went to the journal under the session
+    /// lock: three 5 MB plugins cost about 320 MB per save, and the file
+    /// eventually passed `MAX_FILE_BYTES` and could not be opened again.
+    ///
+    /// ⛔ The rules this holds: nothing enters the log or the undo stack, nothing
+    /// reaches the room, and a save grows the file by no more than the state
+    /// itself — while the state still round-trips through the file.
+    #[test]
+    fn saving_a_plugins_state_again_and_again_does_not_grow_the_file() {
+        let dir = scratch("state-growth");
+        let mut session = fresh_session(&dir);
+        let path = dir.join("song.wavelyne");
+        let (track, device) = a_track_with_a_plugin();
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+        let depth = session.history.undo_depth(session.author());
+        let logged = session.project().log().operations().len();
+        const STATE: usize = 256 * 1024;
+
+        capture(&mut session, track_id, device, vec![0x42; STATE]);
+        session.save_as(&path, 2).unwrap();
+        let first = std::fs::metadata(&path).unwrap().len();
+
+        // The same state, saved five more times.
+        for n in 0..5 {
+            capture(&mut session, track_id, device, vec![0x42; STATE]);
+            assert!(session.save(3 + n).unwrap());
+        }
+        assert_eq!(
+            std::fs::metadata(&path).unwrap().len(),
+            first,
+            "saving an unchanged plugin state grew the file"
+        );
+
+        // A state the producer keeps changing, saved five times.
+        for n in 0..5_u8 {
+            capture(&mut session, track_id, device, vec![0x40 + n; STATE]);
+            assert!(session.save(10 + i64::from(n)).unwrap());
+        }
+        let last = std::fs::metadata(&path).unwrap().len();
+        assert!(
+            last.abs_diff(first) <= (STATE * 4) as u64,
+            "five saves of a changed {STATE}-byte state moved the file from {first} to {last} \
+             bytes — more than one copy of the state"
+        );
+        assert_eq!(
+            session.project().log().operations().len(),
+            logged,
+            "a plugin's state went into the operation log"
+        );
+        assert_eq!(
+            session.history.undo_depth(session.author()),
+            depth,
+            "a plugin's state landed on the producer's undo stack"
+        );
+        assert!(
+            session.drain_outbox().is_empty(),
+            "one machine's plugin state was broadcast to the room"
+        );
+        assert!(!session.dirty(), "a Save still shows unsaved work");
+
+        // ⚠ And it is still in the file: the whole point of capturing it.
+        let mut reopened = fresh_session(&dir);
+        reopened.open(&path, 20).unwrap();
+        let held = &reopened.project().track(track_id).unwrap().chain.devices[0];
+        assert_eq!(
+            held.state,
+            vec![0x44; STATE],
+            "the last state did not reach the file"
+        );
+    }
+
+    /// ⛔⛔ **H1, REVIEW ITEM 5 — THE DELAY A PLUGIN REPORTED IS KEPT, SAVED AND
+    /// REOPENED, AND IT IS NOBODY'S EDIT.**
+    ///
+    /// ▶ The write-back was a broadcast, producer-owned whole-track commit on
+    /// every load: dirty on open, an undo step nobody made. ⚠ The file must
+    /// still carry it — a machine without the plugin compensates by it, and a
+    /// reopened project is aligned before the plugin has reloaded.
+    #[test]
+    fn a_reported_latency_is_kept_saved_and_reopened_as_nobodys_edit() {
+        let dir = scratch("latency-kept");
+        let mut session = fresh_session(&dir);
+        let path = dir.join("song.wavelyne");
+        let (track, device) = a_track_with_a_plugin();
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.save_as(&path, 2).unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+        let depth = session.history.undo_depth(session.author());
+        let logged = session.project().log().operations().len();
+
+        assert!(session.keep_device_latency(track_id, device, 1_536));
+        assert!(
+            !session.keep_device_latency(track_id, device, 1_536),
+            "an unchanged figure counted as a change"
+        );
+        assert!(
+            !session.dirty(),
+            "a reported latency made the project dirty"
+        );
+        assert_eq!(session.project().log().operations().len(), logged);
+        assert_eq!(session.history.undo_depth(session.author()), depth);
+        assert!(
+            session.drain_outbox().is_empty(),
+            "a latency report went to the room"
+        );
+
+        assert!(session.save(3).unwrap());
+        let mut reopened = fresh_session(&dir);
+        reopened.open(&path, 4).unwrap();
+        assert_eq!(
+            reopened.project().track(track_id).unwrap().chain.devices[0].latency_samples,
+            1_536,
+            "the file forgot the delay, so a reopened project is misaligned until the plugin loads"
+        );
     }
 
     #[test]
@@ -2235,5 +3652,930 @@ mod tests {
         assert_eq!(fresh.clip_count(), 0);
         assert_eq!(fresh.midi_sources().count(), 0);
         assert_eq!(fresh.track_count(), 5);
+    }
+
+    // ── C1, RC review of 2026-09-24 ─────────────────────────────────────────
+
+    /// A saved project with one MIDI track, and that track's id.
+    fn saved_with_a_track(dir: &Path, path: &Path) -> (Session, TrackId) {
+        let mut session = fresh_session(dir);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.save_as(path, 2).unwrap();
+        (session, id)
+    }
+
+    /// Rewrites one key of a saved file's manifest, the way a hand edit would.
+    fn rewrite_manifest(path: &Path, change: impl FnOnce(&mut serde_json::Value)) {
+        let bytes = std::fs::read(path).unwrap();
+        let directory = wavelyne_project::file::Directory::parse(&bytes).unwrap();
+        let entry = *directory.manifest_entry().unwrap();
+        let manifest = directory.payload(&bytes, &entry).unwrap();
+        let mut value: serde_json::Value = serde_json::from_slice(manifest).unwrap();
+        change(&mut value);
+        let mut writer = wavelyne_project::file::Writer::new();
+        writer.push(
+            wavelyne_project::file::ChunkKind::Manifest,
+            0,
+            serde_json::to_vec(&value).unwrap(),
+        );
+        std::fs::write(path, writer.finish()).unwrap();
+    }
+
+    /// ⛔⛔ **IT1 — EVERY CHANGE A WINDOW DRAWS MOVES THE SERIAL.**
+    ///
+    /// ▶ `seam.ts` drops any answer whose serial is not newer than the last it
+    /// took. The serial moved only in `main.rs`'s `commit`, so the answer to an
+    /// undo, a redo, a save, an open or a peer's edit carried the old one and
+    /// was thrown away: Undo changed the project and the screen stayed put.
+    #[test]
+    fn the_serial_moves_for_every_change_a_window_draws() {
+        let dir = scratch("serial");
+        let path = dir.join("song.wavelyne");
+        let mut host = fresh_session(&dir);
+        // ⚠ Each change is measured on the session it happened to: a serial is
+        // one session's count, and two sessions' counts say nothing together.
+        let moved = |before: u64, session: &Session, what: &str| {
+            assert!(
+                session.serial() > before,
+                "⛔ {what} changed the project and the serial stayed at {before}"
+            );
+        };
+
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let track_id = track.id;
+        let before = host.serial();
+        host.commit(ops::add_track(track), 1).unwrap();
+        moved(before, &host, "a commit");
+        let before = host.serial();
+        host.undo(2).unwrap().unwrap();
+        moved(before, &host, "an undo");
+        let before = host.serial();
+        host.redo(3).unwrap().unwrap();
+        moved(before, &host, "a redo");
+        let before = host.serial();
+        host.save_as(&path, 4).unwrap();
+        moved(before, &host, "a save");
+        let before = host.serial();
+        host.open(&path, 5).unwrap();
+        moved(before, &host, "an open");
+
+        // ⚠ A peer's operation, over a room.
+        host.set_sharing(true);
+        let mut guest = fresh_session(&dir.join("guest"));
+        let before = guest.serial();
+        let _search = guest.adopt_snapshot(&host.snapshot()).unwrap();
+        moved(before, &guest, "adopting a snapshot");
+        guest.set_sharing(true);
+        guest
+            .commit(ops::rename_track(track_id, "Lead"), 6)
+            .unwrap();
+        let outgoing = guest.drain_outbox();
+        let raw = outgoing.first().expect("the guest's edit went out");
+        let before = host.serial();
+        let admitted = host.admit(&PeerId::new("00000000000000a1"), raw).unwrap();
+        assert!(admitted.operation.is_some(), "the fixture's edit landed");
+        moved(before, &host, "a peer's edit");
+
+        let before = host.serial();
+        host.start_over(&Template::factory(), 7);
+        moved(before, &host, "File ▸ New");
+    }
+
+    /// ⛔⛔ **CRPA15 — A DRAG AFTER A SAVE IS UNSAVED WORK.** ▶ A fader drag
+    /// coalesces into the last operation in place; dirtiness measured by the
+    /// log's LENGTH did not move, so quitting lost the drag without a prompt.
+    #[test]
+    fn a_fader_dragged_after_a_save_is_unsaved_work() {
+        let dir = scratch("drag-dirty");
+        let path = dir.join("song.wavelyne");
+        let (mut session, track) = saved_with_a_track(&dir, &path);
+        session.commit(ops::set_track_gain(track, -3.0), 3).unwrap();
+        session.save_as(&path, 4).unwrap();
+        assert!(!session.dirty());
+
+        // The drag goes on: the same fader, a new frame, merged in place.
+        let before = session.project().log().len();
+        session.commit(ops::set_track_gain(track, -9.0), 5).unwrap();
+        assert_eq!(
+            session.project().log().len(),
+            before,
+            "the fixture's second frame must coalesce, or this tests nothing"
+        );
+        assert!(
+            session.dirty(),
+            "⛔ a fader dragged after a save showed no unsaved work"
+        );
+    }
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 — A DRAG BACK TO WHERE IT STARTED
+    /// REACHES THE ROOM.** ▶ Every later frame of a drag was sent as the whole
+    /// merged drag. A fader taken down and back to where it began merged into an
+    /// operation whose every `before` equalled its `after`, which a peer refuses
+    /// as `Empty` — a STRIKE — keeping the drag's middle value for good. ⛔ The
+    /// room is sent each frame alone (`Committed::sent`).
+    #[test]
+    fn a_fader_dragged_back_to_where_it_started_reaches_the_room() {
+        let dir = scratch("drag-back");
+        let mut host = fresh_session(&dir);
+        let track = Track::new(TrackKind::Audio, "Vocal");
+        let track_id = track.id;
+        host.commit(ops::add_track(track), 1).unwrap();
+        host.set_sharing(true);
+        let mut guest = fresh_session(&dir.join("guest"));
+        let _search = guest.adopt_snapshot(&host.snapshot()).unwrap();
+        guest.set_sharing(true);
+        let _ = host.drain_outbox();
+        let from_host = PeerId::new("00000000000000a1");
+
+        let start = host.project().track(track_id).unwrap().gain_db;
+        let before = host.project().log().len();
+        for (at, gain) in [(10, start - 6.0), (20, start)] {
+            host.commit(ops::set_track_gain(track_id, gain), at)
+                .unwrap();
+            for raw in host.drain_outbox() {
+                let admitted = guest.admit(&from_host, &raw);
+                assert!(
+                    admitted.is_ok(),
+                    "⛔⛔ the peer refused a frame of the drag: {:?}",
+                    admitted.err()
+                );
+            }
+        }
+        assert_eq!(
+            host.project().log().len(),
+            before + 1,
+            "the fixture's frames must coalesce, or this tests nothing"
+        );
+        assert!(
+            (guest.project().track(track_id).unwrap().gain_db - start).abs() < 1e-6,
+            "⛔ the peer kept the drag's middle frame for good"
+        );
+    }
+
+    /// Leaves a crashed session's journal beside a saved file: eight renames
+    /// after the save, flushed, and the process gone.
+    fn a_crash_after_saving(dir: &Path, path: &Path) -> (AuthorId, TrackId, PathBuf) {
+        let journal_dir = dir.join("journals");
+        let author = AuthorId::new();
+        let mut session = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.save_as(path, 2).unwrap();
+        for n in 0..8_i64 {
+            session
+                .commit(ops::rename_track(track_id, format!("Keys {n}")), 10 + n)
+                .unwrap();
+        }
+        session.flush(FlushReason::Interval);
+        drop(session);
+        (author, track_id, journal_dir)
+    }
+
+    /// ⛔⛔ **CRPA1 — OPENING A CRASHED PROJECT OFFERS ITS WORK, AND SAVING
+    /// BEFORE ANSWERING DOES NOT DESTROY IT.**
+    ///
+    /// ▶ The offer was read only when the File menu mounted, so a project
+    /// opened later never showed it — and the next Save's `reset_journal`
+    /// deleted the journal holding it.
+    #[test]
+    fn a_crash_is_offered_on_open_and_survives_a_save_before_the_answer() {
+        let dir = scratch("crpa1");
+        let path = dir.join("song.wavelyne");
+        let (author, track_id, journal_dir) = a_crash_after_saving(&dir, &path);
+
+        let mut next = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        next.open(&path, 20).unwrap();
+        let offered = next
+            .summary()
+            .recovery
+            .expect("⛔ the open answered with no offer — the page never hears of it");
+        assert_eq!(offered.replayed, 8);
+
+        // ⛔ The producer saves before answering.
+        next.commit(ops::add_track(Track::new(TrackKind::Audio, "New")), 21)
+            .unwrap();
+        assert!(next.save(22).unwrap());
+        assert!(
+            next.recovery_offer().is_some(),
+            "⛔ the save threw the crashed session's work away before anybody was asked"
+        );
+        assert!(next.accept_recovery());
+        assert_eq!(next.project().track(track_id).unwrap().name, "Keys 7");
+        assert!(
+            next.summary().recovery.is_none(),
+            "an answered offer stays up"
+        );
+    }
+
+    /// ⛔ **CRPA5 — A JOURNAL THAT ENDS ON A SNAPSHOT IS STILL OFFERED.** ▶ A
+    /// snapshot every `SNAPSHOT_EVERY` operations holds all of them, and a crash
+    /// just after one replayed nothing beyond it — so five hundred operations of
+    /// unsaved work were never offered.
+    #[test]
+    fn a_journal_that_ends_on_a_snapshot_is_offered() {
+        let dir = scratch("crpa5");
+        let path = dir.join("song.wavelyne");
+        let journal_dir = dir.join("journals");
+        let author = AuthorId::new();
+        let mut session = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.save_as(&path, 2).unwrap();
+        let edits = journal::SNAPSHOT_EVERY as i64;
+        for n in 0..edits {
+            session
+                .commit(ops::rename_track(track_id, format!("Keys {n}")), 10 + n)
+                .unwrap();
+        }
+        session.flush(FlushReason::Interval);
+        drop(session);
+
+        let mut next = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        next.open(&path, 9_000).unwrap();
+        let offer = next
+            .recovery_offer()
+            .expect("⛔ a journal ending on its snapshot was not offered");
+        assert_eq!(offer.replayed, journal::SNAPSHOT_EVERY as u32);
+    }
+
+    /// ⛔⛔ **CRPA18 — A GUEST WHO REJOINS STARTS A FRESH JOURNAL.** ▶ The journal
+    /// is named for the project id, and a rejoin adopts the host's snapshot of
+    /// the same id — so last session's journal was appended to, and a recovery
+    /// replayed both sessions onto a project that never existed.
+    #[test]
+    fn a_rejoin_does_not_append_to_last_sessions_journal() {
+        let dir = scratch("crpa18");
+        let host = fresh_session(&dir.join("host"));
+        let snapshot = host.snapshot();
+        let journal_dir = dir.join("journals");
+        let author = AuthorId::new();
+
+        let mut first = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        let _search = first.adopt_snapshot(&snapshot).unwrap();
+        for n in 0..3 {
+            first
+                .commit(ops::add_track(Track::new(TrackKind::Audio, "Old")), n)
+                .unwrap();
+        }
+        first.flush(FlushReason::Interval);
+        // ⚠ Where the session really journals: since #5 a room's copy has a
+        // journal of its own rather than the one named for the project id.
+        let last_time = first.journal.as_ref().unwrap().path().to_path_buf();
+        drop(first);
+
+        let mut again = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        let _search = again.adopt_snapshot(&snapshot).unwrap();
+        again
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "New")), 10)
+            .unwrap();
+        again.flush(FlushReason::Interval);
+        let this_time = again.journal.as_ref().unwrap().path().to_path_buf();
+        let replay = journal::read(&this_time).unwrap();
+        assert_eq!(
+            replay.operations.len(),
+            1,
+            "⛔ the rejoin's journal still holds last session's operations"
+        );
+        // ⛔ #5: and last session's is not deleted to make room for it.
+        assert_eq!(
+            journal::read(&last_time).unwrap().operations.len(),
+            3,
+            "⛔ the rejoin deleted last session's journal"
+        );
+    }
+
+    /// ⛔ **CRPA14 — WHAT AN OPEN REPAIRED, THE PRODUCER IS TOLD.**
+    #[test]
+    fn an_open_that_repaired_something_says_what() {
+        let dir = scratch("crpa14");
+        let path = dir.join("song.wavelyne");
+        let (_, _) = saved_with_a_track(&dir, &path);
+        rewrite_manifest(&path, |value| {
+            value["masterGainDb"] = serde_json::json!(1000.0)
+        });
+
+        let mut session = fresh_session(&dir);
+        session.open(&path, 3).unwrap();
+        let said = session
+            .summary()
+            .repaired
+            .expect("⛔ a master fader of +1000 dB was changed and nobody was told");
+        assert!(said.contains("master fader"), "{said}");
+        // ⚠ And the save writes the repaired project back, so it is not said again.
+        assert!(session.save(4).unwrap());
+        assert!(session.summary().repaired.is_none());
+    }
+
+    /// ⛔ **CRPA20 — A CHUNK A NEWER WAVELYNE WROTE SURVIVES A SAVE HERE.**
+    #[test]
+    fn a_chunk_this_build_does_not_know_survives_a_save() {
+        let dir = scratch("crpa20");
+        let path = dir.join("song.wavelyne");
+        let (_, _) = saved_with_a_track(&dir, &path);
+        // Add a chunk of a kind from the future beside the manifest.
+        let bytes = std::fs::read(&path).unwrap();
+        let directory = wavelyne_project::file::Directory::parse(&bytes).unwrap();
+        let entry = *directory.manifest_entry().unwrap();
+        let manifest = directory.payload(&bytes, &entry).unwrap().to_vec();
+        let mut writer = wavelyne_project::file::Writer::new();
+        writer.push(wavelyne_project::file::ChunkKind::Manifest, 0, manifest);
+        writer.push(
+            wavelyne_project::file::ChunkKind::Unknown(77),
+            3,
+            b"from the future".to_vec(),
+        );
+        std::fs::write(&path, writer.finish()).unwrap();
+
+        let mut session = fresh_session(&dir);
+        session.open(&path, 3).unwrap();
+        session
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "More")), 4)
+            .unwrap();
+        assert!(session.save(5).unwrap());
+        let after = std::fs::read(&path).unwrap();
+        assert!(
+            after.windows(15).any(|window| window == b"from the future"),
+            "⛔ a chunk a newer Wavelyne wrote was dropped by one save here"
+        );
+    }
+
+    /// ⛔⛔ **CRPA7 — THE OWNER LOCK LOOKS AT WHERE A CLIP LANDS, NOT ONLY WHERE
+    /// IT LEFT.** ▶ Scoped by the source track, a clip dragged INTO a track this
+    /// producer had handed away landed in the holder's scope.
+    #[test]
+    fn a_clip_moved_into_a_handed_over_track_is_refused() {
+        let dir = scratch("crpa7");
+        let mut session = fresh_session(&dir);
+        let mine = Track::new(TrackKind::Audio, "Mine");
+        let given = Track::new(TrackKind::Audio, "Given");
+        let (mine_id, given_id) = (mine.id, given.id);
+        session.commit(ops::add_track(mine), 1).unwrap();
+        session.commit(ops::add_track(given), 2).unwrap();
+        let clip = ops::blank_clip(mine_id, 0, 3840, "Take");
+        let clip_id = clip.id;
+        session.commit(ops::add_clip(clip), 3).unwrap();
+        session.grant(given_id, PeerId::new("00000000000000a1"));
+
+        let landing = ops::move_clips_to(session.project(), &[(clip_id, given_id, 0)]);
+        assert!(
+            matches!(
+                session.commit(landing, 4),
+                Err(SessionError::HandedOver { track }) if track == given_id
+            ),
+            "⛔ a clip was dragged into a track somebody else is holding"
+        );
+        assert_eq!(session.project().clip(clip_id).unwrap().track_id, mine_id);
+    }
+
+    /// ⛔⛔ **P8 — A BATTLE'S BAR IS THE BAR THE RULER DRAWS.** ▶ Before the
+    /// first time-signature mark the session answered 4/4 while the ruler
+    /// (`src/lib/bars.ts`) answered the first mark's metre — so one "bar" of a
+    /// battle in a 6/8 song was 3840 ticks on the arena and 2880 on screen.
+    #[test]
+    fn a_battles_bar_is_the_metre_the_ruler_draws() {
+        let dir = scratch("p8");
+        let mut session = fresh_session(&dir);
+        session
+            .commit(
+                ops::set_time_sig_map(vec![wavelyne_project::project::TimeSigMark {
+                    tick: 3840,
+                    numerator: 6,
+                    denominator: 8,
+                }]),
+                1,
+            )
+            .unwrap();
+        session.set_sharing(true);
+        let me = PeerId::new("00000000000000ff");
+        let seats = session
+            .open_battle(std::slice::from_ref(&me), &me, 0, 1, 1, 2)
+            .unwrap();
+        assert_eq!(
+            seats.first().map(|seat| seat.to_tick - seat.from_tick),
+            Some(2880),
+            "⛔ a bar before the first mark was not the first mark's metre"
+        );
+    }
+
+    /// ⛔⛔ **CRB5 — A BATTLE IS AN OPERATION THE ROOM RECEIVES, SEATING THE
+    /// PRODUCERS WHO SAID WHO THEY ARE.**
+    #[test]
+    fn a_battle_is_an_operation_and_seats_introduced_peers() {
+        let dir = scratch("crb5");
+        let mut host = fresh_session(&dir);
+        let track = Track::new(TrackKind::Audio, "Beats");
+        let track_id = track.id;
+        host.commit(ops::add_track(track), 1).unwrap();
+        host.set_sharing(true);
+        let _ = host.drain_outbox();
+
+        let me = PeerId::new("00000000000000ff");
+        let ada = PeerId::new("00000000000000a1");
+        let stranger = PeerId::new("00000000000000b2");
+        // ⛔ Somebody nobody has vouched for cannot be seated.
+        assert!(matches!(
+            host.open_battle(&[me.clone(), stranger], &me, 0, 1, 1, 2),
+            Err(SessionError::Battle(_))
+        ));
+
+        let ada_author = AuthorId::new();
+        host.introduce(&ada, ada_author).unwrap();
+        let seats = host
+            .open_battle(&[me.clone(), ada], &me, 0, 1, 1, 3)
+            .unwrap();
+        assert_eq!(
+            seats.iter().map(|seat| seat.holder).collect::<Vec<_>>(),
+            vec![host.author(), ada_author]
+        );
+        assert!(
+            host.project().battle().is_some(),
+            "⛔ the battle is not project state"
+        );
+        assert_eq!(
+            host.drain_outbox().len(),
+            1,
+            "⛔ the battle did not go out to the room"
+        );
+
+        // ⛔ This producer's own clip in Ada's bars is refused here, as every
+        // other machine would refuse it.
+        let bar = seats[0].to_tick - seats[0].from_tick;
+        let in_adas = ops::add_clip(ops::blank_clip(track_id, bar, 10, "Take"));
+        assert!(matches!(
+            host.commit(in_adas, 4),
+            Err(SessionError::NotYourBars)
+        ));
+        let in_mine = ops::add_clip(ops::blank_clip(track_id, 0, 10, "Take"));
+        assert!(host.commit(in_mine, 5).unwrap().is_some());
+
+        // ⛔ And stopping it is an operation too.
+        assert!(host.close_battle(6).unwrap().is_empty());
+        assert!(host.project().battle().is_none());
+    }
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 (B #2) — ENDING SOMEBODY ELSE'S
+    /// BATTLE DOES NOT JAM `Ctrl+Z`.** ▶ The close was a step on the closer's
+    /// undo stack; its undo wrote the host's arena back under the closer's
+    /// name, which the project refuses (`NotTheHost`) — so undo stopped there,
+    /// and every earlier step of theirs was out of reach for good.
+    #[test]
+    fn ending_somebody_elses_battle_leaves_undo_working() {
+        let dir = scratch("battle-undo");
+        let mut host = fresh_session(&dir);
+        let track = Track::new(TrackKind::Audio, "Beats");
+        let track_id = track.id;
+        host.commit(ops::add_track(track), 1).unwrap();
+        host.set_sharing(true);
+        let mut guest = fresh_session(&dir.join("guest"));
+        let _search = guest.adopt_snapshot(&host.snapshot()).unwrap();
+        guest.set_sharing(true);
+        let _ = host.drain_outbox();
+        let (me, guests) = (
+            PeerId::new("00000000000000ff"),
+            PeerId::new("00000000000000a1"),
+        );
+        let from_host = PeerId::new("00000000000000b2");
+
+        // The guest's own edit, before the battle.
+        guest
+            .commit(ops::rename_track(track_id, "Mine"), 2)
+            .unwrap();
+        for raw in guest.drain_outbox() {
+            host.admit(&guests, &raw).unwrap();
+        }
+        let _seats = host
+            .open_battle(std::slice::from_ref(&me), &me, 0, 1, 1, 3)
+            .unwrap();
+        for raw in host.drain_outbox() {
+            guest.admit(&from_host, &raw).unwrap();
+        }
+        assert!(
+            guest.project().battle().is_some(),
+            "the fixture's battle arrived"
+        );
+
+        // ⛔ The guest ends the host's battle, then presses Ctrl+Z.
+        let _ = guest.close_battle(4).unwrap();
+        assert!(guest.project().battle().is_none());
+        let undone = guest.undo(5);
+        assert!(
+            matches!(undone, Ok(Some(_))),
+            "⛔⛔ Ctrl+Z jammed on a battle this producer ended: {undone:?}"
+        );
+        assert_eq!(
+            guest.project().track(track_id).unwrap().name,
+            "Beats",
+            "⛔ the undo did not reach the producer's own edit"
+        );
+        assert!(
+            guest.project().battle().is_none(),
+            "⛔ an undo reopened somebody else's battle"
+        );
+    }
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 (B #9) — A PEER'S REFUSED EDIT
+    /// STILL MOVES THIS MACHINE'S CLOCK.** ▶ The refusal returned before the
+    /// clock observed it, so the next local stamp could be one the peer had
+    /// already spent.
+    #[test]
+    fn a_refused_peer_edit_still_moves_the_clock() {
+        let dir = scratch("refused-clock");
+        let mut session = fresh_session(&dir);
+        session.set_sharing(true);
+        let ahead = session.project().log().lamport() + 500;
+        // ⚠ A rename of a track this project does not have: refused here.
+        let (kind, edits) = ops::rename_track(TrackId::new(), "Nowhere");
+        let refused = Operation::new(AuthorId::new(), ahead, kind, edits, 1);
+        let said = session.admit(
+            &PeerId::new("00000000000000c3"),
+            &Sync::publish(&refused).unwrap(),
+        );
+        assert!(
+            matches!(said, Err(SessionError::Apply(_))),
+            "the fixture's edit must be refused by the project: {said:?}"
+        );
+        let track = Track::new(TrackKind::Audio, "After");
+        let mine = session.commit(ops::add_track(track), 2).unwrap().unwrap();
+        assert!(
+            mine.lamport > ahead,
+            "⛔⛔ this producer's next edit was stamped {} — at or below the refused {ahead}",
+            mine.lamport
+        );
+    }
+
+    /// ⛔ **An introduction is a strike when it lies** — `Sync::introduce` owns
+    /// the rules; this holds that the session passes them on as `Sync`
+    /// refusals, which `is_hostile` counts.
+    #[test]
+    fn an_introduction_as_this_producer_is_a_strike() {
+        let dir = scratch("introduce");
+        let mut session = fresh_session(&dir);
+        let refused = session
+            .introduce(&PeerId::new("00000000000000a1"), session.author())
+            .unwrap_err();
+        assert!(refused.is_hostile());
+    }
+
+    /// ⛔⛔ **CRB10 — UNDO TO HERE UNDOES THIS PRODUCER'S WORK BACK TO THE
+    /// MOMENT, AND EACH STEP IS REDOABLE.**
+    #[test]
+    fn undo_to_here_goes_back_to_the_moment() {
+        let dir = scratch("undo-to");
+        let mut session = fresh_session(&dir);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        let here = session.project().log().lamport();
+        for n in 0..4 {
+            session
+                .commit(ops::rename_track(track_id, format!("Keys {n}")), 2 + n)
+                .unwrap();
+        }
+        assert_eq!(session.undo_to(here, 10).unwrap(), 4);
+        assert_eq!(session.project().track(track_id).unwrap().name, "Keys");
+        // ⚠ The moment itself stands.
+        assert!(session.project().track(track_id).is_some());
+        // ⚠ Each is an ordinary undo, so redo walks forward again.
+        session.redo(11).unwrap().unwrap();
+        assert_eq!(session.project().track(track_id).unwrap().name, "Keys 0");
+    }
+
+    /// ⛔⛔ **S1 #10 — UNDO TO HERE TAKES BACK A CHANGE THAT WAS REDONE AFTER
+    /// THE MOMENT.** ▶ A redo puts the ORIGINAL operation back on the stack,
+    /// with its original, older stamp — so `undo_to` read it as older than the
+    /// moment and stopped, leaving a change made after the moment standing.
+    #[test]
+    fn undo_to_here_takes_back_what_was_redone_after_the_moment() {
+        let dir = scratch("undo-to-redone");
+        let mut session = fresh_session(&dir);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session
+            .commit(ops::rename_track(track_id, "Renamed"), 2)
+            .unwrap();
+        session.undo(3).unwrap().unwrap();
+        let here = session.project().log().lamport();
+        // ⚠ Redone AFTER the moment: at the moment, the name was "Keys".
+        session.redo(4).unwrap().unwrap();
+        assert_eq!(session.project().track(track_id).unwrap().name, "Renamed");
+
+        assert_eq!(
+            session.undo_to(here, 5).unwrap(),
+            1,
+            "⛔⛔ the change redone after the moment was skipped"
+        );
+        assert_eq!(session.project().track(track_id).unwrap().name, "Keys");
+    }
+
+    /// ⛔⛔ **S1 #11 — A PROJECT OPENED IN A ROOM KNOWS WHAT ITS LOG ALREADY
+    /// DECIDED.** ▶ Opening (or adopting) replaced the last-writer-wins table
+    /// with an EMPTY one, so a peer's edit stamped below something the opened
+    /// log already held overwrote it on this machine and nowhere else.
+    #[test]
+    fn a_project_opened_in_a_room_refuses_an_edit_older_than_its_log() {
+        let dir = scratch("open-in-room");
+        let path = dir.join("song.wavelyne");
+        let mut session = fresh_session(&dir);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session
+            .commit(ops::rename_track(track_id, "Newest"), 2)
+            .unwrap();
+        let newest = session.project().log().lamport();
+        session.save_as(&path, 3).unwrap();
+        session.set_sharing(true);
+        session.open(&path, 4).unwrap();
+
+        // ⚠ A peer's rename, built before "Newest" and arriving only now.
+        let (kind, edits) = ops::rename_track(track_id, "Stale");
+        let stale = Operation::new(AuthorId::new(), newest - 1, kind, edits, 5);
+        let raw = Sync::publish(&stale).unwrap();
+        let admitted = session
+            .admit(&PeerId::new("00000000000000b2"), &raw)
+            .unwrap();
+        assert!(
+            admitted.operation.is_none(),
+            "⛔⛔ a stale peer edit overwrote what the opened project's log had decided"
+        );
+        assert_eq!(session.project().track(track_id).unwrap().name, "Newest");
+    }
+
+    /// ⛔⛔ **SEC-F1 — A TAKE PATH ON SOMEBODY ELSE'S MACHINE NEVER REACHES THE
+    /// DISK.** ▶ On Windows the first `canonicalize` of `\\host\share\x.wav`
+    /// authenticates to that host, and hosting a room with such a project sent
+    /// this producer's NetNTLMv2 hash to whoever named it. ⚠ The probe stands in
+    /// for the file system: it records every path it is asked about.
+    #[test]
+    fn a_take_path_on_another_machine_is_never_asked_about() {
+        let root = std::env::temp_dir();
+        for hostile in [
+            r"\\attacker.example\share\take.wav",
+            r"\\?\UNC\attacker.example\share\take.wav",
+            r"\\.\PhysicalDrive0",
+            "Takes/take.wav",
+        ] {
+            let asked = std::cell::RefCell::new(Vec::new());
+            let found = contained_take(hostile, &root, |path| {
+                asked.borrow_mut().push(path.to_path_buf());
+                Some(path.to_path_buf())
+            });
+            assert_eq!(found, None, "{hostile} was offered as a take");
+            assert!(
+                asked.borrow().is_empty(),
+                "⛔ {hostile} reached the file system: {:?}",
+                asked.borrow()
+            );
+        }
+        // ⚠ The negative control: a local path IS asked about, or the probe
+        // proves nothing.
+        let local = root.join("take.wav");
+        let asked = std::cell::RefCell::new(0);
+        let _ = contained_take(&local.to_string_lossy(), &root, |path| {
+            *asked.borrow_mut() += 1;
+            Some(path.to_path_buf())
+        });
+        assert_eq!(*asked.borrow(), 1);
+    }
+
+    // ── S2, sync/session review of 2026-09-25 ───────────────────────────────
+
+    /// How many journals this thread has replayed to measure an offer.
+    fn replays() -> usize {
+        REPLAYS.with(std::cell::Cell::get)
+    }
+
+    /// ⛔⛔ **#5 — JOINING A ROOM ON A PROJECT NEVER DELETES ITS CRASHED WORK.**
+    ///
+    /// ▶ Collaborators share one `.wavelyne`, so the host's snapshot carries
+    /// the id of a project this producer also has on disk — and a journal is
+    /// named for the id. `adopt_snapshot` started its journal with
+    /// `Journal::begin`, which deleted the crashed session's unanswered journal
+    /// before anybody had been asked about it.
+    #[test]
+    fn a_room_copy_of_a_crashed_project_keeps_its_crash_journal() {
+        let dir = scratch("room-copy-journal");
+        let path = dir.join("song.wavelyne");
+        let (author, track_id, journal_dir) = a_crash_after_saving(&dir, &path);
+        // ⚠ The collaborator hosts a room on the same file.
+        let mut host = fresh_session(&dir.join("host"));
+        host.open(&path, 30).unwrap();
+
+        let mut guest = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        let _search = guest.adopt_snapshot(&host.snapshot()).unwrap();
+        assert_eq!(
+            guest.project().id(),
+            host.project().id(),
+            "the fixture's room copy is the same project"
+        );
+        guest
+            .commit(ops::rename_track(track_id, "In the room"), 31)
+            .unwrap();
+        guest.flush(FlushReason::Interval);
+        drop(guest);
+
+        let mut later = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        later.open(&path, 40).unwrap();
+        let offer = later
+            .recovery_offer()
+            .expect("⛔⛔ joining a room on this project deleted its unanswered crash journal");
+        assert_eq!(
+            offer.replayed, 8,
+            "⛔ the offer is not the crashed session's work"
+        );
+        assert!(later.accept_recovery());
+        assert_eq!(later.project().track(track_id).unwrap().name, "Keys 7");
+    }
+
+    /// ⛔⛔ **#6 — UNDO TO HERE IN A ROOM SENDS EVERY UNDO, HOWEVER MANY.**
+    ///
+    /// ▶ Each undo is queued for the room, and the queue drops its oldest past
+    /// `MAX_OUTBOX` — so undoing three hundred edits sent peers only the last
+    /// two hundred, and they kept the first hundred changes for good.
+    #[test]
+    fn undo_to_here_in_a_room_sends_every_undo() {
+        let dir = scratch("undo-to-room");
+        let mut session = fresh_session(&dir);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        session.commit(ops::add_track(track), 1).unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+        let here = session.project().log().lamport();
+        let edits = MAX_OUTBOX + 100;
+        for n in 0..edits {
+            session
+                .commit(
+                    ops::rename_track(track_id, format!("Keys {n}")),
+                    2 + n as i64,
+                )
+                .unwrap();
+            // ⚠ The page pumps after every gesture — see `state/seam.ts`.
+            let _ = session.drain_outbox();
+        }
+
+        assert_eq!(session.undo_to(here, 1_000).unwrap(), edits);
+        // ⚠ And a gesture lands before the page's pump gets there.
+        session
+            .commit(ops::add_track(Track::new(TrackKind::Audio, "After")), 1_001)
+            .unwrap();
+        let sent = session.drain_outbox();
+        let undos = sent
+            .iter()
+            .filter(|text| {
+                serde_json::from_str::<Operation>(text).is_ok_and(|op| op.undoes.is_some())
+            })
+            .count();
+        assert_eq!(
+            undos, edits,
+            "⛔⛔ peers were sent {undos} of the {edits} undos — they keep the rest for good"
+        );
+        assert_eq!(sent.len(), edits + 1, "the gesture after it went missing");
+        assert_eq!(session.project().track(track_id).unwrap().name, "Keys");
+
+        // ⚠ The bound still holds for ordinary traffic nobody pumps.
+        for n in 0..MAX_OUTBOX + 50 {
+            session
+                .commit(
+                    ops::rename_track(track_id, format!("Again {n}")),
+                    2_000 + n as i64,
+                )
+                .unwrap();
+        }
+        assert_eq!(session.drain_outbox().len(), MAX_OUTBOX);
+    }
+
+    /// ⛔⛔ **#17 — FILE ▸ NEW DOES NOT OFFER BACK THE SESSION IT JUST LEFT.**
+    ///
+    /// ▶ A never-saved session's journal carries its own snapshot, which is
+    /// what makes it an orphan — so the fresh session File ▸ New builds found
+    /// it at once and offered to "recover" work the producer had just chosen to
+    /// leave.
+    #[test]
+    fn file_new_does_not_offer_back_the_session_it_just_left() {
+        let dir = scratch("new-leaves");
+        let journal_dir = dir.join("journals");
+        let author = AuthorId::new();
+        let mut session = Session::new(author, &Template::factory(), 0, Some(journal_dir.clone()));
+        for n in 0..3 {
+            session
+                .commit(
+                    ops::add_track(Track::new(TrackKind::Audio, format!("Left {n}"))),
+                    n,
+                )
+                .unwrap();
+        }
+        session.flush(FlushReason::Interval);
+
+        session.start_over(&Template::factory(), 10);
+        assert!(
+            session.recovery_offer().is_none(),
+            "⛔ File ▸ New offered to recover the session the producer just left"
+        );
+        // ⚠ Passed over, not destroyed: a later launch finds it exactly where a
+        // quit without saving would have left it.
+        drop(session);
+        let next = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        assert!(next
+            .recovery_offer()
+            .is_some_and(|offer| offer.from_unsaved_session));
+    }
+
+    /// ⛔⛔ **#18 — A SAVE WHILE A RECOVERY IS OFFERED DOES NOT REPLAY THE
+    /// JOURNAL.** ▶ Every save re-measured the offer: a whole-project clone
+    /// and a replay of the crashed journal, under the lock the playback worker
+    /// takes every 20 ms.
+    #[test]
+    fn a_save_while_a_recovery_is_offered_does_not_replay_the_journal() {
+        let dir = scratch("save-offer-replay");
+        let path = dir.join("song.wavelyne");
+        let (author, track_id, journal_dir) = a_crash_after_saving(&dir, &path);
+        let mut next = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        next.open(&path, 20).unwrap();
+        assert!(next.recovery_offer().is_some());
+        next.commit(ops::add_track(Track::new(TrackKind::Audio, "New")), 21)
+            .unwrap();
+
+        let before = replays();
+        assert!(next.save(22).unwrap());
+        assert_eq!(
+            replays() - before,
+            0,
+            "⛔ a save replayed the crashed journal under the session lock"
+        );
+        let offer = next.recovery_offer().expect("the offer still stands");
+        assert_eq!(offer.replayed, 8);
+        assert!(next.accept_recovery());
+        assert_eq!(next.project().track(track_id).unwrap().name, "Keys 7");
+    }
+
+    /// ⛔⛔ **F1, final review of 2026-09-25 (B #11) — A RECOVERY ACCEPTED IN A
+    /// ROOM KNOWS WHAT ITS LOG ALREADY DECIDED.** ▶ `accept_recovery` replaced
+    /// the project and kept the last-writer-wins table of the one before it, so
+    /// a peer's edit stamped below the recovered work overwrote it here only.
+    /// ⚠ And the generation moves: the project was replaced.
+    #[test]
+    fn a_recovery_accepted_in_a_room_refuses_an_edit_older_than_its_log() {
+        let dir = scratch("recovery-in-room");
+        let path = dir.join("song.wavelyne");
+        let (author, track_id, journal_dir) = a_crash_after_saving(&dir, &path);
+        let mut next = Session::new(author, &Template::factory(), 0, Some(journal_dir));
+        next.open(&path, 20).unwrap();
+        next.set_sharing(true);
+        let before = next.generation();
+        assert!(next.accept_recovery());
+        assert!(
+            next.generation() > before,
+            "⛔ a recovery replaced the project unseen"
+        );
+        assert_eq!(next.project().track(track_id).unwrap().name, "Keys 7");
+
+        // ⚠ A peer's rename, built before the last recovered one.
+        let newest = next.project().log().lamport();
+        let (kind, edits) = ops::rename_track(track_id, "Stale");
+        let stale = Operation::new(AuthorId::new(), newest - 1, kind, edits, 30);
+        let admitted = next
+            .admit(
+                &PeerId::new("00000000000000b2"),
+                &Sync::publish(&stale).unwrap(),
+            )
+            .unwrap();
+        assert!(
+            admitted.operation.is_none(),
+            "⛔⛔ a stale peer edit overwrote the recovered work"
+        );
+        assert_eq!(next.project().track(track_id).unwrap().name, "Keys 7");
+    }
+
+    /// ⛔ **#12 — THE SEAM COURIER NEVER GOES BACKWARDS.** ▶ Two `with_session`
+    /// bodies that finish out of order publish the older serial last.
+    #[test]
+    fn the_seam_courier_never_goes_backwards() {
+        let after_eight = publishable(0, 8);
+        assert_eq!(
+            publishable(after_eight, 7),
+            8,
+            "⛔ an older serial published last took the courier backwards"
+        );
+        assert_eq!(publishable(8, 9), 9);
+        assert_eq!(publishable(3, u64::MAX), u32::MAX);
+    }
+
+    /// ⛔ **#16 — AN INTRODUCTION IS ANSWERED WITH THE ID THIS MACHINE SPELLS.**
+    /// ▶ `AuthorId::parse` takes a braced, upper-case UUID; the page keyed the
+    /// pair by that text, so a lookup by the id the log carries missed it.
+    #[test]
+    fn an_introduction_is_answered_with_the_canonical_id() {
+        let author = AuthorId::new();
+        let spelled = format!("{{{}}}", author.to_string().to_uppercase());
+        let parsed = AuthorId::parse(&spelled).expect("Rust takes the braced spelling");
+        let answer = Introduced::taken(parsed);
+        assert_eq!(answer.author, Some(author.to_string()));
+        assert!(answer.refused.is_none() && answer.failed.is_none());
     }
 }

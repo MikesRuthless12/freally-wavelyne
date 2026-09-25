@@ -21,8 +21,8 @@
  * - `Tab` still leaves.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 
@@ -51,6 +51,86 @@ function draw(open: string | null = 'p-verse') {
   render(<PatternChooser patterns={PATTERNS} open={open} onOpen={onOpen} />);
   return { onOpen, field: screen.getByTestId('pattern-open') };
 }
+
+/**
+ * ⚠ jsdom has no `scrollIntoView`. A spy stands in for it, so a case can ask
+ * WHICH element was scrolled — the method's `this` — rather than only whether
+ * something was.
+ */
+const scrollIntoView = vi.fn();
+
+beforeEach(() => {
+  scrollIntoView.mockClear();
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: scrollIntoView,
+  });
+});
+
+afterEach(() => {
+  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+});
+
+/** The text of the option `aria-activedescendant` names. */
+function activeText(field: HTMLElement): string | null | undefined {
+  return document.getElementById(String(field.getAttribute('aria-activedescendant')))?.textContent;
+}
+
+describe('⛔ the chooser opens where the producer is, and keeps the active row in view', () => {
+  /**
+   * ▶ CR9: the list opened on the FIRST pattern whatever was open, so with the
+   * 40th of 50 open, `↓` walked from the top and `Enter` took the wrong one.
+   */
+  it('⛔ opens on the pattern that is open, not on the first', () => {
+    const { field } = draw('p-bridge');
+    fireEvent.focus(field);
+    expect(activeText(field)).toBe('Bridge');
+  });
+
+  /**
+   * ▶ CR9: with more options than the list's height, the arrows walked the
+   * active row out of sight — `aria-activedescendant` still named it, but a
+   * sighted producer watched nothing move.
+   */
+  it('⛔ scrolls the active option into view as the arrows move', () => {
+    const { field } = draw();
+    fireEvent.focus(field);
+    scrollIntoView.mockClear();
+
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(scrollIntoView, 'nothing was scrolled').toHaveBeenCalled();
+    const scrolled = scrollIntoView.mock.contexts.at(-1) as Element | undefined;
+    expect(scrolled?.textContent, 'the wrong option was scrolled').toBe('Chorus');
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'nearest' });
+  });
+
+  /**
+   * ▶ CR10: after taking a pattern the field keeps focus and the list closes —
+   * so pressing the field again fired no `focus` and nothing opened. The only way
+   * back into the list was to click away and back.
+   */
+  it('⛔ pressing the focused field again reopens the list', () => {
+    const { field, onOpen } = draw();
+    // ⚠ REAL focus, not `fireEvent.focus`: taking an option calls `focus()` on
+    // the field, and that must find it already focused — as it is in a browser,
+    // where the option's `mousedown` is prevented — or it fires a second `focus`
+    // that reopens the list and hides the defect.
+    act(() => {
+      field.focus();
+    });
+    fireEvent.click(screen.getByTestId('pattern-option-p-chorus'));
+    expect(onOpen).toHaveBeenCalledWith('p-chorus');
+    expect(field).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(field);
+    expect(field, 'a press on the field did not reopen it').toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+});
 
 describe('⛔ the searchable pattern chooser', () => {
   it('states which pattern is open, rather than sitting empty', () => {

@@ -33,41 +33,6 @@
 
 import { pitchClassName } from '../../lib/notes';
 
-import type { ScaleKind } from '../../bindings/ScaleKind';
-
-/**
- * ⛔⛔ **THE CATALOGUE KEY FOR EVERY SCALE, AND THE COMPILE-TIME GATE THAT WAS
- * NEARLY LOST.**
- *
- * ▶ This file used to hold a thirteen-arm `switch` returning English words,
- * ending in `const unreachable: never = kind`. That was wrong about the words —
- * it drew English into a localised app — but **right about the exhaustiveness**:
- * a fourteenth `ScaleKind` in Rust broke the TypeScript build until somebody
- * named it. ⚠ Replacing it with `t(\`editor.kinds.${kind}\`)` fixed the words and
- * silently deleted the gate: a template literal is not checked against anything,
- * so a new kind would have painted the literal string `editor.kinds.wholeTone`
- * at 56px onto a PNG designed to be posted in public.
- *
- * ⛔ **`Record<ScaleKind, string>` keeps both.** A missing variant is a compile
- * error and so is a stray one — the type system as the gate, which this project
- * prefers to a test — and the words still come from the catalogue.
- */
-export const SCALE_KEYS: Record<ScaleKind, string> = {
-  major: 'editor.kinds.major',
-  minor: 'editor.kinds.minor',
-  harmonicMinor: 'editor.kinds.harmonicMinor',
-  melodicMinor: 'editor.kinds.melodicMinor',
-  dorian: 'editor.kinds.dorian',
-  phrygian: 'editor.kinds.phrygian',
-  lydian: 'editor.kinds.lydian',
-  mixolydian: 'editor.kinds.mixolydian',
-  locrian: 'editor.kinds.locrian',
-  pentatonicMajor: 'editor.kinds.pentatonicMajor',
-  pentatonicMinor: 'editor.kinds.pentatonicMinor',
-  blues: 'editor.kinds.blues',
-  chromatic: 'editor.kinds.chromatic',
-};
-
 /** The palette a card is drawn in, so it follows the app's theme. */
 export interface Palette {
   readonly background: string;
@@ -91,6 +56,11 @@ export interface Labels {
   readonly tracks: string;
   /** `48 clips` — `sessionCard.clips` with its count. */
   readonly clips: string;
+  /**
+   * ⛔ **The direction these words read in** — `i18n.dir()` for the language
+   * they came from. See the CRB9 note in [`drawSessionCard`].
+   */
+  readonly direction: 'ltr' | 'rtl';
 }
 
 /**
@@ -200,6 +170,16 @@ export function drawSessionCard(
   }
 
   // ── The headline figures ────────────────────────────────────────────────
+  // ⛔⛔ **CRB9 — ALIGNMENT AND DIRECTION ARE SET, NEVER INHERITED.** The canvas
+  // defaults are `textAlign: 'start'` and `direction: 'inherit'` — the
+  // `<html dir>` of the page — so under Arabic every line placed at x=80 was
+  // anchored by its RIGHT edge and ran off the card's left side. ▶ Positions
+  // here are physical (`left`), and `direction` is stated per line: the
+  // translated words read in their language's direction, which orders the
+  // number, the separator and the word inside each line; the tempo, the mark
+  // and the room code are Latin and stay `ltr`.
+  ctx.textAlign = 'left';
+  ctx.direction = 'ltr';
   ctx.fillStyle = palette.ink;
   ctx.font = '700 108px system-ui, sans-serif';
   ctx.textBaseline = 'alphabetic';
@@ -216,6 +196,7 @@ export function drawSessionCard(
   ctx.fillStyle = palette.dim;
   ctx.fillText('BPM', 80 + bpmWidth + BPM_GAP, 190);
 
+  ctx.direction = labels.direction;
   ctx.fillStyle = palette.ink;
   ctx.font = '600 56px system-ui, sans-serif';
   ctx.fillText(`${pitchClassName(card.scaleRoot)} ${labels.scale}`, 80, 275);
@@ -223,6 +204,7 @@ export function drawSessionCard(
   ctx.font = '400 36px system-ui, sans-serif';
   ctx.fillStyle = palette.dim;
   ctx.fillText(`${labels.tracks} · ${labels.clips} · ${clock(card.seconds)}`, 80, 335);
+  ctx.direction = 'ltr';
 
   // ── The mark ────────────────────────────────────────────────────────────
   // ⚠ The word rather than the SVG: one mark, drawn once, and a canvas that

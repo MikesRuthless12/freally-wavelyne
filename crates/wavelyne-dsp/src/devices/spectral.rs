@@ -27,9 +27,9 @@
 
 use crate::complex::Complex;
 use crate::device::{Block, Context, DeviceSpec, PitchSet, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed};
+use crate::devices::{DryPath, Params, Smoothed};
 use crate::level;
-use crate::stft::{Stft, BINS};
+use crate::stft::{Stft, BINS, FRAME};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cleave
@@ -97,18 +97,24 @@ struct CleaveChannel {
     across_freq: [f64; FREQ_WINDOW],
     /// The magnitudes of the frame being scored.
     magnitude: [f64; BINS],
+    /// ⛔ **The dry, delayed by the frame the wet is late by** — see
+    /// `Cleave::process`.
+    dry: DryPath,
 }
 
 impl CleaveChannel {
     /// A channel with everything allocated.
     fn new() -> Self {
+        let stft = Stft::new();
+        let late = stft.latency_samples();
         Self {
-            stft: Stft::new(),
+            stft,
             history: vec![[0.0; BINS]; TIME_WINDOW],
             cursor: 0,
             across_time: [0.0; TIME_WINDOW],
             across_freq: [0.0; FREQ_WINDOW],
             magnitude: [0.0; BINS],
+            dry: DryPath::delayed(late),
         }
     }
 
@@ -120,6 +126,7 @@ impl CleaveChannel {
         }
         self.cursor = 0;
         self.magnitude.fill(0.0);
+        self.dry.reset();
     }
 }
 
@@ -139,7 +146,7 @@ impl Cleave {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
         }
     }
 }
@@ -149,8 +156,13 @@ impl StockDevice for Cleave {
         self.params.spec()
     }
 
-    fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.channels = (0..CHANNELS).map(|_| CleaveChannel::new()).collect();
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(cleave::MIX) / 100.0);
     }
 
@@ -191,13 +203,17 @@ impl StockDevice for Cleave {
         let tonal_drive = self.params.get(cleave::TONAL_DRIVE) / 100.0;
         let listen = self.params.index_at(cleave::LISTEN);
         self.mix.set(self.params.get(cleave::MIX) / 100.0);
-        let mix = self.mix.advance();
+        // ⛔ Per SAMPLE (CRD16), and the same ramp for both channels: each
+        // channel runs a copy from where the block starts.
+        let mix_from = self.mix;
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
             let state = &mut self.channels[channel];
+            let mut mix_ramp = mix_from;
             for index in 0..frames {
+                let mix = mix_ramp.advance();
                 let dry = lane[index];
                 let magnitude = &mut state.magnitude;
                 let history = &mut state.history;
@@ -261,8 +277,16 @@ impl StockDevice for Cleave {
                     }
                     Stft::mirror(spectrum);
                 });
-                lane[index] = mix.mul_add(wet - dry, dry);
+                // ⛔⛔ **Mixed against the dry a FRAME ago, not the one that
+                // just arrived.** The wet is a whole frame late; mixing it with
+                // the arriving dry was a 1 024-sample comb at every Mix but 0
+                // and 100 — a 1 kHz tone at 50 % came out six decibels down,
+                // with notches every 47 Hz. `Sift` had this right; `Cleave`
+                // and `Strand` did not.
+                let aligned = state.dry.tick(dry);
+                lane[index] = mix.mul_add(wet - aligned, aligned);
             }
+            self.mix = mix_ramp;
         }
     }
 }
@@ -309,17 +333,23 @@ struct StrandChannel {
     found: usize,
     /// ⛔ The magnitude of the previous frame, for the blur.
     previous: [f64; BINS],
+    /// ⛔ **The dry, delayed by the frame the wet is late by** — see
+    /// `Cleave::process`.
+    dry: DryPath,
 }
 
 impl StrandChannel {
     /// A channel with everything allocated.
     fn new() -> Self {
+        let stft = Stft::new();
+        let late = stft.latency_samples();
         Self {
-            stft: Stft::new(),
+            stft,
             magnitude: [0.0; BINS],
             peaks: [(0, 0.0); MAX_PARTIALS],
             found: 0,
             previous: [0.0; BINS],
+            dry: DryPath::delayed(late),
         }
     }
 
@@ -329,6 +359,7 @@ impl StrandChannel {
         self.magnitude.fill(0.0);
         self.previous.fill(0.0);
         self.found = 0;
+        self.dry.reset();
     }
 }
 
@@ -348,7 +379,7 @@ impl Strand {
         Self {
             params: Params::new(spec),
             channels: Vec::new(),
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
         }
     }
 }
@@ -358,8 +389,13 @@ impl StockDevice for Strand {
         self.params.spec()
     }
 
-    fn prepare(&mut self, _sample_rate: f64, _max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.channels = (0..CHANNELS).map(|_| StrandChannel::new()).collect();
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(strand::MIX) / 100.0);
     }
 
@@ -394,20 +430,31 @@ impl StockDevice for Strand {
         }
         let wanted = (self.params.index_at(strand::PARTIALS) + 1) * 16;
         let wanted = wanted.min(MAX_PARTIALS);
-        let threshold = level::from_db(self.params.get(strand::THRESHOLD));
+        // ⛔⛔ **The threshold is in decibels of the SIGNAL.** It used to be
+        // compared with the raw transform's magnitude, which for a
+        // Hann-windowed sine is `amplitude × frame / 4` — 48 dB above the
+        // signal's own level at 1 024. A −60 dB threshold admitted partials at
+        // −108 dBFS, and every move of the control moved something nobody
+        // could hear. So the threshold is put into the transform's units.
+        #[allow(clippy::cast_precision_loss)]
+        let window_gain = FRAME as f64 / 4.0;
+        let threshold = level::from_db(self.params.get(strand::THRESHOLD)) * window_gain;
         let stretch = self.params.get(strand::STRETCH) / 100.0;
         let odd_even = self.params.get(strand::ODD_EVEN) / 100.0;
         let residue = level::from_db(self.params.get(strand::RESIDUE));
         let pitch = (self.params.get(strand::PITCH) / 12.0).exp2();
         let blur = self.params.get(strand::BLUR) / 100.0;
         self.mix.set(self.params.get(strand::MIX) / 100.0);
-        let mix = self.mix.advance();
+        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let mix_from = self.mix;
 
         let frames = block.frames();
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
             let state = &mut self.channels[channel];
+            let mut mix_ramp = mix_from;
             for index in 0..frames {
+                let mix = mix_ramp.advance();
                 let dry = lane[index];
                 let magnitude = &mut state.magnitude;
                 let previous = &mut state.previous;
@@ -462,6 +509,14 @@ impl StockDevice for Strand {
                     // why the output is written into a cleared spectrum rather
                     // than scaled in place.
                     let mut moved = [Complex::ZERO; BINS];
+                    // ⛔⛔ **A partial is its peak AND ITS TWO SKIRTS, and it
+                    // moves as one.** A Hann-windowed sine on a bin centre is
+                    // three bins — half, one, half — and only the peak used to
+                    // be moved: the skirts, being `kept`, were written as the
+                    // nothing `moved` held there, and every partial came out
+                    // 3.5 dB quiet. ⚠ Each source bin is moved once, so two
+                    // partials two bins apart do not both claim the bin between.
+                    let mut claimed = [false; BINS];
                     for (which, (bin, level)) in peaks.iter().take(*found).enumerate() {
                         #[allow(clippy::cast_precision_loss)]
                         let stretched =
@@ -481,8 +536,20 @@ impl StockDevice for Strand {
                         } else {
                             0.0
                         };
-                        moved[into].re += spectrum[*bin].re * scale;
-                        moved[into].im += spectrum[*bin].im * scale;
+                        for offset in -1_isize..=1 {
+                            let (Some(from), Some(to)) = (
+                                bin.checked_add_signed(offset).filter(|at| *at < BINS),
+                                into.checked_add_signed(offset).filter(|at| *at < BINS),
+                            ) else {
+                                continue;
+                            };
+                            if claimed[from] {
+                                continue;
+                            }
+                            claimed[from] = true;
+                            moved[to].re += spectrum[from].re * scale;
+                            moved[to].im += spectrum[from].im * scale;
+                        }
                     }
 
                     for bin in 0..BINS {
@@ -495,8 +562,11 @@ impl StockDevice for Strand {
                     }
                     Stft::mirror(spectrum);
                 });
-                lane[index] = mix.mul_add(wet - dry, dry);
+                // ⛔ Against the dry a frame ago — see `Cleave::process`.
+                let aligned = state.dry.tick(dry);
+                lane[index] = mix.mul_add(wet - aligned, aligned);
             }
+            self.mix = mix_ramp;
         }
     }
 }
@@ -591,11 +661,9 @@ struct SiftChannel {
     /// ▶ **`Delta Listen` is a subtraction, and a subtraction needs both sides
     /// aligned.** Taking the wet away from the sample that has just arrived
     /// answers a frame of the programme, not the noise that was removed — the
-    /// one thing a delta listen must never do. One ring of `SIFT_FRAME`, read
-    /// before it is written, is the whole fix.
-    dry: Vec<f64>,
-    /// Where that ring is.
-    dry_cursor: usize,
+    /// one thing a delta listen must never do. A [`DryPath`] set to exactly
+    /// `SIFT_FRAME` is the whole fix.
+    dry: DryPath,
 }
 
 impl SiftChannel {
@@ -609,8 +677,7 @@ impl SiftChannel {
             history: vec![1.0; SIFT_BINS * SIFT_MEDIAN],
             cursor: 0,
             sorted: [1.0; SIFT_MEDIAN],
-            dry: vec![0.0; SIFT_FRAME],
-            dry_cursor: 0,
+            dry: DryPath::delayed(SIFT_FRAME),
         }
     }
 }
@@ -637,7 +704,7 @@ impl Sift {
         Self {
             params: Params::new(spec),
             channels: (0..CHANNELS).map(|_| SiftChannel::new()).collect(),
-            mix: Smoothed::new(1.0, 4.0),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -681,6 +748,11 @@ impl StockDevice for Sift {
         // move and must keep it: losing a learned profile because a producer
         // pressed stop is losing their work.
         self.channels = (0..CHANNELS).map(|_| SiftChannel::new()).collect();
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(sift::MIX) / 100.0);
     }
 
@@ -723,7 +795,8 @@ impl StockDevice for Sift {
         let bias = self.params.get(sift::BIAS).max(20.0);
         let delta = self.params.on(sift::DELTA);
         self.mix.set(self.params.get(sift::MIX) / 100.0);
-        let mix = self.mix.advance();
+        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let mix_from = self.mix;
 
         // ⛔ **A hop's worth of time, not a block's.** The gain moves once a
         // frame, so the coefficients are per HOP — a per-sample time constant
@@ -742,7 +815,9 @@ impl StockDevice for Sift {
             let Some(state) = self.channels.get_mut(channel) else {
                 continue;
             };
+            let mut mix_ramp = mix_from;
             for index in 0..frames {
+                let mix = mix_ramp.advance();
                 let dry = lane[index];
                 let profile = &mut state.profile;
                 let learned = &mut state.learned;
@@ -752,16 +827,22 @@ impl StockDevice for Sift {
                 let sorted = &mut state.sorted;
 
                 let wet = state.stft.process(dry, &mut |spectrum: &mut [Complex]| {
+                    // ⛔⛔ **The count moves once a FRAME.** It was counted
+                    // inside the bin loop — 2 049 times a frame — so it hit
+                    // its cap of 64 on the first frame, and every frame after
+                    // was averaged in at a sixty-fourth: the profile took
+                    // `64 × 64` frames to reach the noise it was learning
+                    // instead of 64. ⚠ It does not stop at 64: a producer who
+                    // leaves `Learn` on across a longer silence gets an
+                    // estimate that keeps following — a running mean over the
+                    // last 64 frames.
+                    if learning {
+                        *learned = (*learned + 1.0).min(SIFT_LEARN_FRAMES);
+                    }
                     for bin in 0..SIFT_BINS {
                         let magnitude = spectrum[bin].re.hypot(spectrum[bin].im);
 
                         if learning {
-                            // ⛔ **A running mean over the last 64 frames.** ⚠ It
-                            // does not stop at 64: a producer who leaves `Learn`
-                            // on across a longer silence gets an estimate that
-                            // keeps following, which is what they asked for by
-                            // leaving it on.
-                            *learned = (*learned + 1.0).min(SIFT_LEARN_FRAMES);
                             profile[bin] += (magnitude - profile[bin]) / *learned;
                         }
 
@@ -859,11 +940,8 @@ impl StockDevice for Sift {
                 // the sample that just arrived would answer a frame of the
                 // programme rather than the noise that was removed — which is
                 // the one thing a delta listen must never do.
-                // ⚠ Read before written, so the slot holds the sample from
-                // exactly `SIFT_FRAME` frames ago — the transform's own delay.
-                let aligned = state.dry[state.dry_cursor];
-                state.dry[state.dry_cursor] = dry;
-                state.dry_cursor = (state.dry_cursor + 1) % SIFT_FRAME;
+                // ⚠ Exactly `SIFT_FRAME` frames ago — the transform's own delay.
+                let aligned = state.dry.tick(dry);
 
                 let heard = if delta { aligned - wet } else { wet };
                 // ⛔ **Mixed against the ALIGNED dry**, not the arriving one: a
@@ -871,6 +949,7 @@ impl StockDevice for Sift {
                 // comb filter, and it would be there at every setting but full.
                 lane[index] = aligned + (heard - aligned) * mix;
             }
+            self.mix = mix_ramp;
         }
     }
 }
@@ -1032,12 +1111,10 @@ pub(crate) struct Ply {
     /// suite's `every_device_declares_the_delay_it_actually_has` caught it by
     /// finding the impulse peak at sample zero.
     ///
-    /// ⚠ One ring a channel, read before it is written.
-    dry: Vec<Vec<f64>>,
-    /// Where each of those rings is. ⚠ One a channel: the two lanes are
+    /// ⚠ One line a channel, each with its own cursor: the two lanes are
     /// walked one after the other, so a shared cursor would be advanced twice
     /// per frame.
-    dry_cursor: Vec<usize>,
+    dry: [DryPath; CHANNELS],
     /// Dry to wet, smoothed.
     mix: Smoothed,
     /// The rate it was prepared at.
@@ -1053,9 +1130,8 @@ impl Ply {
                 .map(|_| (0..PLY_VOICES).map(|_| PlyVoice::new()).collect())
                 .collect(),
             chord: PitchSet::new(),
-            dry: (0..CHANNELS).map(|_| vec![0.0; PLY_FRAME]).collect(),
-            dry_cursor: vec![0; CHANNELS],
-            mix: Smoothed::new(1.0, 4.0),
+            dry: core::array::from_fn(|_| DryPath::delayed(PLY_FRAME)),
+            mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
         }
     }
@@ -1204,10 +1280,14 @@ impl StockDevice for Ply {
                 voice.reset();
             }
         }
-        for lane in &mut self.dry {
-            lane.fill(0.0);
+        for path in &mut self.dry {
+            path.reset();
         }
-        self.dry_cursor.iter_mut().for_each(|at| *at = 0);
+        self.mix.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
         self.mix.jump(self.params.get(ply::MIX) / 100.0);
     }
 
@@ -1232,10 +1312,9 @@ impl StockDevice for Ply {
                 voice.reset();
             }
         }
-        for lane in &mut self.dry {
-            lane.fill(0.0);
+        for path in &mut self.dry {
+            path.reset();
         }
-        self.dry_cursor.iter_mut().for_each(|at| *at = 0);
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -1254,7 +1333,8 @@ impl StockDevice for Ply {
         let humanize_ms = self.params.get(ply::HUMANIZE);
         let pan = self.params.get(ply::PAN) / 100.0;
         self.mix.set(self.params.get(ply::MIX) / 100.0);
-        let mix = self.mix.advance();
+        // ⛔ Per SAMPLE (CRD16) — see `Cleave::process`.
+        let mix_from = self.mix;
 
         #[allow(clippy::cast_precision_loss)]
         let hop = (PLY_FRAME / 4) as f64;
@@ -1262,9 +1342,39 @@ impl StockDevice for Ply {
         let bin_hz = self.sample_rate / PLY_FRAME as f64;
         let expected = core::f64::consts::TAU * hop / PLY_FRAME as f64;
 
+        // ⛔ **Each voice's lateness and place in the image, once a block.**
+        // ⚠ Both depend on the voice and the controls alone — a `pan_gains`
+        // (a `sin` and a `cos`) and a lateness were solved per voice per
+        // sample, twice over, for numbers that cannot move inside a block.
+        let mut lateness = [0_usize; PLY_VOICES];
+        let mut placed = [(0.0_f64, 0.0_f64); PLY_VOICES];
+        for voice in 0..voices {
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                clippy::cast_precision_loss
+            )]
+            {
+                lateness[voice] = ((humanize_ms * self.sample_rate / 1_000.0)
+                    * ((voice + 1) as f64 / voices as f64))
+                    as usize;
+            }
+            // ⛔ **Panned across the image**, § 2's `Voice Pan`. ⚠ The voices
+            // alternate sides so two of them do not pile up.
+            #[allow(clippy::cast_precision_loss)]
+            let place = if voices > 1 {
+                (voice as f64 / (voices as f64 - 1.0) - 0.5) * 2.0 * pan
+            } else {
+                0.0
+            };
+            placed[voice] = level::pan_gains(place);
+        }
+
         let [left, right] = &mut block.lanes;
         for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+            let mut mix_ramp = mix_from;
             for index in 0..frames {
+                let mix = mix_ramp.advance();
                 let dry = lane[index];
                 let mut wet = 0.0;
 
@@ -1472,15 +1582,7 @@ impl StockDevice for Ply {
                     // of zero is the sample that just arrived and nothing is
                     // delayed by a buffer nobody asked for.
                     let room = state.late.len();
-                    #[allow(
-                        clippy::cast_possible_truncation,
-                        clippy::cast_sign_loss,
-                        clippy::cast_precision_loss
-                    )]
-                    let behind = ((humanize_ms * self.sample_rate / 1_000.0)
-                        * ((voice + 1) as f64 / voices as f64))
-                        as usize;
-                    let behind = behind.min(room.saturating_sub(1));
+                    let behind = lateness[voice].min(room.saturating_sub(1));
                     let read = (state.late_cursor + room - behind) % room;
                     let out = if behind == 0 {
                         state.late[state.late_cursor] = out;
@@ -1493,15 +1595,8 @@ impl StockDevice for Ply {
                         heard
                     };
 
-                    // ⛔ **Panned across the image**, § 2's `Voice Pan`. ⚠ The
-                    // voices alternate sides so two of them do not pile up.
-                    #[allow(clippy::cast_precision_loss)]
-                    let place = if voices > 1 {
-                        (voice as f64 / (voices as f64 - 1.0) - 0.5) * 2.0 * pan
-                    } else {
-                        0.0
-                    };
-                    let (voice_left, voice_right) = level::pan_gains(place);
+                    // ⚠ Placed once a block — see `placed` above.
+                    let (voice_left, voice_right) = placed[voice];
                     wet += out
                         * if channel == 0 {
                             voice_left
@@ -1510,15 +1605,12 @@ impl StockDevice for Ply {
                         };
                 }
 
-                // ⛔ **Read before written**, so the slot holds the sample
-                // from exactly `PLY_FRAME` frames ago — the transform's own
+                // ⛔ **Exactly `PLY_FRAME` frames ago** — the transform's own
                 // delay, and the one the graph is compensating for.
-                let at = self.dry_cursor[channel];
-                let aligned = self.dry[channel][at];
-                self.dry[channel][at] = dry;
-                self.dry_cursor[channel] = (at + 1) % PLY_FRAME;
+                let aligned = self.dry[channel].tick(dry);
                 lane[index] = aligned + (wet - aligned) * mix;
             }
+            self.mix = mix_ramp;
         }
     }
 }
@@ -1720,6 +1812,71 @@ mod tests {
         for type_id in ["cleave", "strand"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }
+    }
+
+    #[test]
+    fn half_mixed_is_the_signal_and_not_a_comb_filter() {
+        // ⛔⛔ **The dry was the sample that had just arrived and the wet was a
+        // frame old.** At any Mix but 0 and 100 that is a 1 024-sample comb:
+        // a 1 kHz tone at 50 % came out six decibels down, and the notches sat
+        // every 47 Hz across the band. `Sift` got this right with a
+        // `DryPath`; `Cleave` and `Strand` did not have one.
+        for type_id in ["cleave", "strand"] {
+            let mut device = device(type_id);
+            device.set_param(
+                if type_id == "cleave" {
+                    cleave::MIX
+                } else {
+                    strand::MIX
+                },
+                50.0,
+            );
+            if type_id == "strand" {
+                // ⚠ Residue at unity so the wet is the input too, and the
+                // only thing that can differ is the alignment.
+                device.set_param(strand::RESIDUE, 0.0);
+            }
+            let input = sine(1_000.0, 0.5, 1 << 15, GATE_RATE);
+            let out = render(device.as_mut(), &input, 480);
+            let kept = crate::testing::magnitude_at(&out[FRAME * 8..], 1_000.0, GATE_RATE);
+            let db = level::to_db(kept / 0.5);
+            assert!(
+                db.abs() < 0.5,
+                "{type_id} at 50 % moved a 1 kHz tone by {db:.2} dB"
+            );
+        }
+    }
+
+    #[test]
+    fn strands_threshold_is_in_decibels_of_the_signal() {
+        // ⛔ **The threshold was compared with the raw transform's magnitude**,
+        // which is `amplitude × frame / 4` for a Hann-windowed sine — 48 dB
+        // above the signal's own level at 1 024. A −60 dB threshold admitted
+        // partials at −108 dBFS, and every control that moved it moved
+        // something nobody could hear.
+        let run = |amplitude_db: f64| -> f64 {
+            let mut strand = device("strand");
+            strand.set_param(strand::THRESHOLD, -30.0);
+            strand.set_param(strand::RESIDUE, -90.0);
+            strand.set_param(strand::MIX, 100.0);
+            let amplitude = level::from_db(amplitude_db);
+            // ⚠ On a bin centre (bin 22), so the partial is one peak and its
+            // two neighbours and nothing leaks past them.
+            let input = sine(1_031.25, amplitude, 1 << 15, GATE_RATE);
+            let out = render(strand.as_mut(), &input, 480);
+            let kept = crate::testing::magnitude_at(&out[FRAME * 8..], 1_031.25, GATE_RATE);
+            level::to_db(kept / amplitude)
+        };
+        let under = run(-40.0);
+        let over = run(-20.0);
+        assert!(
+            under < -40.0,
+            "a -40 dBFS partial under a -30 dB threshold was kept at {under:.1} dB"
+        );
+        assert!(
+            over.abs() < 1.0,
+            "a -20 dBFS partial over a -30 dB threshold came out at {over:.1} dB"
+        );
     }
 
     /// ⛔ **Pink noise at a known level**, from a fixed seed.
@@ -1993,6 +2150,41 @@ mod tests {
         assert!(
             worst < 1e-6,
             "what was kept plus what was removed is not what arrived: off by {worst:e}"
+        );
+    }
+
+    #[test]
+    fn the_learn_count_moves_once_a_frame_and_not_once_a_bin() {
+        // ⛔ **CRD15 — `learned` was counted inside the bin loop.** The first
+        // frame's first 64 bins ran it to its cap, so every bin above 64 —
+        // everything over 750 Hz — started from a sixty-fourth of its first
+        // frame and crawled up over 64 frames, a second and a half. A short
+        // Learn pass learned a bed 20 dB too quiet and removed almost none of
+        // it.
+        let spec = registry::find("sift").expect("in the roster");
+        let mut sift = Sift::new(spec);
+        sift.prepare(GATE_RATE, 512);
+        sift.set_param(sift::LEARN, 1.0);
+        // ⚠ Eight frames of a steady 3 kHz tone: well above bin 64, and a
+        // mean over eight identical frames is the frame.
+        let input = sine(3_000.0, 0.3, SIFT_FRAME * 3, GATE_RATE);
+        let _ = render(&mut sift, &input, 480);
+        let state = &sift.channels[0];
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let bin = (3_000.0 / GATE_RATE * SIFT_FRAME as f64).round() as usize;
+        // ⚠ What one frame of the tone measures at that bin, windowed.
+        #[allow(clippy::cast_precision_loss)]
+        let expected = 0.3 * SIFT_FRAME as f64 / 4.0;
+        let learned = state.profile[bin];
+        assert!(
+            (learned / expected - 1.0).abs() < 0.2,
+            "after {} frames bin {bin} had learned {learned:.1} of {expected:.1}",
+            state.learned
+        );
+        assert!(
+            state.learned < 16.0,
+            "{} frames were counted in three frames' time",
+            state.learned
         );
     }
 

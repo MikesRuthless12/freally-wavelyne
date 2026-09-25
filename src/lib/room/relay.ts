@@ -42,7 +42,7 @@
  * real one, and the spec drives a fake.
  */
 
-import { Assembly, readPiece } from './pieces';
+import { Assembly, readPiece, splitAtMost, writePieces } from './pieces';
 import { callBackendResult } from '../backend';
 
 import type { PeerId } from './peer';
@@ -78,7 +78,17 @@ export type RelayKind =
    * ⚠ Addressed and never relayed, like `snapshot`: the body asserts *"I
    * recorded this"*, so it must come from whoever says it.
    */
-  | 'take';
+  | 'take'
+  /**
+   * ⛔⛔ **WHICH AUTHOR THE SENDER IS** — CRB5, RC review of 2026-09-24.
+   *
+   * ▶ A Kumite battle seats AUTHORS — it is project state every machine holds —
+   * and the only way a channel's author was ever learned was its first
+   * operation, so a producer who had joined and not yet edited could not be
+   * given a turn. ⚠ Addressed and never relayed: it binds the channel it
+   * arrives on in Rust (`Sync::introduce`), exactly as a first operation does.
+   */
+  | 'author';
 
 /** ⛔ Three, and then they are gone. ▶ TASK-106: *"a peer is not trusted."* */
 export const STRIKES_ALLOWED = 3;
@@ -132,11 +142,11 @@ export const OFFER_TIMEOUT_MS = 30_000;
 /**
  * ⛔ **The longest handle this will accept FROM a peer.**
  *
- * ⚠ **The same 40 characters `preferences.ts` bounds your own to**, and it has
- * to be checked on both sides: that one stops a hand-edited settings file, and
- * this one stops a stranger — a handle arrives inside a 256 KiB body and is
- * drawn in a roster row, a chat line and a cursor label, two of which have no
- * width guard.
+ * ⚠ **The same number `preferences.ts` bounds your own to — it imports this
+ * one** — and it has to be checked on both sides: that one stops a hand-edited
+ * settings file, and this one stops a stranger — a handle arrives inside a
+ * 256 KiB body and is drawn in a roster row, a chat line and a cursor label,
+ * two of which have no width guard.
  */
 export const MAX_HANDLE_CHARS = 40;
 
@@ -210,6 +220,41 @@ export const MAX_TAKE_PIECES = Math.ceil(MAX_TAKE_CHARS / TAKE_PIECE_CHARS);
  * exceed it would do.
  */
 export const MAX_TAKES_CHARS_PER_ROOM = 4 * MAX_TAKE_CHARS;
+
+/**
+ * ⛔ **How many takes may be half-assembled at once** — CRS2, 2026-09-24.
+ *
+ * ⚠ Reassembly used to hold ONE take, and a piece of any other abandoned it —
+ * so two takes whose pieces crossed were both lost, silently. It is keyed by
+ * transfer now, and this bounds the keys the way [`MAX_TAKES_CHARS_PER_ROOM`]
+ * bounds the characters: **four**, the same four takes the room ceiling is
+ * sized from. ▶ A sender that is serialised per peer (see `state/room.ts`'s
+ * `listen`) never has more than one in flight; past four is a strike.
+ */
+export const MAX_TAKES_IN_FLIGHT = 4;
+
+/**
+ * ⛔⛔ **WHAT BECAME OF A PROJECT OR A TAKE THIS MACHINE WAS HANDED** — CRS1,
+ * 2026-09-24.
+ *
+ * ▶ **Three outcomes, and the third is nobody's fault.** `Admitted` has always
+ * said so — *taken*, *refused* (the peer's doing, a strike) and *failed* (this
+ * machine's own disk or model said no) — and the relay heard only two. So a
+ * project that failed HERE came back as *taken*: the wait cleared, the host was
+ * named as its owner and every held take replayed against a project that was
+ * never replaced; and a take that failed here was counted as taken.
+ *
+ * - `null` — **taken**.
+ * - a `string` — **refused**: the sentence, and a strike.
+ * - `{ failed }` — **failed here**: never a strike, never counted as taken, and
+ *   for a project, the wait is abandoned.
+ */
+export type Receipt = null | string | { readonly failed: string };
+
+/** ⚠ Whether a receipt is *failed here* — see [`Receipt`]. */
+function failedHere(receipt: Receipt | undefined): receipt is { readonly failed: string } {
+  return typeof receipt === 'object' && receipt !== null;
+}
 
 /**
  * ⛔ **How many operations are held while a project is still arriving.**
@@ -307,8 +352,7 @@ export interface RoomEvents {
    * `wavelyne_project::sync` bounds it, orders it and decides whether anything
    * newer has already written to its targets. ▶ A page that peeked inside would
    * be a second parser for the most untrusted input that reaches the model.
-   */
-  /**
+   *
    * ⛔⛔ **IT ANSWERS, AND THAT IS WHAT MAKES IT A STRIKE.**
    *
    * ⚠ Resolve with a sentence when the operation was refused, or `null` when it
@@ -329,9 +373,11 @@ export interface RoomEvents {
   readonly provideProject?: () => Promise<string | null>;
   /**
    * ⛔⛔ **A PROJECT ARRIVED FROM A PEER.** Resolve with a sentence to refuse it
-   * — a strike, like a malformed operation — or `null` when it was taken.
+   * — a strike, like a malformed operation — `null` when it was taken, or
+   * `{ failed }` when THIS machine could not adopt it: no strike, and the wait
+   * is abandoned. See [`Receipt`].
    */
-  readonly onProject?: (from: PeerId, snapshot: string) => Promise<string | null>;
+  readonly onProject?: (from: PeerId, snapshot: string) => Promise<Receipt>;
   /**
    * ⛔⛔ **THE TAKES THIS MACHINE MAY HAND A JOINER** — TASK-106D.
    *
@@ -360,9 +406,26 @@ export interface RoomEvents {
    * the file is written with `create_new` and the audio that landed is hashed
    * against what the project already records. ▶ A page that decoded it first
    * would be a second decoder for the most untrusted input in the product.
+   *
+   * ⚠ `{ failed }` when it failed HERE — already in the takes folder, a disk
+   * that said no — which is never the peer's strike. See [`Receipt`].
    */
-  readonly onTake?: (from: PeerId, id: string, text: string) => Promise<string | null>;
-  /** An operation arrived for TASK-106. ⚠ Carried as `chat`'s sibling, not as chat. */
+  readonly onTake?: (from: PeerId, id: string, text: string) => Promise<Receipt>;
+  /**
+   * ⛔ **This machine's own author id, to introduce itself with** — CRB5.
+   * ⚠ `null` when there is none to give (no engine).
+   */
+  readonly provideAuthor?: () => Promise<string | null>;
+  /**
+   * ⛔⛔ **A PEER SAID WHICH AUTHOR THEY ARE** — CRB5. Resolve with a sentence
+   * to refuse it — a strike: a channel that renamed itself, or claimed this
+   * machine's author — or `null` when it was taken.
+   */
+  readonly onAuthor?: (from: PeerId, body: string) => Promise<string | null>;
+  /**
+   * ⚠ **A peer sent something this machine refused** — a strike, with the
+   * sentence that says why. `STRIKES_ALLOWED` of them and the peer is forgotten.
+   */
   readonly onRefused?: (from: PeerId, why: string) => void;
 }
 
@@ -422,18 +485,33 @@ export class Room {
    * sample is a retry and abandoning the first is right; and the id has to
    * travel anyway, so a separate random one would be a second thing to carry and
    * to get wrong.
+   *
+   * ⛔⛔ **KEYED BY TRANSFER, NOT ONE SLOT** — CRS2, 2026-09-24. A piece of any
+   * other take used to abandon the one in flight, so two takes whose pieces
+   * crossed were BOTH lost with nothing said. ⚠ Bounded by
+   * [`MAX_TAKES_IN_FLIGHT`]; keyed by sender AND id, so one peer cannot finish
+   * another's transfer.
    */
-  private takeAssembling: Assembly<PeerId> | null = null;
+  private readonly takeAssemblies = new Map<string, Assembly<PeerId>>();
+
+  /**
+   * ⛔ **The peer whose project failed HERE**, so the takes that follow it are
+   * dropped without a strike — CRS1. ⚠ They name samples in a project that never
+   * landed, and the host sends them in good faith: striking each would drop the
+   * host on its third take for a failure on this machine.
+   */
+  private projectFailedFrom: PeerId | null = null;
 
   /**
    * ⛔⛔ **TAKE PIECES THAT ARRIVED BEFORE THE PROJECT DID.**
    *
-   * ⚠ **The `heldOps` problem again, and it is not hypothetical here.** The
-   * sender chunks the project and then the takes, but `state/room.ts` starts
-   * each `receive` without awaiting the last one — so a take piece can reach
-   * this class while `room_adopt_snapshot` is still running, and the sample it
-   * names is not in the project yet. ▶ Held in arrival order and replayed once
-   * the project lands, exactly as operations are.
+   * ⚠ **The `heldOps` problem again.** The sender chunks the project and then
+   * the takes, and until CRS2 (2026-09-24) `state/room.ts` started each
+   * `receive` without awaiting the last one — so a take piece could reach this
+   * class while `room_adopt_snapshot` was still running, and the sample it named
+   * was not in the project yet. ▶ `listen` now serialises each peer's messages;
+   * this stays as the defence for any other caller of `receive`. Held in arrival
+   * order and replayed once the project lands, exactly as operations are.
    *
    * ⚠ Bounded by [`takeChars`] rather than by a count of its own: what a peer
    * can make this machine hold is measured in characters, and one bound over
@@ -529,6 +607,12 @@ export class Room {
     // until the snapshot has landed.
     await this.handOverTakes(peer);
 
+    // ⛔⛔ **AND WHO THIS MACHINE IS** — CRB5. ⚠ Both sides, and after the
+    // project: nothing about it depends on the snapshot, but the far side
+    // adopting one must not be the thing that forgets it — Rust keeps the
+    // binding across an adopt either way.
+    await this.sayAuthor(peer);
+
     // ⛔⛔ **AND WHICH SAMPLE PACKS THIS MACHINE HOLDS** — TASK-106C, so both
     // producers can see which of their own folders the other also owns.
     //
@@ -536,6 +620,19 @@ export class Room {
     // and each of them draws the badge on their own library.
     await this.sayPacks(peer);
     return true;
+  }
+
+  /**
+   * ⛔⛔ **SAY WHICH AUTHOR THIS MACHINE IS, TO ONE PEER** — CRB5.
+   *
+   * ⚠ Addressed to the peer at the far end of a link that has just come up,
+   * the way [`sayPacks`] is: `author` is non-relayable, so each peer has to
+   * hear it over its own channel with this machine.
+   */
+  private async sayAuthor(peer: PeerId): Promise<void> {
+    const author = await this.events.provideAuthor?.();
+    if (author === undefined || author === null || author === '') return;
+    await this.sayTo(peer, 'author', author);
   }
 
   /**
@@ -564,10 +661,8 @@ export class Room {
 
     // ⚠ Random, so two transfers from one peer cannot be taken for one.
     const id = Math.random().toString(36).slice(2, 10);
-    const count = Math.max(1, Math.ceil(project.length / SNAPSHOT_PIECE_CHARS));
-    for (let index = 0; index < count; index += 1) {
-      const piece = project.slice(index * SNAPSHOT_PIECE_CHARS, (index + 1) * SNAPSHOT_PIECE_CHARS);
-      await this.sayTo(peer, 'snapshot', `${id}\n${index}\n${count}\n${piece}`);
+    for (const piece of writePieces(id, project, SNAPSHOT_PIECE_CHARS)) {
+      await this.sayTo(peer, 'snapshot', piece);
     }
   }
 
@@ -627,9 +722,18 @@ export class Room {
     if (!outcome.done) return;
 
     this.assembling = null;
-    const refused = await this.events.onProject?.(from, outcome.text);
-    if (typeof refused === 'string') {
-      this.strike(from, refused);
+    const receipt = await this.events.onProject?.(from, outcome.text);
+    // ⛔⛔ **FAILED HERE: THE WAIT GOES, AND NOBODY IS STRUCK** — CRS1. It used to
+    // read as *taken*: the host was named as this project's owner and every held
+    // take replayed against a project that was never replaced. ⚠ And the takes
+    // the host sends after it are dropped quietly — see [`projectFailedFrom`].
+    if (failedHere(receipt)) {
+      this.projectFailedFrom = from;
+      await this.abandonProject();
+      return;
+    }
+    if (typeof receipt === 'string') {
+      this.strike(from, receipt);
       // ⛔⛔ **A REFUSED PROJECT ABANDONS THE WAIT.** ▶ Found by review: this
       // returned with `awaitingProject` still set, and a wait that is never
       // cleared silently swallows every peer operation for the rest of the
@@ -642,6 +746,7 @@ export class Room {
     // ⛔⛔ **AND A TAKE MAY NOW COME FROM THIS PEER, AND ONLY THIS PEER** —
     // TASK-106D. See [`tookProjectFrom`].
     this.tookProjectFrom = from;
+    if (this.projectFailedFrom === from) this.projectFailedFrom = null;
     await this.replayHeldOperations();
     await this.replayHeldTakes();
   }
@@ -653,8 +758,7 @@ export class Room {
    * far side has no such source until the snapshot has landed — so a take sent
    * first is a take for a sample that does not exist yet. ▶ The ordering is
    * asserted by `sends every recorded take after the project, in pieces`, and
-   * the receiver holds pieces that arrive early anyway, because `receive` is not
-   * serialised.
+   * the receiver holds pieces that arrive early anyway — see [`heldTakes`].
    *
    * ⚠ **The bytes are read one take at a time**, so a producer with four long
    * takes never has all four in memory at once.
@@ -667,10 +771,8 @@ export class Room {
       // ⚠ `null` is this machine changing its mind — the containment check is
       // re-asked on the read — and it must not stop the takes after it.
       if (text === undefined || text === null || text === '') continue;
-      const count = Math.max(1, Math.ceil(text.length / TAKE_PIECE_CHARS));
-      for (let index = 0; index < count; index += 1) {
-        const piece = text.slice(index * TAKE_PIECE_CHARS, (index + 1) * TAKE_PIECE_CHARS);
-        await this.sayTo(peer, 'take', `${id}\n${index}\n${count}\n${piece}`);
+      for (const piece of writePieces(id, text, TAKE_PIECE_CHARS)) {
+        await this.sayTo(peer, 'take', piece);
       }
     }
   }
@@ -701,6 +803,17 @@ export class Room {
         this.heldTakes.push({ from, body });
         return;
       }
+      // ⛔ **The project from this peer failed HERE**, so its takes name samples
+      // that never landed — dropped, never a strike: the host sent them in good
+      // faith — CRS1, see [`projectFailedFrom`]. ⚠ Still counted against the
+      // room's ceiling, so nothing about this path is unbounded.
+      if (this.projectFailedFrom === from) {
+        this.takeChars += body.length;
+        if (this.takeChars > MAX_TAKES_CHARS_PER_ROOM) {
+          this.strike(from, 'that is more take audio than this room carries');
+        }
+        return;
+      }
       this.strike(from, 'nobody here took a project from you');
       return;
     }
@@ -722,16 +835,25 @@ export class Room {
     this.takeChars += piece.body.length;
     if (this.takeChars > MAX_TAKES_CHARS_PER_ROOM) {
       this.strike(from, 'that is more take audio than this room carries');
-      this.takeAssembling = null;
+      this.dropTakesFrom(from);
       return;
     }
 
-    // ⚠ A different sample, or a different sender, abandons whatever was in
-    // flight: an interrupted transfer is not one to keep half of.
-    if (this.takeAssembling === null || !this.takeAssembling.continues(from, piece)) {
-      this.takeAssembling = new Assembly(from, piece, MAX_TAKE_CHARS);
+    // ⛔⛔ **ITS OWN TRANSFER, NOT THE ONE SLOT** — CRS2. A piece of another take
+    // no longer abandons this one. ⚠ The same sample again from the same peer is
+    // a retry, and `continues` is what decides that — the count is its own
+    // check, inside `absorb`.
+    const key = `${from} ${piece.id}`;
+    let assembly = this.takeAssemblies.get(key);
+    if (assembly === undefined || !assembly.continues(from, piece)) {
+      if (assembly === undefined && this.takeAssemblies.size >= MAX_TAKES_IN_FLIGHT) {
+        this.strike(from, 'that is more takes at once than this room carries');
+        return;
+      }
+      assembly = new Assembly(from, piece, MAX_TAKE_CHARS);
+      this.takeAssemblies.set(key, assembly);
     }
-    const outcome = this.takeAssembling.absorb(piece);
+    const outcome = assembly.absorb(piece);
     if (outcome.refused !== null) {
       this.strike(
         from,
@@ -739,14 +861,23 @@ export class Room {
           ? 'that take changed its own length'
           : 'that take is larger than this room carries',
       );
-      this.takeAssembling = null;
+      this.takeAssemblies.delete(key);
       return;
     }
     if (!outcome.done) return;
 
-    this.takeAssembling = null;
-    const refused = await this.events.onTake?.(from, piece.id, outcome.text);
-    if (typeof refused === 'string') this.strike(from, refused);
+    this.takeAssemblies.delete(key);
+    const receipt = await this.events.onTake?.(from, piece.id, outcome.text);
+    // ⚠ Only a REFUSAL is the peer's. A take that failed HERE — already in the
+    // takes folder, a disk that said no — is nobody's strike — CRS1.
+    if (typeof receipt === 'string') this.strike(from, receipt);
+  }
+
+  /** ⚠ Every half-assembled take from one peer goes — a ceiling, or a departure. */
+  private dropTakesFrom(peer: PeerId): void {
+    for (const [key, assembly] of this.takeAssemblies) {
+      if (assembly.from === peer) this.takeAssemblies.delete(key);
+    }
   }
 
   /** ⛔ Every take piece that arrived while the project was still on its way. */
@@ -797,6 +928,8 @@ export class Room {
    */
   expectProject(from: PeerId): void {
     this.awaitingProject = from;
+    // ⚠ A fresh wait: whatever failed before is not what is coming now.
+    if (this.projectFailedFrom === from) this.projectFailedFrom = null;
   }
 
   /**
@@ -829,6 +962,9 @@ export class Room {
    */
   private async greetOne(peer: PeerId): Promise<void> {
     await this.sayTo(peer, 'hello', this.handle);
+    // ⛔⛔ **AND WHO THIS MACHINE IS** — CRB5. The relayed half of the mesh is
+    // most of the room, and a battle must be able to seat all of it.
+    await this.sayAuthor(peer);
     // ⛔⛔ **AND THE PACK DIGESTS** — TASK-106C. ▶ Found by review: `sayPacks`
     // lived only in `admit`, which is the *pasted* path, so peers introduced by
     // the relay — the whole point of "one paste per joiner" — never compared
@@ -989,6 +1125,20 @@ export class Room {
         await this.takeTakePiece(envelope.from, envelope.body);
         break;
 
+      case 'author': {
+        // ⛔ **From its own sender, on its own channel, or it is nothing.** The
+        // sidecar already answers `forged` for a relayed one (`Kind::Author` is
+        // not relayable); this is the page saying the same thing rather than
+        // trusting that it never sees one.
+        if (via !== envelope.from) {
+          this.strike(via, 'that introduction claims to come from somebody else');
+          break;
+        }
+        const refused = await this.events.onAuthor?.(envelope.from, envelope.body);
+        if (typeof refused === 'string') this.strike(envelope.from, refused);
+        break;
+      }
+
       case 'cursor': {
         // ⚠ **Two finite numbers in 0..1, or nothing happens.** This body
         // came from a peer, and `Number('')` is 0 — so a malformed cursor
@@ -1049,8 +1199,10 @@ export class Room {
     if (peer === this.me || this.held.includes(peer)) return;
     // ⛔⛔ **A ROOM IS FOUR PEOPLE.** See [`MAX_PEERS`]: without this a single
     // `roster` body could name fifteen thousand peers and every one became a
-    // connection that gathered ICE and was never closed.
-    if (this.held.length + this.offered.size >= MAX_PEERS) return;
+    // connection that gathered ICE and was never closed. ⚠ `MAX_PEERS - 1`,
+    // because this machine is one of the four — the count `admit` and
+    // `takeOffer` use. `>= MAX_PEERS` let a full room offer to a fifth.
+    if (this.held.length + this.offered.size >= MAX_PEERS - 1) return;
     if (!this.shouldOffer(peer)) return;
 
     this.offered.add(peer);
@@ -1079,6 +1231,24 @@ export class Room {
 
   /** ⛔ Somebody offered. Answer it, back the way it came. */
   private async takeOffer(via: PeerId, envelope: Envelope): Promise<void> {
+    // ⛔⛔ **AN OFFER CANNOT REPLACE A LINK THIS MACHINE ALREADY HOLDS** —
+    // security review, 2026-09-24.
+    //
+    // ▶ The answer goes back down `via`'s channel, and the transport keys a link
+    // by the id the ENVELOPE names. So a member relaying an offer that claims to
+    // be somebody already held got answered, got the handshake, and replaced the
+    // real link — after which it *was* that peer on this machine: its edits in
+    // their name on the Split Sheet, inside the tracks handed to them, in their
+    // colour in chat. ⚠ Nothing here renegotiates an existing link, so an offer
+    // from a held peer has no honest reading. **The relayer is struck**, not the
+    // peer it named — the same rule as a forged envelope.
+    if (this.held.includes(envelope.from)) {
+      this.strike(via, 'that offer claims to come from somebody already in this room');
+      return;
+    }
+    // ⛔ **A ROOM IS FOUR PEOPLE**, on the answering side too — `admit` and
+    // `reach` both refuse the fifth, and this was the one door without the rule.
+    if (!this.offered.has(envelope.from) && this.held.length >= MAX_PEERS - 1) return;
     // ⚠ **Glare.** If this machine has already offered to them, one of the two
     // offers must lose or both sides end up half-connected. See [`shouldOffer`].
     if (this.offered.has(envelope.from) && this.me < envelope.from) return;
@@ -1127,8 +1297,9 @@ export class Room {
     // the snapshot side. ⚠ `takeChars` is deliberately NOT reduced: a peer that
     // left and rejoined would otherwise get a fresh allowance, which is exactly
     // what a peer trying to exceed the room's ceiling would do.
-    if (this.takeAssembling?.from === peer) this.takeAssembling = null;
+    this.dropTakesFrom(peer);
     if (this.tookProjectFrom === peer) this.tookProjectFrom = null;
+    if (this.projectFailedFrom === peer) this.projectFailedFrom = null;
     for (let at = this.heldTakes.length - 1; at >= 0; at -= 1) {
       if (this.heldTakes[at]?.from === peer) this.heldTakes.splice(at, 1);
     }
@@ -1216,14 +1387,8 @@ export function parseRouted(said: string): Read {
   const wire = said.slice(secondBreak + 1);
 
   // ⚠ `splitn(5)` in Rust; the same shape here, and the body is the rest.
-  const parts: string[] = [];
-  let at = 0;
-  for (let field = 0; field < 4; field += 1) {
-    const next = wire.indexOf('\n', at);
-    if (next < 0) return { refusal: said };
-    parts.push(wire.slice(at, next));
-    at = next + 1;
-  }
+  const parts = splitAtMost(wire, 5);
+  if (parts === null) return { refusal: said };
   return {
     routed: {
       verdict,
@@ -1232,7 +1397,7 @@ export function parseRouted(said: string): Read {
         from: parts[1] ?? '',
         to: parts[2] ?? '',
         kind: (parts[3] ?? '') as RelayKind,
-        body: wire.slice(at),
+        body: parts[4] ?? '',
       },
     },
   };

@@ -591,9 +591,9 @@
     "clipMute": "이 클립 음소거",
     "clipUnmute": "이 클립 음소거 해제",
     "effects": "이펙트: {{effects}}",
-    "heard": "음 {{count}}개를 찾았습니다",
+    "heard_other": "음 {{count}}개를 찾았습니다",
     "hearing": "음을 찾는 중…",
-    "makeUnique": "고유하게 만들기 ({{count}}곳)",
+    "makeUnique_other": "고유하게 만들기 ({{count}}곳)",
     "menu": "클립 작업",
     "percent": "{{percent}}%",
     "reading": "클립을 읽는 중…",
@@ -603,7 +603,7 @@
     "through": "{{voice}}을(를) 통해",
     "toAudio": "오디오로 렌더링",
     "toMidi": "MIDI로 변환",
-    "unpitched": "타점 {{count}}개는 음높이를 읽을 수 없었습니다",
+    "unpitched_other": "타점 {{count}}개는 음높이를 읽을 수 없었습니다",
     "writing": "오디오를 저장하는 중…"
   },
   "countIn": {
@@ -670,7 +670,9 @@
     "renameGroup": "이 그룹 이름 바꾸기",
     "switchOff": "끄기",
     "switchOn": "켜기",
-    "ungroup": "그룹 해제"
+    "ungroup": "그룹 해제",
+    "addToGroup": "선택 항목 추가",
+    "addToGroupHint": "선택한 장치를 이 그룹에 추가합니다"
   },
   "editor": {
     "acrossClips_other": "클립 {{count}}개에 적용",
@@ -781,7 +783,7 @@
     "scaleLock": "키에 고정",
     "scaleLockWhy": "그리거나 연주하는 모든 노트가 세션의 스케일에 들어옵니다. 드럼 트랙은 절대 옮기지 않습니다 — 거기서 피치는 음색입니다.",
     "shadowSize": "{{megabytes}} MB 보관",
-    "shadowTakes": "섀도 테이크 {{count}}개",
+    "shadowTakes_other": "섀도 테이크 {{count}}개",
     "silence": "무음으로",
     "slip": "소재 시작 지점",
     "slipHint": "클립은 그대로 두고 안의 오디오를 밀어줍니다",
@@ -887,7 +889,8 @@
     },
     "writes": "무엇을 저장할지",
     "writesNothing": "선택된 항목이 없어 파일이 저장되지 않습니다.",
-    "writing": "{{files}}개 중 {{file}}번째 파일을 쓰는 중"
+    "writing": "{{files}}개 중 {{file}}번째 파일을 쓰는 중",
+    "rateCapped": "{{format}}은(는) {{rate}} Hz까지만 지원하므로 이 내보내기는 {{rate}} Hz로 렌더링됩니다."
   },
   "folders": {
     "filter": "이 폴더 걸러내기",
@@ -983,17 +986,19 @@
   "history": {
     "branchFromHere": "여기서 분기",
     "branchName": "{{lamport}}에서 분기",
-    "moments": "{{count}}개의 순간",
+    "moments_other": "{{count}}개의 순간",
     "noEngine": "Wavelyne가 오디오 엔진을 실행하고 있지 않아 세션을 읽을 수 없습니다.",
     "nothingYet": "이 세션에서는 아직 아무 일도 일어나지 않았습니다. 편집하면 여기에 표시됩니다.",
     "reading": "세션을 읽는 중…",
     "returnToNow": "현재로 돌아가기",
     "scrub": "세션 스크럽",
     "sessionRewind": "세션 되감기",
-    "undoToHere": "여기까지 실행 취소"
+    "undoToHere": "여기까지 실행 취소",
+    "branchFailed": "분기를 만들지 못했습니다: {{reason}}",
+    "undoToHereUnavailable": "아직 사용할 수 없습니다 — Wavelyne는 아직 선택한 시점까지 실행 취소할 수 없습니다. '여기서 분기'를 사용하면 아무것도 잃지 않고 이 시점을 남길 수 있습니다."
   },
   "kits": {
-    "pads": "패드 {{count}}개"
+    "pads_other": "패드 {{count}}개"
   },
   "language": {
     "label": "언어"
@@ -1014,7 +1019,7 @@
     "show": "가사",
     "snapshotClear": "선택한 테이크의 가사 지우기",
     "snapshotSet": "선택한 테이크를 이 가사에 연결",
-    "snapshots": "이 가사로 녹음한 테이크 {{count}}개",
+    "snapshots_other": "이 가사로 녹음한 테이크 {{count}}개",
     "split": "이 줄을 음절로 나누기",
     "start": "가사 추가"
   },
@@ -1064,7 +1069,7 @@
     "radarBand": "{{hz}} Hz 부근에서 겹침",
     "radarBehind": "분석이 뒤처졌습니다. 이 수치는 조금 전의 값입니다.",
     "radarCost": "같은 주파수 대역에서 겹치는 두 트랙을 보여줍니다. 켜져 있는 동안 CPU를 사용합니다.",
-    "radarDropped": "이 세션의 트랙 수가 레이더 감시 수({{count}})보다 많습니다. 나머지는 표시되지 않습니다.",
+    "radarDropped_other": "이 세션의 트랙 수가 레이더 감시 수({{count}})보다 많습니다. 나머지는 표시되지 않습니다.",
     "radarNote": "두 트랙의 대역 에너지 간 겹침 계산입니다. 예측은 전혀 없습니다.",
     "radarNothing": "겹치는 것이 없습니다.",
     "radarSlot": "슬롯 {{slot}}",
@@ -1073,7 +1078,9 @@
     "removeTrackNamed": "{{track}} 삭제",
     "renameTrack": "{{channel}} 이름 바꾸기",
     "solo": "{{channel}} 솔로",
-    "trackKind": "종류"
+    "trackKind": "종류",
+    "inputMissing": "입력 {{number}} (이 장치에 없음)",
+    "inputMissingHint": "이 트랙은 입력 {{number}}을(를) 듣고 있지만 열린 장치에는 그 입력이 없습니다. 다른 입력을 고를 때까지 무음이 녹음됩니다."
   },
   "op": {
     "addClip": "클립 추가",
@@ -1138,7 +1145,8 @@
     "removeRow": "{{name}} 제거",
     "rename": "이름 바꾸기",
     "rowEmpty": "아직 없음",
-    "search": "패턴 검색"
+    "search": "패턴 검색",
+    "clipGone": "이 행이 연주하던 클립이 삭제되었습니다. 목록에서 다른 클립을 고르세요."
   },
   "places": {
     "audioEffects": "오디오 효과",
@@ -1209,8 +1217,8 @@
     "recentEmpty": "아직 없습니다. 열거나 저장한 프로젝트가 여기에 표시됩니다.",
     "recentMissing": "원래 자리에 없습니다",
     "recoveryAccept": "작업 되살리기",
-    "recoveryBody": "Wavelyne이 정상적으로 종료되지 않았습니다. {{name}}의 변경 {{count}}건이 기록되어 있어 되살릴 수 있습니다.",
-    "recoveryBodyUnsaved": "Wavelyne이 정상적으로 종료되지 않았습니다. 한 번도 저장하지 않은 세션의 변경 {{count}}건이 기록되어 있어 되살릴 수 있습니다.",
+    "recoveryBody_other": "Wavelyne이 정상적으로 종료되지 않았습니다. {{name}}의 변경 {{count}}건이 기록되어 있어 되살릴 수 있습니다.",
+    "recoveryBodyUnsaved_other": "Wavelyne이 정상적으로 종료되지 않았습니다. 한 번도 저장하지 않은 세션의 변경 {{count}}건이 기록되어 있어 되살릴 수 있습니다.",
     "recoveryDiscard": "버리기",
     "recoveryTitle": "지난번의 저장되지 않은 작업이 있습니다",
     "recoveryUntouched": "저장된 프로젝트는 그대로입니다. 저장하기 전까지 아무것도 쓰지 않습니다.",
@@ -1245,7 +1253,6 @@
   "regions": {
     "arrangement": "어레인지",
     "arrangementHint": "타임라인 — 프로젝트의 모든 트랙, 클립, 오토메이션 레인.",
-    "pending": "아직 아무것도 없습니다 — {{region}} 은(는) 아직 만드는 중입니다.",
     "prompter": "프롬프터",
     "prompterHint": "재생 헤드에 맞춰 움직이는, 읽기 좋은 크기의 가사 — 보컬의 화면을 위해."
   },
@@ -1383,7 +1390,23 @@
       "unknown": "마이크를 열 수 없었고, 그 이유는 이 빌드가 아는 것이 아닙니다.",
       "unsupported": "여기 있는 어떤 마이크도 룸에 필요한 조건을 충족하지 못합니다."
     },
-    "you": "나"
+    "you": "나",
+    "cameraProblem": {
+      "inUse": "다른 프로그램이 카메라를 사용 중입니다. 닫고 다시 시도하세요.",
+      "noDevice": "이 컴퓨터에서 카메라를 찾지 못했습니다.",
+      "refused": "Wavelyne이 카메라를 거부당했습니다. 허용한 뒤 다시 카메라를 누르세요.",
+      "unavailable": "이 빌드는 카메라에 전혀 접근할 수 없습니다. 컴퓨터가 아니라 설치된 애플리케이션의 문제입니다.",
+      "unknown": "카메라를 열 수 없었고, 그 이유는 이 빌드가 아는 것이 아닙니다.",
+      "unsupported": "여기 있는 어떤 카메라도 룸에 필요한 조건을 충족하지 못합니다."
+    },
+    "screenProblem": {
+      "inUse": "화면을 캡처할 수 없었습니다. 다른 프로그램이 막고 있을 수 있습니다. 닫고 다시 시도하세요.",
+      "noDevice": "공유할 화면이나 창이 없었습니다.",
+      "refused": "화면 공유가 취소되었거나 거부되었습니다. 허용한 뒤 다시 화면 공유를 누르세요.",
+      "unavailable": "이 빌드는 화면을 전혀 공유할 수 없습니다. 컴퓨터가 아니라 설치된 애플리케이션의 문제입니다.",
+      "unknown": "화면을 공유할 수 없었고, 그 이유는 이 빌드가 아는 것이 아닙니다.",
+      "unsupported": "룸에 필요한 형태로 화면을 공유할 수 없습니다."
+    }
   },
   "sessionCard": {
     "clips_other": "클립 {{count}}개",
@@ -1409,7 +1432,7 @@
     "collaboration": "협업",
     "conflict": "이미 {{action}} 의 단축키입니다.",
     "credits": "크레딧",
-    "creditsBuildOnly": "나머지 {{count}} 개는 빌드 도구일 뿐이며 설치된 애플리케이션에는 들어가지 않습니다.",
+    "creditsBuildOnly_other": "나머지 {{count}} 개는 빌드 도구일 뿐이며 설치된 애플리케이션에는 들어가지 않습니다.",
     "creditsFailed": "구성 요소 목록을 읽지 못했습니다.",
     "creditsKindAsset": "아트워크 및 에셋",
     "creditsKindCodec": "오디오 코덱",
@@ -1418,14 +1441,13 @@
     "creditsKindNpm": "npm 패키지",
     "creditsKindSdk": "플러그인 SDK",
     "creditsLoading": "구성 요소 목록을 읽는 중…",
-    "creditsShipped": "{{count}} 개의 구성 요소가 Freally Wavelyne 안에 들어 있으며, 모두 무료이고 관대한 라이선스입니다.",
+    "creditsShipped_other": "{{count}} 개의 구성 요소가 Freally Wavelyne 안에 들어 있으며, 모두 무료이고 관대한 라이선스입니다.",
     "export": "내보내기",
     "general": "일반",
     "language": "언어",
     "languageDescription": "인터페이스 언어. 영어가 먼저, 나머지는 가나다순.",
     "midi": "MIDI",
     "noBackend": "앱 안에서 실행 중이 아닙니다",
-    "notYet": "여기에는 아직 설정할 것이 없습니다 — {{section}} 설정이 여기에 들어옵니다.",
     "plugins": "플러그인",
     "pressAKey": "키를 누르세요…",
     "privacy": "계정 없음, 텔레메트리 없음. Wavelyne는 요청할 때만 연결합니다 — 직접 연 방, 또는 직접 요청한 업데이트 확인.",
@@ -1525,7 +1547,7 @@
     "resume": "다시 시작",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "오디오 장치",
-    "xruns": "끊김 {{count}}"
+    "xruns_other": "끊김 {{count}}"
   },
   "tags": {
     "clear": "필터 지우기",
@@ -1619,12 +1641,29 @@
     "notNow": "나중에",
     "privacy": "Wavelyne는 아래 버튼을 누를 때, 또는 시작 시 확인을 켜 둔 경우에만 업데이트를 찾습니다. 파일 하나를 요청할 뿐이며 사용자, 이 컴퓨터, 프로젝트에 대해 아무것도 보내지 않습니다.",
     "size": "목록에 따르면 내려받기 크기는 {{size}}입니다.",
-    "sizeUnknown": "목록에 내려받기 크기가 없습니다."
+    "sizeUnknown": "목록에 내려받기 크기가 없습니다.",
+    "installFailedTitle": "업데이트를 설치하지 못했습니다",
+    "installFailed": "설치가 중단되었습니다: {{reason}}",
+    "close": "닫기"
   },
   "window": {
     "close": "닫기",
     "maximize": "최대화",
     "minimize": "최소화",
     "restore": "이전 크기로 복원"
+  },
+  "midi": {
+    "input": "MIDI 입력",
+    "inputDescription": "녹음 대기 중인 트랙을 연주하는 키보드나 컨트롤러입니다. 가상 건반과 똑같이 동작합니다.",
+    "none": "없음",
+    "missing": "{{port}} (연결되지 않음)",
+    "connected": "{{port}}에 연결되었습니다.",
+    "disconnected": "{{port}}이(가) 연결되어 있지 않습니다. 다시 연결하면 자동으로 이어집니다.",
+    "failed": "{{port}}을(를) 열 수 없습니다. 다른 애플리케이션이 사용 중일 수 있습니다.",
+    "noPorts": "MIDI 입력을 찾을 수 없습니다. 키보드를 연결하면 여기에 나타납니다.",
+    "refresh": "새로 고침",
+    "activity": "노트 활동",
+    "nothingArmed": "녹음 대기 중인 트랙이 없어 키보드가 연주할 곳이 없습니다. 트랙을 녹음 대기로 설정하면 들립니다.",
+    "unsaved": "이 선택을 저장하지 못해 Wavelyne를 닫을 때까지만 유지됩니다."
   }
 }

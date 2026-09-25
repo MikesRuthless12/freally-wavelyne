@@ -591,9 +591,9 @@
     "clipMute": "静音此片段",
     "clipUnmute": "取消静音",
     "effects": "效果器：{{effects}}",
-    "heard": "找到 {{count}} 个音符",
+    "heard_other": "找到 {{count}} 个音符",
     "hearing": "正在寻找音符…",
-    "makeUnique": "独立化（{{count}} 处放置）",
+    "makeUnique_other": "独立化（{{count}} 处放置）",
     "menu": "片段操作",
     "percent": "{{percent}}%",
     "reading": "正在读取片段…",
@@ -603,7 +603,7 @@
     "through": "经过 {{voice}}",
     "toAudio": "渲染为音频",
     "toMidi": "转换为 MIDI",
-    "unpitched": "有 {{count}} 次击打读不出音高",
+    "unpitched_other": "有 {{count}} 次击打读不出音高",
     "writing": "正在保存音频…"
   },
   "countIn": {
@@ -670,7 +670,9 @@
     "renameGroup": "重命名此组",
     "switchOff": "关闭",
     "switchOn": "开启",
-    "ungroup": "取消分组"
+    "ungroup": "取消分组",
+    "addToGroup": "添加已勾选",
+    "addToGroupHint": "将已勾选的设备添加到此组"
   },
   "editor": {
     "acrossClips_other": "应用于 {{count}} 个片段",
@@ -781,7 +783,7 @@
     "scaleLock": "锁定到调性",
     "scaleLockWhy": "你画下或弹下的每个音符都会落在乐段的音阶里。鼓轨永远不会被移动——在那里音高是一个音色。",
     "shadowSize": "已保留 {{megabytes}} MB",
-    "shadowTakes": "{{count}} 条影子录音",
+    "shadowTakes_other": "{{count}} 条影子录音",
     "silence": "静音",
     "slip": "素材起始位置",
     "slipHint": "在不移动片段的前提下滑动其中的音频",
@@ -887,7 +889,8 @@
     },
     "writes": "导出内容",
     "writesNothing": "未选择任何内容，不会写入文件。",
-    "writing": "正在写第 {{file}} 个文件，共 {{files}} 个"
+    "writing": "正在写第 {{file}} 个文件，共 {{files}} 个",
+    "rateCapped": "{{format}} 最高只支持 {{rate}} Hz，因此本次导出将以 {{rate}} Hz 渲染。"
   },
   "folders": {
     "filter": "筛选此文件夹",
@@ -983,17 +986,19 @@
   "history": {
     "branchFromHere": "从此处分支",
     "branchName": "在 {{lamport}} 处分支",
-    "moments": "{{count}} 个时刻",
+    "moments_other": "{{count}} 个时刻",
     "noEngine": "Wavelyne 未运行音频引擎，因此无法读取会话。",
     "nothingYet": "此会话中还没有发生任何事情。做一次编辑，它就会出现在这里。",
     "reading": "正在读取会话…",
     "returnToNow": "回到当前",
     "scrub": "拖动浏览会话",
     "sessionRewind": "会话回溯",
-    "undoToHere": "撤销到此处"
+    "undoToHere": "撤销到此处",
+    "branchFailed": "未能创建分支：{{reason}}",
+    "undoToHereUnavailable": "暂不可用——Wavelyne 还不能撤销到所选时刻。“从此处分支”可以保留这一时刻，且不丢失任何内容。"
   },
   "kits": {
-    "pads": "{{count}} 个打击垫"
+    "pads_other": "{{count}} 个打击垫"
   },
   "language": {
     "label": "语言"
@@ -1014,7 +1019,7 @@
     "show": "歌词",
     "snapshotClear": "清除所选录音的歌词",
     "snapshotSet": "将所选录音关联到这段歌词",
-    "snapshots": "按这段歌词录下的 {{count}} 条 take",
+    "snapshots_other": "按这段歌词录下的 {{count}} 条 take",
     "split": "将该行拆分为音节",
     "start": "添加歌词"
   },
@@ -1064,7 +1069,7 @@
     "radarBand": "在 {{hz}} Hz 附近重叠",
     "radarBehind": "分析已落后；这些数字是稍早的。",
     "radarCost": "显示哪两条音轨在同一频段重叠。开启时会占用处理器。",
-    "radarDropped": "本次会话的音轨数超过雷达监看的数量（{{count}}）。其余未显示。",
+    "radarDropped_other": "本次会话的音轨数超过雷达监看的数量（{{count}}）。其余未显示。",
     "radarNote": "两条音轨频段能量之间的重叠计算。这里没有任何预测。",
     "radarNothing": "没有重叠。",
     "radarSlot": "槽位 {{slot}}",
@@ -1073,7 +1078,9 @@
     "removeTrackNamed": "删除 {{track}}",
     "renameTrack": "重命名 {{channel}}",
     "solo": "独奏 {{channel}}",
-    "trackKind": "类型"
+    "trackKind": "类型",
+    "inputMissing": "输入 {{number}}（此设备上没有）",
+    "inputMissingHint": "此音轨在监听输入 {{number}}，但当前打开的设备没有这个输入。在你选择其他输入之前，它只会录下静音。"
   },
   "op": {
     "addClip": "添加片段",
@@ -1138,7 +1145,8 @@
     "removeRow": "移除 {{name}}",
     "rename": "重命名",
     "rowEmpty": "还没有内容",
-    "search": "搜索样式"
+    "search": "搜索样式",
+    "clipGone": "这一行演奏的片段已被删除。请从列表中另选一个。"
   },
   "places": {
     "audioEffects": "音频效果",
@@ -1209,8 +1217,8 @@
     "recentEmpty": "还没有内容。你打开或保存的项目会列在这里。",
     "recentMissing": "已不在原处",
     "recoveryAccept": "恢复我的工作",
-    "recoveryBody": "Wavelyne 上次没有正常关闭。对 {{name}} 的 {{count}} 处改动已记录，可以找回。",
-    "recoveryBodyUnsaved": "Wavelyne 上次没有正常关闭。一个从未保存过的会话中有 {{count}} 处改动已记录，可以找回。",
+    "recoveryBody_other": "Wavelyne 上次没有正常关闭。对 {{name}} 的 {{count}} 处改动已记录，可以找回。",
+    "recoveryBodyUnsaved_other": "Wavelyne 上次没有正常关闭。一个从未保存过的会话中有 {{count}} 处改动已记录，可以找回。",
     "recoveryDiscard": "丢弃",
     "recoveryTitle": "上次还有未保存的工作",
     "recoveryUntouched": "你保存的项目没有被改动。在你保存之前不会写入任何内容。",
@@ -1245,7 +1253,6 @@
   "regions": {
     "arrangement": "编曲",
     "arrangementHint": "时间线 — 工程中的每条音轨、片段和自动化通道。",
-    "pending": "这里还没有内容 —— {{region}} 仍在开发中。",
     "prompter": "提词器",
     "prompterHint": "跟随播放头的大字歌词——给歌手自己的屏幕。"
   },
@@ -1383,7 +1390,23 @@
       "unknown": "无法打开麦克风，且原因不是此版本能识别的。",
       "unsupported": "这里没有麦克风能满足房间的要求。"
     },
-    "you": "你"
+    "you": "你",
+    "cameraProblem": {
+      "inUse": "另一个程序正在占用摄像头。请关闭后重试。",
+      "noDevice": "在这台电脑上未找到摄像头。",
+      "refused": "Wavelyne 被拒绝使用摄像头。请允许后再次点击摄像头。",
+      "unavailable": "此版本完全无法访问摄像头。这是已安装应用的问题，不是你电脑的问题。",
+      "unknown": "无法打开摄像头，且原因不是此版本能识别的。",
+      "unsupported": "这里没有摄像头能满足房间的要求。"
+    },
+    "screenProblem": {
+      "inUse": "无法捕获你的屏幕。可能有其他程序在阻止——请关闭后重试。",
+      "noDevice": "没有可共享的屏幕或窗口。",
+      "refused": "屏幕共享已被取消或拒绝。请允许后再次点击共享你的屏幕。",
+      "unavailable": "此版本完全无法共享屏幕。这是已安装应用的问题，不是你电脑的问题。",
+      "unknown": "无法共享你的屏幕，且原因不是此版本能识别的。",
+      "unsupported": "无法以房间所需的形式共享你的屏幕。"
+    }
   },
   "sessionCard": {
     "clips_other": "{{count}} 个片段",
@@ -1409,7 +1432,7 @@
     "collaboration": "协作",
     "conflict": "这已经是 {{action}} 的快捷键了。",
     "credits": "鸣谢",
-    "creditsBuildOnly": "另有 {{count}} 个仅用于构建，不会进入已安装的应用。",
+    "creditsBuildOnly_other": "另有 {{count}} 个仅用于构建，不会进入已安装的应用。",
     "creditsFailed": "无法读取组件列表。",
     "creditsKindAsset": "美术与资源",
     "creditsKindCodec": "音频编解码器",
@@ -1418,14 +1441,13 @@
     "creditsKindNpm": "npm 包",
     "creditsKindSdk": "插件 SDK",
     "creditsLoading": "正在读取组件列表…",
-    "creditsShipped": "{{count}} 个组件随 Freally Wavelyne 一起发布，全部免费且采用宽松许可。",
+    "creditsShipped_other": "{{count}} 个组件随 Freally Wavelyne 一起发布，全部免费且采用宽松许可。",
     "export": "导出",
     "general": "常规",
     "language": "语言",
     "languageDescription": "界面语言。英语在前，其余按字母顺序。",
     "midi": "MIDI",
     "noBackend": "不在应用内运行",
-    "notYet": "这里暂时没有可设置的内容 —— {{section}} 的设置将来会放在这里。",
     "plugins": "插件",
     "pressAKey": "请按一个键…",
     "privacy": "没有账号，没有遥测。Wavelyne 只在你要求时才联网——你打开的房间，或者你主动发起的更新检查。",
@@ -1525,7 +1547,7 @@
     "resume": "恢复",
     "sampleRate": "{{rate}} kHz",
     "unknownDevice": "音频设备",
-    "xruns": "{{count}} 次断音"
+    "xruns_other": "{{count}} 次断音"
   },
   "tags": {
     "clear": "清除筛选",
@@ -1619,12 +1641,29 @@
     "notNow": "暂不",
     "privacy": "只有在你按下下面的按钮时，或者你打开了启动时检查，Wavelyne 才会查找更新。它只请求一个文件，不会发送任何关于你、这台电脑或你作品的信息。",
     "size": "列表显示下载大小为 {{size}}。",
-    "sizeUnknown": "列表没有说明下载大小。"
+    "sizeUnknown": "列表没有说明下载大小。",
+    "installFailedTitle": "更新没有安装",
+    "installFailed": "安装已停止：{{reason}}",
+    "close": "关闭"
   },
   "window": {
     "close": "关闭",
     "maximize": "最大化",
     "minimize": "最小化",
     "restore": "向下还原"
+  },
+  "midi": {
+    "input": "MIDI 输入",
+    "inputDescription": "用来演奏待命音轨的键盘或控制器，与虚拟键盘的效果完全相同。",
+    "none": "无",
+    "missing": "{{port}}（未连接）",
+    "connected": "{{port}} 已连接。",
+    "disconnected": "{{port}} 未连接。重新插上后会自动连接。",
+    "failed": "无法打开 {{port}}。可能有其他应用程序正在使用它。",
+    "noPorts": "未找到 MIDI 输入。插上键盘后它会出现在这里。",
+    "refresh": "刷新",
+    "activity": "音符活动",
+    "nothingArmed": "没有待命的音轨，键盘无处可弹。将一条音轨设为待命即可听到。",
+    "unsaved": "此选择无法保存，只在 Wavelyne 关闭前有效。"
   }
 }

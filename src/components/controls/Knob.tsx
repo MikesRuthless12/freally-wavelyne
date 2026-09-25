@@ -17,7 +17,7 @@
  * near the centre: a dot at 28 px is two pixels and its angle is a guess.
  */
 
-import { useValueControl } from './gesture';
+import { useValueControl, type TypedUnits } from './gesture';
 
 /** The sweep, in degrees. ⚠ 270°, with the gap at the bottom where the label is. */
 const SWEEP = 270;
@@ -47,6 +47,12 @@ export interface KnobProps {
    * snapping.
    */
   readonly detent?: number | undefined;
+  /**
+   * ⛔ **What a typed number means**, for a knob whose value is not the number
+   * its readout shows — a device knob's TRAVEL, the pan's −1…+1 read as
+   * `L50`/`R50`. Left out, the typed number IS the value. See `TypedUnits`.
+   */
+  readonly typed?: TypedUnits | undefined;
   readonly size?: number;
   readonly testId?: string;
 }
@@ -75,6 +81,7 @@ export function Knob({
   format,
   onChange,
   detent,
+  typed,
   size = 44,
   testId,
 }: KnobProps) {
@@ -87,6 +94,7 @@ export function Knob({
     step,
     onChange,
     detent,
+    typed,
   });
 
   const [tipX, tipY] = pointAt(fraction, 13);

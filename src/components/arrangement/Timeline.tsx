@@ -41,6 +41,7 @@ import {
   zoomAt,
 } from '../../state/arrangement';
 import { angleOf, crossfadeMs, planCut } from '../editors/blade/stroke';
+import { afterMarquee } from '../editors/gestures';
 import { openEditorFor } from '../editors/routing';
 import { showPanel } from '../../state/layout';
 import { playheadNow } from '../../state/meters';
@@ -94,6 +95,125 @@ type Gesture =
     };
 
 /**
+ * ⛔ **Whether a gesture moves, copies, trims or fades clips that exist** — the
+ * only kinds that have a preview to compute.
+ *
+ * ⚠ **The pencil is not one, because it moves nothing.** A gesture that draws a
+ * NEW span leaves every existing clip exactly where it is, so there is no
+ * preview to compute — the in-flight rectangle is painted by `frame`, beside the
+ * marquee's, rather than by pretending a clip moved.
+ */
+function movesClips(g: Gesture): g is Extract<Gesture, { hit: Hit }> {
+  return (
+    g.kind !== 'none' &&
+    g.kind !== 'marquee' &&
+    g.kind !== 'scrub' &&
+    g.kind !== 'blade' &&
+    g.kind !== 'draw'
+  );
+}
+
+/**
+ * ⛔⛔ **WHICH CLIPS A GESTURE MOVES — ONE ANSWER FOR THE PREVIEW AND THE
+ * RELEASE** (CRA2, CRA12).
+ *
+ * ▶ Two defects, one cause: the preview and the commit each worked this out for
+ * themselves. The preview trimmed and faded the whole selection while the
+ * release edited only the grabbed clip, and a clip `Shift`-toggled OUT of the
+ * selection and dragged previewed the selection moving with it. The commit, for
+ * its part, mapped the selection's ids through the LOADED clips — so a selected
+ * clip scrolled outside the window was not found and was sent to
+ * `max(0, delta)` on the grabbed clip's track.
+ *
+ * - **A trim or a fade edits the grabbed clip alone**, as it always committed.
+ * - **A move or a copy takes the selection** when the grabbed clip is in it —
+ *   and ⛔ **only the selected clips this window has loaded**, the rule
+ *   `loadedAndSelected` already follows for the keyboard's nudge and duplicate.
+ *   A clip the page cannot see is a clip it does not know the start of.
+ */
+function movingOf(
+  g: Extract<Gesture, { hit: Hit }>,
+  selected: ReadonlySet<string>,
+  clips: readonly ArrangementClip[],
+): readonly ArrangementClip[] {
+  const grabbed = g.hit.clip;
+  const whole = (g.kind === 'move' || g.kind === 'copy') && selected.has(grabbed.id);
+  if (!whole) return [clips.find((clip) => clip.id === grabbed.id) ?? grabbed];
+  const chosen = clips.filter((clip) => selected.has(clip.id));
+  // ⚠ The grabbed clip was hit, so it was loaded — unless a reload landed
+  // mid-drag. It moves either way; it is the one under the producer's hand.
+  return chosen.some((clip) => clip.id === grabbed.id) ? chosen : [...chosen, grabbed];
+}
+
+/**
+ * ⛔ **The preview.** A drag shows what it would do and commits once.
+ *
+ * ⚠ Computed from the same snapped delta the commit will use, so the clip
+ * lands exactly where it was drawn — see `layout.landedTick`. ⛔ And applied to
+ * exactly the clips in `moving`, which is [[movingOf]]'s answer — the one the
+ * release commits through (CRA12).
+ *
+ * ⚠ **A module function, not a callback.** It reads nothing but its arguments,
+ * so the frame loop has nothing to list for it and nothing to go stale.
+ */
+function previewed(
+  g: Extract<Gesture, { hit: Hit }>,
+  clip: ArrangementClip,
+  moving: ReadonlySet<string>,
+): ArrangementClip {
+  if (!moving.has(clip.id)) return clip;
+  switch (g.kind) {
+    case 'move':
+    case 'copy':
+      return {
+        ...clip,
+        startTick: Math.max(0, clip.startTick + g.deltaTicks),
+        // ⚠ Only the clip actually under the cursor changes track. Moving a
+        // whole selection between tracks needs a per-clip offset, which is
+        // TASK-054's shared gesture layer; until then the rest keep their row
+        // rather than all collapsing onto one.
+        trackId: clip.id === g.hit.clip.id ? g.row.track.id : clip.trackId,
+      };
+    case 'trim-start':
+      // ⛔ CRA6: clamped at the start of the material, as the commit is.
+      return { ...clip, ...trimmedStart(clip, g.deltaTicks) };
+    case 'trim-end':
+      return { ...clip, lengthTicks: Math.max(1, clip.lengthTicks + g.deltaTicks) };
+    case 'fade-in':
+      return { ...clip, fadeInTicks: fadeInAfter(clip, g.deltaTicks) };
+    case 'fade-out':
+      return { ...clip, fadeOutTicks: fadeOutAfter(clip, g.deltaTicks) };
+  }
+}
+
+/**
+ * ⛔⛔ **A TRIM FROM THE LEFT, CLAMPED TO THE MATERIAL** — CRA6.
+ *
+ * ▶ The left edge stopped only at tick zero, so dragging it further than the
+ * clip's content offset grew the clip over audio that is not there: the offset
+ * clamped at zero while the start kept going, and the audio slid early by the
+ * difference. ⚠ **One delta for all three numbers**, clamped by the offset, by
+ * the start of the timeline and by the clip's own length — so the start, the
+ * length and the offset can never disagree. The preview and the commit both
+ * call this.
+ */
+function trimmedStart(
+  clip: ArrangementClip,
+  deltaTicks: number,
+): Pick<ArrangementClip, 'startTick' | 'lengthTicks' | 'contentOffsetTicks'> {
+  const delta = Math.max(
+    -clip.contentOffsetTicks,
+    -clip.startTick,
+    Math.min(deltaTicks, clip.lengthTicks - 1),
+  );
+  return {
+    startTick: clip.startTick + delta,
+    lengthTicks: clip.lengthTicks - delta,
+    contentOffsetTicks: clip.contentOffsetTicks + delta,
+  };
+}
+
+/**
  * How many CSS pixels one line of wheel travel is worth.
  *
  * ⛔ **`deltaMode` is not always pixels.** Chromium and WebView2 report
@@ -112,7 +232,6 @@ export function Timeline() {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   const gesture = useRef<Gesture>({ kind: 'none' });
-  const [, redraw] = useState(0);
 
   /**
    * ⛔⛔ **THE ONLY DOOR TO `gesture.current`, AND THAT IS THE WHOLE POINT.**
@@ -193,70 +312,10 @@ export function Timeline() {
   // loop. Rebuilt every render, it rebuilt the loop every render too.
   const rows = useMemo(() => (view === undefined ? [] : rowsOf(view.tracks)), [view]);
 
-  /**
-   * ⛔ **The preview.** A drag shows what it would do and commits once.
-   *
-   * ⚠ Computed from the same snapped delta the commit will use, so the clip
-   * lands exactly where it was drawn — see `layout.landedTick`.
-   *
-   * ⚠ **A `useCallback`, so the frame loop's dependency list can be honest.**
-   * As a plain function it was rebuilt every render and `frame` closed over a
-   * stale one; listing it would have rebuilt the loop on every render instead.
-   * Neither is a lint problem to silence — a preview reading last render's
-   * selection is a clip drawn in the wrong place.
-   */
-  const preview = useCallback(
-    (clip: ArrangementClip): ArrangementClip => {
-      const g = gesture.current;
-      // ⚠ **The pencil is in this list because it moves nothing.** A gesture
-      // that draws a NEW span leaves every existing clip exactly where it is,
-      // so there is no preview to compute — the in-flight rectangle is painted
-      // by `frame`, beside the marquee's, rather than by pretending a clip
-      // moved.
-      if (
-        g.kind === 'none' ||
-        g.kind === 'marquee' ||
-        g.kind === 'scrub' ||
-        g.kind === 'blade' ||
-        g.kind === 'draw'
-      )
-        return clip;
-      const moving = selection.includes(clip.id) || clip.id === g.hit.clip.id;
-      if (!moving) return clip;
-
-      switch (g.kind) {
-        case 'move':
-        case 'copy':
-          return {
-            ...clip,
-            startTick: Math.max(0, clip.startTick + g.deltaTicks),
-            // ⚠ Only the clip actually under the cursor changes track. Moving a
-            // whole selection between tracks needs a per-clip offset, which is
-            // TASK-054's shared gesture layer; until then the rest keep their row
-            // rather than all collapsing onto one.
-            trackId: clip.id === g.hit.clip.id ? g.row.track.id : clip.trackId,
-          };
-        case 'trim-start': {
-          const delta = Math.min(g.deltaTicks, clip.lengthTicks - 1);
-          return {
-            ...clip,
-            startTick: Math.max(0, clip.startTick + delta),
-            lengthTicks: Math.max(1, clip.lengthTicks - delta),
-            contentOffsetTicks: Math.max(0, clip.contentOffsetTicks + delta),
-          };
-        }
-        case 'trim-end':
-          return { ...clip, lengthTicks: Math.max(1, clip.lengthTicks + g.deltaTicks) };
-        case 'fade-in':
-          return { ...clip, fadeInTicks: fadeInAfter(clip, g.deltaTicks) };
-        case 'fade-out':
-          return { ...clip, fadeOutTicks: fadeOutAfter(clip, g.deltaTicks) };
-        default:
-          return clip;
-      }
-    },
-    [selection],
-  );
+  // ⚠ **A `Set`, built once per selection.** The frame hands the painter one
+  // every frame and the preview asks it once per clip during a drag — two
+  // thousand `Array.includes` scans of the selection, sixty times a second.
+  const selected = useMemo(() => new Set(selection), [selection]);
 
   /** Paints one frame. ⚠ Everything it needs is read here, once. */
   const frame = useCallback((): void => {
@@ -370,12 +429,20 @@ export function Timeline() {
 
     const painted: Frame = {
       rows: rowsIn(rows, scrollY, height),
-      clips: clips.map(preview),
+      // ⚠ Mapped only while a gesture is moving something. Every other frame the
+      // preview would hand back each clip untouched — a fresh copy of the whole
+      // array, sixty times a second, for nothing.
+      clips: movesClips(g)
+        ? (() => {
+            const moving = new Set(movingOf(g, selected, clips).map((clip) => clip.id));
+            return clips.map((clip) => previewed(g, clip, moving));
+          })()
+        : clips,
       bars,
       beats,
       outlines,
       peaks,
-      selection: new Set(selection),
+      selection: selected,
       scrollTicks,
       scrollY,
       pixelsPerTick,
@@ -436,12 +503,11 @@ export function Timeline() {
     clips,
     outlines,
     peaks,
-    selection,
+    selected,
     scrollTicks,
     scrollY,
     pixelsPerTick,
     rows,
-    preview,
     take,
     armedTrack,
   ]);
@@ -517,7 +583,6 @@ export function Timeline() {
     // that had to begin on a clip could not be drawn from above the first one.
     if (tool === 'blade') {
       setGesture({ kind: 'blade', x0: x, y0: y, x1: x, y1: y });
-      redraw((n) => n + 1);
       return;
     }
 
@@ -533,7 +598,6 @@ export function Timeline() {
       // anywhere.
       if (row !== null && row.track.kind === 'audio') {
         setGesture({ kind: 'draw', x0: x, y0: y, x1: x, row });
-        redraw((n) => n + 1);
         return;
       }
     }
@@ -543,7 +607,6 @@ export function Timeline() {
       // producer is adding to it.
       if (!event.shiftKey) selectClips([]);
       setGesture({ kind: 'marquee', x0: x, y0: y, x1: x, y1: y });
-      redraw((n) => n + 1);
       return;
     }
 
@@ -604,7 +667,6 @@ export function Timeline() {
     if (g.kind === 'blade') {
       // ⚠ `Shift` constrains to vertical — a pure split, zero fade. § F-09.
       setGesture({ ...g, x1: event.shiftKey ? g.x0 : x, y1: y });
-      redraw((n) => n + 1);
       return;
     }
     if (g.kind === 'draw') {
@@ -613,7 +675,6 @@ export function Timeline() {
       // drag that strayed one row draw the span somewhere the producer was not
       // looking.
       setGesture({ ...g, x1: x });
-      redraw((n) => n + 1);
       return;
     }
     if (g.kind === 'scrub') return;
@@ -654,7 +715,6 @@ export function Timeline() {
         event.shiftKey,
       );
       if (plan.cuts.length > 0) void edit({ do: 'cut', cuts: plan.cuts });
-      redraw((n) => n + 1);
       return;
     }
 
@@ -668,7 +728,6 @@ export function Timeline() {
       const from = snapTick(xToTick(Math.min(g.x0, g.x1), scrollTicks, pixelsPerTick));
       const to = snapTick(xToTick(Math.max(g.x0, g.x1), scrollTicks, pixelsPerTick));
       setGesture({ kind: 'none' });
-      redraw((n) => n + 1);
 
       // ⚠ **A press with no travel draws nothing**, which is how a producer
       // cancels — the same threshold the marquee tells a locate by. ⛔ And a
@@ -702,7 +761,6 @@ export function Timeline() {
       const travelled = Math.hypot(x - g.x0, y - g.y0);
       if (travelled < THRESHOLD_PX && !event.shiftKey) {
         void locateTick(snapTick(xToTick(x, scrollTicks, pixelsPerTick)));
-        redraw((n) => n + 1);
         return;
       }
 
@@ -714,28 +772,23 @@ export function Timeline() {
         scrollY,
         pixelsPerTick,
       );
-      selectClips(event.shiftKey ? [...new Set([...selection, ...ids])] : ids);
-      redraw((n) => n + 1);
+      // ⚠ The shared rule — `Shift` adds, anything else replaces — rather than a
+      // second copy of it written inline here.
+      selectClips(afterMarquee(ids, selection, event.shiftKey));
       return;
     }
     if (g.kind === 'scrub') return;
     // ⚠ A gesture that ended where it started is not recorded — `commit` says
     // so, but not sending it saves the round trip too.
-    if (g.deltaTicks === 0 && g.row.track.id === g.hit.clip.trackId) {
-      redraw((n) => n + 1);
-      return;
-    }
+    if (g.deltaTicks === 0 && g.row.track.id === g.hit.clip.trackId) return;
 
-    const moving = selection.includes(g.hit.clip.id) ? selection : [g.hit.clip.id];
-    const landings = moving.map((id) => {
-      const clip = clips.find((c) => c.id === id);
-      const start = Math.max(0, (clip?.startTick ?? 0) + g.deltaTicks);
-      return {
-        clip: id,
-        track: id === g.hit.clip.id ? g.row.track.id : (clip?.trackId ?? g.row.track.id),
-        startTick: start,
-      };
-    });
+    // ⛔ CRA2: the loaded clips the preview drew, never an id looked up and not
+    // found — see `movingOf`.
+    const landings = movingOf(g, selected, clips).map((clip) => ({
+      clip: clip.id,
+      track: clip.id === g.hit.clip.id ? g.row.track.id : clip.trackId,
+      startTick: Math.max(0, clip.startTick + g.deltaTicks),
+    }));
 
     switch (g.kind) {
       case 'move':
@@ -746,14 +799,8 @@ export function Timeline() {
         break;
       case 'trim-start': {
         const clip = g.hit.clip;
-        const delta = Math.min(g.deltaTicks, clip.lengthTicks - 1);
-        void edit({
-          do: 'trimClip',
-          clip: clip.id,
-          startTick: Math.max(0, clip.startTick + delta),
-          lengthTicks: Math.max(1, clip.lengthTicks - delta),
-          contentOffsetTicks: Math.max(0, clip.contentOffsetTicks + delta),
-        });
+        // ⛔ CRA6: the same clamp the preview drew with.
+        void edit({ do: 'trimClip', clip: clip.id, ...trimmedStart(clip, g.deltaTicks) });
         break;
       }
       case 'trim-end': {
@@ -788,7 +835,6 @@ export function Timeline() {
       default:
         break;
     }
-    redraw((n) => n + 1);
   };
 
   /**
@@ -958,28 +1004,29 @@ export function Timeline() {
   // `App` and handled by `runEditorCommand`. The `Backspace` half survives as
   // `Shortcut.also`, because a MacBook has no `Delete` key at all.
 
-  // ⛔ ── TASK-049'S DROP TARGET IS GONE, AND IT NEVER WORKED ───────────
+  // ⛔ ── TASK-049'S DROP TARGET HAS NO DRAG HANDLERS, AND MUST NOT ─────
   //
-  // ⛔ **It was 40 lines of drag handling that could not fire and a dashed
-  // rectangle nothing could draw.** Two independent reasons, either one fatal:
+  // ⛔ **The Phase 4 version was 40 lines of `onDragOver`/`onDrop` that could
+  // not fire and a dashed rectangle nothing could draw.** Two independent
+  // reasons, either one fatal, and both still hold:
   //
   // 1. **The webview never sees the drag.** Tauri owns the drop — `dragDropEnabled`
   //    defaults on — and delivers the paths to Rust as a window event. This is
   //    trap 27 on the other side of the same door: `draggable` was wired, tested
   //    and dead for reordering too. See `lib/pointerDrag.ts`.
-  // 2. **Even reachable, it could not import.** Phase Gate 4 removed
+  // 2. **A path the page supplies cannot be trusted.** Phase Gate 4 removed
   //    `arrangement_import`'s path parameter, because a path the page supplies is
   //    persisted into `AudioSource.path` and reopened on every draw. A drop can
   //    only ever be ACCEPTED IN RUST. `src-tauri` has a source-level gate that
   //    refuses a third path parameter arriving quietly.
   //
-  // ⚠ The only test that ever touched it passed `dropAt: null`, so the
-  // rectangle had never been drawn once in three phases. Kept as a comment and
-  // not as code, because the real implementation shares nothing with it: Rust
-  // takes `WindowEvent::DragDrop`, runs the paths through `local_file`, and needs
-  // the arrangement's scroll and zoom to turn a pointer position into a track and
-  // a tick — a seam that does not exist. **Which of the two designs Wavelyne gets is
-  // the owner's decision**; both are written up in HANDOFF.md.
+  // ⚠ **So the drop lives in `frame`, not here.** Rust holds what the operating
+  // system dropped and the drag's position rides the meter snapshot
+  // (`state/drop.ts`); the frame reads it with `dragNow`, turns it into a lane
+  // and a tick with `dropLanding` (`dropTarget.ts`) for `paintDropTarget` to
+  // draw, and takes a release exactly once with `takeDrop` — after which
+  // `dropFiles` hands Rust the only two numbers the page knows: which track, and
+  // which tick.
 
   return (
     <div
@@ -998,7 +1045,19 @@ export function Timeline() {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={(event) => {
+        // ⛔⛔ **A CANCELLED GESTURE IS ABANDONED, NOT COMMITTED** — IB2. ▶ This
+        // was `onPointerUp`, so a drag the operating system took away — a touch
+        // turning into a scroll, a window losing capture — moved, trimmed, cut
+        // or drew exactly as if the producer had let go there, and a cancelled
+        // press on empty ground located the playhead. ⚠ Nothing is sent: the
+        // gesture is dropped and the capture handed back.
+        setGesture({ kind: 'none' });
+        const element = event.currentTarget;
+        if (element.hasPointerCapture(event.pointerId)) {
+          element.releasePointerCapture(event.pointerId);
+        }
+      }}
       onPointerLeave={(event) => {
         // ⚠ **Or the bracket outlives the clip it was about.** A pointer that
         // leaves the surface mid-hover would otherwise leave `data-edge` set,

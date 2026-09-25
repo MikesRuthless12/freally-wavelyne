@@ -260,6 +260,15 @@ export function landedTick(
   return Math.max(0, snapWithin(raw, grid.grid, grid.from));
 }
 
+/**
+ * ⚠ **A fraction as a whole percent, held to `0 … 100`** — what the progress
+ * bars under the arrangement draw. An engine figure a hair past either end is
+ * still a bar, not an overflowing one.
+ */
+export function percentOf(fraction: number): number {
+  return Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
+}
+
 /** A colour as `#rrggbb`, from the `0x00RRGGBB` the project stores. */
 export function hexOf(color: number): string {
   return `#${(color & 0xff_ff_ff).toString(16).padStart(6, '0')}`;

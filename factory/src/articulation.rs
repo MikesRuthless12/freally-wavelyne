@@ -17,7 +17,7 @@ use synth::engine_kind::EngineKind;
 use synth::patch::Patch;
 use synth::string_voice::StringKind;
 
-use super::taxonomy::{Family, Instrument};
+use super::taxonomy::Instrument;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Articulation {
@@ -123,98 +123,6 @@ impl Articulation {
                 | Articulation::Pizzicato
                 | Articulation::EnsembleStaccato
         )
-    }
-
-    /// Which articulations make musical sense for a given instrument. Offering
-    /// "pizzicato trumpet" would just be noise in the browser.
-    pub fn available_for(inst: Instrument) -> Vec<Articulation> {
-        use Articulation::*;
-        let fam = inst.family();
-        let bowed = matches!(
-            inst,
-            Instrument::Violin
-                | Instrument::Viola
-                | Instrument::Cello
-                | Instrument::DoubleBass
-                | Instrument::Strings
-                | Instrument::Fiddle
-                | Instrument::Erhu
-        );
-        let brass = matches!(
-            inst,
-            Instrument::Trumpet
-                | Instrument::Trombone
-                | Instrument::FrenchHorn
-                | Instrument::Brass
-                | Instrument::SynthBrass
-        );
-        let wind = matches!(
-            inst,
-            Instrument::Flute
-                | Instrument::Piccolo
-                | Instrument::Clarinet
-                | Instrument::Oboe
-                | Instrument::Bassoon
-                | Instrument::EnglishHorn
-                | Instrument::Saxophone
-                | Instrument::PanFlute
-                | Instrument::Recorder
-        );
-
-        if bowed {
-            // The full string-section articulation set.
-            vec![
-                Sustain,
-                Legato,
-                Staccato,
-                Spiccato,
-                Marcato,
-                Sforzando,
-                Pizzicato,
-                Tremolo,
-                Swell,
-                Mute,
-                Ensemble,
-                EnsembleLegato,
-                EnsembleStaccato,
-                EnsembleMute,
-            ]
-        } else if brass {
-            // Brass mutes and short accents, no pizzicato or spiccato.
-            vec![
-                Sustain,
-                Legato,
-                Staccato,
-                Marcato,
-                Sforzando,
-                Swell,
-                Mute,
-                Ensemble,
-                EnsembleLegato,
-                EnsembleStaccato,
-                EnsembleMute,
-            ]
-        } else if wind {
-            vec![
-                Sustain,
-                Legato,
-                Staccato,
-                Marcato,
-                Sforzando,
-                Tremolo,
-                Swell,
-                Ensemble,
-                EnsembleLegato,
-                EnsembleStaccato,
-            ]
-        } else if fam == Family::Vocal {
-            vec![Sustain, Legato, Staccato, Swell, Ensemble, EnsembleLegato]
-        } else if matches!(fam, Family::Plucked | Family::Mallet | Family::Keys) {
-            // Struck and plucked things are already short; offer the useful few.
-            vec![Sustain, Staccato, Tremolo, Ensemble]
-        } else {
-            vec![Sustain]
-        }
     }
 }
 

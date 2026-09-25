@@ -13,35 +13,20 @@
  * drift the first time either was moved.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorCcPoint } from '../../../bindings/EditorCcPoint';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
 import { editNotes, removeCcLane, useEditor } from '../../../state/editor';
 
-import { GUTTER_WIDTH, tickToX, xToTick, type RollLayout } from './layout';
-
-/** How far apart two drawn points may be, in ticks. */
-const RESOLUTION = 30;
+import { mergeByTick, tracedTick } from '../ticks';
+import { ccName } from './ccName';
+import { GUTTER_WIDTH, tickToX, xToTick, type TimeAxis } from './layout';
 
 interface Props {
   /** Which controller this lane carries. */
   readonly controller: number;
-}
-
-/**
- * What to call a controller.
- *
- * ⚠ **Two names and a number, not a table of 128.** Naming every controller
- * would be 128 strings in eighteen catalogues for a list most of which nobody
- * reads — and the two a producer actually asks for by name are the modwheel and
- * expression. The rest are their number, which is what a manual calls them.
- */
-function ccName(t: ReturnType<typeof useTranslation>['t'], controller: number): string {
-  if (controller === 1) return t('editor.cc.modWheel');
-  if (controller === 11) return t('editor.cc.expression');
-  return t('editor.ccNumbered', { controller });
 }
 
 export function CcLane({ controller }: Props) {
@@ -50,9 +35,8 @@ export function CcLane({ controller }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const palette = useRef<Palette | null>(null);
   /** ⛔ What a drag has drawn so far, committed as ONE operation on release. */
-  const pending = useRef(new Map<number, number>());
+  const pending = useRef(new Map<number, EditorCcPoint>());
   const dragging = useRef(false);
-  const [, redraw] = useState(0);
 
   const view = useEditor((state) => state.view);
   const scrollTicks = useEditor((state) => state.scrollTicks);
@@ -60,8 +44,8 @@ export function CcLane({ controller }: Props) {
 
   // ⛔ Memoised, or the frame loop below re-registers every render — see
   // `PianoRoll`.
-  const layout: RollLayout = useMemo(
-    () => ({ rows: [], rowHeight: 1, scrollY: 0, scrollTicks, pixelsPerTick }),
+  const layout: TimeAxis = useMemo(
+    () => ({ scrollTicks, pixelsPerTick }),
     [scrollTicks, pixelsPerTick],
   );
 
@@ -85,17 +69,13 @@ export function CcLane({ controller }: Props) {
 
     // ⚠ What is on screen is the committed lane with the drag painted over it,
     // so a sweep shows while it happens rather than on release.
-    const merged = new Map<number, number>();
-    for (const point of lane?.points ?? []) merged.set(point.tick, point.value);
-    for (const [tick, value] of pending.current) merged.set(tick, value);
-
-    const drawn = [...merged.entries()].sort((a, b) => a[0] - b[0]);
+    const drawn = mergeByTick(lane?.points ?? [], pending.current);
     if (drawn.length === 0) return;
 
     ctx.strokeStyle = colours.primary;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    drawn.forEach(([tick, value], at) => {
+    drawn.forEach(({ tick, value }, at) => {
       const x = GUTTER_WIDTH + tickToX(tick, layout);
       const y = height - (Math.min(127, Math.max(0, value)) / 127) * (height - 4) - 2;
       if (at === 0) ctx.moveTo(x, y);
@@ -135,15 +115,14 @@ export function CcLane({ controller }: Props) {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left - GUTTER_WIDTH;
     if (x < 0) return;
-    // ⚠ Quantised to `RESOLUTION`, so a slow sweep does not write a point per
+    // ⚠ Quantised by `tracedTick`, so a slow sweep does not write a point per
     // pixel and blow past the model's own bound on a lane.
-    const tick = Math.max(0, Math.round(xToTick(x, layout) / RESOLUTION) * RESOLUTION);
+    const tick = tracedTick(xToTick(x, layout));
     const value = Math.min(
       127,
       Math.max(0, Math.round(((rect.height - (event.clientY - rect.top)) / rect.height) * 127)),
     );
-    pending.current.set(tick, value);
-    redraw((n) => n + 1);
+    pending.current.set(tick, { tick, value });
   };
 
   const commit = (): void => {
@@ -153,13 +132,7 @@ export function CcLane({ controller }: Props) {
     pending.current = new Map();
     if (drawn.size === 0) return;
 
-    const merged = new Map<number, number>();
-    for (const point of lane?.points ?? []) merged.set(point.tick, point.value);
-    for (const [tick, value] of drawn) merged.set(tick, value);
-    const points: EditorCcPoint[] = [...merged.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .map(([tick, value]) => ({ tick, value }));
-
+    const points = [...mergeByTick(lane?.points ?? [], drawn)];
     void editNotes((source) => ({ do: 'setCcLane', source, controller, points }));
   };
 

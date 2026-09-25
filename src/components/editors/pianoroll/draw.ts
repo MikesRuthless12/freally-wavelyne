@@ -14,9 +14,10 @@ import type { EditorGhost } from '../../../bindings/EditorGhost';
 import type { EditorNote } from '../../../bindings/EditorNote';
 import type { Scale } from '../../../bindings/Scale';
 
+import { pitchName } from '../../../lib/notes';
 import { readPalette, type Palette } from '../../arrangement/draw';
 
-import { GUTTER_WIDTH, inScale, isBlack, noteBox, pitchName, type RollLayout } from './layout';
+import { GUTTER_WIDTH, inScale, isBlack, noteBox, type RollLayout } from './layout';
 
 // ⛔ **One palette for both canvases.** The arrangement's `readPalette`
 // already reads every token this needs, written as `var(--x)` and stripped so
@@ -40,7 +41,12 @@ export interface RollFrame {
    * roll opens on.
    */
   readonly ghosts: readonly EditorGhost[];
-  readonly selection: readonly string[];
+  /**
+   * ⚠ **A `Set`, not the selection's array.** `paintNotes` asks it once per note
+   * per frame, and `Array.includes` made that a scan of the selection each time
+   * — the lanes under the roll learned this first; see `NoteLane`.
+   */
+  readonly selection: ReadonlySet<string>;
   readonly scale: Scale;
   /** How long the source is, so past its end can be shaded. */
   readonly lengthTicks: number;
@@ -263,7 +269,7 @@ function paintNotes(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
     if (x + box.width < GUTTER_WIDTH || x > frame.width) continue;
     if (box.y + box.height < 0 || box.y > height) continue;
 
-    const chosen = selection.includes(note.id);
+    const chosen = selection.has(note.id);
     ctx.save();
     // ⚠ 0.35 at velocity 1 and 1.0 at 127 — a floor, so a whisper is still
     // findable rather than invisible.
