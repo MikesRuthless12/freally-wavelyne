@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**605 components ship inside Freally Wavelyne.** A further 360 are build
+**605 components ship inside Freally Wavelyne.** A further 366 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 965 in total.
+application. 971 in total.
 
-0BSD: 1 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 4 · MIT: 722 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
+0BSD: 2 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 4 · MIT: 727 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
 
 ## Plug-in SDKs (3)
 
@@ -629,7 +629,7 @@ application. 965 in total.
 |---|---|---|
 | lucide-react | 1.34.0 | ISC |
 
-## npm packages (373)
+## npm packages (379)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -661,6 +661,9 @@ application. 965 in total.
 | @csstools/css-color-parser *(build only)* | 3.1.0 | MIT |
 | @csstools/css-parser-algorithms *(build only)* | 3.0.5 | MIT |
 | @csstools/css-tokenizer *(build only)* | 3.0.4 | MIT |
+| @emnapi/core *(build only)* | 1.11.1 | MIT |
+| @emnapi/runtime *(build only)* | 1.11.1 | MIT |
+| @emnapi/wasi-threads *(build only)* | 1.2.2 | MIT |
 | @esbuild/aix-ppc64 *(build only)* | 0.28.2 | MIT |
 | @esbuild/android-arm *(build only)* | 0.28.2 | MIT |
 | @esbuild/android-arm64 *(build only)* | 0.28.2 | MIT |
@@ -707,6 +710,7 @@ application. 965 in total.
 | @jridgewell/sourcemap-codec *(build only)* | 1.5.5 | MIT |
 | @jridgewell/trace-mapping *(build only)* | 0.3.31 | MIT |
 | @napi-rs/lzma-linux-x64-gnu *(build only)* | 1.5.1 | MIT |
+| @napi-rs/wasm-runtime *(build only)* | 1.1.4 | MIT |
 | @playwright/test *(build only)* | 1.62.1 | Apache-2.0 |
 | @reticlehq/babel-plugin *(build only)* | 2.14.0 | Apache-2.0 |
 | @reticlehq/browser *(build only)* | 2.14.0 | Apache-2.0 |
@@ -772,6 +776,7 @@ application. 965 in total.
 | @testing-library/jest-dom *(build only)* | 6.9.1 | MIT |
 | @testing-library/react *(build only)* | 16.3.2 | MIT |
 | @testing-library/user-event *(build only)* | 14.6.6 | MIT |
+| @tybys/wasm-util *(build only)* | 0.10.2 | MIT |
 | @types/aria-query *(build only)* | 5.0.4 | MIT |
 | @types/babel__core *(build only)* | 7.20.5 | MIT |
 | @types/babel__generator *(build only)* | 7.27.0 | MIT |
@@ -816,8 +821,8 @@ application. 965 in total.
 | balanced-match *(build only)* | 4.0.4 | MIT |
 | balanced-match *(build only)* | 1.0.2 | MIT |
 | baseline-browser-mapping *(build only)* | 2.11.19 | Apache-2.0 |
-| brace-expansion *(build only)* | 5.0.9 | MIT |
-| brace-expansion *(build only)* | 1.1.18 | MIT |
+| brace-expansion *(build only)* | 5.0.12 | MIT |
+| brace-expansion *(build only)* | 1.1.21 | MIT |
 | browserslist *(build only)* | 4.28.8 | MIT |
 | callsites *(build only)* | 3.1.0 | MIT |
 | caniuse-lite *(build only)* | 1.0.30001810 | CC-BY-4.0 |
@@ -981,6 +986,7 @@ application. 965 in total.
 | tough-cookie *(build only)* | 5.1.2 | BSD-3-Clause |
 | tr46 *(build only)* | 5.1.1 | MIT |
 | ts-api-utils *(build only)* | 2.5.0 | MIT |
+| tslib *(build only)* | 2.8.1 | 0BSD |
 | type-check *(build only)* | 0.4.0 | MIT |
 | typescript | 5.9.3 | Apache-2.0 |
 | typescript-eslint *(build only)* | 8.68.0 | MIT |

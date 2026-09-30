@@ -1,12 +1,12 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 965,
+    "total": 971,
     "byLicence": {
-      "MIT": 722,
+      "MIT": 727,
       "Apache-2.0": 112,
       "BSD-3-Clause": 11,
-      "0BSD": 1,
+      "0BSD": 2,
       "Unlicense": 12,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 19,
@@ -6726,6 +6726,36 @@
     },
     {
       "kind": "npm",
+      "name": "@emnapi/core",
+      "version": "1.11.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/core",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@emnapi/runtime",
+      "version": "1.11.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/runtime",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.2",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/wasi-threads",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@esbuild/aix-ppc64",
       "version": "0.28.2",
       "licence": "MIT",
@@ -7182,6 +7212,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@napi-rs/lzma-linux-x64-gnu/-/lzma-linux-x64-gnu-1.5.1.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@napi-rs/wasm-runtime",
+      "version": "1.1.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@napi-rs/wasm-runtime",
       "dev": true
     },
     {
@@ -7836,6 +7876,16 @@
     },
     {
       "kind": "npm",
+      "name": "@tybys/wasm-util",
+      "version": "0.10.2",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@tybys/wasm-util",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@types/aria-query",
       "version": "5.0.4",
       "licence": "MIT",
@@ -8276,21 +8326,21 @@
     {
       "kind": "npm",
       "name": "brace-expansion",
-      "version": "5.0.9",
+      "version": "5.0.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.9.tgz",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "brace-expansion",
-      "version": "1.1.18",
+      "version": "1.1.21",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.18.tgz",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.21.tgz",
       "dev": true
     },
     {
@@ -9914,6 +9964,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "tslib",
+      "version": "2.8.1",
+      "licence": "0BSD",
+      "taken": "0BSD",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/tslib",
       "dev": true
     },
     {
