@@ -1,14 +1,14 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 917,
+    "total": 915,
     "byLicence": {
       "LicenseRef-AllRightsReserved": 2,
-      "0BSD": 1,
+      "0BSD": 2,
       "Unlicense": 12,
       "BSD-3-Clause": 10,
       "Apache-2.0": 99,
-      "MIT": 697,
+      "MIT": 694,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 18,
       "MPL-2.0": 17,
@@ -6229,6 +6229,36 @@
     },
     {
       "kind": "npm",
+      "name": "@emnapi/core",
+      "version": "1.11.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/core",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@emnapi/runtime",
+      "version": "1.11.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/runtime",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.2",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@emnapi/wasi-threads",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@esbuild/aix-ppc64",
       "version": "0.28.2",
       "licence": "MIT",
@@ -6689,6 +6719,16 @@
     },
     {
       "kind": "npm",
+      "name": "@napi-rs/wasm-runtime",
+      "version": "1.1.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@napi-rs/wasm-runtime",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@playwright/test",
       "version": "1.62.1",
       "licence": "Apache-2.0",
@@ -6955,6 +6995,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.62.5.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
       "dev": true
     },
     {
@@ -7279,6 +7329,16 @@
     },
     {
       "kind": "npm",
+      "name": "@tybys/wasm-util",
+      "version": "0.10.2",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/@tybys/wasm-util",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@types/aria-query",
       "version": "5.0.4",
       "licence": "MIT",
@@ -7509,71 +7569,71 @@
     {
       "kind": "npm",
       "name": "@vitest/expect",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/mocker",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/pretty-format",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/runner",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/snapshot",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/spy",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-4.1.11.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/utils",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-4.1.11.tgz",
       "dev": true
     },
     {
@@ -7709,21 +7769,21 @@
     {
       "kind": "npm",
       "name": "brace-expansion",
-      "version": "5.0.9",
+      "version": "5.0.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.9.tgz",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "brace-expansion",
-      "version": "1.1.18",
+      "version": "1.1.21",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.18.tgz",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.21.tgz",
       "dev": true
     },
     {
@@ -7734,16 +7794,6 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/browserslist/-/browserslist-4.28.8.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
-      "name": "cac",
-      "version": "6.7.14",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/cac/-/cac-6.7.14.tgz",
       "dev": true
     },
     {
@@ -7769,11 +7819,11 @@
     {
       "kind": "npm",
       "name": "chai",
-      "version": "5.3.3",
+      "version": "6.3.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/chai/-/chai-5.3.3.tgz",
+      "url": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
       "dev": true
     },
     {
@@ -7784,16 +7834,6 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
-      "name": "check-error",
-      "version": "2.1.3",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/check-error/-/check-error-2.1.3.tgz",
       "dev": true
     },
     {
@@ -7907,16 +7947,6 @@
     },
     {
       "kind": "npm",
-      "name": "deep-eql",
-      "version": "5.0.2",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/deep-eql/-/deep-eql-5.0.2.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
       "name": "deep-is",
       "version": "0.1.4",
       "licence": "MIT",
@@ -7998,11 +8028,11 @@
     {
       "kind": "npm",
       "name": "es-module-lexer",
-      "version": "1.7.0",
+      "version": "2.3.2",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-1.7.0.tgz",
+      "url": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz",
       "dev": true
     },
     {
@@ -8505,22 +8535,12 @@
     },
     {
       "kind": "npm",
-      "name": "js-tokens",
-      "version": "9.0.1",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-9.0.1.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
       "name": "js-yaml",
-      "version": "4.3.1",
+      "version": "4.3.2",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.1.tgz",
+      "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz",
       "dev": true
     },
     {
@@ -8745,16 +8765,6 @@
     },
     {
       "kind": "npm",
-      "name": "loupe",
-      "version": "3.2.1",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
       "name": "lru-cache",
       "version": "10.4.3",
       "licence": "ISC",
@@ -8884,6 +8894,16 @@
     },
     {
       "kind": "npm",
+      "name": "obug",
+      "version": "2.2.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/obug/-/obug-2.2.1.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "optionator",
       "version": "0.9.4",
       "licence": "MIT",
@@ -8960,16 +8980,6 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
-      "name": "pathval",
-      "version": "2.0.1",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/pathval/-/pathval-2.0.1.tgz",
       "dev": true
     },
     {
@@ -9251,11 +9261,11 @@
     {
       "kind": "npm",
       "name": "std-env",
-      "version": "3.10.0",
+      "version": "4.3.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/std-env/-/std-env-3.10.0.tgz",
+      "url": "https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz",
       "dev": true
     },
     {
@@ -9276,16 +9286,6 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/strip-json-comments/-/strip-json-comments-3.1.1.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
-      "name": "strip-literal",
-      "version": "3.1.0",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/strip-literal/-/strip-literal-3.1.0.tgz",
       "dev": true
     },
     {
@@ -9341,11 +9341,11 @@
     {
       "kind": "npm",
       "name": "tinyexec",
-      "version": "0.3.2",
+      "version": "1.3.1",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/tinyexec/-/tinyexec-0.3.2.tgz",
+      "url": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.3.1.tgz",
       "dev": true
     },
     {
@@ -9360,32 +9360,12 @@
     },
     {
       "kind": "npm",
-      "name": "tinypool",
-      "version": "1.1.1",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/tinypool/-/tinypool-1.1.1.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
       "name": "tinyrainbow",
-      "version": "2.0.0",
+      "version": "3.2.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-2.0.0.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
-      "name": "tinyspy",
-      "version": "4.0.4",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/tinyspy/-/tinyspy-4.0.4.tgz",
+      "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.0.tgz",
       "dev": true
     },
     {
@@ -9436,6 +9416,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "tslib",
+      "version": "2.8.1",
+      "licence": "0BSD",
+      "taken": "0BSD",
+      "authors": [],
+      "url": "https://www.npmjs.com/package/tslib",
       "dev": true
     },
     {
@@ -9518,22 +9508,12 @@
     },
     {
       "kind": "npm",
-      "name": "vite-node",
-      "version": "3.2.4",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://registry.npmjs.org/vite-node/-/vite-node-3.2.4.tgz",
-      "dev": true
-    },
-    {
-      "kind": "npm",
       "name": "vitest",
-      "version": "3.2.7",
+      "version": "4.1.11",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/vitest/-/vitest-3.2.7.tgz",
+      "url": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
       "dev": true
     },
     {
