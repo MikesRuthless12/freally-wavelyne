@@ -150,3 +150,8 @@ src-tauri/binaries/
 # a 1.2 MB WASM artefact and a `target/` are not.
 web/spike/target/
 web/spike/*.wasm
+
+# ⛔ Commercial sample-pack content is never committed (owner, 2026-09-30): any
+# file or folder, anywhere, whose name carries the sample-pack vendor's name the
+# corpus came from — in any case, since git's ignore rules are case-sensitive.
+# (Spelled as a character class so the name itself is not published here.)
