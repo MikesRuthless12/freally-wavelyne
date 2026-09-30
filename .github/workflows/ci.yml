@@ -74,7 +74,7 @@ on:
   workflow_dispatch:
     inputs:
       installers:
-        description: 'Build the Linux and Windows installers (~8 billed minutes)'
+        description: 'Build the installers: Linux, Windows, and the macOS .dmg (with its splash photographs)'
         type: boolean
         default: false
 
@@ -133,6 +133,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
+          # ⚠ Saved even when the job fails: a red first run otherwise leaves the
+          # next one cold (every job's first run on the public repositories, 2026-09-30).
+          cache-on-failure: true
           workspaces: '. -> target'
           key: gates-windows
 
@@ -218,6 +221,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
+          # ⚠ Saved even when the job fails: a red first run otherwise leaves the
+          # next one cold (every job's first run on the public repositories, 2026-09-30).
+          cache-on-failure: true
           workspaces: '. -> target'
           key: gates-linux
           # ⛔⛔ **SAVE ONLY FROM `main`.** Writing the cache costs one to three
@@ -324,7 +330,11 @@ jobs:
   # on every push.
   #
   # ⚠ **Gates AND the installer in one job**, unlike Linux and Windows, which
-  # split them: the `.dmg` is the half of macOS the gates cannot see.
+  # split them: the `.dmg` is the half of macOS the gates cannot see. ▶ The
+  # installer — the slowest thing here, a release build with LTO — is built
+  # when the Windows and Linux ones are: on a `v*` tag and on a dispatch with
+  # `installers` (owner, 2026-09-30: the runners at their best). The gates run
+  # on every push.
   macos:
     name: gates · macos
     runs-on: macos-latest
@@ -346,6 +356,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
+          # ⚠ Saved even when the job fails: a red first run otherwise leaves the
+          # next one cold (every job's first run on the public repositories, 2026-09-30).
+          cache-on-failure: true
           workspaces: '. -> target'
           key: macos
           # ⚠ Saved unconditionally, unlike the Linux job.
@@ -368,9 +381,11 @@ jobs:
       # never been bundled is the half of macOS that the gates above cannot see,
       # and it is the half a v1.0.0 release actually ships.
       - name: Build the installer
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
         run: npm run tauri:build
 
       - name: Hash the bundles
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
         run: |
           set -euo pipefail
           find target/release/bundle -type f \( -name '*.dmg' -o -name '*.app' \) -print0 2>/dev/null \
@@ -400,6 +415,7 @@ jobs:
       # `ps` and the app's own stdout are the independent evidence that the
       # binary actually started.
       - name: Photograph the splash
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -442,7 +458,7 @@ jobs:
           head -40 splash-evidence/app-stdout.txt || true
 
       - name: Upload the splash evidence
-        if: always()
+        if: (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)) && (always())
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: splash-macos
@@ -451,6 +467,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload the installer
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: installers-macos
@@ -518,6 +535,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
+          # ⚠ Saved even when the job fails: a red first run otherwise leaves the
+          # next one cold (every job's first run on the public repositories, 2026-09-30).
+          cache-on-failure: true
           workspaces: '. -> target'
           # ⚠ Keyed apart from the gates jobs: a release profile and a debug
           # profile share a target directory and poison each other's cache.
