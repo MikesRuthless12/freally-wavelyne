@@ -1932,8 +1932,15 @@ mod tests {
                 }
             }
         });
-        Sandbox::connect(from_child, to_child, None, Duration::from_millis(100))
+        Sandbox::connect(from_child, to_child, None, SLOW_CHILD_WATCHDOG)
     }
+
+    /// The watchdog [`a_slow_then_healthy_child`] runs under. ⚠ 500 ms, not
+    /// 100: the healthy answer after the slow one is immediate, but on GitHub's
+    /// four-core Windows runner, with the whole suite running beside it, thread
+    /// scheduling alone took it past 100 ms (2026-09-30) — the test measured the
+    /// runner. The slow answer and the wait scale with it.
+    const SLOW_CHILD_WATCHDOG: Duration = Duration::from_millis(500);
 
     /// ⛔⛔ **ONE SLOW ANSWER DOES NOT MARK A HEALTHY PLUGIN DEAD FOR GOOD** —
     /// H1, review item 7.
@@ -1945,27 +1952,32 @@ mod tests {
     /// and reloaded older state.
     #[test]
     fn one_slow_answer_does_not_mark_a_healthy_plugin_dead_for_good() {
-        within("a slow answer, then a save", Duration::from_secs(5), || {
-            let mut sandbox = a_slow_then_healthy_child(Duration::from_millis(300));
-            let answered = sandbox.open_editor(0);
-            assert!(
-                matches!(answered, Err(DeviceError::TimedOut { .. })),
-                "{answered:?}"
-            );
-            // The late answer lands; the plugin is fine.
-            std::thread::sleep(Duration::from_millis(400));
+        within(
+            "a slow answer, then a save",
+            Duration::from_secs(10),
+            || {
+                // three watchdogs late: well past it, whatever the machine
+                let mut sandbox = a_slow_then_healthy_child(SLOW_CHILD_WATCHDOG * 3);
+                let answered = sandbox.open_editor(0);
+                assert!(
+                    matches!(answered, Err(DeviceError::TimedOut { .. })),
+                    "{answered:?}"
+                );
+                // The late answer lands; the plugin is fine.
+                std::thread::sleep(SLOW_CHILD_WATCHDOG * 4);
 
-            let saved = sandbox.save_state();
-            assert_eq!(
-                saved,
-                Ok(b"alive".to_vec()),
-                "one answer that came after the watchdog marked a healthy plugin dead for good"
-            );
-            assert!(
+                let saved = sandbox.save_state();
+                assert_eq!(
+                    saved,
+                    Ok(b"alive".to_vec()),
+                    "one answer that came after the watchdog marked a healthy plugin dead for good"
+                );
+                assert!(
                 !sandbox.state().is_faulted(),
                 "the plugin answered and is still reported faulted — the next reconcile kills it"
             );
-        });
+            },
+        );
     }
 
     // -- A child that answers at once (final review B, item 6) ---------------
