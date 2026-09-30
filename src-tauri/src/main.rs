@@ -6880,6 +6880,10 @@ const SPLASH_MS: u64 = 3900 + 420;
 /// native splash is not a document, so the watchdog stopped being a safety net
 /// and silently became the normal path. A grace period on a path with nothing to
 /// wait for is not caution, it is 4 seconds of nothing.
+///
+/// ▶ So it exists only where [`open_splash`] opens a page: on macOS it was dead
+/// code, and `clippy -D warnings` on GitHub's macOS runner said so (2026-09-30).
+#[cfg(not(target_os = "macos"))]
 const SPLASH_GRACE_MS: u64 = 4000;
 // ─────────────────────────────────────────────────────────────────────────────
 // The project — TASK-041, TASK-041A, TASK-042

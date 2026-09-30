@@ -322,15 +322,50 @@ fn the_child_that_never_saved() {
 // caller. The policy is already "expect is fine in a test"; this says so where
 // the lint can read it.
 #[allow(clippy::expect_used)]
-fn kill_at(child: &str, point: &str, dir: &Path) -> Option<i32> {
+fn kill_at(child: &str, point: &str, dir: &Path) -> std::process::Output {
     let exe = std::env::current_exe().expect("a test binary knows where it is");
-    let done = Command::new(exe)
+    Command::new(exe)
         .args([child, "--exact", "--nocapture"])
         .env(POINT, point)
         .env(DIR, dir)
         .output()
-        .expect("the child runs");
-    done.status.code()
+        .expect("the child runs")
+}
+
+/// [`kill_at`], and the child died by `abort` at its point — or its own
+/// words, in the failure.
+// ⚠ **`allow-expect-in-tests` is on** (see `clippy.toml`); see [`kill_at`].
+#[allow(clippy::expect_used)]
+fn killed(child: &str, point: &str, dir: &Path) {
+    let done = kill_at(child, point, dir);
+    assert!(
+        died_by_abort(done.status),
+        "the child ({point}) did not die by abort ({:?}):
+{}",
+        done.status,
+        String::from_utf8_lossy(&done.stderr)
+    );
+}
+
+/// ⛔ **Died at the crash point, by `abort` — not by a panic on the way to
+/// it.** A child whose setup failed (its first save, say) also exits non-zero,
+/// and the case then fails later with only "no such file" to go on — which is
+/// all GitHub's macOS runner said (2026-09-30). `abort` is SIGABRT on Unix and
+/// `0xC0000409` (a fail-fast) on Windows.
+fn died_by_abort(status: std::process::ExitStatus) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        status.signal() == Some(6)
+    }
+    #[cfg(windows)]
+    {
+        status.code() == Some(0xC000_0409_u32 as i32)
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        !status.success()
+    }
 }
 
 /// A directory of this case's own, removed first so a rerun starts clean.
@@ -371,18 +406,19 @@ fn killing_the_process_at_ten_points_recovers_every_time() {
 
     for point in Point::EVERY {
         let dir = a_directory(point.name());
-        let code = kill_at("the_child_that_dies", point.name(), &dir);
+        let child = kill_at("the_child_that_dies", point.name(), &dir);
 
         // ⛔⛔ **THE CHILD REALLY DIED.** ⚠ Without this every case below passes
         // on a child that returned cleanly — trap 15, and the likeliest way this
-        // whole file becomes decorative. `abort` is SIGABRT on Unix and
-        // `0xC0000409` on Windows; what matters is that it is not zero.
-        assert_ne!(
-            code,
-            Some(0),
-            "the child for {} exited cleanly, so nothing was killed and this point \
-             proved nothing",
-            point.name()
+        // whole file becomes decorative. And it died *at the point*, by `abort`:
+        // a child that panicked first proves nothing either, and says why here.
+        assert!(
+            died_by_abort(child.status),
+            "the child for {} did not die by abort at its point ({:?}), so this point \
+             proved nothing:\n{}",
+            point.name(),
+            child.status,
+            String::from_utf8_lossy(&child.stderr)
         );
 
         // ⛔ **Asked the way the product asks.** `Session::recovery_offer` is what
@@ -433,11 +469,7 @@ fn nothing_is_offered_when_nothing_was_done() {
     // the dialog — and the one time it matters, they dismiss that too.
     for point in [Point::JournalOpenedNothingDone, Point::JustAfterSaving] {
         let dir = a_directory(point.name());
-        assert_ne!(
-            kill_at("the_child_that_dies", point.name(), &dir),
-            Some(0),
-            "the child did not die"
-        );
+        killed("the_child_that_dies", point.name(), &dir);
         let offer = the_next_launch(&dir).recovery_offer();
         assert!(
             offer.is_none(),
@@ -459,11 +491,7 @@ fn a_dead_process_leaves_a_journal_that_reads_the_same_way_twice() {
     // offer rather than a different one.
     let point = Point::FlushedThenMore;
     let dir = a_directory("read-twice");
-    assert_ne!(
-        kill_at("the_child_that_dies", point.name(), &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_dies", point.name(), &dir);
 
     let first = the_next_launch(&dir).recovery_offer();
     let second = the_next_launch(&dir).recovery_offer();
@@ -505,11 +533,7 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
     // dialog means. That is the owner's call — OWNER-C2.
     let dir = a_directory("never-saved");
 
-    assert_ne!(
-        kill_at("the_child_that_never_saved", "never-saved", &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_never_saved", "never-saved", &dir);
 
     // ⛔ The work IS on the disk — this is not a test about a lost file.
     let journals: Vec<PathBuf> = std::fs::read_dir(&dir)
@@ -560,11 +584,7 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
 #[test]
 fn an_orphan_can_be_accepted_and_the_work_comes_back() {
     let dir = a_directory("orphan-accepted");
-    assert_ne!(
-        kill_at("the_child_that_never_saved", "never-saved", &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
     let template = Template::factory();
@@ -597,11 +617,7 @@ fn an_orphan_can_be_accepted_and_the_work_comes_back() {
 #[test]
 fn discarding_an_orphan_actually_gets_rid_of_it() {
     let dir = a_directory("orphan-discarded");
-    assert_ne!(
-        kill_at("the_child_that_never_saved", "never-saved", &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
     let template = Template::factory();
@@ -634,11 +650,7 @@ fn discarding_an_orphan_actually_gets_rid_of_it() {
 #[test]
 fn an_orphan_is_never_offered_to_a_session_already_working() {
     let dir = a_directory("orphan-not-interrupting");
-    assert_ne!(
-        kill_at("the_child_that_never_saved", "never-saved", &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
     let template = Template::factory();
@@ -722,11 +734,7 @@ fn a_journal_with_no_snapshot_of_its_own_is_not_an_orphan_offer() {
 #[test]
 fn accepting_a_recovery_is_immediately_durable() {
     let dir = a_directory("accept-is-durable");
-    assert_ne!(
-        kill_at("the_child_that_never_saved", "never-saved", &dir),
-        Some(0),
-        "the child did not die"
-    );
+    killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
     let template = Template::factory();

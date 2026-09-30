@@ -69,6 +69,11 @@ use std::sync::Mutex;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../src/bindings/")]
+// ⚠ `Allowed` and `Denied` are recorded by the WebView2 and WebKitGTK permission
+// handlers; macOS has no handler yet, so there they are never constructed — but
+// the type is the page's too (its binding), so every variant exists everywhere.
+// `clippy -D warnings` on GitHub's macOS runner, 2026-09-30.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 pub enum Consent {
     /// Nothing has asked yet. ⚠ The honest state at start-up.
     #[default]
@@ -134,6 +139,9 @@ pub struct MediaConsent {
 
 impl MediaConsent {
     /// Has the producer said the room may use a device?
+    // ⚠ Asked by the WebView2 and WebKitGTK permission handlers; macOS has none
+    // yet (see `Consent`).
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
     #[must_use]
     pub fn wanted(&self) -> bool {
         self.wanted.load(Ordering::Relaxed)
