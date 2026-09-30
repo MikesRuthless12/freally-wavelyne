@@ -190,9 +190,10 @@ jobs:
   gates-linux:
     name: gates · linux
     runs-on: ubuntu-latest
-    # ⛔ **A cost control, not a nicety.** A hung hosted job bills until GitHub's
-    # 6-hour default kills it — 360 of the 2,000, from one stuck step.
-    timeout-minutes: 45
+    # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90,
+    # like the other gates: 45 was a billing guard while the repository was
+    # private, and rc/1.0.0's suite on a cold cache ran past it (2026-09-30).
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
