@@ -164,11 +164,22 @@ fn opening_a_room_replays_the_log_once_and_that_is_the_whole_cost() {
         .map(|found| found.id)
         .expect("the factory template has a track");
 
+    // ⛔ **THE FASTEST OF SEVEN OPENS, NOT ONE.** A hosted runner with three
+    // other test lanes beside this one stalls a single sub-millisecond pass by
+    // whole multiples — macOS, 2026-10-01: 853 µs at 4 004 operations, 3 817 µs
+    // at 8 004, on a replay that grew 1.9–2.5× in six runs on the owner's
+    // machine. ⚠ Noise only ever ADDS time, so the fastest pass is the cost;
+    // a replay that really is quadratic is slow in every one of them.
     let open = |session: &mut wavelyne_app::session::Session| -> u128 {
-        session.set_sharing(false);
-        let started = Instant::now();
-        session.set_sharing(true);
-        started.elapsed().as_micros()
+        (0..7)
+            .map(|_| {
+                session.set_sharing(false);
+                let started = Instant::now();
+                session.set_sharing(true);
+                started.elapsed().as_micros()
+            })
+            .min()
+            .unwrap_or(u128::MAX)
     };
 
     // ⚠ A warm-up, so the first allocation is not counted as the cost of a room.
@@ -188,35 +199,41 @@ fn opening_a_room_replays_the_log_once_and_that_is_the_whole_cost() {
         }
     };
 
-    grow(&mut session, DEEP / 2, 1_000);
-    let half_deep = session.project().log().operations().len();
-    let half = open(&mut session);
+    // ⛔ **AN EIGHTH, THEN THE WHOLE: EIGHT TIMES THE LOG, NOT TWICE.** Doubling
+    // it could not tell the two shapes apart — linear is 2×, quadratic 4×, and
+    // the 4× allowance a lumpy pass needed swallowed the whole gap: a replay made
+    // quadratic on purpose (2026-10-01) measured 3.3–3.8× and passed. ▶ At eight
+    // times the log, linear is 8× and quadratic 64×. Measured that day on the
+    // owner's machine: the real replay 6.6–12.1× (a bigger table leaves the
+    // cache), the quadratic one 33–47×; the bound sits twice clear of the first
+    // and well under the second.
+    grow(&mut session, DEEP / 8, 1_000);
+    let eighth_deep = session.project().log().operations().len();
+    let eighth = open(&mut session);
 
-    grow(&mut session, DEEP / 2, 500_000);
+    grow(&mut session, DEEP * 7 / 8, 500_000);
     let full_deep = session.project().log().operations().len();
     let full = open(&mut session);
 
     println!(
-        "profile · opening a room at {half_deep} operations: {half} µs · at {full_deep}: {full} µs"
+        "profile · opening a room at {eighth_deep} operations: {eighth} µs · at {full_deep}: {full} µs"
     );
 
     // ⛔ **It really got longer**, or the comparison below is between two
     // measurements of the same log — trap 15, and the shape that made the soak
     // in this same crate measure nothing for 200 cycles.
     assert!(
-        full_deep > half_deep + DEEP / 4,
-        "the log went from {half_deep} to {full_deep} operations, which is not the \
-         doubling this measures against"
+        full_deep >= eighth_deep * 7,
+        "the log went from {eighth_deep} to {full_deep} operations, which is not the \
+         eightfold growth this measures against"
     );
 
-    // ⛔⛔ **LINEAR, NOT QUADRATIC.** Twice the log for about twice the work.
-    // ⚠ Times four rather than times two: allocator behaviour and a warm cache
-    // make a single pass lumpy, and a bound this generous still separates linear
-    // from quadratic by an unmissable margin.
+    // ⛔⛔ **LINEAR, NOT QUADRATIC.** Eight times the log for about eight times
+    // the work; a quadratic replay is sixty-four.
     assert!(
-        full <= half.saturating_mul(4).max(2_000),
-        "doubling the log took room-opening from {half} µs to {full} µs — that is \
-         faster than linear growth, so the replay is doing work per operation PER \
+        full <= eighth.saturating_mul(24).max(2_000),
+        "eight times the log took room-opening from {eighth} µs to {full} µs — that \
+         is faster than linear growth, so the replay is doing work per operation PER \
          operation"
     );
 
