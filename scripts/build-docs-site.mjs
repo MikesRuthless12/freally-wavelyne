@@ -168,11 +168,36 @@ for (const block of keyedManual.unkeyable) {
 const documentationNext = keyedManual.html;
 put(documentationPath, documentationNext, "documentation.html's block keys");
 
+// ── 2c. the features page's blocks ──────────────────────────────────────────
+
+/**
+ * ⛔ **The features page is keyed exactly as the manual is** (owner,
+ * 2026-10-01: a features page with a side-by-side against commercial DAWs, in
+ * all eighteen languages). It is hand-written HTML, every leaf block inside
+ * `<main>` carries the key of its own English, and its translations live in
+ * `docs/i18n/features/<code>/` — so a comparison cell that is corrected is
+ * re-keyed here, and no language can go on showing the old claim.
+ */
+const featuresPath = join(DOCS, 'features.html');
+const featuresEnglish = new Map();
+const keyedFeatures = keyHtmlBlocks(
+  readFileSync(featuresPath, 'utf8'),
+  keyer('features', featuresEnglish),
+);
+for (const block of keyedFeatures.unkeyable) {
+  problems.push(
+    `⛔ features.html: ${block} has words beside a block inside it, so it cannot be translated — put the words in a block of their own`,
+  );
+}
+const featuresNext = keyedFeatures.html;
+put(featuresPath, featuresNext, "features.html's block keys");
+
 /** Each long page's English, in page order: what its translations are made from. */
 const LONG = [
   ['home', homeEnglish, 'html'],
   ['changelog', changelogEnglish, 'markdown'],
   ['manual', manualEnglish, 'html'],
+  ['features', featuresEnglish, 'html'],
 ];
 for (const [kind, english] of LONG) {
   const dir = join(DOCS, 'i18n', kind);
@@ -231,7 +256,8 @@ put(join(DOCS, 'i18n.js'), i18nJs, 'the inlined locale catalogues (i18n.js)');
 // ── 3b. the long pages, one script per language ─────────────────────────────
 
 /**
- * ⛔ **The changelog, the manual and the home page's ladder in every language,
+ * ⛔ **The changelog, the manual, the features page and the home page's ladder
+ * in every language,
  * loaded only when asked for.** The changelog alone is hundreds of kilobytes a
  * language, so none of them is in `i18n.js`: `docs/i18n/long/<kind>/<code>.js`
  * holds one kind's blocks in one language as HTML, and `site.js` adds its
@@ -326,6 +352,7 @@ function sectionsOf(html, url) {
 // in hand, behind a ternary implying the two modes index different content.
 const pages = [
   ['index.html', indexNext],
+  ['features.html', featuresNext],
   ['documentation.html', documentationNext],
   ['changelog.html', changelogNext],
 ];

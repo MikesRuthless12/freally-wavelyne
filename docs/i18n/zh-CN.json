@@ -1,6 +1,7 @@
 {
   "nav.skip": "跳到正文",
   "nav.home": "首页",
+  "nav.features": "功能",
   "nav.documentation": "文档",
   "nav.changelog": "更新记录",
   "nav.language": "语言",
@@ -53,6 +54,7 @@
   "honest.updater.body": "检查更新，而且只在你按下按钮，或者你打开了启动时检查的时候——默认是关闭的。它只请求一个静态文件，不发送任何关于你或你这台机器的信息；每一个更新都有签名，而且没有你的选择就不会安装任何一个。",
   "footer.licence": "专有软件——保留所有权利。© Mike Weaver。目前可免费使用；未来版本可能会出售。并非开源。",
   "footer.yours": "你用它做出来的东西是你的。Wavelyne 的作者对你用它创建的工程、MIDI、音频或渲染成品不主张任何所有权。",
+  "featuresPage.title": "它能做的一切",
   "docs.title": "文档",
   "docs.contents": "目录",
   "docs.toc.start": "开始使用",

@@ -34,7 +34,7 @@ import { ROOT } from './lib/files.mjs';
 import { HYGIENE_ROOT_FILES, duplicateIds, textHygiene } from './lib/text-hygiene.mjs';
 
 const DOCS = join(ROOT, 'docs');
-const PAGES = ['index.html', 'documentation.html', 'changelog.html'];
+const PAGES = ['index.html', 'features.html', 'documentation.html', 'changelog.html'];
 
 const problems = [];
 const fail = (line) => problems.push(line);
@@ -465,9 +465,9 @@ const PUBLISHED_ON_PURPOSE = [
   // English (`i18n/<kind>/en.json`) and its translations
   // (`i18n/<kind>/<code>/part-NN.json`). Translations of pages already on the
   // site, so publishing them says nothing the site does not.
-  /^docs\/i18n\/long\/(?:home|changelog|manual)\/[a-zA-Z-]+\.js$/,
-  /^docs\/i18n\/(?:home|changelog|manual)\/en\.json$/,
-  /^docs\/i18n\/(?:home|changelog|manual)\/[a-zA-Z-]+\/part-\d+\.json$/,
+  /^docs\/i18n\/long\/(?:home|changelog|manual|features)\/[a-zA-Z-]+\.js$/,
+  /^docs\/i18n\/(?:home|changelog|manual|features)\/en\.json$/,
+  /^docs\/i18n\/(?:home|changelog|manual|features)\/[a-zA-Z-]+\/part-\d+\.json$/,
   /^docs\/img\/[^/]+\.(?:png|jpg|svg|json)$/,
   // ⚠ Pages needs this to stop treating the folder as a Jekyll source.
   /^docs\/\.nojekyll$/,
