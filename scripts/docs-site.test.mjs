@@ -228,3 +228,111 @@ describe('the docs site search', () => {
     );
   });
 });
+
+describe('the changelog and the manual switch language', () => {
+  /**
+   * ⛔ **The long pages, in every language** (owner, 2026-10-01). Their blocks
+   * carry `data-i18n-html="<kind>.<hash>"`, and a language's blocks of one
+   * kind arrive in their own file, `i18n/long/<kind>/<code>.js`, the first time
+   * a reader picks that language on a page carrying that kind.
+   */
+  const LONG_MARKUP = `
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <main>
+      <p data-i18n-html="changelog.aaaaaaaaaaaa">The <strong>first</strong> block</p>
+      <ul><li data-i18n-html="manual.bbbbbbbbbbbb">Press <kbd>Space</kbd> to play</li></ul>
+    </main>
+    <select class="locale"></select>
+  `;
+  const FRENCH = {
+    'changelog.aaaaaaaaaaaa': 'Le <strong>premier</strong> bloc',
+    'manual.bbbbbbbbbbbb': 'Appuyez sur <kbd>Space</kbd> pour jouer',
+  };
+  const block = () => document.querySelector('p[data-i18n-html]').innerHTML;
+  const item = () => document.querySelector('li[data-i18n-html]').innerHTML;
+  const asked = (code, kind = 'changelog') =>
+    document.head.querySelectorAll(`script[src="i18n/long/${kind}/${code}.js"]`);
+
+  beforeEach(() => {
+    delete window.WAVELYNE_LONG;
+  });
+
+  it('paints every long block from its language, markup and all', () => {
+    window.WAVELYNE_LONG = { fr: FRENCH };
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    expect(block()).toBe(FRENCH['changelog.aaaaaaaaaaaa']);
+    expect(item()).toBe(FRENCH['manual.bbbbbbbbbbbb']);
+  });
+
+  it('⛔ puts the English HTML back when English is chosen again', () => {
+    window.WAVELYNE_LONG = { fr: FRENCH };
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    choose(picker, 'en');
+    expect(block()).toBe('The <strong>first</strong> block');
+    expect(item()).toBe('Press <kbd>Space</kbd> to play');
+  });
+
+  it('asks for a language file once, shows English until it arrives, then paints it', () => {
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    expect(asked('fr')).toHaveLength(1);
+    expect(block()).toBe('The <strong>first</strong> block');
+    // ⚠ The short strings do not wait for the long ones.
+    expect(document.querySelector('[data-i18n]').textContent).toBe('Accueil');
+
+    window.WAVELYNE_LONG = { fr: FRENCH };
+    asked('fr')[0].dispatchEvent(new Event('load'));
+    expect(block()).toBe(FRENCH['changelog.aaaaaaaaaaaa']);
+
+    choose(picker, 'en');
+    choose(picker, 'fr');
+    expect(asked('fr'), 'the file was asked for twice').toHaveLength(1);
+    expect(block()).toBe(FRENCH['changelog.aaaaaaaaaaaa']);
+  });
+
+  it('⛔ never leaves the previous language on a block while the next one loads', () => {
+    // ▶ The `apply('en')` bug in its long-page shape: French blocks under
+    // `lang="ar"` while the Arabic file is on its way, or never comes.
+    window.WAVELYNE_LONG = { fr: FRENCH };
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    choose(picker, 'ar');
+    expect(asked('ar')).toHaveLength(1);
+    expect(block()).toBe('The <strong>first</strong> block');
+    expect(document.documentElement.dir).toBe('rtl');
+  });
+
+  it('does not paint a file that arrives after the reader has moved on', () => {
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    choose(picker, 'en');
+    window.WAVELYNE_LONG = { fr: FRENCH };
+    asked('fr')[0].dispatchEvent(new Event('load'));
+    expect(block()).toBe('The <strong>first</strong> block');
+  });
+
+  it('shows the English of a block its language lacks, not the language before it', () => {
+    window.WAVELYNE_LONG = {
+      fr: FRENCH,
+      ar: { 'manual.bbbbbbbbbbbb': 'اضغط <kbd>Space</kbd> للتشغيل' },
+    };
+    const picker = mount(LONG_MARKUP);
+    choose(picker, 'fr');
+    choose(picker, 'ar');
+    expect(block()).toBe('The <strong>first</strong> block');
+    expect(item()).toBe('اضغط <kbd>Space</kbd> للتشغيل');
+  });
+
+  it('asks only for the kinds on the page, so the home page never loads the changelog', () => {
+    const picker = mount(`
+      <main><table><tr><td data-i18n-html="home.cccccccccccc">The room, core</td></tr></table></main>
+      <select class="locale"></select>
+    `);
+    choose(picker, 'fr');
+    expect(asked('fr', 'home')).toHaveLength(1);
+    expect(asked('fr', 'changelog')).toHaveLength(0);
+    expect(asked('fr', 'manual')).toHaveLength(0);
+  });
+});

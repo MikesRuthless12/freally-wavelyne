@@ -253,6 +253,52 @@
         }
       }
     }
+
+    translateLong(root, code);
+  }
+
+  /**
+   * ⛔ **The changelog, the manual and the ladder, in every language** (owner,
+   * 2026-10-01).
+   *
+   * ▶ Their blocks carry `data-i18n-html="<kind>.<hash>"`, keyed by their own
+   * English, and their translations are HTML built by
+   * `scripts/build-docs-site.mjs` from this site's own files — never from
+   * anything a reader typed. The changelog alone is hundreds of kilobytes a
+   * language, so none of them is in `i18n.js`: `i18n/long/<kind>/<code>.js` is
+   * added the first time a reader picks that language on a page carrying that
+   * kind, and its arrival paints the blocks.
+   */
+  var ENGLISH_HTML = new WeakMap();
+  var LONG_ASKED = {};
+
+  function askForLong(kind, code) {
+    var file = 'i18n/long/' + kind + '/' + code + '.js';
+    if (LONG_ASKED[file]) return;
+    LONG_ASKED[file] = true;
+    var tag = document.createElement('script');
+    tag.src = file;
+    tag.onload = function () {
+      if (painted === code) translateLong(document, code);
+    };
+    document.head.appendChild(tag);
+  }
+
+  function translateLong(root, code) {
+    var blocks = root.querySelectorAll('[data-i18n-html]');
+    var strings = code === 'en' ? null : (window.WAVELYNE_LONG || {})[code] || {};
+    for (var b = 0; b < blocks.length; b += 1) {
+      if (!ENGLISH_HTML.has(blocks[b])) ENGLISH_HTML.set(blocks[b], blocks[b].innerHTML);
+      var key = blocks[b].getAttribute('data-i18n-html');
+      var html = strings === null ? null : strings[key];
+      var ready = typeof html === 'string' && html !== '';
+      if (strings !== null && !ready) askForLong(key.split('.')[0], code);
+      // ⚠ **English until its file arrives**, never the language picked before
+      // it: French blocks under `lang="de"` would be the bug `apply('en')` had.
+      // A block a language truly lacks stays English the same way — the build
+      // refuses such a gap; this makes one survivable.
+      blocks[b].innerHTML = ready ? html : ENGLISH_HTML.get(blocks[b]);
+    }
   }
 
   /**

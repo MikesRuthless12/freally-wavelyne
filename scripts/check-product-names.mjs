@@ -306,7 +306,14 @@ for (const file of files) {
     // ── 2. Near misses of a product's second half ────────────────────────
     FAMILY_PATTERN.lastIndex = 0;
     for (const match of line.matchAll(FAMILY_PATTERN)) {
-      const after = line.slice(match.index + match[0].length).replace(/^\s+/, '');
+      // ⚠ A name inside a URL has `+` or `%20` for its spaces — the bug form is
+      // prefilled with `Freally+Wavelyne`. Read them as spaces, so the name in
+      // a link is spell-checked like any other instead of reported as wrong.
+      const rest = line.slice(match.index + match[0].length);
+      const after = (/^(?:\+|%20)/.test(rest) ? rest.replace(/\+|%20/g, ' ') : rest).replace(
+        /^\s+/,
+        '',
+      );
       if (after === '') continue;
 
       // ⚠ A possessive is the normal way to write about a sibling product —

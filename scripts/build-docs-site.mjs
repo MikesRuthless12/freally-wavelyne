@@ -27,11 +27,12 @@
  * ```
  */
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ROOT } from './lib/files.mjs';
-import { escapeHtml, renderMarkdown, textOf } from './lib/markdown.mjs';
+import { keyer, keyHtmlBlocks, translationsOf } from './lib/long-i18n.mjs';
+import { escapeHtml, renderInline, renderMarkdown, textOf } from './lib/markdown.mjs';
 
 const DOCS = join(ROOT, 'docs');
 const CHECK = process.argv.includes('--check');
@@ -85,6 +86,10 @@ function betweenMarkers(source, name, replacement, path) {
  */
 const STATE_WORDS = { done: 'Done', planned: 'Planned', goal: 'The goal' };
 
+/** The ladder's summaries, in page order (`docs/i18n/home/en.json`). */
+const homeEnglish = new Map();
+const homeKey = keyer('home', homeEnglish);
+
 function ladderRows() {
   const ladder = JSON.parse(readFileSync(join(DOCS, 'ladder.json'), 'utf8'));
   const rows = ['<tbody>'];
@@ -101,7 +106,10 @@ function ladderRows() {
     rows.push(
       `              <td><span class="state state-${escapeHtml(rung.state)}" data-i18n="ladder.state.${escapeHtml(rung.state)}">${escapeHtml(word)}</span></td>`,
     );
-    rows.push(`              <td>${escapeHtml(rung.summary)}</td>`);
+    // ⛔ A rung's summary is keyed by its own English, like the changelog's
+    // blocks: an edited summary can never show a stale translation.
+    const summary = escapeHtml(rung.summary);
+    rows.push(`              <td data-i18n-html="${homeKey(summary)}">${summary}</td>`);
     rows.push('            </tr>');
   }
   rows.push('          </tbody>');
@@ -117,11 +125,15 @@ put(indexPath, indexNext, 'the version ladder on index.html');
 
 const changelogPath = join(DOCS, 'changelog.html');
 const changelogSource = readFileSync(changelogPath, 'utf8');
+// ⛔ Every block keyed by its own English, for the long pages' translations
+// (`scripts/lib/long-i18n.mjs`; owner, 2026-10-01).
+const changelogEnglish = new Map();
 const changelogBody = renderMarkdown(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), {
   // ⚠ `#` becomes `<h1>` in the source and the page already has one, so the
   // document's own title is dropped and everything below it moves down a level.
   // Two `<h1>`s on a page is an outline a screen reader cannot navigate.
   skipFirstHeading: true,
+  blockKey: keyer('changelog', changelogEnglish),
 })
   .split('\n')
   .map((line) => `      ${line}`)
@@ -129,10 +141,48 @@ const changelogBody = renderMarkdown(readFileSync(join(ROOT, 'CHANGELOG.md'), 'u
 const changelogNext = betweenMarkers(
   changelogSource,
   'CHANGELOG',
-  `      <h1>Changelog</h1>\n${changelogBody}`,
+  `      <h1 data-i18n="nav.changelog">Changelog</h1>\n${changelogBody}`,
   'docs/changelog.html',
 );
 put(changelogPath, changelogNext, "changelog.html's body");
+
+// ── 2b. the manual's blocks ─────────────────────────────────────────────────
+
+/**
+ * ⛔ The manual is hand-written HTML, so its blocks are found in the page:
+ * every leaf heading, paragraph, item and cell inside `<main>` carries the key
+ * of its own English (`data-i18n-html`). An edited sentence is re-keyed here,
+ * and its old translation can no longer be shown.
+ */
+const documentationPath = join(DOCS, 'documentation.html');
+const manualEnglish = new Map();
+const keyedManual = keyHtmlBlocks(
+  readFileSync(documentationPath, 'utf8'),
+  keyer('manual', manualEnglish),
+);
+for (const block of keyedManual.unkeyable) {
+  problems.push(
+    `⛔ documentation.html: ${block} has words beside a block inside it, so it cannot be translated — put the words in a block of their own`,
+  );
+}
+const documentationNext = keyedManual.html;
+put(documentationPath, documentationNext, "documentation.html's block keys");
+
+/** Each long page's English, in page order: what its translations are made from. */
+const LONG = [
+  ['home', homeEnglish, 'html'],
+  ['changelog', changelogEnglish, 'markdown'],
+  ['manual', manualEnglish, 'html'],
+];
+for (const [kind, english] of LONG) {
+  const dir = join(DOCS, 'i18n', kind);
+  if (!CHECK) mkdirSync(dir, { recursive: true });
+  put(
+    join(dir, 'en.json'),
+    `${JSON.stringify(Object.fromEntries(english), null, 2)}\n`,
+    `the ${kind}'s English blocks (i18n/${kind}/en.json)`,
+  );
+}
 
 // ── 3. the catalogues ───────────────────────────────────────────────────────
 
@@ -178,6 +228,61 @@ const i18nJs = [
 ].join('\n');
 put(join(DOCS, 'i18n.js'), i18nJs, 'the inlined locale catalogues (i18n.js)');
 
+// ── 3b. the long pages, one script per language ─────────────────────────────
+
+/**
+ * ⛔ **The changelog, the manual and the home page's ladder in every language,
+ * loaded only when asked for.** The changelog alone is hundreds of kilobytes a
+ * language, so none of them is in `i18n.js`: `docs/i18n/long/<kind>/<code>.js`
+ * holds one kind's blocks in one language as HTML, and `site.js` adds its
+ * `<script>` the first time a reader picks that language on a page carrying
+ * that kind — so the home page never downloads the changelog. A language missing a
+ * block fails the build, naming it; a translation of a block that is gone is
+ * dropped (`--check` fails on it).
+ */
+for (const [kind, english, form] of LONG) {
+  if (!CHECK) mkdirSync(join(DOCS, 'i18n', 'long', kind), { recursive: true });
+  for (const code of Object.keys(shipped)) {
+    const long = {};
+    const dir = join(DOCS, 'i18n', kind);
+    const { merged, parts } = translationsOf(dir, code);
+    for (const [key, text] of english) {
+      const translated = merged[key];
+      if (typeof translated !== 'string' || translated.trim() === '') {
+        problems.push(
+          `⛔ the ${kind} has no ${code} for ${key}: "${text.slice(0, 70)}…" (docs/i18n/${kind}/${code}/)`,
+        );
+        continue;
+      }
+      long[key] = form === 'markdown' ? renderInline(translated) : translated;
+    }
+    for (const part of parts) {
+      const kept = Object.fromEntries(
+        Object.entries(part.data).filter(([key]) => english.has(key)),
+      );
+      if (Object.keys(kept).length !== Object.keys(part.data).length) {
+        put(
+          part.path,
+          `${JSON.stringify(kept, null, 2)}\n`,
+          `${part.path} without the blocks it no longer has`,
+        );
+      }
+    }
+    // ⚠ Merged into the language's blocks rather than assigned over them: a page
+    // can carry more than one kind, and each file adds its own.
+    const script = [
+      `/* ⛔ GENERATED by scripts/build-docs-site.mjs from docs/i18n/${kind}/${code}/.`,
+      ' * Do not edit by hand — `npm run docs:site -- --check` fails if you do. */',
+      '(function (all, code, blocks) {',
+      '  all[code] = Object.assign(all[code] || {}, blocks);',
+      `})((window.WAVELYNE_LONG = window.WAVELYNE_LONG || {}), ${JSON.stringify(code)}, ${JSON.stringify(long)});`,
+      '',
+    ].join('\n');
+    const file = `i18n/long/${kind}/${code}.js`;
+    put(join(DOCS, ...file.split('/')), script, `the ${kind} in ${code} (${file})`);
+  }
+}
+
 // ── 4. the search index ─────────────────────────────────────────────────────
 
 /**
@@ -221,7 +326,7 @@ function sectionsOf(html, url) {
 // in hand, behind a ternary implying the two modes index different content.
 const pages = [
   ['index.html', indexNext],
-  ['documentation.html', readFileSync(join(DOCS, 'documentation.html'), 'utf8')],
+  ['documentation.html', documentationNext],
   ['changelog.html', changelogNext],
 ];
 

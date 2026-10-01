@@ -51,9 +51,6 @@
           <a href="documentation.html" data-i18n="nav.documentation">Documentation</a>
           <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
           <a href="download.html" data-downloads-link data-i18n="nav.download">Download</a>
-          <a href="https://github.com/FreallyProducts/freally-wavelyne" data-i18n="nav.github"
-            >GitHub</a
-          >
           <select class="locale" aria-label="Language" data-i18n-attr="aria-label:nav.language">
             <!-- ⚠ Filled by site.js: English first, the other seventeen alphabetically. -->
           </select>
@@ -72,6 +69,10 @@
         <p class="sub" data-i18n="hero.sub">
           Free, offline-first, and 100% AI-free. Windows · macOS · Linux.
         </p>
+        <p class="sub" data-i18n="notice.freeToday">
+          Freally Wavelyne is free today, but it might not be free forever: future versions may be
+          sold.
+        </p>
         <ul class="chips">
           <li>Windows</li>
           <li>macOS</li>
@@ -79,10 +80,7 @@
           <li>VST3</li>
           <li>CLAP</li>
         </ul>
-        <p class="sub" data-i18n="hero.noDownloads">
-          <strong
-            >In development. There are no downloads until version 1.0.0 — the only way to run it
-            today is to build it, and that is a supported path rather than a workaround.</strong
+        <p class="sub" data-i18n="hero.noDownloads">In development. There are no downloads until version 1.0.0, and the source code is private.</strong
           >
         </p>
       </section>
@@ -101,7 +99,7 @@
           split sheet saying who wrote what.
         </p>
         <p data-i18n="what.p3">
-          It is free forever because there is no server behind it. The room code
+          It is free today, and there is no server behind it. The room code
           <em>is</em> the connection offer, so the first person to join pastes a code and after that
           the room relays for everybody else. Nothing to keep running, nothing to pay for, nothing
           anybody can switch off.
@@ -196,67 +194,72 @@
             <tr>
               <td><code>v0.0.1</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>Foundation, the CI spine, the licence and the EULA — and an empty window that already installs on three operating systems.</td>
+              <td data-i18n-html="home.e9ed909c4c24">Foundation, the CI spine, the licence and the EULA — and an empty window that already installs on three operating systems.</td>
             </tr>
             <tr>
               <td><code>v0.1.0</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The shell and the audio engine. It looks like Wavelyne and it makes a sound.</td>
+              <td data-i18n-html="home.fe2392764913">The shell and the audio engine. It looks like Wavelyne and it makes a sound.</td>
             </tr>
             <tr>
               <td><code>v0.2.0</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The project and the arrangement view. It is a DAW.</td>
+              <td data-i18n-html="home.da4b1398c4a1">The project and the arrangement view. It is a DAW.</td>
             </tr>
             <tr>
               <td><code>v0.2.5</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The editors — piano roll, drum grid, automation, comping, the Cut, Kata, Session Rewind.</td>
+              <td data-i18n-html="home.bc6ffb19c679">The editors — piano roll, drum grid, automation, comping, the Cut, Kata, Session Rewind.</td>
             </tr>
             <tr>
               <td><code>v0.3.0</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>Plugin hosting and the stock devices — VST3 and CLAP out of process, and sixty-nine of its own.</td>
+              <td data-i18n-html="home.27684d801af1">Plugin hosting and the stock devices — VST3 and CLAP out of process, and sixty-nine of its own.</td>
             </tr>
             <tr>
               <td><code>v0.4.0</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The writing tools — the File Explorer, Stem-to-Generators and the export path.</td>
+              <td data-i18n-html="home.9a2bf7c3956f">The writing tools — the File Explorer, Stem-to-Generators and the export path.</td>
             </tr>
             <tr>
               <td><code>v0.4.5</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The web go/no-go, the drop onto the timeline, per-device faces and exclusive audio.</td>
+              <td data-i18n-html="home.1986e3d1d926">The web go/no-go, the drop onto the timeline, per-device faces and exclusive audio.</td>
             </tr>
             <tr>
               <td><code>v0.5.0</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The room, core — serverless connection, presence, sync and chat.</td>
+              <td data-i18n-html="home.06000b7ec571">The room, core — serverless connection, presence, sync and chat.</td>
             </tr>
             <tr>
               <td><code>v0.5.5</code></td>
               <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
-              <td>The room, live — voice, video, screen share, Takeover, Kumite and the Split Sheet.</td>
+              <td data-i18n-html="home.137ccbdd2560">The room, live — voice, video, screen share, Takeover, Kumite and the Split Sheet.</td>
             </tr>
             <tr>
               <td><code>v0.6.0</code></td>
               <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
-              <td>Identity — the Lyric Lane, Session Timelapse, session cards and the credits page.</td>
+              <td data-i18n-html="home.0c8e6ca64b9a">Identity — the Lyric Lane, Session Timelapse, session cards and the credits page.</td>
+            </tr>
+            <tr>
+              <td><code>v0.6.5</code></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n-html="home.e4e52d9ef4ca">The family look and the right instruments — Blender-rendered knobs, faders and buttons, five skins in light and dark, interface sounds, a dark title bar, and one instrument library shared with Freally MIDI Master.</td>
             </tr>
             <tr>
               <td><code>v1.0.0b</code></td>
               <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
-              <td>The public beta, the auto-updater, this site and the illustrated manual. No downloads on this page.</td>
+              <td data-i18n-html="home.a8bdf951de58">The public beta, the auto-updater, this site and the illustrated manual. No downloads on this page.</td>
             </tr>
             <tr>
               <td><code>v1.0.0RC</code></td>
               <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
-              <td>Hardening, optimisation and the full review sweep — aimed by what the beta finds.</td>
+              <td data-i18n-html="home.a33a26ddf0cd">Hardening, optimisation and the full review sweep — aimed by what the beta finds.</td>
             </tr>
             <tr>
               <td><code>v1.0.0</code></td>
               <td><span class="state state-goal" data-i18n="ladder.state.goal">The goal</span></td>
-              <td>Stable. And the first downloads that have ever existed.</td>
+              <td data-i18n-html="home.ef8422b7b6fe">Stable. And the first downloads that have ever existed.</td>
             </tr>
           </tbody>
       <!-- LADDER:END -->
@@ -281,9 +284,9 @@
           <p data-i18n="honest.failure.body">
             Some networks hand every outbound connection a different address, and two of those
             cannot find each other without a relay in the middle. A relay costs bandwidth forever,
-            which is the bill that would end "free permanently" — so Wavelyne ships without one and
-            lets you put your own in Settings. When a connection fails it names which of the nine
-            causes it was.
+            and that is a running bill a free application cannot carry — so Wavelyne ships without
+            one and lets you put your own in Settings. When a connection fails it names which of the
+            nine causes it was.
           </p>
 
           <h3 data-i18n="honest.code.title">What a room code actually contains</h3>
@@ -301,9 +304,7 @@
 
           <h3 data-i18n="honest.ai.title">No AI, and how that is enforced</h3>
           <p data-i18n="honest.ai.body">
-            A build gate walks the dependency graph and fails on any inference runtime, any model
-            file, and any analytics or crash-reporting library. It is a property of the build rather
-            than a sentence on a website — and the script is in the repository, so you can read it.
+            A build gate walks the dependency graph and fails on any inference runtime, any model file, and any analytics or crash-reporting library. It is a property of the build rather than a sentence on a website.
           </p>
 
           <h3 data-i18n="honest.updater.title">The one connection the application makes</h3>
@@ -315,45 +316,18 @@
         </div>
       </section>
 
-      <section id="build">
-        <h2 data-i18n="build.title">Building from source</h2>
-        <p data-i18n="build.intro">
-          A supported path, not a fallback — until 1.0.0 it is the only way to run Wavelyne, so it
-          is expected to work on a clean machine.
-        </p>
-        <ul>
-          <li data-i18n="build.node">Node 22.12 or newer.</li>
-          <li data-i18n="build.rust">
-            A Rust toolchain — do not install a version by hand; the repository pins the exact one
-            and rustup fetches it on the first build.
-          </li>
-          <li data-i18n="build.tools">
-            Platform build tools: Visual Studio Build Tools with the C++ workload and the WebView2
-            runtime on Windows; the Xcode Command Line Tools on macOS; libwebkit2gtk-4.1-dev,
-            libgtk-3-dev, libasound2-dev, librsvg2-dev and patchelf on Debian and Ubuntu.
-          </li>
-        </ul>
-        <pre><code>git clone https://github.com/FreallyProducts/freally-wavelyne
-cd freally-wavelyne
-npm ci
-npm run tauri dev</code></pre>
-        <p data-i18n="build.gates">
-          <code>npm run ci:local</code> runs every gate the project relies on, in CI's own
-          environment. There is no C++ in the repository and hosting VST3 did not add any.
-        </p>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="site-footer-inner">
         <p data-i18n="footer.licence">
-          Proprietary — All Rights Reserved. © Mike Weaver. The source is published for
-          transparency, evaluation and contribution; it is not open source.
+          Proprietary — All Rights Reserved. © Mike Weaver. Free to use today; future versions may be sold. Not open source.
         </p>
         <p data-i18n="footer.yours">
           What you make with it is yours. Wavelyne's author claims no ownership of the projects,
           MIDI, audio or renders you create with it.
         </p>
+        <p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfqXedzsq_4gpDj9H8ao_-4off409LBfp01evrPf27hjout7w/viewform?usp=pp_url&amp;entry.830501726=Freally+Wavelyne" data-i18n="footer.bug">Report a bug</a></p>
       </div>
     </footer>
 

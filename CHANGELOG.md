@@ -1048,9 +1048,6 @@ promise the application makes and is enforced by a build gate rather than left
 as a claim. ⛔ **No downloads on it, and none until `v1.0.0`.** The download page
 is built, says plainly that there is nothing there yet, and is not linked.
 
-⚠ **The manual's prose is in English for now, and says so in all eighteen
-languages.** A half-translated manual is worse than an honest one.
-
 **Every documented procedure is illustrated by a real screenshot of the real
 build**, with the thing you are told to press boxed in red and numbered — taken
 by a headless pass against the built front end, never drawn by hand, and checked
@@ -1379,7 +1376,7 @@ Wavelyne at all** — the compilers and test runners the project is built with, 
 never reach your machine. Settings → Credits now says the two numbers plainly:
 **567 components ship inside Freally Wavelyne**, and a further 360 only ever ran on
 the machine that built it. This is the page that exists so you can check the
-"100 % free forever, no AI" claim for yourself, so a number that flattered us
+"free, and no AI" claim for yourself, so a number that flattered us
 was the worst thing it could carry.
 
 ▸ **The list is grouped, and you can see what each thing is.** Plug-in SDKs,
@@ -3820,6 +3817,7 @@ hashed, and then **retained rather than published**.
 | `v0.5.0` | The room, core — serverless connection, presence, sync, chat |
 | `v0.5.5` | The room, live — voice, video, screen share, Takeover, Kumite, the Split Sheet |
 | `v0.6.0` | Identity — the Lyric Lane, Session Timelapse, session cards, the credits page |
+| `v0.6.5` | The family look and the right instruments — Blender-rendered knobs, faders and buttons, five skins in light and dark, interface sounds, a dark title bar, and one instrument library shared with Freally MIDI Master |
 | `v1.0.0b` | The public beta, the auto-updater, the docs site and the illustrated manual |
 | `v1.0.0RC` | Hardening, optimisation and the full review sweep, aimed by the beta |
 | `v1.0.0` | Stable — and the first downloads that have ever existed |

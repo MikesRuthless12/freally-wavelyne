@@ -95,6 +95,9 @@ function inline(text) {
   return work.replace(/\u0000(\d+)\u0000/g, (_match, index) => held[Number(index)] ?? '');
 }
 
+/** One line of inline Markdown as HTML — the spans a translated block is written in. */
+export const renderInline = inline;
+
 /**
  * One markdown table row into cells, tolerating the leading and trailing pipe.
  *
@@ -135,9 +138,13 @@ function isTableSeparator(line) {
  * Renders a whole Markdown document.
  *
  * @param {string} source
- * @param {{ skipFirstHeading?: boolean }} [options]
+ * @param {{ skipFirstHeading?: boolean, blockKey?: (text: string) => string }} [options]
  *   `skipFirstHeading` drops the document's own title when the page already has
  *   one — two `<h1>`s is an outline a screen reader cannot navigate.
+ *   `blockKey` names each heading, paragraph, list item and worded table cell
+ *   for translation: it is given the block's own Markdown and its answer
+ *   becomes the element's `data-i18n-html` (the docs site's changelog, in
+ *   every language).
  * @returns {string} HTML
  *
  * ⚠ There was a `headingOffset` option here and nothing ever passed one, so its
@@ -181,15 +188,22 @@ export function renderMarkdown(source, options = {}) {
     return id;
   };
 
+  /** ` data-i18n-html="…"` for a block whose Markdown is `text`, or nothing. */
+  const keyed = (text) =>
+    options.blockKey ? ` data-i18n-html="${escapeHtml(options.blockKey(text))}"` : '';
+  /** A table cell is keyed only when it has a word outside its code: `4.7 ms` has none. */
+  const keyedCell = (text) => (/\p{L}{3}/u.test(text.replace(/`[^`]*`/g, '')) ? keyed(text) : '');
+
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
-    out.push(`<p>${inline(paragraph.join(' '))}</p>`);
+    const text = paragraph.join(' ');
+    out.push(`<p${keyed(text)}>${inline(text)}</p>`);
     paragraph = [];
   };
   const flushList = () => {
     if (list === null) return;
     out.push(`<${list.tag}>`);
-    for (const item of list.items) out.push(`<li>${inline(item)}</li>`);
+    for (const item of list.items) out.push(`<li${keyed(item)}>${inline(item)}</li>`);
     out.push(`</${list.tag}>`);
     list = null;
   };
@@ -233,7 +247,9 @@ export function renderMarkdown(source, options = {}) {
       if (isFirst && options.skipFirstHeading === true) continue;
       const level = heading[1].length;
       const text = heading[2].replace(/\s+#+\s*$/, '');
-      out.push(`<h${level} id="${escapeHtml(uniqueId(text, level))}">${inline(text)}</h${level}>`);
+      out.push(
+        `<h${level} id="${escapeHtml(uniqueId(text, level))}"${keyed(text)}>${inline(text)}</h${level}>`,
+      );
       continue;
     }
 
@@ -249,13 +265,13 @@ export function renderMarkdown(source, options = {}) {
       flush();
       const header = cells(line);
       out.push('<table class="ladder"><thead><tr>');
-      for (const cell of header) out.push(`<th>${inline(cell)}</th>`);
+      for (const cell of header) out.push(`<th${keyedCell(cell)}>${inline(cell)}</th>`);
       out.push('</tr></thead><tbody>');
       i += 1;
       while (i + 1 < lines.length && lines[i + 1].includes('|') && lines[i + 1].trim() !== '') {
         i += 1;
         out.push('<tr>');
-        for (const cell of cells(lines[i])) out.push(`<td>${inline(cell)}</td>`);
+        for (const cell of cells(lines[i])) out.push(`<td${keyedCell(cell)}>${inline(cell)}</td>`);
         out.push('</tr>');
       }
       out.push('</tbody></table>');

@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { escapeHtml, renderMarkdown, textOf } from './lib/markdown.mjs';
+import { escapeHtml, renderInline, renderMarkdown, textOf } from './lib/markdown.mjs';
 
 describe('the markdown renderer', () => {
   it('escapes before it renders, so markup in the source is text', () => {
@@ -181,5 +181,44 @@ describe('the markdown renderer', () => {
     const out = renderMarkdown('a & b < c');
     expect(out).toContain('&amp;');
     expect(out).toContain('&lt;');
+  });
+});
+
+describe('the changelog in every language', () => {
+  const key = (text) => `k:${text}`;
+
+  it('keys every heading, paragraph and list item by its own Markdown', () => {
+    const out = renderMarkdown('## Added\n\nA **bold** line.\n\n- one `item`', { blockKey: key });
+    expect(out).toContain('<h2 id="added" data-i18n-html="k:Added">');
+    expect(out).toContain('<p data-i18n-html="k:A **bold** line.">');
+    expect(out).toContain('<li data-i18n-html="k:one `item`">');
+  });
+
+  it('keys a table cell with a word in it, and not one of numbers or code', () => {
+    const table = '| Version | What |\n|---|---|\n| `v0.5.0` | The room, core |\n| 4.7 ms | x |';
+    const out = renderMarkdown(table, { blockKey: key });
+    expect(out).toContain('<th data-i18n-html="k:Version">');
+    expect(out).toContain('<td data-i18n-html="k:The room, core">');
+    expect(out).toContain('<td><code>v0.5.0</code></td>');
+    expect(out).toContain('<td>4.7 ms</td>');
+  });
+
+  it('⛔ escapes the key, so a block cannot write its own attribute', () => {
+    const out = renderMarkdown('a "quoted" line', { blockKey: (text) => text });
+    expect(out).toContain('data-i18n-html="a &quot;quoted&quot; line"');
+  });
+
+  it('adds nothing without a blockKey', () => {
+    expect(renderMarkdown('## Added\n\ntext')).not.toContain('data-i18n-html');
+  });
+
+  it('⛔ renders a translation with the same escaping as the page', () => {
+    // ▶ A translated block is Markdown written by a translator, rendered by
+    // `renderInline` into the page's HTML: it gets no more power than the
+    // English did.
+    expect(renderInline('<img src=x onerror=alert(1)> **gras**')).toBe(
+      '&lt;img src=x onerror=alert(1)&gt; <strong>gras</strong>',
+    );
+    expect(renderInline('[x](javascript:alert(1))')).not.toContain('href="javascript:');
   });
 });

@@ -459,6 +459,14 @@ const PUBLISHED_ON_PURPOSE = [
   /^docs\/[^/]+\.(?:html|css|js|json|ico|png|svg|webmanifest|txt)$/,
   // The catalogues and the screenshots.
   /^docs\/i18n\/[a-zA-Z-]+\.json$/,
+  // ⛔ The long pages in every language (owner, 2026-10-01): what the pages
+  // load (`i18n/long/<kind>/<code>.js`) and what it is built from — each kind's
+  // English (`i18n/<kind>/en.json`) and its translations
+  // (`i18n/<kind>/<code>/part-NN.json`). Translations of pages already on the
+  // site, so publishing them says nothing the site does not.
+  /^docs\/i18n\/long\/(?:home|changelog|manual)\/[a-zA-Z-]+\.js$/,
+  /^docs\/i18n\/(?:home|changelog|manual)\/en\.json$/,
+  /^docs\/i18n\/(?:home|changelog|manual)\/[a-zA-Z-]+\/part-\d+\.json$/,
   /^docs\/img\/[^/]+\.(?:png|jpg|svg|json)$/,
   // ⚠ Pages needs this to stop treating the folder as a Jekyll source.
   /^docs\/\.nojekyll$/,
