@@ -162,7 +162,6 @@
   "manual.19e4e946fae3": "<strong>A STUN lookup</strong>, only while a room is being established, to discover your public address. The server contacted is shown in Settings and can be replaced with your own — or switched off entirely, which means the room contacts nobody at all.",
   "manual.e19cbd5438b8": "<strong>An update check</strong>, only when you press the button or switch on checking at launch. Off by default. See <a href=\"#updates\">Updates</a>.",
   "manual.0d97a43de208": "This is enforced by a build gate rather than promised: no HTTP client is reachable from any part of Wavelyne except the collaboration and update components named above, and the gate proves it by walking the dependency graph rather than by searching for names. Crash reports are written to your disk, shown to you in full, and leave the machine only if you choose to send one.",
-  "manual.0da7edd5cade": "Reporting a bug opens a Google Form in your browser. What you write there goes to Google Forms and to the developer — only when you press Submit, and only what you typed.",
   "manual.8e388ee7590d": "The limits, stated plainly",
   "manual.c474edeb7ac4": "<strong>Four producers in a room</strong>, because every peer sends to every other peer and the fifth connection is where an ordinary home upload gives out.",
   "manual.d92b90c2dcd3": "<strong>Roughly one connection in ten will not form</strong> without a relay, and Wavelyne does not ship one — a relay costs bandwidth forever, and that is a running bill a free application cannot carry.",
