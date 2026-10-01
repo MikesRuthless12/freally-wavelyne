@@ -34,7 +34,7 @@ import { ROOT } from './lib/files.mjs';
 import { HYGIENE_ROOT_FILES, duplicateIds, textHygiene } from './lib/text-hygiene.mjs';
 
 const DOCS = join(ROOT, 'docs');
-const PAGES = ['index.html', 'documentation.html', 'changelog.html', 'download.html'];
+const PAGES = ['index.html', 'documentation.html', 'changelog.html'];
 
 const problems = [];
 const fail = (line) => problems.push(line);
@@ -369,8 +369,9 @@ if (!existsSync(manifestPath)) {
  * something compares it, and this is that something.
  *
  * ⛔⛔ **DERIVED FROM THE SITE, NOT FROM A LIST.** This was a hand-maintained
- * array of ten token names, and the site copies **twenty-eight** values — the
- * fourteen dark, and the fourteen light twice. So `--color-success`,
+ * array of ten token names, and the site copied **twenty-eight** values — the
+ * fourteen dark, and the fourteen light twice (the site is dark only since
+ * 2026-10-01, so it is fourteen now). So `--color-success`,
  * `--color-warning`, `--color-error`, `--color-info` and *the entire light
  * palette* were copied with nothing comparing them: eighteen of twenty-eight
  * values on the public site were unguarded, by the gate whose whole purpose was
@@ -518,7 +519,8 @@ if (wouldPublish.length === 0) {
  * instruction (2026-09-16) is that they publish the downloads themselves, by
  * hand, after their own testing -- not a workflow and not a build script.
  *
- * ⚠ **`download.html` already says so in words** -- *"There is nothing to
+ * ⚠ **There is no `download.html` before then** (owner, 2026-10-01: *"remove
+ * those download links now"*); the pages still say so in words -- *"There is nothing to
  * download yet, and that is on purpose"* -- and words are exactly what drifts.
  * A single `<a href>` added to a per-platform card is all it takes for the page
  * to contradict its own first paragraph, and the site is published from `main`

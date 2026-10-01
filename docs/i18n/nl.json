@@ -3,21 +3,15 @@
   "nav.home": "Home",
   "nav.documentation": "Documentatie",
   "nav.changelog": "Wijzigingen",
-  "nav.download": "Downloaden",
   "nav.language": "Taal",
-  "nav.theme": "Thema",
-
   "hero.tagline": "Een DAW waarin vier producers tegelijk in dezelfde sessie werken.",
   "hero.sub": "Gratis, offline-first en 100 % AI-vrij. Windows · macOS · Linux.",
   "hero.noDownloads": "In ontwikkeling. Er zijn geen downloads tot versie 1.0.0, en de broncode is privé.",
-
   "notice.freeToday": "Freally Wavelyne is vandaag gratis, maar misschien niet voor altijd: toekomstige versies kunnen worden verkocht.",
-
   "what.title": "Wat het is",
   "what.p1": "Elke DAW is software voor één persoon. Een plaat maken met iemand in een ander land betekent nog steeds stems exporteren, uploaden, wachten, opnieuw importeren — en de draad kwijtraken. Een half jaar later weet niemand meer wie de baslijn schreef.",
   "what.p2": "Wavelyne is een volledige DAW gebouwd op de tegenovergestelde aanname. Je plakt een ruimtecode in een chat en tot drie andere producers stappen je sessie binnen: je ziet hun camera's, je hoort ze, hun cursors bewegen over jouw tijdlijn — en als je klaar bent drukt het een split sheet af waarop staat wie wat schreef.",
   "what.p3": "Het is vandaag gratis, en er zit geen server achter. De ruimtecode ís het verbindingsaanbod: de eerste persoon plakt een code, en daarna doet de ruimte het doorgeven voor iedereen. Niets dat moet blijven draaien, niets om te betalen, niets dat iemand kan uitzetten.",
-
   "features.title": "Wat erin zit",
   "features.room.title": "De ruimte",
   "features.room.body": "Tot vier producers, van computer naar computer, zonder account en zonder server. Live cursors, chat, spraak, cameravensters en schermdeling. Jouw ongedaan maken haalt jouw wijziging terug en nooit die van een ander.",
@@ -35,7 +29,6 @@
   "features.kumite.body": "Een beat-battlemodus waarin elke beurt zijn eigen maten bezit, en een auteurschapsregister afgeleid uit het bewerkingslogboek, waarbij ongedaan gemaakt werk is weggestreept.",
   "features.free.title": "Gratis, en geen AI",
   "features.free.body": "Geen niveaus, geen proefperiode, geen account, geen licentiesleutel. Geen model, geen inferentie, niets «slims» — en dat wordt afgedwongen door een bouwcontrole die faalt zodra een machine-learningruntime in de afhankelijkheidsgraaf komt, in plaats van een belofte te blijven.",
-
   "ladder.title": "De weg naar 1.0",
   "ladder.intro": "Eén regel per trede. Het is dezelfde ladder die het interne plan volgt — beweegt er één, dan bewegen ze allebei, en een bouwcontrole vergelijkt ze.",
   "ladder.version": "Versie",
@@ -45,7 +38,6 @@
   "ladder.state.planned": "Gepland",
   "ladder.state.goal": "Het doel",
   "ladder.note": "Een trede die klaar is, is gebouwd en staat op de ontwikkeltak. Het is geen download: die zijn er niet, en die komen er niet voor 1.0.0.",
-
   "honest.title": "De dingen die de meeste sites onderaan zetten",
   "honest.peers.title": "Vier producers, en niet vijf",
   "honest.peers.body": "Een ruimte houdt vier mensen. Geen server geeft audio door, dus iedereen stuurt naar iedereen, en bij de vijfde verbinding houdt een gewone thuisupload op. Vier is het getal dat werkt, niet het getal dat goed klonk.",
@@ -59,10 +51,8 @@
   "honest.ai.body": "Een bouwcontrole loopt de afhankelijkheidsgraaf af en faalt bij elke inferentieruntime, elk modelbestand en elke analyse- of crashrapportagebibliotheek. Het is een eigenschap van de build en geen zin op een website.",
   "honest.updater.title": "De ene verbinding die de applicatie maakt",
   "honest.updater.body": "Een controle op updates, en alleen als je op de knop drukt of het controleren bij het starten aanzet — standaard staat dat uit. Het vraagt om één statisch bestand en stuurt niets over jou of je computer, elke update is ondertekend, en er wordt er nooit een geïnstalleerd zonder jouw keuze.",
-
   "footer.licence": "Eigendomssoftware — alle rechten voorbehouden. © Mike Weaver. Vandaag gratis te gebruiken; toekomstige versies kunnen worden verkocht. Geen open source.",
   "footer.yours": "Wat je ermee maakt is van jou. De auteur van Wavelyne claimt geen eigendom van de projecten, MIDI, audio of renders die je ermee maakt.",
-
   "docs.title": "Documentatie",
   "docs.contents": "Inhoud",
   "docs.toc.start": "Aan de slag",
@@ -86,14 +76,7 @@
   "docs.toc.privacy": "Privacy en netwerk",
   "docs.toc.limits": "De grenzen, ronduit gezegd",
   "docs.toc.troubleshooting": "Problemen oplossen",
-
   "search.label": "Zoek in de handleiding",
   "search.placeholder": "ruimtecode, kwantiseren, exclusief…",
-  "search.none": "Niets op deze site komt daarmee overeen.",
-
-  "download.title": "Downloaden",
-  "download.none": "Er is nog niets te downloaden, en dat is met opzet. Geen bèta op deze pagina, geen voorbeeldversie, geen vroege toegang. Een DAW die half werkt is erger dan een die er nog niet is, dus Wavelyne verschijnt wanneer de hele kwaliteitsmatrix groen is op alle drie de besturingssystemen.",
-  "download.whenTitle": "Wanneer die er komen",
-  "download.whenBody": "Bij versie 1.0.0. De ladder op de homepage zegt waar het werk nu staat, en elke trede is een build die iemand zou kunnen gebruiken, niet een datum die iemand gokte.",
-  "download.ladderLink": "De weg naar 1.0 →"
+  "search.none": "Niets op deze site komt daarmee overeen."
 }

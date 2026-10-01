@@ -3,21 +3,15 @@
   "nav.home": "Inicio",
   "nav.documentation": "Documentación",
   "nav.changelog": "Cambios",
-  "nav.download": "Descargas",
   "nav.language": "Idioma",
-  "nav.theme": "Tema",
-
   "hero.tagline": "Una DAW donde cuatro productores trabajan en la misma sesión a la vez.",
   "hero.sub": "Gratis, offline primero y 100 % libre de IA. Windows · macOS · Linux.",
   "hero.noDownloads": "En desarrollo. No hay descargas hasta la versión 1.0.0, y el código fuente es privado.",
-
   "notice.freeToday": "Freally Wavelyne es gratis hoy, pero puede que no lo sea para siempre: las versiones futuras podrían venderse.",
-
   "what.title": "Qué es",
   "what.p1": "Toda DAW es software para una sola persona. Hacer un disco con alguien de otro país sigue siendo exportar pistas, subirlas, esperar, volver a importarlas y perder el hilo — y seis meses después nadie recuerda quién escribió la línea de bajo.",
   "what.p2": "Wavelyne es una DAW completa construida sobre la suposición contraria. Pegas un código de sala en un chat y hasta tres productores más entran en tu sesión: ves sus cámaras, los oyes, sus cursores se mueven por tu línea de tiempo, y al terminar imprime una hoja de reparto que dice quién escribió qué.",
   "what.p3": "Hoy es gratis, y no hay ningún servidor detrás. El código de sala es la oferta de conexión, así que la primera persona pega un código y a partir de ahí la sala hace de puente para el resto. Nada que mantener encendido, nada que pagar, nada que nadie pueda apagar.",
-
   "features.title": "Qué lleva dentro",
   "features.room.title": "La sala",
   "features.room.body": "Hasta cuatro productores, de igual a igual, sin cuenta y sin servidor. Cursores en vivo, chat, voz, cámaras y pantalla compartida. Tu deshacer retira tu cambio y nunca el de otra persona.",
@@ -35,7 +29,6 @@
   "features.kumite.body": "Un modo de batalla de beats en el que cada turno es dueño de sus propios compases, y un registro de autoría derivado del historial de ediciones, con el trabajo que alguien deshizo descontado.",
   "features.free.title": "Gratis, y sin IA",
   "features.free.body": "Sin niveles, sin prueba, sin cuenta, sin clave de licencia. Sin modelo, sin inferencia, sin nada «inteligente» — y lo impone una comprobación de compilación que falla si entra cualquier motor de aprendizaje automático en el grafo de dependencias, en vez de quedarse en una promesa.",
-
   "ladder.title": "El camino a 1.0",
   "ladder.intro": "Una línea por peldaño. Es la misma escalera que sigue el plan interno — si uno se mueve, se mueven los dos, y una comprobación de compilación los compara.",
   "ladder.version": "Versión",
@@ -45,7 +38,6 @@
   "ladder.state.planned": "Planificado",
   "ladder.state.goal": "La meta",
   "ladder.note": "Un peldaño hecho está construido y en la rama de desarrollo. No es una descarga: no hay ninguna, y no la habrá hasta 1.0.0.",
-
   "honest.title": "Lo que casi todas las webs dejan para el final",
   "honest.peers.title": "Cuatro productores, y no cinco",
   "honest.peers.body": "Una sala admite cuatro personas. No hay servidor retransmitiendo audio, así que cada uno envía a todos los demás, y la quinta conexión es donde se agota una subida doméstica normal. Cuatro es el número que funciona, no el que sonaba bien.",
@@ -59,10 +51,8 @@
   "honest.ai.body": "Una comprobación de compilación recorre el grafo de dependencias y falla ante cualquier motor de inferencia, cualquier archivo de modelo y cualquier biblioteca de analítica o de informes de fallos. Es una propiedad de la compilación, no una frase en una web.",
   "honest.updater.title": "La única conexión que hace la aplicación",
   "honest.updater.body": "Una comprobación de actualizaciones, y solo cuando pulsas el botón o activas la comprobación al inicio — viene desactivada. Pide un único archivo estático y no envía nada sobre ti ni sobre tu equipo, cada actualización va firmada, y ninguna se instala sin tu decisión.",
-
   "footer.licence": "Propietario — Todos los derechos reservados. © Mike Weaver. De uso gratuito hoy; las versiones futuras podrían venderse. No es de código abierto.",
   "footer.yours": "Lo que hagas con él es tuyo. El autor de Wavelyne no reclama propiedad alguna sobre los proyectos, el MIDI, el audio ni las mezclas que crees con él.",
-
   "docs.title": "Documentación",
   "docs.contents": "Contenido",
   "docs.toc.start": "Primeros pasos",
@@ -86,14 +76,7 @@
   "docs.toc.privacy": "Privacidad y red",
   "docs.toc.limits": "Los límites, dichos claramente",
   "docs.toc.troubleshooting": "Resolución de problemas",
-
   "search.label": "Buscar en el manual",
   "search.placeholder": "código de sala, cuantizar, exclusivo…",
-  "search.none": "Nada en este sitio coincide con eso.",
-
-  "download.title": "Descargas",
-  "download.none": "Todavía no hay nada que descargar, y es a propósito. Ni beta en esta página, ni versión previa, ni acceso anticipado. Una DAW que funciona a medias es peor que una que todavía no está, así que Wavelyne sale cuando toda la matriz de calidad está en verde en los tres sistemas operativos.",
-  "download.whenTitle": "Cuándo las habrá",
-  "download.whenBody": "En la versión 1.0.0. La escalera de la página de inicio dice dónde está el trabajo ahora mismo, y cada peldaño es una compilación que alguien podría usar, no una fecha que alguien se inventó.",
-  "download.ladderLink": "El camino a 1.0 →"
+  "search.none": "Nada en este sitio coincide con eso."
 }

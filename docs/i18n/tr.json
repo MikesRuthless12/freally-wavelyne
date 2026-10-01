@@ -3,21 +3,15 @@
   "nav.home": "Ana sayfa",
   "nav.documentation": "Belgeler",
   "nav.changelog": "Değişiklikler",
-  "nav.download": "İndirme",
   "nav.language": "Dil",
-  "nav.theme": "Tema",
-
   "hero.tagline": "Dört yapımcının aynı oturumda aynı anda çalıştığı bir DAW.",
   "hero.sub": "Ücretsiz, önce çevrimdışı ve %100 yapay zekâsız. Windows · macOS · Linux.",
   "hero.noDownloads": "Geliştirme aşamasında. Sürüm 1.0.0'a kadar indirme yok ve kaynak kodu özeldir.",
-
   "notice.freeToday": "Freally Wavelyne bugün ücretsiz, ancak sonsuza kadar ücretsiz kalmayabilir: gelecek sürümler satılabilir.",
-
   "what.title": "Bu nedir",
   "what.p1": "Her DAW tek kişilik bir yazılımdır. Başka bir ülkedeki biriyle plak yapmak hâlâ stem dışa aktarmak, yüklemek, beklemek, yeniden içe aktarmak ve akışı kaybetmek demek — altı ay sonra da bas hattını kimin yazdığını kimse hatırlamaz.",
   "what.p2": "Wavelyne, tam tersi varsayım üzerine kurulmuş tam bir DAW. Bir oda kodunu sohbete yapıştırıyorsun ve üç yapımcıya kadar oturumuna giriyor: kameralarını görüyorsun, onları duyuyorsun, imleçleri senin zaman çizelgende geziniyor — ve iş bittiğinde kimin neyi yazdığını söyleyen bir pay belgesi çıkarıyor.",
   "what.p3": "Bugün ücretsiz ve arkasında hiçbir sunucu yok. Oda kodunun kendisi bağlantı teklifidir: ilk katılan bir kod yapıştırır, sonrasında oda herkes için aktarımı üstlenir. Ayakta tutulacak bir şey yok, ödenecek bir şey yok, kimsenin kapatabileceği bir şey yok.",
-
   "features.title": "İçinde ne var",
   "features.room.title": "Oda",
   "features.room.body": "Dört yapımcıya kadar, uçtan uca, hesapsız ve sunucusuz. Canlı imleçler, sohbet, ses, kamera kutucukları ve ekran paylaşımı. Senin geri alman senin değişikliğini geri alır, asla başkasınınkini.",
@@ -35,7 +29,6 @@
   "features.kumite.body": "Her turun kendi ölçülerine sahip olduğu bir beat düellosu modu ve düzenleme kaydından türetilen, geri alınan işin mahsup edildiği bir eser sahipliği defteri.",
   "features.free.title": "Ücretsiz, ve yapay zekâsız",
   "features.free.body": "Kademe yok, deneme yok, hesap yok, lisans anahtarı yok. Model yok, çıkarım yok, «akıllı» hiçbir şey yok — ve bu bir söz olarak bırakılmadı: bağımlılık grafiğine herhangi bir makine öğrenmesi çalışma zamanı girdiğinde başarısız olan bir derleme denetimi bunu zorunlu kılıyor.",
-
   "ladder.title": "1.0'a giden yol",
   "ladder.intro": "Her basamak için bir satır. İç planın izlediği merdivenin aynısı — biri oynarsa ikisi de oynar, ve bir derleme denetimi ikisini karşılaştırır.",
   "ladder.version": "Sürüm",
@@ -45,7 +38,6 @@
   "ladder.state.planned": "Planlandı",
   "ladder.state.goal": "Hedef",
   "ladder.note": "Biten bir basamak derlenmiştir ve geliştirme dalındadır. Bir indirme değildir: hiç yok, ve 1.0.0'a kadar olmayacak.",
-
   "honest.title": "Çoğu sitenin en alta koyduğu şeyler",
   "honest.peers.title": "Dört yapımcı, beş değil",
   "honest.peers.body": "Bir oda dört kişi alır. Sesi aktaran bir sunucu yok, yani herkes herkese gönderiyor; beşinci bağlantı da sıradan bir ev yükleme hızının tükendiği yer. Dört, kulağa hoş gelen sayı değil, işe yarayan sayıdır.",
@@ -59,10 +51,8 @@
   "honest.ai.body": "Bir derleme denetimi bağımlılık grafiğini dolaşır ve herhangi bir çıkarım çalışma zamanı, herhangi bir model dosyası ve herhangi bir analitik veya çökme raporlama kütüphanesi karşısında başarısız olur. Bu, bir web sitesindeki cümle değil derlemenin bir özelliğidir.",
   "honest.updater.title": "Uygulamanın kurduğu tek bağlantı",
   "honest.updater.body": "Bir güncelleme denetimi, ve yalnızca düğmeye bastığında ya da başlangıçta denetimi açtığında — varsayılan olarak kapalıdır. Tek bir durağan dosya ister, senin veya makinen hakkında hiçbir şey göndermez, her güncelleme imzalıdır ve hiçbiri senin seçimin olmadan kurulmaz.",
-
   "footer.licence": "Özel mülk yazılım — Tüm Hakları Saklıdır. © Mike Weaver. Bugün kullanımı ücretsizdir; gelecekteki sürümler satılabilir. Açık kaynak değildir.",
   "footer.yours": "Onunla yaptığın şey senindir. Wavelyne'in yazarı, onunla oluşturduğun projeler, MIDI, ses veya render'lar üzerinde hiçbir mülkiyet iddia etmez.",
-
   "docs.title": "Belgeler",
   "docs.contents": "İçindekiler",
   "docs.toc.start": "Başlangıç",
@@ -86,14 +76,7 @@
   "docs.toc.privacy": "Gizlilik ve ağ",
   "docs.toc.limits": "Sınırlar, açıkça",
   "docs.toc.troubleshooting": "Sorun giderme",
-
   "search.label": "Kılavuzda ara",
   "search.placeholder": "oda kodu, niceleme, özel…",
-  "search.none": "Bu sitede bununla eşleşen bir şey yok.",
-
-  "download.title": "İndirme",
-  "download.none": "Henüz indirilecek bir şey yok, ve bu bilerek. Bu sayfada beta yok, önizleme sürümü yok, erken erişim yok. Yarım çalışan bir DAW henüz var olmayandan kötüdür; Wavelyne, kalite matrisinin tamamı üç işletim sisteminde de yeşil olduğunda çıkar.",
-  "download.whenTitle": "Ne zaman olacak",
-  "download.whenBody": "Sürüm 1.0.0'da. Ana sayfadaki merdiven işin şu an nerede olduğunu söyler, ve üzerindeki her basamak birinin tahmin ettiği bir tarih değil, birinin kullanabileceği bir derlemedir.",
-  "download.ladderLink": "1.0'a giden yol →"
+  "search.none": "Bu sitede bununla eşleşen bir şey yok."
 }
