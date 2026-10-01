@@ -22,33 +22,29 @@
 # for.
 #
 # ══════════════════════════════════════════════════════════════════════════════
-# ⛔⛔ THIS REPOSITORY IS PUBLIC, AND EVERY JOB RUNS ON GITHUB'S OWN RUNNERS.
+# ⛔⛔ THIS REPOSITORY IS PRIVATE AGAIN, AND NOTHING HERE RUNS ON ITS OWN.
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# ▶ Owner, 2026-09-30: *"i want to make all my repos public … and do only
-# runners on github, i do not want to do them using local ci runners anymore"*,
-# and *"ensure that there are no more local runners anymore for any of my apps,
-# and go ahead and do all 3 runners as a public repo for the time going
-# forward"*.
+# ▶ Owner, 2026-10-01: *"let's go back to ensuring that all 4 apps are private
+# repos, i do not want to share these with anyone anymore … along with ensuring
+# that i have a [skip ci] for the macOS, and do local ci runners for Windows and
+# Linux again, i will not make them public again"*.
 #
-# ⚠ **A public repository bills nothing on GitHub-hosted runners** (GitHub's
-# billing documentation: *"GitHub Actions usage is free … for public
-# repositories that use standard GitHub-hosted runners"*). So the shape this
-# file had while the repository was private — Windows on the owner's own
-# machine to save the 2,000-minute allowance, macOS only on a manual dispatch
-# because of its 10× multiplier — is gone:
-#
-# | Job | Runs on | When |
+# | Leg | Runs | When |
 # |---|---|---|
-# | `gates · windows` | hosted `windows-latest` | every push to `main`, every pull request |
-# | `gates · linux` + `supply chain` | hosted `ubuntu-latest` | every push to `main`, every pull request |
-# | `gates · macos` (+ its `.dmg`) | hosted `macos-latest` | every push to `main`, every pull request |
-# | `release · linux` / `release · windows` | hosted | tags `v*`, dispatch |
+# | Windows | `npm run ci:local`, on the owner's machine | every change, before its push |
+# | Linux | `npm run ci:linux`, in Docker Desktop on the owner's machine | every change, before its push |
+# | macOS | the jobs below, on a hosted runner (**10× billed**) | **only on a manual dispatch** |
 #
-# ⛔ **No self-hosted runner, ever, on a public repository.** It would execute
-# whatever a fork's pull request tells it to, on the machine it is installed
-# on — the machine that holds the updater's signing key. Every job here is an
-# ephemeral hosted VM, and none reads a secret.
+# ⛔ **No push, pull request or tag starts a run** — the triggers below are a
+# manual dispatch and nothing else — and every commit still carries the
+# skip-CI marker, as the owner asked, so a trigger added back by mistake still
+# runs nothing. A private repository has 2,000 hosted minutes a month and macOS
+# spends them at ten times the rate; the local legs bill nothing.
+#
+# ⛔ **No self-hosted runner is attached** (all were removed while the
+# repository was public — a runner must never sit on a public repository).
+# "Local CI" is the two npm scripts above, run by hand, not a runner.
 #
 # ## ⛔ THE PLAYWRIGHT SUITES DO NOT RUN HERE, AND THAT IS NOT AN OVERSIGHT
 #
@@ -66,11 +62,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-    # ⛔ Tags are the full-sweep trigger. See `sweep · macos` below.
-    tags: ['v*']
-  pull_request:
+  # ⛔ A manual dispatch only — see the header (owner, 2026-10-01).
   workflow_dispatch:
     inputs:
       installers:
