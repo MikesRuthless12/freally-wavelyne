@@ -3818,7 +3818,6 @@ hashed, and then **retained rather than published**.
 | `v0.5.5` | The room, live — voice, video, screen share, Takeover, Kumite, the Split Sheet |
 | `v0.6.0` | Identity — the Lyric Lane, Session Timelapse, session cards, the credits page |
 | `v0.6.5` | The family look, the same in every Freally app — Blender-rendered knobs, faders and buttons, five skins in light and dark, interface sounds and a dark title bar — and one instrument library shared with Freally MIDI Master |
-| `v0.6.5` | The family look and the right instruments — Blender-rendered knobs, faders and buttons, five skins in light and dark, interface sounds, a dark title bar, and one instrument library shared with Freally MIDI Master |
 | `v1.0.0b` | The public beta, the auto-updater, the docs site and the illustrated manual |
 | `v1.0.0RC` | Hardening, optimisation and the full review sweep, aimed by the beta |
 | `v1.0.0` | Stable — and the first downloads that have ever existed |
