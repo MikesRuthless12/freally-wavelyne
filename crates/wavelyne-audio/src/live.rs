@@ -1140,6 +1140,15 @@ mod tests {
     fn a_reader_never_sees_a_half_rewritten_table() {
         use std::time::{Duration, Instant};
 
+        /// How many reads must overlap the rewriting before the writer stops.
+        ///
+        /// ⚠ **The writer used to stop after a fixed 20,000 rewrites**, and on
+        /// GitHub's loaded Linux runner (2026-09-30) it finished all of them
+        /// before the reader's loop ran once: "the reader never read". It now
+        /// rewrites until the reader has read this many times, so the race this
+        /// guards is run on every machine, however the threads are scheduled.
+        const OVERLAPPING_READS: u32 = 20_000;
+
         let (before, ids) = rack(3);
         let watched = ids[2];
         let mut after = before.clone();
@@ -1147,28 +1156,37 @@ mod tests {
         let target = Target::new(8);
         target.follow(&before);
         let stop = AtomicBool::new(false);
+        let reads = AtomicU32::new(0);
         let deadline = Instant::now() + Duration::from_secs(30);
-        let mut seen = [0_u32; 2];
         std::thread::scope(|scope| {
             scope.spawn(|| {
-                for turn in 0..20_000 {
-                    target.follow(if turn % 2 == 0 { &after } else { &before });
+                let mut removed = true;
+                while reads.load(Ordering::Acquire) < OVERLAPPING_READS
+                    && !stop.load(Ordering::Acquire)
+                    && Instant::now() < deadline
+                {
+                    target.follow(if removed { &after } else { &before });
+                    removed = !removed;
                 }
                 stop.store(true, Ordering::Release);
             });
             while !stop.load(Ordering::Acquire) {
                 match target.lane_of(watched) {
-                    Some(3) => seen[0] += 1,
-                    Some(2) => seen[1] += 1,
+                    Some(3 | 2) => {}
                     other => {
                         stop.store(true, Ordering::Release);
                         panic!("⛔ a reader found the channel at {other:?} mid-rewrite");
                     }
                 }
+                reads.fetch_add(1, Ordering::Release);
                 assert!(Instant::now() < deadline, "the rewrite never finished");
             }
         });
-        assert!(seen.iter().sum::<u32>() > 0, "the reader never read");
+        let reads = reads.into_inner();
+        assert!(
+            reads >= OVERLAPPING_READS,
+            "only {reads} reads overlapped the rewriting"
+        );
     }
 
     #[test]
