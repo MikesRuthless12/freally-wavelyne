@@ -368,15 +368,26 @@ fn died_by_abort(status: std::process::ExitStatus) -> bool {
     }
 }
 
-/// A directory of this case's own, removed first so a rerun starts clean.
+/// A directory of this case's own, removed first so a rerun starts clean —
+/// **under its test's own folder**.
+///
+/// ⛔⛔ **The test's name is part of the path, and the race it closes was real.**
+/// `killing_the_process_at_ten_points_recovers_every_time` and
+/// `nothing_is_offered_when_nothing_was_done` both walk `journal-opened-nothing-done`
+/// and `just-after-saving`, and the test harness runs them at the same time: one's
+/// `remove_dir_all` took the other's directory away while its child was saving into it
+/// (GitHub's macOS runner, rc/1.0.0, 2026-10-01: *"a session saves to a temporary
+/// directory: … No such file or directory"*). A case's directory is now its test's
+/// alone, so no two tests can share one however they are scheduled.
 // ⚠ **`allow-expect-in-tests` is on** (see `clippy.toml`), and clippy applies it
 // to `#[test]` bodies only — it cannot see that these helpers have no other
 // caller. The policy is already "expect is fine in a test"; this says so where
 // the lint can read it.
 #[allow(clippy::expect_used)]
-fn a_directory(name: &str) -> PathBuf {
+fn a_directory(test: &str, name: &str) -> PathBuf {
     let dir = std::env::temp_dir()
         .join("wavelyne-crash-points")
+        .join(test)
         .join(name);
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a temporary directory");
@@ -405,7 +416,7 @@ fn killing_the_process_at_ten_points_recovers_every_time() {
     let mut report: Vec<String> = Vec::new();
 
     for point in Point::EVERY {
-        let dir = a_directory(point.name());
+        let dir = a_directory("ten-points", point.name());
         let child = kill_at("the_child_that_dies", point.name(), &dir);
 
         // ⛔⛔ **THE CHILD REALLY DIED.** ⚠ Without this every case below passes
@@ -468,7 +479,7 @@ fn nothing_is_offered_when_nothing_was_done() {
     // recover a session in which nothing happened teaches a producer to dismiss
     // the dialog — and the one time it matters, they dismiss that too.
     for point in [Point::JournalOpenedNothingDone, Point::JustAfterSaving] {
-        let dir = a_directory(point.name());
+        let dir = a_directory("nothing-offered", point.name());
         killed("the_child_that_dies", point.name(), &dir);
         let offer = the_next_launch(&dir).recovery_offer();
         assert!(
@@ -490,7 +501,7 @@ fn a_dead_process_leaves_a_journal_that_reads_the_same_way_twice() {
     // closes the dialog without answering and launches again must get the same
     // offer rather than a different one.
     let point = Point::FlushedThenMore;
-    let dir = a_directory("read-twice");
+    let dir = a_directory("read-twice", "read-twice");
     killed("the_child_that_dies", point.name(), &dir);
 
     let first = the_next_launch(&dir).recovery_offer();
@@ -531,7 +542,7 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
     // journal directory for orphans and offering the newest means offering a
     // recovery for a project the producer has not opened, which changes what the
     // dialog means. That is the owner's call — OWNER-C2.
-    let dir = a_directory("never-saved");
+    let dir = a_directory("never-saved", "never-saved");
 
     killed("the_child_that_never_saved", "never-saved", &dir);
 
@@ -583,7 +594,7 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
 /// look for the clips the dead child made.
 #[test]
 fn an_orphan_can_be_accepted_and_the_work_comes_back() {
-    let dir = a_directory("orphan-accepted");
+    let dir = a_directory("orphan-accepted", "orphan-accepted");
     killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
@@ -616,7 +627,7 @@ fn an_orphan_can_be_accepted_and_the_work_comes_back() {
 /// that, with the one gesture meant to stop it doing nothing.
 #[test]
 fn discarding_an_orphan_actually_gets_rid_of_it() {
-    let dir = a_directory("orphan-discarded");
+    let dir = a_directory("orphan-discarded", "orphan-discarded");
     killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
@@ -649,7 +660,7 @@ fn discarding_an_orphan_actually_gets_rid_of_it() {
 /// accepting it would replace what they are doing.
 #[test]
 fn an_orphan_is_never_offered_to_a_session_already_working() {
-    let dir = a_directory("orphan-not-interrupting");
+    let dir = a_directory("orphan-not-interrupting", "orphan-not-interrupting");
     killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
@@ -682,7 +693,7 @@ fn a_journal_with_no_snapshot_of_its_own_is_not_an_orphan_offer() {
     use wavelyne_project::journal::{self, Journal};
     use wavelyne_project::Project;
 
-    let dir = a_directory("orphan-no-snapshot");
+    let dir = a_directory("orphan-no-snapshot", "orphan-no-snapshot");
     let author = AuthorId::new();
 
     // ⚠ Built by hand rather than by crashing a child, because what is being
@@ -733,7 +744,7 @@ fn a_journal_with_no_snapshot_of_its_own_is_not_an_orphan_offer() {
 /// recovered — which is the same standard `newest_orphan` holds an orphan to.
 #[test]
 fn accepting_a_recovery_is_immediately_durable() {
-    let dir = a_directory("accept-is-durable");
+    let dir = a_directory("accept-is-durable", "accept-is-durable");
     killed("the_child_that_never_saved", "never-saved", &dir);
 
     let author = AuthorId::new();
