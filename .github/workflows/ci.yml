@@ -69,6 +69,10 @@ on:
         description: 'Build the installers: Linux, Windows, and the macOS .dmg (with its splash photographs)'
         type: boolean
         default: false
+      hosted:
+        description: 'Also run the hosted Windows and Linux gates and the supply chain (ci:local and ci:linux already run them, unbilled)'
+        type: boolean
+        default: false
 
   # ⚠ Nothing is scheduled. A cron that runs an expensive sweep weekly spends
   # the allowance on commits nobody pushed.
@@ -104,6 +108,12 @@ jobs:
   gates-windows:
     name: gates · windows
     runs-on: windows-latest
+    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
+    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
+    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
+    # owner's machine; the hosted copy runs only when the dispatch asks
+    # (`hosted`).
+    if: inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default.
     timeout-minutes: 90
 
@@ -185,6 +195,12 @@ jobs:
   gates-linux:
     name: gates · linux
     runs-on: ubuntu-latest
+    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
+    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
+    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
+    # owner's machine; the hosted copy runs only when the dispatch asks
+    # (`hosted`).
+    if: inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90,
     # like the other gates: 45 was a billing guard while the repository was
     # private, and rc/1.0.0's suite on a cold cache ran past it (2026-09-30).
@@ -254,6 +270,12 @@ jobs:
   supply-chain:
     name: supply chain
     runs-on: ubuntu-latest
+    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
+    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
+    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
+    # owner's machine; the hosted copy runs only when the dispatch asks
+    # (`hosted`).
+    if: inputs.hosted
     timeout-minutes: 15
 
     steps:
@@ -292,17 +314,16 @@ jobs:
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────
-  # ▶ Every push, like Windows and Linux. ⚠ It was deferred to v1.0.0 and run
-  # only by hand while the repository was private (macOS bills 10× there);
-  # public, it is free, and the one platform with no local check is checked
-  # on every push.
+  # ▶ **Every dispatch** — the one leg with no local check, and the only one a
+  # dispatch runs by default (the repository is private again, 2026-10-01;
+  # macOS bills 10× here, so it runs when someone asks, never on a push).
   #
   # ⚠ **Gates AND the installer in one job**, unlike Linux and Windows, which
   # split them: the `.dmg` is the half of macOS the gates cannot see. ▶ The
   # installer — the slowest thing here, a release build with LTO — is built
   # when the Windows and Linux ones are: on a `v*` tag and on a dispatch with
   # `installers` (owner, 2026-09-30: the runners at their best). The gates run
-  # on every push.
+  # on every dispatch.
   macos:
     name: gates · macos
     runs-on: macos-latest
