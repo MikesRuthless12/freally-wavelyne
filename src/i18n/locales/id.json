@@ -1257,6 +1257,7 @@
     "prompterHint": "Lirik seukuran baca, terkunci pada kepala main — untuk layar penyanyi."
   },
   "report": {
+    "button": "Laporkan",
     "copied": "Tersalin.",
     "copy": "Salin ke papan klip",
     "dismiss": "Kembali bekerja",
@@ -1266,11 +1267,11 @@
     "lastPanic": "Freally Wavelyne tertutup tak terduga terakhir kali.",
     "none": "Tidak ada laporan di komputer ini.",
     "openFolder": "Buka folder laporan",
-    "openIssue": "Buka laporan terisi di peramban",
     "preparing": "Menyiapkan laporan…",
     "privacy": "Laporan di bawah hanya ada di komputer ini. Tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain. Laporan ini meninggalkan komputer Anda hanya jika Anda memilih mengirimnya.",
     "save": "Simpan salinan",
-    "title": "Ada yang salah pada antarmuka"
+    "title": "Ada yang salah pada antarmuka",
+    "unavailable": "Halaman laporan tidak dapat dibuka."
   },
   "roles": {
     "bassline": "Garis bas",

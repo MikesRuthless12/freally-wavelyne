@@ -33,6 +33,7 @@ import {
   setFolderEnabled,
   usePlugins,
 } from '../../state/plugins';
+import { ReportButton } from '../report/ReportButton';
 
 export function PluginsSection() {
   const { t } = useTranslation();
@@ -68,6 +69,8 @@ export function PluginsSection() {
       {problem !== undefined ? (
         <p className="wavelyne-settings-problem" role="alert" data-testid="plugin-paths-problem">
           {problem}
+          {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+          <ReportButton message={problem} />
         </p>
       ) : null}
 

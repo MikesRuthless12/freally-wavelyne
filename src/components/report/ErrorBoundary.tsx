@@ -33,6 +33,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { callBackend } from '../../lib/backend';
+import { findReport } from '../../lib/report';
 
 import { ReportDialog, type BelowTitlebar } from './ReportDialog';
 
@@ -40,6 +41,12 @@ interface State {
   readonly failure: true | null;
   /** ⛔ The redacted report from Rust. `null` until it arrives, or if it cannot. */
   readonly report: string | null;
+  /**
+   * ⛔ **This throw's report id** (owner, 2026-10-01) — Rust kept it as a fault
+   * it can sign. `null` offers no Report button: a build without a key, a
+   * browser, no agreement yet, or no answer yet.
+   */
+  readonly reportId: number | null;
 }
 
 interface Props {
@@ -49,14 +56,21 @@ interface Props {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  override state: State = { failure: null, report: null };
+  override state: State = { failure: null, report: null, reportId: null };
+
+  /**
+   * ⚠ Which catch an answer belongs to. A dismiss and a newer throw can both
+   * land before Rust answers; an id for an older throw must never be drawn
+   * beside a newer one.
+   */
+  private caught = 0;
 
   static getDerivedStateFromError(): State {
     // ⚠ The raw error is deliberately **not** carried into state. This runs in
     // the render phase, before `componentDidCatch` has had a chance to send it
     // for redaction, and anything kept here is something the dialog could show
     // or send unredacted.
-    return { failure: true, report: null };
+    return { failure: true, report: null, reportId: null };
   }
 
   override componentDidCatch(error: unknown, info: ErrorInfo): void {
@@ -69,14 +83,27 @@ export class ErrorBoundary extends Component<Props, State> {
       .join('\n\n');
 
     this.setState({ failure: true });
+    this.caught += 1;
+    const mine = this.caught;
 
     // ⛔ Written before anything is shown, so a second failure while rendering
     // the report does not lose the first one. ⚠ It comes back **redacted**, and
     // that copy is the only one the dialog ever sees — never a path from the
     // user's disk, never a project name.
-    void callBackend<string>('crash_write_page', { message, detail }).then((report) => {
-      this.setState({ report: report ?? null });
-    });
+    void callBackend<string>('crash_write_page', { message, detail })
+      .then((report) => {
+        if (mine === this.caught) this.setState({ report: report ?? null });
+        // ⛔⛔ "Report this" (owner, 2026-10-01). Rust kept the throw as a
+        // fault, found by the words just sent — asked for HERE, from the local
+        // `message`, so the raw error still never reaches state. Only the id
+        // does, and only for the throw still on screen.
+        return findReport(message);
+      })
+      .then((reportId) => {
+        if (reportId !== null && mine === this.caught && this.state.failure !== null) {
+          this.setState({ reportId });
+        }
+      });
   }
 
   override render(): ReactNode {
@@ -86,13 +113,14 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <ReportDialog
         report={this.state.report}
+        reportId={this.state.reportId}
         belowTitlebar={this.props.belowTitlebar}
         onDismiss={() => {
           // ⚠ Dismissing puts the application back, because it never stopped —
           // this is a blank panel, not a dead process. If the same render
           // throws again the boundary catches it again, which is the honest
           // outcome rather than a loop the user cannot leave.
-          this.setState({ failure: null });
+          this.setState({ failure: null, reportId: null });
         }}
       />
     );

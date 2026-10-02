@@ -7,42 +7,26 @@
  * over, and that is the whole difference between this and telemetry.
  *
  * Three things they can do with it, and **all three are theirs**:
- * *Copy to clipboard*, *Save a copy*, and *Open a pre-filled GitHub issue in
- * your browser*.
+ * *Copy to clipboard*, *Save a copy*, and **Report** — owner, 2026-10-01.
  *
- * ⛔ **That last one hands the text to the browser through a URL. Wavelyne itself
- * never makes the request** — which is exactly what keeps the
- * no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third rule
- * true.
+ * ⛔⛔ **REPORT REPLACED THE PRE-FILLED GITHUB ISSUE.** ▶ That button pasted the
+ * whole text into a URL for a public issue tracker, at an organisation that no
+ * longer exists, and cut it at a URL budget. ⚠ **Report** is the signed bug
+ * report every Freally app shares: Rust kept this throw as a fault
+ * (`crash_write_page`) and the page holds only its id; pressing Report asks
+ * Rust to open the product's report page in the producer's browser, where the
+ * facts are shown read-only and only they press Send. ⛔ **Wavelyne itself
+ * never makes the request** — which is what keeps the
+ * no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third
+ * rule true.
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { callBackend, hasBackend } from '../../lib/backend';
+import { openReport } from '../../lib/report';
 import { useCopyText } from '../controls/useCopyText';
 import { useModalKeys } from '../motion/useModal';
-
-/**
- * Where a pre-filled issue goes. ⚠ The repository, and nothing else.
- *
- * ⛔ **It was the WRONG OWNER until 2026-09-11**, and that is worth recording
- * rather than quietly fixing: the repository moved to the `FreallyProducts`
- * organisation and this URL did not move with it. Every producer who pressed
- * *Open a pre-filled GitHub issue* got a 404 — a bug report that was written,
- * formatted, and thrown away at the last step, by the one path the whole crash
- * reporter exists to reach. ⚠ `Cargo.toml`'s `repository` field and the clap
- * host's `HostInfo` had the same stale owner; all three are corrected together.
- */
-const ISSUES_URL = 'https://github.com/FreallyProducts/freally-wavelyne/issues/new';
-
-/**
- * How much of a report fits in a URL.
- *
- * ⚠ Browsers and servers both cut long URLs off, and a truncated report that
- * *looks* complete is worse than an obviously short one. The rest stays on the
- * clipboard path, and the body says so.
- */
-const URL_BUDGET = 6000;
 
 /**
  * Which titlebar, if any, the scrim has to stop short of.
@@ -54,6 +38,7 @@ export type BelowTitlebar = 'app' | 'panel';
 
 export function ReportDialog({
   report,
+  reportId = null,
   onDismiss,
   belowTitlebar,
 }: {
@@ -61,22 +46,29 @@ export function ReportDialog({
    * The composed, **redacted** report from Rust — or `null` while it is still
    * being written, and on a build with no Rust behind it at all.
    *
-   * ⛔ The dialog never receives the raw error. Everything it can show, copy,
-   * download or paste into a public issue is this one string, which is
-   * byte-for-byte the file on disk — so "shown to you in full" is literally
-   * true and the privacy line above it is checkable.
+   * ⛔ The dialog never receives the raw error. Everything it can show, copy or
+   * download is this one string, which is byte-for-byte the file on disk — so
+   * "shown to you in full" is literally true and the privacy line above it is
+   * checkable.
    */
   report: string | null;
+  /**
+   * ⛔ **The throw's report id** — Rust kept it as a fault it can sign, in a
+   * build that can report, once the agreement is accepted. `null` offers no
+   * Report button: a build without a key, a browser, or no answer yet.
+   */
+  reportId?: number | null | undefined;
   onDismiss: () => void;
   /** ⛔ Leave this window's titlebar uncovered — see `BelowTitlebar`. */
   belowTitlebar?: BelowTitlebar | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // ⚠ The whole contract, not just `Esc`. This dialog appears **after a render
   // has already failed**, so it is the least likely surface to have been tabbed
   // through by hand — and the most costly one to be unable to leave.
   const keys = useModalKeys<HTMLDivElement>(true, onDismiss);
   const { copied, copy: copyText } = useCopyText();
+  const [unavailable, setUnavailable] = useState(false);
 
   const copy = () => {
     if (report === null) return;
@@ -97,24 +89,17 @@ export function ReportDialog({
     URL.revokeObjectURL(url);
   };
 
-  const openIssue = () => {
-    if (report === null) return;
-    const body =
-      report.length > URL_BUDGET
-        ? `${report.slice(0, URL_BUDGET)}
-…`
-        : report;
-    // ⚠ A fixed title. The error's own message is the likeliest place for a
-    // path or a project name to hide, and an issue title is the one part of a
-    // public report nobody can edit away afterwards.
-    const url = `${ISSUES_URL}?title=${encodeURIComponent(t('report.title'))}&body=${encodeURIComponent(body)}`;
-    // ⛔ Handed to the operating system, which hands it to the browser. Wavelyne
-    // opens no connection.
-    if (hasBackend()) {
-      void callBackend('open_external', { url });
-      return;
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
+  const send = (id: number) => {
+    // ⛔ Only the id crosses. Rust signs what it kept for it and asks the
+    // operating system to open the page; nothing here builds an address.
+    openReport(id, i18n.language).then(
+      () => {
+        setUnavailable(false);
+      },
+      () => {
+        setUnavailable(true);
+      },
+    );
   };
 
   return (
@@ -152,6 +137,16 @@ export function ReportDialog({
           <pre className="wavelyne-eula-pre" data-testid="report-text">
             {report ?? t('report.preparing')}
           </pre>
+
+          {unavailable && (
+            <p
+              className="wavelyne-field-description"
+              role="alert"
+              data-testid="report-unavailable"
+            >
+              {t('report.unavailable')}
+            </p>
+          )}
         </div>
 
         <footer className="wavelyne-eula-actions" data-fluid-row>
@@ -159,7 +154,7 @@ export function ReportDialog({
             {copied ? t('report.copied') : ''}
           </span>
           <span className="wavelyne-region-fill" aria-hidden="true" />
-          {/* ⛔ **No way to send what has not been redacted.** Without a report
+          {/* ⛔ **No way to copy what has not been redacted.** Without a report
               back from Rust there is no redactor, and a *Copy* button over the
               raw error is exactly the leak this dialog promises not to be. The
               dismiss button below stays, so the user is never stuck. */}
@@ -181,15 +176,21 @@ export function ReportDialog({
               >
                 {t('report.save')}
               </button>
-              <button
-                type="button"
-                className="wavelyne-eula-decline"
-                data-testid="report-issue"
-                onClick={openIssue}
-              >
-                {t('report.openIssue')}
-              </button>
             </>
+          )}
+          {/* ⛔ Only once Rust kept this throw as a report it can sign — never in
+              a build without a report key, and never before the agreement. */}
+          {reportId !== null && reportId !== undefined && (
+            <button
+              type="button"
+              className="wavelyne-eula-decline"
+              data-testid="crash-report"
+              onClick={() => {
+                send(reportId);
+              }}
+            >
+              {t('report.button')}
+            </button>
           )}
           <button
             type="button"

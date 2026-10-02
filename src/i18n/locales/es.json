@@ -1283,6 +1283,7 @@
     "prompterHint": "La letra a tamaño de lectura, enganchada al cabezal — para la pantalla del cantante."
   },
   "report": {
+    "button": "Informar",
     "copied": "Copiado.",
     "copy": "Copiar al portapapeles",
     "dismiss": "Volver al trabajo",
@@ -1292,11 +1293,11 @@
     "lastPanic": "Freally Wavelyne se cerró inesperadamente la última vez.",
     "none": "No hay informes en este equipo.",
     "openFolder": "Abrir la carpeta de informes",
-    "openIssue": "Abrir un informe rellenado en tu navegador",
     "preparing": "Preparando el informe…",
     "privacy": "El informe de abajo está solo en este equipo. No contiene rutas de archivos, ni nombres de proyectos, ni nada sobre otras personas. Solo sale de tu ordenador si decides enviarlo.",
     "save": "Guardar una copia",
-    "title": "Algo salió mal en la interfaz"
+    "title": "Algo salió mal en la interfaz",
+    "unavailable": "No se pudo abrir la página del informe."
   },
   "roles": {
     "bassline": "Línea de bajo",

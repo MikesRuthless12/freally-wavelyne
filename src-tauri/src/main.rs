@@ -25,6 +25,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hosting;
+// ⛔⛔ **"REPORT THIS"** (owner, 2026-10-01) — when an error or a crash is
+// offered as a signed report. See the module's header.
+mod report;
 mod room;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
@@ -2715,8 +2718,11 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     if !audio.arm.armed() {
         return Err("nothing is armed".to_owned());
     }
+    // ⛔ "Report this": a poisoned recorder is an earlier panic — Wavelyne's
+    // own failure, offered as a report. ⚠ "Nothing is armed" above and the two
+    // refusals below are the producer's to act on, and stay refusals.
     let Ok(mut slot) = audio.take.lock() else {
-        return Err("the recorder is busy".to_owned());
+        return Err(report::fault(report::faults::WEDGED, "the recorder is busy"));
     };
     if slot.is_some() {
         return Err("a take is already being written".to_owned());
@@ -2749,7 +2755,10 @@ fn start_take(audio: &Audio) -> Result<String, String> {
     // still: it would clear the take that was just performed.
     audio.note_capture.clear();
 
-    let dir = wavelyne_app::takes_dir().ok_or_else(|| "no writable takes folder".to_owned())?;
+    // ⛔ "Report this": the takes folder is Wavelyne's own, inside its data
+    // directory, so a folder it could not make is its failure.
+    let dir = wavelyne_app::takes_dir()
+        .ok_or_else(|| report::fault(report::faults::NOT_SAVED, "no writable takes folder"))?;
 
     // ⛔ **The ring is emptied first.** Whatever was still in it when the last
     // take stopped would otherwise be the first thing written to this one — a
@@ -2793,12 +2802,14 @@ fn start_take(audio: &Audio) -> Result<String, String> {
             // ⚠ The name was taken — by an earlier session, or by a take still
             // closing. Step the sequence and try the next one.
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(error.to_string()),
+            // ⛔ "Report this": the take file in its own folder, refused by the
+            // operating system.
+            Err(error) => return Err(report::fault(report::faults::NOT_SAVED, error.to_string())),
         }
     }
 
     let Some((path, session)) = opened else {
-        return Err("could not find an unused take name".to_owned());
+        return Err(report::fault(report::faults::NOT_SAVED, "could not find an unused take name"));
     };
     *slot = Some(session);
     Ok(path.to_string_lossy().into_owned())
@@ -2812,8 +2823,9 @@ fn start_take(audio: &Audio) -> Result<String, String> {
 /// empty. Owner's report, 2026-08-26. See [`place_recording`].
 fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     let session = {
+        // ⛔ "Report this" — as in `start_take`.
         let Ok(mut slot) = audio.take.lock() else {
-            return Err("the recorder is busy".to_owned());
+            return Err(report::fault(report::faults::WEDGED, "the recorder is busy"));
         };
         slot.take()
     };
@@ -3515,7 +3527,13 @@ fn reproject_with<T>(
             also(session),
         ))
     })?
-    .ok_or_else(|| "the mixer is in an unknown state after an earlier failure".to_owned())?;
+    // ⛔ "Report this": a poisoned mixer is an earlier panic — Wavelyne's own.
+    .ok_or_else(|| {
+        report::fault(
+            report::faults::WEDGED,
+            "the mixer is in an unknown state after an earlier failure",
+        )
+    })?;
     // ⛔⛔ **Only when something the plan is built from changed** — ST1. A seam
     // read comes through here too (`seam_state`), and every window re-reads
     // the seam after every edit; each of those used to build and publish a
@@ -6988,14 +7006,24 @@ fn finish_relink(project: &Project, work: wavelyne_app::relink::Relinkable) -> R
 /// ⚠ A poisoned mutex means a previous command panicked while holding it. The
 /// project is then of unknown consistency, so the honest answer is an error the
 /// producer can see rather than a silently wrong project.
+///
+/// ⛔ **And it is Wavelyne's own failure, so it is offered as a report** —
+/// `#[track_caller]`, so the report names the command that met the wedged
+/// session rather than this helper. The location is taken on entry: the closure
+/// below is not `#[track_caller]` itself.
+#[track_caller]
 fn with_session<T>(state: &Project, body: impl FnOnce(&mut Session) -> T) -> Result<T, String> {
+    let at = std::panic::Location::caller();
     // ⚠ `&Project` rather than `&State<Project>`: the thread that closes a
     // take reaches the state through an `AppHandle`, and deref coercion leaves
     // every existing call site unchanged.
-    let mut guard = state
-        .session
-        .lock()
-        .map_err(|_| "the project is in an unknown state after an earlier failure".to_owned())?;
+    let mut guard = state.session.lock().map_err(|_| {
+        report::fault_at(
+            report::faults::WEDGED,
+            "the project is in an unknown state after an earlier failure",
+            at,
+        )
+    })?;
     let before = guard.serial();
     let answer = body(&mut guard);
     let after = guard.serial();
@@ -7116,7 +7144,9 @@ fn project_open(
             sync_hosted_devices(&app, true);
             seam_state(&audio, &project).map(Some)
         }
-        Err(error) => Err(error.to_string()),
+        // ⛔ "Report this": a disk that would not give the file up is
+        // Wavelyne's failure; a file this build cannot open is the file's.
+        Err(error) => Err(report::opened(&error)),
     }
 }
 
@@ -7141,7 +7171,8 @@ fn project_open_read_only(
     with_session(&project, |session| {
         session.open_read_only(&chosen, now_ms())
     })?
-    .map_err(|error| error.to_string())?;
+    // ⛔ "Report this" — the split `project_open` makes.
+    .map_err(|error| report::opened(&error))?;
     persist_recent(&project);
     // ⛔ CRT2 — a read-only project still plays, with its own plugins.
     sync_hosted_devices(&app, true);
@@ -7167,8 +7198,9 @@ fn project_save(
     if with_session(&project, |session| session.path().is_some())? {
         capture_plugin_states(&project, &plugins);
     }
+    // ⛔ "Report this": a project Wavelyne could not write is its own failure.
     let saved = with_session(&project, |session| session.save(now_ms()))?
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| report::not_saved(&error))?;
     if saved {
         persist_recent(&project);
         return seam_state(&audio, &project).map(Some);
@@ -7224,7 +7256,8 @@ fn project_save_as(
         session.remember_offer(&chosen);
         session.save_as(&chosen, now_ms())
     })?
-    .map_err(|error| error.to_string())?;
+    // ⛔ "Report this" — as `project_save`.
+    .map_err(|error| report::not_saved(&error))?;
     persist_recent(&project);
     seam_state(&audio, &project).map(Some)
 }
@@ -9395,16 +9428,17 @@ fn export_companion(
     // fresh worker whose slots matched nothing in the mixer it cloned. ⚠
     // `bounce::render` now builds its own worker and its own banks, wired to its
     // own copy of the mixer — a caller cannot hand it the live ones.
+    // ⛔ "Report this": a poisoned lock is an earlier panic — Wavelyne's own.
     let mixer = audio
         .mixer
         .lock()
         .map(|mixer| mixer.clone())
-        .map_err(|_| "the mixer is wedged".to_owned())?;
+        .map_err(|_| report::fault(report::faults::WEDGED, "the mixer is wedged"))?;
     let projection = audio
         .projection
         .lock()
         .map(|projection| projection.clone())
-        .map_err(|_| "the projection is wedged".to_owned())?;
+        .map_err(|_| report::fault(report::faults::WEDGED, "the projection is wedged"))?;
 
     // ⛔ **A COPY of the project, and the lock is given back before rendering.**
     // Every command a producer presses goes through `with_session`; holding it
@@ -9422,16 +9456,27 @@ fn export_companion(
     //
     // ⛔ **IA6 — at the rate Settings ▸ Export chose**, which `companion::export`
     // reads from `settings`; the session's own rate is not the export's.
-    let done = wavelyne_app::companion::export(
-        &copy,
-        &mixer,
-        &projection,
-        &folder,
-        &settings,
-        &|progress| publish_exporting(&app, &progress),
-    );
+    //
+    // ⛔⛔ **"REPORT THIS" — CAUGHT, NOT LOST.** N full offline passes are the
+    // longest code path a producer can start. A panic in one used to end this
+    // worker thread with the page's promise never answered; caught, it is an
+    // error the File menu shows, with a Report button at the panic's own
+    // place — and the bar below is still cleared. `report::companion` splits a
+    // folder that would not be written and a render that would not run (the
+    // app's) from a song past the limit (a refusal).
+    let done = report::catching(|| {
+        wavelyne_app::companion::export(
+            &copy,
+            &mixer,
+            &projection,
+            &folder,
+            &settings,
+            &|progress| publish_exporting(&app, &progress),
+        )
+        .map_err(|error| report::companion(&error))
+    });
     publish_exported(&app);
-    done.map(Some).map_err(|error| error.to_string())
+    done.map(Some)
 }
 
 /// ⛔ **Asks for a FOLDER, through the operating system's own picker.**
@@ -9674,9 +9719,13 @@ fn timelapse_export(
         // ⚠ Cancelling is not a failure.
         return Ok(None);
     };
-    wavelyne_app::timelapse::write(&copy, options, &labels, &chosen)
-        .map(Some)
-        .map_err(|error| error.to_string())
+    // ⛔ "Report this": a replay of the whole log and an encoder — caught, as
+    // `export_companion`'s render is, and split by `report::timelapse`.
+    report::catching(|| {
+        wavelyne_app::timelapse::write(&copy, options, &labels, &chosen)
+            .map_err(|error| report::timelapse(&error))
+    })
+    .map(Some)
 }
 
 /// ⛔ **Writes the rendered card where the producer chooses.**
@@ -9707,7 +9756,10 @@ fn session_card_save(
         // ⚠ Cancelling is not a failure.
         return Ok(None);
     };
-    std::fs::write(&chosen, &png).map_err(|error| error.to_string())?;
+    // ⛔ "Report this": the card is rendered; a place the producer chose that
+    // the operating system would not let Wavelyne write is Wavelyne's failure.
+    std::fs::write(&chosen, &png)
+        .map_err(|error| report::fault(report::faults::EXPORT_FAILED, error.to_string()))?;
     Ok(Some(chosen.display().to_string()))
 }
 
@@ -9861,10 +9913,13 @@ async fn update_install(
     // ⚠ Taken out of the slot rather than borrowed across the await: the lock
     // is a `std::sync::Mutex` and must not be held over one.
     let update = {
+        // ⛔ "Report this": a poisoned slot is an earlier panic — Wavelyne's
+        // own. ⚠ A download or a signature that failed below is not, and stays
+        // the plugin's words.
         let mut slot = offered
             .0
             .lock()
-            .map_err(|_| "the update slot was poisoned".to_owned())?;
+            .map_err(|_| report::fault(report::faults::WEDGED, "the update slot was poisoned"))?;
         slot.take()
     };
     let Some(update) = update else {
@@ -10008,10 +10063,68 @@ fn crash_list() -> Vec<CrashReport> {
 /// downloaded and pasted into a public GitHub issue was not — under a banner
 /// promising it contained no file paths. One report, composed once, is the only
 /// arrangement in which that promise is checkable.
+///
+/// ⛔⛔ **"REPORT THIS"** (owner, 2026-10-01). The throw is also kept as a fault
+/// the dialog can offer — found by the `message` the page sent
+/// (`report_find`), at **this** line: where Wavelyne heard of the throw is the
+/// one fact the page cannot forge. ⚠ Before the writing, so a machine with no
+/// data directory can still report the throw; and only once the agreement is
+/// accepted.
 #[tauri::command]
 fn crash_write_page(message: String, detail: String) -> Result<String, String> {
+    if report::agreed() {
+        let _ = report::page_crash(&message);
+    }
     crash::write(CrashKind::Page, &message, &detail).map_err(|error| error.to_string())?;
     Ok(crash::compose(CrashKind::Page, &message, &detail))
+}
+
+// ── ⛔⛔ "REPORT THIS" — owner, 2026-10-01 ────────────────────────────────────
+//
+// ▶ An error Wavelyne made, or a crash, offered as a signed report on
+// https://freallyproducts.com/freally-wavelyne/report/ — see `report.rs`.
+// ⛔ The page holds an id and never the facts; every one of these refuses
+// before the agreement is accepted; and nothing is sent — the operating system
+// opens the page in the producer's browser, and only they press Send.
+
+/// The id of the fault the page was shown as `message` — `None` for a refusal,
+/// in a build that cannot report, or before the agreement is accepted.
+#[tauri::command]
+fn report_find(message: String) -> Option<u32> {
+    if !crate::report::agreed() {
+        return None;
+    }
+    crate::report::global().find(&message)
+}
+
+/// Opens the report page for the fault kept under `report`, in `lang` (the
+/// page's language; empty follows the browser's).
+#[tauri::command]
+fn report_open(report: u32, lang: String) -> Result<(), String> {
+    if !crate::report::agreed() {
+        return Err(crate::report::unavailable());
+    }
+    crate::report::global().open(report, &lang)
+}
+
+/// The crash kept from an earlier run, for Settings ▸ General's notice — `None`
+/// in a build that cannot report it, or before the agreement is accepted.
+#[tauri::command]
+fn report_pending() -> Option<crate::report::PendingCrash> {
+    if !crate::report::agreed() {
+        return None;
+    }
+    crate::report::global().pending()
+}
+
+/// Reports the kept crash (`send`) — then, or instead, forgets it. A page the
+/// operating system would not open keeps it, to try again.
+#[tauri::command]
+fn report_kept_crash(send: bool, lang: String) -> Result<(), String> {
+    if !crate::report::agreed() {
+        return Err(crate::report::unavailable());
+    }
+    crate::report::global().kept_crash(send, &lang)
 }
 
 /// The splash has finished: record it, close that window, show the application.
@@ -10146,23 +10259,13 @@ fn takes_open_folder() -> Result<(), String> {
     open_path(&dir.to_string_lossy())
 }
 
-/// Hands a URL to the user's browser.
-///
-/// ⛔ **Wavelyne never makes the request.** F-28's "open a pre-filled GitHub
-/// issue" hands the text to the browser through a URL; the browser is what
-/// talks to GitHub. That is exactly what keeps the
-/// no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third rule
-/// true.
-#[tauri::command]
-fn open_external(url: String) -> Result<(), String> {
-    // ⛔ Only ever `https:`. A `file:` or a shell-interpretable string
-    // reaching the platform opener is arbitrary local execution, and the URL
-    // comes from the front end.
-    if !url.starts_with("https://") {
-        return Err("only https URLs may be opened".to_owned());
-    }
-    open_path(&url)
-}
+// ⛔⛔ **`open_external` IS GONE** (owner, 2026-10-01). ▶ It handed any
+// `https:` address the page chose to the platform opener, and its one caller
+// was § F-28's "open a pre-filled GitHub issue" — at an organisation that no
+// longer exists. ⚠ A report now opens through `report_open`, which takes an id
+// and opens only the address `freally_report::url` builds on
+// freallyproducts.com; a door that opened whatever the page passed was surface
+// with no caller left.
 
 /// Spawns the platform's opener. ⚠ No shell: the argument is passed as an
 /// argument, never concatenated into a command line.
@@ -10455,6 +10558,22 @@ fn allowed_origin(headers: &tauri::http::HeaderMap) -> &'static str {
 
 fn main() {
     install_panic_hook();
+    // ⛔⛔ **"REPORT THIS" — AFTER WAVELYNE'S OWN HOOK, WHICH IT CHAINS.** In a
+    // build with a report key, a panic is also kept for the next launch's
+    // Settings notice to offer as a signed report; § F-28's own report is
+    // written either way. ⚠ Nothing is offered before the agreement — see
+    // `report.rs`.
+    report::keep_crashes();
+
+    // ⛔⛔ **THE IDENTIFIER MOVED** — owner, 2026-10-02: *"move all of them to
+    // com.freallyproducts"*. Tauri and WebView2 keep per-user data in folders
+    // named after `com.freally.wavelyne`; each is moved to
+    // `com.freallyproducts.wavelyne` once, HERE, before the window's webview
+    // takes its folder — so nobody's webview storage starts empty. A launch
+    // that finds the new folder moves nothing. See `wavelyne_app::identity`.
+    for (base, moved) in wavelyne_app::identity::migrate() {
+        eprintln!("[identity] {}: {moved:?}", base.display());
+    }
 
     // ⚠ `expect` rather than a graceful path: if the webview cannot be created
     // there is no window to show an error in, and a process with no UI and no
@@ -10756,7 +10875,12 @@ fn main() {
             crash_write_page,
             crash_open_folder,
             splash_finished,
-            open_external,
+            // ⛔ "Report this" — owner, 2026-10-01. `open_external` left with
+            // the GitHub issue it served.
+            report_find,
+            report_open,
+            report_pending,
+            report_kept_crash,
             transport_play,
             transport_stop,
             transport_toggle_record,
@@ -11511,12 +11635,50 @@ mod tests {
             Some("first")
         });
         assert_eq!(outer, Some("first"));
+        // ⚠ It panics on purpose, so it holds the lock every such test in this
+        // binary holds: the report's panic hook is the process's, and a panic
+        // here must not land in the crash `report.rs`'s own tests read back.
+        let _held = report::tests::panicking();
         let panicked = std::panic::catch_unwind(|| one_dialog::<()>(|| panic!("a dialog failed")));
         assert!(panicked.is_err());
         assert_eq!(
             one_dialog(|| Some(3)),
             Some(3),
             "a dialog that panicked left every later dialog refused"
+        );
+    }
+
+    /// ⛔⛔ **"REPORT THIS" — A WEDGED SESSION IS WAVELYNE'S OWN FAILURE, AT THE
+    /// COMMAND'S LINE.** A panic while the session was held poisons it; every
+    /// later command then answers with the same sentence, and that sentence is a
+    /// fault the page can offer — named at the line that called `with_session`,
+    /// not inside the helper.
+    #[test]
+    fn a_wedged_session_is_a_fault_at_the_callers_line() {
+        let project = Project::new(a_session());
+        {
+            let _held = report::tests::panicking();
+            let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                with_session(&project, |_| -> u8 { panic!("a body failed holding the session") })
+            }));
+            assert!(poisoned.is_err());
+        }
+        let line = line!() + 1;
+        let refused = with_session(&project, |session| session.dirty());
+        let words = refused.expect_err("a poisoned session answered as if it were whole");
+        assert_eq!(
+            words,
+            "the project is in an unknown state after an earlier failure"
+        );
+        let fault = report::tests::made(&words);
+        assert_eq!(fault.facts.error_type, report::faults::WEDGED);
+        assert!(
+            fault
+                .facts
+                .location
+                .starts_with(&format!("src-tauri/src/main.rs:{line}:")),
+            "the command's line, not the helper's: {}",
+            fault.facts.location
         );
     }
 }

@@ -514,6 +514,44 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────
+ * ⛔⛔ "REPORT THIS" — owner, 2026-10-01.
+ *
+ * Small, in the primary: offered only beside an error Wavelyne made itself
+ * (Rust gave those words a report id), never beside a refusal of what the
+ * producer asked. It sits INSIDE the error line, after the words, so a line
+ * with nothing to report reads exactly as it did before this existed. ⚠ The
+ * focus ring is the global one in `index.css`.
+ * ─────────────────────────────────────────────────────────────────── */
+.wavelyne-report-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-target-min);
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.wavelyne-report-button:hover {
+  border-color: var(--color-primary-hot);
+  color: var(--color-primary-hot);
+}
+
+/* The report page could not be opened: said beside the button, in the line's
+ * own colour — it is part of the same error, not a second one. */
+.wavelyne-report-unavailable {
+  margin-inline-start: var(--space-2);
+}
+
+/* ───────────────────────────────────────────────────────────────────
  * The changelog of an offered update — TASK-128, § F-32.
  *
  * ⛔ **`pre-wrap`, because the text is a release note somebody wrote with line

@@ -1257,6 +1257,7 @@
     "prompterHint": "跟随播放头的大字歌词——给歌手自己的屏幕。"
   },
   "report": {
+    "button": "报告",
     "copied": "已复制。",
     "copy": "复制到剪贴板",
     "dismiss": "回到工作",
@@ -1266,11 +1267,11 @@
     "lastPanic": "上一次 Freally Wavelyne 意外关闭了。",
     "none": "这台机器上没有报告。",
     "openFolder": "打开报告文件夹",
-    "openIssue": "在浏览器中打开已填好的报告",
     "preparing": "正在准备报告…",
     "privacy": "下面的报告只存在于这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息。只有你选择发送时，它才会离开你的电脑。",
     "save": "保存一份副本",
-    "title": "界面出了点问题"
+    "title": "界面出了点问题",
+    "unavailable": "无法打开报告页面。"
   },
   "roles": {
     "bassline": "低音线",

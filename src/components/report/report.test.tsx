@@ -7,24 +7,59 @@
  * its state — they say *"the panel went blank"*. Everything here is about the
  * application surviving, and about the report never leaving the machine on its
  * own.
+ *
+ * ⛔⛔ **"REPORT THIS"** (owner, 2026-10-01). The pre-filled GitHub issue is
+ * gone; the dialog offers the signed report instead — only once Rust kept the
+ * throw as a fault it can sign, only after the agreement, and with only an id
+ * crossing the seam.
  */
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import '../../i18n';
 
+import { acceptEula } from '../../state/eula';
+import { resetPreferencesForTest } from '../../state/preferences';
+
 import { ErrorBoundary } from './ErrorBoundary';
 import { ReportDialog } from './ReportDialog';
 
-const { callBackend, hasBackend } = vi.hoisted(() => ({
-  callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
-    Promise.resolve(undefined as unknown),
-  ),
+/** What a fake Rust holds: the words each fault was shown as, and its id. */
+const rust = vi.hoisted(() => ({
+  faults: new Map<string, number>(),
+  opened: [] as { report: number; lang: string }[],
+  refusing: false,
+  written: 'Freally Wavelyne crash report\n\nboom' as string | undefined,
+}));
+
+type Args = Record<string, unknown> | undefined;
+type Answer = { value?: unknown; error?: string };
+
+const { callBackend, callBackendResult, hasBackend } = vi.hoisted(() => ({
+  callBackend: vi.fn((command: string, args?: Args): Promise<unknown> => {
+    if (command === 'crash_write_page') return Promise.resolve(rust.written);
+    if (command === 'report_find') {
+      return Promise.resolve(rust.faults.get(String(args?.message)) ?? null);
+    }
+    return Promise.resolve(undefined);
+  }),
+  callBackendResult: vi.fn((command: string, args?: Args): Promise<Answer> => {
+    if (command !== 'report_open') return Promise.resolve({});
+    if (rust.refusing) return Promise.resolve({ error: 'the report page could not be opened' });
+    rust.opened.push({ report: Number(args?.report), lang: String(args?.lang) });
+    return Promise.resolve({ value: null });
+  }),
   hasBackend: vi.fn(() => true),
 }));
 
-vi.mock('../../lib/backend', () => ({ callBackend, hasBackend }));
+vi.mock('../../lib/backend', () => ({ callBackend, callBackendResult, hasBackend }));
+
+/** The words `componentDidCatch` sends for {@link Explodes}. */
+const THROWN = 'Error: the mixer panel could not render';
 
 /** A component that throws on its first render. */
 function Explodes(): never {
@@ -41,8 +76,13 @@ function ExplodesWith({ detail }: { detail: string }): never {
 let consoleError: Mock<typeof console.error>;
 
 beforeEach(() => {
+  resetPreferencesForTest();
+  rust.faults.clear();
+  rust.opened.length = 0;
+  rust.refusing = false;
+  rust.written = 'Freally Wavelyne crash report\n\nboom';
   callBackend.mockClear();
-  callBackend.mockImplementation(() => Promise.resolve(undefined));
+  callBackendResult.mockClear();
   hasBackend.mockReturnValue(true);
   // ⚠ React logs every caught error. Silenced so a *passing* run is quiet and a
   // real, unexpected error still stands out.
@@ -52,6 +92,13 @@ beforeEach(() => {
 afterEach(() => {
   consoleError.mockRestore();
 });
+
+/** Every command the page sent, by name. */
+function commands(): string[] {
+  return [...callBackend.mock.calls, ...callBackendResult.mock.calls].map((call) =>
+    String(call[0]),
+  );
+}
 
 describe('the error boundary', () => {
   it('catches a render throw instead of taking the window down', () => {
@@ -75,17 +122,21 @@ describe('the error boundary', () => {
     expect(screen.getByTestId('report-explanation')).toHaveTextContent(/nothing has been lost/i);
   });
 
-  it('writes the report locally, and sends nothing', () => {
+  it('writes the report locally, and sends nothing', async () => {
+    acceptEula();
+    rust.faults.set(THROWN, 7);
     render(
       <ErrorBoundary>
         <Explodes />
       </ErrorBoundary>,
     );
-    const commands = callBackend.mock.calls.map((call) => String(call[0]));
-    expect(commands).toContain('crash_write_page');
+    await screen.findByTestId('crash-report');
+    expect(commands()).toContain('crash_write_page');
     // ⛔ Charter rule 3. Nothing is transmitted automatically — the only way a
-    // report leaves is a button the user presses.
-    expect(commands).not.toContain('open_external');
+    // report leaves is a button the user presses, and even then it is the
+    // browser, not Wavelyne.
+    expect(commands()).not.toContain('report_open');
+    expect(rust.opened).toEqual([]);
   });
 
   it('carries the component stack, which is the half that names the panel', () => {
@@ -138,6 +189,100 @@ describe('the error boundary', () => {
   });
 });
 
+describe('Report, in the dialog — owner, 2026-10-01', () => {
+  it('offers Report for the throw Rust kept, and opens it by id alone', async () => {
+    acceptEula();
+    rust.faults.set(THROWN, 7);
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    fireEvent.click(await screen.findByTestId('crash-report'));
+    // ⚠ In the producer's language — the one the page is drawn in.
+    await waitFor(() => {
+      expect(rust.opened).toEqual([{ report: 7, lang: document.documentElement.lang }]);
+    });
+    // ⛔ Only the id and the language cross: the page cannot say where it failed.
+    const sent = callBackendResult.mock.calls.find((call) => call[0] === 'report_open');
+    expect(Object.keys(sent?.[1] ?? {}).sort()).toEqual(['lang', 'report']);
+  });
+
+  it('asks Rust by the very words it sent with the report', async () => {
+    acceptEula();
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    await waitFor(() => {
+      expect(commands()).toContain('report_find');
+    });
+    const sent = callBackend.mock.calls.find((call) => call[0] === 'crash_write_page');
+    const asked = callBackend.mock.calls.find((call) => call[0] === 'report_find');
+    expect((asked?.[1] as { message?: string }).message).toBe(
+      (sent?.[1] as { message?: string }).message,
+    );
+  });
+
+  it('offers nothing in a build that cannot report — the dialog is as it was', async () => {
+    acceptEula();
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    await waitFor(() => {
+      expect(commands()).toContain('report_find');
+    });
+    expect(screen.queryByTestId('crash-report')).not.toBeInTheDocument();
+    expect(screen.getByTestId('report-copy')).toBeInTheDocument();
+  });
+
+  it('⛔ offers nothing, and asks nothing, before the agreement is accepted', async () => {
+    rust.faults.set(THROWN, 7);
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('report-copy')).toBeInTheDocument();
+    });
+    expect(commands()).not.toContain('report_find');
+    expect(screen.queryByTestId('crash-report')).not.toBeInTheDocument();
+  });
+
+  it('says so, and keeps the button, when the report page could not be opened', async () => {
+    acceptEula();
+    rust.faults.set(THROWN, 7);
+    rust.refusing = true;
+    render(
+      <ErrorBoundary>
+        <Explodes />
+      </ErrorBoundary>,
+    );
+    fireEvent.click(await screen.findByTestId('crash-report'));
+    expect(await screen.findByTestId('report-unavailable')).toHaveTextContent(
+      'The report page could not be opened.',
+    );
+    expect(screen.getByTestId('crash-report')).toBeInTheDocument();
+  });
+
+  it('⛔ has no GitHub issue left in it, and no URL of its own', () => {
+    // ▶ The pre-filled issue pointed at an organisation that no longer exists
+    // and pasted the report into a public tracker. The dialog builds no
+    // address at all now: Rust opens the one page `freally_report` signs.
+    for (const file of ['ReportDialog.tsx', 'ErrorBoundary.tsx', 'ReportButton.tsx']) {
+      const source = readFileSync(join(__dirname, file), 'utf8');
+      expect(source, file).not.toMatch(/issues\/new|open_external|ISSUES_URL|URL_BUDGET/);
+      expect(source, file).not.toMatch(/https?:\/\//);
+    }
+    render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
+    expect(screen.queryByTestId('report-issue')).not.toBeInTheDocument();
+  });
+});
+
 describe('the report dialog', () => {
   it('shows the whole report before anything happens to it', () => {
     // ⛔ Not a summary, not "details ▸". A user who cannot read what they are
@@ -154,76 +299,27 @@ describe('the report dialog', () => {
     expect(screen.getByTestId('report-privacy')).toHaveTextContent(/only if you choose to send/i);
   });
 
-  it('hands a GitHub URL to the operating system rather than fetching it', () => {
-    // ⛔ § F-28: "Wavelyne itself never makes the request." That is what keeps the
-    // no-HTTP-client-outside-`wavelyne-link` gate honest.
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
-    fireEvent.click(screen.getByTestId('report-issue'));
-
-    expect(fetchSpy, 'the report dialog made a network request').not.toHaveBeenCalled();
-    const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
-    expect(opened, 'nothing was handed to the browser').toBeDefined();
-    const url = String((opened?.[1] as { url?: string } | undefined)?.url ?? '');
-    expect(url.startsWith('https://github.com/')).toBe(true);
-    // ⚠ The body carries the report; the title is deliberately fixed wording,
-    // because an error message is the likeliest place for a path to hide and an
-    // issue title is the part of a public report nobody can edit away later.
-    expect(decodeURIComponent(url)).toContain('boom');
-    fetchSpy.mockRestore();
-  });
-
   it('offers a way out that is not sending it', () => {
     const onDismiss = vi.fn();
     render(<ReportDialog report="boom" onDismiss={onDismiss} />);
     fireEvent.click(screen.getByTestId('report-dismiss'));
     expect(onDismiss).toHaveBeenCalled();
   });
+
+  it('draws Report only for an id', () => {
+    const { rerender } = render(<ReportDialog report="boom" onDismiss={() => undefined} />);
+    expect(screen.queryByTestId('crash-report')).not.toBeInTheDocument();
+    rerender(<ReportDialog report="boom" reportId={3} onDismiss={() => undefined} />);
+    expect(screen.getByTestId('crash-report')).toHaveTextContent('Report');
+  });
 });
 
-describe('what the report dialog is allowed to show and send', () => {
+describe('what the report dialog is allowed to show', () => {
   const PRIVATE = String.raw`at load (C:\Users\Ægir Þórsson\Music\my track (final).wavelyne:12)`;
-
-  /** Makes the backend answer `crash_write_page` with a redacted report. */
-  function withRedaction(): void {
-    callBackend.mockImplementation((command: string) =>
-      Promise.resolve(
-        command === 'crash_write_page'
-          ? 'Freally Wavelyne crash report\n\nboom\n\nat load <path>'
-          : undefined,
-      ),
-    );
-  }
-
-  it('⛔ never puts an absolute path into the GitHub URL', async () => {
-    // ⛔ THE test. The Rust side redacts on the way to *disk*; the dialog used
-    // to re-join the raw props itself, so the copy that actually left the
-    // machine — clipboard, download, and a public GitHub issue — was the one
-    // nothing had redacted, under a banner promising it contained no file
-    // paths. Two reports, one of them true.
-    withRedaction();
-    render(
-      <ErrorBoundary>
-        <ExplodesWith detail={PRIVATE} />
-      </ErrorBoundary>,
-    );
-    await waitFor(() => {
-      expect(screen.getByTestId('report-issue')).toBeEnabled();
-    });
-    fireEvent.click(screen.getByTestId('report-issue'));
-
-    const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
-    const url = decodeURIComponent(
-      String((opened?.[1] as { url?: string } | undefined)?.url ?? ''),
-    );
-    expect(url, 'a user name reached a public issue').not.toContain('Ægir');
-    expect(url, 'a project name reached a public issue').not.toContain('my track');
-    expect(url).not.toMatch(/[A-Za-z]:\\/);
-  });
 
   it('⛔ shows the user the same bytes that are on disk', async () => {
     // "Shown to you in full" has to mean the report, not a second draft of it.
-    withRedaction();
+    rust.written = 'Freally Wavelyne crash report\n\nboom\n\nat load <path>';
     render(
       <ErrorBoundary>
         <ExplodesWith detail={PRIVATE} />
@@ -235,18 +331,18 @@ describe('what the report dialog is allowed to show and send', () => {
     expect(screen.getByTestId('report-text')).not.toHaveTextContent('Ægir');
   });
 
-  it('offers nothing to send while there is no redacted report to send', () => {
+  it('offers nothing to copy while there is no redacted report to copy', () => {
     // ⚠ A real state: no backend means no redactor, and an unredacted report is
     // not something to put a *Copy* button under.
     hasBackend.mockReturnValue(false);
-    callBackend.mockImplementation(() => Promise.resolve(undefined));
+    rust.written = undefined;
     render(
       <ErrorBoundary>
         <ExplodesWith detail={PRIVATE} />
       </ErrorBoundary>,
     );
-    expect(screen.queryByTestId('report-issue')).not.toBeInTheDocument();
     expect(screen.queryByTestId('report-copy')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('crash-report')).not.toBeInTheDocument();
     // ⛔ But it still says what happened, and still lets the user carry on.
     expect(screen.getByTestId('report-dismiss')).toBeInTheDocument();
   });

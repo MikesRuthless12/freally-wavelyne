@@ -1283,6 +1283,7 @@
     "prompterHint": "Les paroles à taille de lecture, calées sur la tête de lecture — pour l'écran du chanteur."
   },
   "report": {
+    "button": "Signaler",
     "copied": "Copié.",
     "copy": "Copier dans le presse-papiers",
     "dismiss": "Reprendre le travail",
@@ -1292,11 +1293,11 @@
     "lastPanic": "Freally Wavelyne s’est fermé de façon inattendue la dernière fois.",
     "none": "Aucun rapport sur cette machine.",
     "openFolder": "Ouvrir le dossier des rapports",
-    "openIssue": "Ouvrir un rapport pré-rempli dans votre navigateur",
     "preparing": "Préparation du rapport…",
     "privacy": "Le rapport ci-dessous reste sur cette machine. Il ne contient aucun chemin de fichier, aucun nom de projet et rien sur qui que ce soit d’autre. Il ne quitte votre ordinateur que si vous choisissez de l’envoyer.",
     "save": "Enregistrer une copie",
-    "title": "Un problème est survenu dans l’interface"
+    "title": "Un problème est survenu dans l’interface",
+    "unavailable": "La page de signalement n’a pas pu être ouverte."
   },
   "roles": {
     "bassline": "Ligne de basse",

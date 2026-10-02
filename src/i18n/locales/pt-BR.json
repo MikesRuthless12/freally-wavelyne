@@ -1283,6 +1283,7 @@
     "prompterHint": "A letra em tamanho de leitura, presa ao cursor de reprodução — para a tela do cantor."
   },
   "report": {
+    "button": "Relatar",
     "copied": "Copiado.",
     "copy": "Copiar para a área de transferência",
     "dismiss": "Voltar ao trabalho",
@@ -1292,11 +1293,11 @@
     "lastPanic": "Da última vez o Freally Wavelyne fechou inesperadamente.",
     "none": "Nenhum relatório nesta máquina.",
     "openFolder": "Abrir a pasta de relatórios",
-    "openIssue": "Abrir um relato preenchido no seu navegador",
     "preparing": "Preparando o relatório…",
     "privacy": "O relatório abaixo está apenas nesta máquina. Não contém caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas. Só sai do seu computador se você escolher enviá-lo.",
     "save": "Salvar uma cópia",
-    "title": "Algo deu errado na interface"
+    "title": "Algo deu errado na interface",
+    "unavailable": "Não foi possível abrir a página de relato."
   },
   "roles": {
     "bassline": "Linha de baixo",

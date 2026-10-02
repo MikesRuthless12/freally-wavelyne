@@ -1283,6 +1283,7 @@
     "prompterHint": "Il testo a dimensione di lettura, agganciato alla testina — per lo schermo del cantante."
   },
   "report": {
+    "button": "Segnala",
     "copied": "Copiato.",
     "copy": "Copia negli appunti",
     "dismiss": "Torna al lavoro",
@@ -1292,11 +1293,11 @@
     "lastPanic": "L’ultima volta Freally Wavelyne si è chiuso inaspettatamente.",
     "none": "Nessun rapporto su questo computer.",
     "openFolder": "Apri la cartella dei rapporti",
-    "openIssue": "Apri una segnalazione precompilata nel browser",
     "preparing": "Preparazione del rapporto…",
     "privacy": "Il rapporto qui sotto resta su questo computer. Non contiene percorsi di file, né nomi di progetti, né nulla su altre persone. Lascia il tuo computer solo se scegli di inviarlo.",
     "save": "Salva una copia",
-    "title": "Qualcosa è andato storto nell’interfaccia"
+    "title": "Qualcosa è andato storto nell’interfaccia",
+    "unavailable": "Impossibile aprire la pagina di segnalazione."
   },
   "roles": {
     "bassline": "Linea di basso",

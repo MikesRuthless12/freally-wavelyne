@@ -38,6 +38,7 @@ import {
 import { openSessionCard } from '../../state/sessionCard';
 import { openTimelapse } from '../../state/timelapse';
 import { useModalKeys } from '../motion/useModal';
+import { ReportButton } from '../report/ReportButton';
 import { Menu, MenuItem } from './Menu';
 
 import { RecentProjectsList } from './RecentProjects';
@@ -120,7 +121,11 @@ function Problem() {
 
   return (
     <div className="wavelyne-problem" role="alert" data-testid="project-problem">
-      <p className="wavelyne-problem-message">{problem.message}</p>
+      <p className="wavelyne-problem-message">
+        {problem.message}
+        {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+        <ReportButton message={problem.message} />
+      </p>
       <div className="wavelyne-problem-actions">
         {problem.path !== undefined && (
           <button

@@ -96,6 +96,18 @@ and names nobody; without it a report is a list of hexadecimal addresses.
 crash uploader. A report is written locally, shown to the user in full, and
 leaves their machine only if they choose to send it.
 
-⚠ *Open a pre-filled issue in your browser* hands the text to **their browser**
-through a URL. ⛔ Wavelyne itself never makes the request — which is what keeps the
-"nothing phones home" claim true and testable rather than merely stated.
+⚠ **Report** (owner, 2026-10-01; release builds only) asks the operating
+system to open the product's report page on freallyproducts.com in **their
+browser**. The address carries a signed summary — where Wavelyne failed
+(`file:line:col`), what kind of failure, its message with no local path in it,
+the version, the build and the system — and the page shows exactly that,
+read-only, before they choose to press Send. ⛔ Wavelyne itself never makes the
+request — which is what keeps the "nothing phones home" claim true and testable
+rather than merely stated.
+
+⚠ **Where Report appears:** beside an error that is Wavelyne's own failure (a
+file it could not write or read, a render it could not finish, a session left
+wedged by an earlier failure, a room helper that would not start), in the
+dialog when a panel stops drawing, and in Settings → General after a crash —
+never beside a refusal of something the user asked, never before the licence
+agreement is accepted, and never in a development build.

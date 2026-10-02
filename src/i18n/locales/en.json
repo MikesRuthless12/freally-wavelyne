@@ -1270,6 +1270,7 @@
     "prompterHint": "The words at reading size, locked to the playhead — for the singer's own screen."
   },
   "report": {
+    "button": "Report",
     "copied": "Copied.",
     "copy": "Copy to clipboard",
     "dismiss": "Back to work",
@@ -1279,11 +1280,11 @@
     "lastPanic": "Freally Wavelyne closed unexpectedly last time.",
     "none": "No reports on this machine.",
     "openFolder": "Open the reports folder",
-    "openIssue": "Open a pre-filled issue in your browser",
     "preparing": "Preparing the report…",
     "privacy": "The report below is on this machine only. It contains no file paths, no project names and nothing about anyone else. It leaves your computer only if you choose to send it.",
     "save": "Save a copy",
-    "title": "Something went wrong in the interface"
+    "title": "Something went wrong in the interface",
+    "unavailable": "The report page could not be opened."
   },
   "roles": {
     "bassline": "Bassline",

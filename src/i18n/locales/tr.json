@@ -1270,6 +1270,7 @@
     "prompterHint": "Sözler okuma boyutunda, oynatma kafasına kilitli — şarkıcının ekranı için."
   },
   "report": {
+    "button": "Bildir",
     "copied": "Kopyalandı.",
     "copy": "Panoya kopyala",
     "dismiss": "İşe dön",
@@ -1279,11 +1280,11 @@
     "lastPanic": "Geçen sefer Freally Wavelyne beklenmedik şekilde kapandı.",
     "none": "Bu bilgisayarda rapor yok.",
     "openFolder": "Rapor klasörünü aç",
-    "openIssue": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
     "preparing": "Rapor hazırlanıyor…",
     "privacy": "Aşağıdaki rapor yalnızca bu bilgisayarda. İçinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yok. Bilgisayarınızdan yalnızca göndermeyi seçerseniz çıkar.",
     "save": "Bir kopya kaydet",
-    "title": "Arayüzde bir şeyler ters gitti"
+    "title": "Arayüzde bir şeyler ters gitti",
+    "unavailable": "Bildirim sayfası açılamadı."
   },
   "roles": {
     "bassline": "Bas hattı",

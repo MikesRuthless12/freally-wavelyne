@@ -71,12 +71,24 @@
  * flipped `createUpdaterArtifacts` in `tauri.conf.json` and flipped it back
  * would leave it `true` on any failure, and the next contributor's build would
  * fail for a reason they could not possibly work out.
+ *
+ * ## ⛔⛔ THE REPORT KEY GOES IN TOO — owner, 2026-10-01
+ *
+ * ▶ The release signs its bug reports (`src-tauri/src/report.rs`):
+ * `keys.wavelyne.k1` from `~/.freally-bugs/keys.json` goes into the `tauri
+ * build`'s environment as `FREALLY_REPORT_KEY`, the way the signing key does —
+ * read into a variable, put in the child's environment, **never printed**. See
+ * `scripts/lib/reportkey.mjs`. ⚠ Without the file the release is built without
+ * one — it offers no Report button and keeps no crash to report — and this says
+ * so, loudly, rather than refusing: a release without reports is still a
+ * release.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ROOT } from './lib/files.mjs';
+import { buildEnv, reportKey } from './lib/reportkey.mjs';
 import { launch } from './lib/spawn.mjs';
 import { bundlesFor, readVersions } from './lib/version.mjs';
 
@@ -217,14 +229,31 @@ try {
 }
 console.log(`▶ ${version} on ${process.platform}: bundling ${bundles.join(', ')}`);
 
-const env = {
-  ...process.env,
-  TAURI_SIGNING_PRIVATE_KEY: key,
-  // ⚠ **Empty, not unset.** The key has no passphrase; Tauri prompts
-  // interactively when the variable is absent, which hangs a scripted build for
-  // ever with no output saying why.
-  TAURI_SIGNING_PRIVATE_KEY_PASSWORD: '',
-};
+// ⛔⛔ **The report key — named, never shown.** See the header.
+const report = reportKey();
+if (report.key !== null) {
+  console.log('✅ The report key (keys.wavelyne.k1) goes into this release build.');
+} else {
+  console.warn(
+    `\n⚠⚠⚠ NO REPORT KEY — ${String(report.why)}.\n` +
+      '⚠⚠⚠ This release is built WITHOUT one: it offers no Report button and keeps no\n' +
+      '    crash to report. Freally Bugs makes the file; see scripts/lib/reportkey.mjs.\n',
+  );
+}
+
+// ⛔ `buildEnv`: the report key from the file, or none — a stray
+// `FREALLY_REPORT_KEY` in this shell never decides what the release carries.
+const env = buildEnv(
+  {
+    ...process.env,
+    TAURI_SIGNING_PRIVATE_KEY: key,
+    // ⚠ **Empty, not unset.** The key has no passphrase; Tauri prompts
+    // interactively when the variable is absent, which hangs a scripted build
+    // for ever with no output saying why.
+    TAURI_SIGNING_PRIVATE_KEY_PASSWORD: '',
+  },
+  report.key,
+);
 
 // ⛔ The sidecars first — `externalBin` makes Tauri's build script refuse to
 // build `src-tauri` at all without them, and the failure names a resource path

@@ -21,6 +21,9 @@ members = [
   "crates/wavelyne-midiex",
   "crates/wavelyne-link",
   "crates/wavelyne-ledger",
+  # ⛔ Imported, not written — Freally MIDI Master's `report/` at `shared-v7`,
+  # byte for byte. See `[workspace.dependencies]` below.
+  "crates/freally-report",
 ]
 
 [workspace.package]
@@ -80,6 +83,22 @@ wavelyne-link = { path = "crates/wavelyne-link" }
 wavelyne-ledger = { path = "crates/wavelyne-ledger" }
 wavelyne-synth = { path = "synth" }
 wavelyne-factory = { path = "factory" }
+
+# ⛔⛔ **THE SIGNED BUG REPORT EVERY FREALLY APP SHARES** (owner, 2026-10-01).
+#
+# ▶ Freally MIDI Master's `report/` at the tag `shared-v7`, imported **byte for
+# byte** the way `synth/` was: this workspace takes no git dependencies.
+# `crates/freally-report/tests/the_report_is_not_forked.rs` pins every file to
+# the tag, so a fix goes upstream and comes back as a new tag, never as an edit
+# here. ⚠ It needs nothing new: `sha2`, `serde` and `serde_json` are already in
+# the graph above, so `deny.toml`, `THIRD-PARTY-NOTICES.md` and the credits are
+# untouched.
+#
+# ⛔ **It sends nothing.** It builds the report page's address, signed, and asks
+# the operating system to open it in the person's browser — only an address on
+# freallyproducts.com, which it checks — where the person reads the facts and
+# decides. `src-tauri/src/report.rs` decides when Wavelyne offers one.
+freally-report = { path = "crates/freally-report" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,

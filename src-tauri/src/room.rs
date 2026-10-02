@@ -141,10 +141,20 @@ impl Room {
                 // whose far end has gone.
                 self.forget();
                 self.ask_once(kind, expect, payload).map_err(|second| {
-                    format!(
+                    // ⛔ "Report this" (owner, 2026-10-01): broken, restarted
+                    // and broken again is Wavelyne's own failure — a sidecar
+                    // that will not start or keeps dying. ⚠ A restarted
+                    // sidecar that answers *no* is a refusal, as ever.
+                    let broken = matches!(second, Asked::Broken(_));
+                    let words = format!(
                         "{} (and again after restarting it: {first})",
                         second.message()
-                    )
+                    );
+                    if broken {
+                        crate::report::fault(crate::report::faults::SIDECAR_FAILED, words)
+                    } else {
+                        words
+                    }
                 })
             }
         }

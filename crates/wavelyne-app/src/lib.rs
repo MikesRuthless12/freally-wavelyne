@@ -34,6 +34,9 @@ pub mod crash;
 pub mod drop;
 pub mod editor;
 pub mod exporting;
+/// ⛔ The application's identifier, `com.freallyproducts.wavelyne` (owner,
+/// 2026-10-02), and the one-time move of the folders named after the old one.
+pub mod identity;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.

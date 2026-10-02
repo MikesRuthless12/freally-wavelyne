@@ -1296,6 +1296,7 @@
     "prompterHint": "Tekst w rozmiarze do czytania, zsynchronizowany z głowicą — na ekran wokalisty."
   },
   "report": {
+    "button": "Zgłoś",
     "copied": "Skopiowano.",
     "copy": "Kopiuj do schowka",
     "dismiss": "Wróć do pracy",
@@ -1305,11 +1306,11 @@
     "lastPanic": "Ostatnim razem Freally Wavelyne zamknął się nieoczekiwanie.",
     "none": "Brak raportów na tym komputerze.",
     "openFolder": "Otwórz folder raportów",
-    "openIssue": "Otwórz wypełnione zgłoszenie w przeglądarce",
     "preparing": "Przygotowywanie raportu…",
     "privacy": "Poniższy raport jest tylko na tym komputerze. Nie zawiera ścieżek plików, nazw projektów ani niczego o innych osobach. Opuści komputer wyłącznie wtedy, gdy zdecydujesz się go wysłać.",
     "save": "Zapisz kopię",
-    "title": "Coś poszło nie tak w interfejsie"
+    "title": "Coś poszło nie tak w interfejsie",
+    "unavailable": "Nie udało się otworzyć strony zgłoszenia."
   },
   "roles": {
     "bassline": "Linia basu",

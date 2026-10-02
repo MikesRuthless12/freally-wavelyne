@@ -144,6 +144,16 @@ tauri-plugin-dialog = { version = "2", default-features = false, features = ["xd
 # without either.
 tauri-plugin-updater = "2"
 
+# ⛔⛔ **"REPORT THIS"** — owner, 2026-10-01. An error Wavelyne made, or a
+# crash, offered as a signed report on the docs site's report page; see
+# `src/report.rs` for when, and the workspace manifest for the import.
+#
+# ⚠ **Zero new nodes in the graph** beyond the imported crate itself: it needs
+# `sha2`, `serde` and `serde_json`, all already here. ⛔ It sends nothing — it
+# asks the operating system to open one https://freallyproducts.com address in
+# the person's browser, so `check-denylist`'s HTTP-client rule is untouched.
+freally-report.workspace = true
+
 # ⚠ **No longer test-only.** The plugin scan's folders and its cache are two
 # JSON documents beside the preferences — Phase 6 — and `Plugins::restored`
 # reads them at launch. The tests that read `tauri.conf.json` still use it too.

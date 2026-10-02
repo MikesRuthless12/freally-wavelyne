@@ -51,6 +51,7 @@ import { detachPanel } from '../../state/panels';
 import { toggleFloatingPrompter, usePrompter } from '../../state/prompter';
 import { useMixer } from '../../state/seam';
 import { Glyph } from '../glyphs/Glyph';
+import { ReportButton } from '../report/ReportButton';
 
 import { Beat } from './Beat';
 import { CountIn } from './CountIn';
@@ -384,6 +385,10 @@ export function TransportBar() {
       {error !== null && (
         <output className="wavelyne-transport-warning" role="alert" data-testid="transport-error">
           {error}
+          {/* ⛔ "Report this" — a recorder or takes folder Wavelyne could not
+              use is its own failure; "nothing is armed" is not, and gets
+              nothing. */}
+          <ReportButton message={error} />
         </output>
       )}
     </section>

@@ -1270,6 +1270,7 @@
     "prompterHint": "De tekst op leesgrootte, vast aan de afspeelkop — voor het scherm van de zanger."
   },
   "report": {
+    "button": "Melden",
     "copied": "Gekopieerd.",
     "copy": "Kopiëren naar klembord",
     "dismiss": "Terug aan het werk",
@@ -1279,11 +1280,11 @@
     "lastPanic": "Freally Wavelyne is de vorige keer onverwacht afgesloten.",
     "none": "Geen rapporten op deze computer.",
     "openFolder": "De rapportmap openen",
-    "openIssue": "Een vooringevuld rapport in uw browser openen",
     "preparing": "Rapport wordt voorbereid…",
     "privacy": "Het rapport hieronder staat alleen op deze computer. Het bevat geen bestandspaden, geen projectnamen en niets over anderen. Het verlaat uw computer alleen als u ervoor kiest het te versturen.",
     "save": "Een kopie opslaan",
-    "title": "Er ging iets mis in de interface"
+    "title": "Er ging iets mis in de interface",
+    "unavailable": "De meldpagina kon niet worden geopend."
   },
   "roles": {
     "bassline": "Baslijn",

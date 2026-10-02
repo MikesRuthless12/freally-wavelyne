@@ -38,6 +38,7 @@ import { usePreferences } from '../../state/preferences';
 import { checkForUpdates, loadUpdateEndpoint, useUpdates } from '../../state/updates';
 import { readableDate } from '../updates/format';
 import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from '../updates/UpdateOffer';
+import { ReportButton } from '../report/ReportButton';
 
 export function UpdatesSection() {
   const { t } = useTranslation();
@@ -159,6 +160,9 @@ export function UpdatesSection() {
           {installFailed
             ? t('updates.installFailed', { reason: phase.reason })
             : t('updates.failed', { reason: phase.reason })}
+          {/* ⛔ "Report this" — asked about Rust's own words, the reason; a
+              network that is down is not Wavelyne's failure and gets nothing. */}
+          <ReportButton message={phase.reason} />
         </p>
       )}
 

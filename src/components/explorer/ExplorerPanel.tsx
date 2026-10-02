@@ -23,6 +23,7 @@ import type { BlockedPlugin } from '../../bindings/BlockedPlugin';
 
 import { refreshPlugins, startScan, unblock, usePlugins } from '../../state/plugins';
 import { setPreviewFilter, usePreview } from '../../state/preview';
+import { ReportButton } from '../report/ReportButton';
 
 import { Browser } from './Browser';
 import { PreviewPlayer } from './PreviewPlayer';
@@ -144,6 +145,8 @@ export function ExplorerPanel() {
       {problem !== undefined ? (
         <p className="wavelyne-plugins-problem" role="alert" data-testid="plugins-problem">
           {problem}
+          {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+          <ReportButton message={problem} />
         </p>
       ) : null}
 

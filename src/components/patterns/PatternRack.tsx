@@ -39,6 +39,7 @@ import { playheadNow } from '../../state/meters';
 import { setCentreView } from '../../state/layout';
 import { useProject } from '../../state/project';
 import { openEditorFor } from '../editors/routing';
+import { ReportButton } from '../report/ReportButton';
 import {
   addPattern,
   editPatternRack,
@@ -509,6 +510,8 @@ export function PatternRack() {
       {problem !== undefined && (
         <p className="wavelyne-settings-problem" role="alert" data-testid="pattern-rack-problem">
           {problem}
+          {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+          <ReportButton message={problem} />
         </p>
       )}
 

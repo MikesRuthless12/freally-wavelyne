@@ -41,6 +41,7 @@ import {
 } from '../../state/timelapse';
 import { Selector } from '../controls/Selector';
 import { useModalKeys } from '../motion/useModal';
+import { ReportButton } from '../report/ReportButton';
 
 /**
  * ⛔ **A record, not a template literal.** An eighth chapter cause must be a
@@ -255,6 +256,8 @@ export function Timelapse() {
           {problem !== undefined && (
             <p role="alert" className="wavelyne-card-warning" data-testid="timelapse-problem">
               {problem}
+              {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+              <ReportButton message={problem} />
             </p>
           )}
         </div>

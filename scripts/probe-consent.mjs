@@ -95,7 +95,7 @@ try {
     console.log('  ▶ If `consent after` reads `handlerNeverRan`, the WebView2 profile is');
     console.log('    answering from a saved decision and Wavelyne never sees the request.');
     console.log('    Check the profile beside the app:');
-    console.log('      %LOCALAPPDATA%\\com.freally.wavelyne\\EBWebView\\Default\\Preferences');
+    console.log('      %LOCALAPPDATA%\\com.freallyproducts.wavelyne\\EBWebView\\Default\\Preferences');
     console.log(
       '      profile.content_settings.exceptions.media_stream_mic  ("setting": 2 is BLOCK)',
     );

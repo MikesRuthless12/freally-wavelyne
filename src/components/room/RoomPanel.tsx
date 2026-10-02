@@ -44,6 +44,7 @@ import { useTranslation } from 'react-i18next';
 
 import { effectiveStun } from '../../lib/room/peer';
 import { useCopyText } from '../controls/useCopyText';
+import { ReportButton } from '../report/ReportButton';
 import { usePreferences } from '../../state/preferences';
 import {
   joinWithCode,
@@ -276,6 +277,8 @@ export function RoomPanel() {
           {refusal !== null ? (
             <p className="wavelyne-room-problem" data-testid="room-answer-problem" role="alert">
               {refusal}
+              {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+              <ReportButton message={refusal} />
             </p>
           ) : null}
         </>
@@ -308,6 +311,10 @@ export function RoomPanel() {
               somebody added a failure and forgot to translate it.
             */}
             {problem !== null ? t(`room.problem.${problem}`) : refusal}
+            {/* ⛔ "Report this" — only the sidecar's words can be Wavelyne's
+                own failure (a sidecar broken twice); a translated key is the
+                page's own sentence, and gets nothing. */}
+            <ReportButton message={problem !== null ? null : refusal} />
           </p>
           {/*
             ⛔⛔ **TRY AGAIN GOES BACK TO WHERE YOU WERE, NOT TO HOSTING.**

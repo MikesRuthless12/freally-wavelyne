@@ -1270,6 +1270,7 @@
     "prompterHint": "Der Text in Lesegröße, an den Abspielkopf gekoppelt — für den Bildschirm der Sängerin."
   },
   "report": {
+    "button": "Melden",
     "copied": "Kopiert.",
     "copy": "In die Zwischenablage kopieren",
     "dismiss": "Zurück zur Arbeit",
@@ -1279,11 +1280,11 @@
     "lastPanic": "Freally Wavelyne wurde beim letzten Mal unerwartet beendet.",
     "none": "Keine Berichte auf diesem Rechner.",
     "openFolder": "Berichtsordner öffnen",
-    "openIssue": "Vorausgefüllten Bericht im Browser öffnen",
     "preparing": "Bericht wird vorbereitet…",
     "privacy": "Der Bericht unten liegt nur auf diesem Rechner. Er enthält keine Dateipfade, keine Projektnamen und nichts über andere Personen. Er verlässt Ihren Computer nur, wenn Sie ihn senden.",
     "save": "Kopie speichern",
-    "title": "In der Oberfläche ist etwas schiefgegangen"
+    "title": "In der Oberfläche ist etwas schiefgegangen",
+    "unavailable": "Die Meldeseite konnte nicht geöffnet werden."
   },
   "roles": {
     "bassline": "Basslinie",

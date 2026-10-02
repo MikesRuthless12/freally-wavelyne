@@ -34,6 +34,7 @@ import {
   useSessionCard,
 } from '../../state/sessionCard';
 import { useModalKeys } from '../motion/useModal';
+import { ReportButton } from '../report/ReportButton';
 
 import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard, fitsOnCard } from './drawCard';
 
@@ -254,6 +255,8 @@ export function SessionCard() {
           {problem !== undefined && (
             <p role="alert" className="wavelyne-card-warning" data-testid="session-card-problem">
               {problem}
+              {/* ⛔ "Report this" — only beside Wavelyne's own failure. */}
+              <ReportButton message={problem} />
             </p>
           )}
         </div>

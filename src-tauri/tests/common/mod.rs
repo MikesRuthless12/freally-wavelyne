@@ -33,6 +33,8 @@
 // for. ⛔ `as _` rather than a real binding, so nothing can start depending on
 // the import and make this file load-bearing for a reason it was not written
 // for.
+// ⛔ "Report this" (owner, 2026-10-01) — the imported signed bug report.
+use freally_report as _;
 use wavelyne_app as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
