@@ -16,7 +16,7 @@
  * | **Every used key exists** | a `data-i18n` on the page with nothing behind it, and a key in `en.json` nothing uses |
  * | **Alt text** | an `<img>` with no `alt`, an `alt` that is the filename, or a `figure.shot` with an empty one |
  * | **Screenshot coverage** | an `<img src="img/…">` with no manifest entry, or a manifest entry no page references |
- * | **The tokens** | the site's colours drifting from `src/styles/tokens.css` |
+ * | **The tokens** | the site's colours drifting from the Freally family's palette |
  * | **The generated parts** | delegated to `build-docs-site.mjs --check` |
  * | **Nothing internal is published** | any file git would publish under `docs/` that is not part of the site |
  * | **No control characters** | a C0 control (bar TAB, LF, CR), DEL or U+FFFD in `CHANGELOG.md`, `README.md`, `SECURITY.md`, `docs/*.html`, `docs/*.js` or `docs/i18n/*.json` |
@@ -361,27 +361,38 @@ if (!existsSync(manifestPath)) {
   }
 }
 
-// ── 6. the tokens have not drifted from the application's ───────────────────
+// ── 6. the tokens are the family's ─────────────────────────────────────────
 
 /**
- * ⛔ The site copies the application's palette because GitHub Pages serves only
- * `docs/` — it cannot reference a file outside it. ⚠ A copy is only safe if
- * something compares it, and this is that something.
+ * ⛔ **Every Freally docs site has one palette: Freally Flipcopy's** (owner,
+ * 2026-10-01/02: *"i want all 4 pages to be like 'Flipcopy''s and not different
+ * from one another"*). The site used to copy this application's own tokens,
+ * whose ground is a blue-black; the family's is the flat `#090c09`. So the
+ * values are pinned here, and a site value that is not the family's fails.
  *
- * ⛔⛔ **DERIVED FROM THE SITE, NOT FROM A LIST.** This was a hand-maintained
- * array of ten token names, and the site copied **twenty-eight** values — the
- * fourteen dark, and the fourteen light twice (the site is dark only since
- * 2026-10-01, so it is fourteen now). So `--color-success`,
- * `--color-warning`, `--color-error`, `--color-info` and *the entire light
- * palette* were copied with nothing comparing them: eighteen of twenty-eight
- * values on the public site were unguarded, by the gate whose whole purpose was
- * to guard them.
- *
- * ⚠ **The dark values live under `--color-*` in the application and the light
- * ones under `--light-*`**, so each site token is looked up under both names. A
- * site value that matches neither is a colour the application does not have.
+ * ⛔⛔ **DERIVED FROM THE SITE, NOT FROM A LIST.** Every `--name: #hex;` in
+ * `docs/styles.css` is checked — a hand-kept list of names once left eighteen of
+ * twenty-eight values unguarded — and a token the family has no value for fails
+ * too, so a new colour cannot slip in unpinned.
  */
-const appTokens = readFileSync(join(ROOT, 'src', 'styles', 'tokens.css'), 'utf8');
+const FAMILY = new Map([
+  ['--color-bg', '#090c09'],
+  ['--color-surface', '#131813'],
+  ['--color-surface-2', '#1a211a'],
+  ['--color-border', '#27302a'],
+  ['--color-primary', '#79d920'],
+  ['--color-primary-hot', '#8cf523'],
+  ['--color-on-primary', '#090c09'],
+  ['--color-signal', '#22d3ee'],
+  ['--color-text', '#e8eaf0'],
+  ['--color-text-2', '#9aa3b2'],
+  ['--color-text-3', '#858fa0'],
+  ['--color-success', '#4ade80'],
+  ['--color-warning', '#fbbf24'],
+  ['--color-error', '#f87171'],
+  // Wavelyne's notices only; Flipcopy's site has none.
+  ['--color-info', '#60a5fa'],
+]);
 
 /** Every `--name: #hex;` in a stylesheet, as a map. ⚠ All of them, not the first. */
 function hexTokens(source) {
@@ -393,7 +404,6 @@ function hexTokens(source) {
   );
 }
 
-const appHexes = hexTokens(appTokens);
 const siteHexes = hexTokens(cssCode);
 
 // ⛔ Anti-vacuity. A stylesheet that stopped matching the pattern would make
@@ -403,15 +413,14 @@ if (siteHexes.size === 0) {
 }
 
 for (const [token, onSite] of siteHexes) {
-  const dark = appHexes.get(token);
-  const light = appHexes.get(token.replace(/^--color-/, '--light-'));
-  if (dark === onSite || light === onSite) continue;
-  if (dark === undefined && light === undefined) {
-    fail(`⛔ the site defines ${token}, which src/styles/tokens.css does not`);
+  const family = FAMILY.get(token);
+  if (family === onSite) continue;
+  if (family === undefined) {
+    fail(`⛔ the site defines ${token}, which the Freally family's palette does not`);
   } else {
     fail(
-      `⛔ ${token} is ${onSite} on the site and ${dark ?? light} in the application. The family ` +
-        'has to read as a family, and a shade nobody can name is exactly what everybody notices.',
+      `⛔ ${token} is ${onSite} on the site and ${family} in the family. Every Freally ` +
+        'site reads as one site, and a shade nobody can name is exactly what everybody notices.',
     );
   }
 }

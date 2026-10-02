@@ -6,16 +6,11 @@
  * `scripts/check-docs-site.mjs` fails the build on any absolute URL in a
  * `src`, `href` or `@import` that is not a link a reader clicks.
  *
- * ⛔ **The token values are the application's own**, copied from
- * `src/styles/tokens.css` rather than re-chosen. The family has to read as a
- * family, and a site whose purple is one shade off the product's purple is the
- * kind of thing everybody notices and nobody can name.
- *
- * ⚠ **Copied, not imported, and that is a real cost said out loud.** The site
- * is static HTML published from `main` by GitHub Pages; it cannot import a file
- * that only exists inside a Vite build. So `scripts/check-docs-site.mjs`
- * compares the values here against `src/styles/tokens.css` and fails when they
- * drift — which is the only thing that makes a copy safe.
+ * ⛔ **The token values are the family's own** — Freally Flipcopy's site
+ * palette, its ground the flat `#090c09` (owner, 2026-10-01/02: *"i want all 4
+ * pages to be like 'Flipcopy''s and not different from one another"*). Every
+ * Freally docs site carries these same values, and `scripts/check-docs-site.mjs`
+ * pins them, so the sites cannot drift apart one colour at a time.
  *
  * ⛔ § F-24: the OS's own fonts. No `@font-face`, no font file, no Google
  * Fonts. Every script the reader's system supports renders, and none of them
@@ -24,16 +19,19 @@
 
 :root {
   /* ── Dark, the only look: every Freally site is dark (owner, 2026-10-01) ── */
-  --color-bg: #0b0c10;
-  --color-surface: #14161c;
-  --color-surface-2: #1b1e26;
-  --color-border: #262b36;
-  --color-primary: #91f029;
-  --color-primary-hot: #adf531;
+  color-scheme: dark;
+
+  --color-bg: #090c09;
+  --color-surface: #131813;
+  --color-surface-2: #1a211a;
+  --color-border: #27302a;
+  --color-primary: #79d920;
+  --color-primary-hot: #8cf523;
+  --color-on-primary: #090c09;
   --color-signal: #22d3ee;
   --color-text: #e8eaf0;
   --color-text-2: #9aa3b2;
-  --color-text-3: #6e7787;
+  --color-text-3: #858fa0;
   --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-error: #f87171;
@@ -122,7 +120,7 @@ a:hover {
   top: 0;
   padding: var(--space-2) var(--space-4);
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-on-primary);
   z-index: 20;
 }
 
@@ -489,6 +487,20 @@ figure.shot figcaption {
 .search {
   position: relative;
   margin-block-end: var(--space-6);
+}
+
+/* The box reads like every Freally site's: the placeholder and nothing beside
+ * it. Its label stays, for a screen reader. */
+.search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .search input {
