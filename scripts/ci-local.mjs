@@ -244,11 +244,14 @@ const GATES = [
   {
     // ⛔⛔ **THE PUBLIC SITE — TASK-130 … TASK-132A.**
     //
-    // ▶ `docs/` is published from `main` by GitHub Pages, so it is the one
-    // thing here a stranger reads first and the only one where a mistake is
-    // public the moment it is pushed. ⚠ No CDN, no tracker, no font file; the
-    // ladder agreeing with CHANGELOG.md in both directions; eighteen locales at
-    // full key parity; every screenshot described and every description used.
+    // ▶ `docs/` is the published site, so it is the one thing here a stranger
+    // reads first and the only one where a mistake is public the moment it is
+    // published. It is built by the Freally site kit, and this gate runs
+    // `node docs/kit/build.mjs --check` first (the kit intact, every page and
+    // catalogue current, every language complete, no broken link), then the
+    // owner's rules: dark only, no downloads, eighteen languages, the "Done"
+    // pills, free today and may be sold; the ladder agreeing with CHANGELOG.md
+    // in both directions; every screenshot described and every description used.
     id: 'docs-site',
     title: 'The docs site',
     command: 'node',

@@ -3,7 +3,7 @@
  *
  * ▶ Review, 2026-09-24 (CRH8). A BEL (U+0007) reached the public changelog
  * once already: a shell heredoc turned a written `\a` into the byte itself, and
- * nothing between the edit and GitHub Pages looked at bytes. `markdown.mjs`
+ * nothing between the edit and GitHub Pages looked at bytes. The site kit's `markdown.mjs`
  * strips NUL — because NUL is its own sentinel — and nothing else.
  *
  * ⚠ **Char codes, not a regex.** A pattern holding control characters trips
@@ -43,7 +43,7 @@ const NAMES = {
  * ⛔ Every C0 control except TAB, LF and CR; DEL; and U+FFFD.
  *
  * ⚠ NUL is refused too, although `markdown.mjs` strips it: the renderer is one
- * consumer, and `i18n.js` and `search-index.js` are written by `JSON.stringify`,
+ * consumer, and the kit's `i18n/<code>.js` and `search-index.js` are written by `JSON.stringify`,
  * which would carry it through as text a translator never wrote.
  */
 function refused(code) {

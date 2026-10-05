@@ -35,7 +35,7 @@ const page = readFileSync(join(__dirname, '..', '..', 'docs', 'documentation.htm
 
 /** The `<tbody>` of the Shortcuts section, and nothing else on the page. */
 function shortcutTable(): string {
-  const section = page.slice(page.indexOf('<section id="shortcuts">'));
+  const section = page.slice(page.indexOf('id="shortcuts"'));
   const from = section.indexOf('<tbody>');
   const to = section.indexOf('</tbody>');
   expect(from, 'the Shortcuts section has no table').toBeGreaterThanOrEqual(0);
@@ -167,7 +167,7 @@ describe('the docs site and the product agree about the shortcuts', () => {
     // ⚠ The whole comparison above rests on the page saying `Ctrl` and meaning
     // `Mod`. If that sentence ever goes, every macOS reader is being told the
     // wrong key and this gate stops meaning anything.
-    const section = page.slice(page.indexOf('<section id="shortcuts">'));
+    const section = page.slice(page.indexOf('id="shortcuts"'));
     expect(section.slice(0, section.indexOf('<table'))).toContain('Cmd');
   });
 });

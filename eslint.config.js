@@ -23,6 +23,11 @@ export default tseslint.config(
       'playwright-report',
       'test-results',
       'src/assets/credits.generated.json',
+      // ⛔ The Freally site kit, copied byte-identical from `Freally Bugs/site-kit`
+      // and refused by its own manifest check if edited here: linted at home,
+      // never in a site. And the catalogues it writes from `docs/i18n/*.json`.
+      'docs/kit/**',
+      'docs/i18n/**',
     ],
   },
 
@@ -141,10 +146,9 @@ export default tseslint.config(
     // ⛔⛔ **A TEST UNDER `scripts/` RUNS IN JSDOM, NOT IN BARE NODE** — TASK-137.
     //
     // ▶ `vitest.config.ts` sets `environment: 'jsdom'` for the whole suite,
-    // `scripts/**` included. So `scripts/docs-site.test.mjs` — which evaluates
-    // `docs/site.js` into a live document, because that is the only way to drive
-    // a browser script with no exports — legitimately has both `document` and
-    // `process`.
+    // `scripts/**` included. So a test there — `scripts/docs-site.test.mjs`
+    // parses the built site's pages into a live document — legitimately has
+    // both `document` and `process`.
     //
     // ⚠ **Named rather than ignored**, for the same reason as the two blocks
     // around it: an `ignores` entry would take every other rule off a test file,
@@ -158,21 +162,16 @@ export default tseslint.config(
   {
     // ⛔⛔ **THE DOCS SITE RUNS IN A BROWSER, NOT IN NODE** — TASK-130.
     //
-    // ▶ `docs/*.js` is the published site's own script: `site.js` (the locale
-    // and theme switcher), `search.js`, and the two generated files. The
-    // `**/*.{js,mjs,cjs}` block above assumes Node, so every `document` and
-    // `window` in them read as undefined.
+    // ▶ `docs/*.js` is what the site kit writes beside the pages —
+    // `search-index.js`, a plain `window.` assignment. The `**/*.{js,mjs,cjs}`
+    // block above assumes Node, so `window` would read as undefined.
     //
     // ⚠ **Named rather than ignored.** An `ignores` entry would switch off every
-    // other rule too, on the one part of this repository that is served to
-    // strangers — and the browser globals are exactly what these files are
-    // allowed to use.
+    // other rule too, on a file that is served to strangers.
     files: ['docs/*.js'],
     languageOptions: {
       globals: globals.browser,
-      // ⚠ `site.js` and `search.js` are plain scripts in a `<script src>`, not
-      // modules. `sourceType: 'script'` is what makes `'use strict'` at the top
-      // of an IIFE legal rather than redundant.
+      // ⚠ A plain script in a `<script src>`, not a module.
       sourceType: 'script',
     },
   },

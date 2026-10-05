@@ -15,7 +15,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -103,7 +103,16 @@ describe('fonts', () => {
     // load it from.
     // ⚠ One walk, not two. This enumerated the whole repository twice to answer
     // two questions about the same list.
-    const tree = walk(ROOT);
+    //
+    // ⚠ **The application, not the website.** `docs/kit/` is the Freally site
+    // kit (owner, 2026-10-04: every Freally site in one design), copied
+    // byte-identical into every site and refused by its own manifest check if
+    // edited here. It serves its two fonts (Inter and JetBrains Mono, SIL OFL,
+    // licences beside them) from the site itself — never a font host, which is
+    // still checked below for everything else — and none of it is in the
+    // installer.
+    const KIT = join(ROOT, 'docs', 'kit') + sep;
+    const tree = walk(ROOT).filter((file) => !file.startsWith(KIT));
     const offenders: string[] = [];
     for (const file of tree) {
       if (!/\.(css|ts|tsx|html)$/.test(file)) continue;

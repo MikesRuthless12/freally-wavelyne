@@ -27,7 +27,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 import { ROOT, BUILD_DIRECTORIES, repoPath, walk, withoutIgnored } from './lib/files.mjs';
 
@@ -264,8 +264,16 @@ function fail(file, line, detail) {
 // it spells the misspellings out in order to forbid them, and a checker that
 // cannot tell a prohibition from an occurrence finds only its own source.
 const SELF = join(ROOT, 'scripts', 'check-product-names.mjs');
+// ⚠ And `docs/kit/` is the Freally site kit, copied byte-identical from
+// `Freally Bugs/site-kit/kit` into every Freally site and refused by its own
+// manifest check if edited here. Its lowercase `freally` is identifiers — a
+// storage key (`freally.site.locale`), the family's URLs and icon files — and a
+// finding in it could not be fixed in this repository anyway: it is checked at
+// the kit's home. The pages it builds (`docs/*.html`, `docs/i18n/*`) are still
+// checked here.
+const KIT = `${join(ROOT, 'docs', 'kit')}${sep}`;
 const files = withoutIgnored(walk(ROOT, { skip: SKIP, match: EXTENSIONS })).filter(
-  (f) => f !== SELF,
+  (f) => f !== SELF && !f.startsWith(KIT),
 );
 
 for (const file of files) {

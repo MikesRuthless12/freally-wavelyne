@@ -2994,7 +2994,7 @@ that was not a limitation in a comment:
 ### Legal — the VST 3 licence, read rather than assumed (Phase 6)
 
 - ⛔ **Steinberg's VST 3 SDK is MIT**, from 3.8 onwards, and
-  [`docs/legal/vst3-sdk.md`](docs/legal/vst3-sdk.md) records the licence text
+  [`docs/legal/vst3-sdk.md`](https://freallyproducts.com/freally-wavelyne/legal/vst3-sdk.md) records the licence text
   from inside the pinned revision — not from a news article. Free of charge,
   usable in a proprietary product, no registration, and the only condition is
   the notice.
