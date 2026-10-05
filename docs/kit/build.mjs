@@ -290,6 +290,8 @@ function head(page) {
     "    <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'\" />",
     `    <title>${escapeHtml(pageTitle(page))}</title>`,
     `    <meta name="description" content="${escapeHtml(description)}" />`,
+    // a page the site asks search engines to leave out (MIDI Master's roster)
+    (site.noindex ?? []).includes(page) ? '    <meta name="robots" content="noindex" />' : '',
     `    <meta property="og:title" content="${escapeHtml(pageTitle(page))}" />`,
     `    <meta property="og:description" content="${escapeHtml(description)}" />`,
     '    <meta property="og:type" content="website" />',
@@ -300,7 +302,9 @@ function head(page) {
     '    <link rel="stylesheet" href="kit/kit.css" />',
     '    <script src="kit/kit.js"></script>',
     '  </head>',
-  ].join('\n');
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
 }
 
 function navItems() {
@@ -840,12 +844,21 @@ function changelog() {
     return seen === 0 ? base : `${base}-${seen + 1}`;
   };
   const rail = [];
-  const cards = releases.map((release, index) => {
+  // ⚠ An empty release (an `## [Unreleased]` with nothing under it yet) is no
+  // card at all — an empty box wearing the "latest" glow says nothing.
+  const kept = releases.filter((release) => release.blocks.some((b) => b.type !== 'hr'));
+  const cards = kept.map((release, index) => {
     const key = changelogKey(release.heading);
     headingKeys.add(key);
     const id = unique(slug(release.heading) || `release-${index + 1}`);
     const version = /^\[([^\]]+)\]/.exec(release.heading)?.[1] ?? release.heading.split(/\s[—–-]\s/)[0];
-    rail.push(`<li><a href="#${escapeHtml(id)}">${escapeHtml(/^\d/.test(version) ? `v${version}` : version)}</a></li>`);
+    // ⚠ "Unreleased" is a word, and words are translated; a version is not
+    const unreleased = /^unreleased$/i.test(version.trim());
+    rail.push(
+      unreleased
+        ? `<li><a href="#${escapeHtml(id)}" ${T('kit.changelog.unreleased')}>${escapeHtml(kitText('kit.changelog.unreleased'))}</a></li>`
+        : `<li><a href="#${escapeHtml(id)}">${escapeHtml(/^\d/.test(version) ? `v${version}` : version)}</a></li>`,
+    );
     const body = [];
     for (const block of release.blocks) {
       if (block.type === 'h') {

@@ -58,5 +58,6 @@
   "kit.label.about": "O nas",
   "kit.label.formats": "Formaty",
   "kit.label.shortcuts": "Skróty",
-  "kit.status.version": "Wersja {version}"
+  "kit.status.version": "Wersja {version}",
+  "kit.changelog.unreleased": "Niewydane"
 }

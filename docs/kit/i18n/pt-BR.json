@@ -58,5 +58,6 @@
   "kit.label.about": "Sobre",
   "kit.label.formats": "Formatos",
   "kit.label.shortcuts": "Atalhos",
-  "kit.status.version": "Versão {version}"
+  "kit.status.version": "Versão {version}",
+  "kit.changelog.unreleased": "Não lançado"
 }

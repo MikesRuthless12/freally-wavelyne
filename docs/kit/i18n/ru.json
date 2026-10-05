@@ -58,5 +58,6 @@
   "kit.label.about": "О нас",
   "kit.label.formats": "Форматы",
   "kit.label.shortcuts": "Сочетания клавиш",
-  "kit.status.version": "Версия {version}"
+  "kit.status.version": "Версия {version}",
+  "kit.changelog.unreleased": "Не выпущено"
 }

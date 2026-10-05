@@ -58,5 +58,6 @@
   "kit.label.about": "Over",
   "kit.label.formats": "Formaten",
   "kit.label.shortcuts": "Sneltoetsen",
-  "kit.status.version": "Versie {version}"
+  "kit.status.version": "Versie {version}",
+  "kit.changelog.unreleased": "Niet uitgebracht"
 }

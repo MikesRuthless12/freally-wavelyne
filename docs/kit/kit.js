@@ -463,22 +463,20 @@
     for (var i = 0; i < items.length; i += 1) turnOne(items[i]);
   }
 
+  /**
+   * Out and in again, by opacity: the phrase is inline (it wraps with the
+   * headline), and an inline box does not take a transform.
+   */
   function turnOne(el) {
     var words = cycleWords(el);
     if (words.length < 2) return;
-    el.style.transition = 'opacity 300ms ease, transform 300ms ease';
+    el.style.transition = 'opacity 300ms ease';
     el.style.opacity = '0';
-    el.style.transform = 'translateY(-8px)';
     window.setTimeout(function () {
       el.textContent = words[cycleIndex % words.length];
-      el.style.transition = 'none';
-      el.style.transform = 'translateY(10px)';
       window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () {
-          el.style.transition = 'opacity 350ms ease, transform 350ms ease';
-          el.style.opacity = '1';
-          el.style.transform = 'none';
-        });
+        el.style.transition = 'opacity 380ms ease';
+        el.style.opacity = '1';
       });
     }, 320);
   }

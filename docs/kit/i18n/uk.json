@@ -58,5 +58,6 @@
   "kit.label.about": "Про нас",
   "kit.label.formats": "Формати",
   "kit.label.shortcuts": "Комбінації клавіш",
-  "kit.status.version": "Версія {version}"
+  "kit.status.version": "Версія {version}",
+  "kit.changelog.unreleased": "Не випущено"
 }

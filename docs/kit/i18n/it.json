@@ -58,5 +58,6 @@
   "kit.label.about": "Chi siamo",
   "kit.label.formats": "Formati",
   "kit.label.shortcuts": "Scorciatoie",
-  "kit.status.version": "Versione {version}"
+  "kit.status.version": "Versione {version}",
+  "kit.changelog.unreleased": "Non pubblicato"
 }

@@ -843,13 +843,16 @@ main {
   text-shadow: 0 0 32px rgba(var(--accent-rgb), 0.35);
 }
 
+/* The cycling phrase: inline, so a long one wraps like the words around it,
+   with a lime underline that glows — never a box the width of the column. */
 .cycle {
-  display: inline-block;
+  display: inline;
   color: var(--text-primary);
-  background: rgba(var(--accent-rgb), 0.16);
-  box-shadow: inset 0 -2px 0 rgba(var(--accent-rgb), 0.55);
-  padding: 0 0.12em;
-  border-radius: 6px;
+  text-decoration-line: underline;
+  text-decoration-color: rgba(var(--accent-rgb), 0.7);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.12em;
+  text-shadow: 0 0 28px rgba(var(--accent-rgb), 0.35);
 }
 
 .fineprint {
