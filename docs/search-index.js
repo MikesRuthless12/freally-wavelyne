@@ -29,7 +29,7 @@ window.FREALLY_SEARCH_INDEX = [
  {
   "url": "features.html#takes",
   "heading": "Takes travel; samples never do",
-  "text": "A take recorded in the room lands on everybody's timeline. A sample you bought is never sent: the room sends the reference, and a collaborator without the pack is told which samples they need. What it does The DAW"
+  "text": "A take recorded in the room lands on everybody's timeline. A sample you bought is never sent: the room sends the reference, and a collaborator without the pack is told which samples they need."
  },
  {
   "url": "features.html#arrangement",
@@ -69,7 +69,7 @@ window.FREALLY_SEARCH_INDEX = [
  {
   "url": "features.html#mixer",
   "heading": "The mixer",
-  "text": "A strip per track with a fader, pan, mute, solo, the device rack and a meter drawn from the audio the engine actually produced. The Masking Radar names two tracks fighting for the same band and the frequency; the loudness panel shows integrated and short-term LUFS, the range and true peak against what each streaming service targets. What it does Finishing and sharing"
+  "text": "A strip per track with a fader, pan, mute, solo, the device rack and a meter drawn from the audio the engine actually produced. The Masking Radar names two tracks fighting for the same band and the frequency; the loudness panel shows integrated and short-term LUFS, the range and true peak against what each streaming service targets."
  },
  {
   "url": "features.html#lyrics",
