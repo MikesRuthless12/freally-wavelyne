@@ -125,9 +125,13 @@
  * name in it; what a producer expects is a device panel with a titled head, a
  * face of real controls, and a footprint they can recognise across the room.
  *
- * ⚠ **Every colour is a token.** The green is `--color-primary` (#91f029) and
- * every surface has a `--light-*` twin, so this is the same panel in the dark
- * theme and the light one rather than two designs that drift.
+ * ⚠ **Every colour is a token.** The green is the Freally UI kit's: the lime
+ * (`--color-primary`) for fills and glows, the ink (`--color-primary-ink`) for
+ * words and lines. The kit answers both themes, so this is the same panel in
+ * the dark theme and the light one rather than two designs that drift.
+ *
+ * ⛔ **A raised panel, so it wears the kit's chassis** — its fill, its edge and
+ * its shadow. The radius stays Wavelyne's.
  */
 .wavelyne-device-card {
   display: flex;
@@ -135,14 +139,14 @@
   min-width: 0;
   /* ⚠ A device reads as an object with a shape, so it keeps one. */
   min-height: 148px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--chassis-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface);
+  background: var(--chassis-fill);
   /* ⛔ The head is tinted and the body is not, so the panel has a top edge the
      eye finds before it reads a word — which is the whole trick of Ableton's
      chain being scannable at a glance. */
   overflow: hidden;
-  box-shadow: 0 1px 0 0 rgb(0 0 0 / 25%);
+  box-shadow: var(--chassis-shadow);
   transition:
     border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
@@ -156,7 +160,7 @@
 }
 
 .wavelyne-device-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  border-color: color-mix(in srgb, var(--color-primary-ink) 45%, var(--color-border));
 }
 
 /*
@@ -177,13 +181,14 @@
   border-color: var(--color-warning);
 }
 
+/* ⚠ The edge is a line, so the ink; the glow is light, so the lime. */
 .wavelyne-device-card[data-dragging='true'] {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);
 }
 
 /*
- * ⛔ **The title bar.** Tinted with the brand purple at low saturation so it
+ * ⛔ **The title bar.** Tinted with the brand green at low saturation so it
  * reads as a header on both themes without becoming a block of colour, and
  * separated by a real border rather than a gap — a gap looks like a mistake at
  * small sizes, a rule looks deliberate.
@@ -250,8 +255,8 @@
    hundred plugins should be able to tell at a glance which of them ship with
    the DAW and are therefore on every machine a project opens on. */
 .wavelyne-device-badge[data-format='stock'] {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--color-primary-ink);
+  border-color: var(--color-primary-ink);
 }
 
 .wavelyne-device-name {
@@ -352,11 +357,12 @@
   margin-block-start: auto;
 }
 
+/* ⛔ Words and lines in the green are its ink (the Freally UI kit's rule). */
 .wavelyne-device-card[data-hosted='true'] [data-testid^='device-open-'] {
   grid-column: 1 / -1;
   padding-block: var(--space-1);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
   font-weight: 600;
 }
 
@@ -696,7 +702,7 @@
   flex: 1 1 auto;
   min-width: 0;
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
   background: var(--color-bg);
   color: var(--color-text);
@@ -704,8 +710,7 @@
   font-size: var(--text-small);
 }
 
-.wavelyne-device-groupfold,
-.wavelyne-device-groupundo {
+.wavelyne-device-groupfold {
   font-size: var(--text-micro);
   background: none;
   border: 1px solid var(--color-border);
@@ -719,32 +724,16 @@
  * *"a purple dot that is filled in when it is on and if you click it, that it
  * turns it off and is a hollow purple circle."*
  *
- * ⚠ **Filled against hollow, and the same purple both ways.** A dot that
- * changed colour would be saying two things at once; the fill is the state and
- * the ring is what makes the off state still readable at a glance. ⛔ The colour
- * is `--color-primary`, which has a light-theme twin — never a raw hex. */
-.wavelyne-device-power {
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  padding: 0;
-  cursor: pointer;
-  border: 2px solid var(--color-primary);
-  background: var(--color-primary);
-}
-
-.wavelyne-device-power[data-on='false'] {
-  /* ⚠ Hollow, not grey: the device is still THERE and still compensated —
-     see `devices.bypassWhy`. A greyed dot would read as missing. */
-  background: transparent;
-}
-
-/* ⚠ The focus ring is the shell's, so keyboard focus looks the same on a dot
-   as on every other control. */
-.wavelyne-device-power:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+ * ⛔⛔ **The dot is the toggle key's LED now** (owner, 2026-10-06: Freally
+ * Flipcopy's on/off toggles all across the app): the playbook's square key
+ * (`HardToggle`), lit when the device is on and dark when it is bypassing —
+ * still one control, top left, with no legend of its own. It is drawn and
+ * focused by `controls.css`; here it only takes the strip's key size, so a
+ * card's head, a panel's header and a group's bar stay one line high. */
+.wavelyne-device-card-head .wavelyne-hard-toggle,
+.wavelyne-device-header .wavelyne-hard-toggle,
+.wavelyne-device-groupbar .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
 }
 
 .wavelyne-device-name {
@@ -817,7 +806,7 @@
  * draws it; these are what the two measured ones look like.
  *
  * ⚠ **Every colour and every size is a token**, so the same face is right in
- * black/white/purple and white/black/purple — and so a rack layout can change
+ * black/white/green and white/black/green — and so a rack layout can change
  * what *compact* means without touching a component. */
 .wavelyne-face {
   display: grid;
@@ -877,11 +866,12 @@
   inline-size: 100%;
 }
 
+/* ⚠ A two-pixel needle is a line, so it is the green ink, not the lime. */
 .wavelyne-face-needle {
   position: absolute;
   inset-block: 0;
   width: 2px;
-  background: var(--color-primary);
+  background: var(--color-primary-ink);
   transform: translateX(-1px);
 }
 
@@ -904,8 +894,9 @@
 
 /* ⚠ **The number does not scale with the box.** The SVG stretches; text that
    stretched with it would be unreadable on a wide panel. */
+/* ⚠ The number sits on the lime handle, so it is the kit's ink on green. */
 .wavelyne-device-curve-band text {
-  fill: var(--color-bg);
+  fill: var(--color-on-primary);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -945,7 +936,7 @@
    thickens vertically as the card is resized, which reads as a rendering fault. */
 .wavelyne-face-transfer-path {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-primary-ink);
   stroke-width: 2;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -990,12 +981,13 @@
 
 .wavelyne-device-curve-line {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-primary-ink);
   stroke-width: 2;
   stroke-linejoin: round;
   /* ⛔ **The stroke does not stretch with the box.** `preserveAspectRatio` is
    * off so the curve fills the panel's width, which would otherwise make the
-   * line thick at one end and thin at the other. */
+   * line thick at one end and thin at the other. ⚠ A line, so the green ink:
+   * the lime is a fill and reads only against dark. */
   vector-effect: non-scaling-stroke;
 }
 
@@ -1012,21 +1004,6 @@
    and only a form control gives them that for free. */
 .wavelyne-device-recipe {
   margin: 0 0 var(--space-3);
-}
-
-.wavelyne-device-recipe-open {
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  padding: var(--space-1) var(--space-2);
-  cursor: pointer;
-}
-
-.wavelyne-device-recipe-open:hover {
-  color: var(--color-text);
-  border-color: var(--color-primary);
 }
 
 .wavelyne-device-recipe-body {
@@ -1059,21 +1036,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   padding: var(--space-1) var(--space-2);
-}
-
-.wavelyne-device-recipe-row button {
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  padding: var(--space-1) var(--space-2);
-  cursor: pointer;
-}
-
-.wavelyne-device-recipe-row button:disabled {
-  color: var(--color-text-2);
-  cursor: default;
 }
 
 .wavelyne-device-recipe-refusal {
@@ -1118,7 +1080,7 @@
   flex-wrap: wrap;
 }
 
-.wavelyne-chain-preset button {
+.wavelyne-chain-preset button:not(.wavelyne-hard-button) {
   font-size: var(--text-micro);
   color: var(--color-text);
   background: var(--color-surface-2);
@@ -1128,7 +1090,7 @@
   cursor: pointer;
 }
 
-.wavelyne-chain-preset button:disabled {
+.wavelyne-chain-preset button:not(.wavelyne-hard-button):disabled {
   color: var(--color-text-2);
   cursor: default;
 }

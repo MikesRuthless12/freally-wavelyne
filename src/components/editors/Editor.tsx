@@ -44,8 +44,10 @@ import { PITCH_NAMES, SCALE_KEYS, SCALE_KINDS } from '../../lib/notes';
 import { useChords } from '../../lib/shortcuts';
 import { showEditorFace, useEditorFace, type EditorFace } from '../../state/layout';
 
+import { Toggle } from '../controls/Toggle';
 import { DeviceRack } from '../devices/DeviceRack';
 import { Glyph } from '../glyphs/Glyph';
+import { HardButton } from '../hardware/HardButton';
 
 import { AudioClipEditor } from './audio/AudioClipEditor';
 import { AutomationPanel } from './automation/AutomationPanel';
@@ -164,38 +166,6 @@ const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
 // error rather than a tab nothing can reach — the type system as the gate,
 // which this codebase prefers to a test that checks the two lists match.
 const EDITOR_TABS: readonly EditorFace[] = ['clip', 'rack'];
-
-/**
- * ⚠ **One of the roll's on/off switches** — a mode rather than an action, so
- * `aria-pressed` says whether it is on without a producer pressing it to find
- * out. Four of them sat in the toolbar as four copies of the same button.
- */
-function RollToggle({
-  on,
-  onToggle,
-  testId,
-  label,
-}: {
-  readonly on: boolean;
-  readonly onToggle: (on: boolean) => void;
-  readonly testId: string;
-  readonly label: string;
-}) {
-  return (
-    <button
-      type="button"
-      className="wavelyne-roll-button"
-      aria-pressed={on}
-      data-testid={testId}
-      title={label}
-      onClick={() => {
-        onToggle(!on);
-      }}
-    >
-      {label}
-    </button>
-  );
-}
 
 /**
  * ⚠ **A note tool whose argument is a step size** — arpeggiate and chop, over
@@ -458,19 +428,19 @@ export function Editor() {
             has existed since Phase 3 and nothing in the interface could set it,
             while the arrangement drew its repeat marks — trap 10. ⚠ The same
             button as the audio editor's, on the same operation: a pattern
-            repeats exactly as a sample does. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.looping}
-          data-testid="roll-loop"
-          title={t('editor.repeat')}
-          onClick={() => {
-            void editNote({ do: 'setRepeat', clip: view.clip, on: !view.looping });
+            repeats exactly as a sample does.
+
+            ⛔ **An on/off setting, so it is the rendered switch** (owner,
+            2026-10-06: Freally Flipcopy's on/off toggles all across the app),
+            as are scale lock, fold and the three lanes below. */}
+        <Toggle
+          label={t('editor.repeat')}
+          checked={view.looping}
+          testId="roll-loop"
+          onChange={(on) => {
+            void editNote({ do: 'setRepeat', clip: view.clip, on });
           }}
-        >
-          {t('editor.repeat')}
-        </button>
+        />
 
         <label className="wavelyne-roll-field">
           <span className="wavelyne-strip-input-label">{t('editor.snap')}</span>
@@ -545,28 +515,29 @@ export function Editor() {
             button only DRAWS the state; every note that enters the model asks
             `Project::in_key`, which reads the setting itself. A panel that
             enforced it would be a second opinion, and every other door — a
-            drag, a recording, a peer — would be unguarded. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.scaleLock}
-          data-testid="roll-scale-lock"
-          title={t('editor.scaleLockWhy')}
-          onClick={() => {
-            void editNote({ do: 'setScaleLock', on: !view.scaleLock });
-          }}
-        >
-          {t('editor.scaleLock')}
-        </button>
+            drag, a recording, a peer — would be unguarded.
+
+            ⚠ The switch takes no `title`, so the explanation it carried rides
+            on the element round it. */}
+        <span title={t('editor.scaleLockWhy')}>
+          <Toggle
+            label={t('editor.scaleLock')}
+            checked={view.scaleLock}
+            testId="roll-scale-lock"
+            onChange={(on) => {
+              void editNote({ do: 'setScaleLock', on });
+            }}
+          />
+        </span>
 
         {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
-        <RollToggle on={folded} onToggle={setFolded} testId="roll-fold" label={t('editor.fold')} />
+        <Toggle label={t('editor.fold')} checked={folded} onChange={setFolded} testId="roll-fold" />
 
-        <RollToggle
-          on={velocityLane}
-          onToggle={setVelocityLane}
-          testId="roll-velocity"
+        <Toggle
           label={t('editor.velocity')}
+          checked={velocityLane}
+          onChange={setVelocityLane}
+          testId="roll-velocity"
         />
 
         {/* ⛔⛔ **PER-NOTE CHANCE AND PER-NOTE VELOCITY DEVIATION** — B5-2 and
@@ -577,18 +548,18 @@ export function Editor() {
             feature whose only control is a lane that is hidden is a feature
             with no caller, which is the defect this codebase has now found
             eighteen times. These two buttons ARE the callers. */}
-        <RollToggle
-          on={chanceLane}
-          onToggle={setChanceLane}
-          testId="roll-chance"
+        <Toggle
           label={t('editor.chance')}
+          checked={chanceLane}
+          onChange={setChanceLane}
+          testId="roll-chance"
         />
 
-        <RollToggle
-          on={deviationLane}
-          onToggle={setDeviationLane}
-          testId="roll-deviation"
+        <Toggle
           label={t('editor.deviation')}
+          checked={deviationLane}
+          onChange={setDeviationLane}
+          testId="roll-deviation"
         />
 
         {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
@@ -663,9 +634,7 @@ export function Editor() {
             kit off; without this nothing could turn it on, and the whole editor
             would be reachable only by editing a project file. ⚠ It writes to
             the TRACK, because the kit is the track's — see `Track::drum_kit`. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           data-testid="roll-as-drums"
           title={t('editor.drumKit')}
           onClick={() => {
@@ -673,7 +642,7 @@ export function Editor() {
           }}
         >
           {t('editor.drumKit')}
-        </button>
+        </HardButton>
 
         {/* ⛔⛔ **B5-8 — WHAT THE TRANSFORMS WILL ACTUALLY TOUCH.**
 
@@ -694,10 +663,8 @@ export function Editor() {
             pattern, decided at the seam so no surface can disagree. */}
         <div className="wavelyne-roll-group" role="group" aria-label={t('editor.transform')}>
           {TRANSFORMS.map((each) => (
-            <button
+            <HardButton
               key={each}
-              type="button"
-              className="wavelyne-roll-button"
               data-testid={`roll-transform-${each}`}
               title={t(`editor.transforms.${each}`)}
               onClick={() => {
@@ -705,7 +672,7 @@ export function Editor() {
               }}
             >
               {t(`editor.transforms.${each}`)}
-            </button>
+            </HardButton>
           ))}
         </div>
 
@@ -809,9 +776,7 @@ export function Editor() {
             their argument is a *tolerance* rather than a choice, and a producer
             asked to pick one would be being asked a question they have no way to
             answer. A thirty-second before, and a gap of nothing. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           data-testid="roll-flam"
           title={t('editor.tools.flam')}
           onClick={() => {
@@ -819,11 +784,9 @@ export function Editor() {
           }}
         >
           {t('editor.tools.flam')}
-        </button>
+        </HardButton>
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           data-testid="roll-glue"
           title={t('editor.tools.glueWhy')}
           onClick={() => {
@@ -833,7 +796,7 @@ export function Editor() {
           }}
         >
           {t('editor.tools.glue')}
-        </button>
+        </HardButton>
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>

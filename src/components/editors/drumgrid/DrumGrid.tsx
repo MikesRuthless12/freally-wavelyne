@@ -30,6 +30,8 @@ import {
   useEditor,
 } from '../../../state/editor';
 
+import { Toggle } from '../../controls/Toggle';
+import { HardButton, HardToggle } from '../../hardware/HardButton';
 import {
   LANE_HEIGHT,
   cellKey,
@@ -165,26 +167,19 @@ export function DrumGrid() {
         </span>
 
         {/* ⛔ **Note folding** — FR-021, carried from TASK-055. Shows only the
-            voices this kit actually uses. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={folded}
-          data-testid="drum-fold"
-          title={t('editor.foldVoices')}
-          onClick={() => {
-            setFolded(!folded);
-          }}
-        >
-          {t('editor.foldVoices')}
-        </button>
+            voices this kit actually uses. ⚠ On or off, so the rendered switch
+            (owner, 2026-10-06). */}
+        <Toggle
+          label={t('editor.foldVoices')}
+          checked={folded}
+          onChange={setFolded}
+          testId="drum-fold"
+        />
 
         {/* ⛔ **Back to the piano roll**, for the same clip. The grid and the roll
             are two views of ONE set of notes — a producer must be able to see
             the same phrase either way without changing anything. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           data-testid="drum-as-roll"
           title={t('editor.asPianoRoll')}
           onClick={() => {
@@ -192,7 +187,7 @@ export function DrumGrid() {
           }}
         >
           {t('editor.asPianoRoll')}
-        </button>
+        </HardButton>
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>
@@ -213,12 +208,12 @@ export function DrumGrid() {
 
                 {/* ⛔ **A LANE mute** — the rest of the kit still plays. That is
                     the whole point of muting one voice, and it is why this is
-                    not the track's mute. */}
-                <button
-                  type="button"
-                  className="wavelyne-drums-mute"
-                  aria-pressed={muted}
-                  data-testid={`drum-mute-${row.pitch}`}
+                    not the track's mute. ⚠ The track's own M key, drawn
+                    (`HardToggle`) — its LED lit when the voice is silent. */}
+                <HardToggle
+                  on={muted}
+                  label={t('editor.muteVoice')}
+                  testId={`drum-mute-${row.pitch}`}
                   title={t('editor.muteVoice')}
                   onClick={() => {
                     void editorEdit({
@@ -232,7 +227,7 @@ export function DrumGrid() {
                   }}
                 >
                   M
-                </button>
+                </HardToggle>
 
                 {/* ⛔ **The choke group** — a voice in a group silences every
                     other voice in it. The one thing a kit needs that a piano

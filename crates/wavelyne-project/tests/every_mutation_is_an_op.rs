@@ -317,6 +317,11 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // so muting a lane still means a write through `apply` against
     // `Target::DrumLane`. See `DrumLane`.
     "DrumLane",
+    // ⛔ The strip's seven knobs — a seven-number record that rides INSIDE
+    // `Track`, which is on this list. Reachable only behind a shared reference,
+    // so turning a knob still means a write through `apply` against one
+    // `TrackField` per knob. See `track::StripFx`.
+    "StripFx",
     // ⚠ One parameter's curve, and one point on it — both ride INSIDE
     // `Track`, which is on this list. Reachable only behind a shared reference,
     // so drawing a curve still means a write through `apply` against

@@ -2300,3 +2300,208 @@ fn a_swap_that_carries_the_compensation_lines_allocates_nothing() {
         counted.deallocations
     );
 }
+
+/// ⛔⛔ **THE INTERFACE SOUNDS ALLOCATE NOTHING AND FREE NOTHING** — playing,
+/// overlapping, switched off mid-sound, silenced by a take, and taking a new
+/// bank, which is the path that would free the old one.
+///
+/// ⚠ The banks are MOVED in, so the voice holds the only reference to the one
+/// it plays: a hand-over that dropped it instead of giving it back would reach
+/// the allocator and fail this, rather than merely decrement a count.
+#[test]
+fn the_interface_sounds_allocate_nothing_and_free_nothing() {
+    use wavelyne_audio::uisfx::{UiSound, UiSoundBank, UiSoundVoice, UiSounds};
+    use std::sync::Arc;
+
+    let bank = |frames: usize| {
+        Arc::new(UiSoundBank::new(
+            48_000,
+            std::array::from_fn(|_| vec![0.25_f32; frames]),
+        ))
+    };
+    let shared = UiSounds::default();
+    let mut voice = UiSoundVoice::new();
+    let mut out = vec![0.0_f32; 512 * 2];
+    shared.load(bank(4_096));
+    // Warm it: the first hand-over happens before anything is measured.
+    voice.mix(&shared, &mut out, 2, true);
+
+    let ((), counted) = armed(|| {
+        for sound in UiSound::ALL {
+            shared.play(sound);
+        }
+        for _ in 0..8 {
+            voice.mix(&shared, &mut out, 2, true);
+        }
+        shared.play(UiSound::ModalOpen);
+        voice.mix(&shared, &mut out, 2, true);
+        shared.set_on(false);
+        voice.mix(&shared, &mut out, 2, true);
+        shared.set_on(true);
+        shared.play(UiSound::Still);
+        voice.mix(&shared, &mut out, 2, false);
+    });
+    assert!(
+        counted.is_clean(),
+        "the interface sounds allocated or freed while mixing: {counted:?}"
+    );
+
+    shared.load(bank(2_048));
+    let ((), swapped) = armed(|| {
+        shared.play(UiSound::PanelShow);
+        for _ in 0..4 {
+            voice.mix(&shared, &mut out, 2, true);
+        }
+    });
+    assert!(
+        swapped.is_clean(),
+        "⛔ the interface sounds freed the old bank on the audio thread: {swapped:?}"
+    );
+    assert!(voice.sounding() || out.iter().any(|&sample| sample != 0.0));
+}
+
+/// ⛔⛔ **THE STRIP'S SEVEN EFFECTS, UNDER THE ONE RULE** — Flipcopy's knob grid
+/// on every mixer strip.
+///
+/// ▶ Three things the strip does on the audio thread, each under the counter:
+/// a knob moved by the swap (`set_param`, every control at both ends, its
+/// default and a NaN); a block through every stage as it ENGAGES, runs and
+/// DISENGAGES (an engage empties a delay line and a tank, which must be a fill
+/// and never a fresh buffer); and a swap that carries a running strip whose
+/// knobs moved, then renders through it.
+#[test]
+fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
+    use wavelyne_audio::mixer::{ChannelKind, Mixer};
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, StockDevice};
+    use wavelyne_dsp::strip::{StripFx, StripKnobs, KNOBS, PARAMS};
+
+    // ── A knob, moved where the swap moves it ───────────────────────────────
+    let mut strip = StripFx::new(48_000.0, 512);
+    let ((), counted) = armed(|| {
+        for (index, param) in PARAMS.iter().enumerate() {
+            for value in [param.min, param.max, param.default, f64::NAN] {
+                strip.set_param(index, value);
+            }
+        }
+        let _ = strip.latency_samples();
+    });
+    assert!(
+        counted.is_clean(),
+        "moving a strip knob allocated {counted:?}"
+    );
+
+    // ── Every stage engaging, running and going back to rest ────────────────
+    let mut samples = vec![0.25_f64; 512 * 2];
+    let process = |strip: &mut StripFx, samples: &mut [f64]| {
+        let mut block = DeviceBlock::split(samples, Context::default());
+        strip.process(&mut block);
+    };
+    let ((), counted) = armed(|| {
+        for (index, param) in PARAMS.iter().enumerate() {
+            strip.set_param(index, param.max * 0.5 + param.min * 0.25);
+        }
+        for _ in 0..16 {
+            process(&mut strip, &mut samples);
+        }
+        for index in 0..KNOBS {
+            strip.set_param(index, 0.0);
+        }
+        // ⚠ Long enough for the glides to arrive and the echo to ring out;
+        // the room keeps running, which is the stage still in the path.
+        samples.fill(0.0);
+        for _ in 0..200 {
+            process(&mut strip, &mut samples);
+        }
+        // …and back in again, which empties every line it re-engages.
+        strip.set_param(wavelyne_dsp::strip::ECHO, 0.5);
+        strip.set_param(wavelyne_dsp::strip::HEAT, 0.5);
+        strip.set_param(wavelyne_dsp::strip::LOW, 6.0);
+        for _ in 0..4 {
+            process(&mut strip, &mut samples);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "the strip allocated {} and freed {} while processing",
+        counted.allocations,
+        counted.deallocations
+    );
+
+    // ── A swap that carries a running strip whose knobs moved ───────────────
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let vox = mixer.add(ChannelKind::Track, "Vox");
+    let knobs = |room: f64, low: f64| StripKnobs {
+        eq_low_db: low,
+        eq_mid_db: -3.0,
+        eq_high_db: 2.0,
+        room,
+        echo: 0.4,
+        heat: 0.3,
+        pitch_mod: 0.5,
+    };
+    match mixer.get_mut(vox) {
+        Some(channel) => {
+            channel.input = Some(0);
+            channel.monitor = true;
+            channel.fx = knobs(0.6, 4.0);
+        }
+        None => panic!("the channel that was just added is not there"),
+    }
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+    let publish = |mixer: &Mixer| {
+        scheduler.collect();
+        match mixer.to_graph_carrying(128, &mut NoVoices, scheduler.carry()) {
+            Ok(plan) => scheduler.publish(Box::new(plan)),
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+    };
+    publish(&mixer);
+    audio.take_pending();
+    let input = vec![0.2_f32; 128];
+    let mut output = vec![0.0_f32; 128 * 2];
+    let meters = Meters::new(4);
+    for _ in 0..4 {
+        audio.render(
+            &input,
+            1,
+            &mut output,
+            2,
+            128,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+    }
+    assert!(
+        !scheduler.carry().is_empty(),
+        "the strip was not left in the carry, so the swap below carries nothing"
+    );
+    match mixer.get_mut(vox) {
+        Some(channel) => channel.fx = knobs(0.9, -6.0),
+        None => panic!("the strip went away"),
+    }
+    publish(&mixer);
+    let (swapped, counted) = armed(|| {
+        let swapped = audio.take_pending();
+        for _ in 0..4 {
+            audio.render(
+                &input,
+                1,
+                &mut output,
+                2,
+                128,
+                &meters,
+                &wavelyne_audio::taps::Taps::none(),
+            );
+        }
+        swapped
+    });
+    assert!(swapped, "the plan was not picked up");
+    assert!(
+        counted.is_clean(),
+        "carrying the strip allocated {} and freed {} on the audio thread",
+        counted.allocations,
+        counted.deallocations
+    );
+    assert!(output.iter().all(|sample| sample.is_finite()));
+}

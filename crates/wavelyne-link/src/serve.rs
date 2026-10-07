@@ -11,6 +11,10 @@
 //!
 //! - **Four routes.** The page, the manifest, a stem, and the mix. That is the
 //!   whole surface, for ever — § 6's rule is *"one screen, no navigation"*.
+//!   ⚠ **Plus the files the page is drawn with** — the Freally hardware renders
+//!   and the UI kit's sheet ([`crate::assets`]) — each one an exact, literal
+//!   path compiled into the binary. Still no directory, still nothing read
+//!   from disk.
 //! - **No uploads, no forms, no cookies, no sessions, no keep-alive
 //!   negotiation.** `GET` only, and everything else is refused before it is
 //!   parsed.
@@ -36,6 +40,8 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 
+use crate::assets::{self, Asset};
+use crate::page;
 use crate::pair::Pairing;
 
 /// ⛔ **The most bytes a request line and its headers may occupy.**
@@ -60,9 +66,13 @@ pub const PORT: u16 = 7434;
 /// refuses; nothing downstream ever sees what the phone actually typed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route {
-    /// The phone page itself. ⚠ The one route served **without** a token — see
+    /// The phone page itself. ⚠ Served **without** a token — see
     /// [`Route::needs_token`].
     Page,
+    /// ⛔ **A file the page is drawn with** — a hardware render or the kit's
+    /// sheet, compiled in ([`crate::assets`]). ⚠ Served without a token, like
+    /// the page it belongs to.
+    Asset(&'static Asset),
     /// What stems there are, their names, and how big each download is.
     Manifest,
     /// One stem's audio, by its **index** in the manifest.
@@ -86,16 +96,20 @@ pub enum Format {
 impl Route {
     /// ⛔⛔ **WHETHER THIS ROUTE NEEDS THE SESSION SECRET.**
     ///
-    /// ▶ Everything except the page itself. § 5: *"the server refuses anything
-    /// without it"* — and the page is the exception because a phone has to be
-    /// able to load it in order to *present* a token at all.
+    /// ▶ Everything except the page itself and the files it is drawn with. § 5:
+    /// *"the server refuses anything without it"* — and the page is the
+    /// exception because a phone has to be able to load it in order to
+    /// *present* a token at all.
     ///
     /// ⚠ **The page contains no audio and no project data.** It is markup and
     /// script; the first thing it does is ask for the manifest, which does need
-    /// the secret. So the exception costs nothing an attacker wants.
+    /// the secret. So the exception costs nothing an attacker wants. ⚠ **Nor
+    /// does an asset**: a knob render and a stylesheet are the same bytes in
+    /// every copy of the product, and a stranger who can fetch the page learns
+    /// nothing more from fetching the pictures in it.
     #[must_use]
     pub const fn needs_token(self) -> bool {
-        !matches!(self, Route::Page)
+        !matches!(self, Route::Page | Route::Asset(_))
     }
 }
 
@@ -112,6 +126,12 @@ pub fn route(target: &str) -> Option<Route> {
         "/" | "/index.html" => Some(Route::Page),
         "/manifest" => Some(Route::Manifest),
         _ => {
+            // ⛔ **A whole-string match against a fixed table** — see
+            // [`assets::find`]. Nothing is stripped, decoded or joined to a
+            // directory.
+            if let Some(asset) = assets::find(path) {
+                return Some(Route::Asset(asset));
+            }
             let rest = path.strip_prefix("/stem/")?;
             let (index, extension) = rest.rsplit_once('.')?;
             let format = match extension {
@@ -139,6 +159,22 @@ pub fn token_of(target: &str) -> Option<&str> {
         .split('&')
         .find_map(|pair| pair.strip_prefix("t="))
         .filter(|token| !token.is_empty())
+}
+
+/// ⛔ **The bytes of a route that are compiled into this binary**, with their
+/// content type: the page and the files it is drawn with.
+///
+/// ⚠ **`None` for a route whose bytes belong to a session** — the manifest and
+/// the stems — which only the process holding a [`crate::mixsir::Delivery`]
+/// can answer. One function, so the sidecar and its tests serve the same
+/// bytes under the same header.
+#[must_use]
+pub fn compiled_in(route: Route) -> Option<(&'static str, &'static [u8])> {
+    match route {
+        Route::Page => Some((page::CONTENT_TYPE, page::html().as_bytes())),
+        Route::Asset(asset) => Some((asset.content_type, asset.bytes)),
+        Route::Manifest | Route::Stem { .. } => None,
+    }
 }
 
 /// ⛔ **One parsed request**, which is all this server understands.
@@ -478,5 +514,231 @@ mod tests {
         // constants and can never fail. That it needs no privilege is a property
         // of the value, recorded in `PORT`'s own doc comment.
         assert_eq!(PORT, 7434);
+    }
+
+    /// ⛔ **One real request through [`serve_one`], over loopback**, answered
+    /// the way the sidecar answers it: the compiled-in routes from
+    /// [`compiled_in`], and nothing else (there is no `Delivery` here, so a
+    /// session route gets the same refusal an unknown one does). Returns
+    /// `(status, head, body)`.
+    fn exchange(target: &str) -> (u16, String, Vec<u8>) {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("no loopback");
+        let address = listener.local_addr().expect("no address");
+        let request = format!("GET {target} HTTP/1.1\r\nHost: phone\r\n\r\n");
+        let phone = std::thread::spawn(move || {
+            let mut stream = TcpStream::connect(address).expect("did not connect");
+            stream.write_all(request.as_bytes()).expect("did not send");
+            let mut raw = Vec::new();
+            stream.read_to_end(&mut raw).expect("did not read");
+            raw
+        });
+        let (mut stream, _) = listener.accept().expect("nobody connected");
+        let (mut pair, _) = pairing();
+        serve_one(&mut stream, &mut pair, |route| {
+            compiled_in(route).map(|(kind, bytes)| (kind.to_owned(), bytes.to_vec()))
+        })
+        .expect("did not serve");
+        drop(stream);
+
+        let raw = phone.join().expect("the phone side panicked");
+        let end = raw
+            .windows(4)
+            .position(|w| w == b"\r\n\r\n")
+            .expect("no head")
+            + 4;
+        let head = String::from_utf8_lossy(&raw[..end]).into_owned();
+        let status = head
+            .split_whitespace()
+            .nth(1)
+            .and_then(|code| code.parse().ok())
+            .expect("no status");
+        (status, head, raw[end..].to_vec())
+    }
+
+    #[test]
+    fn the_family_files_are_exact_routes_and_need_no_token() {
+        // ⚠ Like the page they belong to: a knob render and a stylesheet are
+        // the same bytes in every copy of the product, and a phone has to draw
+        // the page before it can present anything.
+        for asset in assets::ASSETS {
+            assert_eq!(route(asset.path), Some(Route::Asset(asset)));
+            assert_eq!(
+                route(&format!("{}?t=abc", asset.path)),
+                Some(Route::Asset(asset)),
+                "a query string changed which file {} is",
+                asset.path
+            );
+            assert!(
+                !Route::Asset(asset).needs_token(),
+                "{} needs a token",
+                asset.path
+            );
+        }
+    }
+
+    #[test]
+    fn an_asset_path_bent_out_of_shape_is_not_a_route() {
+        // ⛔⛔ **THE CLASS OF BUG `SECURITY.md` IS ABOUT**, for the new routes.
+        // Each one is a whole literal string; nothing near one is a directory.
+        for hostile in [
+            "/ui/fader/dark/../../../Cargo.toml",
+            "/ui/fader/dark/..%2f..%2fCargo.toml",
+            "/ui/fader/dark/",
+            "/ui/fader/",
+            "/ui/fader/dark/knob_atlas.webp/",
+            "/ui/fader/dark//knob_atlas.webp",
+            "/ui/fader\\dark\\knob_atlas.webp",
+            "/UI/FADER/DARK/KNOB_ATLAS.WEBP",
+            "/ui/fader/sepia/knob_atlas.webp",
+            "/ui/fader/dark/fader_track.webp",
+            "/ui/fader/dark/hardware.json",
+            "/ui/fader/manifest.json",
+            "/ui-kit/",
+            "/ui-kit/manifest.json",
+            "/ui-kit/theme.css/../../Cargo.toml",
+            "/public/ui/fader/dark/knob_atlas.webp",
+            "/src/ui-kit/theme.css",
+        ] {
+            assert_eq!(route(hostile), None, "{hostile} was accepted as a route");
+        }
+    }
+
+    #[test]
+    fn the_new_routes_serve_exactly_the_compiled_bytes_with_their_type() {
+        // ⛔ Over a real socket, through the one door: status, `Content-Type`
+        // and every byte — and the headers every other response carries.
+        for asset in assets::ASSETS {
+            let (status, head, body) = exchange(asset.path);
+            assert_eq!(status, 200, "{}", asset.path);
+            assert!(
+                head.contains(&format!("Content-Type: {}\r\n", asset.content_type)),
+                "{} came back as {head}",
+                asset.path
+            );
+            assert!(head.contains("Cache-Control: no-store\r\n"), "{head}");
+            assert!(head.contains("Connection: close\r\n"), "{head}");
+            assert!(
+                body == asset.bytes,
+                "{} came back as other bytes",
+                asset.path
+            );
+        }
+
+        // ⚠ The two content types by name, so a typo in the table cannot agree
+        // with itself.
+        let (_, head, body) = exchange("/ui/fader/light/knob_atlas.webp");
+        assert!(head.contains("Content-Type: image/webp\r\n"), "{head}");
+        assert_eq!(&body[8..12], b"WEBP");
+        let (_, head, _) = exchange("/ui-kit/theme.css?t=ignored");
+        assert!(
+            head.contains("Content-Type: text/css; charset=utf-8\r\n"),
+            "{head}"
+        );
+
+        // And the page, through the same door, unchanged.
+        let (status, head, body) = exchange("/");
+        assert_eq!(status, 200);
+        assert!(
+            head.contains("Content-Type: text/html; charset=utf-8\r\n"),
+            "{head}"
+        );
+        assert_eq!(body, page::html().as_bytes());
+    }
+
+    #[test]
+    fn an_unknown_path_is_still_refused_exactly_as_before() {
+        // ⛔ § 5, one layer out: a path that is not a route gets the very
+        // refusal a bad token gets (`status_for(false)`), so a stranger probing
+        // for files learns nothing from the new routes about which exist.
+        for unknown in [
+            "/ui/fader/dark/fader_track.webp",
+            "/ui/fader/dark/../dark/knob_atlas.webp",
+            "/ui/fader/dark/hardware.json",
+            "/ui-kit/",
+            "/favicon.ico",
+            "/anything-else",
+        ] {
+            let (status, head, body) = exchange(unknown);
+            assert_eq!(status, status_for(false), "{unknown} was answered");
+            assert!(head.contains("Content-Type: text/plain\r\n"), "{head}");
+            assert_eq!(body, b"refused", "{unknown} said more than a refusal");
+        }
+        // ⚠ And the session's routes still need the secret.
+        let (status, _, _) = exchange("/manifest");
+        assert_eq!(status, status_for(false));
+        let (status, _, _) = exchange("/stem/0.wav");
+        assert_eq!(status, status_for(false));
+    }
+
+    #[test]
+    fn the_page_references_only_routes_the_sidecar_serves() {
+        // ⛔ A page that names a file this sidecar does not serve draws a blank
+        // where a control should be, and nothing on the phone says why.
+        let page = page::html();
+
+        // Every address in its markup and its sheets, which load before any
+        // token is presented — so each must be a route that needs none.
+        let mut addresses = Vec::new();
+        for opener in ["href=\"", "src=\"", "url('", "url(\""] {
+            for rest in page.split(opener).skip(1) {
+                let end = rest.find(['"', '\'', ')']).unwrap_or(rest.len());
+                addresses.push(&rest[..end]);
+            }
+        }
+        assert!(addresses.len() > assets::ASSETS.len() / 2, "{addresses:?}");
+        for address in &addresses {
+            assert!(
+                address.starts_with('/') && !address.starts_with("//"),
+                "{address} is not this sidecar"
+            );
+            assert!(
+                matches!(route(address), Some(Route::Page | Route::Asset(_))),
+                "the page loads {address}, which is not served without a token"
+            );
+        }
+
+        // Every path its script names: a route, or the stem route's prefix.
+        for rest in page.split("'/").skip(1) {
+            let path = format!("/{}", &rest[..rest.find('\'').unwrap_or(rest.len())]);
+            if path == "/stem/" {
+                assert!(page.contains("ask('/stem/' + i + '.wav')"));
+                assert!(page.contains("ask('/stem/' + index + '.mp3')"));
+                assert!(route("/stem/0.wav").is_some() && route("/stem/0.mp3").is_some());
+                continue;
+            }
+            assert!(
+                route(&path).is_some(),
+                "the page asks for {path}, which is not a route"
+            );
+        }
+
+        // ⚠ And the kit pulls nothing in behind it: its only `url()`s are data,
+        // or — inside the grain's SVG — a reference to that SVG's own filter
+        // (`url(%23g)`), which fetches nothing.
+        let kit = assets::find("/ui-kit/theme.css").expect("the kit is not served");
+        let kit = std::str::from_utf8(kit.bytes).expect("the kit is not UTF-8");
+        for rest in kit.split("url(").skip(1) {
+            let address = rest.trim_start_matches(['"', '\'']);
+            assert!(
+                address.starts_with("data:") || address.starts_with("%23"),
+                "the kit fetches something the sidecar does not serve: {}",
+                &address[..address.len().min(40)]
+            );
+        }
+    }
+
+    #[test]
+    fn every_served_asset_is_one_the_page_uses() {
+        // ⚠ The other direction: nothing is compiled in that the page does not
+        // draw. A render carried for nothing is weight in every sidecar, and a
+        // route nobody asks for.
+        let page = page::html();
+        for asset in assets::ASSETS {
+            assert!(
+                page.contains(asset.path),
+                "{} is served and never drawn",
+                asset.path
+            );
+        }
     }
 }

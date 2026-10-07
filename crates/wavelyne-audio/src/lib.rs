@@ -38,6 +38,9 @@ pub mod schedule;
 /// ⛔ Samples off the audio thread, for the masking radar — TASK-123.
 pub mod taps;
 pub mod transport;
+/// ⛔ The interface sounds — a dialog, a panel, a pop-out — mixed into the live
+/// output only, never a render or a take.
+pub mod uisfx;
 pub mod wasapi;
 pub mod wav;
 

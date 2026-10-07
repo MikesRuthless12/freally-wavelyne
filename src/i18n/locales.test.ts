@@ -123,6 +123,13 @@ const PRESERVED = new Set<string>([
  * so the other sixteen are still checked.
  */
 const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
+  // ── The strip's Echo knob ────────────────────────────────────────────────
+  //
+  // ⛔ Freally Flipcopy's own translations, taken as they are (owner,
+  // 2026-10-06: the same controls in every Freally app): "Echo" is the word in
+  // German, Dutch and Polish.
+  'mixer.knob.echo': ['de', 'nl', 'pl'],
+  'editor.parameters.echo': ['de', 'nl', 'pl'],
   // ── The menu titles that keep their English word ─────────────────────────
   //
   // ⛔ Same decision as the control labels below, applied to the menu bar added
@@ -858,7 +865,21 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   ],
   // ⛔ **The automation lane's three pickers** — TASK-058. Every member, for
   // the reason the others are: a prefix cannot prove each one resolves.
-  'editor.parameters': ['volume', 'pan', 'mute'],
+  'editor.parameters': [
+    'volume',
+    'pan',
+    'mute',
+    'eqLowDb',
+    'eqMidDb',
+    'eqHighDb',
+    'room',
+    'echo',
+    'heat',
+    'pitchMod',
+  ],
+  // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's
+  // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan.
+  'mixer.knob': ['low', 'mid', 'high', 'room', 'echo', 'heat', 'pitchMod', 'pan'],
   'editor.autoTools': ['draw', 'pencil', 'line', 'curve'],
   'editor.automationModes': ['read', 'write', 'latch', 'touch', 'off'],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.

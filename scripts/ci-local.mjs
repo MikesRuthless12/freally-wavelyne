@@ -164,6 +164,24 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-licences.mjs', '--check'],
   },
+  {
+    id: 'hardware-art',
+    title: "The hardware set is the playbook's",
+    command: 'node',
+    args: ['scripts/sync-fader-art.mjs', '--check'],
+  },
+  {
+    id: 'ui-kit',
+    title: 'The Freally UI kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-ui-kit.mjs'],
+  },
+  {
+    id: 'ui-sfx',
+    title: "The interface sounds are the playbook's",
+    command: 'node',
+    args: ['scripts/sync-ui-sfx.mjs', '--check'],
+  },
   { id: 'unit', title: 'Unit tests (vitest)', command: 'npm', args: ['run', '--silent', 'test'] },
   {
     id: 'clippy',

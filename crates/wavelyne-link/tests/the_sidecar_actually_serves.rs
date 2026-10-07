@@ -114,6 +114,11 @@ fn start(path: &std::path::Path) -> Option<Child> {
 
 /// One `GET`, answered. Returns `(status, body)`.
 fn get(target: &str) -> Option<(u16, Vec<u8>)> {
+    exchange(target).map(|(status, _, body)| (status, body))
+}
+
+/// One `GET`, answered with its head. Returns `(status, head, body)`.
+fn exchange(target: &str) -> Option<(u16, String, Vec<u8>)> {
     let mut stream = TcpStream::connect(("127.0.0.1", PORT)).ok()?;
     stream
         .write_all(format!("GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n").as_bytes())
@@ -124,7 +129,24 @@ fn get(target: &str) -> Option<(u16, Vec<u8>)> {
     let head_end = raw.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
     let head = String::from_utf8_lossy(&raw[..head_end]).into_owned();
     let status: u16 = head.split_whitespace().nth(1)?.parse().ok()?;
-    Some((status, raw[head_end..].to_vec()))
+    Some((status, head, raw[head_end..].to_vec()))
+}
+
+/// ⚠ Where a served file lives in the repository, read at test time — so the
+/// process is held to the files on disk, not only to the table it was built
+/// from. The kit is under `src/`, the renders under `public/`.
+fn repository_file(path: &str) -> Vec<u8> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let tree = if path.starts_with("/ui-kit/") {
+        "src"
+    } else {
+        "public"
+    };
+    let file = root.join(tree).join(path.trim_start_matches('/'));
+    match std::fs::read(&file) {
+        Ok(bytes) => bytes,
+        Err(why) => panic!("{} is not in the repository: {why}", file.display()),
+    }
 }
 
 #[test]
@@ -185,6 +207,42 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
     // so a phone probing indices learns nothing about how many parts there are.
     let (status, _) = get(&format!("/stem/99.wav?t={secret}")).expect("no answer");
     assert_eq!(status, 403);
+
+    // ⛔⛔ **THE FAMILY'S LOOK, FROM THE PROCESS.** Every render and the kit's
+    // sheet, without a token (the page needs them before it can present one),
+    // with the right type, and byte for byte the files in the repository.
+    for asset in wavelyne_link::assets::ASSETS {
+        let (status, head, body) = exchange(asset.path).expect("no answer");
+        assert_eq!(status, 200, "{} was not served", asset.path);
+        assert!(
+            head.contains(&format!("Content-Type: {}\r\n", asset.content_type)),
+            "{} came back as {head}",
+            asset.path
+        );
+        assert!(
+            body == repository_file(asset.path),
+            "{} is not the repository's file",
+            asset.path
+        );
+    }
+    let (_, head, _) = exchange("/ui-kit/theme.css").expect("no answer");
+    assert!(
+        head.contains("Content-Type: text/css; charset=utf-8\r\n"),
+        "{head}"
+    );
+    let (_, head, _) = exchange("/ui/fader/dark/knob_atlas.webp").expect("no answer");
+    assert!(head.contains("Content-Type: image/webp\r\n"), "{head}");
+
+    // ⚠ And a path beside them that is not one of them is refused like any
+    // other unknown route — nothing near the art is a directory.
+    for unknown in [
+        "/ui/fader/dark/fader_track.webp",
+        "/ui/fader/dark/../../../Cargo.toml",
+        "/ui-kit/manifest.json",
+    ] {
+        let (status, _) = get(unknown).expect("no answer");
+        assert_eq!(status, 403, "{unknown} was answered");
+    }
 
     let _ = child.kill();
     let _ = child.wait();

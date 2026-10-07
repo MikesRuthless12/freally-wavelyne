@@ -584,7 +584,9 @@
     "zoneMap": "ゾーンマップ"
   },
   "controls": {
-    "clearClip": "{{channel}} のクリップ表示を消去"
+    "clearClip": "{{channel}} のクリップ表示を消去",
+    "on": "オン",
+    "off": "オフ"
   },
   "convert": {
     "clearComp": "このクリップの範囲のコンピを消去",
@@ -770,7 +772,14 @@
     "parameters": {
       "mute": "ミュート",
       "pan": "パン",
-      "volume": "音量"
+      "volume": "音量",
+      "eqLowDb": "低音",
+      "eqMidDb": "中音",
+      "eqHighDb": "高音",
+      "room": "ルーム",
+      "echo": "エコー",
+      "heat": "ヒート",
+      "pitchMod": "ピッチ変調"
     },
     "rateMismatch": "このファイルは {{source}} Hz、セッションは {{session}} Hz なので、再生時に変換されます。",
     "removeDc": "DC を除去",
@@ -853,7 +862,8 @@
     "readAgain": "契約をもう一度読む",
     "readIt": "契約をすべて読みました。",
     "scrollToEnd": "続けるには最後まで読んでください。",
-    "title": "使用許諾契約"
+    "title": "使用許諾契約",
+    "readAgainHint": "契約をもう一度読む"
   },
   "explorer": {
     "back": "戻る",
@@ -1080,7 +1090,18 @@
     "solo": "{{channel}} をソロ",
     "trackKind": "種類",
     "inputMissing": "入力 {{number}}（このデバイスにはありません）",
-    "inputMissingHint": "このトラックは入力 {{number}} を聴いていますが、開いているデバイスにはその入力がありません。別の入力を選ぶまで無音が録音されます。"
+    "inputMissingHint": "このトラックは入力 {{number}} を聴いていますが、開いているデバイスにはその入力がありません。別の入力を選ぶまで無音が録音されます。",
+    "knob": {
+      "low": "低音",
+      "mid": "中音",
+      "high": "高音",
+      "room": "ルーム",
+      "echo": "エコー",
+      "heat": "ヒート",
+      "pitchMod": "ピッチ変調",
+      "pan": "パン"
+    },
+    "knobFor": "{{channel}}の{{knob}}"
   },
   "op": {
     "addClip": "クリップ追加",
@@ -1258,7 +1279,7 @@
   },
   "report": {
     "copied": "コピーしました。",
-    "copy": "クリップボードにコピー",
+    "copy": "コピー",
     "dismiss": "作業に戻る",
     "dismissNotice": "閉じる",
     "explanation": "パネルの描画が止まりました。再生は止まっておらず、失われたものもありません — オーディオエンジンは失敗したコードを一切実行していません。",
@@ -1266,11 +1287,13 @@
     "lastPanic": "前回、Freally Wavelyne が予期せず終了しました。",
     "none": "このコンピューターにレポートはありません。",
     "openFolder": "レポートのフォルダーを開く",
-    "openIssue": "内容を入れた報告をブラウザーで開く",
+    "openIssue": "報告を開く",
     "preparing": "レポートを準備しています…",
     "privacy": "下のレポートはこのコンピューターの中だけにあります。ファイルパスもプロジェクト名も、ほかの人に関する情報も含まれていません。送信を選んだときにだけ、この端末を離れます。",
     "save": "コピーを保存",
-    "title": "画面で問題が起きました"
+    "title": "画面で問題が起きました",
+    "openIssueHint": "内容を入れた報告をブラウザーで開く",
+    "copyHint": "クリップボードにコピー"
   },
   "roles": {
     "bassline": "ベースライン",
@@ -1444,6 +1467,8 @@
     "creditsShipped_other": "{{count}} 個のコンポーネントが Freally Wavelyne に含まれています。すべて無料で寛容なライセンスです。",
     "export": "書き出し",
     "general": "一般",
+    "interfaceSounds": "インターフェースの効果音",
+    "interfaceSoundsDescription": "ダイアログやパネルを開く・閉じる・独立したウィンドウに移すときに短い音を鳴らします。録音や書き出しには含まれません。",
     "language": "言語",
     "languageDescription": "インターフェースの言語。英語が先、残りはアルファベット順。",
     "midi": "MIDI",

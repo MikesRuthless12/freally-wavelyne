@@ -34,7 +34,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useUpdates, type UpdatePhase } from '../../state/updates';
-import { focusableIn, useModalKeys } from '../motion/useModal';
+import { HardButton } from '../hardware/HardButton';
+import { focusableIn, useModalKeys, useModalSound } from '../motion/useModal';
 
 import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from './UpdateOffer';
 
@@ -101,6 +102,9 @@ export function UpdatePrompt() {
         ? notNow
         : undefined,
   );
+  // ⛔ Its interface sounds: `modal.open` and `modal.close`. ⚠ An offer the
+  // launch check finds before anybody has pressed anything appears silently.
+  useModalSound(showing);
 
   // ⛔ **Focus follows the dialog's contents, not only its opening.**
   // `useModalKeys` focuses the first control when the dialog appears; but
@@ -165,16 +169,14 @@ export function UpdatePrompt() {
               {t('updates.installFailed', { reason: failure })}
             </p>
             <div className="wavelyne-crash-actions">
-              <button
-                type="button"
-                className="wavelyne-shortcut-chord"
+              <HardButton
                 data-testid="update-prompt-close"
                 onClick={() => {
                   setFailure(null);
                 }}
               >
                 {t('updates.close')}
-              </button>
+              </HardButton>
             </div>
           </>
         ) : phase.kind === 'installing' ? (

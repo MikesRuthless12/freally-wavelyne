@@ -84,6 +84,13 @@ pub struct Controls {
     /// buffer and press play, and the callback reaches it to mix. ⚠ Public
     /// because it is its own little API — see [`crate::preview::Preview`].
     pub preview: crate::preview::Preview,
+    /// ⛔ **The interface sounds' switch, triggers and hand-over** — a dialog,
+    /// a panel, a pop-out.
+    ///
+    /// ⚠ Only the SHARED half lives here. The voice that plays them is owned
+    /// by the live stream's render body in [`Engine::start`] and by nothing
+    /// else, so no offline render can ever mix one — see [`crate::uisfx`].
+    pub ui_sounds: crate::uisfx::UiSounds,
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
@@ -1087,6 +1094,13 @@ impl Engine {
             .name()
             .unwrap_or_else(|_| "Unknown device".to_owned());
         let mut click = crate::click::Metronome::new();
+        // ⛔⛔ **THE INTERFACE SOUNDS' VOICE — MADE HERE, AND ONLY HERE.** The
+        // live stream is the one place a dialog's or a panel's sound may be
+        // heard; an offline render never builds one, so a bounce, an export, a
+        // freeze or a timelapse cannot carry it. See `crate::uisfx`, and
+        // `tests/the_interface_sounds_stay_live.rs`, which holds this to the one
+        // construction site. ⚠ A constant: built before the stream opens.
+        let mut ui_voice = crate::uisfx::UiSoundVoice::new();
         let for_callback = Arc::clone(&controls);
         let meters_for_callback = Arc::clone(&meters);
         let taps_for_callback = Arc::clone(&taps);
@@ -1215,7 +1229,7 @@ impl Engine {
                 Block {
                     input: &input_scratch[..wanted],
                     input_channels,
-                    output,
+                    output: &mut *output,
                     output_channels: channels,
                 },
                 // ⛔ **Always Some.** See `start`'s doc comment: arming
@@ -1226,6 +1240,19 @@ impl Engine {
                     ring: &take_for_callback,
                 }),
                 &mut click,
+            );
+
+            // ⛔⛔ **THE INTERFACE SOUNDS, LAST, INTO THE DEVICE'S BUFFER ONLY.**
+            // After the graph, the click and the preview — through no fader,
+            // meter or tap — and silent while a take is being written, so a
+            // microphone cannot catch one off the monitors. The state is the
+            // one this block just published.
+            let writing = for_callback.state().is_writing();
+            ui_voice.mix(
+                &for_callback.ui_sounds,
+                output,
+                usize::from(channels),
+                !writing,
             );
         });
 

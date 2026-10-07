@@ -63,6 +63,7 @@ import { Kumite } from './Kumite';
 import { Takeover } from './Takeover';
 import { Tiles } from './Tiles';
 import { Voice } from './Voice';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **A code and its warning, and they are one component so they cannot be
@@ -87,16 +88,14 @@ function Copyable({ code, testId }: { readonly code: string; readonly testId: st
       <output className="wavelyne-room-code" data-testid={testId}>
         {code}
       </output>
-      <button
-        type="button"
-        className="wavelyne-button"
+      <HardButton
         data-testid={`${testId}-copy`}
         onClick={() => {
           copy(code);
         }}
       >
         {copied ? t('room.copied') : t('room.copy')}
-      </button>
+      </HardButton>
     </>
   );
 }
@@ -161,16 +160,14 @@ export function RoomPanel() {
       {/* ── Nothing has been asked for yet ─────────────────────────────── */}
       {phase === 'idle' ? (
         <>
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-make"
             onClick={() => {
               void makeRoomCode();
             }}
           >
             {t('room.make')}
-          </button>
+          </HardButton>
 
           {/*
             ⛔⛔ **AND THE OTHER HALF, WHICH TASK-101 DID NOT HAVE.** A panel
@@ -192,9 +189,7 @@ export function RoomPanel() {
               setPasted(event.target.value);
             }}
           />
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             disabled={pasted.trim() === ''}
             data-testid="room-join-go"
             onClick={() => {
@@ -202,7 +197,7 @@ export function RoomPanel() {
             }}
           >
             {t('room.joinAction')}
-          </button>
+          </HardButton>
 
           {/*
             ⚠ **What would be tried, before anything is asked**, and it is the
@@ -251,9 +246,7 @@ export function RoomPanel() {
               setTheirAnswer(event.target.value);
             }}
           />
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             disabled={theirAnswer.trim() === ''}
             data-testid="room-answer-go"
             onClick={() => {
@@ -264,7 +257,7 @@ export function RoomPanel() {
             }}
           >
             {t('room.awaitAnswerAction')}
-          </button>
+          </HardButton>
 
           {/*
             ⛔⛔ **A REFUSED ANSWER IS SAID HERE, WHERE THE PASTE WAS MADE.**
@@ -318,9 +311,7 @@ export function RoomPanel() {
             returned to a state where a room could be joined without restarting
             the application.
           */}
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-retry"
             onClick={() => {
               if (hosting) {
@@ -331,7 +322,7 @@ export function RoomPanel() {
             }}
           >
             {t('room.retry')}
-          </button>
+          </HardButton>
         </>
       ) : null}
 
@@ -367,9 +358,7 @@ export function RoomPanel() {
         session.
       */}
       {phase !== 'idle' && phase !== 'failed' && members.length <= 1 ? (
-        <button
-          type="button"
-          className="wavelyne-button"
+        <HardButton
           data-testid="room-start-over"
           onClick={() => {
             // ⛔⛔ **`leaveRoom`, NOT `resetRoom`, AND THE DIFFERENCE IS A TRAP.**
@@ -389,7 +378,7 @@ export function RoomPanel() {
           }}
         >
           {t('room.startOver')}
-        </button>
+        </HardButton>
       ) : null}
 
       {/* ⛔⛔ WHICH SERVER WAS CONTACTED, ON SCREEN — § F-07. */}
@@ -486,16 +475,14 @@ export function RoomPanel() {
           */}
           <Kumite members={members} />
           <SplitSheet />
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-leave"
             onClick={() => {
               void leaveRoom();
             }}
           >
             {t('room.leave')}
-          </button>
+          </HardButton>
         </>
       ) : null}
     </div>

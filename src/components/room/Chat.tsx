@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { useRoom } from '../../state/room';
 import type { Member } from '../../state/room';
 import { displayName, peerColour } from '../../lib/room/cursor';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **The longest message this will send.**
@@ -138,15 +139,9 @@ export function Chat({
             event.stopPropagation();
           }}
         />
-        <button
-          type="button"
-          className="wavelyne-button"
-          disabled={draft.trim() === ''}
-          data-testid="room-chat-send"
-          onClick={send}
-        >
+        <HardButton disabled={draft.trim() === ''} data-testid="room-chat-send" onClick={send}>
           {t('room.chatSend')}
-        </button>
+        </HardButton>
       </div>
 
       {/* ⛔ TASK-107's third claim, said where somebody typing can read it. */}

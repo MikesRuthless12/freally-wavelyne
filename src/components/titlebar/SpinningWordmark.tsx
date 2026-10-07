@@ -29,12 +29,22 @@
  * means the producer should see the back of the letters go past. Hiding it would
  * leave half of every revolution blank.
  *
+ * ## ⛔⛔ ITS COLOURS ARE THE FREALLY UI KIT'S WORDMARK
+ *
+ * ▶ Owner, 2026-10-06: *"i want all my apps to be done in light and dark mode
+ * with the 'Freally green'"*, *"just like Flipcopy"*. The face, the green
+ * shoulder, what the extrusion falls into and the glow are the kit's
+ * `--wordmark-*` roles, which it answers per theme — in daylight the body falls
+ * into the icon's deep green rather than into the pale ground, so the word
+ * still reads as one solid green object. ⚠ Freally Flipcopy's
+ * `SpinningWordmark` is the reference; Wavelyne keeps its own sizes.
+ *
  * ## ⛔ IT MUST STOP FOR ANYONE WHO ASKS IT TO
  *
  * A turning mark runs for as long as the application is open, which is exactly
  * the kind of perpetual motion `prefers-reduced-motion` exists for. The rule
  * lives in `shell.css` beside the keyframes: reduced motion stops the turn and
- * holds the mark at an angle, so the depth survives as a still image.
+ * holds the mark flat and square to the viewer, as the family's does.
  *
  * ▶ **Transform only, so it composites on the GPU.** Nothing that forces layout
  * or a repaint is animated, which is what makes it safe to leave running inside
@@ -52,19 +62,20 @@ const NAME = 'Freally Wavelyne';
 /**
  * What the layer at `depth` is painted in.
  *
- * ⚠ **Mixed toward the background rather than faded with `opacity`.** Ten
+ * ⚠ **Mixed toward the depth colour rather than faded with `opacity`.** Ten
  * translucent copies stacked in Z show through one another and the whole mark
- * turns milky; mixing toward `--color-bg` keeps every layer opaque, so the back
- * of the extrusion goes genuinely dark instead of going see-through.
+ * turns milky; mixing toward `--wordmark-depth` keeps every layer opaque, so the
+ * back of the extrusion goes genuinely dark instead of going see-through.
  */
 function layerColour(depth: number): string {
   // The lit face.
-  if (depth === 0) return 'var(--color-text)';
+  if (depth === 0) return 'var(--wordmark-face)';
   // The shoulder immediately behind it, at full brand green.
-  if (depth === 1) return 'var(--color-primary)';
-  // The body, falling away into the background.
+  if (depth === 1) return 'var(--wordmark-shoulder)';
+  // The body, falling away — into the ground in the dark, into the icon's
+  // deep green in daylight (the Freally UI kit's `--wordmark-depth`).
   const lit = Math.round(100 - ((depth - 1) / DEPTH) * 82);
-  return `color-mix(in srgb, var(--color-primary) ${lit}%, var(--color-bg))`;
+  return `color-mix(in srgb, var(--wordmark-shoulder) ${lit}%, var(--wordmark-depth))`;
 }
 
 export function SpinningWordmark({ version }: { readonly version: string }) {
@@ -85,6 +96,9 @@ export function SpinningWordmark({ version }: { readonly version: string }) {
       // the build without the ten decorative copies being read out.
       aria-label={`${NAME} ${tag}`}
       role="img"
+      // ⚠ A brand and a build read left to right in every language — in
+      // Arabic the version would otherwise land on the far side of the name.
+      dir="ltr"
       data-testid="spinning-wordmark"
     >
       <span className="wavelyne-wordmark__spin">

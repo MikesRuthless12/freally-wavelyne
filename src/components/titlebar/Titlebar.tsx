@@ -54,7 +54,11 @@ export function Titlebar() {
       // which for a borderless window is the one thing a user cannot guess. A
       // control inside the bar carries its own and `closest` prefers it.
       data-hint={t('hints.titlebar')}
-      className="wavelyne-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--color-border)] bg-[var(--color-surface)] ps-[var(--space-3)]"
+      // ⛔ **The bar stands on the ground** (the Freally UI kit, owner,
+      // 2026-10-06: *"just like Flipcopy"*): the regions below are the raised
+      // chassis, and the chrome round them is the room. ⚠ The kit's wordmark is
+      // drawn for the ground too — its extrusion falls away into it.
+      className="wavelyne-drag-region flex h-[var(--titlebar-height)] shrink-0 items-center gap-[var(--space-3)] border-b border-[var(--chassis-edge)] bg-[var(--color-bg)] ps-[var(--space-3)]"
     >
       {/* ⛔⛔ **THE MENUS ARE HARD LEFT AND THE IDENTITY IS THE CENTRE.**
           ▶ Owner, 2026-09-16: *"remove the tag line and the 'Freally Wavelyne

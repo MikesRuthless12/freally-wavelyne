@@ -3769,6 +3769,8 @@ fn check_track(track: &Track) -> Result<(), ApplyError> {
     check_name(&track.name)?;
     check_gain(track.gain_db)?;
     check_pan(track.pan)?;
+    // ⛔ The strip's knobs too: a whole-track write is a door to them.
+    check_strip_fx(&track.fx)?;
     check_chain(&track.chain, track.id)?;
     check_drum_lanes(&track.drum_lanes)?;
     check_lanes(&track.automation)?;
@@ -4221,6 +4223,30 @@ fn check_pan(pan: f32) -> Result<(), ApplyError> {
     }
 }
 
+/// ⛔ **One of the strip's seven knobs, against its own travel** — ±18 dB for
+/// the EQ, 0 to 1 for the rest. ⚠ Checked in `f64` before the narrowing, so a
+/// value past `f32`'s range is refused rather than becoming an infinity.
+fn check_strip_knob(knob: crate::track::StripFxField, value: f64) -> Result<(), ApplyError> {
+    check_finite(knob.what(), value)?;
+    let (low, high) = knob.range();
+    if (f64::from(low)..=f64::from(high)).contains(&value) {
+        Ok(())
+    } else {
+        Err(ApplyError::OutOfRange {
+            what: knob.what().to_owned(),
+            detail: format!("{value}, and the range is {low}..={high}"),
+        })
+    }
+}
+
+/// ⛔ All seven knobs of a strip — the whole-track twin of the field check.
+fn check_strip_fx(fx: &crate::track::StripFx) -> Result<(), ApplyError> {
+    for knob in crate::track::StripFxField::ALL {
+        check_strip_knob(knob, f64::from(knob.get(fx)))?;
+    }
+    Ok(())
+}
+
 /// ⛔ A span whose end overflows is refused rather than saturated.
 ///
 /// ⚠ Saturating here would silently move the end of somebody's clip to the end
@@ -4355,6 +4381,20 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
         // and a non-finite `f64` casts to a non-finite `f32`.
         (TrackField::GainDb, Value::Real(gain)) => check_gain(*gain as f32),
         (TrackField::Pan, Value::Real(pan)) => check_pan(*pan as f32),
+        // ⛔ The strip's seven knobs, each against its own travel.
+        (
+            TrackField::EqLowDb
+            | TrackField::EqMidDb
+            | TrackField::EqHighDb
+            | TrackField::Room
+            | TrackField::Echo
+            | TrackField::Heat
+            | TrackField::PitchMod,
+            Value::Real(value),
+        ) => match field.strip_fx() {
+            Some(knob) => check_strip_knob(knob, *value),
+            None => Err(wrong(&format!("{field:?}"), &Value::Real(*value))),
+        },
         (TrackField::Color | TrackField::Height, Value::Int(_))
         | (
             TrackField::Muted
@@ -4524,6 +4564,23 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
             }
             Value::Real(f64::from(previous))
         }
+        TrackField::EqLowDb
+        | TrackField::EqMidDb
+        | TrackField::EqHighDb
+        | TrackField::Room
+        | TrackField::Echo
+        | TrackField::Heat
+        | TrackField::PitchMod => match field.strip_fx() {
+            Some(knob) => {
+                let slot = knob.slot(&mut track.fx);
+                let previous = *slot;
+                if let Some(value) = after.as_real() {
+                    *slot = value as f32;
+                }
+                Value::Real(f64::from(previous))
+            }
+            None => Value::Absent,
+        },
         TrackField::Muted => flag(&mut track.muted, after),
         TrackField::Soloed => flag(&mut track.soloed, after),
         TrackField::Armed => flag(&mut track.armed, after),
@@ -4639,6 +4696,15 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         TrackField::Height => Value::Int(i64::from(track.height)),
         TrackField::GainDb => Value::Real(f64::from(track.gain_db)),
         TrackField::Pan => Value::Real(f64::from(track.pan)),
+        TrackField::EqLowDb
+        | TrackField::EqMidDb
+        | TrackField::EqHighDb
+        | TrackField::Room
+        | TrackField::Echo
+        | TrackField::Heat
+        | TrackField::PitchMod => field.strip_fx().map_or(Value::Absent, |knob| {
+            Value::Real(f64::from(knob.get(&track.fx)))
+        }),
         TrackField::Muted => Value::Bool(track.muted),
         TrackField::Soloed => Value::Bool(track.soloed),
         TrackField::Armed => Value::Bool(track.armed),

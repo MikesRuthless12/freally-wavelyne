@@ -27,16 +27,20 @@ import { useTranslation } from 'react-i18next';
 
 import { useReducedMotion } from '../motion/useCut';
 
-import {
-  CLIP_DB,
-  FLOOR_DB,
-  SILENT,
-  advance,
-  bandOf,
-  clearClip,
-  positionOf,
-  settle,
-} from './ballistics';
+import { CLIP_DB, FLOOR_DB, SILENT, advance, bandOf, clearClip, settle } from './ballistics';
+
+/**
+ * ⛔⛔ **Freally Flipcopy's LED meter** (owner, 2026-10-06: *"i want the same led
+ * meters"*): 24 LEDs up the strip, bottom to top, each the dBFS it lights at —
+ * green below −12, yellow to −3, red above (`bandOf`, the owner's colours) —
+ * the peak's LED held lit, and the clip light at the top. Wavelyne's own
+ * ballistics drive it, unchanged.
+ */
+const LEDS: readonly number[] = Array.from({ length: 24 }, (_, i) => FLOOR_DB + (i + 1) * 2.5);
+
+/** The LED the peak marker sits on, or −1 at the floor. */
+const peakLed = (peak: number): number =>
+  peak <= FLOOR_DB ? -1 : LEDS.findIndex((at) => Math.abs(peak - at) < 1.25);
 
 export function Meter({
   label,
@@ -105,37 +109,14 @@ export function Meter({
   // discard it in favour of whatever the ballistics happened to derive.
   const latched = clipped ?? state.clipped;
 
+  const lit = LEDS.filter((at) => state.level >= at).length;
+  const peak = peakLed(state.peak);
   return (
     <div className="wavelyne-meter-wrap">
-      <div
-        // ⛔ `meter` with the value on it. The picture below is `aria-hidden`;
-        // this element is what is announced.
-        role="meter"
-        aria-label={label}
-        aria-valuemin={FLOOR_DB}
-        aria-valuemax={CLIP_DB}
-        aria-valuenow={Math.round(state.level * 10) / 10}
-        aria-valuetext={`${readout} dBFS`}
-        data-testid={testId}
-        className="wavelyne-meter"
-      >
-        <span
-          className="wavelyne-meter-bar"
-          aria-hidden="true"
-          data-band={bandOf(state.level)}
-          style={{ height: `${positionOf(state.level) * 100}%` }}
-        />
-        <span
-          className="wavelyne-meter-peak"
-          aria-hidden="true"
-          style={{ bottom: `${positionOf(state.peak) * 100}%` }}
-        />
-      </div>
-
       {/* ⛔ The latch is a button, because clearing it is an action and because
           a button is reachable from the keyboard. A marker that can only be
           cleared with a mouse is a marker that stays lit for some users for
-          ever. */}
+          ever. ⚠ At the top, as Flipcopy's clip light is. */}
       <button
         type="button"
         className="wavelyne-meter-clip"
@@ -144,14 +125,31 @@ export function Meter({
         aria-label={t('controls.clearClip', { channel: label })}
         title={t('controls.clearClip', { channel: label })}
         onClick={() => {
-          // ⚠ Both, always. Clearing only the engine's latch would leave the
-          // ballistics' own copy lit until the next quiet interval, and
-          // clearing only the local one would let the engine re-assert it on
-          // the very next frame.
           onClearClip?.();
           setState(clearClip);
         }}
       />
+      <div
+        role="meter"
+        aria-label={label}
+        aria-valuemin={FLOOR_DB}
+        aria-valuemax={CLIP_DB}
+        aria-valuenow={Math.round(state.level * 10) / 10}
+        aria-valuetext={`${readout} dBFS`}
+        data-testid={testId}
+        data-lit={lit}
+        className="wavelyne-meter"
+      >
+        {LEDS.map((at, i) => (
+          <span
+            key={at}
+            className="wavelyne-meter-led"
+            aria-hidden="true"
+            data-band={bandOf(at)}
+            data-lit={i < lit || i === peak}
+          />
+        ))}
+      </div>
     </div>
   );
 }

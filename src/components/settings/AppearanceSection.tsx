@@ -1,10 +1,10 @@
 /**
  * Settings → Appearance.
  *
- * Theme, and the scale factor the interface is running at. ⚠ *Meter style*
- * (§ F-23's blade meter) belongs here too and arrives with the meter it
- * switches — a toggle for a drawing that does not exist yet is a control that
- * does nothing.
+ * Theme, the interface sounds' switch, and the scale factor the interface is
+ * running at. ⚠ *Meter style* (§ F-23's blade meter) belongs here too and
+ * arrives with the meter it switches — a toggle for a drawing that does not
+ * exist yet is a control that does nothing.
  */
 
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,7 @@ export function AppearanceSection() {
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
   const skipSplash = usePreferences((state) => state.skipSplash);
+  const interfaceSounds = usePreferences((state) => state.interfaceSounds);
   const update = usePreferences((state) => state.update);
 
   return (
@@ -48,6 +49,23 @@ export function AppearanceSection() {
         testId="settings-skip-splash"
         onChange={(next) => {
           update({ skipSplash: next });
+        }}
+      />
+
+      {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
+          in the Settings modal you have a toggle for On & Off to turn the sounds
+          off for the animations"*. ⚠ It switches the sounds of the moves — a
+          dialog, a panel, a pop-out — and nothing else: the metronome and the
+          preview are not interface sounds. The engine reads the same key out of
+          the stored document (`wavelyne_app::uisfx`), so the switch is honoured
+          even by a window that never asks. */}
+      <Toggle
+        label={t('settings.interfaceSounds')}
+        description={t('settings.interfaceSoundsDescription')}
+        checked={interfaceSounds}
+        testId="settings-sounds-interface"
+        onChange={(next) => {
+          update({ interfaceSounds: next });
         }}
       />
 

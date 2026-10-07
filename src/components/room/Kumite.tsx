@@ -30,6 +30,7 @@ import { useRoom } from '../../state/room';
 import { absorb } from '../../state/seam';
 
 import type { Member } from '../../state/room';
+import { HardButton } from '../hardware/HardButton';
 
 // ⚠ A battle command answers with the whole seam, like every other edit —
 // `state/kumite.ts` cannot import the seam, so the landing is handed to it here.
@@ -135,25 +136,21 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
               );
             })}
           </ol>
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-kumite-stop"
             onClick={() => {
               void stopBattle();
             }}
           >
             {t('room.kumiteStop')}
-          </button>
+          </HardButton>
         </>
       ) : (
         <>
           <p className="wavelyne-kumite-hint" data-testid="room-kumite-hint">
             {t('room.kumiteHint', { bars: BARS_PER_TURN, rounds: ROUNDS })}
           </p>
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-kumite-start"
             onClick={() => {
               // ⛔ **The roster order IS the turn order**, and it is fixed for
@@ -171,7 +168,7 @@ export function Kumite({ members }: { readonly members: readonly Member[] }) {
             }}
           >
             {t('room.kumiteStart')}
-          </button>
+          </HardButton>
         </>
       )}
 

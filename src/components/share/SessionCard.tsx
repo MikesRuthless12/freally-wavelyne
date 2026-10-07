@@ -33,11 +33,13 @@ import {
   setIncludeRoomCode,
   useSessionCard,
 } from '../../state/sessionCard';
-import { useModalKeys } from '../motion/useModal';
+import { useModalKeys, useModalSound } from '../motion/useModal';
 
 import { CARD_HEIGHT, CARD_WIDTH, drawSessionCard, fitsOnCard } from './drawCard';
 
 import type { Card, Labels, Palette } from './drawCard';
+import { HardButton } from '../hardware/HardButton';
+import { Toggle } from '../controls/Toggle';
 
 /**
  * Reads the card's colours from the running theme, so it matches the app.
@@ -54,7 +56,10 @@ function palette(): Palette {
     background: pick('--color-bg'),
     ink: pick('--color-text'),
     dim: pick('--color-text-2'),
-    accent: pick('--color-primary'),
+    // ⛔ **The green INK, not the lime.** The card draws its wordmark — words —
+    // in the accent, and the Freally UI kit's lime is 1.6:1 on the light
+    // ground; `--color-primary-ink` is the lime itself in the dark theme.
+    accent: pick('--color-primary-ink'),
   };
 }
 
@@ -104,6 +109,8 @@ export function SessionCard() {
   // one Enter from closing the application with a modal up. Every other modal
   // binds it; see `ReportDialog` and `Settings`.
   const keys = useModalKeys<HTMLDivElement>(open, closeSessionCard);
+  // ⛔ Its interface sounds: `modal.open` and `modal.close`.
+  useModalSound(open);
 
   useEffect(() => {
     if (!open || facts === null) return;
@@ -217,17 +224,18 @@ export function SessionCard() {
           />
 
           {/* ⛔ § F-31: off by default, and the warning is INLINE. */}
-          <label className="wavelyne-card-toggle">
-            <input
-              type="checkbox"
+          {/* ⚠ The rendered switch, as every other on/off setting is (owner,
+              2026-10-06), with its warning directly under it. */}
+          <div className="wavelyne-card-toggle">
+            <Toggle
+              label={t('sessionCard.includeRoomCode')}
               checked={includeRoomCode && codeFits}
               disabled={!codeFits}
-              data-testid="session-card-room-code"
-              onChange={(event) => {
-                setIncludeRoomCode(event.target.checked);
+              testId="session-card-room-code"
+              onChange={(on) => {
+                setIncludeRoomCode(on);
               }}
             />
-            <span>{t('sessionCard.includeRoomCode')}</span>
             <span className="wavelyne-card-warning" data-testid="session-card-warning">
               {roomCode === null
                 ? t('sessionCard.noRoom')
@@ -235,7 +243,7 @@ export function SessionCard() {
                   ? t('sessionCard.roomCodeWarning')
                   : t('sessionCard.codeTooLong')}
             </span>
-          </label>
+          </div>
 
           {copyRefused !== null && (
             <p
@@ -266,32 +274,20 @@ export function SessionCard() {
           {/* ⛔ Disabled until this opening's facts are drawn. Before them the
               canvas is blank or the last session's, and either is a PNG the
               producer did not mean to post. */}
-          <button
-            type="button"
-            className="wavelyne-dialog-button-primary"
+          <HardButton
+            primary
             data-testid="session-card-save"
             disabled={facts === null}
             onClick={save}
           >
             {t('sessionCard.save')}
-          </button>
-          <button
-            type="button"
-            className="wavelyne-dialog-button"
-            data-testid="session-card-copy"
-            disabled={facts === null}
-            onClick={copy}
-          >
+          </HardButton>
+          <HardButton data-testid="session-card-copy" disabled={facts === null} onClick={copy}>
             {t('sessionCard.copy')}
-          </button>
-          <button
-            type="button"
-            className="wavelyne-dialog-button"
-            data-testid="session-card-close"
-            onClick={closeSessionCard}
-          >
+          </HardButton>
+          <HardButton data-testid="session-card-close" onClick={closeSessionCard}>
             {t('sessionCard.close')}
-          </button>
+          </HardButton>
         </footer>
       </div>
     </div>

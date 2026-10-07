@@ -324,7 +324,8 @@ function paintMarquee(ctx: CanvasRenderingContext2D, frame: RollFrame): void {
   const box = frame.marquee;
   if (box === null) return;
   ctx.save();
-  ctx.strokeStyle = frame.palette.primary;
+  // ⚠ The wash is the lime; the dashed frame is a line, so the green ink.
+  ctx.strokeStyle = frame.palette.primaryInk;
   ctx.fillStyle = frame.palette.primary;
   ctx.globalAlpha = 0.12;
   ctx.fillRect(box.x, box.y, box.width, box.height);

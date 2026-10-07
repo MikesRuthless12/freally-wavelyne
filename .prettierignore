@@ -27,3 +27,9 @@ docs/
 # per-machine counters, rewritten by the daemon on every run. Formatting them is a
 # change that survives until the next session and then reports as a dirty tree.
 .reticle/
+
+# ⛔ Held byte for byte to their sources (`sync-fader-art.mjs --check`,
+# `check-ui-kit.mjs`, `sync-ui-sfx.mjs`): never reformatted here.
+public/ui/fader/
+public/ui/sfx/
+src/ui-kit/

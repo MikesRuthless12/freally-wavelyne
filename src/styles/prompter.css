@@ -117,9 +117,16 @@
  * 7:1 — and `e2e/prompter.spec.ts` measures the *rendered* pair rather than
  * trusting these declarations.
  *
- * ⚠ **The lit syllable stays `--color-primary`**, because losing it would trade
- * one accessibility win for the loss of the thing the highlight is for. Purple
- * on black is 5.4:1 and it is also underlined — § 9's non-colour signal. */
+ * ⚠ **The lit syllable stays green**, because losing it would trade one
+ * accessibility win for the loss of the thing the highlight is for. It is also
+ * underlined — § 9's non-colour signal.
+ *
+ * ⛔⛔ **AND HERE THE GREEN WORD IS THE LIME, IN BOTH THEMES — THE ONE PLACE.**
+ * The Freally UI kit's rule is that lime is never ink, because it only reads
+ * against dark; this ground IS dark, `--prompter-ground` black in both themes.
+ * The lime on it is 11.8:1. The kit's light-theme ink (`--color-primary-ink`)
+ * on the same black would be 3.2:1 — the rule applied blindly would fail the
+ * singer in exactly the mode they switched on to read better. */
 .wavelyne-prompter[data-contrast='true'] {
   background: var(--prompter-ground);
 }
@@ -139,7 +146,9 @@
 /* ⛔ **And the sung syllable keeps its accent even here.** The rule above is
  * more specific than `arrangement.css`'s `[data-active]`, so without this line
  * high contrast would silently take the highlight away — trading one
- * accessibility win for the loss of the thing the prompter exists to show. */
+ * accessibility win for the loss of the thing the prompter exists to show.
+ * ⛔ `--color-primary`, not the `--color-primary-ink` the lane uses: on this
+ * black ground the lime is the readable green — see the block comment above. */
 .wavelyne-prompter[data-contrast='true'] .wavelyne-lyric-word[data-active='true'] {
   color: var(--color-primary);
 }

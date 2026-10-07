@@ -249,6 +249,11 @@ impl Projection {
                 continue;
             };
 
+            // ⛔⛔ **THE STRIP'S SEVEN KNOBS, WHERE THEIR LANES HOLD THEM** —
+            // the owner's *"each … automatable"*. ⚠ Before the fader's lane,
+            // whose `continue` below would otherwise skip them.
+            changed |= automate_strip(track, project, strip, from);
+
             // ⚠ **`Off` means the curve is ignored** — the control stays where
             // the producer left it, which is what the mode is for.
             let lane =
@@ -368,6 +373,8 @@ impl Projection {
                     kind: kind_name(track.kind).to_owned(),
                     gain_db: track.gain_db,
                     pan: track.pan,
+                    // ⛔ Every track strip carries its knobs, groups included.
+                    fx: Some(track.fx),
                     mute: track.muted,
                     solo: track.soloed,
                     audible: mixer.audible(id),
@@ -393,6 +400,8 @@ impl Projection {
             kind: "master".to_owned(),
             gain_db: project.master_gain_db(),
             pan: project.master_pan(),
+            // ⛔ Flipcopy's master has only its fader, and so does this one.
+            fx: None,
             mute: false,
             solo: false,
             audible: true,
@@ -421,12 +430,67 @@ fn meter_slot(mixer: &Mixer, id: ChannelId, meter_channels: usize) -> Option<u32
         .and_then(|index| u32::try_from(index).ok())
 }
 
+/// ⛔⛔ **WHERE EACH OF THE STRIP'S KNOBS IS HELD BY ITS LANE, AT `at`** (in
+/// subticks) — and whether that moved anything.
+///
+/// ⚠ **One value per sweep, not a curve.** The fader's lane becomes a curve
+/// the `Gain` node reads per sample; a knob is a control on a running device,
+/// moved by the swap and glided over 30 ms by the strip itself. So a knob
+/// follows its lane at the sweep's rate — every pass of the playback worker
+/// live — which is what a hosted plugin's automated control does too.
+///
+/// ⚠ A lane with nothing in it, a knob with no lane and a track in `Off` all
+/// leave the knob where the producer put it — and a lane a producer deletes
+/// lets go of its knob on the very next pass.
+fn automate_strip(
+    track: &wavelyne_project::Track,
+    project: &Project,
+    strip: &mut Channel,
+    at: u64,
+) -> bool {
+    use wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    use wavelyne_project::automation::{value_at_with, AutomationMode, AutomationTarget};
+    use wavelyne_project::track::StripFxField;
+
+    let mut held = [None; wavelyne_dsp::strip::KNOBS];
+    if track.automation_mode != AutomationMode::Off {
+        for (slot, knob) in held.iter_mut().zip(StripFxField::ALL) {
+            let target = AutomationTarget::for_strip(knob);
+            if let Some(lane) = track.automation.iter().find(|lane| lane.target == target) {
+                *slot = value_at_with(lane, project.katas(), at / SUBTICKS_PER_TICK)
+                    .map(|value| f64::from(knob.at_lane(value)));
+            }
+        }
+    }
+    let moved = held != strip.fx_automation;
+    strip.fx_automation = held;
+    moved
+}
+
+/// ⛔ **The project's seven knobs as the engine's** — the one conversion, in
+/// `wavelyne_dsp::strip::PARAMS` order. ⚠ `f32` to `f64` is exact.
+#[must_use]
+pub fn strip_knobs(fx: &wavelyne_project::track::StripFx) -> wavelyne_dsp::strip::StripKnobs {
+    let mut params = [0.0_f64; wavelyne_dsp::strip::KNOBS];
+    for (value, knob) in params
+        .iter_mut()
+        .zip(wavelyne_project::track::StripFxField::ALL)
+    {
+        *value = f64::from(knob.get(fx));
+    }
+    wavelyne_dsp::strip::StripKnobs::from_params(params)
+}
+
 /// Writes one project track onto the channel that draws it.
 fn write_strip(strip: &mut Channel, track: &wavelyne_project::Track, kind: ChannelKind) {
     strip.kind = kind;
     strip.name.clone_from(&track.name);
     strip.gain_db = track.gain_db;
     strip.pan = track.pan;
+    // ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS** — Flipcopy's knob grid, from the
+    // project to the engine. ⚠ A group strip carries them too: a bus is a real
+    // strip. The master never does — it has no `Track` behind it to carry any.
+    strip.fx = strip_knobs(&track.fx);
     strip.mute = track.muted;
     strip.solo = track.soloed;
     strip.input = track.input.device_input;

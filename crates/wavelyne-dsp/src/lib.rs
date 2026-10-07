@@ -68,6 +68,8 @@ pub mod sample;
 pub mod secretarium;
 pub mod shaper;
 pub mod stft;
+/// ⛔ The mixer strip's own seven effects — Flipcopy's knob grid.
+pub mod strip;
 pub mod testing;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable

@@ -87,13 +87,13 @@
 
 /* ⛔ **An audio row and a MIDI row are told apart by more than colour** — §9
    forbids colour-only meaning. ▶ The stripe is the second signal, and the row's
-   own label is the first. */
+   own label is the first. ⚠ A stripe is a line, so MIDI's is the green ink. */
 .wavelyne-pattern-row[data-kind='audio'] {
   border-inline-start: 3px solid var(--color-signal);
 }
 
 .wavelyne-pattern-row[data-kind='midi'] {
-  border-inline-start: 3px dashed var(--color-primary);
+  border-inline-start: 3px dashed var(--color-primary-ink);
 }
 
 .wavelyne-pattern-add {

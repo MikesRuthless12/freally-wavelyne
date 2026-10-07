@@ -37,10 +37,11 @@ import {
 
 import { openSessionCard } from '../../state/sessionCard';
 import { openTimelapse } from '../../state/timelapse';
-import { useModalKeys } from '../motion/useModal';
+import { useModalKeys, useModalSound } from '../motion/useModal';
 import { Menu, MenuItem } from './Menu';
 
 import { RecentProjectsList } from './RecentProjects';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ The recovery offer, and it is an **offer**.
@@ -57,6 +58,10 @@ function Recovery() {
   // between recovering and discarding, and `Esc` is not a third answer — the
   // same shape as the first-run gate.
   const keys = useModalKeys<HTMLDivElement>(recovery !== undefined);
+  // ⛔ Its interface sounds. ⚠ The offer arrives while the window is still
+  // opening, before anybody has pressed anything, so it appears silently and
+  // closes with `modal.close` once answered — see `lib/interfaceSounds.ts`.
+  useModalSound(recovery !== undefined);
   if (recovery === undefined) return null;
 
   return (
@@ -86,22 +91,12 @@ function Recovery() {
           : t('project.recoveryUntouched')}
       </p>
       <div className="wavelyne-recovery-actions">
-        <button
-          type="button"
-          className="wavelyne-button-primary"
-          onClick={() => void acceptRecovery()}
-          data-testid="recovery-accept"
-        >
+        <HardButton primary onClick={() => void acceptRecovery()} data-testid="recovery-accept">
           {t('project.recoveryAccept')}
-        </button>
-        <button
-          type="button"
-          className="wavelyne-button"
-          onClick={() => void discardRecovery()}
-          data-testid="recovery-discard"
-        >
+        </HardButton>
+        <HardButton onClick={() => void discardRecovery()} data-testid="recovery-discard">
           {t('project.recoveryDiscard')}
-        </button>
+        </HardButton>
       </div>
     </div>
   );
@@ -123,23 +118,16 @@ function Problem() {
       <p className="wavelyne-problem-message">{problem.message}</p>
       <div className="wavelyne-problem-actions">
         {problem.path !== undefined && (
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             onClick={() => void openReadOnly(problem.path as string)}
             data-testid="problem-read-only"
           >
             {t('project.openReadOnly')}
-          </button>
+          </HardButton>
         )}
-        <button
-          type="button"
-          className="wavelyne-button"
-          onClick={dismissProblem}
-          data-testid="problem-dismiss"
-        >
+        <HardButton onClick={dismissProblem} data-testid="problem-dismiss">
           {t('project.dismiss')}
-        </button>
+        </HardButton>
       </div>
     </div>
   );

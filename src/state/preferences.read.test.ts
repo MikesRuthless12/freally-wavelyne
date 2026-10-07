@@ -19,13 +19,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
 
-import { declarationsIn, readTokensCss } from '../styles/tokens.parse';
+import { declarationsIn, readTokensCss, themeDeclarations } from '../styles/tokens.parse';
 
 import {
   DEFAULTS,
+  KEY_COLUMN_MIN,
   PANEL_IDS,
   SPLIT_IDS,
   parsePreferences,
+  splitMin,
   resetPreferencesForTest,
   usePreferences,
 } from './preferences';
@@ -191,6 +193,24 @@ describe('the two copies of the opening sizes agree', () => {
       expect(declared.get(property[id]), `${property[id]} disagrees with DEFAULTS`).toBe(
         `${DEFAULTS.panelSizes[id]}px`,
       );
+    }
+  });
+});
+
+describe('a key column is never narrower than one key', () => {
+  it("holds KEY_COLUMN_MIN to the kit's key width and the column's padding", () => {
+    // ⛔ One key width in every app (owner, 2026-10-06). A column the splitter
+    // could drag narrower than one key would cut its keys off at the edge.
+    const kit = themeDeclarations('dark');
+    const px = (value: string | undefined) => Number(/^(\d+)px$/.exec(value ?? '')?.[1]);
+    const key = px(kit.get('--hard-key-w'));
+    const padding = px(kit.get('--space-4'));
+    expect(key).toBeGreaterThan(0);
+    expect(KEY_COLUMN_MIN).toBe(key + 2 * padding + 2);
+    for (const id of ['explorer', 'room'] as const) {
+      expect(splitMin(id)).toBe(KEY_COLUMN_MIN);
+      // and every column opens wide enough for one
+      expect(DEFAULTS.panelSizes[id]).toBeGreaterThanOrEqual(KEY_COLUMN_MIN);
     }
   });
 });

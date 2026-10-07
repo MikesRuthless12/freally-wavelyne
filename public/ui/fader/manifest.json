@@ -1,0 +1,149 @@
+{
+  "note": "The Freally playbook's hardware set (blender/fader.py), dark and light. Written by `npm run art:fader`; held by `sync-fader-art.mjs --check`.",
+  "variants": [
+    "dark",
+    "light"
+  ],
+  "files": [
+    {
+      "path": "dark/button_atlas.webp",
+      "bytes": 71324,
+      "sha256": "45b47db41fa9c5ab4a1fac073ff8139676778dfc8148ea0e9ecc91584a2b5ca8"
+    },
+    {
+      "path": "dark/fader_cap.webp",
+      "bytes": 2136,
+      "sha256": "0fe8ddb554211afcbeecb434d5e681372812cedc087479dbaa2e806f02db9a1f"
+    },
+    {
+      "path": "dark/fader_cap_shadow.webp",
+      "bytes": 9312,
+      "sha256": "a49b517cd84b44e9405fce9cb108a63207859d386564999c4cae885387b50b17"
+    },
+    {
+      "path": "dark/fader_track.webp",
+      "bytes": 8666,
+      "sha256": "3c47235ea0e6d7c903528515ef9d8d8b5f80bbd6fa49543c509272ad0b0f7845"
+    },
+    {
+      "path": "dark/hardware.json",
+      "bytes": 2558,
+      "sha256": "c655d89544e41ce0b4706847f81b04c8b778f1544262f57ac44fea706125c061"
+    },
+    {
+      "path": "dark/knob_atlas.webp",
+      "bytes": 103924,
+      "sha256": "9c6706577648c2092a081dca71cff6f273162cbabae45c27fb139b8da301af81"
+    },
+    {
+      "path": "dark/knob_pointer.webp",
+      "bytes": 808,
+      "sha256": "58e53d424f13bd0df68abb218dc5d35de1cc0e435260fca1d0ff0d4fcf14640d"
+    },
+    {
+      "path": "dark/knob_shadow.webp",
+      "bytes": 8602,
+      "sha256": "1c9d4d74d7e06618b83adc92545e0716f681a0d4dfedcd4addcb5489ff4d7632"
+    },
+    {
+      "path": "dark/slider_thumb.webp",
+      "bytes": 2008,
+      "sha256": "ebc5fd91c6103e22e49fea856a8a771a887887632bd14089cd8d14141a060800"
+    },
+    {
+      "path": "dark/switch_knob.webp",
+      "bytes": 2550,
+      "sha256": "7796aa87a158297838e37420fac3c9683c40e8b77a2a3985ade0624fd15a1d1a"
+    },
+    {
+      "path": "dark/switch_knob_shadow.webp",
+      "bytes": 4670,
+      "sha256": "30699467c911119aaa012993ed521bc7bbef4fb27dd9c9e09e6973daca83ae4a"
+    },
+    {
+      "path": "dark/switch_track_off.webp",
+      "bytes": 5264,
+      "sha256": "016a43fb41dfb8f6ef2d8561ac36ccffc8bd63ab11b051124b957c3e00713397"
+    },
+    {
+      "path": "dark/switch_track_on.webp",
+      "bytes": 6348,
+      "sha256": "de30c7a0e2a691ee0e4681f8366081bfc270cb8be75b45b891a0193d5669ccd3"
+    },
+    {
+      "path": "dark/toggle_atlas.webp",
+      "bytes": 12178,
+      "sha256": "0a7b42b01e5f8c706c0074ddea3af02e85d022f0c29240c1a242a3c86a197f99"
+    },
+    {
+      "path": "light/button_atlas.webp",
+      "bytes": 66024,
+      "sha256": "76dad73d613ebcc7cf887e4f0e8ea3242b938cf9c83bbf0eee517e3d595780e7"
+    },
+    {
+      "path": "light/fader_cap.webp",
+      "bytes": 2078,
+      "sha256": "e2dc41f976c723951ebb809f2505ffdfe110487becfa32be44dfc228ae361558"
+    },
+    {
+      "path": "light/fader_cap_shadow.webp",
+      "bytes": 9312,
+      "sha256": "a49b517cd84b44e9405fce9cb108a63207859d386564999c4cae885387b50b17"
+    },
+    {
+      "path": "light/fader_track.webp",
+      "bytes": 7528,
+      "sha256": "9f2c2c4e2939a33629fa9a8505cfab9c60277347e796d748c3785014483b698a"
+    },
+    {
+      "path": "light/hardware.json",
+      "bytes": 2559,
+      "sha256": "fe0f82fe402f18e0977ce14642437962a40e3e07e12bf52b218af54bc867a7b1"
+    },
+    {
+      "path": "light/knob_atlas.webp",
+      "bytes": 117942,
+      "sha256": "f93a8e1f9be0624eb4b8b492e16509b87c215cfab4042f0675d3195f05ba6e7e"
+    },
+    {
+      "path": "light/knob_pointer.webp",
+      "bytes": 802,
+      "sha256": "512fb59a5fe9c1286c259be26ae1334365679afc4ec750c99c2bc5adee904109"
+    },
+    {
+      "path": "light/knob_shadow.webp",
+      "bytes": 8348,
+      "sha256": "3f3b90447dd23b75c2fc62d30c9b77d362c7a2f7514e59deebd2178d3023cc3a"
+    },
+    {
+      "path": "light/slider_thumb.webp",
+      "bytes": 1958,
+      "sha256": "c5badb4ecd816799b743283c4eaa776525bff8102d5364f04383b1fa55bdf12a"
+    },
+    {
+      "path": "light/switch_knob.webp",
+      "bytes": 2302,
+      "sha256": "29978c4511b80e662fd7a385b500e9b74d5c319ca79125c5c45cd1a290d3597c"
+    },
+    {
+      "path": "light/switch_knob_shadow.webp",
+      "bytes": 4670,
+      "sha256": "30699467c911119aaa012993ed521bc7bbef4fb27dd9c9e09e6973daca83ae4a"
+    },
+    {
+      "path": "light/switch_track_off.webp",
+      "bytes": 5264,
+      "sha256": "b1a231091aa126312d24a3ae71d51f4ab4df0b9ae648aa41729a569c9eb4a580"
+    },
+    {
+      "path": "light/switch_track_on.webp",
+      "bytes": 5748,
+      "sha256": "452c9221dec98cda5dfe7fd10af3d2e277f9e02e385ececdb684eecfd417b879"
+    },
+    {
+      "path": "light/toggle_atlas.webp",
+      "bytes": 12310,
+      "sha256": "299721976a6c214a296225cd83973c79dfbf654ed6faeea6c142c3e0c76af296"
+    }
+  ]
+}

@@ -495,6 +495,27 @@ pub fn set_track_pan(id: TrackId, pan: f32) -> Gesture {
     )
 }
 
+/// ⛔⛔ **Turns one of the strip's seven knobs** — Low, Mid, High, Room, Echo,
+/// Heat or Pitch Mod. See [`crate::track::StripFx`].
+///
+/// ⚠ [`OpKind::Mix`] and one [`TrackField`] per knob, exactly as
+/// [`set_track_pan`] — so a drag coalesces into one undo press, two different
+/// knobs stay two, and in a room the knob is the grain of last-writer-wins.
+/// The range is `apply`'s to refuse, as it is for the pan.
+#[must_use]
+pub fn set_track_fx(id: TrackId, knob: crate::track::StripFxField, value: f32) -> Gesture {
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: knob.track_field(),
+            },
+            Value::Real(f64::from(value)),
+        )],
+    )
+}
+
 /// Sets one of a track's flags.
 #[must_use]
 pub fn set_track_flag(id: TrackId, field: TrackField, on: bool) -> Gesture {

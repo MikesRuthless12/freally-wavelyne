@@ -1,19 +1,16 @@
 /**
  * The theme store.
  *
- * Three states, not two: `system` is a real choice and it is the default.
- * `tokens.css` resolves `system` by leaving `data-theme` off the root element
- * entirely, which is what lets `@media (prefers-color-scheme: light)
- * :root:not([data-theme])` win — so the attribute's *absence* is meaningful and
- * writing `data-theme="system"` would silently break the light theme.
+ * Three choices, not two: `system` is a real choice and it is the default.
  *
- * ⚠ **There is deliberately no `resolveTheme()` and no `ResolvedTheme`.** A
- * function answering "is `system` light or dark right now?" would be a *second*
- * answer to a question `tokens.css` already owns through
- * `:root:not([data-theme])`, and Build Philosophy §5 is that where two pieces of
- * code can answer the same question, they eventually disagree. Nothing needs
- * the resolved value: the toggle shows the *choice*, and every colour comes
- * from the cascade.
+ * ⛔⛔ **The page wears two themes, and only by the attribute** — the Freally UI
+ * kit's rule (owner, 2026-10-06: light and dark on Freally green, *"just like
+ * Flipcopy"*): dark is `:root` / `:root[data-theme='dark']`, light is
+ * `:root[data-theme='light']`, and there is no colour-scheme media query in
+ * any stylesheet. So `system` is resolved HERE — what the OS prefers, now —
+ * and written as `light` or `dark`, and followed while it stays the choice.
+ * ⚠ The *choice* is still what is stored and what Settings shows; the
+ * resolved theme is only what `<html>` wears.
  *
  * ## ⚠ The swap rides the cut
  *
@@ -36,20 +33,57 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 /** Every choice, in the order the toggle cycles them and Settings lists them. */
 export const THEME_CHOICES: readonly ThemeChoice[] = ['system', 'dark', 'light'];
 
+/** What the operating system prefers, now. */
+const PREFERS_LIGHT = '(prefers-color-scheme: light)';
+
+/** The theme `choice` is worn as: `system` resolved against the OS. */
+export function resolveTheme(choice: ThemeChoice): 'light' | 'dark' {
+  if (choice !== 'system') return choice;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'dark';
+  return window.matchMedia(PREFERS_LIGHT).matches ? 'light' : 'dark';
+}
+
+/** Undoes the OS subscription `system` holds, or nothing. */
+let followingSystem: (() => void) | null = null;
+
 /**
- * Writes the choice to `<html>`.
+ * Writes the choice to `<html>`, as the theme it is worn as.
  *
- * ⛔ `system` **removes** the attribute. It does not set it to `"system"` — see
- * the module comment; the CSS keys off `:root:not([data-theme])`.
+ * ⛔ **At once, never as a fade.** The kit holds every transition off while
+ * `html[data-theme-switching]` is set, for the two frames a switch lands in,
+ * so nothing eases from the old theme's colours into the new.
+ *
+ * ⛔ `system` follows the OS for as long as it is the choice: a producer who
+ * lets the machine decide gets the machine's decision when it changes.
  */
 export function applyTheme(choice: ThemeChoice): void {
   if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  if (choice === 'system') {
-    root.removeAttribute('data-theme');
-  } else {
-    root.setAttribute('data-theme', choice);
+  followingSystem?.();
+  followingSystem = null;
+  wear(resolveTheme(choice));
+  if (choice === 'system' && typeof window.matchMedia === 'function') {
+    const query = window.matchMedia(PREFERS_LIGHT);
+    const follow = () => {
+      wear(query.matches ? 'light' : 'dark');
+    };
+    query.addEventListener('change', follow);
+    followingSystem = () => {
+      query.removeEventListener('change', follow);
+    };
   }
+}
+
+/** Puts `theme` on `<html>`, holding transitions off for the frames it lands in. */
+function wear(theme: 'light' | 'dark'): void {
+  const root = document.documentElement;
+  if (root.getAttribute('data-theme') === theme) return;
+  root.setAttribute('data-theme-switching', '');
+  root.setAttribute('data-theme', theme);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      root.removeAttribute('data-theme-switching');
+    }),
+  );
 }
 
 /**

@@ -319,6 +319,24 @@ pub struct Channel {
     pub gain_db: f32,
     /// −1.0 hard left … 1.0 hard right.
     pub pan: f32,
+    /// ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS** — Low, Mid, High, Room, Echo, Heat
+    /// and Pitch Mod, Freally Flipcopy's knob grid. Where the producer left
+    /// them; see [`Self::fx_automation`] for what a lane does to them.
+    ///
+    /// ⛔ **All zero is EXACT bypass** — [`Mixer::to_graph`] puts no strip node
+    /// in the plan at all, so a session that never touches a knob renders the
+    /// same bits it always did. ⚠ The master's stay at zero: Flipcopy's master
+    /// strip has only its fader, and nothing projects a knob onto it.
+    pub fx: wavelyne_dsp::strip::StripKnobs,
+    /// ⛔ **Where an automation lane holds each knob this pass**, or `None` for
+    /// a knob nobody has automated — TASK-058, in [`wavelyne_dsp::strip::PARAMS`]
+    /// order.
+    ///
+    /// ⚠ **Beside [`Self::fx`] rather than written over it**, for the reason
+    /// [`Self::automation`] is beside the fader: the projection writes the
+    /// producer's value on every edit, and the lane's must survive that until
+    /// the next sweep says otherwise.
+    pub fx_automation: [Option<f64>; wavelyne_dsp::strip::KNOBS],
     /// Silenced by its own button.
     pub mute: bool,
     /// Lit by its own button. ⚠ Whether it is *heard* is [`Mixer::audible`].
@@ -436,6 +454,9 @@ impl Channel {
             parent: None,
             gain_db: UNITY_DB,
             pan: 0.0,
+            // ⛔ Every knob at zero — exact bypass, and no node in the plan.
+            fx: wavelyne_dsp::strip::StripKnobs::default(),
+            fx_automation: [None; wavelyne_dsp::strip::KNOBS],
             mute: false,
             solo: false,
             notes_from: None,
@@ -457,6 +478,34 @@ impl Channel {
     #[must_use]
     pub fn gain(&self) -> f32 {
         db_to_linear(self.gain_db.clamp(MIN_FADER_DB, MAX_FADER_DB))
+    }
+
+    /// ⛔ **The seven knobs as the strip will play them** — each one where its
+    /// automation lane holds it, or where the producer left it.
+    #[must_use]
+    pub fn strip_knobs(&self) -> wavelyne_dsp::strip::StripKnobs {
+        let mut params = self.fx.params();
+        for (value, lane) in params.iter_mut().zip(self.fx_automation) {
+            if let Some(lane) = lane {
+                *value = lane;
+            }
+        }
+        wavelyne_dsp::strip::StripKnobs::from_params(params)
+    }
+
+    /// ⛔⛔ **Which running strip in the rack is THIS channel's** — the key the
+    /// carry hands it on by.
+    ///
+    /// ⚠ **Derived from the channel's id**, which the projection keeps stable
+    /// for the life of a session (it is what decides the meter slot, too). ⚠ It
+    /// can never meet a device's key: those are the project's v4 UUIDs, whose
+    /// variant bits (`10xx` in byte 8) this zero can never match.
+    #[must_use]
+    pub fn strip_key(&self) -> crate::rack::DeviceKey {
+        let mut key = *b"wavelyne-strip\0";
+        key[8] = 0;
+        key[12..16].copy_from_slice(&self.id.0.to_le_bytes());
+        crate::rack::DeviceKey(key)
     }
 }
 
@@ -1386,6 +1435,27 @@ impl Mixer {
                     }
                 };
                 if let Some((node, latency)) = placed {
+                    pre_node = node;
+                    stock_latency = stock_latency.saturating_add(latency);
+                }
+            }
+            // ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS — AFTER ITS DEVICES, BEFORE ITS
+            // FADER** — Freally Flipcopy's knob grid, where a console's channel
+            // section sits. A pre-fader send taps them as it taps the devices.
+            //
+            // ⛔ **Only when a knob is off zero.** All seven at their defaults
+            // puts nothing in the plan, so every session that never turns one
+            // renders the bits it always did — see `wavelyne_dsp::strip`.
+            let knobs = channel.strip_knobs();
+            if !knobs.is_bypass() {
+                if let Some((node, latency)) = builder.add_strip(
+                    pre_node,
+                    &knobs.params(),
+                    self.sample_rate,
+                    max_frames,
+                    channel_index,
+                    channel.strip_key(),
+                ) {
                     pre_node = node;
                     stock_latency = stock_latency.saturating_add(latency);
                 }

@@ -128,7 +128,7 @@ describe('the audio clip editor', () => {
     // button no gesture in the product could turn it on.
     open();
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByTestId('audio-loop'));
     expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: true }]);
   });
@@ -136,7 +136,7 @@ describe('the audio clip editor', () => {
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-loop'));
     expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: false }]);
   });
@@ -162,7 +162,7 @@ describe('the audio clip editor', () => {
       useAudioEditor.setState({ transients: [100, 200] });
     });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-transients').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-transients').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-transients'));
     expect(useAudioEditor.getState().transients).toBeUndefined();
   });
@@ -170,7 +170,7 @@ describe('the audio clip editor', () => {
   it('normalises, and says so while it is on', () => {
     open({ normalized: true });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-normalize').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-normalize').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-normalize'));
     expect(sent).toEqual([{ do: 'normalize', clip: 'clip-1', on: false }]);
   });
@@ -275,7 +275,7 @@ describe('the audio clip editor', () => {
     // non-zero offset is what "on" means.
     open({ dcOffset: 0.25 });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-remove-dc').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-remove-dc').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-remove-dc'));
     expect(sent).toEqual([{ do: 'removeDc', clip: 'clip-1', on: false }]);
   });

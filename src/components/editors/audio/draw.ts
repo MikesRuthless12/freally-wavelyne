@@ -93,7 +93,8 @@ function paintTrim(paint: WavePaint): void {
   if (from > left) ctx.fillRect(left, 0, from - left, height);
   if (right > to) ctx.fillRect(to, 0, right - to, height);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = colours.primary;
+  // ⚠ Two one-pixel edges are lines, so the green ink, never the lime.
+  ctx.fillStyle = colours.primaryInk;
   ctx.fillRect(Math.round(from), 0, 1, height);
   ctx.fillRect(Math.round(to) - 1, 0, 1, height);
   ctx.restore();

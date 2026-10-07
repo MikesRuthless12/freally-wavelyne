@@ -24,6 +24,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HardButton } from '../hardware/HardButton';
 
 export interface ChainPresetMenuProps {
   /** ⚠ Whether there is anything to save. A rack with no devices has nothing. */
@@ -60,17 +61,16 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
 
   return (
     <div className="wavelyne-chain-preset">
-      <button
-        type="button"
+      <HardButton
         disabled={!hasDevices}
         onClick={() => setNaming(!naming)}
         data-testid="chain-preset-save-open"
       >
         {t('devices.chainSave')}
-      </button>
-      <button type="button" onClick={() => void recall()} data-testid="chain-preset-recall">
+      </HardButton>
+      <HardButton onClick={() => void recall()} data-testid="chain-preset-recall">
         {t('devices.chainRecall')}
-      </button>
+      </HardButton>
 
       {naming && (
         <span className="wavelyne-chain-preset-name">
@@ -82,14 +82,13 @@ export function ChainPresetMenu({ hasDevices, onSave, onRecall }: ChainPresetMen
             onChange={(event) => setName(event.currentTarget.value)}
             data-testid="chain-preset-name"
           />
-          <button
-            type="button"
+          <HardButton
             disabled={name.trim() === ''}
             onClick={() => void save()}
             data-testid="chain-preset-save"
           >
             {t('devices.chainSaveConfirm')}
-          </button>
+          </HardButton>
         </span>
       )}
 

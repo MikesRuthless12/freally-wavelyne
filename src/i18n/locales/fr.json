@@ -586,7 +586,9 @@
     "zoneMap": "Carte des zones"
   },
   "controls": {
-    "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}"
+    "clearClip": "Effacer l'indicateur d'écrêtage de {{channel}}",
+    "on": "Oui",
+    "off": "Non"
   },
   "convert": {
     "clearComp": "Effacer le comp sous ce clip",
@@ -782,7 +784,14 @@
     "parameters": {
       "mute": "Muet",
       "pan": "Panoramique",
-      "volume": "Volume"
+      "volume": "Volume",
+      "eqLowDb": "Grave",
+      "eqMidDb": "Médium",
+      "eqHighDb": "Aigu",
+      "room": "Salle",
+      "echo": "Écho",
+      "heat": "Chaleur",
+      "pitchMod": "Mod. hauteur"
     },
     "rateMismatch": "Ce fichier est à {{source}} Hz et la session tourne à {{session}} Hz : il est converti à la lecture.",
     "removeDc": "Retirer le DC",
@@ -867,7 +876,8 @@
     "readAgain": "Relire le contrat",
     "readIt": "Vous avez lu tout le contrat.",
     "scrollToEnd": "Lisez jusqu’à la fin pour continuer.",
-    "title": "Contrat de licence"
+    "title": "Contrat de licence",
+    "readAgainHint": "Relire le contrat"
   },
   "explorer": {
     "back": "Retour",
@@ -1102,7 +1112,18 @@
     "solo": "Isoler {{channel}}",
     "trackKind": "Type",
     "inputMissing": "Entrée {{number}} (absente de cet appareil)",
-    "inputMissingHint": "Cette piste écoute l'entrée {{number}}, que l'appareil ouvert n'a pas. Elle enregistre du silence jusqu'à ce que vous choisissiez une autre entrée."
+    "inputMissingHint": "Cette piste écoute l'entrée {{number}}, que l'appareil ouvert n'a pas. Elle enregistre du silence jusqu'à ce que vous choisissiez une autre entrée.",
+    "knob": {
+      "low": "Grave",
+      "mid": "Médium",
+      "high": "Aigu",
+      "room": "Salle",
+      "echo": "Écho",
+      "heat": "Chaleur",
+      "pitchMod": "Mod. hauteur",
+      "pan": "Panoramique"
+    },
+    "knobFor": "{{knob}} de {{channel}}"
   },
   "op": {
     "addClip": "Ajouter un clip",
@@ -1284,7 +1305,7 @@
   },
   "report": {
     "copied": "Copié.",
-    "copy": "Copier dans le presse-papiers",
+    "copy": "Copier",
     "dismiss": "Reprendre le travail",
     "dismissNotice": "Masquer",
     "explanation": "Un panneau ne s’affiche plus. La lecture ne s’est pas arrêtée et rien n’a été perdu : le moteur audio n’exécute rien du code en cause.",
@@ -1292,11 +1313,13 @@
     "lastPanic": "Freally Wavelyne s’est fermé de façon inattendue la dernière fois.",
     "none": "Aucun rapport sur cette machine.",
     "openFolder": "Ouvrir le dossier des rapports",
-    "openIssue": "Ouvrir un rapport pré-rempli dans votre navigateur",
+    "openIssue": "Ouvrir un rapport",
     "preparing": "Préparation du rapport…",
     "privacy": "Le rapport ci-dessous reste sur cette machine. Il ne contient aucun chemin de fichier, aucun nom de projet et rien sur qui que ce soit d’autre. Il ne quitte votre ordinateur que si vous choisissez de l’envoyer.",
     "save": "Enregistrer une copie",
-    "title": "Un problème est survenu dans l’interface"
+    "title": "Un problème est survenu dans l’interface",
+    "openIssueHint": "Ouvrir un rapport pré-rempli dans votre navigateur",
+    "copyHint": "Copier dans le presse-papiers"
   },
   "roles": {
     "bassline": "Ligne de basse",
@@ -1478,6 +1501,8 @@
     "creditsShipped_other": "{{count}} composants sont intégrés à Freally Wavelyne — tous gratuits et sous licence permissive.",
     "export": "Exportation",
     "general": "Général",
+    "interfaceSounds": "Sons de l'interface",
+    "interfaceSoundsDescription": "Un son bref quand les boîtes de dialogue et les panneaux s'ouvrent, se ferment ou passent dans leur propre fenêtre. Jamais enregistré ni exporté.",
     "language": "Langue",
     "languageDescription": "La langue de l'interface. L'anglais d'abord, le reste par ordre alphabétique.",
     "midi": "MIDI",

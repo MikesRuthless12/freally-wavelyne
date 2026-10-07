@@ -119,12 +119,16 @@
 }
 
 /* ON — lit. Glyph in the brand colour, a raised surface, an inset ring, and
- * the glow at 40 %. Four signals, only one of which is hue. */
+ * the glow at 40 %. Four signals, only one of which is hue.
+ *
+ * ⚠ **The glyph and the ring are green INK, the glow is the lime** (the
+ * Freally UI kit): a glyph is a line and a ring is a line, and the lime is
+ * 1.6:1 on the light ground; the glow is light, which is what the lime is for. */
 .wavelyne-panel-button[aria-pressed='true'] {
   background: var(--color-surface-2);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 /* DISABLED — § F-34 says the tooltip must say *why*, which is the component's
@@ -168,6 +172,11 @@
  * in eighteen languages and a long German sentence must **truncate**, not grow
  * the strip and shove the arrangement upward — the layout must not depend on
  * which control the pointer happens to be over.
+ *
+ * ⛔ **Chrome stands on the ground** (the Freally UI kit, owner, 2026-10-06):
+ * the regions above are the raised chassis and this strip, like the titlebar,
+ * is the room they are raised off — a surface here would read as one more
+ * panel, flush under the others.
  * ───────────────────────────────────────────────────────────────────────── */
 .wavelyne-statusbar {
   display: flex;
@@ -176,8 +185,8 @@
   gap: var(--space-3);
   height: var(--statusbar-height);
   padding-inline: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-top: 1px solid var(--chassis-edge);
+  background: var(--color-bg);
   /* ⛔ A drag that crosses the strip must not leave a line of text selected
    * behind it, exactly as on the titlebar. This is chrome, not content. */
   user-select: none;
@@ -354,15 +363,20 @@
 /* ⛔ **The glow, on the face and the shoulder only.** Putting it on all ten
  * layers stacks ten glows into a green fog that swallows the letterforms; on the
  * front two it reads as the light the extrusion is lit by — which is the icon's
- * own look, a bright green edge on glossy black. */
+ * own look, a bright green edge on glossy black.
+ *
+ * ⛔⛔ **Its colours are the Freally UI kit's wordmark** (owner, 2026-10-06:
+ * *"just like Flipcopy"*): the glow is `--wordmark-glow*`, which the kit sets
+ * per theme — a halo in daylight, not a blur. ⚠ Wavelyne's own sizes (its
+ * 32 px bar), Flipcopy's colours. */
 .wavelyne-wordmark__layer[data-depth='0'] {
   text-shadow:
-    0 0 4px color-mix(in srgb, var(--color-primary) 60%, transparent),
-    0 0 12px color-mix(in srgb, var(--color-primary) 34%, transparent);
+    0 0 4px var(--wordmark-glow),
+    0 0 12px var(--wordmark-glow-far);
 }
 
 .wavelyne-wordmark__layer[data-depth='1'] {
-  text-shadow: 0 0 7px color-mix(in srgb, var(--color-primary-hot) 50%, transparent);
+  text-shadow: 0 0 7px var(--wordmark-glow-shoulder);
 }
 
 /* ⛔⛔ **IT HOLDS, THEN IT GOES.** A constant `linear` 360° is a spinning GIF;
@@ -389,16 +403,18 @@
 /* ⛔⛔ **PERPETUAL MOTION IS EXACTLY WHAT THIS QUERY IS FOR.** A turning mark
  * runs for as long as the application is open, and for somebody with a
  * vestibular disorder that is not decoration, it is a reason to close the
- * window. ▶ The mark is held at an angle rather than squared up, so the
- * extrusion survives as a still image — what is removed is the motion, not the
- * design.
+ * window. ▶ And the mark stops **square to the viewer**, flat and level — the
+ * family's pose since the owner asked it of Freally Flipcopy (2026-10-06:
+ * *"it actually straightens the titlebar label so that it is flat, instead of
+ * kind of tilted"*). Reduced motion removes the motion and the tilt with it;
+ * it was held at −22° before.
  *
  * ⚠ `tokens.css`' floor would stop the animation anyway; this states the
  * resting pose, which the floor cannot choose. */
 @media (prefers-reduced-motion: reduce) {
   .wavelyne-wordmark__spin {
     animation: none;
-    transform: rotateY(-22deg);
+    transform: rotateY(0deg);
   }
 }
 

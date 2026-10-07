@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { useCopyText } from '../controls/useCopyText';
 
 import type { RecipePreview } from '../../bindings/RecipePreview';
+import { HardButton } from '../hardware/HardButton';
 
 export interface DeviceRecipeProps {
   /**
@@ -93,15 +94,13 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
 
   return (
     <div className="wavelyne-device-recipe">
-      <button
-        type="button"
-        className="wavelyne-device-recipe-open"
+      <HardButton
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         data-testid="device-recipe-open"
       >
         {t('devices.recipe')}
-      </button>
+      </HardButton>
 
       {open && (
         <div className="wavelyne-device-recipe-body">
@@ -116,15 +115,14 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
               data-testid="device-recipe-line"
               onFocus={(event) => event.currentTarget.select()}
             />
-            <button
-              type="button"
+            <HardButton
               onClick={() => {
                 if (recipe !== undefined) copy(recipe);
               }}
               data-testid="device-recipe-copy"
             >
               {copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
-            </button>
+            </HardButton>
           </label>
 
           <label className="wavelyne-device-recipe-row">
@@ -142,14 +140,13 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
               }}
               data-testid="device-recipe-input"
             />
-            <button
-              type="button"
+            <HardButton
               disabled={pasted.trim() === ''}
               onClick={() => void look()}
               data-testid="device-recipe-preview"
             >
               {t('devices.recipePreview')}
-            </button>
+            </HardButton>
           </label>
 
           {/* ⛔ The refusal is the backend's own sentence — it names what is
@@ -188,13 +185,9 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
-                    onClick={() => void apply()}
-                    data-testid="device-recipe-apply"
-                  >
+                  <HardButton onClick={() => void apply()} data-testid="device-recipe-apply">
                     {t('devices.recipeApply', { count: moved.length })}
-                  </button>
+                  </HardButton>
                 </>
               )}
             </div>

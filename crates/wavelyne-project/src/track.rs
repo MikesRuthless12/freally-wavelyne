@@ -524,6 +524,174 @@ pub struct Send {
     pub pre_fader: bool,
 }
 
+/// ⛔ **How far the strip's EQ travels either side of flat**, in decibels —
+/// Freally Flipcopy's ±18.
+///
+/// ⚠ Mirrored by `wavelyne_dsp::strip::EQ_RANGE_DB`, and the duplication is
+/// safe by construction rather than by discipline: the engine clamps every
+/// knob it is given, so a drift here would change what this model refuses and
+/// could never change what the audio does.
+pub const STRIP_EQ_RANGE_DB: f32 = 18.0;
+
+/// ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS** — Freally Flipcopy's knob grid on
+/// every mixer strip.
+///
+/// ▶ **Owner's decision, 2026-10-06:** *"Add Flipcopy's seven per-strip effects
+/// to Wavelyne's mixer engine: 3-band EQ, Room, Echo, Heat and Pitch Mod, each
+/// saved, undoable, synced in rooms and automatable."*
+///
+/// ⛔ **Every default is zero, and zero is EXACT bypass** — the engine does not
+/// even put a strip whose seven knobs are all zero into the render graph (see
+/// `wavelyne_audio::mixer`). ⚠ `serde(default)` on the struct AND on the
+/// track's field, so a `.wavelyne` written before this existed opens with
+/// every knob at zero and sounds exactly as it did; a file missing one knob is
+/// that knob at zero, never a refused project.
+///
+/// ⚠ **Scalars a producer drags**, so each knob is its own
+/// [`crate::op::TrackField`] — one undo step per gesture and one target per
+/// knob for last-writer-wins, exactly as the fader and the pan are.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct StripFx {
+    /// The low shelf (120 Hz), −18 to +18 dB. 0 is flat.
+    pub eq_low_db: f32,
+    /// The mid bell (1 kHz), −18 to +18 dB. 0 is flat.
+    pub eq_mid_db: f32,
+    /// The high shelf (6 kHz), −18 to +18 dB. 0 is flat.
+    pub eq_high_db: f32,
+    /// The reverb send, 0 to 1. 0 is none.
+    pub room: f32,
+    /// The tempo-synced delay send, 0 to 1. 0 is none.
+    pub echo: f32,
+    /// The drive, 0 to 1. 0 is clean.
+    pub heat: f32,
+    /// The Pitch Mod macro — Lift, Grain and Air — 0 to 1. 0 is untouched.
+    pub pitch_mod: f32,
+}
+
+impl StripFx {
+    /// ⛔ **Is every knob at its default?** ⚠ Exact equality — a knob nudged to
+    /// 0.001 is a knob a producer touched, and it is heard.
+    #[must_use]
+    pub fn is_default(&self) -> bool {
+        StripFxField::ALL.iter().all(|field| field.get(self) == 0.0)
+    }
+}
+
+/// ⛔ **One of the strip's seven knobs, by name** — what the page sends to say
+/// which one it turned.
+///
+/// ⚠ The wire names are the [`StripFx`] field names (`eqLowDb` … `pitchMod`),
+/// so the page names a knob the same way whether it reads one or turns one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum StripFxField {
+    /// [`StripFx::eq_low_db`].
+    EqLowDb,
+    /// [`StripFx::eq_mid_db`].
+    EqMidDb,
+    /// [`StripFx::eq_high_db`].
+    EqHighDb,
+    /// [`StripFx::room`].
+    Room,
+    /// [`StripFx::echo`].
+    Echo,
+    /// [`StripFx::heat`].
+    Heat,
+    /// [`StripFx::pitch_mod`].
+    PitchMod,
+}
+
+impl StripFxField {
+    /// All seven, in the order the strip runs its knob grid.
+    pub const ALL: [Self; 7] = [
+        Self::EqLowDb,
+        Self::EqMidDb,
+        Self::EqHighDb,
+        Self::Room,
+        Self::Echo,
+        Self::Heat,
+        Self::PitchMod,
+    ];
+
+    /// ⛔ **The knob's travel**, as `(lowest, highest)`. Its default is zero
+    /// in every case.
+    #[must_use]
+    pub const fn range(self) -> (f32, f32) {
+        match self {
+            Self::EqLowDb | Self::EqMidDb | Self::EqHighDb => {
+                (-STRIP_EQ_RANGE_DB, STRIP_EQ_RANGE_DB)
+            }
+            Self::Room | Self::Echo | Self::Heat | Self::PitchMod => (0.0, 1.0),
+        }
+    }
+
+    /// What a refusal calls it.
+    #[must_use]
+    pub const fn what(self) -> &'static str {
+        match self {
+            Self::EqLowDb => "the strip's low EQ",
+            Self::EqMidDb => "the strip's mid EQ",
+            Self::EqHighDb => "the strip's high EQ",
+            Self::Room => "the strip's room",
+            Self::Echo => "the strip's echo",
+            Self::Heat => "the strip's heat",
+            Self::PitchMod => "the strip's pitch mod",
+        }
+    }
+
+    /// The knob's value.
+    #[must_use]
+    pub const fn get(self, fx: &StripFx) -> f32 {
+        match self {
+            Self::EqLowDb => fx.eq_low_db,
+            Self::EqMidDb => fx.eq_mid_db,
+            Self::EqHighDb => fx.eq_high_db,
+            Self::Room => fx.room,
+            Self::Echo => fx.echo,
+            Self::Heat => fx.heat,
+            Self::PitchMod => fx.pitch_mod,
+        }
+    }
+
+    /// Where the knob's value is kept.
+    pub fn slot(self, fx: &mut StripFx) -> &mut f32 {
+        match self {
+            Self::EqLowDb => &mut fx.eq_low_db,
+            Self::EqMidDb => &mut fx.eq_mid_db,
+            Self::EqHighDb => &mut fx.eq_high_db,
+            Self::Room => &mut fx.room,
+            Self::Echo => &mut fx.echo,
+            Self::Heat => &mut fx.heat,
+            Self::PitchMod => &mut fx.pitch_mod,
+        }
+    }
+
+    /// ⛔ **The automation lane value (0..1) as this knob's position** — and
+    /// [`Self::to_lane`] is the inverse. ⚠ A lane is a fraction of the knob's
+    /// travel, as every lane is (see `crate::automation`), so the EQ's centre —
+    /// flat — is a lane at 0.5.
+    #[must_use]
+    pub fn at_lane(self, lane: f32) -> f32 {
+        let (low, high) = self.range();
+        let lane = if lane.is_finite() {
+            lane.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        lane.mul_add(high - low, low)
+    }
+
+    /// A knob position as a lane value, 0..1.
+    #[must_use]
+    pub fn to_lane(self, value: f32) -> f32 {
+        let (low, high) = self.range();
+        ((value - low) / (high - low)).clamp(0.0, 1.0)
+    }
+}
+
 /// A track.
 ///
 /// ⚠ **No `clips` field**, and that is deliberate — clips live in one flat map
@@ -565,6 +733,13 @@ pub struct Track {
     pub gain_db: f32,
     /// Pan, −1.0 hard left to 1.0 hard right.
     pub pan: f32,
+    /// ⛔ **The strip's own seven effects** — Low, Mid, High, Room, Echo, Heat
+    /// and Pitch Mod. See [`StripFx`].
+    ///
+    /// ⚠ `serde(default)`, so a `.wavelyne` written before it opens with every
+    /// knob at zero — which is exact bypass, so it sounds as it always did.
+    #[serde(default)]
+    pub fx: StripFx,
     /// Whether it is muted.
     pub muted: bool,
     /// Whether it is soloed.
@@ -684,6 +859,8 @@ impl Track {
             sends: Vec::new(),
             gain_db: 0.0,
             pan: 0.0,
+            // ⛔ Every knob at zero, which is exact bypass.
+            fx: StripFx::default(),
             muted: false,
             soloed: false,
             armed: false,

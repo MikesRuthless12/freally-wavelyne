@@ -148,22 +148,8 @@
   color: var(--color-text-2);
 }
 
-.wavelyne-browser-add {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  color: var(--color-text);
-  cursor: default;
-  font-size: var(--text-small, 0.8125rem);
-  margin-top: var(--space-1, 0.25rem);
-  padding: 0.2rem 0.4rem;
-}
-
-.wavelyne-browser-add:hover {
-  border-color: var(--color-primary);
-}
-
-.wavelyne-browser-add-device,
+/* ⚠ The audition ▶ only: *Add* is the rendered command key now (owner,
+ * 2026-10-06), drawn by `HardButton` and styled by nothing here. */
 .wavelyne-browser-hear {
   background: none;
   border: 1px solid var(--color-border);
@@ -175,15 +161,9 @@
   padding: 0.1rem 0.3rem;
 }
 
-.wavelyne-browser-add-device:hover:not(:disabled),
 .wavelyne-browser-hear:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   color: var(--color-text);
-}
-
-.wavelyne-browser-add-device:disabled {
-  color: var(--color-text-2);
-  opacity: 0.5;
 }
 
 .wavelyne-browser-note {
@@ -367,16 +347,17 @@
 }
 
 .wavelyne-preview-button:hover:not(:disabled) {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
 }
 
 /* ⛔ **A pressed toggle has to look pressed.** The loop button and the two
  * direction buttons all report state through `aria-pressed`, and a sighted
- * producer needs the same information the screen reader gets. */
+ * producer needs the same information the screen reader gets. ⚠ The face is the
+ * lime, its edge the green ink, and the glyph on it the kit's ink on green. */
 .wavelyne-preview-button[aria-pressed='true'] {
   background: var(--color-primary);
-  border-color: var(--color-primary-hot);
-  color: var(--color-bg);
+  border-color: var(--color-primary-ink);
+  color: var(--color-on-primary);
 }
 
 .wavelyne-preview-button:disabled {
@@ -411,9 +392,12 @@
    * as well as from the background — three states, one axis. Mixing in
    * `--color-primary` moves selection onto its own axis, so hover can stay grey
    * and selection reads as selection in both themes without a second rule.
+   * ⚠ The wash is the lime; the one-pixel outline is a line, so it is the
+   * green ink (`--color-primary-ink`) — a lime hairline on the light ground is
+   * 1.6:1 and would put the selection back to the colour alone.
    */
   background: color-mix(in srgb, var(--color-primary) 24%, var(--color-surface-2));
-  outline: 1px solid var(--color-primary);
+  outline: 1px solid var(--color-primary-ink);
   outline-offset: -1px;
 }
 
@@ -480,7 +464,7 @@
 }
 
 .wavelyne-browser-pill:hover {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   color: var(--color-text);
 }
 
@@ -489,14 +473,15 @@
  * `data-active` beside it would be a second answer to the same question. */
 .wavelyne-browser-pill[aria-pressed='true'] {
   background: var(--color-primary);
-  border-color: var(--color-primary);
-  /* ⚠ **`--color-bg`, which is the idiom this codebase already has** for text
-     on a filled primary — `.wavelyne-drums-mute[aria-pressed='true']` does exactly
-     this. There is deliberately no `--color-on-primary` token: adding one would
-     be a second answer to a question `--color-bg` already answers correctly in
-     both themes, and `tokens.defined.test.ts` refused the first draft of this
-     rule for referencing one that does not exist. */
-  color: var(--color-bg);
+  /* ⚠ The edge is a line, so the green ink: it is what gives a lime pill an
+     outline on the light ground at all. */
+  border-color: var(--color-primary-ink);
+  /* ⛔ **`--color-on-primary`, the Freally UI kit's ink on a green fill.** This
+     was `--color-bg`, which answered the question while Wavelyne's light
+     primary was a dark green; the kit's lime is the same in both themes, so
+     the light ground on it would be 1.6:1. `.wavelyne-drums-mute` and the
+     preview player's pressed buttons take the same token. */
+  color: var(--color-on-primary);
 }
 
 /* ⛔ **The mark is inline SVG and takes the row's colour** — `∿` (U+223F) is
@@ -509,9 +494,10 @@
   width: 1rem;
 }
 
+/* ⚠ The mark is a glyph drawn in `currentColor`, so the green ink. */
 .wavelyne-browser-row:hover .wavelyne-browser-pitchmod,
 .wavelyne-browser-row[data-selected='true'] .wavelyne-browser-pitchmod {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 /* ⛔⛔ **A BROWSER ROW IS A CARD YOU ADD TO A LANE.**
@@ -528,21 +514,33 @@
  * ⚠ **Not a grid of tiles.** The rail is 280px and the roster is 248 rows long;
  * a tile grid would show four instruments per screen instead of twenty, and the
  * thing a producer does here is *scan a list*. Card, not tile. */
-.wavelyne-browser-list li:has(.wavelyne-browser-add-device) {
-  background: var(--color-surface);
+/* ⚠ The panel's own face (`--chassis-flat`), grain and all: a card in a list is
+   the panel's material with an edge round it, never a flat patch on the grain.
+   ⛔ *Add* is the rendered command key (owner, 2026-10-06), one width for every
+   key and wider than the rail leaves beside a name — so the card WRAPS: the name
+   on its own line, the ▶ and the key under it. A key is never shrunk to fit. */
+.wavelyne-browser-list li:has(> .wavelyne-hard-button) {
+  flex-wrap: wrap;
+  background: var(--chassis-flat);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   margin-bottom: var(--space-1);
   padding: 0.15rem 0.25rem;
 }
 
-.wavelyne-browser-list li:has(.wavelyne-browser-add-device):hover {
-  border-color: var(--color-primary);
+.wavelyne-browser-list li:has(> .wavelyne-hard-button):hover {
+  border-color: var(--color-primary-ink);
+}
+
+/* the name takes what the line has left, so the ▶ stays beside it and only the
+   key moves down */
+.wavelyne-browser-list li:has(> .wavelyne-hard-button) > .wavelyne-browser-row {
+  flex: 1 1 0;
 }
 
 /* ⚠ The row inside a card must not repeat the card's own hover fill — two
    surfaces reacting to one pointer reads as a rendering fault. */
-.wavelyne-browser-list li:has(.wavelyne-browser-add-device) .wavelyne-browser-row:hover {
+.wavelyne-browser-list li:has(> .wavelyne-hard-button) .wavelyne-browser-row:hover {
   background: none;
 }
 
@@ -566,10 +564,12 @@
   folder names halfway down otherwise reads as more categories.
 
   ⚠ The background is opaque on purpose — a translucent sticky heading lets the
-  rows it is pinned over show through it as it scrolls.
+  rows it is pinned over show through it as it scrolls. It is the panel's own
+  face (the kit's `--chassis-flat`, grain over the surface), so the heading is
+  the panel and never a band across it.
 */
 .wavelyne-browser-heading {
-  background: var(--color-surface);
+  background: var(--chassis-flat);
   color: var(--color-text-2);
   font-size: var(--text-micro, 0.6875rem);
   font-weight: 600;

@@ -62,6 +62,10 @@ pub mod takewire;
 /// log at export time; there is no capture loop, and adding one is a regression.**
 pub mod timelapse;
 pub mod timing;
+/// ⛔ The interface sounds' bank — the playbook's WAVs, embedded, decoded and
+/// resampled to the device's rate for `wavelyne_audio::uisfx` — and the
+/// preference that switches them.
+pub mod uisfx;
 /// ⛔ The updater's policy — TASK-128, § F-32. The one outbound connection the
 /// application shell makes, and everything that decides whether it may happen.
 pub mod update;
@@ -236,6 +240,20 @@ pub struct ChannelStrip {
     pub gain_db: f32,
     /// −1.0 hard left … 1.0 hard right.
     pub pan: f32,
+    /// ⛔⛔ **THE STRIP'S OWN SEVEN KNOBS** — Freally Flipcopy's grid: `eqLowDb`,
+    /// `eqMidDb` and `eqHighDb` (−18 to +18 dB, 0 flat), and `room`, `echo`,
+    /// `heat` and `pitchMod` (0 to 1, 0 off). See
+    /// `wavelyne_project::track::StripFx`; the page turns one through
+    /// `mixer_set_fx`.
+    ///
+    /// ⚠ **Absent on the master, present on every other strip** — groups
+    /// included — even when every knob is at zero. Flipcopy's master strip has
+    /// only its fader, and the master has no `Track` to keep knobs on.
+    /// ⚠ Where the PRODUCER left each knob; an automation lane moves what the
+    /// engine plays and not this, as the fader's lane does not move `gainDb`.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fx: Option<wavelyne_project::track::StripFx>,
     /// Silenced by its own button.
     pub mute: bool,
     /// Lit by its own button.

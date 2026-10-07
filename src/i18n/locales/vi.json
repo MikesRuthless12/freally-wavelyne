@@ -584,7 +584,9 @@
     "zoneMap": "Bản đồ vùng"
   },
   "controls": {
-    "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}"
+    "clearClip": "Xoá chỉ báo méo tiếng trên {{channel}}",
+    "on": "Bật",
+    "off": "Tắt"
   },
   "convert": {
     "clearComp": "Xóa comp dưới clip này",
@@ -770,7 +772,14 @@
     "parameters": {
       "mute": "Tắt tiếng",
       "pan": "Cân bằng",
-      "volume": "Âm lượng"
+      "volume": "Âm lượng",
+      "eqLowDb": "Trầm",
+      "eqMidDb": "Trung",
+      "eqHighDb": "Cao",
+      "room": "Phòng",
+      "echo": "Vọng",
+      "heat": "Nhiệt",
+      "pitchMod": "Điều biến cao độ"
     },
     "rateMismatch": "Tệp này ở {{source}} Hz còn phiên chạy ở {{session}} Hz, nên nó được chuyển đổi khi phát.",
     "removeDc": "Loại bỏ DC",
@@ -853,7 +862,8 @@
     "readAgain": "Đọc lại thoả thuận",
     "readIt": "Bạn đã đọc toàn bộ thoả thuận.",
     "scrollToEnd": "Đọc đến hết để tiếp tục.",
-    "title": "Thoả thuận cấp phép"
+    "title": "Thoả thuận cấp phép",
+    "readAgainHint": "Đọc lại thoả thuận"
   },
   "explorer": {
     "back": "Quay lại",
@@ -1080,7 +1090,18 @@
     "solo": "Solo {{channel}}",
     "trackKind": "Loại",
     "inputMissing": "Đầu vào {{number}} (không có trên thiết bị này)",
-    "inputMissingHint": "Track này đang nghe đầu vào {{number}}, nhưng thiết bị đang mở không có đầu vào đó. Nó sẽ ghi lại im lặng cho đến khi bạn chọn đầu vào khác."
+    "inputMissingHint": "Track này đang nghe đầu vào {{number}}, nhưng thiết bị đang mở không có đầu vào đó. Nó sẽ ghi lại im lặng cho đến khi bạn chọn đầu vào khác.",
+    "knob": {
+      "low": "Trầm",
+      "mid": "Trung",
+      "high": "Cao",
+      "room": "Phòng",
+      "echo": "Vọng",
+      "heat": "Nhiệt",
+      "pitchMod": "Điều biến cao độ",
+      "pan": "Cân bằng"
+    },
+    "knobFor": "{{knob}} của {{channel}}"
   },
   "op": {
     "addClip": "Thêm clip",
@@ -1258,7 +1279,7 @@
   },
   "report": {
     "copied": "Đã sao chép.",
-    "copy": "Sao chép vào bộ nhớ tạm",
+    "copy": "Sao chép",
     "dismiss": "Trở lại làm việc",
     "dismissNotice": "Bỏ qua",
     "explanation": "Một bảng đã ngừng hiển thị. Việc phát không dừng lại và không có gì bị mất — bộ máy âm thanh không chạy phần mã bị lỗi.",
@@ -1266,11 +1287,13 @@
     "lastPanic": "Lần trước Freally Wavelyne đã đóng bất ngờ.",
     "none": "Không có báo cáo nào trên máy này.",
     "openFolder": "Mở thư mục báo cáo",
-    "openIssue": "Mở báo cáo đã điền sẵn trong trình duyệt",
+    "openIssue": "Mở báo cáo",
     "preparing": "Đang chuẩn bị báo cáo…",
     "privacy": "Báo cáo bên dưới chỉ nằm trên máy này. Nó không chứa đường dẫn tệp, tên dự án hay bất cứ điều gì về người khác. Nó chỉ rời khỏi máy bạn nếu bạn chọn gửi đi.",
     "save": "Lưu một bản",
-    "title": "Có gì đó sai trong giao diện"
+    "title": "Có gì đó sai trong giao diện",
+    "openIssueHint": "Mở báo cáo đã điền sẵn trong trình duyệt",
+    "copyHint": "Sao chép vào bộ nhớ tạm"
   },
   "roles": {
     "bassline": "Đường bass",
@@ -1444,6 +1467,8 @@
     "creditsShipped_other": "{{count}} thành phần nằm bên trong Freally Wavelyne — tất cả đều miễn phí và có giấy phép thoáng.",
     "export": "Xuất",
     "general": "Chung",
+    "interfaceSounds": "Âm thanh giao diện",
+    "interfaceSoundsDescription": "Một âm thanh ngắn khi hộp thoại và bảng mở, đóng hoặc chuyển sang cửa sổ riêng. Không bao giờ bị ghi âm hay xuất ra.",
     "language": "Ngôn ngữ",
     "languageDescription": "Ngôn ngữ giao diện. Tiếng Anh trước, phần còn lại theo bảng chữ cái.",
     "midi": "MIDI",

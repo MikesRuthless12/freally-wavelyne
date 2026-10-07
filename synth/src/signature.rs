@@ -1295,6 +1295,8 @@ impl SignatureVoice {
             // `PianoParams::prompt_decay`.
             prompt_decay: 1.0,
             damp: 1.0,
+            // The classic voice: this kind is built on it. See `PianoParams::acoustic`.
+            acoustic: false,
             release: 4.0,
             // Held pedal: the point of this kind is that nothing ever quite stops.
             sustain_pedal: true,
@@ -2391,6 +2393,7 @@ impl SignatureVoice {
             // its ratios from `bar_ratio` rather than from `b`.
             prompt_decay: 1.0,
             damp: 1.0,
+            acoustic: false,
             release: 3.0,
             sustain_pedal: true,
             level: 1.0,

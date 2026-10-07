@@ -280,6 +280,75 @@ pub enum TrackField {
     CompCrossfade,
     /// ⛔ How it follows its automation — TASK-058.
     AutomationMode,
+    // ── ⛔ The strip's own seven effects — Flipcopy's knob grid ─────────────
+    //
+    // ⚠ **One field per KNOB, not one for the grid.** Last-writer-wins is per
+    // target, so two producers turning the low EQ and the room of one strip
+    // must not contend; and coalescing is per target, so a drag on Room is one
+    // undo step and a turn of Heat after it is a second. See
+    // `crate::track::StripFx`.
+    /// The strip's low shelf, in dB. See [`crate::track::StripFx::eq_low_db`].
+    EqLowDb,
+    /// The strip's mid bell, in dB.
+    EqMidDb,
+    /// The strip's high shelf, in dB.
+    EqHighDb,
+    /// The strip's reverb send, 0 to 1.
+    Room,
+    /// The strip's delay send, 0 to 1.
+    Echo,
+    /// The strip's drive, 0 to 1.
+    Heat,
+    /// The strip's Pitch Mod, 0 to 1.
+    PitchMod,
+}
+
+impl TrackField {
+    /// ⛔ **Which of the strip's seven knobs this is**, if it is one.
+    #[must_use]
+    pub const fn strip_fx(self) -> Option<crate::track::StripFxField> {
+        use crate::track::StripFxField;
+        match self {
+            Self::EqLowDb => Some(StripFxField::EqLowDb),
+            Self::EqMidDb => Some(StripFxField::EqMidDb),
+            Self::EqHighDb => Some(StripFxField::EqHighDb),
+            Self::Room => Some(StripFxField::Room),
+            Self::Echo => Some(StripFxField::Echo),
+            Self::Heat => Some(StripFxField::Heat),
+            Self::PitchMod => Some(StripFxField::PitchMod),
+            Self::Name
+            | Self::Color
+            | Self::Height
+            | Self::GainDb
+            | Self::Pan
+            | Self::Muted
+            | Self::Soloed
+            | Self::Armed
+            | Self::Monitor
+            | Self::Frozen
+            | Self::DrumKit
+            | Self::Comp
+            | Self::CompCrossfade
+            | Self::AutomationMode => None,
+        }
+    }
+}
+
+impl crate::track::StripFxField {
+    /// ⛔ **The track field that carries this knob** — the inverse of
+    /// [`TrackField::strip_fx`].
+    #[must_use]
+    pub const fn track_field(self) -> TrackField {
+        match self {
+            Self::EqLowDb => TrackField::EqLowDb,
+            Self::EqMidDb => TrackField::EqMidDb,
+            Self::EqHighDb => TrackField::EqHighDb,
+            Self::Room => TrackField::Room,
+            Self::Echo => TrackField::Echo,
+            Self::Heat => TrackField::Heat,
+            Self::PitchMod => TrackField::PitchMod,
+        }
+    }
 }
 
 /// One scalar field of a clip. See [`TrackField`] for why the list is short.
@@ -640,7 +709,16 @@ impl Target {
         matches!(
             self,
             Self::TrackField {
-                field: TrackField::GainDb | TrackField::Pan,
+                field: TrackField::GainDb
+                    | TrackField::Pan
+                    // ⛔ The strip's knobs are dragged, exactly as the pan is.
+                    | TrackField::EqLowDb
+                    | TrackField::EqMidDb
+                    | TrackField::EqHighDb
+                    | TrackField::Room
+                    | TrackField::Echo
+                    | TrackField::Heat
+                    | TrackField::PitchMod,
                 ..
             } | Self::DeviceParam { .. }
                 // ⚠ R3: only ever the first frame of a knob drag — see the variant.

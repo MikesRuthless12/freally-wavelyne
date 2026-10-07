@@ -49,10 +49,11 @@
 
 /* ⛔ **A shape, not only a colour** — Part D: no colour-only meaning. The bullet
  * is what a producer reads at a glance and it is the mark every editor uses for
- * an unsaved document. */
+ * an unsaved document. ⚠ In green ink: a glyph is a line, and the lime is
+ * 1.6:1 on the light ground. */
 .wavelyne-dirty {
   flex: none;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: var(--text-small);
   line-height: 1;
 }
@@ -67,7 +68,11 @@
 }
 
 /* ⚠ `inset-inline-start`, never `left`. RTL is real (Part D), and Arabic is one
- * of the eighteen. */
+ * of the eighteen.
+ *
+ * ⛔⛔ **A menu is the Freally UI kit's glass** (owner, 2026-10-06: *"just like
+ * Flipcopy"*): the arrangement seen blurred through it, the thread of green
+ * along its top edge, the chassis's light and shadow round it. */
 .wavelyne-menu-popover {
   position: absolute;
   /* ⚠ Above the frame, below the modal scrim at 50 — a menu must not cover a
@@ -93,10 +98,14 @@
   flex-direction: column;
   overflow-y: auto;
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
 .wavelyne-menu-popover > button {
@@ -244,6 +253,8 @@
  *
  * ⛔ Both are **offers with an action attached**, not notifications. See
  * `wavelyne_project::journal` on why recovery is presented rather than applied.
+ *
+ * ⚠ Popovers off the File menu, so they are the menu's glass as well.
  * ──────────────────────────────────────────────────────────────────────── */
 
 .wavelyne-recovery,
@@ -259,10 +270,14 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
   white-space: normal;
 }
 
@@ -289,44 +304,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * THE TWO BUTTONS AN OFFER NEEDS.
- *
- * ⚠ The same shape as the EULA's pair in `modal.css`, and deliberately NOT the
- * same rule: those are named for the gate they belong to, and generalising them
- * would mean editing the first-run screen every time a dialog elsewhere wanted
- * a button. Two small declarations beat one shared one that two features have
- * to agree about.
- * ──────────────────────────────────────────────────────────────────────── */
-
-.wavelyne-button,
-.wavelyne-button-primary {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-/* ⛔ *Recover my work* is the primary action, and it looks like it. A recovery
- * offer where both buttons weigh the same is one where somebody discards a
- * session by pressing the nearest thing. */
-.wavelyne-button-primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-bg);
-}
-
-.wavelyne-button:hover {
-  border-color: var(--color-text-3);
-}
-
-.wavelyne-button-primary:hover {
-  background: var(--color-primary-hot);
 }
 
 /* ⛔⛔ **THE MENU BAR** — File, Edit, View, Track, Transport, Help, then the

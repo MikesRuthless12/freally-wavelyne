@@ -191,6 +191,23 @@ impl Mode {
         self.y2 = 0.0;
     }
 
+    /// Excite the mode so that, from the next [`Self::process`], it rings as
+    /// `amp · r^k · sin(w·k + phase)` — a strike with a starting phase. `w` is
+    /// the angle [`Self::set`] was given (`2π·freq/sample_rate`).
+    ///
+    /// ⚠ **Unlike [`Self::strike`], `amp` is the ringing amplitude itself**, not
+    /// an energy to be divided by `sin(w)`. The two previous outputs are
+    /// written so the recursion continues the requested sinusoid exactly:
+    /// `sin φ + sin(φ − 2w) = 2 cos w · sin(φ − w)`.
+    #[inline]
+    pub fn strike_phased(&mut self, amp: f32, phase: f32, w: f32) {
+        // `c2 = −r²`, so the pole radius comes back out of the coefficient.
+        let r = (-self.c2).max(1.0e-12).sqrt();
+        let ir = 1.0 / r;
+        self.y1 = amp * ir * (phase - w).sin();
+        self.y2 = amp * ir * ir * (phase - 2.0 * w).sin();
+    }
+
     /// Scale the stored oscillation without disturbing its phase.
     ///
     /// ⛔⛔ **RETUNING A RINGING MODE CHANGES ITS LEVEL, NOT ONLY ITS PITCH.**

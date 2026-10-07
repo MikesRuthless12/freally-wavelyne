@@ -37,6 +37,7 @@ import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
 import { clampTrackHeight, hexOf } from './layout';
+import { HardToggle } from '../hardware/HardButton';
 
 /**
  * ⚠ **The catalogue key for a kind**, as a lookup rather than an interpolated
@@ -233,12 +234,10 @@ export function TrackHeader({
 
         {!short && (
           <div className="wavelyne-track-buttons">
-            <button
-              type="button"
-              className="wavelyne-strip-button"
+            <HardToggle
               data-role="mute"
-              aria-pressed={track.muted}
-              aria-label={t('mixer.mute', { channel: track.name })}
+              on={track.muted}
+              label={t('mixer.mute', { channel: track.name })}
               data-hint={t('hints.mute')}
               data-testid={`track-mute-${track.id}`}
               onClick={() => {
@@ -246,13 +245,11 @@ export function TrackHeader({
               }}
             >
               M
-            </button>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="solo"
-              aria-pressed={track.soloed}
-              aria-label={t('mixer.solo', { channel: track.name })}
+              on={track.soloed}
+              label={t('mixer.solo', { channel: track.name })}
               data-hint={t('hints.solo')}
               data-testid={`track-solo-${track.id}`}
               onClick={(event) => {
@@ -260,13 +257,11 @@ export function TrackHeader({
               }}
             >
               S
-            </button>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="arm"
-              aria-pressed={track.armed}
-              aria-label={t('mixer.arm', { channel: track.name })}
+              on={track.armed}
+              label={t('mixer.arm', { channel: track.name })}
               data-hint={t('hints.arm')}
               data-testid={`track-arm-${track.id}`}
               onClick={() => {
@@ -274,13 +269,11 @@ export function TrackHeader({
               }}
             >
               R
-            </button>
-            <button
-              type="button"
-              className="wavelyne-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="monitor"
-              aria-pressed={track.monitor}
-              aria-label={t('mixer.monitor', { channel: track.name })}
+              on={track.monitor}
+              label={t('mixer.monitor', { channel: track.name })}
               data-hint={t('hints.monitor')}
               data-testid={`track-monitor-${track.id}`}
               onClick={() => {
@@ -288,7 +281,7 @@ export function TrackHeader({
               }}
             >
               I
-            </button>
+            </HardToggle>
             <button
               type="button"
               className="wavelyne-strip-button"

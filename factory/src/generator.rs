@@ -969,10 +969,13 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
             // ever be heard. Tuning it is a sweep that changes nothing, which is
             // a worse hour than the one spent reading this.
             //
-            // ⚠ **`UprightPiano`'s `2.2` on the next line IS live** — its one
-            // instrument has no arm below. The two look identical and are not,
-            // which is exactly why this is written down rather than deleted:
-            // dropping `decay` from the tuple would take the live one with it.
+            // ⚠ **`UprightPiano`'s `2.2` on the next line was the live one** — its
+            // one instrument has no arm below.
+            //
+            // ⛔ **Since 2026-10-06 all three hammered kinds' figures here are
+            // overridden** by the acoustic-voice block after this match, which
+            // sets `damp` and `decay` back to its measured 1.0. They are kept
+            // because they are what the classic voice was tuned to.
             synth::piano::PianoKind::GrandPiano => (0.55, 2.2),
             // Ableton +0.5 dB, ours +5.0 — see the note on the floor below.
             synth::piano::PianoKind::UprightPiano => (0.30, 2.2),
@@ -995,6 +998,29 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
         // the knee was real, and it was in the wrong place by half again.
         p.model.piano.prompt_decay = 1.1;
         p.model.piano.hammer_noise = 1.0;
+
+        // ⛔⛔ **THE HAMMERED PIANOS PLAY THE MEASURED ACOUSTIC VOICE** — Mike,
+        // 2026-10-06: *"ensure that my PIANO SOUNDS REALISTIC instead of a
+        // buzzing sound … for my 'Grand Piano' and 'Upright Piano'"*. See
+        // `synth::piano::PianoParams::acoustic`. Its decay, its upper-partial
+        // damping and its double decay are built in from the recorded grand and
+        // upright, so the three figures above — which pulled the classic voice
+        // toward those same recordings — go back to neutral for it.
+        //
+        // ⚠ **Only the three hammered kinds.** A Rhodes, a Wurlitzer, a celeste
+        // and a toy piano keep the classic voice and every figure above.
+        if matches!(
+            p.model.piano.kind,
+            synth::piano::PianoKind::GrandPiano
+                | synth::piano::PianoKind::UprightPiano
+                | synth::piano::PianoKind::HonkyTonk
+        ) {
+            let m = &mut p.model.piano;
+            m.acoustic = true;
+            m.damp = 1.0;
+            m.decay = 1.0;
+            m.prompt_decay = 1.0;
+        }
     }
 
     // ⛔⛔ **Instruments that share a model kind are separated HERE, by how the
@@ -1042,8 +1068,10 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
         Instrument::GrandPiano => {
             let m = &mut p.model.piano;
             // A big soundboard, a long sustain, felt that has been played in.
+            // ⚠ `decay` 1.0, not the classic voice's 1.45: the acoustic voice's
+            // 1.0 *is* the recorded concert grand's sustain.
             m.body = 0.95;
-            m.decay = 1.45;
+            m.decay = 1.0;
             m.hardness = 0.42;
             m.hammer_noise = 0.85;
             m.release = 1.2;
@@ -1051,8 +1079,10 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
         Instrument::AcousticPiano => {
             let m = &mut p.model.piano;
             // A smaller box: drier, shorter, harder-hammered, more thump.
+            // ⚠ `decay` 0.7 keeps the classic pair's ratio to the grand (0.95
+            // against 1.45) now that the grand sits at the acoustic voice's 1.0.
             m.body = 0.70;
-            m.decay = 0.95;
+            m.decay = 0.7;
             m.hardness = 0.58;
             m.hammer_noise = 1.15;
             m.release = 0.9;
@@ -1732,6 +1762,24 @@ fn apply_genre(p: &mut Patch, inst: Instrument, prof: &GenreProfile, rng: &mut R
         p.filter.cutoff = (18000.0 * (0.35 + prof.brightness * 0.75)).clamp(700.0, 19500.0);
         p.filter.drive = (prof.drive * 0.35).clamp(0.0, 0.7);
         p.fx.drive = (prof.drive * 0.4).clamp(0.0, 0.7);
+        // ⛔⛔ **NO SATURATION ON AN ACOUSTIC PIANO — THIS WAS THE BUZZ** (Mike,
+        // 2026-10-06: *"a buzzing sound for the samples for my 'Grand Piano' and
+        // 'Upright Piano'"*). The two lines above put every piano preset in all
+        // 69 genres through two tanh stages: filter drive 0.018–0.298, then a
+        // master drive of 0.020–0.340 after a 2–2.5x make-up gain. Measured on a
+        // held five-note chord, what that added beyond a clean, level-matched
+        // copy was **−12 dB (Orchestral) to −5 dB (Hardcore)** of the signal —
+        // intermodulation between every pair of partials, which is a buzz by
+        // any definition, and the audition render sat flat on the saturator's
+        // ceiling. Nothing in a piano saturates. The genre still reaches it
+        // through `colour_modelled`, the filter, the reverb and the delay.
+        //
+        // ⚠ A producer who *asks* for grit still gets it: `tone::apply`'s Warm
+        // and Gritty colours add their drive after this, on purpose.
+        if matches!(p.engine, EngineKind::Piano) && p.model.piano.acoustic {
+            p.filter.drive = 0.0;
+            p.fx.drive = 0.0;
+        }
         // ⛔⛔ **THE GENRE HAS TO REACH THE MODEL, NOT JUST THE MIXER** — Mike,
         // 2026-08-31: *"ensure that all the 'instruments' are different between
         // genres and that not the same '808 Sub Bass 1-24' are in Trap and

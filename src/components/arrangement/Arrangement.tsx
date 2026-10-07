@@ -63,6 +63,7 @@ import { LyricLane } from '../lyrics/LyricLane';
 import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
+import { HardButton, HardToggle } from '../hardware/HardButton';
 
 /**
  * ⛔ **The metres a producer can choose from.**
@@ -299,9 +300,7 @@ export function Arrangement() {
             producer stops looking at. The count is on it, so the press is never
             a surprise. */}
         {bounceable > 0 && (
-          <button
-            type="button"
-            className="wavelyne-strip-button"
+          <HardButton
             data-testid="arrangement-bounce"
             aria-label={t('arrangement.bounce', { count: bounceable })}
             title={t('arrangement.bounceWhy')}
@@ -311,7 +310,7 @@ export function Arrangement() {
             }}
           >
             {t('arrangement.bounce', { count: bounceable })}
-          </button>
+          </HardButton>
         )}
 
         <div className="wavelyne-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
@@ -384,21 +383,23 @@ export function Arrangement() {
 
             ⛔ **And it reads whether the view is following NOW**, not whether
             the setting was ever switched on — see the note on `following`
-            above. A press always means *follow, now*. */}
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-pressed={following}
-          aria-label={t('arrangement.follow')}
+            above. A press always means *follow, now*.
+
+            ⛔ **The toggle key, as M, S, R and I are** (owner, 2026-10-06:
+            Freally Flipcopy's on/off toggles all across the app) — its LED is
+            whether the view is following. */}
+        <HardToggle
+          on={following}
+          label={t('arrangement.follow')}
           title={t('arrangement.follow')}
           data-hint={t('hints.follow')}
-          data-testid="arrangement-follow"
+          testId="arrangement-follow"
           onClick={() => {
             setFollowPlayhead(!following);
           }}
         >
           →
-        </button>
+        </HardToggle>
 
         {/* ⛔ **Tempo and metre live on the timeline, not in a dialog.** § 6:
             everything is in ticks and seconds are derived, so this is the one
@@ -591,21 +592,22 @@ export function Arrangement() {
 
             ⚠ The `lyrics` glyph is one of TASK-017A's twelve and has been drawn
             by NOTHING since it was made — silhouette-gated against every other
-            glyph at 16 px and never once rendered. This is its first caller. */}
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-pressed={showLyrics}
-          aria-label={t('lyrics.show')}
+            glyph at 16 px and never once rendered. This is its first caller.
+
+            ⚠ The toggle key, like Follow: the glyph is its legend and the LED
+            says whether the lane is on. */}
+        <HardToggle
+          on={showLyrics}
+          label={t('lyrics.show')}
           title={t('lyrics.show')}
           data-hint={t('hints.lyrics')}
-          data-testid="arrangement-lyrics"
+          testId="arrangement-lyrics"
           onClick={() => {
             setShowLyrics(!showLyrics);
           }}
         >
-          <Glyph name="lyrics" size={18} />
-        </button>
+          <Glyph name="lyrics" size={14} />
+        </HardToggle>
 
         {/* ⛔ **Where the playhead is, where the track ends, and the ceiling.**
             TASK-045A wants the limit said out loud rather than discovered at a

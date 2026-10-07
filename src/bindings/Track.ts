@@ -8,6 +8,7 @@ import type { DrumLane } from "./DrumLane";
 import type { InputRouting } from "./InputRouting";
 import type { OutputRouting } from "./OutputRouting";
 import type { Send } from "./Send";
+import type { StripFx } from "./StripFx";
 import type { TrackId } from "./TrackId";
 import type { TrackKind } from "./TrackKind";
 
@@ -76,6 +77,14 @@ gainDb: number,
  * Pan, −1.0 hard left to 1.0 hard right.
  */
 pan: number, 
+/**
+ * ⛔ **The strip's own seven effects** — Low, Mid, High, Room, Echo, Heat
+ * and Pitch Mod. See [`StripFx`].
+ *
+ * ⚠ `serde(default)`, so a `.wavelyne` written before it opens with every
+ * knob at zero — which is exact bypass, so it sounds as it always did.
+ */
+fx: StripFx, 
 /**
  * Whether it is muted.
  */

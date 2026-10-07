@@ -585,7 +585,9 @@
     "zoneMap": "Bölge Haritası"
   },
   "controls": {
-    "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle"
+    "clearClip": "{{channel}} kanalındaki kırpılma göstergesini temizle",
+    "on": "Açık",
+    "off": "Kapalı"
   },
   "convert": {
     "clearComp": "Bu klibin altındaki comp'u temizle",
@@ -776,7 +778,14 @@
     "parameters": {
       "mute": "Sessiz",
       "pan": "Denge",
-      "volume": "Ses düzeyi"
+      "volume": "Ses düzeyi",
+      "eqLowDb": "Bas",
+      "eqMidDb": "Orta",
+      "eqHighDb": "Tiz",
+      "room": "Oda",
+      "echo": "Eko",
+      "heat": "Sıcaklık",
+      "pitchMod": "Perde mod."
     },
     "rateMismatch": "Bu dosya {{source}} Hz, oturum ise {{session}} Hz çalışıyor; çalarken dönüştürülüyor.",
     "removeDc": "DC kaldır",
@@ -860,7 +869,8 @@
     "readAgain": "Sözleşmeyi yeniden oku",
     "readIt": "Sözleşmenin tamamını okudunuz.",
     "scrollToEnd": "Devam etmek için sonuna kadar okuyun.",
-    "title": "Lisans sözleşmesi"
+    "title": "Lisans sözleşmesi",
+    "readAgainHint": "Sözleşmeyi yeniden oku"
   },
   "explorer": {
     "back": "Geri",
@@ -1091,7 +1101,18 @@
     "solo": "{{channel}} solo",
     "trackKind": "Tür",
     "inputMissing": "Giriş {{number}} (bu cihazda yok)",
-    "inputMissingHint": "Bu parça, açık cihazda bulunmayan {{number}} numaralı girişi dinliyor. Başka bir giriş seçene kadar sessizlik kaydeder."
+    "inputMissingHint": "Bu parça, açık cihazda bulunmayan {{number}} numaralı girişi dinliyor. Başka bir giriş seçene kadar sessizlik kaydeder.",
+    "knob": {
+      "low": "Bas",
+      "mid": "Orta",
+      "high": "Tiz",
+      "room": "Oda",
+      "echo": "Eko",
+      "heat": "Sıcaklık",
+      "pitchMod": "Perde mod.",
+      "pan": "Denge"
+    },
+    "knobFor": "{{channel}} {{knob}}"
   },
   "op": {
     "addClip": "Klip ekle",
@@ -1271,7 +1292,7 @@
   },
   "report": {
     "copied": "Kopyalandı.",
-    "copy": "Panoya kopyala",
+    "copy": "Kopyala",
     "dismiss": "İşe dön",
     "dismissNotice": "Kapat",
     "explanation": "Bir panel çizilmeyi bıraktı. Çalma durmadı ve hiçbir şey kaybolmadı — ses motoru, başarısız olan kodun hiçbirini çalıştırmaz.",
@@ -1279,11 +1300,13 @@
     "lastPanic": "Geçen sefer Freally Wavelyne beklenmedik şekilde kapandı.",
     "none": "Bu bilgisayarda rapor yok.",
     "openFolder": "Rapor klasörünü aç",
-    "openIssue": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
+    "openIssue": "Bildirim aç",
     "preparing": "Rapor hazırlanıyor…",
     "privacy": "Aşağıdaki rapor yalnızca bu bilgisayarda. İçinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yok. Bilgisayarınızdan yalnızca göndermeyi seçerseniz çıkar.",
     "save": "Bir kopya kaydet",
-    "title": "Arayüzde bir şeyler ters gitti"
+    "title": "Arayüzde bir şeyler ters gitti",
+    "openIssueHint": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
+    "copyHint": "Panoya kopyala"
   },
   "roles": {
     "bassline": "Bas hattı",
@@ -1461,6 +1484,8 @@
     "creditsShipped_other": "{{count}} bileşen Freally Wavelyne içinde geliyor; hepsi ücretsiz ve serbest lisanslı.",
     "export": "Dışa aktarma",
     "general": "Genel",
+    "interfaceSounds": "Arayüz sesleri",
+    "interfaceSoundsDescription": "İletişim kutuları ve paneller açılırken, kapanırken veya kendi penceresine geçerken kısa bir ses. Asla kayda ya da dışa aktarıma girmez.",
     "language": "Dil",
     "languageDescription": "Arayüz dili. Önce İngilizce, kalanı alfabetik.",
     "midi": "MIDI",

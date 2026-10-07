@@ -5,17 +5,19 @@
  * rotary control in Wavelyne — a filter cutoff, a send amount, a device
  * parameter — is this component with a different range and label.
  *
- * ⚠ **SVG, not canvas.** A canvas knob has to be redrawn at the right device
- * pixel ratio on every scale change (§ F-35) and it is invisible to the
- * accessibility tree; an SVG one is sharp at every DPR for free and its value
- * lives on a real element. The canvas argument applies to surfaces with
- * thousands of items — waveforms, the arrangement — not to a circle.
+ * ⛔⛔ **The cap is the Freally playbook's Blender render** (owner, 2026-10-06:
+ * *"all my apps will have the same exact blender based controls"*) — Freally
+ * Flipcopy's knob, layer for layer: the shadow, the body at the atlas frame
+ * for this turn, and the pointer turned to the value (`hardware/art.ts`). Each
+ * frame is 256 px, so the cap stays sharp at any `--ui-scale` and DPR a knob
+ * is drawn at. ⚠ The travel, its fill and its ticks stay SVG, in tokens: the
+ * fill is the glance, the pointer is the reading.
  *
- * ⚠ **The pointer has to read at 28 px**, which is the smallest a knob is ever
- * drawn (`product-vision.md` § Component philosophy: below that it cannot be
- * gripped). That is why the indicator is a stroke to the rim rather than a dot
- * near the centre: a dot at 28 px is two pixels and its angle is a guess.
+ * ⚠ **Not a canvas.** A canvas knob is invisible to the accessibility tree;
+ * this one's value lives on a real element.
  */
+
+import { art, capFrame, framePosition, KNOB } from '../hardware/art';
 
 import { useValueControl, type TypedUnits } from './gesture';
 
@@ -55,6 +57,12 @@ export interface KnobProps {
   readonly typed?: TypedUnits | undefined;
   readonly size?: number;
   readonly testId?: string;
+  /**
+   * ▶ Freally Flipcopy's caption (the mixer's knob grid): the knob's name under
+   * the cap at rest, its value while it turns — so a grid of knobs reads at a
+   * glance and is exact in the hand. Without it, the value is always shown.
+   */
+  readonly caption?: string | undefined;
 }
 
 /** The point on the arc for a fraction of the way round. */
@@ -84,6 +92,7 @@ export function Knob({
   typed,
   size = 44,
   testId,
+  caption,
 }: KnobProps) {
   const { dragging, fine, handlers, id, fraction, editor } = useValueControl({
     label,
@@ -97,8 +106,9 @@ export function Knob({
     typed,
   });
 
-  const [tipX, tipY] = pointAt(fraction, 13);
-  const [baseX, baseY] = pointAt(fraction, 5);
+  /** The pointer's turn, 0 straight up: −135° at the bottom of travel, +135° at the top. */
+  const angle = fraction * SWEEP - SWEEP / 2;
+  const frame = capFrame(angle);
 
   /** A tick's inner end, just outside the cap. */
   const tickInner = (at: number): readonly [number, number] => pointAt(at, 16.5);
@@ -136,24 +146,36 @@ export function Knob({
         className="wavelyne-knob"
         style={{ width: size, height: size }}
       >
+        {/* ⛔⛔ **The cap is the Freally playbook's Blender render** — the same
+            knob in every Freally app (owner, 2026-10-06; `hardware/art.ts`).
+            Its shadow, its body at this turn's atlas frame (the knurl turns,
+            the light baked into the render never does), and its pointer
+            turned to the value. */}
+        <span
+          className="wavelyne-knob-shadow"
+          aria-hidden="true"
+          style={{ backgroundImage: art(KNOB.shadow) }}
+        />
+        <span
+          className="wavelyne-knob-cap"
+          aria-hidden="true"
+          data-frame={frame}
+          style={{
+            backgroundImage: art(KNOB.atlas),
+            backgroundSize: `${KNOB.cols * 100}% ${KNOB.rows * 100}%`,
+            backgroundPosition: framePosition(frame),
+          }}
+        />
+        <span
+          className="wavelyne-knob-pointer"
+          aria-hidden="true"
+          data-angle={(fraction * SWEEP).toFixed(2)}
+          style={{
+            backgroundImage: art(KNOB.pointer),
+            transform: `rotate(${angle.toFixed(2)}deg)`,
+          }}
+        />
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <defs>
-            {/* ⛔ **The cap's cylinder.** Light from above: the top face is
-                lifted and the lower edge falls away, which is what makes a
-                circle read as something a hand could grip. */}
-            <linearGradient id={`${id}-cap`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--knob-cap-top)" />
-              <stop offset="55%" stopColor="var(--knob-cap-mid)" />
-              <stop offset="100%" stopColor="var(--knob-cap-bottom)" />
-            </linearGradient>
-            {/* The rim the cap sits in — darker at the TOP, the opposite of the
-                cap's own ramp, so the cap appears to stand proud of it. */}
-            <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--knob-rim-top)" />
-              <stop offset="100%" stopColor="var(--knob-rim-bottom)" />
-            </linearGradient>
-          </defs>
-
           {/* The track, and the filled part of it. */}
           <path d={arc(0, 1, 21)} className="wavelyne-knob-track" />
           {fraction > 0 && <path d={arc(0, fraction, 21)} className="wavelyne-knob-fill" />}
@@ -184,42 +206,20 @@ export function Knob({
               className="wavelyne-knob-tick wavelyne-knob-tick-centre"
             />
           )}
-
-          {/* ⛔ **The body, drawn bottom-up: shadow, rim, cap, gloss.** One
-              light direction for the whole product, and it is from above — two
-              light sources on one panel is what makes a UI look assembled from
-              parts rather than built. */}
-          <ellipse cx="24" cy="25.5" rx="15" ry="14.4" className="wavelyne-knob-shadow" />
-          <circle cx="24" cy="24" r="15" fill={`url(#${id}-rim)`} className="wavelyne-knob-rim" />
-          <circle
-            cx="24"
-            cy="24"
-            r="13.2"
-            fill={`url(#${id}-cap)`}
-            className="wavelyne-knob-cap"
-          />
-          {/* A specular sliver on the upper edge. Subtle: it says "there is a
-              light" without turning the cap into glass. */}
-          <ellipse cx="24" cy="17.7" rx="7.8" ry="3.6" className="wavelyne-knob-gloss" />
-
-          {/* ⛔ The indicator is a stroke to the rim. A dot near the centre is
-              two pixels at 28 px and its angle is a guess. */}
-          <line
-            x1={baseX}
-            y1={baseY}
-            x2={tipX}
-            y2={tipY}
-            className="wavelyne-knob-pointer"
-            data-angle={(fraction * SWEEP).toFixed(2)}
-          />
         </svg>
       </div>
 
       {/* ⚠ The readout appears on grab and is always in the accessibility tree.
           `product-vision.md` § Component philosophy: "a value readout that
           appears on grab". */}
-      <span id={id} className="wavelyne-knob-readout" data-dragging={dragging} data-fine={fine}>
-        {format(value, fine)}
+      <span
+        id={id}
+        className="wavelyne-knob-readout"
+        data-dragging={dragging}
+        data-fine={fine}
+        data-caption={caption !== undefined && !dragging ? true : undefined}
+      >
+        {caption !== undefined && !dragging ? caption : format(value, fine)}
       </span>
 
       {editor}

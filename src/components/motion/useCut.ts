@@ -57,6 +57,26 @@ export function cutDurationMs(token = '--duration-cut'): number {
   return Number(match[1]) * (match[2] === 's' ? 1000 : 1);
 }
 
+/**
+ * ⛔ **What kind of move a cut is**, which decides how long it takes.
+ *
+ * - `moment` — the splash's exit and anything else on `--duration-cut`;
+ * - `panel` — a docked region shown and hidden, on the timing table's
+ *   `panel.show` / `panel.hide` (`--duration-panel-show` / `-hide`);
+ * - `modal` — a dialog, on `modal.open` / `modal.close`.
+ *
+ * ⚠ The last two are rows of the Freally timing table (`motion.json`), so the
+ * interface sound that plays with the move ends as the move does.
+ */
+export type CutKind = 'moment' | 'panel' | 'modal';
+
+/** The token the exit of each kind runs on — see [[useCut]]'s timer. */
+const EXIT_TOKEN: Readonly<Record<CutKind, string>> = {
+  moment: '--duration-cut',
+  panel: '--duration-panel-hide',
+  modal: '--duration-modal-close',
+};
+
 /** What the cut is doing to an element right now. */
 export interface CutState {
   /** Is the element still on screen? `false` once the exit has finished. */
@@ -67,6 +87,8 @@ export interface CutState {
   readonly direction: 'in' | 'out';
   /** ⛔ Whether it cuts at a panel's speed — see [[useCut]]. */
   readonly panel: boolean;
+  /** ⛔ Which move it is, and so which rows of the timing table it runs on. */
+  readonly kind: CutKind;
 }
 
 /**
@@ -82,7 +104,7 @@ export interface CutState {
  * unmounts immediately, so anything that wants an exit animation needs
  * something that outlives it.
  */
-export function useCut(show: boolean, panel = false): CutState {
+export function useCut(show: boolean, kind: CutKind = 'moment'): CutState {
   const reduced = useReducedMotion();
   const [leaving, setLeaving] = useState(false);
   const everShown = useRef(show);
@@ -103,20 +125,17 @@ export function useCut(show: boolean, panel = false): CutState {
     // `tokens.css` collapses it to 0 and the exit becomes immediate, which is
     // the floor working as intended.
     // ⛔ **The timer has to match the animation the element is actually
-    // playing.** A panel cuts on `--duration-panel`; unmounting it on
-    // `--duration-cut` would hold it on screen for 150 ms after it had finished
-    // moving, which is the *"hide and show faster"* the owner asked about still
-    // being slow for a reason nothing on screen explains.
-    timer.current = setTimeout(
-      () => {
-        setLeaving(false);
-      },
-      cutDurationMs(panel ? '--duration-panel' : '--duration-cut'),
-    );
+    // playing.** A panel hides on `--duration-panel-hide` and a dialog closes on
+    // `--duration-modal-close`; unmounting either on `--duration-cut` would cut
+    // its exit short, or hold it on screen after it had finished moving — and
+    // its sound, which is exactly as long as the move, would outlive it.
+    timer.current = setTimeout(() => {
+      setLeaving(false);
+    }, cutDurationMs(EXIT_TOKEN[kind]));
     return () => {
       clearTimeout(timer.current);
     };
-  }, [show, panel]);
+  }, [show, kind]);
 
   return {
     // ⛔ **Entry is synchronous.** An earlier version held `rendered` in state
@@ -138,6 +157,7 @@ export function useCut(show: boolean, panel = false): CutState {
      * what `motion.css` shortens; a selector there listing which classes are
      * panels would be a second place to keep the answer.
      */
-    panel,
+    panel: kind === 'panel',
+    kind,
   };
 }

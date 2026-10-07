@@ -584,7 +584,9 @@
     "zoneMap": "区域映射"
   },
   "controls": {
-    "clearClip": "清除 {{channel}} 的削波指示"
+    "clearClip": "清除 {{channel}} 的削波指示",
+    "on": "开",
+    "off": "关"
   },
   "convert": {
     "clearComp": "清除此片段下的拼接",
@@ -770,7 +772,14 @@
     "parameters": {
       "mute": "静音",
       "pan": "声像",
-      "volume": "音量"
+      "volume": "音量",
+      "eqLowDb": "低频",
+      "eqMidDb": "中频",
+      "eqHighDb": "高频",
+      "room": "空间感",
+      "echo": "回声",
+      "heat": "热度",
+      "pitchMod": "音高调制"
     },
     "rateMismatch": "此文件为 {{source}} Hz，而工程运行在 {{session}} Hz，因此播放时会进行转换。",
     "removeDc": "去除直流偏置",
@@ -853,7 +862,8 @@
     "readAgain": "重新阅读协议",
     "readIt": "你已读完整份协议。",
     "scrollToEnd": "请读到最后再继续。",
-    "title": "许可协议"
+    "title": "许可协议",
+    "readAgainHint": "重新阅读协议"
   },
   "explorer": {
     "back": "后退",
@@ -1080,7 +1090,18 @@
     "solo": "独奏 {{channel}}",
     "trackKind": "类型",
     "inputMissing": "输入 {{number}}（此设备上没有）",
-    "inputMissingHint": "此音轨在监听输入 {{number}}，但当前打开的设备没有这个输入。在你选择其他输入之前，它只会录下静音。"
+    "inputMissingHint": "此音轨在监听输入 {{number}}，但当前打开的设备没有这个输入。在你选择其他输入之前，它只会录下静音。",
+    "knob": {
+      "low": "低频",
+      "mid": "中频",
+      "high": "高频",
+      "room": "空间感",
+      "echo": "回声",
+      "heat": "热度",
+      "pitchMod": "音高调制",
+      "pan": "声像"
+    },
+    "knobFor": "{{channel}}的{{knob}}"
   },
   "op": {
     "addClip": "添加片段",
@@ -1258,7 +1279,7 @@
   },
   "report": {
     "copied": "已复制。",
-    "copy": "复制到剪贴板",
+    "copy": "复制",
     "dismiss": "回到工作",
     "dismissNotice": "忽略",
     "explanation": "有一个面板停止绘制了。播放并没有中断，也没有丢失任何东西 —— 音频引擎不会运行出错的那部分代码。",
@@ -1266,11 +1287,13 @@
     "lastPanic": "上一次 Freally Wavelyne 意外关闭了。",
     "none": "这台机器上没有报告。",
     "openFolder": "打开报告文件夹",
-    "openIssue": "在浏览器中打开已填好的报告",
+    "openIssue": "打开报告",
     "preparing": "正在准备报告…",
     "privacy": "下面的报告只存在于这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息。只有你选择发送时，它才会离开你的电脑。",
     "save": "保存一份副本",
-    "title": "界面出了点问题"
+    "title": "界面出了点问题",
+    "openIssueHint": "在浏览器中打开已填好的报告",
+    "copyHint": "复制到剪贴板"
   },
   "roles": {
     "bassline": "低音线",
@@ -1444,6 +1467,8 @@
     "creditsShipped_other": "{{count}} 个组件随 Freally Wavelyne 一起发布，全部免费且采用宽松许可。",
     "export": "导出",
     "general": "常规",
+    "interfaceSounds": "界面音效",
+    "interfaceSoundsDescription": "对话框和面板打开、关闭或移入独立窗口时播放简短音效。绝不会被录入或导出。",
     "language": "语言",
     "languageDescription": "界面语言。英语在前，其余按字母顺序。",
     "midi": "MIDI",

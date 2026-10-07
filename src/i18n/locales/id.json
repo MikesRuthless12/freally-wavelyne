@@ -584,7 +584,9 @@
     "zoneMap": "Peta Zona"
   },
   "controls": {
-    "clearClip": "Bersihkan indikator klip pada {{channel}}"
+    "clearClip": "Bersihkan indikator klip pada {{channel}}",
+    "on": "Aktif",
+    "off": "Mati"
   },
   "convert": {
     "clearComp": "Hapus comp di bawah klip ini",
@@ -770,7 +772,14 @@
     "parameters": {
       "mute": "Bisu",
       "pan": "Pan",
-      "volume": "Volume"
+      "volume": "Volume",
+      "eqLowDb": "Rendah",
+      "eqMidDb": "Tengah",
+      "eqHighDb": "Tinggi",
+      "room": "Ruang",
+      "echo": "Gema",
+      "heat": "Panas",
+      "pitchMod": "Mod. nada"
     },
     "rateMismatch": "Berkas ini {{source}} Hz dan sesi berjalan di {{session}} Hz, jadi dikonversi saat diputar.",
     "removeDc": "Hapus DC",
@@ -853,7 +862,8 @@
     "readAgain": "Baca perjanjian lagi",
     "readIt": "Anda telah membaca seluruh perjanjian.",
     "scrollToEnd": "Baca sampai akhir untuk melanjutkan.",
-    "title": "Perjanjian lisensi"
+    "title": "Perjanjian lisensi",
+    "readAgainHint": "Baca perjanjian lagi"
   },
   "explorer": {
     "back": "Kembali",
@@ -1080,7 +1090,18 @@
     "solo": "Solo {{channel}}",
     "trackKind": "Jenis",
     "inputMissing": "Masukan {{number}} (tidak ada di perangkat ini)",
-    "inputMissingHint": "Trek ini mendengarkan masukan {{number}}, yang tidak dimiliki perangkat yang terbuka. Trek merekam hening sampai Anda memilih masukan lain."
+    "inputMissingHint": "Trek ini mendengarkan masukan {{number}}, yang tidak dimiliki perangkat yang terbuka. Trek merekam hening sampai Anda memilih masukan lain.",
+    "knob": {
+      "low": "Rendah",
+      "mid": "Tengah",
+      "high": "Tinggi",
+      "room": "Ruang",
+      "echo": "Gema",
+      "heat": "Panas",
+      "pitchMod": "Mod. nada",
+      "pan": "Panorama"
+    },
+    "knobFor": "{{knob}} untuk {{channel}}"
   },
   "op": {
     "addClip": "Tambah klip",
@@ -1258,7 +1279,7 @@
   },
   "report": {
     "copied": "Tersalin.",
-    "copy": "Salin ke papan klip",
+    "copy": "Salin",
     "dismiss": "Kembali bekerja",
     "dismissNotice": "Tutup",
     "explanation": "Sebuah panel berhenti digambar. Pemutaran tidak berhenti dan tidak ada yang hilang — mesin audio tidak menjalankan kode yang gagal itu.",
@@ -1266,11 +1287,13 @@
     "lastPanic": "Freally Wavelyne tertutup tak terduga terakhir kali.",
     "none": "Tidak ada laporan di komputer ini.",
     "openFolder": "Buka folder laporan",
-    "openIssue": "Buka laporan terisi di peramban",
+    "openIssue": "Buka laporan",
     "preparing": "Menyiapkan laporan…",
     "privacy": "Laporan di bawah hanya ada di komputer ini. Tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain. Laporan ini meninggalkan komputer Anda hanya jika Anda memilih mengirimnya.",
     "save": "Simpan salinan",
-    "title": "Ada yang salah pada antarmuka"
+    "title": "Ada yang salah pada antarmuka",
+    "openIssueHint": "Buka laporan terisi di peramban",
+    "copyHint": "Salin ke papan klip"
   },
   "roles": {
     "bassline": "Garis bas",
@@ -1444,6 +1467,8 @@
     "creditsShipped_other": "{{count}} komponen ikut terpasang di Freally Wavelyne — semuanya gratis dan berlisensi permisif.",
     "export": "Ekspor",
     "general": "Umum",
+    "interfaceSounds": "Suara antarmuka",
+    "interfaceSoundsDescription": "Suara singkat saat dialog dan panel dibuka, ditutup, atau dipindah ke jendelanya sendiri. Tidak pernah ikut terekam atau terekspor.",
     "language": "Bahasa",
     "languageDescription": "Bahasa antarmuka. Inggris dulu, sisanya menurut abjad.",
     "midi": "MIDI",

@@ -62,8 +62,19 @@ use crate::resonator::{Biquad, BodyFilter, BodyPeak, Mode};
 use crate::rng::Rng;
 use core::f32::consts::{PI, TAU};
 
-/// Upper bound on resonators per voice (partials x unison strings).
-const MAX_MODES: usize = 96;
+/// Upper bound on the classic voice's resonators (partials x unison strings).
+///
+/// ⚠ **Kept at 96 for the classic voice on purpose**: it is part of what that
+/// voice sounds like, and Pale Hymnal plays it.
+const CLASSIC_MAX_MODES: usize = 96;
+
+/// Upper bound on resonators per voice. The acoustic voice needs more than the
+/// classic one: a bass string carries audible partials to 3 kHz, which at
+/// 27.5 Hz is over eighty of them.
+const MAX_MODES: usize = 160;
+
+/// Soundboard and case resonances the hammer blow excites (the knock).
+const MAX_KNOCK: usize = 20;
 
 /// Reference pitch for the register-dependent constants: C4, 261.63 Hz.
 const F_REF: f32 = 261.6256;
@@ -196,6 +207,26 @@ pub struct PianoParams {
     /// exists to catch.
     #[serde(default = "one")]
     pub damp: f32,
+    /// Play the **measured acoustic piano** instead of the classic voice. Only
+    /// read for the three hammered kinds — `GrandPiano`, `UprightPiano` and
+    /// `HonkyTonk` — and ignored for every other kind.
+    ///
+    /// ⛔⛔ **WHY IT EXISTS** — Mike, 2026-10-06: *"ensure that my PIANO SOUNDS
+    /// REALISTIC instead of a buzzing sound … for my 'Grand Piano' and 'Upright
+    /// Piano'"*. The classic voice was measured against a recorded concert
+    /// grand and an upright, note by note, and differed in four ways that each
+    /// read as buzz: inharmonicity a third of the real figure, a hammer knee
+    /// counted in partial numbers (so a treble note at mf carried its 3rd–5th
+    /// partials 25–30 dB louder than a real one), no soundboard knock at all,
+    /// and an onset that jumps from silence in one sample. See
+    /// [`AcousticSpec`] for the measured figures and what each one replaced.
+    ///
+    /// ⚠ **A flag and not a change to the classic voice**, for the reason
+    /// [`Self::prompt_decay`] gives: `signature.rs` builds Pale Hymnal on
+    /// `GrandPiano`, and that instrument must sound exactly as it did. The
+    /// preset library turns this on for its acoustic pianos; nothing else does.
+    #[serde(default)]
+    pub acoustic: bool,
     /// Damper pedal: while true, `note_off` does not engage the dampers.
     pub sustain_pedal: bool,
     /// Output level.
@@ -215,6 +246,7 @@ impl Default for PianoParams {
             release: 1.0,
             prompt_decay: 1.0,
             damp: 1.0,
+            acoustic: false,
             sustain_pedal: false,
             level: 1.0,
         }
@@ -835,6 +867,312 @@ fn spec(kind: PianoKind) -> Spec {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The measured acoustic piano (`PianoParams::acoustic`)
+// ---------------------------------------------------------------------------
+
+/// One soundboard or case resonance the hammer blow rings: (Hz, relative
+/// amplitude, T60 in seconds).
+type Knock = (f32, f32, f32);
+
+/// The figures the acoustic voice is built from. Every one was read off a
+/// recorded concert grand (p / mf / f / ff, C#1 to B7) and a recorded upright
+/// through the same descriptors run on our own output, then checked against
+/// the published physics it stands for. Only the **measurements** crossed into
+/// this file; no recording did.
+struct AcousticSpec {
+    /// Inharmonicity, `B = b_c4 · (f0/C4)^b_exp + b_bass · (65.4/f0)²`.
+    ///
+    /// ⛔ **The classic voice put B at C4 at 1.0e-4; the recorded grand measures
+    /// 3.3e-4**, and 9e-4 at C5, 2.9e-3 at C6 — the classic figures were a third
+    /// of that all the way up. The treble law (B doubling about every 7.7
+    /// semitones) is Young's; the second term is the wound bass strings, whose B
+    /// rises again below C2 instead of falling (measured 9e-5 at A1 against the
+    /// classic 2e-5). Too little stretch keeps the partials phase-locked, and a
+    /// phase-locked harmonic stack is a pulse wave: that is the buzz.
+    b_c4: f32,
+    b_exp: f32,
+    b_bass: f32,
+    /// Hammer spectrum, `|H(f)| = (1 + (f/fc)²)^(−s/2)`: flat below `fc` Hz, then
+    /// falling `6·s` dB per octave of **frequency** — not of partial number.
+    ///
+    /// ⛔⛔ **THE CLASSIC KNEE WAS IN PARTIAL NUMBERS, AND THAT IS WHY THE TREBLE
+    /// BUZZED.** A knee at "partial 12" is 3 kHz on C4 and 25 kHz on C7, so a
+    /// mezzo-forte C6 carried its 2nd–5th partials 2–4 dB under the fundamental
+    /// where the recorded grand has them 12–34 dB under, and the bass had too
+    /// few. Felt contact time is a property of the hammer, so its corner is in
+    /// hertz (Chaigne & Askenfelt 1994; Hall 1987).
+    fc: f32,
+    /// The slope order at velocity 0, and how far a full blow flattens it — the
+    /// felt stiffens as it compresses, so a hard blow is brighter, not just
+    /// louder. Fitted at C4: s ≈ 3.75 / 3.0 / 2.0 / 1.0 for p / mf / f / ff; the law
+    /// in `note_on_acoustic` gives 3.7 / 2.8 / 2.0 / 1.2.
+    s_soft: f32,
+    s_vel: f32,
+    /// Extra slope per octave above C4 and below it. A treble hammer stays on
+    /// the string for longer than one period, so it smooths away more of the
+    /// note's own harmonics (fitted: s +0.4 per octave up).
+    s_treble: f32,
+    s_bass: f32,
+    /// Hammer position as a fraction of the speaking length (~1/8: the notch
+    /// at the 8th partial is visible in every recorded note).
+    strike: f32,
+    /// Prompt-sound T60 at C4 (seconds) and its register exponents below and
+    /// above. Measured: ~10–12 s at A1, 4–4.5 s at C4, 2 s at C5, 1 s at C6.
+    t60: f32,
+    t60_bass: f32,
+    t60_treble: f32,
+    /// How fast the upper partials of one note die: `(f/f0)^−gamma` with a
+    /// corner at `t60_fhi` Hz. The recorded grand holds partials up to ~3 kHz
+    /// at 60–100 % of the fundamental's T60, which is why it sounds like a
+    /// struck string and not a pluck.
+    t60_gamma: f32,
+    t60_fhi: f32,
+    /// Half-spread of the unison detune, cents.
+    detune_cents: f32,
+    /// Radiation high-pass (Hz): a soundboard radiates poorly below its first
+    /// modes, which is why a piano's lowest fundamentals are weak (measured:
+    /// A1's fundamental 18 dB under its second partial on the grand, G1's
+    /// 27–31 dB under, and the upright's C2 36 dB under).
+    radiation: f32,
+    /// The knock: soundboard and case modes rung by the blow. ⛔ The recorded
+    /// grand carries 10–20 dB-down broadband energy between 100 Hz and 1.4 kHz in
+    /// its first 30 ms at every dynamic; the classic voice carried 30–35 dB less.
+    knock: &'static [Knock],
+    knock_level: f32,
+    /// How the knock moves against the tone up the keyboard, as an exponent of
+    /// `f0/C4`. ⚠ **Opposite signs, both measured**: the grand's knock gains on
+    /// the tone toward the treble (10–17 dB down at C6 against 17–22 at C4),
+    /// while the upright's case thump falls away (−7 dB at C4, −32 at C6).
+    knock_reg: f32,
+    /// Hammer-on-wire noise above `hf_freq`, which rises steeply with the blow.
+    hf_noise: f32,
+    hf_freq: f32,
+    damper_t60: f32,
+    body: &'static [BodyPeak],
+    out_gain: f32,
+}
+
+/// A large soundboard: dense modes, the knock centred on 500–1400 Hz, where the
+/// recorded grand puts it (10–22 dB under the tone in its first 30 ms).
+static GRAND_KNOCK: [Knock; 18] = [
+    (58.0, 0.03, 0.45),
+    (79.0, 0.045, 0.40),
+    (104.0, 0.07, 0.34),
+    (133.0, 0.10, 0.28),
+    (171.0, 0.16, 0.22),
+    (218.0, 0.25, 0.17),
+    (276.0, 0.38, 0.13),
+    (349.0, 0.60, 0.10),
+    (441.0, 0.85, 0.080),
+    (556.0, 1.00, 0.064),
+    (703.0, 1.00, 0.050),
+    (887.0, 0.90, 0.040),
+    (1120.0, 0.75, 0.031),
+    (1415.0, 0.58, 0.025),
+    (1790.0, 0.42, 0.020),
+    (2260.0, 0.29, 0.016),
+    (2860.0, 0.19, 0.013),
+    (3610.0, 0.11, 0.010),
+];
+
+/// A small board in a closed case: the knock sits lower and boxier — the
+/// recorded upright carries its thump at 88–355 Hz, 7–12 dB under the tone.
+static UPRIGHT_KNOCK: [Knock; 16] = [
+    (72.0, 0.30, 0.30),
+    (97.0, 0.60, 0.26),
+    (124.0, 0.90, 0.22),
+    (158.0, 1.00, 0.18),
+    (199.0, 0.95, 0.15),
+    (247.0, 0.85, 0.12),
+    (305.0, 0.75, 0.095),
+    (378.0, 0.70, 0.076),
+    (468.0, 0.65, 0.061),
+    (580.0, 0.58, 0.049),
+    (720.0, 0.48, 0.039),
+    (893.0, 0.38, 0.031),
+    (1110.0, 0.28, 0.025),
+    (1380.0, 0.20, 0.020),
+    (1720.0, 0.13, 0.016),
+    (2140.0, 0.08, 0.013),
+];
+
+/// The acoustic voice's soundboard colour. Gentler than the classic grand's,
+/// and without its +4.5 dB at 57 Hz — that boosted exactly the fundamentals a
+/// real soundboard cannot radiate.
+static GRAND_ACOUSTIC_BODY: [BodyPeak; 5] = [
+    BodyPeak {
+        freq: 128.0,
+        q: 1.4,
+        gain_db: 2.0,
+    },
+    BodyPeak {
+        freq: 232.0,
+        q: 1.9,
+        gain_db: 1.5,
+    },
+    BodyPeak {
+        freq: 470.0,
+        q: 1.6,
+        gain_db: -2.0,
+    },
+    BodyPeak {
+        freq: 1150.0,
+        q: 0.9,
+        gain_db: 1.5,
+    },
+    BodyPeak {
+        freq: 3100.0,
+        q: 0.8,
+        gain_db: 1.0,
+    },
+];
+
+/// Upright: the boxy midrange of a closed case.
+static UPRIGHT_ACOUSTIC_BODY: [BodyPeak; 4] = [
+    BodyPeak {
+        freq: 195.0,
+        q: 2.0,
+        gain_db: 3.0,
+    },
+    BodyPeak {
+        freq: 340.0,
+        q: 1.9,
+        gain_db: -2.5,
+    },
+    BodyPeak {
+        freq: 820.0,
+        q: 1.1,
+        gain_db: 2.5,
+    },
+    BodyPeak {
+        freq: 2400.0,
+        q: 0.9,
+        gain_db: 1.5,
+    },
+];
+
+/// Honky-tonk: the classic honk without the classic 70 Hz cut, which the
+/// radiation high-pass now does.
+static HONKY_ACOUSTIC_BODY: [BodyPeak; 4] = [
+    BodyPeak {
+        freq: 150.0,
+        q: 0.9,
+        gain_db: 4.0,
+    },
+    BodyPeak {
+        freq: 480.0,
+        q: 1.5,
+        gain_db: 3.5,
+    },
+    BodyPeak {
+        freq: 900.0,
+        q: 1.6,
+        gain_db: 3.5,
+    },
+    BodyPeak {
+        freq: 1900.0,
+        q: 1.0,
+        gain_db: 3.0,
+    },
+];
+
+/// The three hammered kinds, in the order their bodies follow the classic ones
+/// in `PianoVoice::bodies`.
+const ACOUSTIC_KINDS: [PianoKind; 3] = [
+    PianoKind::GrandPiano,
+    PianoKind::UprightPiano,
+    PianoKind::HonkyTonk,
+];
+
+fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
+    let grand = AcousticSpec {
+        b_c4: 3.3e-4,
+        b_exp: 1.55,
+        b_bass: 2.5e-5,
+        fc: 700.0,
+        s_soft: 4.6,
+        s_vel: 3.6,
+        s_treble: 0.4,
+        s_bass: 0.15,
+        strike: 0.12,
+        t60: 3.0,
+        t60_bass: 0.6,
+        t60_treble: 0.85,
+        t60_gamma: 0.05,
+        t60_fhi: 6000.0,
+        detune_cents: 0.5,
+        radiation: 75.0,
+        knock: &GRAND_KNOCK,
+        knock_level: 2.5,
+        knock_reg: 0.15,
+        hf_noise: 0.5,
+        hf_freq: 3000.0,
+        damper_t60: 0.13,
+        body: &GRAND_ACOUSTIC_BODY,
+        out_gain: 0.38,
+    };
+    match kind {
+        PianoKind::GrandPiano => Some(grand),
+        // Shorter, stiffer strings on a small board in a box: more stretch in
+        // the bass (measured 1.8e-4 at C2), a softer, darker hammer, a quicker
+        // decay and almost no radiated fundamental below C3.
+        PianoKind::UprightPiano => Some(AcousticSpec {
+            b_c4: 3.0e-4,
+            b_exp: 1.6,
+            b_bass: 1.2e-4,
+            fc: 450.0,
+            s_soft: 4.9,
+            strike: 0.13,
+            t60: 3.0,
+            t60_bass: 0.55,
+            t60_treble: 0.8,
+            detune_cents: 0.8,
+            radiation: 140.0,
+            knock: &UPRIGHT_KNOCK,
+            knock_level: 4.0,
+            knock_reg: -0.5,
+            hf_noise: 0.35,
+            hf_freq: 2500.0,
+            damper_t60: 0.11,
+            body: &UPRIGHT_ACOUSTIC_BODY,
+            ..grand
+        }),
+        // A neglected upright: unisons drifted ~14 cents apart, hardened
+        // (tacked) hammers, a short sustain.
+        PianoKind::HonkyTonk => Some(AcousticSpec {
+            b_c4: 3.6e-4,
+            b_exp: 1.6,
+            b_bass: 1.4e-4,
+            fc: 850.0,
+            s_soft: 4.0,
+            s_vel: 3.4,
+            strike: 0.14,
+            t60: 2.0,
+            t60_bass: 0.55,
+            t60_treble: 0.8,
+            detune_cents: 14.0,
+            radiation: 130.0,
+            knock: &UPRIGHT_KNOCK,
+            knock_level: 2.5,
+            knock_reg: -0.3,
+            hf_noise: 0.9,
+            hf_freq: 3000.0,
+            damper_t60: 0.10,
+            body: &HONKY_ACOUSTIC_BODY,
+            ..grand
+        }),
+        _ => None,
+    }
+}
+
+/// Measured inharmonicity for the acoustic voice; see [`AcousticSpec::b_c4`].
+fn acoustic_b(a: &AcousticSpec, f0: f32) -> f32 {
+    let r = (f0 / F_REF).max(1.0e-4);
+    let bass = 65.4 / f0.max(1.0);
+    (a.b_c4 * r.powf(a.b_exp) + a.b_bass * bass * bass).clamp(1.0e-7, 0.05)
+}
+
 /// Register-dependent inharmonicity. `B` falls toward the long wound bass
 /// strings and climbs steeply through the short treble (Young 1952).
 fn inharmonicity(b_ref: f32, f0: f32) -> f32 {
@@ -915,6 +1253,26 @@ pub struct PianoVoice {
     follow_coef: f32,
     age: u32,
     min_age: u32,
+    /// This note is the measured acoustic voice (`PianoParams::acoustic`).
+    /// Every field below is read only while it is set, so the classic voice's
+    /// arithmetic is untouched.
+    acoustic: bool,
+    /// The soundboard and case modes the blow rings, and their output gain.
+    knock: [Mode; MAX_KNOCK],
+    n_knock: usize,
+    knock_gain: f32,
+    /// The hammer's contact: the note builds over `ramp_n` samples instead of
+    /// starting at full level in one.
+    ramp_i: u32,
+    ramp_n: u32,
+    /// The soundboard coming up to speed: a dip of `bloom` below full level
+    /// that relaxes by `bloom_coef` per sample.
+    bloom: f32,
+    bloom_coef: f32,
+    /// Samples until the next sweep for decayed modes (see `cull`).
+    cull_at: u32,
+    /// Two-stage radiation high-pass.
+    rad: [Biquad; 2],
 }
 
 impl PianoVoice {
@@ -939,6 +1297,16 @@ impl PianoVoice {
             noise_level: 0.0,
             damper: 1.0,
             damper_coef: 0.0,
+            acoustic: false,
+            knock: [Mode::default(); MAX_KNOCK],
+            n_knock: 0,
+            knock_gain: 0.0,
+            ramp_i: 0,
+            ramp_n: 0,
+            bloom: 0.0,
+            bloom_coef: 0.0,
+            cull_at: 0,
+            rad: [Biquad::default(); 2],
             gate: false,
             active: false,
             follow: 0.0,
@@ -960,9 +1328,16 @@ impl PianoVoice {
     /// Allocates the per-kind body filters and the fixed filters. Only ever
     /// called from `new` / `set_sample_rate`.
     fn rebuild(&mut self, sr: f32) {
+        // ⚠ The acoustic voice's bodies follow the classic ones, in
+        // `ACOUSTIC_KINDS` order, so a classic kind's index is unchanged.
         self.bodies = PianoKind::ALL
             .iter()
             .map(|k| BodyFilter::new(spec(*k).body, sr))
+            .chain(
+                ACOUSTIC_KINDS
+                    .iter()
+                    .filter_map(|k| acoustic_spec(*k).map(|a| BodyFilter::new(a.body, sr))),
+            )
             .collect();
         // DC blocker: the asymmetric pickup model would otherwise offset.
         self.hp.highpass(18.0, 0.6, sr);
@@ -973,6 +1348,12 @@ impl PianoVoice {
     }
 
     pub fn note_on(&mut self, freq_hz: f32, velocity: f32, p: &PianoParams, rng: &mut Rng) {
+        if p.acoustic {
+            if let Some(a) = acoustic_spec(p.kind) {
+                self.note_on_acoustic(freq_hz, velocity, p, rng, &a);
+                return;
+            }
+        }
         self.reset();
         let sr = self.sample_rate;
         let f0 = freq_hz.clamp(16.0, (sr * 0.4).min(8000.0));
@@ -1145,7 +1526,7 @@ impl PianoVoice {
             }
             let pt60 = (t60_0 * ratio.powf(-s.partial_damp * damp)).clamp(0.01, t60_cap);
             for c in 0..ncopies {
-                if idx >= MAX_MODES {
+                if idx >= CLASSIC_MAX_MODES {
                     break 'partials;
                 }
                 let fc = f * cents_ratio(det[c] * jitter[c]);
@@ -1167,7 +1548,7 @@ impl PianoVoice {
 
         // Extra inharmonic partials (Rhodes bell / tine tick, Wurlitzer reed).
         for &(r, ea, et) in s.extras {
-            if idx >= MAX_MODES {
+            if idx >= CLASSIC_MAX_MODES {
                 break;
             }
             let f = f0 * r;
@@ -1208,6 +1589,271 @@ impl PianoVoice {
         // has no dampers at all, so it is left to ring.
         let dscale = (80.0 / f0).clamp(0.7, 2.2) * if f0 > 2000.0 { 5.0 } else { 1.0 };
         let dt = (s.damper_t60 * dscale * p.release.clamp(0.05, 10.0)).clamp(0.005, 8.0);
+        self.damper_coef = (-6.9078 / (dt * sr).max(1.0)).exp();
+        self.damper = 1.0;
+
+        self.gate = true;
+        self.active = self.n_modes > 0 || self.noise_level > 0.0;
+        self.age = 0;
+        self.follow = 1.0;
+    }
+
+    /// The measured acoustic piano. See [`AcousticSpec`] for where each figure
+    /// comes from; this is where they meet.
+    ///
+    /// ⚠ **Draws exactly one value from `rng`, as the classic `note_on` does**,
+    /// so a voice's stream of notes stays aligned whichever voice plays them.
+    fn note_on_acoustic(
+        &mut self,
+        freq_hz: f32,
+        velocity: f32,
+        p: &PianoParams,
+        rng: &mut Rng,
+        a: &AcousticSpec,
+    ) {
+        /// Partials considered per string before the frequency ceiling ends
+        /// the loop. Ninety reaches 3 kHz on the bottom A.
+        const MAX_PARTIALS: usize = 90;
+
+        self.reset();
+        let sane = |x: f32, lo: f32, hi: f32, dflt: f32| {
+            if x.is_finite() {
+                x.clamp(lo, hi)
+            } else {
+                dflt
+            }
+        };
+        let sr = self.sample_rate;
+        let f0 = sane(freq_hz, 16.0, (sr * 0.4).min(8000.0), F_REF);
+        let vel = sane(velocity, 0.0, 1.0, 0.0);
+        let s = spec(p.kind);
+        self.acoustic = true;
+        self.body_idx = PianoKind::ALL.len()
+            + ACOUSTIC_KINDS
+                .iter()
+                .position(|k| *k == p.kind)
+                .unwrap_or(0);
+        self.pickup = 0.0;
+        self.rng = Rng::new(rng.next_u64());
+
+        // Loudness against velocity: the classic voice's law, which the
+        // dynamics of every existing song were set against.
+        let level =
+            (s.vel_floor + (1.0 - s.vel_floor) * vel.powf(s.vel_exp.max(0.1))).clamp(0.0, 1.0);
+
+        // The hammer: a corner in hertz and a slope that flattens as the blow
+        // hardens. `hardness` moves the corner ±0.8 octave and the slope with it.
+        let hard = sane(p.hardness, 0.0, 1.0, 0.5) - 0.5;
+        // The corner climbs with the register: a treble hammer is smaller and
+        // harder (fitted: ~600 Hz across the bass, 1.0–1.2 kHz at C5–C6).
+        let fexp = if f0 > F_REF { 0.4 } else { 0.08 };
+        let fc = a.fc * (f0 / F_REF).powf(fexp) * (1.6 * hard).exp2();
+        let oct = (f0 / F_REF).log2();
+        let register = if oct > 0.0 {
+            a.s_treble * oct
+        } else {
+            -a.s_bass * oct
+        };
+        let slope = (a.s_soft - a.s_vel * vel.powf(1.2) + register - 1.2 * hard).clamp(0.4, 8.0);
+
+        // Strings per note: one wound string at the bottom (its two
+        // polarisations give the double decay), two in the low tenor, three
+        // from about A2 up.
+        let dmul = sane(p.detune, 0.0, 4.0, 1.0);
+        let d = a.detune_cents * dmul;
+        let prompt = sane(p.prompt_decay, 0.05, 4.0, 1.0);
+        let j = [
+            self.rng.range(0.9, 1.1),
+            self.rng.range(0.9, 1.1),
+            self.rng.range(0.9, 1.1),
+        ];
+        // ⚠ **Each string has its own stiffness**, ±2 %: the strings of a unison
+        // are never identical wire, so their partials drift apart by an amount
+        // that grows with partial number. Without it every partial beats at the
+        // same relative rate and the unison reads as a chorus effect.
+        let eps = [
+            self.rng.range(-0.02, 0.02),
+            self.rng.range(-0.02, 0.02),
+            self.rng.range(-0.02, 0.02),
+        ];
+        // Copy 0 is the prompt sound, the last is the aftersound (Weinreich):
+        // launch levels and T60 multiples measured off the recorded grand's
+        // early and late slopes. ⚠ **The gap between them grows up the
+        // keyboard**: the recorded C4 decays at much the same rate early and
+        // late, while C5 and C6 fall away fast and then hang on for 5–20 s.
+        let after = (4.0 * (f0 / F_REF).max(0.5).sqrt()).clamp(3.0, 9.0);
+        let (ncopies, det, camp, ct60): (usize, [f32; 3], [f32; 3], [f32; 3]) = if f0 < 60.0 {
+            (
+                2,
+                [0.0, 0.35 * dmul * j[1], 0.0],
+                [1.0, 0.55, 0.0],
+                [prompt, 3.0, 0.0],
+            )
+        } else if f0 < 120.0 {
+            (
+                2,
+                [-0.5 * d * j[0], 0.5 * d * j[1], 0.0],
+                [1.0, 0.75, 0.0],
+                [prompt, 3.0, 0.0],
+            )
+        } else {
+            (
+                3,
+                [-d * j[0], 0.2 * d * j[1], d * j[2]],
+                [1.0, 0.8, 0.6],
+                [prompt, 1.6 * prompt, after],
+            )
+        };
+        let full: f32 = camp[..ncopies].iter().sum();
+
+        let t60_cap = (6.9078 / (6.0e-7 * sr)).min(30.0);
+        let rexp = if f0 > F_REF { a.t60_treble } else { a.t60_bass };
+        let t60_0 =
+            (a.t60 * (F_REF / f0).powf(rexp) * sane(p.decay, 0.1, 8.0, 1.0)).clamp(0.01, t60_cap);
+        let damp = sane(p.damp, 0.05, 3.0, 1.0);
+        let b = acoustic_b(a, f0) * sane(p.inharmonicity, 0.0, 4.0, 1.0);
+        let nyq = sr * 0.42;
+        let top = nyq.min(12_000.0);
+        let alpha = (a.strike * self.rng.range(0.94, 1.06)).clamp(0.02, 0.5);
+        // How many partials sit level under the hammer's corner: the run the
+        // dispersive phase below is spread across.
+        let n_flat = (fc / f0).clamp(4.0, 40.0);
+        let phase0 = TAU * self.rng.next_f32();
+
+        let mut idx = 0usize;
+        let (mut l1, mut l2) = (0.0f32, 0.0f32);
+        'partials: for n in 1..=MAX_PARTIALS {
+            let nn = n as f32;
+            let f = f0 * nn * (1.0 + b * nn * nn).sqrt();
+            if f >= top {
+                break;
+            }
+            // The strike point's notches — the 8th partial of a hammer at 1/8
+            // is all but missing — filled in a little because a hammer is a
+            // few centimetres wide rather than a point.
+            //
+            // ⚠ **Only the notches, not the comb's rise.** Below its first
+            // peak `sin(nπα)` climbs 6 dB per octave, and the recorded notes do
+            // not: fitted with and without it, they were matched better without
+            // it (3.4 dB against 4.6 dB rms at C4 mf, and the same at nearly
+            // every note). Above `n = 1/2α` the full comb applies.
+            let x = PI * nn * alpha;
+            let sn = x.sin().abs() / x.min(0.5 * PI).sin();
+            let comb = (sn * sn + 0.01).sqrt().min(1.0);
+            // The felt's spectrum, a Butterworth-shaped corner at `fc`.
+            let amp = comb / (1.0 + (f / fc).powf(2.0 * slope)).sqrt();
+            if amp < 2.0e-4 {
+                continue;
+            }
+            // ⚠ **Each partial reaches the listener with its own phase.** Struck
+            // in phase, a run of level partials sums to one narrow pulse every
+            // period: the classic voice measured a crest factor of 3.6–3.9 on
+            // middle C against the recorded grand's 2.0–2.6. Between the bridge
+            // and the air is a soundboard, a stiff plate on which bending waves
+            // travel at a speed that grows with frequency — dispersive — so the
+            // phase it lends each partial curves with frequency. A quadratic
+            // curve across the partials under the hammer's corner is that
+            // dispersion, and it is also the textbook lowest-crest phase for a
+            // flat run of tones (Schroeder 1970); a little jitter per strike
+            // keeps repeats from being clones. One phase per partial, shared by
+            // its strings, because the hammer strikes them together.
+            let phase = phase0 + PI * nn * nn / n_flat + 0.5 * PI * (self.rng.next_f32() - 0.5);
+            let hi = f * damp / a.t60_fhi;
+            let pt = t60_0 * (f / f0).powf(-a.t60_gamma * damp) / (1.0 + hi * hi).sqrt();
+            // ⚠ High partials die in a fraction of a second, where the beating
+            // and the double decay are inaudible, so they get fewer copies —
+            // that is what keeps a bass note inside `MAX_MODES` — at the
+            // partial's full launch level.
+            let pick: &[usize] = match (ncopies, f < 3000.0, f < 6000.0) {
+                (3, true, _) => &[0, 1, 2],
+                (_, true, _) => &[0, 1],
+                (3, false, true) => &[0, 2],
+                (_, false, true) => &[0, 1],
+                _ => &[0],
+            };
+            let used: f32 = pick.iter().map(|&c| camp[c]).sum();
+            for &c in pick {
+                if idx >= MAX_MODES {
+                    break 'partials;
+                }
+                let bc = b * (1.0 + eps[c]);
+                let fcopy = f0 * nn * (1.0 + bc * nn * nn).sqrt() * cents_ratio(det[c]);
+                if !(1.0..nyq).contains(&fcopy) {
+                    continue;
+                }
+                let ca = amp * camp[c] * full / used.max(1.0e-6);
+                let mult = if pick.len() == 1 { 1.6 } else { ct60[c] };
+                let ct = (pt * mult).clamp(0.01, t60_cap);
+                self.modes[idx].set(fcopy, ct, sr);
+                self.base_f[idx] = fcopy;
+                self.t60[idx] = ct;
+                self.modes[idx].strike_phased(ca, phase, TAU * fcopy / sr);
+                l1 += ca;
+                l2 += ca * ca;
+                idx += 1;
+            }
+        }
+        self.n_modes = idx;
+        // ⚠ **Between the peak bound and the energy**: L1 alone (the classic
+        // rule) made every rich bass note quieter than a thin treble one by the
+        // number of its partials.
+        self.gain = 0.9 / (l1 * l2.sqrt()).sqrt().max(1.0e-6) * level * a.out_gain;
+
+        // The knock. Where the bridge meets the board differs from key to key,
+        // so each strike rings the board's modes in its own proportions.
+        let kn = sane(p.hammer_noise, 0.0, 2.0, 1.0);
+        let mut ksum = 0.0f32;
+        for &(kf, ka, kt) in a.knock {
+            if self.n_knock >= MAX_KNOCK || kf >= nyq {
+                break;
+            }
+            let sign = if self.rng.chance(0.5) { 1.0 } else { -1.0 };
+            let amp = ka * self.rng.range(0.6, 1.4) * sign;
+            let m = &mut self.knock[self.n_knock];
+            m.set(kf, kt, sr);
+            m.strike(amp * (TAU * kf / sr).sin());
+            ksum += amp.abs();
+            self.n_knock += 1;
+        }
+        // ⚠ **Relatively louder up the keyboard**: the board's thump is much the
+        // same for every key, while a treble string carries far less energy
+        // than a bass one — the recorded C6 puts 10–17 dB-down knock under a
+        // tone that C4 puts at 17–22 dB down.
+        let reg = (f0 / F_REF).clamp(0.25, 5.0).powf(a.knock_reg);
+        self.knock_gain = a.knock_level * kn * level * reg * a.out_gain / ksum.max(1.0e-6);
+
+        // Felt on wire: tens of milliseconds of noise above `hf_freq`. ⚠ **The
+        // eighth power is measured, not chosen**: the recorded grand's 6–11 kHz
+        // attack noise sits ~62 dB under the tone at mf and ~28 dB under it at
+        // ff, a 34 dB swing across a velocity ratio of 1.7 — the felt goes from
+        // compliant to hard as it compresses.
+        self.noise_level = a.hf_noise * kn * level * a.out_gain * vel.powi(8);
+        self.noise_env = 1.0;
+        self.noise_coef = (-6.9078 / (0.02 * sr).max(1.0)).exp();
+        self.noise_filt.highpass(a.hf_freq.min(sr * 0.4), 0.7, sr);
+
+        // The hammer's contact and the board's first response: the recorded
+        // notes are 15–30 dB down in their first 2 ms and reach full level after
+        // ~16 ms at C2, ~10 ms at C4 and ~4 ms at C6. The classic voice took one
+        // sample. A raised-cosine rise of 12 ms at C2 to 3 ms at C6, a little
+        // shorter for a harder blow.
+        let tau = (0.006 * (F_REF / f0).sqrt() * (1.15 - 0.3 * vel)).clamp(0.0008, 0.014);
+        self.ramp_n = ((tau * sr) as u32).max(1);
+        self.ramp_i = 0;
+        // ⚠ **And then the board blooms.** A soundboard is a resonator with a Q
+        // of 20–50, so the sound it radiates takes tens of milliseconds to come
+        // up to the strings' level: the recorded C4 and C5 peak 28–68 ms after
+        // the strike, 2–4 dB above their first 25 ms. It fades out between C5
+        // and C6, where the recording peaks within 4 ms.
+        self.bloom = 0.35 * (1.0 - (f0 / 523.25).log2().clamp(0.0, 1.0));
+        self.bloom_coef = (-1.0 / (0.02 * sr)).exp();
+
+        for r in &mut self.rad {
+            r.highpass(a.radiation, 0.9, sr);
+        }
+
+        let dscale = (80.0 / f0).clamp(0.7, 2.2) * if f0 > 2000.0 { 5.0 } else { 1.0 };
+        let dt = (a.damper_t60 * dscale * sane(p.release, 0.05, 10.0, 1.0)).clamp(0.005, 8.0);
         self.damper_coef = (-6.9078 / (dt * sr).max(1.0)).exp();
         self.damper = 1.0;
 
@@ -1260,7 +1906,36 @@ impl PianoVoice {
         }
         let mut x = sum * self.gain;
 
-        if self.noise_env > 1.0e-5 {
+        if self.acoustic {
+            let mut k = 0.0f32;
+            for m in self.knock[..self.n_knock].iter_mut() {
+                k += m.process();
+            }
+            x += k * self.knock_gain;
+            // Felt on wire happens during the contact, so it rises with it.
+            if self.noise_env > 1.0e-5 {
+                x +=
+                    self.noise_filt.process(self.rng.bipolar()) * self.noise_env * self.noise_level;
+                self.noise_env *= self.noise_coef;
+            }
+            // The hammer's contact: a raised-cosine rise over its duration.
+            if self.ramp_i < self.ramp_n {
+                let t = self.ramp_i as f32 / self.ramp_n as f32;
+                x *= 0.5 - 0.5 * (PI * t).cos();
+                self.ramp_i += 1;
+            }
+            if self.bloom > 1.0e-4 {
+                x *= 1.0 - self.bloom;
+                self.bloom *= self.bloom_coef;
+            }
+            if self.cull_at == 0 {
+                self.cull_at = 32;
+                self.cull();
+            }
+            self.cull_at -= 1;
+        }
+
+        if !self.acoustic && self.noise_env > 1.0e-5 {
             x += self.noise_filt.process(self.rng.bipolar()) * self.noise_env * self.noise_level;
             self.noise_env *= self.noise_coef;
         }
@@ -1280,6 +1955,11 @@ impl PianoVoice {
         let wet = self.bodies[self.body_idx].process(x);
         x += (wet - x) * p.body.clamp(0.0, 1.0);
         x = self.hp.process(x);
+        if self.acoustic {
+            for r in &mut self.rad {
+                x = r.process(x);
+            }
+        }
 
         // Only genuinely corrupt *voice* state justifies tearing the note down.
         if !x.is_finite() {
@@ -1313,6 +1993,42 @@ impl PianoVoice {
         }
     }
 
+    /// Retire every acoustic mode that has decayed below audibility.
+    ///
+    /// ⛔⛔ **WITHOUT THIS THE ACOUSTIC VOICE COST 5–10x THE CLASSIC ONE.** Its
+    /// upper partials and its knock die in tens to hundreds of milliseconds and
+    /// then keep being computed — first as inaudible, then as *denormal*
+    /// floats, which x86 processes many times slower. A mode whose last two
+    /// outputs are both under 1e-10 has an amplitude under ~1e-6 at every
+    /// supported rate (two samples of a sinusoid cannot both sit that close to
+    /// a zero crossing), more than 120 dB down, so it is swapped out of the
+    /// bank. A note also gets cheaper as it rings, as a real one gets simpler.
+    fn cull(&mut self) {
+        const FLOOR: f32 = 1.0e-10;
+        let mut i = 0;
+        while i < self.n_modes {
+            if self.modes[i].energy() < FLOOR {
+                let last = self.n_modes - 1;
+                self.modes.swap(i, last);
+                self.base_f.swap(i, last);
+                self.t60.swap(i, last);
+                self.n_modes = last;
+            } else {
+                i += 1;
+            }
+        }
+        let mut i = 0;
+        while i < self.n_knock {
+            if self.knock[i].energy() < FLOOR {
+                let last = self.n_knock - 1;
+                self.knock.swap(i, last);
+                self.n_knock = last;
+            } else {
+                i += 1;
+            }
+        }
+    }
+
     pub fn is_active(&self) -> bool {
         self.active
     }
@@ -1337,6 +2053,19 @@ impl PianoVoice {
         self.active = false;
         self.follow = 0.0;
         self.age = 0;
+        for m in self.knock[..self.n_knock].iter_mut() {
+            m.reset();
+        }
+        self.n_knock = 0;
+        self.knock_gain = 0.0;
+        self.acoustic = false;
+        self.ramp_i = 0;
+        self.ramp_n = 0;
+        self.bloom = 0.0;
+        self.cull_at = 0;
+        for r in &mut self.rad {
+            r.reset();
+        }
     }
 }
 
@@ -1580,6 +2309,7 @@ mod tests {
             // extremes rather than of the defaults.
             prompt_decay: 0.05,
             damp: 3.0,
+            acoustic: false,
             detune: 4.0,
             hammer_noise: 2.0,
             inharmonicity: 4.0,
@@ -2038,6 +2768,7 @@ mod tests {
                     // clamp in `note_on` is what this proves.
                     prompt_decay: rng.range(-1.0, 8.0),
                     damp: rng.range(-1.0, 8.0),
+                    acoustic: rng.chance(0.5),
                     detune: rng.range(-1.0, 8.0),
                     hammer_noise: rng.range(-1.0, 4.0),
                     inharmonicity: rng.range(-1.0, 8.0),
@@ -2153,5 +2884,252 @@ mod tests {
         let s = serde_json::to_string(&p).unwrap();
         let back: PianoParams = serde_json::from_str(&s).unwrap();
         assert_eq!(back.kind, PianoKind::RhodesEP);
+    }
+
+    // -----------------------------------------------------------------------
+    // The measured acoustic voice (`PianoParams::acoustic`)
+    // -----------------------------------------------------------------------
+
+    const HAMMERED: [PianoKind; 3] = [
+        PianoKind::GrandPiano,
+        PianoKind::UprightPiano,
+        PianoKind::HonkyTonk,
+    ];
+
+    fn acoustic(kind: PianoKind) -> PianoParams {
+        PianoParams {
+            kind,
+            acoustic: true,
+            ..Default::default()
+        }
+    }
+
+    /// Std/mean of the 0.5 ms RMS between 0.1 s and 0.4 s: high when a
+    /// waveform's energy is bunched into a narrow pulse every period.
+    fn pulse_index(b: &[f32]) -> f32 {
+        let w = (SR * 0.0005) as usize;
+        let r: Vec<f32> = b[(SR * 0.1) as usize..(SR * 0.4) as usize]
+            .chunks(w)
+            .map(|c| (c.iter().map(|x| x * x).sum::<f32>() / c.len() as f32).sqrt())
+            .collect();
+        let mean = r.iter().sum::<f32>() / r.len() as f32;
+        let var = r.iter().map(|v| (v - mean) * (v - mean)).sum::<f32>() / r.len() as f32;
+        var.sqrt() / mean.max(1.0e-9)
+    }
+
+    /// ⛔ **The flag is opt-in, and it is inert on every kind it is not for.**
+    /// Pale Hymnal and Parallax build on this voice; an electric piano or a
+    /// harpsichord asked for `acoustic` must still be exactly the classic voice.
+    #[test]
+    fn the_acoustic_flag_leaves_every_other_kind_bit_identical() {
+        for &k in PianoKind::ALL {
+            if HAMMERED.contains(&k) {
+                continue;
+            }
+            let classic = render(k, 261.63, 0.8, 9_000);
+            let flagged = render_with(&acoustic(k), 261.63, 0.8, 9_000);
+            assert!(
+                classic
+                    .iter()
+                    .zip(&flagged)
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
+                "{k:?} changed when `acoustic` was set"
+            );
+        }
+    }
+
+    /// ⛔⛔ **THE BUZZ, AS A NUMBER.** The share of the first 85 ms's energy
+    /// above one and a half times the fundamental, mezzo-forte. Measured the same
+    /// way: the recorded grand reads 0.025 at C6 and 0.17 at C5; the classic
+    /// voice read 0.51 at C6, 0.44 at C7 and 0.70 at C5 — its 2nd and 3rd
+    /// partials 2–4 dB under the fundamental, where the recording has them 12 and
+    /// 34 dB under.
+    #[test]
+    fn an_acoustic_treble_note_is_not_a_buzz() {
+        for &k in &HAMMERED {
+            for &(f0, most) in &[(523.25f32, 0.45f32), (1046.5, 0.1), (2093.0, 0.1)] {
+                let buf = render_with(&acoustic(k), f0, 0.55, 4096);
+                let share = hf_share(&buf, 1.5 * f0);
+                assert!(
+                    share < most,
+                    "{k:?} at {f0} Hz: {share:.3} of the onset energy is above the \
+                     fundamental (at most {most})"
+                );
+            }
+        }
+    }
+
+    /// A struck note is still a struck note: a hard blow puts real energy above
+    /// 2 kHz, and far more of it than a soft one — the recorded grand's C4 goes
+    /// from 0.0003 of its onset energy there at p to 0.035 at ff.
+    #[test]
+    fn the_acoustic_hammer_brightens_with_velocity() {
+        for &k in &HAMMERED {
+            let soft = render_with(&acoustic(k), 261.63, 0.2, 8192);
+            let hard = render_with(&acoustic(k), 261.63, 1.0, 8192);
+            let (cs, ch) = (hf_share(&soft, 2000.0), hf_share(&hard, 2000.0));
+            assert!(
+                ch > cs * 10.0 && ch > 0.004,
+                "{k:?}: hard strike not brighter (share above 2 kHz {cs:.4} -> {ch:.4})"
+            );
+        }
+    }
+
+    /// The recorded grand's partial 12 at C4 sits ~40 cents sharp of 12 f0
+    /// (B ≈ 3.3e-4); the classic voice's sat ~13 cents sharp.
+    #[test]
+    fn acoustic_inharmonicity_is_the_measured_figure() {
+        const N: usize = 32_768;
+        let f0 = 261.63f32;
+        let p = PianoParams {
+            detune: 0.0,
+            body: 0.0,
+            hammer_noise: 0.0,
+            hardness: 1.0,
+            ..acoustic(PianoKind::GrandPiano)
+        };
+        let buf = render_with(&p, f0, 1.0, N);
+        let mag = crate::fft::magnitude_spectrum(&buf);
+        let bin = |f: f32| (f * N as f32 / SR) as usize;
+        let (lo, hi) = (bin(12.0 * f0 * 0.995), bin(12.0 * f0 * 1.06));
+        let mut best = lo;
+        for k in lo..=hi {
+            if mag[k] > mag[best] {
+                best = k;
+            }
+        }
+        let cents = 1200.0 * (best as f32 * SR / N as f32 / (12.0 * f0)).log2();
+        assert!(
+            (28.0..55.0).contains(&cents),
+            "partial 12 is {cents:.1} cents from 12 f0; the measured grand is ~40"
+        );
+    }
+
+    /// ⛔ **A struck note is not a pulse train.** In phase, a run of level
+    /// partials sums to one narrow spike per period. On this index (a pure sine
+    /// reads 0.48) the classic voice reads 0.80–0.87 at C2 and 0.65–0.70 at C4,
+    /// every strike; the recorded grand reads 0.54–0.63 and 0.47–0.52, the
+    /// recorded upright 0.65 and 0.42. ⚠ Averaged over eight strikes, because
+    /// the phases carry a little jitter per strike.
+    #[test]
+    fn an_acoustic_note_is_not_a_pulse_train() {
+        for &k in &HAMMERED {
+            for &(f0, most) in &[(65.41f32, 0.66f32), (261.63, 0.6)] {
+                let mut sum = 0.0f32;
+                for seed in 0..8u64 {
+                    let p = acoustic(k);
+                    let mut v = PianoVoice::new(SR);
+                    v.note_on(f0, 0.55, &p, &mut Rng::new(0x5EED + seed));
+                    let buf: Vec<f32> = (0..(SR * 0.5) as usize).map(|_| v.render(&p)).collect();
+                    sum += pulse_index(&buf);
+                }
+                let pi = sum / 8.0;
+                assert!(pi < most, "{k:?} at {f0} Hz: pulse index {pi:.2}");
+            }
+        }
+    }
+
+    /// The hammer takes milliseconds to deliver its blow and the board longer
+    /// to answer it: the recorded notes are 15–30 dB down in their first 2 ms.
+    #[test]
+    fn an_acoustic_note_rises_instead_of_clicking() {
+        for &k in &HAMMERED {
+            for &f0 in &[65.41f32, 261.63, 1046.5] {
+                let buf = render_with(&acoustic(k), f0, 0.9, (SR * 0.05) as usize);
+                let first = peak(&buf[..(SR * 0.0005) as usize]);
+                let body = peak(&buf[(SR * 0.01) as usize..(SR * 0.03) as usize]);
+                assert!(
+                    first < body * 0.35,
+                    "{k:?} at {f0} Hz starts at {first:.3} against {body:.3} — a click"
+                );
+            }
+        }
+    }
+
+    /// ⛔ **The saturator is a safety net, not the sound** — the same promise the
+    /// classic voice makes, held across the keyboard at a forte-fortissimo blow.
+    #[test]
+    fn acoustic_fortissimo_stays_off_the_clipper() {
+        for &k in &HAMMERED {
+            let mut f0 = 27.5f32;
+            while f0 < 4200.0 {
+                let loud = peak(&render_with(&acoustic(k), f0, 0.95, 24_000));
+                assert!(
+                    (0.15..=0.8).contains(&loud),
+                    "{k:?} at {f0:.1} Hz: forte-fortissimo peak {loud:.3}"
+                );
+                f0 *= 1.5;
+            }
+            let soft = peak(&render_with(&acoustic(k), 261.63, 0.25, 24_000));
+            let loud = peak(&render_with(&acoustic(k), 261.63, 1.0, 24_000));
+            assert!(soft < loud * 0.5, "{k:?}: velocity barely changes level");
+        }
+    }
+
+    /// The classic voice's lifecycle guarantees, held by the acoustic one:
+    /// dampers retire it, a stolen voice carries nothing over, and its tail does
+    /// not depend on the session's sample rate.
+    #[test]
+    fn the_acoustic_voice_keeps_the_classic_guarantees() {
+        for &k in &HAMMERED {
+            let p = acoustic(k);
+            let mut v = PianoVoice::new(SR);
+            let mut rng = Rng::new(7);
+            v.note_on(220.0, 1.0, &p, &mut rng);
+            for _ in 0..(SR as usize / 4) {
+                v.render(&p);
+            }
+            assert!(v.is_active(), "{k:?} died while held");
+            v.note_off();
+            let mut n = 0usize;
+            while v.is_active() && n < (SR as usize * 4) {
+                v.render(&p);
+                n += 1;
+            }
+            assert!(!v.is_active(), "{k:?} still active 4 s after note_off");
+
+            // Stolen mid-ring, then re-struck: identical to a fresh voice.
+            let mut a = PianoVoice::new(SR);
+            let mut ra = Rng::new(42);
+            a.note_on(55.0, 1.0, &p, &mut ra);
+            for _ in 0..12_000 {
+                a.render(&p);
+            }
+            let seed = ra.next_u64();
+            a.note_on(440.0, 0.3, &p, &mut Rng::new(seed));
+            let stolen: Vec<f32> = (0..4000).map(|_| a.render(&p)).collect();
+            let mut b = PianoVoice::new(SR);
+            b.note_on(440.0, 0.3, &p, &mut Rng::new(seed));
+            let fresh: Vec<f32> = (0..4000).map(|_| b.render(&p)).collect();
+            assert!(
+                stolen
+                    .iter()
+                    .zip(&fresh)
+                    .all(|(x, y)| (x - y).abs() < 1.0e-9),
+                "{k:?}: a stolen voice carried state"
+            );
+        }
+        for &f0 in &[27.5f32, 55.0, 110.0] {
+            let p = acoustic(PianoKind::GrandPiano);
+            let tail = |sr: f32| -> f32 {
+                let mut v = PianoVoice::new(sr);
+                let mut rng = Rng::new(9);
+                v.note_on(f0, 1.0, &p, &mut rng);
+                let (n, from) = ((sr * 6.0) as usize, (sr * 5.5) as usize);
+                let mut pk = 0.0f32;
+                for i in 0..n {
+                    let s = v.render(&p).abs();
+                    if i >= from {
+                        pk = pk.max(s);
+                    }
+                }
+                pk
+            };
+            let a = tail(44_100.0);
+            for &sr in &[96_000.0f32, 192_000.0] {
+                let db = 20.0 * (tail(sr) / a.max(1.0e-9)).max(1.0e-9).log10();
+                assert!(db.abs() < 3.0, "{f0} Hz tail moved {db:.1} dB at {sr} Hz");
+            }
+        }
     }
 }

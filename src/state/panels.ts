@@ -31,6 +31,7 @@
 import { create } from 'zustand';
 
 import { callBackend } from '../lib/backend';
+import { playMove } from '../lib/interfaceSounds';
 import { DETACHABLE_IDS, PANEL_IDS, type DetachableId, type PanelId } from './preferences';
 
 interface PanelState {
@@ -164,13 +165,28 @@ export function watchPanelVisibility(): () => void {
   };
 }
 
-/** ⛔ Opens one region in its own window, or shows the one it already has. */
+/**
+ * ⛔ Opens one region in its own window, or shows the one it already has.
+ *
+ * ⛔ **Popping it out is a move with a sound** — the timing table's
+ * `panel.popOut`. ⚠ Only when it is not already out: the same call RAISES a
+ * region that is (`togglePanel`, `showPanel`, `setCentreView`), and a window
+ * brought to the front has not moved anywhere.
+ */
 export async function detachPanel(region: DetachableId): Promise<void> {
+  if (!usePanels.getState().away[region]) playMove('panel.popOut');
   await callBackend('panel_detach', { region });
 }
 
-/** ⛔ Hides a detached panel. ⚠ It is never destroyed — see the module header. */
+/**
+ * ⛔ Hides a detached panel. ⚠ It is never destroyed — see the module header.
+ *
+ * ⛔ **Popping it back in is a move with a sound** — `panel.popIn`, asked for by
+ * the detached window whose button was pressed; the engine is one, whichever
+ * window names the sound.
+ */
 export async function attachPanel(region: DetachableId): Promise<void> {
+  playMove('panel.popIn');
   await callBackend('panel_attach', { region });
 }
 

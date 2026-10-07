@@ -38,6 +38,8 @@
     "check:names": "node scripts/check-product-names.mjs",
     "check:bindings": "node scripts/check-bindings.mjs",
     "check:licence": "node scripts/check-licence.mjs",
+    "art:fader": "node scripts/sync-fader-art.mjs",
+    "art:ui-sfx": "node scripts/sync-ui-sfx.mjs",
     "tauri": "tauri",
     "hostproc": "node scripts/build-hostproc.mjs",
     "tauri:dev": "npm run hostproc && tauri dev",

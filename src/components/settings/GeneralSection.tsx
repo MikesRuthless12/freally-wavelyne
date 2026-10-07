@@ -17,6 +17,8 @@ import type { CrashReport } from '../../bindings/CrashReport';
 import { callBackend, hasBackend } from '../../lib/backend';
 import { usePreferences } from '../../state/preferences';
 
+import { HardButton } from '../hardware/HardButton';
+
 export function GeneralSection() {
   const { t } = useTranslation();
   const [reports, setReports] = useState<CrashReport[] | null>(null);
@@ -61,9 +63,7 @@ export function GeneralSection() {
             {latest.name}
           </p>
           <div className="wavelyne-crash-actions">
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
+            <HardButton
               data-testid="crash-open-folder"
               onClick={() => {
                 // ⛔ The operating system's own file manager. Wavelyne opens no
@@ -72,10 +72,8 @@ export function GeneralSection() {
               }}
             >
               {t('report.openFolder')}
-            </button>
-            <button
-              type="button"
-              className="wavelyne-shortcut-chord"
+            </HardButton>
+            <HardButton
               data-testid="crash-dismiss"
               onClick={() => {
                 // ⛔ Against **this** crash, by name. A global "do not show
@@ -84,7 +82,7 @@ export function GeneralSection() {
               }}
             >
               {t('report.dismissNotice')}
-            </button>
+            </HardButton>
           </div>
         </div>
       )}

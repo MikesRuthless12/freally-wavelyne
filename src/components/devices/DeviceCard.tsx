@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next';
 import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 
+import { HardToggle } from '../hardware/HardButton';
 import { ParamKnob } from './ParamKnob';
 
 /**
@@ -210,17 +211,22 @@ export function DeviceCardView({
           *why bypass is not remove* is the thing a producer actually needs told:
           the device stays loaded and its delay stays compensated, so nothing
           else on the track moves. `aria-label` is what a screen reader reads;
-          `title` is the explanation beside it (§ F-34). */}
-        <button
-          type="button"
-          className="wavelyne-device-power"
-          data-testid={`device-power-${card.id}`}
+          `title` is the explanation beside it (§ F-34).
+
+          ⛔⛔ **AND THE DOT IS THE TOGGLE KEY'S LED NOW** (owner, 2026-10-06:
+          Freally Flipcopy's on/off toggles all across the app). The playbook's
+          square key with its LED window, lit when the device is on — still the
+          one control, top left, with no legend of its own: the LED is the dot. */}
+        <HardToggle
+          on={card.enabled}
+          label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          testId={`device-power-${card.id}`}
           data-on={card.enabled ? 'true' : 'false'}
-          aria-pressed={card.enabled}
-          aria-label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(card.id, !card.enabled)}
-        />
+        >
+          {null}
+        </HardToggle>
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
             eighteen catalogues. */}

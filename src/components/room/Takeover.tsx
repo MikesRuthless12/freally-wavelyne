@@ -52,6 +52,7 @@ import { useArrangement } from '../../state/arrangement';
 import { give, holderOf, refreshGrants, takeBack, useTakeover } from '../../state/takeover';
 
 import type { Member } from '../../state/room';
+import { HardButton } from '../hardware/HardButton';
 
 export function Takeover({ members }: { readonly members: readonly Member[] }) {
   const { t } = useTranslation();
@@ -168,16 +169,14 @@ export function Takeover({ members }: { readonly members: readonly Member[] }) {
                   <span className="wavelyne-takeover-holder">
                     {held === undefined ? t('room.someone') : displayName(held)}
                   </span>
-                  <button
-                    type="button"
-                    className="wavelyne-button"
+                  <HardButton
                     data-testid={`room-takeover-revoke-${track.id}`}
                     onClick={() => {
                       void takeBack(track.id);
                     }}
                   >
                     {t('room.takeBack')}
-                  </button>
+                  </HardButton>
                 </>
               )}
             </li>

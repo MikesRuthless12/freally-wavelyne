@@ -46,6 +46,7 @@ import {
   refreshPatternRack,
   usePatternRack,
 } from '../../state/patternrack';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **The longest a pattern may be named, in UTF-16 code units** — what
@@ -373,9 +374,7 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                   DELETED.** ▶ The view still names the clip id and carries no
                   content for it, so `row.clip === null` alone left *Edit* live and
                   `openRow` returned early — the dead button this note forbids. */}
-              <button
-                type="button"
-                className="wavelyne-button"
+              <HardButton
                 disabled={row.clip === null || row.clipContent === null}
                 title={
                   row.clip !== null && row.clipContent === null ? t('patterns.clipGone') : undefined
@@ -387,11 +386,9 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 }}
               >
                 {t('patterns.edit')}
-              </button>
+              </HardButton>
 
-              <button
-                type="button"
-                className="wavelyne-button"
+              <HardButton
                 // ⚠ An audio row and an empty one have no pattern to place, and
                 // `source` is `null` for both — one condition, not two.
                 disabled={row.source === null}
@@ -402,7 +399,7 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 }}
               >
                 {t('patterns.place')}
-              </button>
+              </HardButton>
 
               <button
                 type="button"
@@ -520,9 +517,7 @@ export function PatternRack() {
             free. */}
         <PatternChooser patterns={view.patterns} open={open} onOpen={openPattern} />
 
-        <button
-          type="button"
-          className="wavelyne-button"
+        <HardButton
           data-testid="pattern-add"
           disabled={view.patterns.length >= view.maxPatterns}
           onClick={() => {
@@ -531,20 +526,18 @@ export function PatternRack() {
         >
           <Glyph name="patterns" size={12} />
           {t('patterns.add')}
-        </button>
+        </HardButton>
 
         {current !== null && (
           <>
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               data-testid="pattern-rename"
               onClick={() => {
                 setRenaming(current.name);
               }}
             >
               {t('patterns.rename')}
-            </button>
+            </HardButton>
             <button
               type="button"
               className="wavelyne-roll-button"

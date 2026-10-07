@@ -20,7 +20,8 @@ import { useTranslation } from 'react-i18next';
 
 import { callBackend, hasBackend } from '../../lib/backend';
 import { useCopyText } from '../controls/useCopyText';
-import { useModalKeys } from '../motion/useModal';
+import { useModalKeys, useModalSound } from '../motion/useModal';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * Where a pre-filled issue goes. ⚠ The repository, and nothing else.
@@ -76,6 +77,9 @@ export function ReportDialog({
   // has already failed**, so it is the least likely surface to have been tabbed
   // through by hand — and the most costly one to be unable to leave.
   const keys = useModalKeys<HTMLDivElement>(true, onDismiss);
+  // ⛔ Its interface sounds. ⚠ The boundary MOUNTS this when a render fails
+  // and unmounts it when dismissed, so it opens on mount.
+  useModalSound(true, true);
   const { copied, copy: copyText } = useCopyText();
 
   const copy = () => {
@@ -165,40 +169,30 @@ export function ReportDialog({
               dismiss button below stays, so the user is never stuck. */}
           {report !== null && (
             <>
-              <button
-                type="button"
-                className="wavelyne-eula-decline"
+              <HardButton
                 data-testid="report-copy"
+                // ⚠ The key says it short, so it fits one key width in every
+                // language; the whole sentence is its hint.
+                title={t('report.copyHint')}
                 onClick={copy}
               >
                 {t('report.copy')}
-              </button>
-              <button
-                type="button"
-                className="wavelyne-eula-decline"
-                data-testid="report-save"
-                onClick={save}
-              >
+              </HardButton>
+              <HardButton data-testid="report-save" onClick={save}>
                 {t('report.save')}
-              </button>
-              <button
-                type="button"
-                className="wavelyne-eula-decline"
+              </HardButton>
+              <HardButton
                 data-testid="report-issue"
+                title={t('report.openIssueHint')}
                 onClick={openIssue}
               >
                 {t('report.openIssue')}
-              </button>
+              </HardButton>
             </>
           )}
-          <button
-            type="button"
-            className="wavelyne-eula-agree"
-            data-testid="report-dismiss"
-            onClick={onDismiss}
-          >
+          <HardButton primary data-testid="report-dismiss" onClick={onDismiss}>
             {t('report.dismiss')}
-          </button>
+          </HardButton>
         </footer>
       </div>
     </div>

@@ -53,6 +53,7 @@ import { useMixer } from '../../state/seam';
 import { LocationBar } from './LocationBar';
 import { TagFilter } from './TagFilter';
 import { current } from './navigation';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **What each format is called**, never translated — `VST3` and `CLAP` are
@@ -776,15 +777,13 @@ export function Browser() {
           <h3 className="wavelyne-browser-heading">{t('folders.title')}</h3>
 
           {/* ⛔ **Add folder, then the folders by NAME below it.** */}
-          <button
-            type="button"
-            className="wavelyne-browser-add"
+          <HardButton
             data-testid="browser-add-folder"
             data-hint={t('hints.foldersPick')}
             onClick={() => void addFolder()}
           >
             {t('folders.pick')}
-          </button>
+          </HardButton>
 
           <ul className="wavelyne-browser-list" data-composite-rows data-testid="browser-roots">
             {home.roots.map((root) => (
@@ -953,16 +952,14 @@ export function Browser() {
                     <span className="wavelyne-browser-name">{row.name}</span>
                     <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
                   </span>
-                  <button
-                    type="button"
-                    className="wavelyne-browser-add-device"
+                  <HardButton
                     data-testid={`plugin-add-${descriptor.identity.uid}`}
                     disabled={track === null}
                     title={track === null ? t('plugins.noTrack') : t('plugins.add')}
                     onClick={() => add(descriptor.identity.uid)}
                   >
                     {t('plugins.add')}
-                  </button>
+                  </HardButton>
                 </li>
               ))}
           </ul>
@@ -1149,16 +1146,14 @@ export function Browser() {
                       ▶
                     </button>
                   ) : null}
-                  <button
-                    type="button"
-                    className="wavelyne-browser-add-device"
+                  <HardButton
                     data-testid={`plugin-add-${device.typeId}`}
                     disabled={track === null}
                     title={track === null ? t('plugins.noTrack') : t('plugins.add')}
                     onClick={() => add(device.typeId)}
                   >
                     {t('plugins.add')}
-                  </button>
+                  </HardButton>
                 </li>
               ))}
           </ul>

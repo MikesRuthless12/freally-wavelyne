@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettingsOpen } from '../../state/layout';
 
 import type { SettingsSectionId } from '../../state/layout';
-import { useModalKeys } from '../motion/useModal';
+import { useModalKeys, useModalSound } from '../motion/useModal';
 import { useCut } from '../motion/useCut';
 
 import { AboutSection } from './AboutSection';
@@ -119,8 +119,11 @@ export function Settings() {
   const active = SECTIONS.find((entry) => entry.id === section) ?? SECTIONS[0];
   const Panel = active.Panel;
   const { ref: dialog, onKeyDown } = useModalKeys<HTMLDivElement>(open, onClose);
+  // ⛔ Its sounds, and a cut exactly as long as each of them — the timing
+  // table's `modal.open` and `modal.close` (`data-modal-cut` below).
+  useModalSound(open);
 
-  const cut = useCut(open);
+  const cut = useCut(open, 'modal');
   if (!cut.rendered) return null;
 
   const dialogNode = (
@@ -221,6 +224,7 @@ export function Settings() {
     <div
       className="wavelyne-modal-scrim wavelyne-cut"
       data-cut={cut.direction}
+      data-modal-cut="true"
       data-testid="settings-scrim"
       onMouseDown={onClose}
     >

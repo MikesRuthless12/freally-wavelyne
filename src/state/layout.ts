@@ -19,6 +19,7 @@ import { create } from 'zustand';
 
 import type { GlyphName } from '../components/glyphs/geometry';
 import type { ShortcutId } from '../lib/shortcuts';
+import { playMove } from '../lib/interfaceSounds';
 
 import { detachPanel, insistOnPanel, usePanels } from './panels';
 
@@ -26,7 +27,7 @@ import {
   DETACHABLE_IDS,
   PANEL_IDS,
   SPLIT_MAX,
-  SPLIT_MIN,
+  splitMin,
   usePreferences,
   type CentreView,
   type DetachableId,
@@ -240,7 +241,13 @@ export function togglePanel(id: PanelId): void {
   }
   // ⚠ **What the producer SEES, not what the preference holds** — see
   // `panelIsShown`. Pressing an unlit button lights it, always.
-  setPanelShown(id, !panelIsShown(id));
+  const shown = panelIsShown(id);
+  // ⛔ **Its interface sound, as it starts to move** — the timing table's
+  // `panel.show` / `panel.hide`. ⚠ Here, at the producer's press, and not where
+  // a region watches its own visibility: a layout restored at startup, or
+  // another window's preference arriving, moves no hand and makes no sound.
+  playMove(shown ? 'panel.hide' : 'panel.show');
+  setPanelShown(id, !shown);
 }
 
 /**
@@ -292,7 +299,11 @@ export function setCentreView(view: CentreView): void {
     return;
   }
   const { centreView, update } = usePreferences.getState();
-  if (centreView !== view) update({ centreView: view });
+  if (centreView === view) return;
+  // ⛔ The view coming in is a panel shown — its interface sound. ⚠ Only on a
+  // real change: pressing the lit one does nothing, and sounds like nothing.
+  playMove('panel.show');
+  update({ centreView: view });
 }
 
 /**
@@ -342,6 +353,9 @@ export function showPanel(id: PanelId): void {
   }
   // ⚠ **Called even when it is already on**: it may be on AND collapsed, which
   // is exactly the case where `showPanel` looks as if it did nothing.
+  // ⛔ Its interface sound only when it was not on screen: the editor opened
+  // by a double-click on a clip moves; one already open does not.
+  if (!panelIsShown(id)) playMove('panel.show');
   setPanelShown(id, true);
 }
 
@@ -600,7 +614,7 @@ export function usePanelSize(id: SplitId): number {
 /** Resizes a region, clamped to what a person can still grab and still read. */
 export function setPanelSize(id: SplitId, size: number): void {
   const { panelSizes, update } = usePreferences.getState();
-  const clamped = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(size)));
+  const clamped = Math.min(SPLIT_MAX, Math.max(splitMin(id), Math.round(size)));
   if (clamped === panelSizes[id]) return;
   update({ panelSizes: { ...panelSizes, [id]: clamped } });
 }

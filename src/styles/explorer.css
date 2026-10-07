@@ -16,7 +16,9 @@
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  /* ⚠ The region's own face (the kit's `--chassis-flat`), so the bar is the
+     panel and never a band across its grain. */
+  background: var(--chassis-flat);
 }
 
 .wavelyne-explorer-arrow {
@@ -36,7 +38,7 @@
 
 .wavelyne-explorer-arrow:hover:not(:disabled) {
   background: var(--color-surface);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
 }
 
 /* ⛔ **Disabled, not hidden** — § 2 rule 4. It stays in place and stays the same
@@ -93,7 +95,7 @@
    follows two rows up, and for the same reason. */
 .wavelyne-browser-pack[data-verdict='same'] {
   background: var(--color-surface-2);
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 .wavelyne-browser-pack[data-verdict='probably'],

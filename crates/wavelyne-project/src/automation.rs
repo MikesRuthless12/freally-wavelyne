@@ -48,6 +48,63 @@ pub enum AutomationTarget {
         /// Which of its parameters, by the plugin's own index.
         parameter: u32,
     },
+    // ── ⛔ The strip's own seven knobs — Flipcopy's grid ────────────────────
+    //
+    // ⚠ **After `Device`, deliberately**: lanes are kept in target order and
+    // that order is the derive's, which is declaration order — so appending
+    // keeps every saved project's lanes in the order they were written.
+    //
+    // ⚠ **One variant per knob**, so a lane names its knob with `on` alone
+    // (`{ on: "room" }`) — the shape the automation panel already keys lanes
+    // by. A lane's value is a fraction of the knob's travel; see
+    // `crate::track::StripFxField::from_lane`.
+    /// The strip's low EQ. ⚠ 0.5 is flat.
+    EqLowDb,
+    /// The strip's mid EQ. ⚠ 0.5 is flat.
+    EqMidDb,
+    /// The strip's high EQ. ⚠ 0.5 is flat.
+    EqHighDb,
+    /// The strip's room.
+    Room,
+    /// The strip's echo.
+    Echo,
+    /// The strip's heat.
+    Heat,
+    /// The strip's pitch mod.
+    PitchMod,
+}
+
+impl AutomationTarget {
+    /// ⛔ **Which of the strip's seven knobs this lane moves**, if any.
+    #[must_use]
+    pub const fn strip_fx(self) -> Option<crate::track::StripFxField> {
+        use crate::track::StripFxField;
+        match self {
+            Self::EqLowDb => Some(StripFxField::EqLowDb),
+            Self::EqMidDb => Some(StripFxField::EqMidDb),
+            Self::EqHighDb => Some(StripFxField::EqHighDb),
+            Self::Room => Some(StripFxField::Room),
+            Self::Echo => Some(StripFxField::Echo),
+            Self::Heat => Some(StripFxField::Heat),
+            Self::PitchMod => Some(StripFxField::PitchMod),
+            Self::Volume | Self::Pan | Self::Mute | Self::Send { .. } | Self::Device { .. } => None,
+        }
+    }
+
+    /// ⛔ **The lane that moves one of the strip's knobs** — the inverse.
+    #[must_use]
+    pub const fn for_strip(knob: crate::track::StripFxField) -> Self {
+        use crate::track::StripFxField;
+        match knob {
+            StripFxField::EqLowDb => Self::EqLowDb,
+            StripFxField::EqMidDb => Self::EqMidDb,
+            StripFxField::EqHighDb => Self::EqHighDb,
+            StripFxField::Room => Self::Room,
+            StripFxField::Echo => Self::Echo,
+            StripFxField::Heat => Self::Heat,
+            StripFxField::PitchMod => Self::PitchMod,
+        }
+    }
 }
 
 /// ⛔ **How a point leaves itself**, towards the next one.

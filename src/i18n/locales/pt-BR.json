@@ -586,7 +586,9 @@
     "zoneMap": "Mapa de zonas"
   },
   "controls": {
-    "clearClip": "Limpar o indicador de clipe de {{channel}}"
+    "clearClip": "Limpar o indicador de clipe de {{channel}}",
+    "on": "Lig.",
+    "off": "Desl."
   },
   "convert": {
     "clearComp": "Limpar o comp sob este clipe",
@@ -782,7 +784,14 @@
     "parameters": {
       "mute": "Mudo",
       "pan": "Panorama",
-      "volume": "Volume"
+      "volume": "Volume",
+      "eqLowDb": "Graves",
+      "eqMidDb": "Médios",
+      "eqHighDb": "Agudos",
+      "room": "Sala",
+      "echo": "Eco",
+      "heat": "Calor",
+      "pitchMod": "Mod. de altura"
     },
     "rateMismatch": "Este arquivo está a {{source}} Hz e a sessão roda a {{session}} Hz, então ele é convertido ao tocar.",
     "removeDc": "Remover DC",
@@ -867,7 +876,8 @@
     "readAgain": "Ler o contrato de novo",
     "readIt": "Você leu todo o contrato.",
     "scrollToEnd": "Leia até o fim para continuar.",
-    "title": "Contrato de licença"
+    "title": "Contrato de licença",
+    "readAgainHint": "Ler o contrato de novo"
   },
   "explorer": {
     "back": "Voltar",
@@ -1102,7 +1112,18 @@
     "solo": "Solo em {{channel}}",
     "trackKind": "Tipo",
     "inputMissing": "Entrada {{number}} (não existe neste dispositivo)",
-    "inputMissingHint": "Esta faixa escuta a entrada {{number}}, que o dispositivo aberto não tem. Ela grava silêncio até você escolher outra entrada."
+    "inputMissingHint": "Esta faixa escuta a entrada {{number}}, que o dispositivo aberto não tem. Ela grava silêncio até você escolher outra entrada.",
+    "knob": {
+      "low": "Graves",
+      "mid": "Médios",
+      "high": "Agudos",
+      "room": "Sala",
+      "echo": "Eco",
+      "heat": "Calor",
+      "pitchMod": "Mod. de altura",
+      "pan": "Panorâmica"
+    },
+    "knobFor": "{{knob}} de {{channel}}"
   },
   "op": {
     "addClip": "Adicionar clipe",
@@ -1284,7 +1305,7 @@
   },
   "report": {
     "copied": "Copiado.",
-    "copy": "Copiar para a área de transferência",
+    "copy": "Copiar",
     "dismiss": "Voltar ao trabalho",
     "dismissNotice": "Dispensar",
     "explanation": "Um painel parou de ser desenhado. A reprodução não parou e nada foi perdido — o motor de áudio não executa nada do código que falhou.",
@@ -1292,11 +1313,13 @@
     "lastPanic": "Da última vez o Freally Wavelyne fechou inesperadamente.",
     "none": "Nenhum relatório nesta máquina.",
     "openFolder": "Abrir a pasta de relatórios",
-    "openIssue": "Abrir um relato preenchido no seu navegador",
+    "openIssue": "Abrir relato",
     "preparing": "Preparando o relatório…",
     "privacy": "O relatório abaixo está apenas nesta máquina. Não contém caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas. Só sai do seu computador se você escolher enviá-lo.",
     "save": "Salvar uma cópia",
-    "title": "Algo deu errado na interface"
+    "title": "Algo deu errado na interface",
+    "openIssueHint": "Abrir um relato preenchido no seu navegador",
+    "copyHint": "Copiar para a área de transferência"
   },
   "roles": {
     "bassline": "Linha de baixo",
@@ -1478,6 +1501,8 @@
     "creditsShipped_other": "{{count}} componentes vêm dentro do Freally Wavelyne — todos gratuitos e com licença permissiva.",
     "export": "Exportar",
     "general": "Geral",
+    "interfaceSounds": "Sons da interface",
+    "interfaceSoundsDescription": "Um som curto quando diálogos e painéis abrem, fecham ou vão para uma janela própria. Nunca é gravado nem exportado.",
     "language": "Idioma",
     "languageDescription": "O idioma da interface. Inglês primeiro, o resto em ordem alfabética.",
     "midi": "MIDI",

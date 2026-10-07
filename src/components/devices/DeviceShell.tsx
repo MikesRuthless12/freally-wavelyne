@@ -33,6 +33,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { HardToggle } from '../hardware/HardButton';
+
 export interface DeviceShellProps {
   /** What it is called. */
   readonly name: string;
@@ -108,17 +110,21 @@ export function DeviceShell({
 
             ⚠ **The tooltip is the sentence the removed button carried** — why a
             bypass is not a remove: the device stays loaded and its delay stays
-            compensated, so nothing else on the track moves (§ F-34). */}
-        <button
-          type="button"
-          className="wavelyne-device-power"
-          data-testid="device-power"
+            compensated, so nothing else on the track moves (§ F-34).
+
+            ⛔⛔ **The dot is the toggle key's LED now** (owner, 2026-10-06:
+            Freally Flipcopy's on/off toggles all across the app) — the same
+            key the card and the group bar draw, with no legend of its own. */}
+        <HardToggle
+          on={enabled}
+          label={enabled ? t('devices.switchOff') : t('devices.switchOn')}
+          testId="device-power"
           data-on={enabled ? 'true' : 'false'}
-          aria-pressed={enabled}
-          aria-label={enabled ? t('devices.switchOff') : t('devices.switchOn')}
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(!enabled)}
-        />
+        >
+          {null}
+        </HardToggle>
         <h3 className="wavelyne-device-name" title={whatItIs}>
           {name}
         </h3>

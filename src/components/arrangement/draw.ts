@@ -42,7 +42,18 @@ export interface Palette {
   readonly gridBeat: string;
   readonly text: string;
   readonly textMuted: string;
+  /**
+   * ⛔ **The lime: a FILL and a glow, never a line.** A note's body, a wash, a
+   * lit run. The Freally UI kit's `--color-primary`, the same in both themes —
+   * and 1.6:1 on the light ground, which is why nothing stroked reads it.
+   */
   readonly primary: string;
+  /**
+   * ⛔ **The green as a LINE or a word** — an outline, a stroke, a one-pixel
+   * edge, a handle. The kit's `--color-primary-ink`: the lime in the dark
+   * theme, the icon's shadow green in the light one.
+   */
+  readonly primaryInk: string;
   readonly signal: string;
   readonly trackAudio: string;
   readonly trackMidi: string;
@@ -223,6 +234,7 @@ export function readPalette(element: Element): Palette {
     text: read('var(--color-text)'),
     textMuted: read('var(--color-text-3)'),
     primary: read('var(--color-primary)'),
+    primaryInk: read('var(--color-primary-ink)'),
     signal: read('var(--color-signal)'),
     trackAudio: read('var(--track-audio)'),
     trackMidi: read('var(--track-midi)'),
@@ -372,8 +384,8 @@ function paintClips(ctx: CanvasRenderingContext2D, frame: Frame): void {
     ctx.restore();
 
     // The outline, drawn unclipped so a selected clip's edge is not half a
-    // pixel thinner than an unselected one's.
-    ctx.strokeStyle = selected ? palette.primary : colour;
+    // pixel thinner than an unselected one's. ⚠ A line, so the green ink.
+    ctx.strokeStyle = selected ? palette.primaryInk : colour;
     ctx.lineWidth = selected ? 2 : 1;
     ctx.strokeRect(left + 0.5, top + 0.5, width - 1, bodyHeight - 1);
 
@@ -847,7 +859,7 @@ function paintDrawing(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.globalAlpha = 0.12;
   ctx.fillRect(x, span.top, w, span.height);
   ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = frame.palette.primary;
+  ctx.strokeStyle = frame.palette.primaryInk;
   ctx.setLineDash([4, 3]);
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, span.top + 0.5, w, span.height - 1);
@@ -871,13 +883,14 @@ function paintDropTarget(ctx: CanvasRenderingContext2D, frame: Frame): void {
   if (target === null) return;
 
   ctx.save();
-  const colour = target.refused ? frame.palette.error : frame.palette.primary;
-  ctx.fillStyle = colour;
+  // ⚠ The band is a wash, so the lime; its frame and the insertion line are
+  // lines, so the green ink. A refusal is the error colour for both.
+  ctx.fillStyle = target.refused ? frame.palette.error : frame.palette.primary;
   ctx.globalAlpha = 0.14;
   ctx.fillRect(0, target.top, frame.width, target.height);
 
   ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = colour;
+  ctx.strokeStyle = target.refused ? frame.palette.error : frame.palette.primaryInk;
   ctx.lineWidth = 1;
   if (target.refused) {
     ctx.setLineDash([4, 3]);
@@ -907,7 +920,7 @@ function paintMarquee(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.globalAlpha = 0.18;
   ctx.fillRect(x, y, w, h);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = frame.palette.primary;
+  ctx.strokeStyle = frame.palette.primaryInk;
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w, h);
   ctx.restore();

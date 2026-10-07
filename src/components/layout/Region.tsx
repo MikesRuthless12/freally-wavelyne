@@ -63,9 +63,11 @@ export function Region({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  // ⛔ **A panel cuts faster than a moment** — owner, 2026-09-06: *"the mixer
-  // needs to hide and show faster."* See `--duration-panel`.
-  const cut = useCut(show, true);
+  // ⛔ **A panel cuts in its own time, not a moment's** — owner, 2026-09-06:
+  // *"the mixer needs to hide and show faster."* ⚠ Since 2026-10-06 that time
+  // is the Freally timing table's `panel.show` / `panel.hide`, which its
+  // interface sound lasts exactly as long as. See `--duration-panel-show`.
+  const cut = useCut(show, 'panel');
 
   if (!cut.rendered) return null;
 

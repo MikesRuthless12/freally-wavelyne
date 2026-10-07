@@ -587,7 +587,9 @@
     "zoneMap": "Mapa stref"
   },
   "controls": {
-    "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}"
+    "clearClip": "Wyczyść wskaźnik przesterowania na: {{channel}}",
+    "on": "Wł.",
+    "off": "Wył."
   },
   "convert": {
     "clearComp": "Wyczyść comp pod tym klipem",
@@ -788,7 +790,14 @@
     "parameters": {
       "mute": "Wyciszenie",
       "pan": "Panorama",
-      "volume": "Głośność"
+      "volume": "Głośność",
+      "eqLowDb": "Niskie",
+      "eqMidDb": "Średnie",
+      "eqHighDb": "Wysokie",
+      "room": "Pomieszczenie",
+      "echo": "Echo",
+      "heat": "Ciepło",
+      "pitchMod": "Mod. wysokości"
     },
     "rateMismatch": "Ten plik ma {{source}} Hz, a sesja działa w {{session}} Hz, więc jest przeliczany podczas odtwarzania.",
     "removeDc": "Usuń DC",
@@ -874,7 +883,8 @@
     "readAgain": "Przeczytaj umowę ponownie",
     "readIt": "Przeczytano całą umowę.",
     "scrollToEnd": "Przeczytaj do końca, aby kontynuować.",
-    "title": "Umowa licencyjna"
+    "title": "Umowa licencyjna",
+    "readAgainHint": "Przeczytaj umowę ponownie"
   },
   "explorer": {
     "back": "Wstecz",
@@ -1113,7 +1123,18 @@
     "solo": "Solo na {{channel}}",
     "trackKind": "Rodzaj",
     "inputMissing": "Wejście {{number}} (brak w tym urządzeniu)",
-    "inputMissingHint": "Ta ścieżka słucha wejścia {{number}}, którego otwarte urządzenie nie ma. Nagrywa ciszę, dopóki nie wybierzesz innego wejścia."
+    "inputMissingHint": "Ta ścieżka słucha wejścia {{number}}, którego otwarte urządzenie nie ma. Nagrywa ciszę, dopóki nie wybierzesz innego wejścia.",
+    "knob": {
+      "low": "Niskie",
+      "mid": "Średnie",
+      "high": "Wysokie",
+      "room": "Pomieszczenie",
+      "echo": "Echo",
+      "heat": "Ciepło",
+      "pitchMod": "Mod. wysokości",
+      "pan": "Panorama"
+    },
+    "knobFor": "{{knob}} – {{channel}}"
   },
   "op": {
     "addClip": "Dodaj klip",
@@ -1297,7 +1318,7 @@
   },
   "report": {
     "copied": "Skopiowano.",
-    "copy": "Kopiuj do schowka",
+    "copy": "Kopiuj",
     "dismiss": "Wróć do pracy",
     "dismissNotice": "Odrzuć",
     "explanation": "Panel przestał się rysować. Odtwarzanie nie zostało przerwane i nic nie zginęło — silnik dźwięku nie wykonuje kodu, który zawiódł.",
@@ -1305,11 +1326,13 @@
     "lastPanic": "Ostatnim razem Freally Wavelyne zamknął się nieoczekiwanie.",
     "none": "Brak raportów na tym komputerze.",
     "openFolder": "Otwórz folder raportów",
-    "openIssue": "Otwórz wypełnione zgłoszenie w przeglądarce",
+    "openIssue": "Otwórz zgłoszenie",
     "preparing": "Przygotowywanie raportu…",
     "privacy": "Poniższy raport jest tylko na tym komputerze. Nie zawiera ścieżek plików, nazw projektów ani niczego o innych osobach. Opuści komputer wyłącznie wtedy, gdy zdecydujesz się go wysłać.",
     "save": "Zapisz kopię",
-    "title": "Coś poszło nie tak w interfejsie"
+    "title": "Coś poszło nie tak w interfejsie",
+    "openIssueHint": "Otwórz wypełnione zgłoszenie w przeglądarce",
+    "copyHint": "Kopiuj do schowka"
   },
   "roles": {
     "bassline": "Linia basu",
@@ -1495,6 +1518,8 @@
     "creditsShipped_other": "{{count}} składnika w Freally Wavelyne — wszystkie darmowe i na liberalnych licencjach.",
     "export": "Eksport",
     "general": "Ogólne",
+    "interfaceSounds": "Dźwięki interfejsu",
+    "interfaceSoundsDescription": "Krótki dźwięk, gdy okna dialogowe i panele otwierają się, zamykają lub przechodzą do własnego okna. Nigdy nie trafia do nagrania ani eksportu.",
     "language": "Język",
     "languageDescription": "Język interfejsu. Angielski pierwszy, reszta alfabetycznie.",
     "midi": "MIDI",

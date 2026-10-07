@@ -54,6 +54,7 @@ import { ChainDropTarget } from './ChainDropTarget';
 import { ChainPresetMenu } from './ChainPresetMenu';
 import { DeviceCardView } from './DeviceCard';
 import { DevicePanel } from './DevicePanel';
+import { HardButton, HardToggle } from '../hardware/HardButton';
 
 export function DeviceRack() {
   const { t } = useTranslation();
@@ -274,17 +275,18 @@ export function DeviceRack() {
                       {/* ⛔ **ONE dot for the whole group.** It writes the
                           group's own switch and never the members', so
                           switching a group off and on again gives back the one
-                          device inside it the producer had bypassed. */}
-                      <button
-                        type="button"
-                        className="wavelyne-device-power"
-                        data-testid={`group-power-${group.id}`}
+                          device inside it the producer had bypassed. ⚠ The
+                          toggle key, as on each card: its LED is the dot. */}
+                      <HardToggle
+                        on={group.enabled}
+                        label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
+                        testId={`group-power-${group.id}`}
                         data-on={group.enabled ? 'true' : 'false'}
-                        aria-pressed={group.enabled}
-                        aria-label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
                         title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
                         onClick={() => void setGroupEnabled(track, group.id, !group.enabled)}
-                      />
+                      >
+                        {null}
+                      </HardToggle>
                       <button
                         type="button"
                         className="wavelyne-device-groupfold"
@@ -360,9 +362,7 @@ export function DeviceRack() {
                       {picking.some(
                         (id) => view.cards.find((held) => held.id === id)?.group !== group.id,
                       ) ? (
-                        <button
-                          type="button"
-                          className="wavelyne-device-groupundo"
+                        <HardButton
                           data-testid={`group-add-${group.id}`}
                           title={t('devices.addToGroupHint')}
                           onClick={() => {
@@ -378,16 +378,14 @@ export function DeviceRack() {
                           }}
                         >
                           {t('devices.addToGroup')}
-                        </button>
+                        </HardButton>
                       ) : null}
-                      <button
-                        type="button"
-                        className="wavelyne-device-groupundo"
+                      <HardButton
                         data-testid={`group-ungroup-${group.id}`}
                         onClick={() => void ungroupDevices(track, group.id)}
                       >
                         {t('devices.ungroup')}
-                      </button>
+                      </HardButton>
                     </div>
                   );
                 })()

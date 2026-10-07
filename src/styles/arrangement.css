@@ -30,6 +30,12 @@
   border-block-end: 1px solid var(--color-border);
 }
 
+/* Follow and the lyric lane: the toggle keys (owner, 2026-10-06), at the size
+ * the track headers' M, S, R and I take. */
+.wavelyne-arr-toolbar .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
+}
+
 .wavelyne-arr-field {
   display: flex;
   align-items: center;
@@ -183,10 +189,14 @@
   min-inline-size: 12rem;
   flex-direction: column;
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it. */
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
 .wavelyne-clip-menu > button {
@@ -238,7 +248,9 @@
   min-width: 0;
   overflow: hidden;
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  /* ⚠ The region's own face, grain and all, so the lane is the panel and not a
+     band across it (the kit's `--chassis-flat`). */
+  background: var(--chassis-flat);
 }
 
 /* ⚠ The blocks are positioned in ticks, so this is the coordinate space the
@@ -266,14 +278,15 @@
 }
 
 /* ⛔ **The line being sung.** ⚠ A border as well as a colour, because § 9
- * forbids meaning carried by colour alone. */
+ * forbids meaning carried by colour alone. ⛔ The green as a line is the kit's
+ * ink, never the lime — lime on the light ground is 1.6:1. */
 .wavelyne-lyric-block[aria-current='true'] {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   color: var(--color-text);
 }
 
 .wavelyne-lyric-block:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -292,8 +305,10 @@
   color: var(--color-text-2);
 }
 
-/* ⛔⛔ **THE SYLLABLE THE PLAYHEAD IS ON** — § F-14 names `--color-primary` for
- * exactly this. ⚠ It is also underlined: a highlight that were only a hue would
+/* ⛔⛔ **THE SYLLABLE THE PLAYHEAD IS ON** — § F-14 names the accent for
+ * exactly this. ⛔ It is a WORD, so it is the kit's green ink
+ * (`--color-primary-ink`), never the lime, which is 1.6:1 on the light ground.
+ * ⚠ It is also underlined: a highlight that were only a hue would
  * be invisible to a producer who cannot separate the two, which § 9 forbids. */
 /* ⚠ **`data-active`, not the testid it used to select on** — TASK-119. The same
  * word is drawn in three places now (the lane, the floating prompter, the
@@ -301,7 +316,7 @@
  * answer per surface; styling off one of those names would have lit the lane and
  * left the prompter grey. The state is an attribute of its own for that reason. */
 .wavelyne-lyric-word[data-active='true'] {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   text-decoration: underline;
 }
 
@@ -351,7 +366,7 @@
   position: relative;
   overflow: hidden;
   border-block-start: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
   /* ⛔ A pointer gesture, so the bar must not be a pannable surface itself. */
   touch-action: none;
 }
@@ -361,7 +376,7 @@
 }
 
 .wavelyne-arr-scrollbar:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -385,7 +400,7 @@
 .wavelyne-arr-corner {
   border-inline-end: 1px solid var(--color-border);
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
 }
 
 .wavelyne-arr-ruler {
@@ -400,7 +415,7 @@
   min-height: 0;
   overflow: hidden;
   border-inline-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
 }
 
 .wavelyne-arr-headers-inner {
@@ -483,7 +498,7 @@
 }
 
 .wavelyne-arr-canvas:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -503,7 +518,7 @@
   gap: var(--space-1);
   padding-inline-end: var(--space-1);
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
   overflow: hidden;
   /* ⛔ **A pointer drag, not an HTML5 one** — see `lib/pointerDrag.ts`. Without
    * this, a touch or pen drag on a header scrolls the surface instead of
@@ -569,10 +584,11 @@
 }
 
 /* ⚠ **MIDI is the one that changes what you may drop**, so it is the one that
- * carries the accent — audio stays quiet. */
+ * carries the accent — audio stays quiet. ⛔ A word and its frame, so the green
+ * ink, never the lime. */
 .wavelyne-track-kindword[data-kind='midi'] {
-  color: var(--color-primary);
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  color: var(--color-primary-ink);
+  border-color: color-mix(in srgb, var(--color-primary-ink) 45%, transparent);
 }
 
 .wavelyne-track-kind[data-kind='group'] {
@@ -584,9 +600,11 @@
   border-inline-start-style: dashed;
 }
 
+/* ⚠ The wash is the lime (a tint is a fill); the edge it hangs from is a line,
+   so it is the ink. */
 .wavelyne-track-header[data-selected='true'] {
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  box-shadow: inset 2px 0 0 var(--color-primary);
+  box-shadow: inset 2px 0 0 var(--color-primary-ink);
 }
 
 /* ⛔ **A drag a producer can aim.** The dragged header dims and the one it would
@@ -598,7 +616,7 @@
 }
 
 .wavelyne-track-header[data-drop-target='true'] {
-  box-shadow: inset 0 0 0 2px var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary-ink);
 }
 
 .wavelyne-track-name {
@@ -614,7 +632,7 @@
   min-width: 0;
   flex: 1;
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
   background: var(--color-bg);
   color: var(--color-text);
@@ -638,6 +656,11 @@
   gap: 2px;
 }
 
+/* The track header's M, S, R and I: the strip's toggle keys, at the strip's size. */
+.wavelyne-track-buttons .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
+}
+
 .wavelyne-track-colours {
   position: absolute;
   inset-inline-end: var(--space-1);
@@ -646,10 +669,14 @@
   display: flex;
   gap: 2px;
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it. */
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface-2);
-  box-shadow: var(--shadow-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
 .wavelyne-track-swatch {
@@ -672,8 +699,9 @@
   touch-action: none;
 }
 
+/* ⚠ A five-pixel edge is a line, not a fill, so it is the green ink. */
 .wavelyne-track-resize:hover {
-  background: var(--color-primary);
+  background: var(--color-primary-ink);
 }
 
 /* ⚠ A short track hides its buttons rather than overflowing them — the mixer
@@ -714,8 +742,11 @@
   white-space: nowrap;
 }
 
+/* ⚠ WRAPS: the transforms are the rendered command keys (owner, 2026-10-06),
+ * one width for every key, and a key is never shrunk to fit a row. */
 .wavelyne-roll-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
 }
 
@@ -723,6 +754,21 @@
   display: flex;
   gap: var(--space-1);
   align-items: center;
+}
+
+/* ⛔ **An editor's on/off settings are the rendered switch** (owner,
+ * 2026-10-06: Freally Flipcopy's on/off toggles all across the app) — its word
+ * beside it at the toolbar's own size, not spread across a Settings row. */
+.wavelyne-roll-tools .wavelyne-toggle-row,
+.wavelyne-auto-head .wavelyne-toggle-row {
+  gap: var(--space-1);
+  padding-block: 0;
+}
+
+.wavelyne-roll-tools .wavelyne-toggle-label,
+.wavelyne-auto-head .wavelyne-toggle-label {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
 }
 
 .wavelyne-roll-button {
@@ -743,9 +789,9 @@
 
 /* ⚠ Pressed reads the same as Mute, Solo and the metronome do. */
 .wavelyne-roll-button[aria-pressed='true'] {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   background: var(--color-surface-2);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
 }
 
 /* ⛔ **The pencil is a glyph, so it is square** — the text buttons beside it
@@ -909,22 +955,11 @@
   white-space: nowrap;
 }
 
-.wavelyne-drums-mute {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
-  cursor: pointer;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-.wavelyne-drums-mute[aria-pressed='true'] {
-  color: var(--color-bg);
-  background: var(--color-primary);
+/* ⛔ A voice's mute is the track's M key, drawn (`HardToggle`, owner
+ * 2026-10-06) — at the hit-target floor whatever the interface scale, because
+ * a lane is a fixed `LANE_HEIGHT` (26 px) and the key must sit inside it. */
+.wavelyne-drums-head .wavelyne-hard-toggle {
+  --hard-toggle-size: calc(var(--hit-target-min) / var(--ui-scale));
 }
 
 .wavelyne-drums-choke {
@@ -1089,8 +1124,11 @@
   list-style: none;
 }
 
+/* ⚠ WRAPS: Choose and Delete are the rendered command keys (owner,
+ * 2026-10-06), and a key is never shrunk to fit beside a take's name. */
 .wavelyne-shadows-take {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
   padding: 2px var(--space-1);
@@ -1121,8 +1159,11 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* ⚠ WRAPS: the head's acts are the rendered command keys (owner, 2026-10-06),
+ * one width for every key, never shrunk to fit. */
 .wavelyne-rewind-head {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
 }
@@ -1132,7 +1173,7 @@
   color: var(--color-text-2);
 }
 
-.wavelyne-rewind-slider {
+.wavelyne-rewind .wavelyne-hard-range {
   width: 100%;
 }
 
@@ -1456,7 +1497,7 @@
  */
 .wavelyne-track-handed {
   align-items: center;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   display: flex;
   flex: none;
 }

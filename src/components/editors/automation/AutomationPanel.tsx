@@ -30,6 +30,8 @@ import type { AutomationTarget } from '../../../bindings/AutomationTarget';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
 import { edit as editorEdit, snapTicks, useEditor } from '../../../state/editor';
 
+import { Toggle } from '../../controls/Toggle';
+import { HardButton } from '../../hardware/HardButton';
 import { stepCount, stepTicksFor } from '../drumgrid/layout';
 import { tracedTick } from '../ticks';
 import {
@@ -54,10 +56,22 @@ const TOOLS: readonly AutoTool[] = ['draw', 'pencil', 'line', 'curve'];
 const MODES: readonly AutomationMode[] = ['read', 'write', 'latch', 'touch', 'off'];
 
 /**
- * The parameters the picker offers. ⚠ The TRACK's three only: a device's own
- * parameters are not offered here.
+ * The parameters the picker offers. ⚠ The TRACK's own only — its fader, pan and
+ * mute, and the seven knobs of its strip (Freally Flipcopy's grid, owner
+ * 2026-10-06): a device's own parameters are not offered here.
  */
-const TARGETS: readonly AutomationTarget[] = [{ on: 'volume' }, { on: 'pan' }, { on: 'mute' }];
+const TARGETS: readonly AutomationTarget[] = [
+  { on: 'volume' },
+  { on: 'pan' },
+  { on: 'mute' },
+  { on: 'eqLowDb' },
+  { on: 'eqMidDb' },
+  { on: 'eqHighDb' },
+  { on: 'room' },
+  { on: 'echo' },
+  { on: 'heat' },
+  { on: 'pitchMod' },
+];
 
 /** How far a `curve` drag bends per pixel. */
 const BEND_PER_PIXEL = 0.02;
@@ -259,8 +273,9 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
       ctx.stroke();
 
       // ⛔ **A handle on every point**, because FR-021 asks for per-point curve
-      // handles and a handle nobody can see is one nobody can drag.
-      ctx.fillStyle = colours.primary;
+      // handles and a handle nobody can see is one nobody can drag. ⚠ So the
+      // green ink: a six-pixel mark in the lime is 1.6:1 on the light ground.
+      ctx.fillStyle = colours.primaryInk;
       for (const point of preview) {
         ctx.fillRect(tickToX(point.tick, drawn) - 3, valueToY(point.value, drawn) - 3, 6, 6);
       }
@@ -312,18 +327,14 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
   return (
     <div className="wavelyne-auto" data-testid="automation-panel">
       <div className="wavelyne-auto-head">
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={shown}
-          data-testid="auto-show"
-          title={t('editor.automation')}
-          onClick={() => {
-            setShown(!shown);
-          }}
-        >
-          {t('editor.automation')}
-        </button>
+        {/* ⚠ Whether the lane is shown is on or off, so it is the rendered
+            switch (owner, 2026-10-06); the acts beside it are command keys. */}
+        <Toggle
+          label={t('editor.automation')}
+          checked={shown}
+          onChange={setShown}
+          testId="auto-show"
+        />
 
         {shown && (
           <>
@@ -384,9 +395,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
               ))}
             </select>
 
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               disabled={lane === undefined}
               data-testid="auto-clear"
               title={t('editor.clearAutomation')}
@@ -395,14 +404,12 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
               }}
             >
               {t('editor.clearAutomation')}
-            </button>
+            </HardButton>
 
             {/* ⛔ **Save as Kata…** — TASK-062, FR-023, § F-12. The drawn curve
                 becomes a named shape that can be stamped anywhere, and editing
                 it reaches every stamp. */}
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               disabled={lane === undefined || lane.points.length === 0}
               data-testid="kata-save"
               title={t('editor.saveKata')}
@@ -425,7 +432,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
               }}
             >
               {t('editor.saveKata')}
-            </button>
+            </HardButton>
 
             {/* ⛔ **The Kata browser.** Stamping one is a REFERENCE — editing
                 the shape changes every stamp of it, everywhere. */}
@@ -471,9 +478,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
             {/* ⛔ **Detach** — § F-12. Turns the stamps into plain points that
                 render identically, for a producer who wants the shape without
                 the link. */}
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               disabled={(lane?.stamps.length ?? 0) === 0}
               data-testid="kata-detach"
               title={t('editor.detachKata')}
@@ -482,7 +487,7 @@ export function AutomationPanel({ axis = 'roll' }: { readonly axis?: AutoAxis } 
               }}
             >
               {t('editor.detachKata')}
-            </button>
+            </HardButton>
           </>
         )}
       </div>

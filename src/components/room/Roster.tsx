@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { useRoom } from '../../state/room';
 import { mutePeer, useCapture } from '../../state/capture';
+import { HardButton } from '../hardware/HardButton';
 
 import type { LinkState } from '../../lib/room/peer';
 import type { Member } from '../../state/room';
@@ -121,9 +122,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
               machine, and a peer sending nothing has no track to disable.
             */}
             {index > 0 && media.get(member.id)?.voice != null ? (
-              <button
-                type="button"
-                className="wavelyne-roster-mute"
+              <HardButton
                 data-testid={`room-mute-${member.id}`}
                 aria-pressed={muted.has(member.id)}
                 onClick={() => {
@@ -131,7 +130,7 @@ export function Roster({ members }: { readonly members: readonly Member[] }) {
                 }}
               >
                 {muted.has(member.id) ? t('room.unmutePeer') : t('room.mutePeer')}
-              </button>
+              </HardButton>
             ) : null}
           </li>
         ))}

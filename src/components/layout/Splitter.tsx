@@ -22,7 +22,7 @@ import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { holdReflow, releaseReflow } from '../../lib/uiScale';
-import { SPLIT_MAX, SPLIT_MIN, type SplitId } from '../../state/preferences';
+import { SPLIT_MAX, splitMin, type SplitId } from '../../state/preferences';
 import { setPanelSize, usePanelSize } from '../../state/layout';
 
 /** How far one arrow-key press moves the boundary. */
@@ -132,7 +132,7 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       // something to restore from.
       if (event.key === 'Home') {
         event.preventDefault();
-        setPanelSize(id, SPLIT_MIN);
+        setPanelSize(id, splitMin(id));
         return;
       }
       if (event.key === 'End') {
@@ -150,7 +150,7 @@ export function Splitter({ id, orientation, grows, label }: SplitterProps) {
       aria-orientation={orientation}
       aria-label={t('splitter.resize', { region: label })}
       aria-valuenow={Math.round(size)}
-      aria-valuemin={SPLIT_MIN}
+      aria-valuemin={splitMin(id)}
       aria-valuemax={SPLIT_MAX}
       // ⛔ **The hint is where the keyboard gesture is discoverable at all.**
       // `role="separator"` with `aria-valuenow` tells a screen reader that arrow

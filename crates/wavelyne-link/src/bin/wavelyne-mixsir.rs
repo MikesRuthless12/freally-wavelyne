@@ -98,10 +98,11 @@ fn main() {
         // BEFORE this closure is called.** A handler cannot serve audio to a
         // request that presented nothing, because it is never asked.
         let served = serve::serve_one(&mut stream, &mut pairing, |route| match route {
-            Route::Page => Some((
-                wavelyne_link::page::CONTENT_TYPE.to_owned(),
-                wavelyne_link::page::html().as_bytes().to_vec(),
-            )),
+            // ⚠ The page and the files it is drawn with are compiled in, and
+            // `serve::compiled_in` is the one place that says so.
+            Route::Page | Route::Asset(_) => {
+                serve::compiled_in(route).map(|(kind, bytes)| (kind.to_owned(), bytes.to_vec()))
+            }
             Route::Manifest => Some((
                 "application/json; charset=utf-8".to_owned(),
                 manifest.clone().into_bytes(),

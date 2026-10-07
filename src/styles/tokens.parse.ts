@@ -19,6 +19,34 @@ export function readTokensCss(): string {
   return readFileSync(join(__dirname, 'tokens.css'), 'utf8');
 }
 
+/**
+ * ⛔ **The Freally UI kit** (`src/ui-kit/theme.css`), which `tokens.css`
+ * imports first: the palette, the chassis, the glass. Synced, never edited.
+ */
+export function readKitCss(): string {
+  return readFileSync(join(__dirname, '..', 'ui-kit', 'theme.css'), 'utf8').replaceAll(
+    '\r\n',
+    '\n',
+  );
+}
+
+/** The kit's dark block's head and its light block's. */
+export const KIT_DARK = ":root,\n:root[data-theme='dark']";
+export const KIT_LIGHT = ":root[data-theme='light']";
+
+/**
+ * Every declaration one theme makes, the kit's and Wavelyne's together: the
+ * base `:root` for dark, and for light only what the light blocks change —
+ * the shape `resolveColour` takes.
+ */
+export function themeDeclarations(theme: 'dark' | 'light'): Map<string, string> {
+  const kit = readKitCss();
+  const own = readTokensCss();
+  return theme === 'dark'
+    ? new Map([...declarationsIn(kit, KIT_DARK), ...declarationsIn(own, ':root')])
+    : new Map([...declarationsIn(kit, KIT_LIGHT), ...declarationsIn(own, KIT_LIGHT)]);
+}
+
 /** Strips `/* … *␘/` comments so a commented-out declaration is not read as one. */
 export function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -49,7 +77,12 @@ export function declarationsIn(
     const brace = source.indexOf('{', index);
     if (brace === -1) break;
 
-    const head = source.slice(index, brace).trim();
+    // ⚠ After any statement that ends in `;` rather than a block — the kit's
+    // `@import` heads this file, and was read as part of the first selector.
+    const head = source
+      .slice(index, brace)
+      .replace(/^[^{}]*;/, '')
+      .trim();
     const body = braceBody(source, brace);
     if (body === null) break;
 
@@ -125,7 +158,10 @@ export function resolveColour(
   if (indirect === null) return raw;
   const target = indirect[1];
   if (target === undefined) return null;
-  return dark.get(target) ?? theme.get(target) ?? null;
+  // ⚠ The theme's own value first: a kit token (`--wordmark-face:
+  // var(--color-text)`) points at a name the light block redeclares, while a
+  // `--light-*` name lives only in the base block and falls through to it.
+  return theme.get(target) ?? dark.get(target) ?? null;
 }
 
 /** `#rrggbb` or `#rgb` → `[r, g, b]`, or `null` if it is not a hex colour. */

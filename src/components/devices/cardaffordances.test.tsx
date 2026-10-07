@@ -165,9 +165,10 @@ describe('⛔ the Bypass button is gone and the dot is the whole switch', () => 
       return spies.onBypass.mock.calls.length > 0;
     });
     expect(switches).toHaveLength(1);
-    // ⚠ And it is the DOT — a round control with no label of its own, which is
-    // what the owner asked for: *"just...the one dot on the top left"*.
-    expect(switches[0]?.className).toContain('wavelyne-device-power');
+    // ⚠ And it is the DOT — a control with no label of its own, which is what
+    // the owner asked for: *"just...the one dot on the top left"*. ⛔ Drawn as
+    // the playbook's toggle key now (owner, 2026-10-06), whose LED is the dot.
+    expect(switches[0]?.className).toContain('wavelyne-hard-toggle');
     expect(switches[0]?.textContent).toBe('');
   });
 
@@ -264,7 +265,8 @@ describe("⛔ the open panel's header carries the same one dot", () => {
         return panel.onBypass.mock.calls.length > 0;
       });
     expect(switches).toHaveLength(1);
-    expect(switches[0]?.className).toContain('wavelyne-device-power');
+    // ⚠ The same toggle key as the card's, whose LED is the dot.
+    expect(switches[0]?.className).toContain('wavelyne-hard-toggle');
     expect(switches[0]?.textContent).toBe('');
   });
 

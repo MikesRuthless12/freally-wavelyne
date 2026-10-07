@@ -96,13 +96,26 @@ function resolve(value: string): number {
   return literal as number;
 }
 
+/**
+ * How wide one M/S/R/I key is drawn: the rendered toggle key at the strip's
+ * size, ⛔ and never under the hit-target floor.
+ */
+function key(): number {
+  return Math.max(
+    resolve(rule('.wavelyne-strip-buttons .wavelyne-hard-toggle', '--hard-toggle-size')),
+    token('--hit-target-min'),
+  );
+}
+
 describe('the channel strip fits its own controls', () => {
   it('reads the numbers it is about, so a restructure fails loudly', () => {
     // ⛔ HANDOFF trap 15: a gate that cannot find what it measures must fail,
     // not pass. If the strip stops being fixed-width, or the buttons move, this
     // goes red and somebody re-derives the sum rather than deleting the test.
     expect(rule('.wavelyne-strip', 'width')).toMatch(/^\d+px$/);
-    expect(rule('.wavelyne-strip-button', 'min-width')).toBe('var(--hit-target-min)');
+    expect(rule('.wavelyne-strip-buttons .wavelyne-hard-toggle', '--hard-toggle-size')).toBe(
+      'var(--strip-key-size)',
+    );
     expect(rule('.wavelyne-strip-buttons', 'gap')).toBe('var(--space-1)');
   });
 
@@ -135,10 +148,10 @@ describe('the channel strip fits its own controls', () => {
     const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
     const content = width - resolve(horizontal ?? '0px') * 2 - 2;
 
-    const buttons = [...STRIP_TSX.matchAll(/className="wavelyne-strip-button"/g)].length;
-    expect(buttons, 'no strip buttons found — has the class been renamed?').toBeGreaterThan(0);
+    const buttons = [...STRIP_TSX.matchAll(/<HardToggle\b/g)].length;
+    expect(buttons, 'no strip keys found — has the class been renamed?').toBeGreaterThan(0);
 
-    const floor = token('--hit-target-min');
+    const floor = key();
     const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
     const onOneLine = buttons * floor + (buttons - 1) * gap;
 
@@ -169,8 +182,8 @@ describe('the channel strip fits its own controls', () => {
     const [, horizontal] = rule('.wavelyne-strip', 'padding').split(/\s+/);
     const content = width - resolve(horizontal ?? '0px') * 2 - 2;
 
-    const buttons = [...STRIP_TSX.matchAll(/className="wavelyne-strip-button"/g)].length;
-    const floor = token('--hit-target-min');
+    const buttons = [...STRIP_TSX.matchAll(/<HardToggle\b/g)].length;
+    const floor = key();
     const gap = resolve(rule('.wavelyne-strip-buttons', 'gap'));
 
     const perRow = Math.max(1, Math.floor((content + gap) / (floor + gap)));

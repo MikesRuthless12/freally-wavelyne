@@ -20,6 +20,30 @@ and credits** (Phase 9.5), then **the room**
 (Phase 6), **the editors** (Phase 5) and **the arrangement view and the project
 underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
 
+### Changed — the Freally family's controls, theme and sounds (2026-10-06)
+
+- **The Blender hardware set, one key width.** Every knob, fader, slider,
+  on/off switch, key and toggle key is now the Freally playbook's Blender
+  render, dark and light, the same files as Freally Flipcopy. Every button that
+  had a button's face is a key, all one width that fits every label in all
+  eighteen languages; buttons drawn as text and the transport stay as they were.
+- **The Freally UI kit.** The palette, the raised panels, the glass dialogs and
+  menus and the wordmark come from the shared kit. Freally green is a fill and a
+  glow; green words and lines use its ink. System still follows the OS.
+- **Interface sounds.** Dialogs, panels and pop-outs play the family's sound
+  for each move, on the audio output and never in a bounce. Settings ▸
+  Appearance ▸ Interface sounds turns them off.
+- **Freally Flipcopy's channel strip in the mixer**: a knob grid, a long thin
+  fader beside an LED meter, then Solo and Mute, with Master at the far end.
+  Its seven knobs are real effects — Low, Mid, High, Room, Echo, Heat and Pitch
+  Mod — saved, undoable, shared in a room and automatable; at zero they change
+  nothing.
+- **Everywhere else, and MixSir.** On/off settings are the rendered switch,
+  small on/off keys are toggle keys, and the phone mixer wears the same set.
+- **The acoustic pianos** are Freally MIDI Master's rebuilt ones. ⚠ They are
+  10–12 dB quieter, and a saved project keeps its old piano until it is picked
+  again.
+
 ### Added — a hardware MIDI keyboard plays and records
 
 ⛔⛔ **Nothing in Wavelyne had ever opened a MIDI port.** The driver code was

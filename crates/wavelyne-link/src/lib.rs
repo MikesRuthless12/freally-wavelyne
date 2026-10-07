@@ -16,6 +16,7 @@
 //! emphatic that the encoder does not go in the process that loads somebody
 //! else's plugins.
 
+pub mod assets;
 pub mod assign;
 pub mod code;
 pub mod diagnose;

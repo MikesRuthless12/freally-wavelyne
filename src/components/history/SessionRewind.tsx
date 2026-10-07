@@ -26,6 +26,8 @@ import { refreshArrangement, useArrangement } from '../../state/arrangement';
 import { absorb } from '../../state/seam';
 import { undoTo, useProject } from '../../state/project';
 import { stop } from '../../state/transport';
+import { HardButton } from '../hardware/HardButton';
+import { Range } from '../hardware/Range';
 import { hueOf } from './hueOf';
 
 /**
@@ -192,9 +194,7 @@ export function SessionRewind() {
   if (!open) {
     return (
       <div className="wavelyne-rewind" data-testid="session-rewind">
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           aria-expanded={false}
           data-testid="rewind-toggle"
           onClick={() => {
@@ -205,7 +205,7 @@ export function SessionRewind() {
           }}
         >
           {t('history.sessionRewind')}
-        </button>
+        </HardButton>
       </div>
     );
   }
@@ -213,9 +213,7 @@ export function SessionRewind() {
   return (
     <div className="wavelyne-rewind" data-testid="session-rewind">
       <div data-fluid-row className="wavelyne-rewind-head">
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           aria-expanded
           data-testid="rewind-toggle"
           onClick={() => {
@@ -224,7 +222,7 @@ export function SessionRewind() {
           }}
         >
           {t('history.sessionRewind')}
-        </button>
+        </HardButton>
 
         <span className="wavelyne-rewind-count" data-testid="rewind-count">
           {/* ⛔ The count is only the truth once the read has settled. */}
@@ -238,14 +236,9 @@ export function SessionRewind() {
             frightening gesture in the product. */}
         {choice === 'chosen' && at !== null && (
           <>
-            <button
-              type="button"
-              className="wavelyne-roll-button"
-              data-testid="rewind-return"
-              onClick={returnToNow}
-            >
+            <HardButton data-testid="rewind-return" onClick={returnToNow}>
               {t('history.returnToNow')}
-            </button>
+            </HardButton>
 
             {/* ⛔⛔ **CRB10 — UNDO TO HERE, FOR REAL.** ▶ This ran ONE ordinary
                 undo whichever moment the handle was on, and was then disabled.
@@ -253,9 +246,7 @@ export function SessionRewind() {
                 the moment, each an ordinary undo on the redo stack — § F-10's
                 *"a normal undo, redoable"* — and a peer's work in between stays,
                 because undo never reaches into somebody else's edits. */}
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               data-testid="rewind-undo"
               onClick={() => {
                 const target = at;
@@ -271,11 +262,9 @@ export function SessionRewind() {
               }}
             >
               {t('history.undoToHere')}
-            </button>
+            </HardButton>
 
-            <button
-              type="button"
-              className="wavelyne-roll-button"
+            <HardButton
               data-testid="rewind-branch"
               onClick={() => {
                 setProblem(null);
@@ -301,7 +290,7 @@ export function SessionRewind() {
               }}
             >
               {t('history.branchFromHere')}
-            </button>
+            </HardButton>
           </>
         )}
 
@@ -336,9 +325,7 @@ export function SessionRewind() {
               § F-10. ⚠ A range input rather than a canvas: it is one dimension,
               it is keyboard-reachable for free, and the strip beneath it is what
               carries the colour. */}
-          <input
-            type="range"
-            className="wavelyne-rewind-slider"
+          <Range
             min={0}
             max={moments.length - 1}
             value={

@@ -31,7 +31,8 @@ import { useTranslation } from 'react-i18next';
 
 import { flushPreferences, usePreferences } from '../../state/preferences';
 import { checkAtLaunch } from '../../state/updates';
-import { useModalKeys } from '../motion/useModal';
+import { HardButton } from '../hardware/HardButton';
+import { useModalKeys, useModalSound } from '../motion/useModal';
 
 export function UpdateConsent() {
   const { t } = useTranslation();
@@ -44,6 +45,9 @@ export function UpdateConsent() {
   // recorded, and an `Esc` that closed without writing it would ask again at
   // the next launch — see the second button.
   const keys = useModalKeys<HTMLDivElement>(!asked);
+  // ⛔ Its interface sounds. ⚠ Open when it mounts on a first run, so it
+  // opens silently and closes with `modal.close` once answered.
+  useModalSound(!asked);
 
   if (asked) return null;
 
@@ -71,9 +75,7 @@ export function UpdateConsent() {
         </p>
 
         <div className="wavelyne-crash-actions">
-          <button
-            type="button"
-            className="wavelyne-shortcut-chord"
+          <HardButton
             data-testid="update-consent-yes"
             onClick={() => {
               update({ updateCheckAtLaunch: true, updateCheckAsked: true });
@@ -92,20 +94,18 @@ export function UpdateConsent() {
             }}
           >
             {t('updates.askYes')}
-          </button>
+          </HardButton>
           {/* ⛔ **"No" is recorded, not merely dismissed.** A dialog that closed
               without writing `updateCheckAsked` would ask again next launch,
               which is how a refusal becomes a war of attrition. */}
-          <button
-            type="button"
-            className="wavelyne-shortcut-chord"
+          <HardButton
             data-testid="update-consent-no"
             onClick={() => {
               update({ updateCheckAtLaunch: false, updateCheckAsked: true });
             }}
           >
             {t('updates.askNo')}
-          </button>
+          </HardButton>
         </div>
       </div>
     </div>

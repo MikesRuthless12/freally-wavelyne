@@ -1,0 +1,1089 @@
+//! ⛔⛔ **THE CHANNEL STRIP'S OWN EFFECTS** — Freally Flipcopy's knob grid on
+//! every mixer strip: **Low, Mid, High, Room, Echo, Heat and Pitch Mod.**
+//!
+//! ▶ **Owner's decision, 2026-10-06:** *"Add Flipcopy's seven per-strip effects
+//! to Wavelyne's mixer engine: 3-band EQ, Room, Echo, Heat and Pitch Mod, each
+//! saved, undoable, synced in rooms and automatable."* And the rule that came
+//! with it: **no knob may be decorative** — every one of the seven changes the
+//! sound, and the tests at the bottom of this file measure each one doing it.
+//!
+//! ## ⛔ An insert on AUDIO, not a patch parameter
+//!
+//! In Freally MIDI Master the same seven controls are synth-patch parameters —
+//! the EQ is the patch's `fx.eq`, reverb and delay are sends, drive is a
+//! waveshaper — because there a part is always one synth voice. ⚠ A strip here
+//! carries **any** audio: a recorded vocal, a sampler, a hosted plugin. So the
+//! seven are one stereo insert that runs on whatever the strip's own chain put
+//! out, between its devices and its fader — where a channel strip's own section
+//! sits on a console.
+//!
+//! ## ⛔ The family's order, and the family's Pitch Mod
+//!
+//! `SynthEngine::process` runs **Pitch Mod → Echo → Room → Heat → EQ**, with the
+//! EQ last *"after the drive, where a channel strip's tone section sits"*. This
+//! is that order, so a part moved from MIDI Master into Wavelyne keeps the
+//! shape of its sound.
+//!
+//! - **Pitch Mod** is `wavelyne_synth::pitch_fx::PitchFx` itself — Lift, Grain
+//!   and Air — imported byte for byte. It already processes a stereo pair of
+//!   samples, so it runs on audio as it stands, and its own zero hands its
+//!   input back bit for bit.
+//! - **Echo** is a tempo-synced ping-pong delay on this crate's own
+//!   [`crate::delay::DelayLine`] (fractional, so a tempo change glides rather
+//!   than clicks), a dotted eighth long, with a darkened feedback path.
+//! - **Room** is this crate's own [`crate::fdn::Fdn`] tank — the kernel every
+//!   reverb in Wavelyne is built on — fed through a high-pass, so a bass line
+//!   does not turn into fog.
+//! - **Heat** is the family's drive curve — `tanh((1 + 9·heat)·x) / (1 + heat)`
+//!   — run through this crate's antiderivative anti-aliased
+//!   [`crate::shaper::Shaper`] rather than a bare `tanh`.
+//! - **Low / Mid / High** are the family's three bands — a 120 Hz low shelf, a
+//!   1 kHz bell at Q 0.9 and a 6 kHz high shelf, ±18 dB — on this crate's one
+//!   filter core, [`crate::filter::Svf`].
+//!
+//! ⚠ **Echo and Room are SENDS into their own lines, not wet levels.** Turning
+//! either knob down stops feeding it, and what is already ringing rings out —
+//! which is what MIDI Master's *"a send, not an insert"* means, kept here.
+//!
+//! ## ⛔⛔ Every knob at its default is EXACT bypass
+//!
+//! Not "close" — the same bits. A stage whose knob is at rest (its target zero
+//! and its glide arrived at zero) is skipped outright, never run at unity, and a
+//! strip whose seven knobs are all at their defaults is not put in the render
+//! graph at all (see `wavelyne_audio::mixer`). So every project written before
+//! this existed, and every test that renders one, sounds exactly as it did.
+//!
+//! ## ⛔ The audio thread
+//!
+//! Every buffer is sized in [`StockDevice::prepare`]. [`StockDevice::set_param`]
+//! is a clamp and a store — the swap moves this device's controls on the audio
+//! thread (`wavelyne_audio::rack`), and `tests/audio_thread.rs` holds it to zero
+//! allocations. Every knob glides over ~30 ms, so a jump is never a click.
+
+use wavelyne_synth::pitch_fx::PitchFx;
+
+use crate::delay::DelayLine;
+use crate::device::{
+    Block, Category, DeviceSpec, Domain, ParamSpec, Status, StockDevice, Taper, Unit,
+};
+use crate::face::Face;
+use crate::fdn::Fdn;
+use crate::filter::{flush_denormal, Band, OnePole, Svf};
+use crate::shaper::{Curve, Shaper};
+
+/// ⛔ **The strip's id in the render rack.**
+///
+/// ⚠ **Deliberately NOT in [`crate::registry::ALL`].** The roster is what a
+/// producer browses and drops onto a chain; the strip's own section is not a
+/// device anybody adds — every strip has one, drawn as its knob grid. Listed
+/// there, it would be a card in the browser, a device a project file could name
+/// and a second way to own the same seven numbers.
+pub const TYPE_ID: &str = "strip";
+
+/// How many knobs the strip has.
+pub const KNOBS: usize = 7;
+
+/// ⛔ **The EQ's travel either side of flat**, in decibels — Flipcopy's ±18.
+pub const EQ_RANGE_DB: f64 = 18.0;
+
+/// The low shelf's knob, by index into [`PARAMS`].
+pub const LOW: usize = 0;
+/// The mid bell's knob.
+pub const MID: usize = 1;
+/// The high shelf's knob.
+pub const HIGH: usize = 2;
+/// The reverb send.
+pub const ROOM: usize = 3;
+/// The delay send.
+pub const ECHO: usize = 4;
+/// The drive.
+pub const HEAT: usize = 5;
+/// The Pitch Mod macro.
+pub const PITCH_MOD: usize = 6;
+
+/// ⛔ **The seven controls, in [`StripKnobs::params`] order.**
+///
+/// ⚠ Every default is zero, and zero is the stage switched out.
+pub const PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "low",
+        "Low",
+        Unit::Decibels,
+        -EQ_RANGE_DB,
+        EQ_RANGE_DB,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "mid",
+        "Mid",
+        Unit::Decibels,
+        -EQ_RANGE_DB,
+        EQ_RANGE_DB,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "high",
+        "High",
+        Unit::Decibels,
+        -EQ_RANGE_DB,
+        EQ_RANGE_DB,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new("room", "Room", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::new("echo", "Echo", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::new("heat", "Heat", Unit::None, 0.0, 1.0, 0.0, Taper::Linear, 2),
+    ParamSpec::new(
+        "pitchMod",
+        "Pitch Mod",
+        Unit::None,
+        0.0,
+        1.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+];
+
+/// ⛔ **What the rack is told this device is** — see [`TYPE_ID`] for why it is
+/// not on the roster.
+pub static SPEC: DeviceSpec = DeviceSpec {
+    type_id: TYPE_ID,
+    name: "Strip Effects",
+    what_it_is: "the channel strip's own EQ, room, echo, heat and pitch mod",
+    domain: Domain::Audio,
+    category: Category::CoreEffect,
+    status: Status::Built,
+    face: Face::PLAIN,
+    params: PARAMS,
+    samples: &[],
+    audition: None,
+};
+
+/// ⛔ **The seven knob positions, in the units a producer turns.**
+///
+/// ⚠ `f64`, because that is what a stock device's controls are; the project
+/// stores `f32`, like the fader and the pan, and widening is exact.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct StripKnobs {
+    /// The low shelf, −18 to +18 dB.
+    pub eq_low_db: f64,
+    /// The mid bell, −18 to +18 dB.
+    pub eq_mid_db: f64,
+    /// The high shelf, −18 to +18 dB.
+    pub eq_high_db: f64,
+    /// The reverb send, 0 to 1.
+    pub room: f64,
+    /// The delay send, 0 to 1.
+    pub echo: f64,
+    /// The drive, 0 to 1.
+    pub heat: f64,
+    /// The Pitch Mod macro, 0 to 1.
+    pub pitch_mod: f64,
+}
+
+impl StripKnobs {
+    /// ⛔ The knobs as a control list, in [`PARAMS`] order.
+    #[must_use]
+    pub const fn params(&self) -> [f64; KNOBS] {
+        [
+            self.eq_low_db,
+            self.eq_mid_db,
+            self.eq_high_db,
+            self.room,
+            self.echo,
+            self.heat,
+            self.pitch_mod,
+        ]
+    }
+
+    /// The inverse of [`Self::params`].
+    #[must_use]
+    pub const fn from_params(params: [f64; KNOBS]) -> Self {
+        let [eq_low_db, eq_mid_db, eq_high_db, room, echo, heat, pitch_mod] = params;
+        Self {
+            eq_low_db,
+            eq_mid_db,
+            eq_high_db,
+            room,
+            echo,
+            heat,
+            pitch_mod,
+        }
+    }
+
+    /// ⛔⛔ **Is every knob at its default?** — the question that decides
+    /// whether the strip is in the render graph at all.
+    ///
+    /// ⚠ **Exact equality, deliberately**, the rule `EqParams::is_flat` states
+    /// in the family: a knob nudged to 0.001 is a knob a producer touched, and
+    /// it is heard. `-0.0` is zero.
+    #[must_use]
+    pub fn is_bypass(&self) -> bool {
+        self.params().iter().all(|value| *value == 0.0)
+    }
+}
+
+/// How long every knob takes to arrive, in seconds — the family's 30 ms.
+const GLIDE_SECONDS: f64 = 0.03;
+
+/// How long the echo's time takes to follow a tempo change, in seconds.
+const ECHO_TIME_GLIDE_SECONDS: f64 = 0.2;
+
+/// ⚠ A glide within this of its target has arrived, so a knob turned to zero
+/// reaches exactly zero and its stage can leave the path.
+const SNAP: f64 = 1e-6;
+
+/// ⛔ **A tail quieter than this, over a whole block, is over** (−180 dBFS).
+///
+/// ⚠ Waiting for a decaying tank to reach exact zero would take minutes — the
+/// filters flush at 1e-200 — and the step from here to nothing is far below
+/// anything a 24-bit file can hold.
+const TAIL_FLOOR: f64 = 1e-9;
+
+/// The longest echo, in seconds. ⚠ A dotted eighth at 45 BPM, and the memory
+/// the line reserves.
+const MAX_ECHO_SECONDS: f64 = 1.0;
+/// The shortest, so a silly tempo is a slapback and not a comb filter.
+const MIN_ECHO_SECONDS: f64 = 0.06;
+/// The echo's feedback with the knob barely open, and how much more at full.
+const ECHO_FEEDBACK: (f64, f64) = (0.3, 0.35);
+/// How loud the echoes sit against the dry signal.
+const ECHO_LEVEL: f64 = 0.7;
+/// The feedback path's top and bottom, so repeats darken and never boom.
+const ECHO_TONE_HZ: (f64, f64) = (150.0, 4_500.0);
+
+/// The room's decay, in seconds.
+const ROOM_DECAY_SECONDS: f64 = 1.8;
+/// Where the room's tail darkens.
+const ROOM_DAMPING_HZ: f64 = 6_500.0;
+/// What is kept out of the room, so a bass line does not become fog.
+const ROOM_HIGH_PASS_HZ: f64 = 200.0;
+/// How loud the room sits against the dry signal.
+const ROOM_LEVEL: f64 = 0.9;
+
+/// ⚠ How much of the heat knob it takes for the drive to be fully in — so the
+/// knob's first tenth crossfades in from exact bypass rather than stepping.
+const HEAT_FADE_IN: f64 = 0.1;
+
+/// The low shelf's corner — the family's.
+const LOW_HZ: f64 = 120.0;
+/// The mid bell's centre and width — the family's.
+const MID_HZ: f64 = 1_000.0;
+/// The mid bell's Q.
+const MID_Q: f64 = 0.9;
+/// The high shelf's corner — the family's.
+const HIGH_HZ: f64 = 6_000.0;
+/// How often the EQ's coefficients follow a gliding gain, in samples.
+const EQ_RECOMPUTE_EVERY: u32 = 16;
+
+/// ⛔ **One knob, gliding** — target set by [`StockDevice::set_param`], value
+/// stepped once per sample.
+#[derive(Clone, Copy, Debug, Default)]
+struct Glide {
+    value: f64,
+    target: f64,
+}
+
+impl Glide {
+    #[inline]
+    fn step(&mut self, coefficient: f64) -> f64 {
+        let gap = self.target - self.value;
+        if gap.abs() < SNAP {
+            self.value = self.target;
+        } else {
+            self.value += gap * coefficient;
+        }
+        self.value
+    }
+
+    /// ⚠ Target zero AND arrived there — the one state a stage may leave in.
+    fn at_rest(self) -> bool {
+        self.target == 0.0 && self.value == 0.0
+    }
+}
+
+/// ⛔ A sample a stage may safely hold in its state. A NaN or an infinity that
+/// reached a filter or a delay line would stay there for good.
+#[inline]
+fn sane(sample: f64) -> f64 {
+    if sample.is_finite() {
+        sample
+    } else {
+        0.0
+    }
+}
+
+/// The echo's length, in samples, at `tempo_bpm`: a dotted eighth.
+fn echo_samples(tempo_bpm: f64, sample_rate: f64) -> f64 {
+    let bpm = if tempo_bpm.is_finite() && tempo_bpm > 0.0 {
+        tempo_bpm
+    } else {
+        120.0
+    };
+    (0.75 * 60.0 / bpm).clamp(MIN_ECHO_SECONDS, MAX_ECHO_SECONDS) * sample_rate
+}
+
+/// The per-sample coefficient of a one-pole that covers 63 % in `seconds`.
+fn coefficient(seconds: f64, sample_rate: f64) -> f64 {
+    1.0 - (-1.0 / (seconds * sample_rate)).exp()
+}
+
+/// ⛔⛔ **THE STRIP'S SEVEN EFFECTS, AS ONE STEREO INSERT.**
+///
+/// ⚠ A [`StockDevice`] so the render rack runs it — and, the reason that
+/// matters, so the rack CARRIES it across a plan rebuild exactly as it carries
+/// a reverb on the chain: a plan is rebuilt on every fader move, and a strip
+/// whose room tail reset fifty times a second would be a strip nobody could
+/// use. See `wavelyne_audio::rack`.
+pub struct StripFx {
+    sample_rate: f64,
+    /// Per-sample glide coefficient for every knob.
+    glide: f64,
+    /// Per-sample glide coefficient for the echo's time.
+    time_glide: f64,
+    knobs: [Glide; KNOBS],
+
+    /// ⛔ The family's Pitch Mod, imported — see the module note.
+    pitch: PitchFx,
+
+    echo_on: bool,
+    echo_lines: [DelayLine; 2],
+    echo_tone: [OnePole; 2],
+    echo_floor: [OnePole; 2],
+    /// The echo's current length, in samples, gliding to the tempo's.
+    echo_time: f64,
+
+    room_on: bool,
+    room_tank: Fdn,
+    room_floor: [OnePole; 2],
+
+    heat_on: bool,
+    heat: [Shaper; 2],
+
+    /// Whether each band is in the path.
+    eq_on: [bool; 3],
+    /// `[channel][band]`.
+    eq: [[Svf; 3]; 2],
+    /// The gain each band's coefficients were last computed for.
+    eq_built: [f64; 3],
+    /// Samples until the coefficients are next brought up to the glide.
+    eq_countdown: u32,
+}
+
+impl StripFx {
+    /// ⛔ **A strip at rest, at `sample_rate`.** Allocates — off the audio
+    /// thread, always.
+    ///
+    /// ⚠ `_max_block` is taken for the shape every device is built with; no
+    /// stage here holds a block's worth of anything.
+    #[must_use]
+    pub fn new(sample_rate: f64, _max_block: usize) -> Self {
+        Self::at(sanitise_rate(sample_rate))
+    }
+
+    /// ⛔ **The same, as the rack holds it** — the strip's one construction
+    /// site, beside the device it builds.
+    #[must_use]
+    pub fn boxed(sample_rate: f64, max_block: usize) -> Box<dyn StockDevice> {
+        Box::new(Self::new(sample_rate, max_block))
+    }
+
+    /// Everything sized for `sample_rate`, every knob at zero.
+    fn at(sample_rate: f64) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let echo_reserve = (MAX_ECHO_SECONDS * sample_rate).ceil() as usize + 8;
+        let mut tank = Fdn::new(sample_rate);
+        tank.set_size(1.0);
+        tank.set_decay(ROOM_DECAY_SECONDS, sample_rate);
+        tank.set_damping(ROOM_DAMPING_HZ, sample_rate);
+        #[allow(clippy::cast_possible_truncation)]
+        let pitch = PitchFx::new(sample_rate as f32);
+        Self {
+            sample_rate,
+            glide: coefficient(GLIDE_SECONDS, sample_rate),
+            time_glide: coefficient(ECHO_TIME_GLIDE_SECONDS, sample_rate),
+            knobs: [Glide::default(); KNOBS],
+            pitch,
+            echo_on: false,
+            echo_lines: [DelayLine::new(echo_reserve), DelayLine::new(echo_reserve)],
+            echo_tone: [OnePole::new(ECHO_TONE_HZ.1, sample_rate); 2],
+            echo_floor: [OnePole::new(ECHO_TONE_HZ.0, sample_rate); 2],
+            echo_time: echo_samples(120.0, sample_rate),
+            room_on: false,
+            room_tank: tank,
+            room_floor: [OnePole::new(ROOM_HIGH_PASS_HZ, sample_rate); 2],
+            heat_on: false,
+            heat: [Shaper::new(Curve::Tanh); 2],
+            eq_on: [false; 3],
+            eq: [[Svf::default(); 3]; 2],
+            eq_built: [f64::NAN; 3],
+            eq_countdown: 0,
+        }
+    }
+
+    /// ⛔ **Nothing is running and nothing will** — every knob at rest and every
+    /// stage out of the path. The block is left exactly as it arrived.
+    fn idle(&self) -> bool {
+        self.knobs.iter().all(|knob| knob.at_rest())
+            && self.pitch.is_idle()
+            && !self.echo_on
+            && !self.room_on
+            && !self.heat_on
+            && self.eq_on.iter().all(|on| !on)
+    }
+
+    /// The band a knob position describes.
+    fn band(index: usize, gain_db: f64) -> Band {
+        match index {
+            0 => Band::low_shelf(LOW_HZ, core::f64::consts::FRAC_1_SQRT_2, gain_db),
+            1 => Band::bell(MID_HZ, MID_Q, gain_db),
+            _ => Band::high_shelf(HIGH_HZ, core::f64::consts::FRAC_1_SQRT_2, gain_db),
+        }
+    }
+
+    /// ⚠ Brings every band in the path up to its glide — once per
+    /// [`EQ_RECOMPUTE_EVERY`] samples, because a coefficient is a `tan` and a
+    /// `powf`.
+    fn retune_eq(&mut self) {
+        for band in 0..3 {
+            if !self.eq_on[band] {
+                continue;
+            }
+            let gain = self.knobs[LOW + band].value;
+            if gain.to_bits() == self.eq_built[band].to_bits() {
+                continue;
+            }
+            let coefficients = Self::band(band, gain).coefficients(self.sample_rate);
+            for channel in &mut self.eq {
+                channel[band].set_coefficients(coefficients);
+            }
+            self.eq_built[band] = gain;
+        }
+    }
+
+    /// One frame through every stage that is in the path.
+    #[allow(clippy::too_many_lines)]
+    fn frame(&mut self, input: [f64; 2], echo_target: f64, peaks: &mut [f64; 2]) -> [f64; 2] {
+        let glide = self.glide;
+        let mut values = [0.0; KNOBS];
+        for (value, knob) in values.iter_mut().zip(self.knobs.iter_mut()) {
+            *value = knob.step(glide);
+        }
+        let mut x = [sane(input[0]), sane(input[1])];
+
+        // ── Pitch Mod ────────────────────────────────────────────────────
+        // ⚠ Skipped outright at rest: `PitchFx` would hand the pair back
+        // untouched, but only after a round trip through `f32`.
+        let pitch_target = self.knobs[PITCH_MOD].target;
+        if pitch_target != 0.0 || !self.pitch.is_idle() {
+            #[allow(clippy::cast_possible_truncation)]
+            let (left, right) = self
+                .pitch
+                .process(x[0] as f32, x[1] as f32, pitch_target as f32);
+            x = [f64::from(left), f64::from(right)];
+        }
+
+        // ── Echo — a ping-pong send ──────────────────────────────────────
+        if self.echo_on {
+            let send = values[ECHO];
+            self.echo_time += (echo_target - self.echo_time) * self.time_glide;
+            let feedback = send.mul_add(ECHO_FEEDBACK.1, ECHO_FEEDBACK.0);
+            let heard = [
+                self.echo_lines[0].read(self.echo_time),
+                self.echo_lines[1].read(self.echo_time),
+            ];
+            let mut returned = [0.0; 2];
+            for side in 0..2 {
+                let dark = self.echo_tone[side].process(heard[side]);
+                returned[side] = dark - self.echo_floor[side].process(dark);
+            }
+            // ⚠ In on the left, back across to the right and home again:
+            // the repeats walk across the image rather than sitting on it.
+            let fed = 0.5 * (x[0] + x[1]) * send;
+            self.echo_lines[0].write(flush_denormal(feedback.mul_add(returned[1], fed)));
+            self.echo_lines[1].write(flush_denormal(feedback * returned[0]));
+            for side in 0..2 {
+                peaks[0] = peaks[0].max(heard[side].abs());
+                x[side] = heard[side].mul_add(ECHO_LEVEL, x[side]);
+            }
+        }
+
+        // ── Room — a send into the tank ──────────────────────────────────
+        if self.room_on {
+            let send = values[ROOM];
+            let mut fed = [0.0; 2];
+            for side in 0..2 {
+                let bright = x[side] - self.room_floor[side].process(x[side]);
+                fed[side] = bright * send;
+            }
+            let tail = self.room_tank.process(fed, 0.0, 0.0);
+            for side in 0..2 {
+                peaks[1] = peaks[1].max(tail[side].abs());
+                x[side] = tail[side].mul_add(ROOM_LEVEL, x[side]);
+            }
+        }
+
+        // ── Heat ─────────────────────────────────────────────────────────
+        if self.heat_on {
+            let heat = values[HEAT];
+            let drive = heat.mul_add(9.0, 1.0);
+            let blend = (heat / HEAT_FADE_IN).min(1.0);
+            for (shaper, sample) in self.heat.iter_mut().zip(x.iter_mut()) {
+                let hot = shaper.process(drive * *sample) / (1.0 + heat);
+                *sample = blend.mul_add(hot - *sample, *sample);
+            }
+        }
+
+        // ── Low, Mid, High ───────────────────────────────────────────────
+        if self.eq_on.iter().any(|on| *on) {
+            if self.eq_countdown == 0 {
+                self.retune_eq();
+                self.eq_countdown = EQ_RECOMPUTE_EVERY;
+            }
+            self.eq_countdown -= 1;
+            for (side, channel) in self.eq.iter_mut().enumerate() {
+                for (band, filter) in channel.iter_mut().enumerate() {
+                    if self.eq_on[band] {
+                        x[side] = filter.process(x[side]);
+                    }
+                }
+            }
+        }
+        x
+    }
+
+    /// ⛔ **Brings stages into the path whose knob has moved off zero**, each
+    /// starting clean. Once per block, before it.
+    fn engage(&mut self, echo_target: f64, first: [f64; 2]) {
+        if !self.echo_on && !self.knobs[ECHO].at_rest() {
+            for line in &mut self.echo_lines {
+                line.reset();
+            }
+            for filter in self.echo_tone.iter_mut().chain(self.echo_floor.iter_mut()) {
+                filter.reset();
+            }
+            self.echo_time = echo_target;
+            self.echo_on = true;
+        }
+        if !self.room_on && !self.knobs[ROOM].at_rest() {
+            self.room_tank.reset();
+            for filter in &mut self.room_floor {
+                filter.reset();
+            }
+            self.room_on = true;
+        }
+        if !self.heat_on && !self.knobs[HEAT].at_rest() {
+            // ⚠ Primed where the signal already is, so the anti-aliasing's
+            // first difference quotient is not a jump from silence.
+            let drive = self.knobs[HEAT].value.mul_add(9.0, 1.0);
+            for (shaper, sample) in self.heat.iter_mut().zip(first) {
+                shaper.prime(drive * sane(sample));
+            }
+            self.heat_on = true;
+        }
+        for band in 0..3 {
+            if !self.eq_on[band] && !self.knobs[LOW + band].at_rest() {
+                for channel in &mut self.eq {
+                    channel[band].reset();
+                }
+                self.eq_built[band] = f64::NAN;
+                self.eq_on[band] = true;
+                self.eq_countdown = 0;
+            }
+        }
+    }
+
+    /// ⛔ **Takes out of the path every stage whose knob is at rest and whose
+    /// tail is over.** Once per block, after it.
+    fn disengage(&mut self, peaks: [f64; 2]) {
+        if self.echo_on && self.knobs[ECHO].at_rest() && peaks[0] < TAIL_FLOOR {
+            self.echo_on = false;
+        }
+        if self.room_on && self.knobs[ROOM].at_rest() && peaks[1] < TAIL_FLOOR {
+            self.room_on = false;
+        }
+        if self.heat_on && self.knobs[HEAT].at_rest() {
+            self.heat_on = false;
+        }
+        for band in 0..3 {
+            if self.eq_on[band] && self.knobs[LOW + band].at_rest() {
+                self.eq_on[band] = false;
+            }
+        }
+    }
+}
+
+/// ⚠ A rate the arithmetic can stand — the clamp `Mixer::set_sample_rate`
+/// applies, repeated here because this device can be built without a mixer.
+fn sanitise_rate(sample_rate: f64) -> f64 {
+    if sample_rate.is_finite() {
+        sample_rate.clamp(8_000.0, 768_000.0)
+    } else {
+        48_000.0
+    }
+}
+
+impl StockDevice for StripFx {
+    fn spec(&self) -> &'static DeviceSpec {
+        &SPEC
+    }
+
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+        // ⚠ Rebuilt whole at the new rate, keeping where the knobs are: a
+        // tank, a line and a filter designed at the wrong rate are at the wrong
+        // size, length and frequency.
+        let knobs = self.knobs;
+        *self = Self::at(sanitise_rate(sample_rate));
+        self.knobs = knobs;
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        // ⛔ A clamp and a store — this runs on the audio thread at a swap.
+        if let (Some(knob), Some(spec)) = (self.knobs.get_mut(index), PARAMS.get(index)) {
+            knob.target = spec.clamp(value);
+        }
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.knobs.get(index).map_or(0.0, |knob| knob.target)
+    }
+
+    fn settle(&mut self) {
+        for knob in &mut self.knobs {
+            knob.value = knob.target;
+        }
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⚠ Nothing here looks ahead: every stage answers the sample it is
+        // given in the same sample.
+        0
+    }
+
+    fn reset(&mut self) {
+        // ⚠ In place, allocating nothing — a reset may come from anywhere. Each
+        // stage is taken out of the path, and `engage` empties it again as it
+        // comes back. ⚠ `PitchFx` cannot be emptied from outside; it empties
+        // itself every time it wakes from rest, which is the same promise.
+        self.echo_on = false;
+        self.room_on = false;
+        self.heat_on = false;
+        self.eq_on = [false; 3];
+        for line in &mut self.echo_lines {
+            line.reset();
+        }
+        self.room_tank.reset();
+        for shaper in &mut self.heat {
+            shaper.reset();
+        }
+        for channel in &mut self.eq {
+            for filter in channel {
+                filter.reset();
+            }
+        }
+    }
+
+    fn process(&mut self, block: &mut Block<'_>) {
+        // ⛔⛔ **At rest, the block is not touched** — the bypass is the same
+        // bits, not a stage run at unity.
+        if self.idle() {
+            return;
+        }
+        let echo_target = echo_samples(block.context.tempo_bpm, self.sample_rate);
+        let [left, right] = &mut block.lanes;
+        let first = [
+            left.first().copied().unwrap_or(0.0),
+            right.first().copied().unwrap_or(0.0),
+        ];
+        self.engage(echo_target, first);
+        let mut peaks = [0.0_f64; 2];
+        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+            let [out_l, out_r] = self.frame([*l, *r], echo_target, &mut peaks);
+            *l = out_l;
+            *r = out_r;
+        }
+        self.disengage(peaks);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::device::Context;
+
+    const RATE: f64 = 48_000.0;
+    const BLOCK: usize = 256;
+
+    /// A strip with these knobs, arrived — as the rack builds a fresh one.
+    fn strip(knobs: StripKnobs) -> StripFx {
+        let mut strip = StripFx::new(RATE, BLOCK);
+        for (index, value) in knobs.params().iter().enumerate() {
+            strip.set_param(index, *value);
+        }
+        strip.settle();
+        strip
+    }
+
+    /// Runs a stereo signal through, a block at a time, as the rack does.
+    fn run(strip: &mut StripFx, left: &[f64], right: &[f64]) -> (Vec<f64>, Vec<f64>) {
+        let mut out_l = Vec::with_capacity(left.len());
+        let mut out_r = Vec::with_capacity(right.len());
+        for (l, r) in left.chunks(BLOCK).zip(right.chunks(BLOCK)) {
+            let mut samples: Vec<f64> = l.iter().chain(r.iter()).copied().collect();
+            let mut block = Block::split(&mut samples, Context::default());
+            strip.process(&mut block);
+            let frames = l.len();
+            out_l.extend_from_slice(&samples[..frames]);
+            out_r.extend_from_slice(&samples[frames..]);
+        }
+        (out_l, out_r)
+    }
+
+    fn sine(hz: f64, seconds: f64, level: f64) -> Vec<f64> {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (RATE * seconds) as usize;
+        (0..frames)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss)]
+                let t = i as f64 / RATE;
+                level * (core::f64::consts::TAU * hz * t).sin()
+            })
+            .collect()
+    }
+
+    /// A busy signal with no simple structure: a few sines and a ramp.
+    fn music(seconds: f64) -> Vec<f64> {
+        let a = sine(110.0, seconds, 0.3);
+        let b = sine(1_370.0, seconds, 0.2);
+        let c = sine(7_900.0, seconds, 0.1);
+        a.iter()
+            .zip(&b)
+            .zip(&c)
+            .enumerate()
+            .map(|(i, ((a, b), c))| {
+                #[allow(clippy::cast_precision_loss)]
+                let ramp = (i % 977) as f64 / 977.0 - 0.5;
+                a + b + c + 0.05 * ramp
+            })
+            .collect()
+    }
+
+    /// RMS in a band around `hz`, measured with this crate's own band-pass.
+    fn energy_at(signal: &[f64], hz: f64) -> f64 {
+        let mut band = Svf::new(Band::band_pass(hz, 8.0), RATE);
+        #[allow(clippy::cast_precision_loss)]
+        let count = signal.len() as f64;
+        (signal.iter().map(|x| band.process(*x).powi(2)).sum::<f64>() / count).sqrt()
+    }
+
+    fn rms(signal: &[f64]) -> f64 {
+        #[allow(clippy::cast_precision_loss)]
+        let count = signal.len().max(1) as f64;
+        (signal.iter().map(|x| x * x).sum::<f64>() / count).sqrt()
+    }
+
+    fn with(index: usize, value: f64) -> StripKnobs {
+        let mut params = [0.0; KNOBS];
+        params[index] = value;
+        StripKnobs::from_params(params)
+    }
+
+    #[test]
+    fn every_default_is_zero_and_zero_is_bypass() {
+        assert_eq!(PARAMS.len(), KNOBS);
+        for spec in PARAMS {
+            assert!(
+                spec.default == 0.0,
+                "{} defaults to {}",
+                spec.id,
+                spec.default
+            );
+        }
+        assert!(StripKnobs::default().is_bypass());
+        assert!(!with(ROOM, 0.001).is_bypass());
+        assert!(StripKnobs::from_params([-0.0; KNOBS]).is_bypass());
+    }
+
+    /// ⛔⛔ **THE SAME BITS.** Not close — identical, every sample.
+    #[test]
+    fn at_rest_the_strip_hands_back_exactly_what_it_was_given() {
+        let input = music(1.0);
+        let other: Vec<f64> = input.iter().map(|x| -0.7 * x).collect();
+        let mut fx = strip(StripKnobs::default());
+        let (l, r) = run(&mut fx, &input, &other);
+        for (got, want) in l.iter().zip(&input).chain(r.iter().zip(&other)) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+    }
+
+    /// ⛔ **And after every knob has been turned up and back down**, once the
+    /// tails have rung out, it is the input again — bit for bit.
+    #[test]
+    fn turned_back_to_zero_it_returns_to_exact_bypass() {
+        let input = music(1.0);
+        let mut fx = strip(StripKnobs {
+            eq_low_db: 6.0,
+            eq_mid_db: -6.0,
+            eq_high_db: 3.0,
+            room: 0.8,
+            echo: 0.8,
+            heat: 0.5,
+            pitch_mod: 0.6,
+        });
+        let _ = run(&mut fx, &input, &input);
+        for index in 0..KNOBS {
+            fx.set_param(index, 0.0);
+        }
+        // ⚠ Long enough for the room (1.8 s to −60 dB) to fall below the floor.
+        let silence = vec![0.0; (RATE * 8.0) as usize];
+        let _ = run(&mut fx, &silence, &silence);
+        assert!(fx.idle(), "a stage never left the path");
+        let (l, r) = run(&mut fx, &input, &input);
+        for (got, want) in l.iter().zip(&input).chain(r.iter().zip(&input)) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+    }
+
+    #[test]
+    fn low_lifts_and_cuts_the_bottom() {
+        let input = sine(40.0, 1.0, 0.25);
+        let half = input.len() / 2;
+        let before = rms(&input[half..]);
+        let (up, _) = run(&mut strip(with(LOW, 12.0)), &input, &input);
+        let (down, _) = run(&mut strip(with(LOW, -12.0)), &input, &input);
+        assert!(rms(&up[half..]) > before * 2.5, "+12 dB did not lift 40 Hz");
+        assert!(
+            rms(&down[half..]) < before * 0.4,
+            "-12 dB did not cut 40 Hz"
+        );
+        // ⚠ And it is a LOW shelf: 8 kHz barely moves.
+        let top = sine(8_000.0, 0.5, 0.25);
+        let (high, _) = run(&mut strip(with(LOW, 12.0)), &top, &top);
+        let ratio = rms(&high[top.len() / 2..]) / rms(&top[top.len() / 2..]);
+        assert!(
+            (ratio - 1.0).abs() < 0.1,
+            "the low shelf moved 8 kHz by {ratio}"
+        );
+    }
+
+    #[test]
+    fn mid_lifts_and_cuts_the_middle() {
+        let input = sine(1_000.0, 1.0, 0.25);
+        let half = input.len() / 2;
+        let before = rms(&input[half..]);
+        let (up, _) = run(&mut strip(with(MID, 12.0)), &input, &input);
+        let (down, _) = run(&mut strip(with(MID, -12.0)), &input, &input);
+        assert!(rms(&up[half..]) > before * 3.0);
+        assert!(rms(&down[half..]) < before * 0.35);
+    }
+
+    #[test]
+    fn high_lifts_and_cuts_the_top() {
+        let input = sine(16_000.0, 1.0, 0.25);
+        let half = input.len() / 2;
+        let before = rms(&input[half..]);
+        let (up, _) = run(&mut strip(with(HIGH, 12.0)), &input, &input);
+        let (down, _) = run(&mut strip(with(HIGH, -12.0)), &input, &input);
+        assert!(rms(&up[half..]) > before * 2.5);
+        assert!(rms(&down[half..]) < before * 0.4);
+        // ⚠ And it is a HIGH shelf: 80 Hz barely moves.
+        let bass = sine(80.0, 1.0, 0.25);
+        let (low, _) = run(&mut strip(with(HIGH, 12.0)), &bass, &bass);
+        let ratio = rms(&low[bass.len() / 2..]) / rms(&bass[bass.len() / 2..]);
+        assert!(
+            (ratio - 1.0).abs() < 0.1,
+            "the high shelf moved 80 Hz by {ratio}"
+        );
+    }
+
+    /// A burst, then silence: what is heard in the silence is the effect.
+    fn burst_then_silence(seconds: f64) -> Vec<f64> {
+        let mut signal = sine(440.0, 0.25, 0.5);
+        signal.resize((RATE * seconds) as usize, 0.0);
+        signal
+    }
+
+    #[test]
+    fn room_leaves_a_tail_and_more_room_leaves_more() {
+        let input = burst_then_silence(1.5);
+        let after = (RATE * 0.35) as usize;
+        let dry_tail = rms(&input[after..]);
+        assert!(dry_tail == 0.0);
+        let (some, _) = run(&mut strip(with(ROOM, 0.3)), &input, &input);
+        let (lots, _) = run(&mut strip(with(ROOM, 1.0)), &input, &input);
+        let some_tail = rms(&some[after..]);
+        let lots_tail = rms(&lots[after..]);
+        assert!(some_tail > 1e-3, "no tail at 0.3: {some_tail}");
+        assert!(
+            lots_tail > some_tail * 2.0,
+            "{lots_tail} against {some_tail}"
+        );
+    }
+
+    #[test]
+    fn echo_repeats_a_dotted_eighth_later_and_walks_across() {
+        // An impulse on both sides at frame 0, at 120 BPM: the first repeat is
+        // 375 ms later, on the LEFT; the second another 375 ms on, on the RIGHT.
+        let mut input = vec![0.0; (RATE * 1.0) as usize];
+        input[0] = 1.0;
+        let (l, r) = run(&mut strip(with(ECHO, 1.0)), &input, &input);
+        let at = (RATE * 0.375) as usize;
+        let peak = |signal: &[f64], from: usize| -> f64 {
+            signal[from - 4..from + 4]
+                .iter()
+                .fold(0.0_f64, |most, x| most.max(x.abs()))
+        };
+        assert!(
+            peak(&l, at) > 0.1,
+            "no first repeat on the left: {}",
+            peak(&l, at)
+        );
+        assert!(
+            peak(&r, at) < 1e-6,
+            "the first repeat was not on the left alone"
+        );
+        assert!(peak(&r, 2 * at) > 0.02, "no second repeat on the right");
+        // ⚠ And nothing in between: an echo, not a smear.
+        assert!(peak(&l, at / 2) < 1e-9);
+    }
+
+    #[test]
+    fn heat_adds_harmonics_and_more_heat_adds_more() {
+        // ⚠ As a RATIO of the third harmonic to the fundamental, so the
+        // measurement is about the shape and not about the level the drive's
+        // gain happens to leave.
+        let input = sine(220.0, 1.0, 0.5);
+        let half = input.len() / 2;
+        let third =
+            |signal: &[f64]| energy_at(&signal[half..], 660.0) / energy_at(&signal[half..], 220.0);
+        let clean = third(&input);
+        let (warm, _) = run(&mut strip(with(HEAT, 0.3)), &input, &input);
+        let (hot, _) = run(&mut strip(with(HEAT, 1.0)), &input, &input);
+        assert!(third(&warm) > clean * 2.0, "no third harmonic at 0.3");
+        assert!(third(&hot) > third(&warm), "more heat, not more harmonics");
+    }
+
+    #[test]
+    fn pitch_mod_lifts_an_octave_and_opens_the_field() {
+        let input = sine(220.0, 2.0, 0.4);
+        let half = input.len() / 2;
+        let octave_before = energy_at(&input[half..], 440.0);
+        let (l, r) = run(&mut strip(with(PITCH_MOD, 1.0)), &input, &input);
+        let octave_after = energy_at(&l[half..], 440.0);
+        assert!(
+            octave_after > octave_before * 3.0,
+            "no lift: {octave_after} against {octave_before}"
+        );
+        let different = l[half..]
+            .iter()
+            .zip(&r[half..])
+            .any(|(a, b)| (a - b).abs() > 1e-4);
+        assert!(different, "a mono source stayed mono at full");
+    }
+
+    /// ⛔ **No knob jumps**: turning EQ Low from 0 to +18 between two blocks of
+    /// a steady tone glides — consecutive samples never leap.
+    #[test]
+    fn a_knob_turned_mid_stream_glides_rather_than_clicks() {
+        let input = sine(80.0, 0.5, 0.25);
+        let mut fx = strip(StripKnobs::default());
+        let (before, _) = run(&mut fx, &input[..BLOCK * 8], &input[..BLOCK * 8]);
+        fx.set_param(LOW, 18.0);
+        let (after, _) = run(&mut fx, &input[BLOCK * 8..], &input[BLOCK * 8..]);
+        let joined: Vec<f64> = before.iter().chain(&after).copied().collect();
+        let worst = joined
+            .windows(2)
+            .map(|pair| (pair[1] - pair[0]).abs())
+            .fold(0.0_f64, f64::max);
+        // ⚠ An 80 Hz sine of 0.25 lifted by the shelf moves at most ~0.02 a
+        // sample; switching the gain in one step would leap by about a whole
+        // unit.
+        assert!(worst < 0.1, "a sample leapt by {worst}");
+    }
+
+    /// ⛔ **Nothing it is fed makes it blow up**, at every knob's extreme.
+    #[test]
+    fn nothing_at_any_extreme_makes_it_blow_up() {
+        for knobs in [
+            StripKnobs {
+                eq_low_db: EQ_RANGE_DB,
+                eq_mid_db: EQ_RANGE_DB,
+                eq_high_db: EQ_RANGE_DB,
+                room: 1.0,
+                echo: 1.0,
+                heat: 1.0,
+                pitch_mod: 1.0,
+            },
+            StripKnobs {
+                eq_low_db: -EQ_RANGE_DB,
+                eq_mid_db: -EQ_RANGE_DB,
+                eq_high_db: -EQ_RANGE_DB,
+                room: 1.0,
+                echo: 1.0,
+                heat: 1.0,
+                pitch_mod: 1.0,
+            },
+        ] {
+            let mut fx = strip(knobs);
+            let hostile: Vec<f64> = (0..48_000)
+                .map(|i| match i % 6 {
+                    0 => f64::NAN,
+                    1 => f64::INFINITY,
+                    2 => 1.0e9,
+                    3 => -1.0e9,
+                    4 => 1.0e-310,
+                    _ => 0.9,
+                })
+                .collect();
+            let (l, r) = run(&mut fx, &hostile, &hostile);
+            for sample in l.iter().chain(&r) {
+                assert!(sample.is_finite(), "a non-finite sample came out");
+                assert!(sample.abs() < 1.0e4, "{sample} came out");
+            }
+            // ⚠ And what it rings out into is a clean silence — no
+            // subnormals parked in a tail.
+            let silence = vec![0.0; (RATE * 3.0) as usize];
+            let (l, r) = run(&mut fx, &silence, &silence);
+            for sample in l.iter().chain(&r) {
+                assert!(sample.is_finite());
+                assert!(
+                    *sample == 0.0 || sample.abs() >= f64::MIN_POSITIVE,
+                    "a subnormal came out: {sample:e}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_control_out_of_range_or_not_a_number_is_clamped_at_the_door() {
+        let mut fx = StripFx::new(RATE, BLOCK);
+        fx.set_param(LOW, 99.0);
+        assert!(fx.param(LOW) == EQ_RANGE_DB);
+        fx.set_param(ROOM, -3.0);
+        assert!(fx.param(ROOM) == 0.0);
+        fx.set_param(HEAT, f64::NAN);
+        assert!(fx.param(HEAT) == 0.0);
+        // ⚠ An index it does not have is ignored, as every device does.
+        fx.set_param(KNOBS + 3, 1.0);
+        assert!(fx.param(KNOBS + 3) == 0.0);
+    }
+
+    #[test]
+    fn the_spec_is_the_strip_and_not_a_device_on_the_roster() {
+        let fx = StripFx::new(RATE, BLOCK);
+        assert_eq!(fx.spec().type_id, TYPE_ID);
+        assert_eq!(fx.latency_samples(), 0);
+        assert!(
+            crate::registry::ALL
+                .iter()
+                .all(|spec| spec.type_id != TYPE_ID),
+            "the strip's own section became a device a producer can browse"
+        );
+    }
+}

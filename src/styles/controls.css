@@ -21,9 +21,11 @@
 }
 
 .wavelyne-knob {
-  /* ⛔ The cap's gradient stops live in `tokens.css`, where every token in
-   * this product is declared and where `tokens.defined.test.ts` can see them.
-   * See `--knob-cap-top` there for why the knob looks the way it does. */
+  /* ⛔ The cap, its shadow and its pointer are the Freally playbook's Blender
+   * renders (`--hw-art-knob_*` in `tokens.css`), the same knob in every
+   * Freally app. One light, from above, baked into the render: the atlas
+   * carries the knurl's turn and the light never turns with it. */
+  position: relative;
   display: block;
   /* ⛔ 28 px is the floor `product-vision.md` names: below it a knob cannot be
    * gripped, and the indicator's angle stops being readable. */
@@ -32,39 +34,37 @@
   border-radius: 50%;
   cursor: ns-resize;
   touch-action: none;
+  user-select: none;
 }
 
 .wavelyne-knob svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
-/* ⛔ **Lifts the cap off the panel.** Offset DOWNWARDS only — one light, from
- * above, the same direction every other lit thing in the product uses. ⚠ A
- * shaped ellipse rather than a `drop-shadow` filter: a filter blurs the shape
- * it is given, and the shape it was given was a flat disc. */
+/* The rendered cap fills the inner 30 of the drawing's 48 units, centred —
+ * inside the ticks; its shadow reaches past it, cast down from the key light. */
+.wavelyne-knob-shadow,
+.wavelyne-knob-cap,
+.wavelyne-knob-pointer {
+  position: absolute;
+  inset: 18.75%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
 .wavelyne-knob-shadow {
-  fill: rgb(0 0 0 / 34%);
+  inset: 12%;
+  background-size: 100% 100%;
 }
 
-/* ⚠ A hairline of the panel's own colour, so the rim reads as a machined edge
- * rather than as an outline drawn round a circle. The FILL is the bevel
- * gradient; this is only its edge. */
-.wavelyne-knob-rim {
-  stroke: color-mix(in srgb, var(--color-border) 70%, transparent);
-  stroke-width: 0.6;
-}
-
-.wavelyne-knob-cap {
-  stroke: rgb(0 0 0 / 22%);
-  stroke-width: 0.5;
-}
-
-/* The specular sliver. Subtle on purpose: enough to say there is a light, not
- * enough to make the cap look like glass. */
-.wavelyne-knob-gloss {
-  fill: rgb(255 255 255 / 12%);
+.wavelyne-knob-pointer {
+  background-size: 100% 100%;
+  transform-origin: 50% 50%;
 }
 
 /* ⚠ The ends of travel, so a producer can find them without reading a number. */
@@ -87,23 +87,21 @@
   stroke-linecap: round;
 }
 
+/* ⛔ The fill is a line, so it is green ink — the kit's rule: lime is never ink. */
 .wavelyne-knob-fill {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-primary-ink);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
-/* ⛔ The pointer, and it is the knob's cap: the one part that must not blend
- * into the body behind it. Same report as the fader's, 2026-08-26. */
-.wavelyne-knob-pointer {
-  stroke: var(--fader-cap);
-  stroke-width: 3.5;
-  stroke-linecap: round;
+.wavelyne-knob:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 
 .wavelyne-knob[data-dragging='true'] .wavelyne-knob-fill {
-  stroke: var(--color-primary-hot);
+  stroke: var(--color-focus);
 }
 
 .wavelyne-knob-readout,
@@ -122,6 +120,18 @@
   color: var(--color-text);
 }
 
+/* ▶ Flipcopy's caption: the knob's name at rest, in the UI type, quiet — the
+ * value takes its place, in the mono, while the knob turns. */
+.wavelyne-knob-readout[data-caption='true'] {
+  max-inline-size: 64px;
+  overflow: hidden;
+  font-family: inherit;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── The fader ─────────────────────────────────────────────────────────────*/
 .wavelyne-fader-wrap {
   position: relative;
@@ -132,194 +142,113 @@
 }
 
 .wavelyne-fader {
+  /* ⛔ The track, the cap and the cap's shadow are the Freally playbook's
+   * Blender renders (`--hw-art-fader_*` in `tokens.css`), the same fader in
+   * every Freally app; the width follows from the track's own aspect
+   * (`Fader.tsx`). § F-35: below 120 px of travel a fader cannot be set. */
   position: relative;
-  /* ⛔ § F-35: below 120 px of travel a fader cannot be set.
-   * ⚠ Wider than the groove, because the cap overhangs it on both sides — that
-   * overhang is most of what makes the control read as a cap in a slot rather
-   * than as a block on a line. */
-  width: calc(var(--space-5) * var(--ui-scale));
+  /* ⛔ Flipcopy's long-throw fader (owner, 2026-10-06: *"thin tall fader
+   * caps"*): the track's own aspect at the mixer's height — thin and tall. */
+  height: var(--mixer-fader-h);
   min-width: var(--hit-target-min);
-  height: calc(120px * var(--ui-scale));
   cursor: ns-resize;
   touch-action: none;
+  user-select: none;
+  /* ⚠ A picture of a physical object: its printed scale stays on the left of
+   * the slot in a right-to-left language. */
+  direction: ltr;
 }
 
-/* ── The groove ────────────────────────────────────────────────────────────
- * ⛔ **A recess, and it reads by its edges.** Owner's report, 2026-08-26: the
- * control blended into the strip. On a near-black palette there is no colour
- * 3:1 darker than the ground — the maths has no solution — so a slot cannot be
- * made legible by its fill. It is made legible the way a real one is: a dark
- * well, a shadow cast into it from above, and a bright lower lip catching the
- * light. See `tokens.css`. */
-.wavelyne-fader-track {
+.wavelyne-fader-track,
+.wavelyne-fader-cap,
+.wavelyne-fader-cap-shadow {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 50%;
-  width: 7px;
-  translate: -50% 0;
-  border-radius: var(--radius-control);
-  background: var(--fader-groove);
-  box-shadow:
-    inset 0 2px 3px rgb(0 0 0 / 60%),
-    inset 0 -1px 0 var(--color-border),
-    0 1px 0 var(--color-border);
-}
-
-/* How far up the fader is set. ⚠ Inside the groove, and narrower than it, so
- * the well's own edges stay visible the whole way up. */
-.wavelyne-fader-fill {
-  position: absolute;
-  inset-block-end: 1px;
-  inset-inline-start: 50%;
-  width: 3px;
-  translate: -50% 0;
-  border-radius: var(--radius-control);
-  background: var(--color-primary);
-}
-
-.wavelyne-fader[data-dragging='true'] .wavelyne-fader-fill {
-  background: var(--color-primary-hot);
-}
-
-/* ── The scale ─────────────────────────────────────────────────────────────
- * ⚠ Behind the cap and outside the groove, so the cap can travel the whole
- * slot without covering the marks a producer is aiming at. */
-.wavelyne-fader-scale {
-  position: absolute;
-  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   pointer-events: none;
 }
 
-.wavelyne-fader-tick {
-  position: absolute;
-  inset-inline-start: 50%;
-  height: 1px;
-  /* ⚠ The full width of the control. The cap covers the marks it is sitting
-   * on, which is what a real one does — the marks that matter are the ones the
-   * producer is aiming AT. */
-  width: 100%;
-  translate: -50% 0;
-  background: var(--color-border);
-}
-
-/* ⚠ Unity. The one mark a producer looks for without reading a number. */
-.wavelyne-fader-tick[data-strong='true'] {
-  height: 2px;
-  background: var(--color-text-3);
-}
-
-/* ── The cap ───────────────────────────────────────────────────────────────
- * ⛔ **The part that must be unmistakably not-the-background**, and the part
- * `tokens.contrast.test.ts` measures. `--fader-cap` is checked against all
- * three grounds in both themes — see the token and `Fader.tsx`. */
-.wavelyne-fader-cap {
-  position: absolute;
-  inset-inline-start: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--space-5) * var(--ui-scale));
-  min-width: var(--hit-target-min);
-  /* ⚠ 22 px, mirrored in `Fader.tsx` as `CAP_HEIGHT` — the component positions
-   * the cap by subtracting it, so the two must agree or the top of the travel
-   * hangs off the end of the groove. */
-  height: 22px;
-  translate: -50% 0;
-  border: 1px solid var(--color-bg);
-  border-radius: var(--radius-control);
-  /* A light from above: the top face catches it, the bottom is in shade. */
-  background: linear-gradient(
-    180deg,
-    var(--fader-cap),
-    color-mix(in srgb, var(--fader-cap) 72%, black)
-  );
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 22%) inset,
-    0 3px 6px rgb(0 0 0 / 55%);
-}
-
-/* The grip. ⚠ Drawn only on the cap, never against a ground — which is why it
- * is exempt from the contrast gate rather than measured by it. */
-.wavelyne-fader-grip {
-  width: 60%;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--fader-grip);
-  opacity: 0.65;
-}
-
-.wavelyne-fader[data-dragging='true'] .wavelyne-fader-cap {
-  border-color: var(--color-primary);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 30%) inset,
-    0 4px 10px rgb(0 0 0 / 65%);
+.wavelyne-fader-track {
+  inset: 0;
 }
 
 .wavelyne-fader:focus-visible {
   border-radius: var(--radius-control);
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* ── The meter ─────────────────────────────────────────────────────────────*/
+/* ── The meter ─────────────────────────────────────────────────────────────
+ * ⛔ Freally Flipcopy's LED meter (owner, 2026-10-06): a dark LED well in both
+ * themes (the Freally UI kit's `--color-meter-*`, every lit LED ≥ 3:1 on an
+ * unlit one), the clip light at the top. ⚠ A picture of a physical object:
+ * never mirrored in a right-to-left language. */
 .wavelyne-meter-wrap {
-  display: inline-flex;
-  flex-direction: column-reverse;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: 3px;
+  block-size: var(--mixer-fader-h);
+  direction: ltr;
 }
 
 .wavelyne-meter {
-  position: relative;
-  width: calc(var(--space-3) * var(--ui-scale));
-  height: calc(120px * var(--ui-scale));
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-bg);
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: 1px;
+  inline-size: 8px;
 }
 
-.wavelyne-meter-bar {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  background: var(--meter-low);
+.wavelyne-meter-led {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--color-meter-off);
 }
 
-.wavelyne-meter-bar[data-band='mid'] {
-  background: var(--meter-mid);
+.wavelyne-meter-led[data-lit='true'][data-band='low'] {
+  background: var(--color-meter-green);
 }
 
-.wavelyne-meter-bar[data-band='hot'] {
-  background: var(--meter-hot);
+.wavelyne-meter-led[data-lit='true'][data-band='mid'] {
+  background: var(--color-meter-yellow);
 }
 
-/* The peak marker — a line, so it is a shape and not only a colour. */
-.wavelyne-meter-peak {
-  position: absolute;
-  inset-inline: 0;
-  height: 2px;
-  background: var(--color-text);
+.wavelyne-meter-led[data-lit='true'][data-band='hot'] {
+  background: var(--color-meter-red);
 }
 
-/* ⛔ The latch. It is a **marker**, not a red tint: clipping has to be visible
- * to somebody who cannot see the difference between the top of the ladder and
- * the rest of it. */
+/* ⛔ The latch: lit at 0 dBFS, held until it is pressed. ⚠ Its hit area is the
+ * floor's; the light drawn inside it is Flipcopy's 10 × 6. */
 .wavelyne-meter-clip {
-  width: calc(var(--space-3) * var(--ui-scale));
-  min-width: var(--hit-target-min);
-  min-height: var(--space-3);
-  height: var(--space-3);
+  display: grid;
+  place-items: center;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  margin-block: calc((var(--hit-target-min) - 6px) / -2);
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
-  background: var(--color-surface-2);
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.wavelyne-meter-clip[data-clipped='true'] {
-  border-color: var(--meter-clip);
-  background: var(--meter-hot);
-  box-shadow: 0 0 0 1px var(--meter-clip) inset;
+.wavelyne-meter-clip::before {
+  content: '';
+  inline-size: 10px;
+  block-size: 6px;
+  border-radius: 2px;
+  background: var(--color-meter-off);
+}
+
+.wavelyne-meter-clip[data-clipped='true']::before {
+  background: var(--color-meter-red);
+  box-shadow: 0 0 6px var(--color-meter-red);
+}
+
+.wavelyne-meter-clip:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 /* ── The toggle ────────────────────────────────────────────────────────────*/
@@ -352,44 +281,116 @@
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
+/* ⛔⛔ **The on/off switch is Freally Flipcopy's** (owner, 2026-10-06): the
+ * pill track is the playbook's render, on or off, stretched by its middle (its
+ * rounded ends kept, a 9-slice); the knob slides from one end to the other
+ * over its own rendered shadow; the word is pressed into the free side.
+ * ⚠ A picture of a physical object: on is to the right in every language. */
 .wavelyne-toggle {
   position: relative;
+  display: inline-flex;
   flex: none;
-  width: calc(var(--space-8) - var(--space-4));
-  height: var(--hit-target-min);
+  min-height: var(--hit-target-min);
+  align-items: center;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--hit-target-min);
-  background: var(--color-surface-2);
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  direction: ltr;
 }
 
-.wavelyne-toggle[aria-checked='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+.wavelyne-toggle-body {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: var(--switch-h);
+  min-inline-size: calc(var(--switch-h) * 2.2);
+  /* room for the knob at the start, where it rests when off */
+  padding-inline: calc(var(--switch-h) * var(--switch-knob-share) / 2 + 2px) 3px;
+  border-style: solid;
+  border-width: 0 calc(var(--switch-h) * var(--switch-end));
+  border-image-source: var(--hw-art-switch_track_off);
+  border-image-slice: 0 var(--switch-slice) fill;
+  border-image-width: 0 calc(var(--switch-h) * var(--switch-end));
+  border-image-repeat: stretch;
 }
 
-/* ⛔ The knob's POSITION is the other half of the state. Colour alone would
- * leave this unreadable for anybody who cannot separate the two hues. */
+.wavelyne-toggle[aria-checked='true'] .wavelyne-toggle-body {
+  justify-content: flex-start;
+  padding-inline: 3px calc(var(--switch-h) * var(--switch-knob-share) / 2 + 2px);
+  border-image-source: var(--hw-art-switch_track_on);
+}
+
+.wavelyne-toggle:focus-visible {
+  outline: none;
+}
+
+.wavelyne-toggle:focus-visible .wavelyne-toggle-body {
+  border-radius: calc(var(--switch-h) / 2);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* the knob: its shadow's frame, the knob drawn in the middle of it; its centre
+ * on the pill's end — the padding box's start when off, its end when on */
 .wavelyne-toggle-knob {
   position: absolute;
-  inset-block-start: 2px;
-  inset-inline-start: 2px;
-  width: calc(var(--hit-target-min) - 6px);
-  height: calc(var(--hit-target-min) - 6px);
-  border-radius: 50%;
-  background: var(--color-text-2);
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: calc(var(--switch-h) * var(--switch-shadow-share));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    var(--hw-art-switch_knob) center /
+      calc(var(--switch-knob-share) / var(--switch-shadow-share) * 100%) no-repeat,
+    var(--hw-art-switch_knob_shadow) center / 100% 100% no-repeat;
+  pointer-events: none;
   transition: inset-inline-start var(--duration-fast) var(--ease-standard);
 }
 
 .wavelyne-toggle[aria-checked='true'] .wavelyne-toggle-knob {
-  inset-inline-start: calc(100% - var(--hit-target-min) + 4px);
-  background: var(--color-bg);
+  inset-inline-start: 100%;
+}
+
+/* ⚠ The words sit on a backing the colour of the track's centre: invisible on
+ * the render, and what the contrast gate measures the word against. */
+.wavelyne-toggle-words {
+  display: grid;
+  padding-inline: 2px;
+  border-radius: 2px;
+  background-color: var(--switch-unlit);
+}
+
+.wavelyne-toggle[aria-checked='true'] .wavelyne-toggle-words {
+  background-color: var(--switch-lit);
+}
+
+.wavelyne-toggle-word {
+  grid-area: 1 / 1;
+  justify-self: center;
+  color: var(--switch-word-off);
+  text-shadow: 0 -1px 0 var(--switch-word-off-shade);
+  font-size: calc(var(--switch-h) * 0.4);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wavelyne-toggle-word[data-shown='false'] {
+  visibility: hidden;
+}
+
+.wavelyne-toggle[aria-checked='true'] .wavelyne-toggle-word {
+  color: var(--switch-word-on);
+  text-shadow: 0 1px 0 var(--switch-word-on-light);
 }
 
 .wavelyne-toggle:disabled {
+  cursor: default;
   opacity: 0.4;
 }
 
@@ -438,7 +439,7 @@
   width: calc(var(--space-8) + var(--space-2));
   translate: -50% 0;
   padding: 2px var(--space-1);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
@@ -469,4 +470,228 @@
   display: block;
   font-size: var(--text-small, 0.8125rem);
   margin-block-start: var(--space-1, 0.25rem);
+}
+
+/* ── The command key ───────────────────────────────────────────────────────
+ * ⛔⛔ Freally Flipcopy's key, exactly (owner, 2026-10-06): the playbook's
+ * rendered key (`--hw-art-button_atlas`, eight frames in one column: rest,
+ * hover, and the press down and back) behind a real `<button>`'s label.
+ *
+ * ⛔ **One width for every key** — `--hard-key-w`, wide enough for every key's
+ * label in every language (`e2e/hardware-keys.spec.ts`). The key's frame is
+ * 400 × 180 render px around a 320 × 100 cap; three slices keep the rounded
+ * ends at the render's proportions: an end is 64 of the frame's 400 px at the
+ * key's height, and the middle stretches.
+ *
+ * ⛔ **Every key is the same size everywhere — it does not scale with the
+ * window.** The interface scale is published on the app's frame, and a dialog
+ * sits outside it: a key that scaled was 260 px in the agreement and 289 px in
+ * the mixer of the same window (found driving the built app, 2026-10-06). One
+ * fixed size is one width for every key, and the label measured to fit it in
+ * all eighteen languages fits it at every window size. */
+.wavelyne-hard-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--hard-key-w);
+  block-size: var(--hard-key-h);
+  padding-block: 0;
+  padding-inline: calc(var(--hard-key-h) * 64 / 180);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--hard-key-type);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* The one action a place is for — and a key that is on: its label in the accent. */
+.wavelyne-hard-button[data-primary='true'],
+.wavelyne-hard-button[aria-pressed='true'] {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-hard-button:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: calc(var(--hard-key-h) * -30 / 180);
+}
+
+.wavelyne-hard-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.wavelyne-hard-button-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  /* a picture of a physical key: its ends and its light fall the same way in
+   * every language — the picture alone, so the label still follows the page */
+  direction: ltr;
+}
+
+.wavelyne-hard-button-end,
+.wavelyne-hard-button-middle {
+  block-size: 100%;
+  background-repeat: no-repeat;
+}
+
+.wavelyne-hard-button-end {
+  flex: none;
+  inline-size: calc(var(--hard-key-h) * 64 / 180);
+  background-size: calc(var(--hard-key-h) * 400 / 180) calc(var(--hard-key-h) * 8);
+}
+
+/* the middle 272 render px, stretched to the key's width */
+.wavelyne-hard-button-middle {
+  flex: 1;
+  background-size: calc(100% * 400 / 272) calc(var(--hard-key-h) * 8);
+}
+
+.wavelyne-hard-button-label {
+  position: relative;
+  overflow: hidden;
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* the cap is below the frame's centre: the render is lit and seen from above */
+  translate: 0 calc(var(--hard-key-h) * -4 / 180);
+}
+
+.wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-label {
+  translate: 0 calc(var(--hard-key-h) * 2 / 180);
+}
+
+/* ⚠ reduced motion keeps the press — the cap down — without the bloom */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-face {
+    scale: 0.985;
+  }
+}
+
+/* ── The toggle key (M, S, R, I) ───────────────────────────────────────────
+ * The playbook's square key with an LED window, four frames in one row: off,
+ * on, and each pressed. ⛔ § F-35: never under `--hit-target-min`. */
+.wavelyne-hard-toggle {
+  position: relative;
+  flex: none;
+  inline-size: max(var(--hit-target-min), calc(var(--hard-toggle-size) * var(--ui-scale)));
+  block-size: max(var(--hit-target-min), calc(var(--hard-toggle-size) * var(--ui-scale)));
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 400% 100%;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wavelyne-hard-toggle[aria-pressed='true'] {
+  color: var(--color-text);
+}
+
+.wavelyne-hard-toggle:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-hard-toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.wavelyne-hard-toggle-label {
+  position: relative;
+}
+
+/* ⛔ Never colour alone: the LED is lit AND the letter changes tone, and solo,
+ * arm and monitor each keep their own — a session left soloed or armed must not
+ * look like every other lit control. */
+.wavelyne-hard-toggle[data-role='solo'][aria-pressed='true'] {
+  color: var(--color-warning);
+}
+
+.wavelyne-hard-toggle[data-role='arm'][aria-pressed='true'] {
+  color: var(--color-error);
+}
+
+.wavelyne-hard-toggle[data-role='monitor'][aria-pressed='true'] {
+  color: var(--color-signal);
+}
+
+/* ── The slider ────────────────────────────────────────────────────────────
+ * A native `<input type="range">` (`hardware/Range.tsx`) drawn as hardware: a
+ * groove lit in the accent up to the thumb, and the thumb the playbook's
+ * render (`--hw-art-slider_thumb`, the fader cap's satin on a grooved pill).
+ *
+ * ⚠ The thumb's box is the pill itself, its render's frame spilling past it
+ * (`--range-thumb-size`), so it travels to the groove's very ends and the lit
+ * run meets its centre. */
+:where(.wavelyne-hard-range) {
+  --range-lit: calc(var(--range-thumb-w) / 2 + (100% - var(--range-thumb-w)) * var(--range-ratio));
+  appearance: none;
+  margin: 0;
+  block-size: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+:where(.wavelyne-hard-range):disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.wavelyne-hard-range::-webkit-slider-runnable-track {
+  block-size: var(--range-groove-h);
+  border-radius: calc(var(--range-groove-h) / 2);
+  background: linear-gradient(
+    to right,
+    var(--color-primary) 0 var(--range-lit),
+    var(--hw-groove) var(--range-lit) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px var(--hw-inset-shade),
+    0 1px 0 var(--hw-groove-edge);
+}
+
+/* a range runs from the right in a right-to-left language: the lit run follows it */
+.wavelyne-hard-range:dir(rtl)::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to left,
+    var(--color-primary) 0 var(--range-lit),
+    var(--hw-groove) var(--range-lit) 100%
+  );
+}
+
+.wavelyne-hard-range::-webkit-slider-thumb {
+  appearance: none;
+  /* ⚠ physical sizes: Chromium sizes its thumb part by width and height alone */
+  width: var(--range-thumb-w);
+  height: var(--range-thumb-h);
+  margin-top: calc((var(--range-groove-h) - var(--range-thumb-h)) / 2);
+  border: 0;
+  border-radius: calc(var(--range-thumb-h) / 2);
+  background: var(--range-thumb) center / var(--range-thumb-size) no-repeat;
+  box-shadow: 1px 3px 4px var(--hw-thumb-shadow);
+}
+
+.wavelyne-hard-range:focus-visible {
+  outline: none;
+}
+
+.wavelyne-hard-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

@@ -49,6 +49,8 @@ import {
 import { playheadNow } from '../../../state/meters';
 
 import { NumberField } from '../../controls/NumberField';
+import { Toggle } from '../../controls/Toggle';
+import { HardButton } from '../../hardware/HardButton';
 import { mergeByTick, spanBetween, tracedTick } from '../ticks';
 import { paintWave } from './draw';
 import { gripAt, gripOutcome, xToTick, type WaveGrip } from './layout';
@@ -280,68 +282,56 @@ export function AudioClipEditor() {
           {view.name}
         </span>
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.reversed}
-          data-testid="audio-reverse"
-          title={t('editor.reverse')}
-          onClick={() => {
-            void audioEdit({ do: 'reverse', clip: view.clip, on: !view.reversed });
+        {/* ⛔ **Each clip setting that is on or off is the rendered switch**
+            (owner, 2026-10-06: Freally Flipcopy's on/off toggles all across
+            the app) — reverse, normalise, the transient marks, repeat and the
+            DC removal. The one-press acts (silence, clear) are command keys. */}
+        <Toggle
+          label={t('editor.reverse')}
+          checked={view.reversed}
+          testId="audio-reverse"
+          onChange={(on) => {
+            void audioEdit({ do: 'reverse', clip: view.clip, on });
           }}
-        >
-          {t('editor.reverse')}
-        </button>
+        />
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.normalized}
-          data-testid="audio-normalize"
-          title={t('editor.normalize')}
-          onClick={() => {
-            void audioEdit({ do: 'normalize', clip: view.clip, on: !view.normalized });
+        <Toggle
+          label={t('editor.normalize')}
+          checked={view.normalized}
+          testId="audio-normalize"
+          onChange={(on) => {
+            void audioEdit({ do: 'normalize', clip: view.clip, on });
           }}
-        >
-          {t('editor.normalize')}
-        </button>
+        />
 
         {/* ⛔ **Where the hits are** — transient markers, carried from
             TASK-055A. ⚠ A gesture rather than something that happens when a
             clip opens: the scan reads the whole take, and a producer who opened
-            a clip to move its fade has not asked for that. ⚠ The same button
+            a clip to move its fade has not asked for that. ⚠ The same switch
             takes them off again. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={transients !== undefined}
+        <Toggle
+          label={t('editor.transients')}
+          checked={transients !== undefined}
           disabled={scanning}
-          data-testid="audio-transients"
-          title={t('editor.transients')}
-          onClick={() => {
-            if (transients === undefined) void findTransients();
+          testId="audio-transients"
+          onChange={(on) => {
+            if (on) void findTransients();
             else clearTransients();
           }}
-        >
-          {t('editor.transients')}
-        </button>
+        />
 
         {/* ⛔ **The repeat a producer could never ask for.** `loop_enabled` has
             existed since Phase 3, the arrangement has drawn the repeat marks
             since Phase 4, and nothing in the interface could turn it on —
             TASK-063A's neighbourhood, carried from TASK-055A. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.looping}
-          data-testid="audio-loop"
-          title={t('editor.repeat')}
-          onClick={() => {
-            void audioEdit({ do: 'repeat', clip: view.clip, on: !view.looping });
+        <Toggle
+          label={t('editor.repeat')}
+          checked={view.looping}
+          testId="audio-loop"
+          onChange={(on) => {
+            void audioEdit({ do: 'repeat', clip: view.clip, on });
           }}
-        >
-          {t('editor.repeat')}
-        </button>
+        />
 
         {/* ⛔⛔ **FIT TO TEMPO** -- `StretchMode`, and until 2026-09-17 it was a
             field NOTHING read: the playback piece had no rate and every read was
@@ -469,25 +459,19 @@ export function AudioClipEditor() {
         {/* ⛔ **A MEASURED number, not a flag.** Pressing this reads the file
             once and stores the mean it found, so the audio thread subtracts a
             constant it was handed — see `Clip::dc_offset`. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
-          aria-pressed={view.dcOffset !== 0}
-          data-testid="audio-remove-dc"
-          title={t('editor.removeDc')}
-          onClick={() => {
-            void audioEdit({ do: 'removeDc', clip: view.clip, on: view.dcOffset === 0 });
+        <Toggle
+          label={t('editor.removeDc')}
+          checked={view.dcOffset !== 0}
+          testId="audio-remove-dc"
+          onChange={(on) => {
+            void audioEdit({ do: 'removeDc', clip: view.clip, on });
           }}
-        >
-          {t('editor.removeDc')}
-        </button>
+        />
 
         {/* ⛔ **Silence is the envelope at zero over a SPAN** — see
             `silence_gesture`. Disabled with nothing selected, because a silence
             of nothing is a press that changes no sound. */}
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           disabled={selection === undefined}
           data-testid="audio-silence"
           title={t('editor.silence')}
@@ -496,11 +480,9 @@ export function AudioClipEditor() {
           }}
         >
           {t('editor.silence')}
-        </button>
+        </HardButton>
 
-        <button
-          type="button"
-          className="wavelyne-roll-button"
+        <HardButton
           data-testid="audio-clear-envelope"
           title={t('editor.clearEnvelope')}
           onClick={() => {
@@ -508,7 +490,7 @@ export function AudioClipEditor() {
           }}
         >
           {t('editor.clearEnvelope')}
-        </button>
+        </HardButton>
 
         <span className="wavelyne-region-fill" aria-hidden="true" />
       </div>

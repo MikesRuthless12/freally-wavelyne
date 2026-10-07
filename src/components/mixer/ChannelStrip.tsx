@@ -48,6 +48,8 @@ import {
   setMute,
   setNotesFrom,
   setPan,
+  setStripFx,
+  type StripFxField,
 } from '../../state/mixer';
 import { useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
@@ -57,20 +59,42 @@ import { Knob } from '../controls/Knob';
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatPan, PAN_TYPED } from './pan';
+import { HardToggle } from '../hardware/HardButton';
+
+/** A strip effect's readout: a level in decibels, or an amount in percent. */
+const decibels = (value: number, fine: boolean): string =>
+  `${value > 0 ? '+' : ''}${value.toFixed(fine ? 2 : 1)} dB`;
+const percent = (value: number): string => `${Math.round(value * 100)}%`;
+
+/**
+ * ⛔⛔ **Freally Flipcopy's knob grid, in its order** (owner, 2026-10-06): Low,
+ * Mid and High (±18 dB, centred), then Room, Echo, Heat and Pitch Mod (0 to
+ * 100%). The ranges are the engine's (`StripFxField::range`), which refuses
+ * anything past them; every default is zero, and zero is that stage switched
+ * out.
+ */
+const STRIP_FX: ReadonlyArray<{
+  readonly field: StripFxField;
+  readonly label: 'low' | 'mid' | 'high' | 'room' | 'echo' | 'heat' | 'pitchMod';
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly format: (value: number, fine: boolean) => string;
+}> = [
+  { field: 'eqLowDb', label: 'low', min: -18, max: 18, step: 0.1, format: decibels },
+  { field: 'eqMidDb', label: 'mid', min: -18, max: 18, step: 0.1, format: decibels },
+  { field: 'eqHighDb', label: 'high', min: -18, max: 18, step: 0.1, format: decibels },
+  { field: 'room', label: 'room', min: 0, max: 1, step: 0.01, format: percent },
+  { field: 'echo', label: 'echo', min: 0, max: 1, step: 0.01, format: percent },
+  { field: 'heat', label: 'heat', min: 0, max: 1, step: 0.01, format: percent },
+  { field: 'pitchMod', label: 'pitchMod', min: 0, max: 1, step: 0.01, format: percent },
+];
 
 /** How a fader position reads. ⚠ `−∞` at the bottom, never `-96.0`. */
 function formatGain(db: number): string {
   if (db <= MIN_FADER_DB) return '−∞ dB';
   return `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
 }
-
-/**
- * Where unity sits in the fader's travel.
- *
- * ⚠ Computed from the range rather than typed as `0.94`, so a change to either
- * end of the travel moves the mark with it instead of leaving it a pixel out.
- */
-const UNITY_AT = (0 - MIN_FADER_DB) / (MAX_FADER_DB - MIN_FADER_DB);
 
 export function ChannelStripView({
   strip,
@@ -216,8 +240,43 @@ export function ChannelStripView({
         </header>
       )}
 
+      {/* ⛔⛔ Freally Flipcopy's channel strip, in Wavelyne's mixer (owner,
+          2026-10-06: *"the same led meters and thin tall fader caps with knob
+          grids and s/m toggles"*): the name, the knob grid, the pan, the long
+          fader beside its LED meter, then the solo and mute keys. */}
+      {/* ⛔ The knob grid: seven real effects on the strip (the engine's
+          `strip.rs`), each saved, undone in one step and heard by every peer.
+          The master has none — its fader is its only control, as Flipcopy's
+          is — so it draws no grid. */}
+      {strip.fx !== undefined && track !== null && (
+        <div className="wavelyne-strip-fx" data-testid={`strip-fx-${strip.id}`}>
+          {STRIP_FX.map((knob) => (
+            <Knob
+              key={knob.field}
+              label={t('mixer.knobFor', {
+                knob: t(`mixer.knob.${knob.label}`),
+                channel: strip.name,
+              })}
+              caption={t(`mixer.knob.${knob.label}`)}
+              value={strip.fx?.[knob.field] ?? 0}
+              min={knob.min}
+              max={knob.max}
+              defaultValue={0}
+              step={knob.step}
+              detent={knob.min < 0 ? 0 : undefined}
+              format={knob.format}
+              onChange={(value) => {
+                void setStripFx(track, knob.field, value);
+              }}
+              testId={`strip-${knob.field}-${strip.id}`}
+            />
+          ))}
+        </div>
+      )}
+
       <Knob
         label={t('mixer.pan', { channel: strip.name })}
+        caption={t('mixer.knob.pan')}
         value={strip.pan}
         min={-1}
         max={1}
@@ -240,7 +299,6 @@ export function ChannelStripView({
           // ⚠ Unity, so double-click returns to 0 dB rather than to the bottom.
           defaultValue={0}
           step={0.1}
-          unity={UNITY_AT}
           format={formatGain}
           onChange={(value) => {
             void setGain(track, value);
@@ -256,27 +314,10 @@ export function ChannelStripView({
           control. */}
       {!isMaster && track !== null && (
         <div className="wavelyne-strip-buttons">
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            data-role="mute"
-            aria-pressed={strip.mute}
-            aria-label={t('mixer.mute', { channel: strip.name })}
-            title={t('mixer.mute', { channel: strip.name })}
-            data-hint={t('hints.mute')}
-            data-testid={`strip-mute-${strip.id}`}
-            onClick={() => {
-              void setMute(track, !strip.mute);
-            }}
-          >
-            M
-          </button>
-          <button
-            type="button"
-            className="wavelyne-strip-button"
+          <HardToggle
             data-role="solo"
-            aria-pressed={strip.solo}
-            aria-label={t('mixer.solo', { channel: strip.name })}
+            on={strip.solo}
+            label={t('mixer.solo', { channel: strip.name })}
             title={t('mixer.solo', { channel: strip.name })}
             data-hint={t('hints.solo')}
             data-testid={`strip-solo-${strip.id}`}
@@ -288,17 +329,28 @@ export function ChannelStripView({
             }}
           >
             S
-          </button>
+          </HardToggle>
+          <HardToggle
+            data-role="mute"
+            on={strip.mute}
+            label={t('mixer.mute', { channel: strip.name })}
+            title={t('mixer.mute', { channel: strip.name })}
+            data-hint={t('hints.mute')}
+            data-testid={`strip-mute-${strip.id}`}
+            onClick={() => {
+              void setMute(track, !strip.mute);
+            }}
+          >
+            M
+          </HardToggle>
           {/* ⛔ **Arm and monitor are two buttons, deliberately.** Arming says
               "record this"; monitoring says "let me hear it". Collapsing them
               into one control is how a producer tracking a loud source in a
               small room gets feedback the moment they arm. */}
-          <button
-            type="button"
-            className="wavelyne-strip-button"
+          <HardToggle
             data-role="arm"
-            aria-pressed={strip.armed}
-            aria-label={t('mixer.arm', { channel: strip.name })}
+            on={strip.armed}
+            label={t('mixer.arm', { channel: strip.name })}
             title={t('mixer.arm', { channel: strip.name })}
             data-hint={t('hints.arm')}
             data-testid={`strip-arm-${strip.id}`}
@@ -307,13 +359,11 @@ export function ChannelStripView({
             }}
           >
             R
-          </button>
-          <button
-            type="button"
-            className="wavelyne-strip-button"
+          </HardToggle>
+          <HardToggle
             data-role="monitor"
-            aria-pressed={strip.monitor}
-            aria-label={t('mixer.monitor', { channel: strip.name })}
+            on={strip.monitor}
+            label={t('mixer.monitor', { channel: strip.name })}
             title={t('mixer.monitor', { channel: strip.name })}
             data-hint={t('hints.monitor')}
             data-testid={`strip-monitor-${strip.id}`}
@@ -322,7 +372,7 @@ export function ChannelStripView({
             }}
           >
             I
-          </button>
+          </HardToggle>
         </div>
       )}
 

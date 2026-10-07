@@ -585,7 +585,9 @@
     "zoneMap": "Zonekaart"
   },
   "controls": {
-    "clearClip": "De clipindicator van {{channel}} wissen"
+    "clearClip": "De clipindicator van {{channel}} wissen",
+    "on": "Aan",
+    "off": "Uit"
   },
   "convert": {
     "clearComp": "Comp onder deze clip wissen",
@@ -776,7 +778,14 @@
     "parameters": {
       "mute": "Dempen",
       "pan": "Panorama",
-      "volume": "Volume"
+      "volume": "Volume",
+      "eqLowDb": "Laag",
+      "eqMidDb": "Midden",
+      "eqHighDb": "Hoog",
+      "room": "Ruimte",
+      "echo": "Echo",
+      "heat": "Hitte",
+      "pitchMod": "Toonhoogtemod."
     },
     "rateMismatch": "Dit bestand is {{source}} Hz en de sessie draait op {{session}} Hz, dus het wordt tijdens het afspelen omgezet.",
     "removeDc": "DC verwijderen",
@@ -857,10 +866,11 @@
     "decline": "Weigeren",
     "declinedBody": "Er is niets verloren gegaan. Lees de overeenkomst opnieuw en ga akkoord wanneer u wilt.",
     "declinedTitle": "Freally Wavelyne draait niet",
-    "readAgain": "Overeenkomst opnieuw lezen",
+    "readAgain": "Opnieuw lezen",
     "readIt": "U hebt de hele overeenkomst gelezen.",
     "scrollToEnd": "Lees tot het einde om verder te gaan.",
-    "title": "Licentieovereenkomst"
+    "title": "Licentieovereenkomst",
+    "readAgainHint": "Overeenkomst opnieuw lezen"
   },
   "explorer": {
     "back": "Terug",
@@ -1091,7 +1101,18 @@
     "solo": "{{channel}} solo zetten",
     "trackKind": "Soort",
     "inputMissing": "Ingang {{number}} (niet op dit apparaat)",
-    "inputMissingHint": "Deze track luistert naar ingang {{number}}, die het geopende apparaat niet heeft. Hij neemt stilte op tot je een andere ingang kiest."
+    "inputMissingHint": "Deze track luistert naar ingang {{number}}, die het geopende apparaat niet heeft. Hij neemt stilte op tot je een andere ingang kiest.",
+    "knob": {
+      "low": "Laag",
+      "mid": "Midden",
+      "high": "Hoog",
+      "room": "Ruimte",
+      "echo": "Echo",
+      "heat": "Hitte",
+      "pitchMod": "Toonhoogtemod.",
+      "pan": "Balans"
+    },
+    "knobFor": "{{knob}} van {{channel}}"
   },
   "op": {
     "addClip": "Clip toevoegen",
@@ -1271,7 +1292,7 @@
   },
   "report": {
     "copied": "Gekopieerd.",
-    "copy": "Kopiëren naar klembord",
+    "copy": "Kopiëren",
     "dismiss": "Terug aan het werk",
     "dismissNotice": "Sluiten",
     "explanation": "Een paneel wordt niet meer getekend. Het afspelen ging door en er is niets verloren gegaan — de audio-engine voert niets uit van de code die faalde.",
@@ -1279,11 +1300,13 @@
     "lastPanic": "Freally Wavelyne is de vorige keer onverwacht afgesloten.",
     "none": "Geen rapporten op deze computer.",
     "openFolder": "De rapportmap openen",
-    "openIssue": "Een vooringevuld rapport in uw browser openen",
+    "openIssue": "Rapport openen",
     "preparing": "Rapport wordt voorbereid…",
     "privacy": "Het rapport hieronder staat alleen op deze computer. Het bevat geen bestandspaden, geen projectnamen en niets over anderen. Het verlaat uw computer alleen als u ervoor kiest het te versturen.",
     "save": "Een kopie opslaan",
-    "title": "Er ging iets mis in de interface"
+    "title": "Er ging iets mis in de interface",
+    "openIssueHint": "Een vooringevuld rapport in uw browser openen",
+    "copyHint": "Kopiëren naar klembord"
   },
   "roles": {
     "bassline": "Baslijn",
@@ -1461,6 +1484,8 @@
     "creditsShipped_other": "{{count}} componenten zitten in Freally Wavelyne — allemaal gratis en met een permissieve licentie.",
     "export": "Exporteren",
     "general": "Algemeen",
+    "interfaceSounds": "Interfacegeluiden",
+    "interfaceSoundsDescription": "Een kort geluid wanneer dialogen en panelen openen, sluiten of naar een eigen venster gaan. Nooit opgenomen of geëxporteerd.",
     "language": "Taal",
     "languageDescription": "De taal van de interface. Engels eerst, de rest alfabetisch.",
     "midi": "MIDI",

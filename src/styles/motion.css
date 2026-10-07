@@ -110,22 +110,46 @@
   animation: wavelyne-cut-out var(--duration-cut) var(--ease-blade) both;
 }
 
-/* ⛔⛔ **A PANEL CUTS FASTER THAN A MOMENT** — owner, 2026-09-06: *"the mixer
-   needs to hide and show faster."* ⚠ Same wipe, same easing, shorter time; see
-   `--duration-panel` for why the signature's own duration is left alone.
+/* ⛔⛔ **A PANEL CUTS IN ITS OWN TIME, NOT A MOMENT'S** — owner, 2026-09-06:
+   *"the mixer needs to hide and show faster."* ⚠ Same wipe, same easing, its
+   own time; see `--duration-panel-show` for why the signature's own duration is
+   left alone.
 
    ⚠ **`data-panel-cut`, set by `Region`**, so it is the region that opts in
-   rather than a selector here having to know which classes are panels. */
+   rather than a selector here having to know which classes are panels.
+
+   ⛔⛔ **Each way is its row of the Freally timing table** (owner, 2026-10-06):
+   a panel shows in `panel.show`'s time and hides in `panel.hide`'s, so the
+   interface sound that plays with it ends as the panel lands. See
+   `--duration-panel-show`. */
 .wavelyne-cut[data-panel-cut='true'][data-cut='in'] {
-  animation-duration: var(--duration-panel);
+  animation-duration: var(--duration-panel-show);
 }
 
 .wavelyne-cut[data-panel-cut='true'][data-cut='out'] {
-  animation-duration: var(--duration-panel);
+  animation-duration: var(--duration-panel-hide);
 }
 
-.wavelyne-fade[data-panel-cut='true'] {
-  animation-duration: var(--duration-panel);
+.wavelyne-fade[data-panel-cut='true'][data-cut='in'] {
+  animation-duration: var(--duration-panel-show);
+}
+
+.wavelyne-fade[data-panel-cut='true'][data-cut='out'] {
+  animation-duration: var(--duration-panel-hide);
+}
+
+/* ⛔⛔ **A DIALOG OPENS AND CLOSES IN ITS OWN ROWS OF THE TABLE** — owner,
+   2026-10-06: `modal.open` and `modal.close`, so the dialog's sound and its cut
+   end together. ⚠ **`data-modal-cut`, set by the dialog** (Settings), for the
+   reason `data-panel-cut` is set by the region; the splash and the theme swap
+   keep `--duration-cut`. The reduced-motion fade needs no rule: every duration
+   is zero there. */
+.wavelyne-cut[data-modal-cut='true'][data-cut='in'] {
+  animation-duration: var(--duration-modal-open);
+}
+
+.wavelyne-cut[data-modal-cut='true'][data-cut='out'] {
+  animation-duration: var(--duration-modal-close);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

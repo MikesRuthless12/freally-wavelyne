@@ -842,6 +842,62 @@ impl GraphBuilder {
         max_block: usize,
         key: Option<crate::rack::DeviceKey>,
     ) -> Option<(u32, u32)> {
+        self.rack_keyed(type_id, params, sample_rate, max_block, key, || {
+            wavelyne_dsp::registry::build(type_id, sample_rate, max_block)
+        })
+    }
+
+    /// ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS, BETWEEN ITS DEVICES AND ITS FADER**
+    /// — Flipcopy's knob grid, and the reason it is not decorative.
+    ///
+    /// ⚠ **Through the same rack, the same carry and the same latency write-back
+    /// as every stock device** — [`Self::rack_keyed`], which [`Self::rack_device`]
+    /// is built on — so a plan rebuilt for a fader move hands the RUNNING strip
+    /// on, room tail and echoes intact, and a knob moved on it glides on the
+    /// audio thread. ⛔ It is not built through `wavelyne_dsp::registry`: the
+    /// strip's section is not a device on the roster — see
+    /// `wavelyne_dsp::strip::TYPE_ID` for why.
+    ///
+    /// Answers the node and the latency the strip declared, which the caller
+    /// adds where the compensation reads it, exactly as for a device.
+    pub fn add_strip(
+        &mut self,
+        input: NodeId,
+        knobs: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+        channel: u32,
+        key: crate::rack::DeviceKey,
+    ) -> Option<(NodeId, u32)> {
+        let (slot, latency) = self.rack_keyed(
+            wavelyne_dsp::strip::TYPE_ID,
+            knobs,
+            sample_rate,
+            max_block,
+            Some(key),
+            || Some(wavelyne_dsp::strip::StripFx::boxed(sample_rate, max_block)),
+        )?;
+        Some((
+            self.add(NodeKind::Device { slot, channel }, &[input]),
+            latency,
+        ))
+    }
+
+    /// ⛔ **A keyed device into the rack: carried if the running plan has it,
+    /// built by `build` otherwise** — and its latency, in the same breath.
+    ///
+    /// ⚠ The one body behind [`Self::rack_device`] (the roster's door) and
+    /// [`Self::add_strip`] (the strip's), so the carry, the duplicate-key rule,
+    /// the settling and the latency report are written once for both.
+    fn rack_keyed(
+        &mut self,
+        type_id: &str,
+        params: &[f64],
+        sample_rate: f64,
+        max_block: usize,
+        key: Option<crate::rack::DeviceKey>,
+        build: impl FnOnce() -> Option<Box<dyn wavelyne_dsp::device::StockDevice>>,
+    ) -> Option<(u32, u32)> {
         // ⚠ A key this plan has already placed is a corrupt file's duplicate:
         // built fresh, and never carried, so two slots cannot claim one device.
         let key = key.filter(|key| self.claimed.insert(*key));
@@ -853,7 +909,7 @@ impl GraphBuilder {
                 return Some(self.rack.push_wanted(key, carried, params));
             }
         }
-        let mut device = wavelyne_dsp::registry::build(type_id, sample_rate, max_block)?;
+        let mut device = build()?;
         for (index, value) in params.iter().enumerate() {
             device.set_param(index, *value);
         }

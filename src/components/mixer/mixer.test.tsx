@@ -434,6 +434,74 @@ describe('the mixer rack', () => {
   });
 });
 
+/**
+ * ⛔⛔ **Freally Flipcopy's channel strip** (owner, 2026-10-06: *"the same led
+ * meters and thin tall fader caps with knob grids and s/m toggles"*): the knob
+ * grid's seven are real effects in the engine (`strip.rs`), so each is drawn
+ * from the strip's own values and each turn is a project operation.
+ */
+describe("the strip's knob grid", () => {
+  const FX = {
+    eqLowDb: 3,
+    eqMidDb: 0,
+    eqHighDb: -6,
+    room: 0.25,
+    echo: 0,
+    heat: 0,
+    pitchMod: 0,
+  };
+
+  it('draws the seven knobs, in order, each from the strip’s own value', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    const grid = screen.getByTestId('strip-fx-4');
+    const knobs = [...grid.querySelectorAll('[role="slider"]')];
+    expect(knobs.map((knob) => knob.getAttribute('data-testid'))).toEqual([
+      'strip-eqLowDb-4',
+      'strip-eqMidDb-4',
+      'strip-eqHighDb-4',
+      'strip-room-4',
+      'strip-echo-4',
+      'strip-heat-4',
+      'strip-pitchMod-4',
+    ]);
+    expect(screen.getByTestId('strip-eqLowDb-4')).toHaveAttribute('aria-valuenow', '3');
+    expect(screen.getByTestId('strip-eqHighDb-4')).toHaveAttribute('aria-valuetext', '-6.0 dB');
+    expect(screen.getByTestId('strip-room-4')).toHaveAttribute('aria-valuetext', '25%');
+    // its name at rest, under the cap, as Flipcopy's knob shows it
+    expect(grid).toHaveTextContent(/Low.*Mid.*High.*Room.*Echo.*Heat.*Pitch Mod/s);
+  });
+
+  it('⛔ posts a turn as a PROJECT operation, naming the track and the knob', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    const room = screen.getByTestId('strip-room-4');
+    room.focus();
+    fireEvent.keyDown(room, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'room' }),
+      );
+    });
+  });
+
+  it('⛔ gives the master no knob grid: its fader is its only control', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master' })]);
+    expect(screen.queryByTestId('strip-fx-0')).not.toBeInTheDocument();
+  });
+
+  it('puts Solo before Mute, as Flipcopy’s strip does', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    const roles = [...document.querySelectorAll('.wavelyne-strip-buttons [data-role]')].map(
+      (key) => key.getAttribute('data-role'),
+    );
+    expect(roles.slice(0, 2)).toEqual(['solo', 'mute']);
+  });
+});
+
 describe('toDecibels', () => {
   it('⛔ uses the amplitude form and not the power form', () => {
     // `10·log₁₀` halves every reading — a mix that looks 6 dB quieter than it

@@ -23,6 +23,7 @@ import type { ShadowTakes as Shadows } from '../../../bindings/ShadowTakes';
 import { callBackend } from '../../../lib/backend';
 import { edit as arrangementEdit, useArrangement } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
+import { HardButton } from '../../hardware/HardButton';
 import { megabytes } from './megabytes';
 
 export function ShadowTakes() {
@@ -90,9 +91,7 @@ export function ShadowTakes() {
               {/* ⛔ **Any shadow can be brought back into the comp.** It is the
                   same swipe the take lanes make — one operation, one press of
                   undo — over exactly the take's own span. */}
-              <button
-                type="button"
-                className="wavelyne-roll-button"
+              <HardButton
                 data-testid={`shadow-choose-${take.clip}`}
                 onClick={() => {
                   void arrangementEdit({
@@ -105,7 +104,7 @@ export function ShadowTakes() {
                 }}
               >
                 {t('editor.chooseTake')}
-              </button>
+              </HardButton>
 
               {/* ⛔ **The ONLY way a take is ever lost, and it confirms.** */}
               {confirming === take.clip ? (
@@ -113,9 +112,7 @@ export function ShadowTakes() {
                   <span className="wavelyne-shadows-warn" role="status">
                     {t('editor.deleteTakeConfirm')}
                   </span>
-                  <button
-                    type="button"
-                    className="wavelyne-roll-button"
+                  <HardButton
                     data-testid={`shadow-delete-yes-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
@@ -123,29 +120,25 @@ export function ShadowTakes() {
                     }}
                   >
                     {t('editor.deleteTakeYes')}
-                  </button>
-                  <button
-                    type="button"
-                    className="wavelyne-roll-button"
+                  </HardButton>
+                  <HardButton
                     data-testid={`shadow-delete-no-${take.clip}`}
                     onClick={() => {
                       setConfirming(null);
                     }}
                   >
                     {t('project.dismiss')}
-                  </button>
+                  </HardButton>
                 </>
               ) : (
-                <button
-                  type="button"
-                  className="wavelyne-roll-button"
+                <HardButton
                   data-testid={`shadow-delete-${take.clip}`}
                   onClick={() => {
                     setConfirming(take.clip);
                   }}
                 >
                   {t('editor.deleteTake')}
-                </button>
+                </HardButton>
               )}
             </li>
           ))}

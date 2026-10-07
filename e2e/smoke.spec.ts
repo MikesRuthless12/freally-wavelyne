@@ -159,15 +159,14 @@ test.describe('the status bar', () => {
 });
 
 test.describe('the theme', () => {
-  test('switches data-theme, and starts with the attribute absent', async ({ page }) => {
+  test('switches data-theme, and starts on the theme the OS prefers', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await openApp(page);
     const root = page.locator('html');
 
-    // ⛔ "system" is the ABSENCE of the attribute, not `data-theme="system"`.
-    // `tokens.css` resolves the OS preference through
-    // `:root:not([data-theme])`, so writing the word would silently disable the
-    // light theme for everyone who never opens this panel.
-    await expect(root).not.toHaveAttribute('data-theme', /.*/);
+    // ⛔ "system" is resolved and WRITTEN — the Freally UI kit has no
+    // colour-scheme media query, so the attribute is the only switch there is.
+    await expect(root).toHaveAttribute('data-theme', 'light');
 
     await openSettings(page, 'appearance');
     await page.getByTestId('settings-theme').selectOption('dark');
@@ -176,8 +175,9 @@ test.describe('the theme', () => {
     await page.getByTestId('settings-theme').selectOption('light');
     await expect(root).toHaveAttribute('data-theme', 'light');
 
+    await page.getByTestId('settings-theme').selectOption('dark');
     await page.getByTestId('settings-theme').selectOption('system');
-    await expect(root).not.toHaveAttribute('data-theme', /.*/);
+    await expect(root).toHaveAttribute('data-theme', 'light');
     await closeSettings(page);
   });
 

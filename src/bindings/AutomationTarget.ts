@@ -21,4 +21,4 @@ device: DeviceId,
 /**
  * Which of its parameters, by the plugin's own index.
  */
-parameter: number, };
+parameter: number, } | { "on": "eqLowDb" } | { "on": "eqMidDb" } | { "on": "eqHighDb" } | { "on": "room" } | { "on": "echo" } | { "on": "heat" } | { "on": "pitchMod" };

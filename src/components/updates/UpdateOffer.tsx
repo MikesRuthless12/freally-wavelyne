@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import type { UpdateOffer } from '../../bindings/UpdateOffer';
 import { installUpdate, useUpdates } from '../../state/updates';
 
+import { HardButton } from '../hardware/HardButton';
+
 import { readableBytes, readableDate } from './format';
 
 interface OfferLineProps {
@@ -89,26 +91,22 @@ export function OfferAnswers({ testId }: { readonly testId: string }) {
   const { t } = useTranslation();
   return (
     <div className="wavelyne-crash-actions">
-      <button
-        type="button"
-        className="wavelyne-shortcut-chord"
+      <HardButton
         data-testid={`${testId}-install`}
         onClick={() => {
           void installUpdate();
         }}
       >
         {t('updates.install')}
-      </button>
-      <button
-        type="button"
-        className="wavelyne-shortcut-chord"
+      </HardButton>
+      <HardButton
         data-testid={`${testId}-not-now`}
         onClick={() => {
           useUpdates.setState({ phase: { kind: 'idle' } });
         }}
       >
         {t('updates.notNow')}
-      </button>
+      </HardButton>
     </div>
   );
 }

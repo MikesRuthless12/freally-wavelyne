@@ -22,7 +22,7 @@
  * a master that is not connected to anything.
  */
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PointerDrag } from '../../lib/pointerDrag';
@@ -47,6 +47,7 @@ const KINDS = ['audio', 'midi', 'group'] as const;
 
 import { LoudnessPanel } from './LoudnessPanel';
 import { MaskingRadar } from './MaskingRadar';
+import { HardButton } from '../hardware/HardButton';
 
 export function MixerRack() {
   const { t } = useTranslation();
@@ -179,15 +180,23 @@ export function MixerRack() {
           every width, which `resize.spec.ts` sweeps at eight of them. */}
       <div data-fluid-row className="wavelyne-mixer-strips">
         {strips.map((strip) => (
-          <ChannelStripView
-            key={strip.id}
-            strip={strip}
-            reorder={reorder}
-            dragging={strip.trackId !== null && strip.trackId === dragging}
-            dropTarget={strip.trackId !== null && strip.trackId === over}
-          />
+          <Fragment key={strip.id}>
+            {/* ⛔ Freally Flipcopy's master stands alone at the far end of the
+                rack: the free space goes before it, not after it. */}
+            {strip.kind === 'master' && (
+              <span className="wavelyne-region-fill" aria-hidden="true" />
+            )}
+            <ChannelStripView
+              strip={strip}
+              reorder={reorder}
+              dragging={strip.trackId !== null && strip.trackId === dragging}
+              dropTarget={strip.trackId !== null && strip.trackId === over}
+            />
+          </Fragment>
         ))}
-        <span className="wavelyne-region-fill" aria-hidden="true" />
+        {!strips.some((strip) => strip.kind === 'master') && (
+          <span className="wavelyne-region-fill" aria-hidden="true" />
+        )}
       </div>
 
       <div className="wavelyne-mixer-actions">
@@ -210,9 +219,7 @@ export function MixerRack() {
           </select>
         </label>
 
-        <button
-          type="button"
-          className="wavelyne-mixer-add"
+        <HardButton
           data-testid="mixer-add-track"
           data-hint={t('hints.addTrack')}
           onClick={() => {
@@ -232,14 +239,12 @@ export function MixerRack() {
           }}
         >
           {t('mixer.addTrack')}
-        </button>
+        </HardButton>
 
         {/* ⛔ **A button as well as the key.** Delete is the gesture a producer
             reaches for, and a destructive action that exists only as a keyboard
             shortcut is one that half the people who need it never find. */}
-        <button
-          type="button"
-          className="wavelyne-mixer-add"
+        <HardButton
           data-role="remove"
           disabled={selected === null}
           data-testid="mixer-remove-track"
@@ -249,7 +254,7 @@ export function MixerRack() {
           }}
         >
           {t('mixer.removeTrack')}
-        </button>
+        </HardButton>
 
         {/* ⛔⛔ **THE RADAR'S AFFORDANCE** — TASK-123, § F-16's "Mixer → Radar".
             ⚠ **Off by default and the label says what it costs.** § F-16: "it
@@ -261,9 +266,7 @@ export function MixerRack() {
             "Master strip → Loudness". ⚠ Disabled with no master slot rather than
             hidden: a session whose master has no meter slot is a real state and
             saying nothing about it would read as the feature not existing. */}
-        <button
-          type="button"
-          className="wavelyne-mixer-add"
+        <HardButton
           aria-pressed={loudnessOn}
           disabled={masterSlot === null}
           data-testid="mixer-loudness"
@@ -275,11 +278,9 @@ export function MixerRack() {
           }}
         >
           {t('mixer.loudness')}
-        </button>
+        </HardButton>
 
-        <button
-          type="button"
-          className="wavelyne-mixer-add"
+        <HardButton
           aria-pressed={radarOn}
           data-testid="mixer-radar"
           title={t('mixer.radarCost')}
@@ -289,7 +290,7 @@ export function MixerRack() {
           }}
         >
           {t('mixer.radar')}
-        </button>
+        </HardButton>
       </div>
 
       {/* ⛔ The panel itself, mounted by the rack — which is what makes it

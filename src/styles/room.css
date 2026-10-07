@@ -2,7 +2,7 @@
  * The room panel — TASK-101.
  *
  * ⚠ **Seven classes, and six of them are one rule each.** The panel is a column
- * of short paragraphs and two buttons; the buttons wear `.wavelyne-button`, which
+ * of short paragraphs and two buttons; the buttons are the rendered keys (`HardButton`), which
  * `controls.css` already owns, so nothing here restates a control.
  *
  * ⛔ **No `--color-error` on the warning.** It is not an error — the code is
@@ -60,12 +60,16 @@
  *
  * ⚠ **It wraps and breaks anywhere.** A code is longer than any panel; one that
  * refused to wrap would push the copy button off the edge of a detached window.
+ *
+ * ⚠ A well sunk into the panel (the Freally UI kit), like the paste box below
+ * it: the code reads as something held in the panel, not printed on it.
  */
 .wavelyne-room-code {
   font-family: var(--font-mono);
   font-size: var(--text-small);
   color: var(--color-text);
-  background: var(--color-surface-2);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   padding: var(--space-2);
@@ -110,7 +114,8 @@
  */
 .wavelyne-room-paste {
   align-self: stretch;
-  background: var(--color-surface-2);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-text);
@@ -520,20 +525,16 @@
 }
 
 /* ⛔ The button says what it IS, not only what it does — a lit microphone is
-   the one control in this product whose state a producer must never misread. */
-.wavelyne-voice [data-on='true'] {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-bg);
-}
+   the one control in this product whose state a producer must never misread.
 
-.wavelyne-voice-ptt {
-  align-items: center;
-  color: var(--color-text-2);
-  display: flex;
-  font-size: var(--text-micro);
-  gap: var(--space-1);
-}
+   ⛔⛔ **And the rendered key is what lights it now, so nothing here paints
+   it.** The microphone, camera and screen buttons became the playbook's
+   rendered keys (`HardButton`, owner, 2026-10-06), whose own `aria-pressed`
+   state lights the label in green ink (`controls.css`); its word flips from
+   *on* to *off* with it. ⚠ The lime fill this rule laid on the button would
+   now be a lime rectangle round a rendered key, with the label in the ground
+   colour on it — the kit's rule is that lime is a fill behind
+   `--color-on-primary`, never behind a picture of a key. */
 
 /* ⚠ Live and not-live are the same size and position, so the line does not
    jump under a producer's eye while they hold a key. */
@@ -543,8 +544,9 @@
   margin: 0;
 }
 
+/* ⚠ Words, so the green INK: the lime is 1.6:1 on the light ground. */
 .wavelyne-voice-talking[data-live='true'] {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-weight: 600;
 }
 
@@ -567,23 +569,17 @@
  *
  * ⚠ Pushed to the end of the row so the NAME stays where the eye expects it
  * whether or not somebody is sending voice. A control that appeared mid-row
- * would shuffle every name across the moment a peer unmuted. */
-.wavelyne-roster-mute {
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text-2);
-  cursor: pointer;
-  font-size: var(--text-micro);
-  margin-inline-start: auto;
-  padding: 0 var(--space-1);
+ * would shuffle every name across the moment a peer unmuted.
+ *
+ * ⛔ It is the rendered command key (owner, 2026-10-06), one width for every
+ * key — so the row WRAPS rather than shrinking it, and the key's own
+ * `aria-pressed` state lights its label: silenced reads as ON, not as absent. */
+.wavelyne-roster-row:has(> .wavelyne-hard-button) {
+  flex-wrap: wrap;
 }
 
-/* ⛔ Silenced reads as ON, not as absent: a producer wondering why they cannot
-   hear somebody must be able to see that they did this. */
-.wavelyne-roster-mute[aria-pressed='true'] {
-  border-color: var(--color-primary);
-  color: var(--color-text);
+.wavelyne-roster-row > .wavelyne-hard-button {
+  margin-inline-start: auto;
 }
 
 /* ── The faces and the shared screen — TASK-110, TASK-111 ───────────────────*/
@@ -659,6 +655,7 @@
   width: 100%;
 }
 
+/* ⚠ The lit run of a meter: a fill, so the lime itself (the Freally UI kit). */
 .wavelyne-mic-level-bar {
   background: var(--color-primary);
   block-size: 100%;
@@ -726,8 +723,9 @@
   padding-inline-start: var(--space-1);
 }
 
+/* ⚠ A line, so the green ink. */
 .wavelyne-takeover-row[data-held='yes'] {
-  border-inline-start-color: var(--color-primary);
+  border-inline-start-color: var(--color-primary-ink);
 }
 
 .wavelyne-takeover-track {
@@ -756,7 +754,8 @@
 }
 
 .wavelyne-takeover-pick {
-  background: var(--color-surface-2);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-text);
@@ -770,7 +769,7 @@
  * you cannot see you are in.
  */
 .wavelyne-takeover:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 

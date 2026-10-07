@@ -585,7 +585,9 @@
     "zoneMap": "Zone Map"
   },
   "controls": {
-    "clearClip": "Clear the clip indicator on {{channel}}"
+    "clearClip": "Clear the clip indicator on {{channel}}",
+    "on": "On",
+    "off": "Off"
   },
   "convert": {
     "clearComp": "Clear the comp under this clip",
@@ -776,7 +778,14 @@
     "parameters": {
       "mute": "Mute",
       "pan": "Pan",
-      "volume": "Volume"
+      "volume": "Volume",
+      "eqLowDb": "Low",
+      "eqMidDb": "Mid",
+      "eqHighDb": "High",
+      "room": "Room",
+      "echo": "Echo",
+      "heat": "Heat",
+      "pitchMod": "Pitch Mod"
     },
     "rateMismatch": "This file is {{source}} Hz and the session runs at {{session}} Hz, so it is converted as it plays.",
     "removeDc": "Remove DC",
@@ -860,7 +869,8 @@
     "readAgain": "Read the agreement again",
     "readIt": "You have read the whole agreement.",
     "scrollToEnd": "Read to the end to continue.",
-    "title": "Licence agreement"
+    "title": "Licence agreement",
+    "readAgainHint": "Read the agreement again"
   },
   "explorer": {
     "back": "Back",
@@ -1091,7 +1101,18 @@
     "solo": "Solo {{channel}}",
     "trackKind": "Kind",
     "inputMissing": "Input {{number}} (not on this device)",
-    "inputMissingHint": "This track listens to input {{number}}, which the open device does not have. It records silence until you choose another input."
+    "inputMissingHint": "This track listens to input {{number}}, which the open device does not have. It records silence until you choose another input.",
+    "knob": {
+      "low": "Low",
+      "mid": "Mid",
+      "high": "High",
+      "room": "Room",
+      "echo": "Echo",
+      "heat": "Heat",
+      "pitchMod": "Pitch Mod",
+      "pan": "Pan"
+    },
+    "knobFor": "{{knob}} on {{channel}}"
   },
   "op": {
     "addClip": "Add clip",
@@ -1271,7 +1292,7 @@
   },
   "report": {
     "copied": "Copied.",
-    "copy": "Copy to clipboard",
+    "copy": "Copy",
     "dismiss": "Back to work",
     "dismissNotice": "Dismiss",
     "explanation": "A panel stopped drawing. Playback did not stop and nothing has been lost — the audio engine runs none of the code that failed.",
@@ -1279,11 +1300,13 @@
     "lastPanic": "Freally Wavelyne closed unexpectedly last time.",
     "none": "No reports on this machine.",
     "openFolder": "Open the reports folder",
-    "openIssue": "Open a pre-filled issue in your browser",
+    "openIssue": "Open an issue",
     "preparing": "Preparing the report…",
     "privacy": "The report below is on this machine only. It contains no file paths, no project names and nothing about anyone else. It leaves your computer only if you choose to send it.",
     "save": "Save a copy",
-    "title": "Something went wrong in the interface"
+    "title": "Something went wrong in the interface",
+    "openIssueHint": "Open a pre-filled issue in your browser",
+    "copyHint": "Copy to clipboard"
   },
   "roles": {
     "bassline": "Bassline",
@@ -1461,6 +1484,8 @@
     "creditsShipped_other": "{{count}} components ship inside Freally Wavelyne — every one of them free of charge and permissively licensed.",
     "export": "Export",
     "general": "General",
+    "interfaceSounds": "Interface sounds",
+    "interfaceSoundsDescription": "A short sound as dialogs and panels open, close or move into a window of their own. Never recorded or exported.",
     "language": "Language",
     "languageDescription": "The interface language. English first, the rest alphabetically.",
     "midi": "MIDI",

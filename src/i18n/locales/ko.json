@@ -584,7 +584,9 @@
     "zoneMap": "존 맵"
   },
   "controls": {
-    "clearClip": "{{channel}} 의 클립 표시 지우기"
+    "clearClip": "{{channel}} 의 클립 표시 지우기",
+    "on": "켬",
+    "off": "끔"
   },
   "convert": {
     "clearComp": "이 클립 구간의 컴핑 지우기",
@@ -770,7 +772,14 @@
     "parameters": {
       "mute": "음소거",
       "pan": "팬",
-      "volume": "볼륨"
+      "volume": "볼륨",
+      "eqLowDb": "저음",
+      "eqMidDb": "중음",
+      "eqHighDb": "고음",
+      "room": "룸",
+      "echo": "에코",
+      "heat": "히트",
+      "pitchMod": "피치 모드"
     },
     "rateMismatch": "이 파일은 {{source}} Hz이고 세션은 {{session}} Hz로 돌아가므로 재생할 때 변환됩니다.",
     "removeDc": "DC 제거",
@@ -853,7 +862,8 @@
     "readAgain": "계약 다시 읽기",
     "readIt": "계약 전문을 읽으셨습니다.",
     "scrollToEnd": "계속하려면 끝까지 읽으세요.",
-    "title": "라이선스 계약"
+    "title": "라이선스 계약",
+    "readAgainHint": "계약 다시 읽기"
   },
   "explorer": {
     "back": "뒤로",
@@ -1080,7 +1090,18 @@
     "solo": "{{channel}} 솔로",
     "trackKind": "종류",
     "inputMissing": "입력 {{number}} (이 장치에 없음)",
-    "inputMissingHint": "이 트랙은 입력 {{number}}을(를) 듣고 있지만 열린 장치에는 그 입력이 없습니다. 다른 입력을 고를 때까지 무음이 녹음됩니다."
+    "inputMissingHint": "이 트랙은 입력 {{number}}을(를) 듣고 있지만 열린 장치에는 그 입력이 없습니다. 다른 입력을 고를 때까지 무음이 녹음됩니다.",
+    "knob": {
+      "low": "저음",
+      "mid": "중음",
+      "high": "고음",
+      "room": "룸",
+      "echo": "에코",
+      "heat": "히트",
+      "pitchMod": "피치 모드",
+      "pan": "팬"
+    },
+    "knobFor": "{{channel}}의 {{knob}}"
   },
   "op": {
     "addClip": "클립 추가",
@@ -1258,7 +1279,7 @@
   },
   "report": {
     "copied": "복사했습니다.",
-    "copy": "클립보드에 복사",
+    "copy": "복사",
     "dismiss": "작업으로 돌아가기",
     "dismissNotice": "닫기",
     "explanation": "패널이 그려지지 않았습니다. 재생은 멈추지 않았고 잃어버린 것도 없습니다 — 오디오 엔진은 실패한 코드를 전혀 실행하지 않습니다.",
@@ -1266,11 +1287,13 @@
     "lastPanic": "지난번에 Freally Wavelyne 이(가) 예기치 않게 종료되었습니다.",
     "none": "이 컴퓨터에는 보고서가 없습니다.",
     "openFolder": "보고서 폴더 열기",
-    "openIssue": "브라우저에서 내용이 채워진 보고 열기",
+    "openIssue": "보고 열기",
     "preparing": "보고서를 준비하는 중…",
     "privacy": "아래 보고서는 이 컴퓨터에만 있습니다. 파일 경로도, 프로젝트 이름도, 다른 사람에 대한 정보도 담고 있지 않습니다. 보내기를 선택할 때만 컴퓨터를 떠납니다.",
     "save": "사본 저장",
-    "title": "인터페이스에서 문제가 발생했습니다"
+    "title": "인터페이스에서 문제가 발생했습니다",
+    "openIssueHint": "브라우저에서 내용이 채워진 보고 열기",
+    "copyHint": "클립보드에 복사"
   },
   "roles": {
     "bassline": "베이스라인",
@@ -1444,6 +1467,8 @@
     "creditsShipped_other": "{{count}} 개의 구성 요소가 Freally Wavelyne 안에 들어 있으며, 모두 무료이고 관대한 라이선스입니다.",
     "export": "내보내기",
     "general": "일반",
+    "interfaceSounds": "인터페이스 효과음",
+    "interfaceSoundsDescription": "대화 상자와 패널이 열리거나 닫히거나 별도 창으로 옮겨질 때 짧은 소리를 냅니다. 녹음이나 내보내기에는 포함되지 않습니다.",
     "language": "언어",
     "languageDescription": "인터페이스 언어. 영어가 먼저, 나머지는 가나다순.",
     "midi": "MIDI",

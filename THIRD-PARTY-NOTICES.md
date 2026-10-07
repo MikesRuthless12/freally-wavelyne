@@ -968,7 +968,7 @@ application. 971 in total.
 | shebang-command *(build only)* | 2.0.0 | MIT |
 | shebang-regex *(build only)* | 3.0.0 | MIT |
 | siginfo *(build only)* | 2.0.0 | ISC |
-| source-map-js *(build only)* | 1.2.1 | BSD-3-Clause |
+| source-map-js *(build only)* | 1.2.2 | BSD-3-Clause |
 | stackback *(build only)* | 0.0.2 | MIT |
 | std-env *(build only)* | 4.2.0 | MIT |
 | strip-indent *(build only)* | 3.0.0 | MIT |

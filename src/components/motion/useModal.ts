@@ -20,6 +20,8 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
+import { playMove } from '../../lib/interfaceSounds';
+
 /**
  * Everything focusable inside an element, in tab order.
  *
@@ -109,4 +111,48 @@ export function useModalKeys<T extends HTMLElement>(
   );
 
   return { ref, onKeyDown };
+}
+
+/**
+ * ⛔⛔ **A dialog's sounds: `modal.open` as it opens, `modal.close` as it
+ * closes** — the Freally family's interface sounds (`lib/interfaceSounds.ts`).
+ *
+ * ⚠ **A separate hook from [[useModalKeys]], on purpose**: the menus share the
+ * keyboard contract and are not dialogs, and a whoosh on every menu is a sound
+ * a producer turns off.
+ *
+ * - **A change of `open` sounds; the first render does not.** A dialog already
+ *   open when it mounts was not opened by a hand — the first-run agreement, the
+ *   update question. ⚠ Pass `opensOnMount` for a dialog its parent mounts ON a
+ *   press (the agreement's review, a crash report), which has no `false` to
+ *   change from.
+ * - **Unmounting while open is closing**: the agreement and the crash report
+ *   simply disappear when answered.
+ * - ⚠ **React's development double effects make no sound.** A mount's simulated
+ *   unmount is followed at once by the remount, so the close it would play is
+ *   deferred a microtask and dropped when the dialog turns out to be alive.
+ */
+export function useModalSound(open: boolean, opensOnMount = false): void {
+  const was = useRef<boolean | null>(null);
+  const alive = useRef(false);
+
+  useEffect(() => {
+    const before = was.current;
+    was.current = open;
+    if (before === null) {
+      if (open && opensOnMount) playMove('modal.open');
+      return;
+    }
+    if (before !== open) playMove(open ? 'modal.open' : 'modal.close');
+  }, [open, opensOnMount]);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      queueMicrotask(() => {
+        if (!alive.current && was.current === true) playMove('modal.close');
+      });
+    };
+  }, []);
 }

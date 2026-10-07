@@ -135,6 +135,21 @@ export type SplitId = (typeof SPLIT_IDS)[number];
 /** How small a region may be dragged before it is simply hidden instead. */
 export const SPLIT_MIN = 140;
 
+/**
+ * ⛔ **A side column never narrower than one command key.** Every key is one
+ * width, the Freally UI kit's `--hard-key-w` (260 px; owner, 2026-10-06: *"the
+ * same width for every single button"*), and the room and the explorer pad
+ * their bodies by `--space-4` (16 px) each side inside a 1 px border: 260 + 32
+ * + 2. `layout.css` holds the same floor in CSS (scaled with the type), and
+ * `preferences.read.test.ts` holds this number to the kit and the tokens.
+ */
+export const KEY_COLUMN_MIN = 294;
+
+/** How small `id` may be dragged: a key column's floor, or the common one. */
+export function splitMin(id: SplitId): number {
+  return id === 'explorer' || id === 'room' ? KEY_COLUMN_MIN : SPLIT_MIN;
+}
+
 /** How large a region may be dragged, so one panel cannot eat the window. */
 export const SPLIT_MAX = 900;
 
@@ -261,6 +276,24 @@ export interface Preferences {
    * panel shortcut that toggled a thing the producer may not be looking at.
    */
   readonly keyboardOpen: boolean;
+  /**
+   * ⛔⛔ **WHETHER THE INTERFACE SOUNDS PLAY** — a dialog opening and closing,
+   * a panel shown and hidden, popped out and back in.
+   *
+   * ▶ Owner, 2026-10-06: *"ensure that in the Settings modal you have a toggle
+   * for On & Off to turn the sounds off for the animations"*. Settings ▸
+   * Appearance ▸ *Interface sounds*.
+   *
+   * ⚠ **On by default**, and it switches these sounds and nothing else: the
+   * metronome and the preview are not interface sounds.
+   *
+   * ⛔ **Rust reads this key out of the document itself**
+   * (`wavelyne_app::uisfx::PREFERENCE_KEY`), at startup and on every write, and
+   * sets the engine's switch from it — so the name is load-bearing, exactly as
+   * `updateCheckAtLaunch`'s is. The page also asks for nothing while it is off
+   * (`lib/interfaceSounds.ts`).
+   */
+  readonly interfaceSounds: boolean;
   /**
    * ⛔⛔ **THE ROOM'S NETWORK SETTINGS** — TASK-103 and TASK-104.
    *
@@ -582,7 +615,7 @@ export const DEFAULTS: Preferences = {
   // ⚠ The two column widths are `product-vision.md` § Layout system's own
   // numbers. The two heights are chosen so the arrangement still has the
   // majority of a 720 px window.
-  panelSizes: { explorer: 280, room: 240, editor: 260, mixer: 160 },
+  panelSizes: { explorer: 320, room: 300, editor: 260, mixer: 160 },
   // ⚠ The splash plays by default. Whether the setting above is honoured is
   // decided in Rust, which also owns the `splashSeen` record it depends on —
   // see the note on `skipSplash`.
@@ -591,6 +624,9 @@ export const DEFAULTS: Preferences = {
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
   keyboardOpen: true,
+  // ⚠ **On**: the owner asked for the sounds, and the switch is for turning
+  // them off.
+  interfaceSounds: true,
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
   // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
   // which would look like an account somebody chose not to make.
@@ -668,13 +704,14 @@ function readSizes<K extends string>(
   raw: unknown,
   keys: readonly K[],
   fallback: Readonly<Record<K, number>>,
+  floor: (key: K) => number,
 ): Record<K, number> {
   const source = isRecord(raw) ? raw : {};
   return Object.fromEntries(
     keys.map((key) => {
       const value = source[key];
       const usable = typeof value === 'number' && Number.isFinite(value);
-      return [key, usable ? Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, value)) : fallback[key]];
+      return [key, usable ? Math.min(SPLIT_MAX, Math.max(floor(key), value)) : fallback[key]];
     }),
   ) as Record<K, number>;
 }
@@ -748,7 +785,7 @@ export function parsePreferences(raw: unknown): Preferences {
       typeof source.dismissedCrash === 'string' && source.dismissedCrash !== ''
         ? source.dismissedCrash
         : null,
-    panelSizes: readSizes(source.panelSizes, SPLIT_IDS, DEFAULTS.panelSizes),
+    panelSizes: readSizes(source.panelSizes, SPLIT_IDS, DEFAULTS.panelSizes, splitMin),
     // ⚠ `=== true` rather than truthiness: a hand-edited `"skipSplash": "yes"`
     // is not a yes, and the default is the safe direction — show the splash.
     skipSplash: source.skipSplash === true,
@@ -765,6 +802,11 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
+    // ⚠ **`!== false`, like `keyboardOpen`**: on is the default, so a document
+    // from before the switch existed leaves them on. ⛔ And it is the rule
+    // `wavelyne_app::uisfx::on_in` applies to the same key, so the page and
+    // the engine cannot read one document two ways.
+    interfaceSounds: source.interfaceSounds !== false,
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
     // ⛔⛔ **`=== true`, and the safe direction is the one that contacts

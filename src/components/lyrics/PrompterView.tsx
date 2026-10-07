@@ -69,6 +69,8 @@ import {
 } from '../../state/prompter';
 import { useArrangement, useMixer } from '../../state/seam';
 
+import { HardToggle } from '../hardware/HardButton';
+import { Range } from '../hardware/Range';
 import { focusedLine, useLit } from './highlight';
 
 /**
@@ -349,8 +351,7 @@ function Stage({
       <div className="wavelyne-prompter-controls" data-testid="prompter-controls">
         <label className="wavelyne-prompter-control">
           <span className="wavelyne-prompter-control-name">{t('prompter.size')}</span>
-          <input
-            type="range"
+          <Range
             min={PROMPTER_MIN_PX}
             max={PROMPTER_MAX_PX}
             step={2}
@@ -364,8 +365,7 @@ function Stage({
         </label>
         <label className="wavelyne-prompter-control">
           <span className="wavelyne-prompter-control-name">{t('prompter.speed')}</span>
-          <input
-            type="range"
+          <Range
             min={0}
             max={PROMPTER_GLIDE_MAX_MS}
             step={20}
@@ -377,32 +377,31 @@ function Stage({
             }}
           />
         </label>
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-pressed={settings.mirror}
-          aria-label={t('prompter.mirror')}
+        {/* ⛔ Mirror and contrast are on or off, so they are the toggle keys
+            (owner, 2026-10-06: Freally Flipcopy's on/off toggles all across
+            the app) — the glyph the legend, the LED the state. */}
+        <HardToggle
+          on={settings.mirror}
+          label={t('prompter.mirror')}
           title={t('prompter.mirror')}
-          data-testid="prompter-mirror"
+          testId="prompter-mirror"
           onClick={() => {
             setPrompterSettings({ mirror: !settings.mirror });
           }}
         >
           ⇄
-        </button>
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-pressed={settings.contrast}
-          aria-label={t('prompter.contrast')}
+        </HardToggle>
+        <HardToggle
+          on={settings.contrast}
+          label={t('prompter.contrast')}
           title={t('prompter.contrast')}
-          data-testid="prompter-contrast"
+          testId="prompter-contrast"
           onClick={() => {
             setPrompterSettings({ contrast: !settings.contrast });
           }}
         >
           ◐
-        </button>
+        </HardToggle>
         {/* ⚠ Only the floating layer closes itself. The detached window's way
             back is `PanelWindow`'s own ⇲, which HIDES it — so it comes back with
             its geometry, its scroll and its type size intact. */}

@@ -40,7 +40,9 @@ import {
   useTimelapse,
 } from '../../state/timelapse';
 import { Selector } from '../controls/Selector';
-import { useModalKeys } from '../motion/useModal';
+import { Toggle } from '../controls/Toggle';
+import { useModalKeys, useModalSound } from '../motion/useModal';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **A record, not a template literal.** An eighth chapter cause must be a
@@ -100,6 +102,8 @@ export function Timelapse() {
   // hook and threw the result away, so Escape did nothing and Tab walked the
   // chrome behind the scrim. Every modal binds both halves.
   const keys = useModalKeys<HTMLDivElement>(open, closeTimelapse);
+  // ⛔ Its interface sounds: `modal.open` and `modal.close`.
+  useModalSound(open);
 
   if (!open) return null;
 
@@ -185,17 +189,18 @@ export function Timelapse() {
                 testId="timelapse-size"
               />
 
-              <label className="wavelyne-card-toggle">
-                <input
-                  type="checkbox"
+              {/* ⚠ The rendered switch, as every other on/off setting is
+                  (owner, 2026-10-06). */}
+              <div className="wavelyne-card-toggle">
+                <Toggle
+                  label={t('timelapse.includeChapters')}
                   checked={options.includeChapters}
-                  data-testid="timelapse-include-chapters"
-                  onChange={(event) => {
-                    void setTimelapseOptions({ includeChapters: event.target.checked });
+                  testId="timelapse-include-chapters"
+                  onChange={(on) => {
+                    void setTimelapseOptions({ includeChapters: on });
                   }}
                 />
-                <span>{t('timelapse.includeChapters')}</span>
-              </label>
+              </div>
 
               {plan !== null && (
                 <>
@@ -260,9 +265,8 @@ export function Timelapse() {
         </div>
 
         <footer className="wavelyne-card-actions" data-fluid-row>
-          <button
-            type="button"
-            className="wavelyne-dialog-button-primary"
+          <HardButton
+            primary
             data-testid="timelapse-export"
             disabled={!exportable || working}
             onClick={() => {
@@ -270,15 +274,10 @@ export function Timelapse() {
             }}
           >
             {t('timelapse.export')}
-          </button>
-          <button
-            type="button"
-            className="wavelyne-dialog-button"
-            data-testid="timelapse-close"
-            onClick={closeTimelapse}
-          >
+          </HardButton>
+          <HardButton data-testid="timelapse-close" onClick={closeTimelapse}>
             {t('timelapse.close')}
-          </button>
+          </HardButton>
         </footer>
       </div>
     </div>

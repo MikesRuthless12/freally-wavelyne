@@ -63,7 +63,7 @@ describe("the editor's toolbar", () => {
     // sample does, so this is the same operation the audio editor sends.
     open();
     render(<Editor />);
-    expect(screen.getByTestId('roll-loop').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('roll-loop').getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByTestId('roll-loop'));
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: true }]);
   });
@@ -71,7 +71,7 @@ describe("the editor's toolbar", () => {
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<Editor />);
-    expect(screen.getByTestId('roll-loop').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('roll-loop').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('roll-loop'));
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: false }]);
   });

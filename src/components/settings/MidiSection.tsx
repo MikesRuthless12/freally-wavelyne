@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { MidiStatus } from '../../bindings/MidiStatus';
 import { chooseMidiInput, refreshMidiPorts, useMidi, watchMidi } from '../../state/midi';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ **What the panel draws when there is nothing to ask** — no backend, or
@@ -197,16 +198,14 @@ export function MidiSection() {
       )}
 
       <div>
-        <button
-          type="button"
-          className="wavelyne-button"
+        <HardButton
           data-testid="midi-refresh"
           onClick={() => {
             void refreshMidiPorts();
           }}
         >
           {t('midi.refresh')}
-        </button>
+        </HardButton>
       </div>
     </div>
   );

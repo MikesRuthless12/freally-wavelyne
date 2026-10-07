@@ -55,6 +55,7 @@ import { tickToX } from '../arrangement/layout';
 import { PrompterView } from './PrompterView';
 import { useLit } from './highlight';
 import { syllablesFor } from './syllables';
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * How long a line added by hand is, in ticks.
@@ -206,9 +207,7 @@ export function LyricLane() {
 
       <div className="wavelyne-lyric-controls">
         {sheet === null ? (
-          <button
-            type="button"
-            className="wavelyne-strip-button"
+          <HardButton
             data-testid="lyric-link"
             aria-label={t('lyrics.start')}
             title={t('lyrics.start')}
@@ -217,7 +216,7 @@ export function LyricLane() {
             }}
           >
             {t('lyrics.start')}
-          </button>
+          </HardButton>
         ) : (
           <>
             <button

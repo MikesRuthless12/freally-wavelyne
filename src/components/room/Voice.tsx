@@ -36,6 +36,8 @@ import {
 } from '../../state/capture';
 
 import type { Consent } from '../../bindings/Consent';
+import { Toggle } from '../controls/Toggle';
+import { HardButton } from '../hardware/HardButton';
 
 /** ⛔ The floor the meter draws from. Quieter than this is "nothing". */
 const FLOOR_DB = -60;
@@ -147,9 +149,7 @@ export function Voice({ peers }: { readonly peers: number }) {
       ) : null}
 
       <div className="wavelyne-voice-row">
-        <button
-          type="button"
-          className="wavelyne-button"
+        <HardButton
           data-testid="room-mic"
           data-on={String(on.voice)}
           aria-pressed={on.voice}
@@ -158,11 +158,9 @@ export function Voice({ peers }: { readonly peers: number }) {
           }}
         >
           {on.voice ? t('room.micOff') : t('room.micOn')}
-        </button>
+        </HardButton>
 
-        <button
-          type="button"
-          className="wavelyne-button"
+        <HardButton
           data-testid="room-camera"
           data-on={String(on.camera)}
           aria-pressed={on.camera}
@@ -171,7 +169,7 @@ export function Voice({ peers }: { readonly peers: number }) {
           }}
         >
           {on.camera ? t('room.cameraOff') : t('room.cameraOn')}
-        </button>
+        </HardButton>
 
         {/* ⛔⛔ TASK-111 — the shared screen, or the sentence saying why not.
             ▶ macOS is out by the owner's decision of 2026-09-09: WKWebView has
@@ -183,9 +181,7 @@ export function Voice({ peers }: { readonly peers: number }) {
             {t('room.screenNotOnMac')}
           </span>
         ) : (
-          <button
-            type="button"
-            className="wavelyne-button"
+          <HardButton
             data-testid="room-screen"
             data-on={String(on.screen)}
             aria-pressed={on.screen}
@@ -194,7 +190,7 @@ export function Voice({ peers }: { readonly peers: number }) {
             }}
           >
             {on.screen ? t('room.screenOff') : t('room.screenOn')}
-          </button>
+          </HardButton>
         )}
       </div>
 
@@ -202,34 +198,31 @@ export function Voice({ peers }: { readonly peers: number }) {
           decoration that reads as a fault. */}
       {on.voice ? <MicLevel /> : null}
 
+      {/* ⛔ Push-to-talk and the noise gate are on or off, so they are the
+          rendered switch (owner, 2026-10-06: Freally Flipcopy's on/off toggles
+          all across the app), not two lone checkboxes. */}
       <div className="wavelyne-voice-row">
-        <label className="wavelyne-voice-ptt">
-          <input
-            type="checkbox"
-            data-testid="room-ptt"
-            checked={pushToTalk}
-            onChange={(event) => {
-              void setPushToTalk(event.target.checked);
-            }}
-          />
-          {t('room.pushToTalk')}
-        </label>
+        <Toggle
+          label={t('room.pushToTalk')}
+          checked={pushToTalk}
+          testId="room-ptt"
+          onChange={(on) => {
+            void setPushToTalk(on);
+          }}
+        />
 
         {/* ⛔⛔ **THE CONTROL THAT MAKES THE NOISE GATE REACHABLE AT ALL.** ⚠ It
             ships OFF: whether a WebAudio graph between the microphone and the
             sender defeats the engine's own echo canceller is UNPROVEN, and can
             only be answered by listening. A producer turns it on knowingly. */}
-        <label className="wavelyne-voice-ptt">
-          <input
-            type="checkbox"
-            data-testid="room-noise-gate"
-            checked={noiseGate}
-            onChange={(event) => {
-              void setNoiseGate(event.target.checked);
-            }}
-          />
-          {t('room.noiseGate')}
-        </label>
+        <Toggle
+          label={t('room.noiseGate')}
+          checked={noiseGate}
+          testId="room-noise-gate"
+          onChange={(on) => {
+            void setNoiseGate(on);
+          }}
+        />
       </div>
 
       {on.voice && noiseGate ? (

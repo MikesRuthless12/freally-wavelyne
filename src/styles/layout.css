@@ -35,7 +35,6 @@
   flex: none;
   flex-direction: column;
   width: var(--explorer-width);
-  min-width: 0;
 }
 
 .wavelyne-column > .wavelyne-region {
@@ -61,19 +60,34 @@
   min-height: 0;
 }
 
-/* ── A region ──────────────────────────────────────────────────────────────*/
+/* ── A region ──────────────────────────────────────────────────────────────
+ * ⛔⛔ **A region is the Freally UI kit's chassis** (owner, 2026-10-06: *"just
+ * like Flipcopy"*): a panel raised off the ground, lit from above, the thread
+ * of Freally green along its top edge and a grain on its face. ⚠ The ground
+ * between regions — the splitters' gap — is the room (`--color-bg`), and
+ * nothing here paints it. The square corners are Wavelyne's own. */
 .wavelyne-region {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--chassis-fill);
+  border: 1px solid var(--chassis-edge);
+  box-shadow: var(--chassis-shadow);
 }
 
 .wavelyne-region[data-size='room'] {
   flex: none;
   width: var(--room-width);
+}
+
+/* ⛔ **A side column is never narrower than one command key.** Every key is
+ * one width (`--hard-key-w`, the owner's rule), and the room's body and the
+ * explorer column's pad it by `--space-4` each side: a column dragged — or
+ * stored — narrower than that would cut its keys off at the edge. */
+.wavelyne-region[data-size='room'],
+.wavelyne-column {
+  min-width: calc(var(--hard-key-w) + 2 * var(--space-4) + 2px);
 }
 
 .wavelyne-region[data-size='editor'] {
@@ -86,6 +100,10 @@
   height: var(--mixer-height);
 }
 
+/* ⚠ **The header paints nothing.** It sits at the top of the chassis, where
+ * the kit's green seam and the light it leaks are drawn; a header with a face
+ * of its own would cover the one signature every panel carries. It is not
+ * sticky — the body below it scrolls — so there is nothing for it to hide. */
 .wavelyne-region-header {
   display: flex;
   flex-shrink: 0;
@@ -94,7 +112,7 @@
   height: calc(var(--ruler-height) * var(--ui-scale));
   padding-inline: var(--space-3);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-2);
+  background: none;
   color: var(--color-text-2);
 }
 
@@ -148,7 +166,7 @@
 }
 
 .wavelyne-region-detach:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -159,6 +177,10 @@
  * thing a producer can grab to move it and the only way to put it back. It is
  * the region header's height, so the two bars line up when the panel is docked
  * beside the application.
+ *
+ * ⚠ **Chrome, so it stands on the ground** like the application's own bar
+ * (`Titlebar.tsx`): the region under it is the raised panel, and the window
+ * round it is the room.
  */
 .wavelyne-panel-titlebar {
   display: flex;
@@ -167,8 +189,8 @@
   gap: var(--space-2);
   height: calc(var(--ruler-height) * var(--ui-scale));
   padding-inline: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--chassis-edge);
+  background: var(--color-bg);
   color: var(--color-text-2);
 }
 
@@ -204,13 +226,19 @@
  *
  * ⚠ `position: relative` and a z-index, because the negative margin makes it
  * overlap its neighbours — a static sibling would be painted over by them.
+ *
+ * ⛔ **At rest the hairline is the ground itself** (the Freally UI kit, owner,
+ * 2026-10-06): the regions are raised chassis, so the 6 px between two of them
+ * is the room showing through — painting it a border colour would lay a strip
+ * over the panels' shadows and turn the gap into a seam. It lights on hover
+ * and focus, in green ink: a line, so never the lime (1.6:1 in daylight).
  */
 .wavelyne-splitter {
   flex: none;
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  background: var(--color-border);
+  background: transparent;
   background-clip: content-box;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
@@ -231,7 +259,7 @@
 
 .wavelyne-splitter:hover,
 .wavelyne-splitter:focus-visible {
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-ink);
 }
 
 /* ⚠ Inside the painted line rather than around the 24 px box: a focus ring
@@ -265,8 +293,9 @@
   min-width: 0;
   align-items: stretch;
   gap: var(--space-1);
-  overflow-x: auto;
-  overflow-y: hidden;
+  /* ⚠ Both ways: a strip is Freally Flipcopy's, a whole channel tall, and a
+   * mixer panel dragged shorter than one scrolls rather than cutting it off. */
+  overflow: auto;
   padding: var(--space-2);
 }
 
@@ -278,19 +307,27 @@
  * width — and a channel strip is never the last item, because
  * `.wavelyne-region-fill` is. A strip that stretched would make a two-channel
  * session draw two enormous faders.
+ *
+ * ⛔⛔ **Each strip is a chassis of its own**, as each of Freally Flipcopy's
+ * mixer strips is (owner, 2026-10-06: *"just like Flipcopy"*): raised, lit,
+ * the green seam along its top. ⚠ The border stays one pixel —
+ * `strip.fits.test.ts` takes two of them off the width.
  */
 .wavelyne-strip {
   display: flex;
   flex: none;
-  width: 72px;
+  /* ⛔ Freally Flipcopy's strip (owner, 2026-10-06): two knobs across in the
+   * grid, and its four keys in one row (`strip.fits.test.ts`). */
+  width: 136px;
   min-height: 0;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-1);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--chassis-edge);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--chassis-fill);
+  box-shadow: var(--chassis-shadow);
 }
 
 /* ⛔ **Dimmed, not hidden, and not by `mute`.** The engine works out whether a
@@ -304,11 +341,23 @@
 /* ⛔ **The selected strip** — owner's requirement, TASK-045C: click to select,
  * Delete to remove. ⚠ A border AND a ground, not a border alone: at 45 % opacity
  * (an inaudible strip) a one-pixel outline is not something anybody can see,
- * and "which strip am I about to delete" is the question this answers. */
+ * and "which strip am I about to delete" is the question this answers.
+ *
+ * ⚠ **The ring is green ink and the ground is the lime**, laid over the
+ * chassis rather than replacing it (the Freally UI kit: lime is a fill, never
+ * a line — 1.6:1 on the light ground). The tint is 12 % of the lime over the
+ * strip's own face, so the grain and the seam still show through it. */
 .wavelyne-strip[data-selected='true'] {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px var(--color-primary);
+  border-color: var(--color-primary-ink);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      color-mix(in srgb, var(--color-primary) 12%, transparent)
+    ),
+    var(--chassis-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--color-primary-ink),
+    var(--chassis-shadow);
 }
 
 /* ⛔ **A reorder a producer can aim.** The strip being dragged dims and the one
@@ -319,8 +368,10 @@
 }
 
 .wavelyne-strip[data-drop-target='true'] {
-  border-color: var(--color-primary);
-  box-shadow: inset 0 0 0 2px var(--color-primary);
+  border-color: var(--color-primary-ink);
+  box-shadow:
+    inset 0 0 0 2px var(--color-primary-ink),
+    var(--chassis-shadow);
 }
 
 /* ⛔ A pointer drag, so the strip must not be treated as a pannable surface. */
@@ -336,42 +387,64 @@
 }
 
 /* ⚠ Replaces the header rather than opening beside it, so the strip does not
- * change width mid-gesture. */
+ * change width mid-gesture. A well sunk into the strip, ringed in green ink
+ * while it is being typed in. */
 .wavelyne-strip-rename {
   width: 100%;
   min-width: 0;
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
-  background: var(--color-bg);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   color: var(--color-text);
   font-size: var(--text-small);
   text-align: center;
 }
 
 /* ⚠ The master reads as chrome rather than as another track. Not colour alone:
- * it also carries a heavier border. */
+ * it also carries a heavier border. ⛔ The same chassis as every strip, ringed
+ * in green ink — Freally Flipcopy's master, exactly. */
 .wavelyne-strip[data-kind='master'] {
-  border-color: var(--color-primary);
-  background: var(--color-surface-2);
+  /* ⛔ Flipcopy's master: at the far end of the rack, ringed in the ink */
+  margin-inline-start: auto;
+  border-color: var(--color-primary-ink);
 }
 
 .wavelyne-strip-name {
   overflow: hidden;
   width: 100%;
-  color: var(--color-text-2);
-  font-size: var(--text-micro);
+  /* ⛔ Flipcopy's strip name: bold, spaced, in capitals */
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-align: center;
+  text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Flipcopy's level row: the long fader, its LED meter beside it. */
 .wavelyne-strip-body {
   display: flex;
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
+  flex: none;
+  align-items: flex-start;
   gap: var(--space-1);
+}
+
+/* ⛔ Flipcopy's knob grid: two across, each knob's name under its cap. */
+.wavelyne-strip-fx {
+  display: grid;
+  align-self: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+.wavelyne-strip-fx .wavelyne-knob-wrap,
+.wavelyne-strip-fx .wavelyne-knob-readout {
+  max-inline-size: 100%;
 }
 
 /* ⛔ **It WRAPS, and that is the whole fix.** Four buttons at the 24 px hit-target
@@ -416,9 +489,9 @@
 /* ⛔ Never colour alone. Pressed differs in background AND ring AND text tone,
  * so the row still reads for anybody who cannot separate the hues. */
 .wavelyne-strip-button[aria-pressed='true'] {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   background: var(--color-surface-2);
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 /* ⚠ Solo lit is the warning tone rather than the brand one: a session left
@@ -445,6 +518,15 @@
   color: var(--color-signal);
 }
 
+/* ⛔⛔ **M, S, R and I are the rendered toggle keys** (owner, 2026-10-06: the
+ * same Blender-rendered controls in every Freally app; `HardToggle`) — the
+ * playbook's square key with its LED window, lit when on. ⚠ At the strip's own
+ * size: four in a row in a 136 px strip (`strip.fits.test.ts`); `controls.css`
+ * draws the key from this and holds it to the floor. */
+.wavelyne-strip-buttons .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
+}
+
 .wavelyne-strip-input {
   display: flex;
   flex-direction: column;
@@ -463,7 +545,8 @@
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   color: var(--color-text-2);
   font-size: var(--text-micro);
 }
@@ -565,7 +648,7 @@
  * state readout carry. See `TransportBar.tsx`. */
 .wavelyne-transport-button[data-pending='true'] {
   background: var(--color-surface-2);
-  box-shadow: inset 0 0 0 1px var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary-ink);
 }
 
 .wavelyne-transport-state {
@@ -603,8 +686,9 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   /*  NOT --color-signal: that token is reserved for the playhead and
-     generation FX, and a count-in is neither. */
-  color: var(--color-primary);
+     generation FX, and a count-in is neither. ⚠ The green INK: it is words,
+     and the lime is 1.6:1 on the light ground. */
+  color: var(--color-primary-ink);
   text-align: center;
 }
 
@@ -647,9 +731,9 @@
 
 /* ⚠ It reads as ON at a glance, like Mute and Solo do. */
 .wavelyne-transport-beat[aria-pressed='true'] {
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   background: var(--color-surface-2);
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
 }
 
 .wavelyne-beat {
@@ -676,14 +760,18 @@
    the built app, where a poll mid-swap found `rgba(..., 0.898)` beside
    `rgba(..., 0.1)`. A beat is an instant, and a metronome that eases into one
    reads as late even when the click is exactly on time. ⚠ `--duration-fast`
-   is right for a hover and wrong for this. */
+   is right for a hover and wrong for this.
+
+   ⚠ **The ring is green ink and the beat is the lime** (the Freally UI kit):
+   the ring is the dot's shape and has to hold 3:1 on the light ground, where
+   the lime is 1.6:1; the beat lights inside it like an LED behind its bezel. */
 .wavelyne-beat-dot {
   box-sizing: border-box;
   display: block;
   width: 10px;
   height: 10px;
   background: transparent;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: 50%;
 }
 
@@ -712,6 +800,8 @@
 .wavelyne-mixer-actions {
   display: flex;
   flex: none;
+  /* ⚠ Four keys of one width: on a narrow window they wrap, never overflow. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding-inline: var(--space-2);
@@ -727,30 +817,10 @@
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface-2);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   color: var(--color-text);
   font-size: var(--text-small);
-}
-
-.wavelyne-mixer-add {
-  flex: none;
-  margin-block: var(--space-2);
-  padding-inline: var(--space-2);
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-/* ⛔ **Disabled with a reason, not hidden.** § F-34: a control that vanishes
- * when it cannot act teaches nobody what it is for. *Remove* is greyed until a
- * strip is selected, which is what tells a producer selection is the thing that
- * unlocks it. */
-.wavelyne-mixer-add:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* ⚠ A refusal from the rack, in the producer's words — "a track cannot be
@@ -761,10 +831,6 @@
   padding: var(--space-1) var(--space-2);
   color: var(--color-error);
   font-size: var(--text-small);
-}
-
-.wavelyne-mixer-add:hover {
-  background: var(--color-surface);
 }
 
 /* ⛔⛔ THE MASKING RADAR — TASK-123, § F-16.

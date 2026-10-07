@@ -940,6 +940,12 @@ fn start_audio() -> Audio {
     let masking = Arc::new(std::sync::Mutex::new(None));
     let loudness = Arc::new(std::sync::Mutex::new(None));
     let controls = Arc::new(Controls::default());
+    // ⛔ **The interface sounds' switch, as this machine left it** — read out
+    // of the stored document before anything can ask for a sound; every later
+    // change arrives through `preferences_write`.
+    controls.ui_sounds.set_on(wavelyne_app::uisfx::on_in(
+        store::read_document(store::PREFERENCES_FILE).as_deref(),
+    ));
     let health = Arc::new(Mutex::new(Health::default()));
     let mixer = Arc::new(Mutex::new(Mixer::new()));
     let projection = Arc::new(Mutex::new(wavelyne_app::mixer::Projection::new()));
@@ -1161,6 +1167,13 @@ fn start_audio() -> Audio {
                             guard.granted = Some(engine.granted());
                             guard.sample_rate = engine.sample_rate();
                         }
+                        // ⛔ **The interface sounds at the rate the device
+                        // ACTUALLY opened at** — decoded and resampled here, on
+                        // this thread, once per rate; the stream takes them on
+                        // its next block. See `wavelyne_audio::uisfx`.
+                        controls_for_thread
+                            .ui_sounds
+                            .load(wavelyne_app::uisfx::bank_at(engine.sample_rate()));
                         // ⚠ The seam can publish again only now that a live
                         // channel exists.
                         if let Ok(mut slot) = scheduler_for_thread.lock() {
@@ -1931,6 +1944,26 @@ fn load_preview(audio: &tauri::State<'_, Audio>, samples: Arc<[f32]>, rate: f64)
     // allocating's twin — see `wavelyne_audio::preview`. This is the collection.
     drop(audio.controls.preview.take_retired());
     true
+}
+
+/// ⛔⛔ **PLAYS AN INTERFACE SOUND** — a dialog opening or closing, a panel
+/// shown, hidden, popped out or back in, or the tick reduced motion plays
+/// instead (`src/lib/interfaceSounds.ts`).
+///
+/// ▶ Owner, 2026-10-06: the Freally family's interface sounds, as Freally
+/// Flipcopy plays them. ⛔ **Through the engine's own output, never the
+/// webview's `<audio>`**, which would play on the OS default device rather than
+/// the one the producer chose, and not at all under an exclusive stream.
+///
+/// ⚠ One atomic bit and nothing else: the page names the sound — an enum, so a
+/// name the engine does not have is refused when the request is read — and the
+/// live stream mixes it after the graph, never into a render or a take
+/// (`wavelyne_audio::uisfx`). ⚠ **Switched off, it is dropped here**, whatever
+/// the page asked: the switch is `interfaceSounds` in the stored document,
+/// which [`preferences_write`] reads on every write.
+#[tauri::command]
+fn ui_sound_play(audio: tauri::State<'_, Audio>, sound: wavelyne_audio::uisfx::UiSound) {
+    let _ = audio.controls.ui_sounds.play(sound);
 }
 
 /// ⛔⛔ **WHERE THE DRUM PACKS ARE.**
@@ -3750,6 +3783,30 @@ fn mixer_set_pan(
         Some(text) => wavelyne_project::ops::set_track_pan(parse_track(&text)?, pan),
         None => wavelyne_project::ops::set_master_pan(pan),
     };
+    commit_and_reproject(&audio, &project, gesture)
+}
+
+/// ⛔⛔ **Turns one of a strip's seven knobs** — Low, Mid, High, Room, Echo,
+/// Heat or Pitch Mod, Freally Flipcopy's grid. See
+/// `wavelyne_project::track::StripFx`.
+///
+/// ⚠ **`track` is required**: the master has no knobs — Flipcopy's master strip
+/// has only its fader — so there is no `None` here the way there is for the
+/// pan. ⚠ `field` arrives as the knob's wire name (`eqLowDb` … `pitchMod`) and
+/// anything else is refused before this body runs; a value past the knob's
+/// travel, or not a number, is refused by `apply`, as a pan is.
+/// ⚠ **`async`, for the reason `mixer_set_pan` is** — a knob drag calls this
+/// out of `onpointermove`, 60 to 120 times a second, and the page sends it
+/// through `sendLatest`.
+#[tauri::command(async)]
+fn mixer_set_fx(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    field: wavelyne_project::track::StripFxField,
+    value: f32,
+) -> Result<wavelyne_app::SeamState, String> {
+    let gesture = wavelyne_project::ops::set_track_fx(parse_track(&track)?, field, value);
     commit_and_reproject(&audio, &project, gesture)
 }
 
@@ -9973,17 +10030,33 @@ fn preferences_read() -> Option<String> {
 /// ⛔ **And every other window is told** — the `prefs` counter on the meter
 /// snapshot, the way the seam's is, so a window re-reads the document when it
 /// changes rather than only when it is focused.
+///
+/// ⛔ **And the engine takes the interface sounds' switch from what was
+/// written** — `interfaceSounds`, read out of the merged document itself
+/// (`wavelyne_app::uisfx::on_in`), so Settings' On/Off reaches the engine on
+/// the write that stores it, from whichever window wrote it.
 #[tauri::command]
-fn preferences_write(project: tauri::State<'_, Project>, document: String) -> Result<(), String> {
+fn preferences_write(
+    project: tauri::State<'_, Project>,
+    audio: tauri::State<'_, Audio>,
+    document: String,
+) -> Result<(), String> {
     let mut refused = false;
+    let mut sounds_on = None;
     store::update_document(store::PREFERENCES_FILE, |on_disk| {
         let merged = wavelyne_app::prefs::merge_patch(&document, on_disk);
         refused = merged.is_none();
+        sounds_on = merged
+            .as_deref()
+            .map(|text| wavelyne_app::uisfx::on_in(Some(text)));
         merged
     })
     .map_err(|error| error.to_string())?;
     if refused {
         return Err("the preferences document was not a JSON object".to_owned());
+    }
+    if let Some(on) = sounds_on {
+        audio.controls.ui_sounds.set_on(on);
     }
     project.with_signals(|signals| signals.prefs = signals.prefs.wrapping_add(1));
     Ok(())
@@ -10727,6 +10800,8 @@ fn main() {
             preview_pause,
             preview_seek,
             preview_scrub,
+            // ⛔ The interface sounds — a dialog, a panel, a pop-out.
+            ui_sound_play,
             browser_home,
             browser_axes,
             export_options,
@@ -10773,6 +10848,7 @@ fn main() {
             mixer_next_selection,
             mixer_set_gain,
             mixer_set_pan,
+            mixer_set_fx,
             mixer_set_mute,
             mixer_press_solo,
             mixer_set_monitor,

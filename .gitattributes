@@ -12,7 +12,15 @@
 *.woff2  binary
 *.wav    binary
 *.mid    binary
+*.webp   binary
 *.wavelyne  binary
+
+# ⛔ The Freally playbook's hardware set, held to the playbook byte for byte
+# (`sync-fader-art.mjs --check`): git keeps every byte as the playbook wrote it.
+public/ui/fader/** -text
+
+# ⛔ The Freally UI kit, held to its source byte for byte (`check-ui-kit.mjs`).
+src/ui-kit/** -text
 
 # ⛔⛔ **SDP IS CRLF BY SPEC (RFC 4566), SO GIT MUST NOT NORMALISE IT.**
 #

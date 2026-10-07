@@ -72,7 +72,8 @@ export function CcLane({ controller }: Props) {
     const drawn = mergeByTick(lane?.points ?? [], pending.current);
     if (drawn.length === 0) return;
 
-    ctx.strokeStyle = colours.primary;
+    // ⚠ A line, so the green ink — the lime is a fill and reads only on dark.
+    ctx.strokeStyle = colours.primaryInk;
     ctx.lineWidth = 2;
     ctx.beginPath();
     drawn.forEach(({ tick, value }, at) => {

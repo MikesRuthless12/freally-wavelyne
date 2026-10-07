@@ -36,6 +36,8 @@ import { STUN_SERVERS, effectiveStun } from '../../lib/room/peer';
 import { MAX_HANDLE_CHARS, usePreferences } from '../../state/preferences';
 import { useRoom } from '../../state/room';
 
+import { Toggle } from '../controls/Toggle';
+
 /** ⚠ One server per line is the shape a person edits; the store keeps a list. */
 function asLines(servers: readonly string[]): string {
   return servers.join('\n');
@@ -146,28 +148,21 @@ export function CollaborationSection() {
           : t('room.servers', { servers: effective.join(', ') })}
       </p>
 
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="stun-disabled">
-            {t('collab.stunDisable')}
-          </label>
-          {/*
-            ⛔ **A real choice, and it mostly will not connect.** It exists so
-            that "advertises offline" can be *proved* rather than believed: with
-            this on, opening a room contacts nobody at all.
-          */}
-          <span className="wavelyne-field-description">{t('collab.stunDisableHint')}</span>
-        </span>
-        <input
-          id="stun-disabled"
-          type="checkbox"
-          checked={settings.stunDisabled}
-          data-testid="stun-disabled"
-          onChange={(event) => {
-            patch({ stunDisabled: event.target.checked });
-          }}
-        />
-      </div>
+      {/*
+        ⛔ **A real choice, and it mostly will not connect.** It exists so
+        that "advertises offline" can be *proved* rather than believed: with
+        this on, opening a room contacts nobody at all. ⚠ The rendered switch,
+        as every other on/off setting is (owner, 2026-10-06).
+      */}
+      <Toggle
+        label={t('collab.stunDisable')}
+        description={t('collab.stunDisableHint')}
+        checked={settings.stunDisabled}
+        testId="stun-disabled"
+        onChange={(on) => {
+          patch({ stunDisabled: on });
+        }}
+      />
 
       {/*
         ⛔⛔ **WHICH SERVER WAS ACTUALLY CONTACTED.** § F-07 asks for exactly

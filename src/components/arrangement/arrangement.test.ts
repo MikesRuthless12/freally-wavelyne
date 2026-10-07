@@ -434,6 +434,7 @@ const PALETTE: Palette = {
   text: '#eeeeee',
   textMuted: '#888888',
   primary: '#91f029',
+  primaryInk: '#2d6a06',
   signal: '#22d3ee',
   trackAudio: '#22d3ee',
   trackMidi: '#a855f7',

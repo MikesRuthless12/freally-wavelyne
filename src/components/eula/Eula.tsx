@@ -23,7 +23,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EULA_TEXT, acceptEula, declineEula } from '../../state/eula';
-import { focusableIn, useModalKeys } from '../motion/useModal';
+import { focusableIn, useModalKeys, useModalSound } from '../motion/useModal';
+import { HardButton } from '../hardware/HardButton';
 
 /** How close to the bottom counts as the end. ⚠ Sub-pixel scroll heights are real. */
 const BOTTOM_SLACK = 8;
@@ -50,6 +51,10 @@ export function Eula({
   // being read again; § F-27's first-run gate deliberately has no way out, and
   // passing `undefined` gives it the focus trap without giving it a dismissal.
   const keys = useModalKeys<HTMLDivElement>(true, review ? onClose : undefined);
+  // ⛔ Its interface sounds. ⚠ The review is mounted ON a press, so it opens
+  // with `modal.open`; the first-run gate is there when the window opens and
+  // only closes with a sound, once agreed to.
+  useModalSound(true, review);
 
   /** ⛔ Enables immediately when there is nothing to scroll. */
   const checkEnd = useCallback(() => {
@@ -137,17 +142,17 @@ export function Eula({
           <p className="wavelyne-field-description">{t('eula.declinedBody')}</p>
           {/* ⚠ A single button. The application is inert, not broken, and there
               is exactly one thing to do from here. */}
-          <button
-            type="button"
-            className="wavelyne-eula-agree"
+          <HardButton
+            primary
             data-testid="eula-reopen"
+            title={t('eula.readAgainHint')}
             onClick={() => {
               setDeclined(false);
               setReachedEnd(false);
             }}
           >
             {t('eula.readAgain')}
-          </button>
+          </HardButton>
         </div>
       </div>
     );
@@ -196,9 +201,7 @@ export function Eula({
             {reachedEnd ? t('eula.readIt') : t('eula.scrollToEnd')}
           </span>
           <span className="wavelyne-region-fill" aria-hidden="true" />
-          <button
-            type="button"
-            className="wavelyne-eula-decline"
+          <HardButton
             data-testid="eula-decline"
             onClick={() => {
               declineEula();
@@ -206,10 +209,9 @@ export function Eula({
             }}
           >
             {t('eula.decline')}
-          </button>
-          <button
-            type="button"
-            className="wavelyne-eula-agree"
+          </HardButton>
+          <HardButton
+            primary
             data-testid="eula-agree"
             disabled={!reachedEnd}
             onClick={() => {
@@ -217,7 +219,7 @@ export function Eula({
             }}
           >
             {t('eula.agree')}
-          </button>
+          </HardButton>
         </footer>
       </div>
     </div>

@@ -20,6 +20,7 @@ import {
   parseHex,
   readTokensCss,
   resolveColour,
+  themeDeclarations,
 } from './tokens.parse';
 
 /** WCAG 2.1 AA, normal text. */
@@ -27,10 +28,15 @@ const TEXT = 4.5;
 /** WCAG 2.1 AA, large text (≥24 px, or ≥18.66 px bold) and non-text UI. */
 const LARGE_OR_NON_TEXT = 3;
 
+/** Wavelyne's own sheet: what the category scan below answers for. */
 const css = readTokensCss();
-const dark = declarationsIn(css, ':root');
-const lightMapping = declarationsIn(css, ":root[data-theme='light']");
-const lightByPreference = declarationsIn(css, ':root:not([data-theme])');
+/**
+ * ⛔ **Each theme as the page resolves it: the Freally UI kit's palette
+ * (`src/ui-kit/theme.css`) under Wavelyne's own tokens.** The kit's pairs are
+ * measured here as Wavelyne uses them — every pair, in both themes.
+ */
+const dark = themeDeclarations('dark');
+const lightMapping = themeDeclarations('light');
 
 /** The three grounds anything can sit on. */
 const GROUNDS = ['--color-bg', '--color-surface', '--color-surface-2'] as const;
@@ -45,10 +51,15 @@ const BODY_TEXT = ['--color-text', '--color-text-2'] as const;
  */
 const MUTED_TEXT = ['--color-text-3'] as const;
 
-/** Accent and status colours where they are used **as text**. */
+/**
+ * Accent and status colours where they are used **as text**.
+ *
+ * ⛔ Green as text is `--color-primary-ink`, never the lime: the Freally UI
+ * kit's rule, because lime on the light ground is 1.6:1.
+ */
 const ACCENT_TEXT = [
-  '--color-primary',
-  '--color-primary-hot',
+  '--color-primary-ink',
+  '--color-stop',
   '--color-signal',
   '--color-success',
   '--color-warning',
@@ -65,7 +76,8 @@ const ACCENT_TEXT = [
  * makes 3:1 the right bar here rather than a shortcut.
  */
 const NON_TEXT = [
-  '--color-primary',
+  // ⛔ The focus ring — the kit's own green for it, AA on every light surface.
+  '--color-focus',
   '--color-signal',
   '--meter-low',
   '--meter-mid',
@@ -85,6 +97,13 @@ const NON_TEXT = [
   '--peer-4',
   '--blade',
 ] as const;
+
+/**
+ * ⛔ **Freally green is a fill and a glow** (the Freally UI kit): a selected
+ * block, a lit run, a primary key's face. What sits on it is
+ * `--color-on-primary`, and that pair is the one measured.
+ */
+const FILLS = ['--color-primary', '--color-primary-hot'] as const;
 
 /**
  * ⚠ **Recorded limits, not exemptions.** Each entry is a pair that does not
@@ -107,19 +126,17 @@ const NOT_TEXT_ON: ReadonlyArray<{
    * so -- it fails an entry that has stopped being a limit, which is why the
    * removal is a consequence rather than a judgement call.
    */
-  {
-    theme: 'light',
-    token: '--color-success',
-    ground: '--color-surface-2',
-    reason:
-      '4.48:1 — under by 0.02. Status on a raised surface is a marker or an icon, never small copy. The hex is Freally MIDI Master’s and is not ours to nudge.',
-  },
-  {
-    theme: 'light',
-    token: '--color-warning',
-    ground: '--color-surface-2',
-    reason: '4.49:1 — the same case as --color-success, and the same rule.',
-  },
+  /*
+   * ⛔ **THE LIGHT `--color-success` AND `--color-warning` ENTRIES USED TO BE
+   * HERE**, at 4.48 and 4.49:1. ▶ Removed 2026-10-06 with the palette they
+   * described: the Freally UI kit's measure 5.5:1 and up on every surface.
+   */
+  /*
+   * ⛔ **THE LIGHT `--color-signal` AND DARK `--color-stop` ENTRIES WERE HERE**
+   * for an hour on 2026-10-06, at 4.48 and 4.37:1 on `--color-surface-2`.
+   * ▶ This gate found them in the Freally UI kit; the kit fixed them at the
+   * source (`445805aa8861`), and the test below is what said to delete them.
+   */
 ];
 
 /**
@@ -155,8 +172,31 @@ const EXEMPT_FROM_CONTRAST = new Set([
   // mode stops applying.
   '--prompter-ink',
   '--prompter-ground',
-  // The two surfaces are grounds, not foregrounds; `--color-bg` covers the
-  // ground role in GROUNDS.
+  // ⛔⛔ **THE SWITCH'S WORD AND ITS BACKING** — the on/off switch (owner,
+  // 2026-10-06: the same Blender-rendered controls in every Freally app). The
+  // word is drawn on the rendered track, and only there, on a backing the
+  // colour of the track's centre; so each word is measured against its own
+  // backing, below, and against no ground.
+  '--switch-lit',
+  '--switch-unlit',
+  '--switch-word-on',
+  '--switch-word-off',
+  // ⛔ The ink on a green fill: measured against FILLS, below, and only there.
+  '--color-on-primary',
+  // The Freally UI kit's ground while a machine works (Flipcopy's scan):
+  // Wavelyne does not draw with it.
+  '--color-bg-dim',
+  // ⛔ The LED meter (Flipcopy's, owner 2026-10-06): its LEDs are drawn on
+  // their own unlit LEDs in a dark well, in both themes — measured against
+  // `--color-meter-off`, below, and against no ground.
+  '--color-meter-green',
+  '--color-meter-yellow',
+  '--color-meter-red',
+  '--color-meter-off',
+  // ⚠ The slider's groove: a recess, read by its edges — `--fader-groove`'s case.
+  '--hw-groove',
+  // The wordmark's green shoulder: drawn on the wordmark's own face, behind it.
+  '--wordmark-shoulder',
 ]);
 
 function ratio(token: string, ground: string, theme: 'dark' | 'light'): number {
@@ -202,16 +242,32 @@ describe.each(['dark', 'light'] as const)('tokens.contrast — %s theme', (theme
   });
 });
 
-describe('tokens.contrast — the light theme is checked twice, on purpose', () => {
-  it('resolves every colour identically by OS preference and by explicit choice', () => {
-    // ⛔ THE test this file exists for. Both light paths must land on the same
-    // hex; a token mapped in one selector and forgotten in the other ships a
-    // theme that is only correct when the OS happens to agree with the user.
+describe.each(['dark', 'light'] as const)('Freally green as a fill — %s theme', (theme) => {
+  it.each(FILLS)(`carries its ink at ${TEXT}:1: --color-on-primary on %s`, (fill) => {
+    expect(ratio('--color-on-primary', fill, theme)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+describe.each(['dark', 'light'] as const)('the LED meter — %s theme', (theme) => {
+  it.each(['--color-meter-green', '--color-meter-yellow', '--color-meter-red'])(
+    `%s lit reads at ${LARGE_OR_NON_TEXT}:1 against an unlit LED`,
+    (led) => {
+      expect(ratio(led, '--color-meter-off', theme)).toBeGreaterThanOrEqual(LARGE_OR_NON_TEXT);
+    },
+  );
+});
+
+describe.each(['dark', 'light'] as const)("the switch's word on its track — %s theme", (theme) => {
+  it(`says ON and OFF at ${TEXT}:1 on the render's own lit and unlit track`, () => {
+    expect(ratio('--switch-word-on', '--switch-lit', theme)).toBeGreaterThanOrEqual(TEXT);
+    expect(ratio('--switch-word-off', '--switch-unlit', theme)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+describe('tokens.contrast — the light theme', () => {
+  it('resolves every colour the light blocks change to a value', () => {
     for (const token of lightMapping.keys()) {
-      const byChoice = resolveColour(token, dark, lightMapping);
-      const byPreference = resolveColour(token, dark, lightByPreference);
-      expect(byPreference, `${token} differs between the two light paths`).toBe(byChoice);
-      expect(byChoice, `${token} does not resolve to a value`).not.toBeNull();
+      expect(resolveColour(token, dark, lightMapping), `${token} does not resolve`).not.toBeNull();
     }
   });
 
@@ -241,12 +297,15 @@ describe('the categories themselves', () => {
       ...MUTED_TEXT,
       ...ACCENT_TEXT,
       ...NON_TEXT,
+      ...FILLS,
     ]);
     // ⚠ "Is this a colour?" is answered from the VALUE, not the name. A name
     // pattern flagged `--track-height-min`, which is a pixel dimension that
     // happens to start with `--track`, and would go on doing that for every
     // token family whose prefix is reused for a measurement.
-    const base = declarationsIn(css, ':root', false);
+    // ⚠ The kit's base block and Wavelyne's together: a kit colour Wavelyne
+    // never categorised would otherwise go unmeasured here as well.
+    const base = new Map([...dark, ...declarationsIn(css, ':root', false)]);
     const colourTokens = [...base.entries()]
       .filter(([token, value]) => parseHex(value) !== null && !token.startsWith('--light-'))
       .map(([token]) => token);
@@ -265,9 +324,8 @@ describe('the categories themselves', () => {
   });
 
   it('has no exemption for a token that no longer exists', () => {
-    const base = declarationsIn(css, ':root', false);
     for (const token of EXEMPT_FROM_CONTRAST) {
-      expect(base.has(token), `EXEMPT_FROM_CONTRAST names a token that is gone: ${token}`).toBe(
+      expect(dark.has(token), `EXEMPT_FROM_CONTRAST names a token that is gone: ${token}`).toBe(
         true,
       );
     }

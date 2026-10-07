@@ -264,6 +264,7 @@ impl Project {
             let name = track.name.clone();
             said.gain(&format!("{name}'s fader"), &mut track.gain_db);
             said.pan(&format!("{name}'s pan"), &mut track.pan);
+            said.strip(&name, &mut track.fx);
             for send in &mut track.sends {
                 said.gain(&format!("a send on {name}"), &mut send.gain_db);
             }
@@ -434,6 +435,19 @@ impl Repairs {
         let was = *slot;
         if clamp_in_place(slot, -1.0, 1.0, 0.0) {
             self.note(format!("{what} at {was} became {slot}"));
+        }
+    }
+
+    /// ⛔ The strip's seven knobs, each clamped to its own travel; not a number
+    /// is zero — which is that stage switched out, the one obvious safe value.
+    fn strip(&mut self, name: &str, fx: &mut crate::track::StripFx) {
+        for knob in crate::track::StripFxField::ALL {
+            let (low, high) = knob.range();
+            let slot = knob.slot(fx);
+            let was = *slot;
+            if clamp_in_place(slot, low, high, 0.0) {
+                self.note(format!("{} on {name} at {was} became {slot}", knob.what()));
+            }
         }
     }
 

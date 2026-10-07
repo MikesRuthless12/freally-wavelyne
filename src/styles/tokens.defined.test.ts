@@ -17,6 +17,7 @@ import { isTestFile, walk } from '../test/files';
 import {
   declarationsIn,
   declaredTokens,
+  readKitCss,
   readTokensCss,
   referencedTokens,
   stripComments,
@@ -24,7 +25,8 @@ import {
 
 const SRC_DIR = join(__dirname, '..');
 const css = readTokensCss();
-const declared = declaredTokens(css);
+/** ⛔ Wavelyne's tokens and the Freally UI kit's, which `tokens.css` imports first. */
+const declared = new Set([...declaredTokens(readKitCss()), ...declaredTokens(css)]);
 
 // ⚠ Test files are excluded on purpose: they quote token names in prose and
 // in regexes — `var(--x)` in a doc comment is an example, not a reference —
@@ -55,7 +57,9 @@ describe('tokens.defined', () => {
     // pass by renaming the tests too.
     for (const token of [
       '--color-bg',
-      '--light-bg',
+      '--light-info',
+      '--color-primary-ink',
+      '--chassis-fill',
       '--meter-clip',
       '--track-midi',
       '--grid-bar',
@@ -69,7 +73,7 @@ describe('tokens.defined', () => {
       '--ease-blade',
       '--titlebar-height',
     ]) {
-      expect(declared.has(token), `tokens.css does not declare ${token}`).toBe(true);
+      expect(declared.has(token), `neither tokens.css nor the kit declares ${token}`).toBe(true);
     }
   });
 
@@ -101,29 +105,20 @@ describe('tokens.defined', () => {
     expect(orphans, `--light-* tokens nothing maps: ${orphans.join(', ')}`).toEqual([]);
   });
 
-  it('maps exactly the same tokens in both light selectors', () => {
-    // ⛔ THE one-sided-edit gate. The media query and the explicit selector must
-    // carry an identical mapping; a token added to one and not the other ships a
-    // theme that is right when the OS agrees with you and wrong otherwise.
-    const byPreference = declarationsIn(css, ':root:not([data-theme])');
-    const byChoice = declarationsIn(css, ":root[data-theme='light']");
-
-    const preferenceKeys = [...byPreference.keys()].sort((a, b) => a.localeCompare(b));
-    const choiceKeys = [...byChoice.keys()].sort((a, b) => a.localeCompare(b));
-    expect(preferenceKeys).toEqual(choiceKeys);
-
-    for (const key of choiceKeys) {
-      expect(byPreference.get(key), `${key} differs between the two light selectors`).toBe(
-        byChoice.get(key),
-      );
-    }
+  it("⛔ has no colour-scheme media query: the producer's choice is the only switch", () => {
+    // The Freally UI kit's rule: dark on `:root`, light on
+    // `:root[data-theme='light']`, and what the OS prefers changes nothing on
+    // its own — *System* is resolved by `state/theme.ts`, which writes the
+    // attribute. A media-query block here would be a third theme nobody chose.
+    expect(stripComments(css)).not.toMatch(/prefers-color-scheme/);
+    expect(stripComments(readKitCss())).not.toMatch(/prefers-color-scheme/);
   });
 
   it('declares no colour value twice', () => {
     // ⚠ The light palette is named exactly once, as --light-*. Both light
     // selectors point at those names. A hex literal inside either of them means
     // somebody wrote the value a second time, and two copies drift.
-    for (const selector of [':root:not([data-theme])', ":root[data-theme='light']"]) {
+    for (const selector of [":root[data-theme='light']"]) {
       for (const [name, value] of declarationsIn(css, selector)) {
         expect(
           value,

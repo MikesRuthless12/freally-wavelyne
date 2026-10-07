@@ -36,6 +36,8 @@ import { hasBackend } from '../../lib/backend';
 import { useBuild } from '../../state/build';
 import { usePreferences } from '../../state/preferences';
 import { checkForUpdates, loadUpdateEndpoint, useUpdates } from '../../state/updates';
+import { Toggle } from '../controls/Toggle';
+import { HardButton } from '../hardware/HardButton';
 import { readableDate } from '../updates/format';
 import { OfferAnswers, OfferDate, OfferNotes, OfferSize } from '../updates/UpdateOffer';
 
@@ -105,9 +107,7 @@ export function UpdatesSection() {
         </span>
       </div>
 
-      <button
-        type="button"
-        className="wavelyne-shortcut-chord"
+      <HardButton
         data-testid="updates-check"
         disabled={busy || !hasBackend()}
         onClick={() => {
@@ -115,28 +115,21 @@ export function UpdatesSection() {
         }}
       >
         {phase.kind === 'checking' ? t('updates.checking') : t('updates.check')}
-      </button>
+      </HardButton>
 
       {/* ── The opt-in ─────────────────────────────────────────────────── */}
-      <div className="wavelyne-field-row">
-        <span className="wavelyne-field-text">
-          <label className="wavelyne-field-label" htmlFor="updates-at-launch">
-            {t('updates.atLaunch')}
-          </label>
-          {/* ⛔ The description says what switching it on actually changes,
-              rather than describing the switch. */}
-          <span className="wavelyne-field-description">{t('updates.atLaunchHint')}</span>
-        </span>
-        <input
-          id="updates-at-launch"
-          type="checkbox"
-          data-testid="updates-at-launch"
-          checked={checkAtLaunch}
-          onChange={(event) => {
-            update({ updateCheckAtLaunch: event.target.checked });
-          }}
-        />
-      </div>
+      {/* ⛔ The rendered switch, as every other on/off setting is (owner,
+          2026-10-06). ⛔ The description says what switching it on actually
+          changes, rather than describing the switch. */}
+      <Toggle
+        label={t('updates.atLaunch')}
+        description={t('updates.atLaunchHint')}
+        checked={checkAtLaunch}
+        testId="updates-at-launch"
+        onChange={(on) => {
+          update({ updateCheckAtLaunch: on });
+        }}
+      />
 
       {/* ── What came back ─────────────────────────────────────────────── */}
       {/* ⛔⛔ **THERE IS NO REFUSAL LINE, AND ITS ABSENCE IS THE FIX.** A

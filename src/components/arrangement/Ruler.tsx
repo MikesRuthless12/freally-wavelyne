@@ -267,7 +267,10 @@ export function Ruler() {
     if (loop.end > loop.start) {
       const x0 = tickToX(loop.start, scrollTicks, pixelsPerTick);
       const x1 = tickToX(loop.end, scrollTicks, pixelsPerTick);
-      ctx.fillStyle = colours.primary;
+      // ⛔ **Lit, it is the lime — a lit run, the kit's one use of it. Off, it
+      // is the green ink**, dimmed: the lime at 40 % on the light ground is all
+      // but the ground itself, and the ink is the same lime in the dark theme.
+      ctx.fillStyle = lit ? colours.primary : colours.primaryInk;
       // ⚠ Dimmed when off, because a brace a producer cannot see is one they
       // cannot grab — and it opens off.
       ctx.globalAlpha = lit ? 0.95 : 0.4;

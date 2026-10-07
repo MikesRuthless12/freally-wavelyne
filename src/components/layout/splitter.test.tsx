@@ -33,8 +33,10 @@ function drag(testId: string, from: number, to: number, axis: 'x' | 'y'): void {
 
 beforeEach(() => {
   resetPreferencesForTest();
+  // ⚠ The explorer opens well above its floor — one command key and its
+  // padding (`KEY_COLUMN_MIN`) — so a drag either way is a drag, not a clamp.
   usePreferences.setState({
-    panelSizes: { ...usePreferences.getState().panelSizes, explorer: 300, mixer: 300 },
+    panelSizes: { ...usePreferences.getState().panelSizes, explorer: 400, mixer: 300 },
   });
 });
 
@@ -46,7 +48,7 @@ describe('a vertical splitter', () => {
       </div>,
     );
     drag('splitter-explorer', 500, 540, 'x');
-    expect(sizeOf('explorer')).toBe(340);
+    expect(sizeOf('explorer')).toBe(440);
   });
 
   it('⛔ shrinks the start column as the pointer moves right, right to left', () => {
@@ -58,7 +60,7 @@ describe('a vertical splitter', () => {
       </div>,
     );
     drag('splitter-explorer', 500, 540, 'x');
-    expect(sizeOf('explorer')).toBe(260);
+    expect(sizeOf('explorer')).toBe(360);
   });
 
   it('⛔ moves the boundary the way the arrow points, right to left', () => {
@@ -68,10 +70,10 @@ describe('a vertical splitter', () => {
       </div>,
     );
     fireEvent.keyDown(screen.getByTestId('splitter-explorer'), { key: 'ArrowRight' });
-    expect(sizeOf('explorer')).toBe(292);
+    expect(sizeOf('explorer')).toBe(392);
     fireEvent.keyDown(screen.getByTestId('splitter-explorer'), { key: 'ArrowLeft' });
     fireEvent.keyDown(screen.getByTestId('splitter-explorer'), { key: 'ArrowLeft' });
-    expect(sizeOf('explorer')).toBe(308);
+    expect(sizeOf('explorer')).toBe(408);
   });
 });
 

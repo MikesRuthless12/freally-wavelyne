@@ -17,8 +17,9 @@
   justify-content: center;
   padding: var(--space-6);
   /* ⚠ Not `--color-bg` at an opacity: the ground behind a modal has to darken
-   * in **both** themes, and the light theme's background is nearly white. */
-  background: rgb(0 0 0 / 45%);
+   * in **both** themes, and the light theme's background is nearly white.
+   * ⛔ The Freally UI kit's `--scrim`, which is that answer per theme. */
+  background: var(--scrim);
   /* ⛔⛔ **THE DAW BEHIND A MODAL IS BLURRED, NOT JUST DARKENED.**
    *
    * ▶ Owner instruction, 2026-08-29: *"when any modal shows over the DAW, the
@@ -56,15 +57,24 @@
 
 /* ⚠ **A viewer who has asked for less motion still gets the separation.**
  * `backdrop-filter` is not motion, but it is a heavy compositing effect on a
- * low-powered machine, and the scrim alone already says "this is modal". */
+ * low-powered machine, and the scrim alone already says "this is modal" — the
+ * kit's scrim is drawn to stand on its own, as Freally Flipcopy's does. */
 @media (prefers-reduced-motion: reduce) {
   .wavelyne-modal-scrim {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: rgb(0 0 0 / 62%);
   }
 }
 
+/* ⛔⛔ **A dialog is the Freally UI kit's glass** (owner, 2026-10-06: *"just
+ * like Flipcopy"*): the room seen through it, the thread of green along its top
+ * edge, the chassis's light and shadow round it.
+ *
+ * ⚠ Inside the blurring scrim the glass's own blur has little to do — the
+ * scrim's `backdrop-filter` makes it the root the dialog's backdrop stops at —
+ * so what reads is the glass's 84 % face over the already-blurred room. It is
+ * still declared, so a dialog over the unblurred scrim (reduced motion) or over
+ * none at all is glass rather than a hole. */
 .wavelyne-modal {
   position: relative;
   z-index: 51;
@@ -73,10 +83,14 @@
   height: min(620px, 100%);
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
 .wavelyne-modal-header {
@@ -127,7 +141,9 @@
   padding: var(--space-2);
   gap: 2px;
   border-inline-end: 1px solid var(--color-border);
-  background: var(--color-bg);
+  /* ⚠ A shade of the ground laid over the glass, not the ground itself: an
+   * opaque column would be a solid slab down one side of a glass dialog. */
+  background: color-mix(in srgb, var(--color-bg) 45%, transparent);
 }
 
 .wavelyne-settings-tab {
@@ -150,26 +166,20 @@
 /* ⛔ The selected section differs in background AND in a leading rule, not in
  * colour alone.
  *
- * ⛔⛔ **THE TEXT IS `--color-primary-hot`, NOT `--color-primary`, AND THAT IS A
- * WCAG AA FIX — 2026-09-15, TASK-143.**
+ * ⛔⛔ **THE TEXT IS GREEN INK, NEVER THE BRAND FILL — A WCAG AA RULE SINCE
+ * 2026-09-15, TASK-143.** ▶ The brand colour on a raised surface as a SENTENCE
+ * was found by axe in a rendered window: the token gate tests tokens, and this
+ * is a pairing.
  *
- * ▶ `tokens.contrast.test.ts` already records the pair this used to be as a
- * **recorded limit**: *"dark, --color-primary on --color-surface-2, 4.21:1.
- * Purple is the focus ring, the selection and the brand on raised surfaces — **a
- * shape, not a sentence**."* ⚠ This rule put it on a raised surface as a
- * SENTENCE, which is the one thing that entry forbids.
- *
- * ⛔ **The rule was written down and nothing enforced it where it had to hold**,
- * because the token gate tests TOKENS and this is a PAIRING. Found by axe, in a
- * rendered window. `tokens.pairs.test.ts` is the gate that closes it.
- *
- * ⚠ Measured, not nudged: `--color-primary-hot` is 6.31:1 in dark and 4.81:1 in
- * light, both over AA's 4.5. The leading rule keeps `--color-primary`, where it
- * is a shape and 3:1 is the bar. */
+ * ⛔ **Now the Freally UI kit's rule** (owner, 2026-10-06): `--color-primary` is
+ * the lime in both themes, a fill and a glow and never ink — 1.6:1 on the light
+ * ground. Green words and lines are `--color-primary-ink`, which the kit holds
+ * to AA on every surface in both themes; the leading rule is a line, so it is
+ * the ink as well. */
 .wavelyne-settings-tab[aria-selected='true'] {
   background: var(--color-surface-2);
-  box-shadow: inset 2px 0 0 var(--color-primary);
-  color: var(--color-primary-hot);
+  box-shadow: inset 2px 0 0 var(--color-primary-ink);
+  color: var(--color-primary-ink);
 }
 
 .wavelyne-settings-panel {
@@ -270,9 +280,9 @@
 /* ⛔ Capturing differs in the ring as well as the colour, and the button's text
  * changes to "Press a key" — three signals, one of which is words. */
 .wavelyne-shortcut-chord[data-capturing='true'] {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 .wavelyne-shortcut-reset {
@@ -455,40 +465,6 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* ⚠ `.wavelyne-dialog-button` is the SAME rule under a name that says what it is.
- * The `eula` names are historical — the crash report already borrows them, and
- * the session card would have had to borrow `wavelyne-eula-agree` for its **Save**
- * button. Joining the selector list rather than duplicating it means the shape
- * cannot drift between the dialogs that use either name. */
-.wavelyne-eula-agree,
-.wavelyne-eula-decline,
-.wavelyne-dialog-button,
-.wavelyne-dialog-button-primary {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-.wavelyne-eula-agree,
-.wavelyne-dialog-button-primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-bg);
-}
-
-/* ⛔ Disabled until the text has been read to the end, and it looks disabled —
- * a button that is greyed and still pressable is worse than either. */
-.wavelyne-eula-agree:disabled {
-  border-color: var(--color-border);
-  background: var(--color-surface-2);
-  color: var(--color-text-2);
-  opacity: 0.6;
-}
-
 /* ───────────────────────────────────────────────────────────────────
  * The crash notice in Settings → General.
  *
@@ -624,11 +600,11 @@
   gap: var(--space-2);
 }
 
+/* ⚠ The rendered switch (`Toggle`, owner 2026-10-06) and, under it, its
+ * warning: one column, so the switch's own row lays out its word and pill. */
 .wavelyne-card-toggle {
   display: grid;
-  grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-2);
-  align-items: center;
   margin-block: var(--space-3) 0;
 }
 
