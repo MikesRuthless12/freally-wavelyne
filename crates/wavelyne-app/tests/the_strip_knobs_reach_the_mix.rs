@@ -12,7 +12,8 @@
 //!    `Projection::automate`, the sweep the playback worker and the bounce both
 //!    run — and lets go when the lane goes.
 //! 3. ⛔ **A bounce includes the strip**: an export is the mix, and the knobs
-//!    are part of the mix.
+//!    are part of the mix — including a lane's move that falls between two
+//!    beats (CRR-2).
 
 use wavelyne_app::bounce::{self, BounceError};
 use wavelyne_app::mixer::{strip_knobs, Projection};
@@ -410,5 +411,70 @@ fn a_bounce_follows_a_lane_on_a_knob() {
     assert!(
         moved > 1e-3,
         "⛔⛔ a heat lane did not reach the export: {moved}"
+    );
+}
+
+/// ⛔⛔ **CRR-2 — A KNOB MOVE BETWEEN TWO BEATS IS IN THE EXPORT.**
+///
+/// ▶ The bounce read the strip knobs' lanes once a beat — the live worker reads
+/// them fifty times a second — so a Heat throw from 1¼ to 1½ beats, in the
+/// middle of the second note, fell between two reads: the export was the song
+/// without it, bit for bit, while playback had the throw.
+///
+/// ⚠ **Against a lane that holds zero**, not against the dry song: a song with
+/// a lane on a strip knob is rendered at the sweep's cadence, so the control
+/// must be one too — and before the throw the two are the same bits, which is
+/// what says the difference inside it is the throw and nothing else.
+#[test]
+fn a_bounce_hears_a_knob_move_between_two_beats() {
+    let (song, keys) = a_song();
+    let ppq = u64::from(song.ppq());
+    let (on, off) = (ppq * 5 / 4, ppq * 3 / 2);
+    let point = |tick: u64, value: f32| AutomationPoint {
+        tick,
+        value,
+        curve: 0.0,
+    };
+    let with_heat_lane = |points: Vec<AutomationPoint>| -> Vec<f32> {
+        let mut project = song.clone();
+        let lane = ops::set_automation(&project, keys, AutomationTarget::Heat, points);
+        commit(&mut project, lane, 10);
+        match mix(&project, 0) {
+            Ok(samples) => samples,
+            Err(error) => panic!("the song with a heat lane did not render: {error:?}"),
+        }
+    };
+    let held = with_heat_lane(vec![point(0, 0.0)]);
+    // ⚠ Two points at one tick is a step — see `automation::value_at`.
+    let thrown = with_heat_lane(vec![
+        point(on, 0.0),
+        point(on, 1.0),
+        point(off, 1.0),
+        point(off, 0.0),
+    ]);
+    assert_eq!(
+        held.len(),
+        thrown.len(),
+        "the throw changed the export's length"
+    );
+
+    // ⚠ 120 BPM: a beat is half a second. Interleaved stereo, so two a frame.
+    let beat = RATE as usize / 2;
+    let before = ..beat * 2;
+    assert!(
+        held[before]
+            .iter()
+            .zip(&thrown[before])
+            .all(|(a, b)| a.to_bits() == b.to_bits()),
+        "the two songs differ before the throw, so this measures something else"
+    );
+    let window = (beat * 5 / 4 * 2)..(beat * 3 / 2 * 2);
+    let moved = held[window.clone()]
+        .iter()
+        .zip(&thrown[window])
+        .fold(0.0_f32, |worst, (a, b)| worst.max((a - b).abs()));
+    assert!(
+        moved > 1e-3,
+        "⛔⛔ a heat throw between two beats did not reach the export: {moved}"
     );
 }

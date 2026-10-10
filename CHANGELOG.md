@@ -8,6 +8,38 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [1.0.0] — 2026-10-09
+
+**Version 1.0.0, built for testing — there are no downloads yet.** Everything
+in the release candidate below, the defects its review found, and two settings
+every Freally app has.
+
+### Added
+
+- **Speed and Reduced motion** in Settings ▸ Appearance, the same pair every
+  Freally app has. *Quick* turns the title twice as fast; *Reduce* stops every
+  animation — the splash included — and holds the title flat, whatever the
+  system says.
+- **Email a report.** When the interface hits a problem, *Email it* opens your
+  own mail program with the report addressed to freallyproducts@gmail.com, and
+  copies the whole report too. It replaces a link to a page that did not exist.
+
+### Fixed
+
+- **The channel strip's effects ring out.** Turning the last strip knob back to
+  zero no longer cuts a Room or Echo tail or clicks; a knob turned up during
+  playback glides in; Echo's later repeats are no longer lost; a touch of Heat
+  no longer dulls the top end; and switching Room or Echo on no longer risks a
+  dropout at high sample rates.
+- **Exports follow the strip's automation** as closely as playback does, so a
+  quick Echo or Heat throw is in the bounce.
+- **Panels move exactly as long as their sound**: 320 ms in, 280 ms out.
+- **Meters, knobs and keys:** the peak light stays lit above 0 dBFS; a knob
+  shows its value while turned from the keyboard or the wheel; a key no longer
+  stays pressed when focus jumps away from it.
+- **Screen readers** hear the session card's room-code warning and the scale
+  lock's explanation again.
+
 ## [1.0.0-rc] — 2026-09-25
 
 **The release-candidate review of 24–25 September 2026** is at the top: one
@@ -27,17 +59,20 @@ underneath it** (Phases 3 and 4, the whole `v0.2.0` rung).
   render, dark and light, the same files as Freally Flipcopy. Every button that
   had a button's face is a key, all one width that fits every label in all
   eighteen languages; buttons drawn as text and the transport stay as they were.
+  The knob is the same brushed-silver knob in both themes.
 - **The Freally UI kit.** The palette, the raised panels, the glass dialogs and
   menus and the wordmark come from the shared kit. Freally green is a fill and a
   glow; green words and lines use its ink. System still follows the OS.
 - **Interface sounds.** Dialogs, panels and pop-outs play the family's sound
   for each move, on the audio output and never in a bounce. Settings ▸
-  Appearance ▸ Interface sounds turns them off.
+  General ▸ Interface sounds turns them off.
 - **Freally Flipcopy's channel strip in the mixer**: a knob grid, a long thin
   fader beside an LED meter, then Solo and Mute, with Master at the far end.
   Its seven knobs are real effects — Low, Mid, High, Room, Echo, Heat and Pitch
   Mod — saved, undoable, shared in a room and automatable; at zero they change
-  nothing.
+  nothing. They fold away until the rack's **Knobs** key shows them, and the
+  sound rack above the piano roll's keyboard turns the same Room, Echo, Heat and
+  Pitch Mod.
 - **Everywhere else, and MixSir.** On/off settings are the rendered switch,
   small on/off keys are toggle keys, and the phone mixer wears the same set.
 - **The acoustic pianos** are Freally MIDI Master's rebuilt ones. ⚠ They are
@@ -3841,7 +3876,7 @@ hashed, and then **retained rather than published**.
 | `v0.5.0` | The room, core — serverless connection, presence, sync, chat |
 | `v0.5.5` | The room, live — voice, video, screen share, Takeover, Kumite, the Split Sheet |
 | `v0.6.0` | Identity — the Lyric Lane, Session Timelapse, session cards, the credits page |
-| `v0.6.5` | The family look, the same in every Freally app — Blender-rendered knobs, faders and buttons, five skins in light and dark, interface sounds and a dark title bar — and one instrument library shared with Freally MIDI Master |
+| `v0.6.5` | The family look, the same in every Freally app — Blender-rendered knobs, faders and buttons, light and dark on Freally green, interface sounds and a dark title bar — and one instrument library shared with Freally MIDI Master |
 | `v1.0.0b` | The public beta, the auto-updater, the docs site and the illustrated manual |
 | `v1.0.0RC` | Hardening, optimisation and the full review sweep, aimed by the beta |
 | `v1.0.0` | Stable — and the first downloads that have ever existed |

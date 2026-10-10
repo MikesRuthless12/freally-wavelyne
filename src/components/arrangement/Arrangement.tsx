@@ -393,7 +393,7 @@ export function Arrangement() {
           label={t('arrangement.follow')}
           title={t('arrangement.follow')}
           data-hint={t('hints.follow')}
-          testId="arrangement-follow"
+          data-testid="arrangement-follow"
           onClick={() => {
             setFollowPlayhead(!following);
           }}
@@ -601,7 +601,7 @@ export function Arrangement() {
           label={t('lyrics.show')}
           title={t('lyrics.show')}
           data-hint={t('hints.lyrics')}
-          testId="arrangement-lyrics"
+          data-testid="arrangement-lyrics"
           onClick={() => {
             setShowLyrics(!showLyrics);
           }}

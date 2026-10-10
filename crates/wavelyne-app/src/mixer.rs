@@ -219,10 +219,11 @@ impl Projection {
     /// worked out, from the project's own `automation::value_at` — so the
     /// drawing and the engine read one answer and cannot disagree (§ 5).
     ///
-    /// ⚠ **Only the fader**, for now: pan, mute, sends and device parameters
-    /// have lanes in the model and no node in the graph to move yet. Each is one
-    /// more arm here when its node exists — and the model, the editor and the
-    /// file already carry them, so nothing has to be redesigned for it.
+    /// ⚠ **The fader, and the strip's seven knobs** (see `automate_strip`) —
+    /// and nothing else yet: pan, mute, sends and device parameters have lanes
+    /// in the model and no node in the graph to move. Each is one more arm here
+    /// when its node exists — and the model, the editor and the file already
+    /// carry them, so nothing has to be redesigned for it.
     ///
     /// `from` and `to` are subticks, and `to` should be far enough ahead to
     /// cover until the next call.
@@ -347,6 +348,30 @@ impl Projection {
         changed
     }
 
+    /// ⛔⛔ **ONLY THE STRIP'S SEVEN KNOBS, WHERE THEIR LANES HOLD THEM AT
+    /// `at`** (subticks) — and whether any of them moved. CRR-2.
+    ///
+    /// ▶ [`Self::automate`] reads a knob's lane once per call — the fader gets
+    /// a curve across the span, a knob gets one value — and a bounce called it
+    /// once a beat: an echo throw a sixteenth long between two beats was not in
+    /// the export at all. ⚠ So `bounce::render` calls this in between, at the
+    /// live worker's cadence, on a song that has a lane on a strip knob (see
+    /// [`has_strip_lanes`]). The same `automate_strip` the full sweep runs, so
+    /// the two cannot read a lane differently.
+    pub fn automate_strips(&self, project: &Project, mixer: &mut Mixer, at: u64) -> bool {
+        let mut changed = false;
+        for track in project.tracks() {
+            let Some(channel) = self.channels.get(&track.id).copied() else {
+                continue;
+            };
+            let Some(strip) = mixer.get_mut(channel) else {
+                continue;
+            };
+            changed |= automate_strip(track, project, strip, at);
+        }
+        changed
+    }
+
     /// ⛔ **The rack, as the front end draws it.**
     ///
     /// ⚠ **Values from the project, `audible` and the meter slot from the
@@ -437,7 +462,9 @@ fn meter_slot(mixer: &Mixer, id: ChannelId, meter_channels: usize) -> Option<u32
 /// the `Gain` node reads per sample; a knob is a control on a running device,
 /// moved by the swap and glided over 30 ms by the strip itself. So a knob
 /// follows its lane at the sweep's rate — every pass of the playback worker
-/// live — which is what a hosted plugin's automated control does too.
+/// live, and every ~20 ms of song in a bounce (CRR-2, see
+/// [`Projection::automate_strips`]) — which is what a hosted plugin's
+/// automated control does too.
 ///
 /// ⚠ A lane with nothing in it, a knob with no lane and a track in `Off` all
 /// leave the knob where the producer put it — and a lane a producer deletes
@@ -465,6 +492,25 @@ fn automate_strip(
     let moved = held != strip.fx_automation;
     strip.fx_automation = held;
     moved
+}
+
+/// ⛔ **Does any track carry a lane on one of the strip's knobs?** — whether a
+/// bounce must read the knobs' lanes at the live cadence (CRR-2; see
+/// [`Projection::automate_strips`]).
+///
+/// ⛔ **Only a lane that can move a knob.** A track whose automation is `Off`
+/// moves nothing, and a bounce in shorter blocks is not bit-neutral across the
+/// engine — so a song whose only strip lanes sit on `Off` tracks keeps the old
+/// path, bit for bit (fix review, 2026-10-09).
+#[must_use]
+pub fn has_strip_lanes(project: &Project) -> bool {
+    project.tracks().iter().any(|track| {
+        track.automation_mode != wavelyne_project::automation::AutomationMode::Off
+            && track
+                .automation
+                .iter()
+                .any(|lane| lane.target.strip_fx().is_some())
+    })
 }
 
 /// ⛔ **The project's seven knobs as the engine's** — the one conversion, in

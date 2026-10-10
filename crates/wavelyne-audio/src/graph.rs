@@ -842,7 +842,7 @@ impl GraphBuilder {
         max_block: usize,
         key: Option<crate::rack::DeviceKey>,
     ) -> Option<(u32, u32)> {
-        self.rack_keyed(type_id, params, sample_rate, max_block, key, || {
+        self.rack_keyed(type_id, params, sample_rate, max_block, key, true, || {
             wavelyne_dsp::registry::build(type_id, sample_rate, max_block)
         })
     }
@@ -860,6 +860,18 @@ impl GraphBuilder {
     ///
     /// Answers the node and the latency the strip declared, which the caller
     /// adds where the compensation reads it, exactly as for a device.
+    ///
+    /// ⛔⛔ **A STRIP BUILT FRESH WHILE THE STREAM IS HEARD GLIDES IN FROM
+    /// ZERO** — B-2 of the 2026-10 review. ▶ CRD16 settles a device built here
+    /// at its controls because *"a device built here has never been heard"*.
+    /// That is not true of a strip: its zero WAS being heard, as bypass, so a
+    /// lane or an undo stepping a knob from 0 to +12 dB switched the shelf in
+    /// at full on one sample, and Heat at 1.0 jumped the waveform. ⚠ So once a
+    /// plan has been published ([`crate::rack::Carry::has_published`]) a fresh
+    /// strip is built at zero and its knobs glide to their values over the
+    /// strip's own ~30 ms. ⛔ The FIRST plan — an offline render's, a test's,
+    /// a stream's — still settles it, so an export of a session whose knobs
+    /// are simply set renders the bits it always did.
     pub fn add_strip(
         &mut self,
         input: NodeId,
@@ -869,12 +881,14 @@ impl GraphBuilder {
         channel: u32,
         key: crate::rack::DeviceKey,
     ) -> Option<(NodeId, u32)> {
+        let settle = !self.carry.has_published();
         let (slot, latency) = self.rack_keyed(
             wavelyne_dsp::strip::TYPE_ID,
             knobs,
             sample_rate,
             max_block,
             Some(key),
+            settle,
             || Some(wavelyne_dsp::strip::StripFx::boxed(sample_rate, max_block)),
         )?;
         Some((
@@ -883,12 +897,21 @@ impl GraphBuilder {
         ))
     }
 
+    /// ⛔ **Was the strip keyed `key` in the plan that was last published?** —
+    /// for [`crate::mixer::Mixer::to_graph_carrying`], which keeps it in the
+    /// plan while its tail rings out (CRR-1).
+    pub(crate) fn strip_was_placed(&self, key: crate::rack::DeviceKey) -> bool {
+        self.carry.holds(key, wavelyne_dsp::strip::TYPE_ID)
+    }
+
     /// ⛔ **A keyed device into the rack: carried if the running plan has it,
     /// built by `build` otherwise** — and its latency, in the same breath.
     ///
     /// ⚠ The one body behind [`Self::rack_device`] (the roster's door) and
     /// [`Self::add_strip`] (the strip's), so the carry, the duplicate-key rule,
     /// the settling and the latency report are written once for both.
+    /// ⚠ `settle` is `false` only for a strip that glides in — see
+    /// [`Self::add_strip`].
     fn rack_keyed(
         &mut self,
         type_id: &str,
@@ -896,6 +919,7 @@ impl GraphBuilder {
         sample_rate: f64,
         max_block: usize,
         key: Option<crate::rack::DeviceKey>,
+        settle: bool,
         build: impl FnOnce() -> Option<Box<dyn wavelyne_dsp::device::StockDevice>>,
     ) -> Option<(u32, u32)> {
         // ⚠ A key this plan has already placed is a corrupt file's duplicate:
@@ -918,12 +942,22 @@ impl GraphBuilder {
         // +12 dB from the first block, not a climb from the default. ⚠ The
         // same as `registry::build_with`; spelled out so the one door stays one
         // `registry::build(` call. A CARRIED device is never settled: its knob
-        // moves glide, as a knob being dragged must.
-        device.settle();
+        // moves glide, as a knob being dragged must. ⚠ Nor a strip placed
+        // while the stream is heard — see `add_strip`.
+        if settle {
+            device.settle();
+        }
         let latency = device.latency_samples();
         Some((
-            self.rack
-                .push_built(device, key, params, sample_rate, max_block, latency),
+            self.rack.push_built(
+                device,
+                key,
+                params,
+                sample_rate,
+                max_block,
+                latency,
+                !settle,
+            ),
             latency,
         ))
     }

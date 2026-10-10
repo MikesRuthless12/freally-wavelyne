@@ -280,13 +280,11 @@ export function DeviceRack() {
                       <HardToggle
                         on={group.enabled}
                         label={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-                        testId={`group-power-${group.id}`}
+                        data-testid={`group-power-${group.id}`}
                         data-on={group.enabled ? 'true' : 'false'}
                         title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
                         onClick={() => void setGroupEnabled(track, group.id, !group.enabled)}
-                      >
-                        {null}
-                      </HardToggle>
+                      />
                       <button
                         type="button"
                         className="wavelyne-device-groupfold"

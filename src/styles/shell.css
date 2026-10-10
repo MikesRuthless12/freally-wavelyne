@@ -418,6 +418,13 @@
   }
 }
 
+/* …and when the producer reduces motion in Settings ▸ Appearance (the Freally
+ * family's *Reduce*, TASK-F01): the same still, flat and square. */
+html[data-motion='reduce'] .wavelyne-wordmark__spin {
+  animation: none;
+  transform: rotateY(0deg);
+}
+
 /*
  * ⛔⛔ **THE MARK IN THE STATUS STRIP.**
  *
@@ -457,4 +464,9 @@
   .wavelyne-status-logo {
     display: none;
   }
+}
+
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-status-logo {
+  display: none;
 }

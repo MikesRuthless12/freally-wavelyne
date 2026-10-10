@@ -39,10 +39,8 @@ import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
 import { pitchName } from '../../../lib/notes';
-import { sendLatest } from '../../../lib/sendLatest';
 import { actionFor, isTyping } from '../../../lib/shortcuts';
 import { useMixer } from '../../../state/mixer';
-import { setDeviceParam } from '../../../state/plugins';
 import { usePreferences } from '../../../state/preferences';
 
 import { MacroRow } from './MacroRow';
@@ -148,8 +146,6 @@ export function Keyboard() {
   // ⚠ **Read at call time, not subscribed to** — the same rule `laneOfSelection`
   // follows: a store read inside a fetch is not a re-render dependency, and the
   // effect below is what re-reads when the selection moves.
-  // ⚠ It answers its promise, so a macro move can coalesce the re-read through
-  // `sendLatest` — see `Board`.
   const refresh = useCallback(
     (): Promise<void> =>
       callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
@@ -205,7 +201,6 @@ export function Keyboard() {
           start={start}
           octaves={octaves}
           armed={armed}
-          onRefresh={refresh}
           onStart={setStart}
           onOctaves={setOctaves}
         />
@@ -222,13 +217,11 @@ interface BoardProps {
    * the shell renders no board at all without one — see its gate.
    */
   readonly armed: ArmedPanel;
-  /** Re-reads the instrument after a macro move, so the knob and the DSP agree. */
-  readonly onRefresh: () => Promise<void>;
   readonly onStart: (start: number) => void;
   readonly onOctaves: (octaves: OctaveRange) => void;
 }
 
-function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardProps) {
+function Board({ start, octaves, armed, onStart, onOctaves }: BoardProps) {
   const { t } = useTranslation();
   const surface = useRef<HTMLDivElement>(null);
   /** Which notes are down, so a key lights and releases exactly once. */
@@ -372,21 +365,10 @@ function Board({ start, octaves, armed, onRefresh, onStart, onOctaves }: BoardPr
           ⛔ **It draws nothing unless the armed instrument's pitch can be
           modulated** — owner, 2026-09-02. `MacroRow` owns that decision so
           there is one place it is made; see its header. */}
-      <MacroRow
-        armed={armed}
-        onChange={(index, value) => {
-          // ⛔⛔ **THROUGH `setDeviceParam`, THE DOOR THE PANEL USES** — SA3.
-          // ▶ This called `device_set_param` straight from every pointer move:
-          // no `sendLatest`, so a drag's values raced each other for the lock
-          // and could land out of order, and no `absorb`, so a change that WAS
-          // in the project never lit Undo or the unsaved dot. ⚠ The re-read of
-          // the instrument is coalesced the same way, so a drag that queued
-          // twenty values asks for the panel once or twice, not twenty times.
-          void setDeviceParam(armed.track, armed.device, index, value).then(() =>
-            sendLatest('armed-instrument-panel', onRefresh),
-          );
-        }}
-      />
+      {/* ⛔ Its six knobs are the track's strip — Room, Echo, Heat and Pitch
+          Mod as well as Gain and Pan since 2026-10-10 — so it moves them
+          through the mixer's doors itself; see its header. */}
+      <MacroRow armed={armed} />
 
       <div data-fluid-row className="wavelyne-keys-bar">
         <button

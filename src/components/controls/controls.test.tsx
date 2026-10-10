@@ -20,6 +20,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 import { MAX_FADER_DB, MIN_FADER_DB } from '../../state/mixer';
+import { DEFAULTS, usePreferences } from '../../state/preferences';
 import { FADER } from '../hardware/art';
 
 import { Fader } from './Fader';
@@ -218,6 +219,130 @@ describe('Toggle', () => {
     fireEvent.click(screen.getByRole('switch'));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('⛔ says its description with the switch, not only beside it', () => {
+    // ▶ The line under the label is where the *why* goes, and the switch's
+    // `aria-label` made it a sibling nothing pointed at — a screen reader heard
+    // "Metronome, switch, off" and never the reason.
+    render(
+      <Toggle
+        label="Metronome"
+        description="Clicks on every beat."
+        checked={false}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('switch', { name: 'Metronome', description: 'Clicks on every beat.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Clicks on every beat.')).toBeVisible();
+  });
+
+  it('⛔ says a hint it has no room to draw, and shows it to the pointer', () => {
+    // ▶ The scale lock's explanation was a `title` on a span round the switch:
+    // a tooltip for the mouse, and nothing at all for a screen reader.
+    render(
+      <Toggle
+        label="Lock to key"
+        hint="Every note lands in the scale."
+        checked={false}
+        onChange={vi.fn()}
+      />,
+    );
+    const toggle = screen.getByRole('switch', {
+      name: 'Lock to key',
+      description: 'Every note lands in the scale.',
+    });
+    expect(toggle.closest('label')).toHaveAttribute('title', 'Every note lands in the scale.');
+  });
+
+  it('says both, the line it draws first', () => {
+    render(
+      <Toggle
+        label="Lock to key"
+        description="Drawn."
+        hint="Not drawn."
+        checked={false}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('switch')).toHaveAccessibleDescription('Drawn. Not drawn.');
+  });
+
+  it('describes nothing it was not given', () => {
+    render(<Toggle label="Metronome" checked={false} onChange={vi.fn()} />);
+    expect(screen.getByRole('switch')).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+/**
+ * ⛔ **A captioned knob shows its value while it is turned — by any hand.**
+ *
+ * ▶ Freally Flipcopy's caption shows the knob's name at rest and its value
+ * while it turns, and "turns" meant only a pointer drag: a producer tabbing to
+ * a strip's Pan and pressing the arrows, or rolling the wheel over its Low,
+ * read "Pan" / "Low" the whole time and never the value (DoD review,
+ * 2026-10-09). The pan readout had always shown L25 / C / R50 before.
+ */
+describe('the caption', () => {
+  function Low({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+    return (
+      <Knob
+        label="Low"
+        caption="Low"
+        value={value}
+        min={-12}
+        max={12}
+        defaultValue={0}
+        step={0.1}
+        format={(at) => `${at.toFixed(1)} dB`}
+        onChange={onChange}
+        testId="low"
+      />
+    );
+  }
+
+  it('names the knob at rest', () => {
+    render(<Low value={0} onChange={vi.fn()} />);
+    expect(screen.getByTestId('low')).toHaveAccessibleDescription('Low');
+  });
+
+  it('⛔ shows the value when the keyboard turns it, then the name again', () => {
+    vi.useFakeTimers();
+    try {
+      const onChange = vi.fn();
+      const { rerender } = render(<Low value={0} onChange={onChange} />);
+      const knob = screen.getByTestId('low');
+      fireEvent.keyDown(knob, { key: 'ArrowUp' });
+      expect(onChange).toHaveBeenLastCalledWith(0.1);
+      rerender(<Low value={0.1} onChange={onChange} />);
+      expect(knob).toHaveAccessibleDescription('0.1 dB');
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(knob).toHaveAccessibleDescription('0.1 dB');
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(knob).toHaveAccessibleDescription('Low');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('⛔ shows the value when the wheel turns it', () => {
+    vi.useFakeTimers();
+    try {
+      const onChange = vi.fn();
+      render(<Low value={0} onChange={onChange} />);
+      const knob = screen.getByTestId('low');
+      fireEvent.wheel(knob, { deltaY: -100 });
+      expect(onChange).toHaveBeenLastCalledWith(0.1);
+      expect(knob).toHaveAccessibleDescription('0.0 dB');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('Selector', () => {
@@ -237,6 +362,24 @@ describe('Selector', () => {
     );
     fireEvent.change(screen.getByTestId('selector'), { target: { value: '128' } });
     expect(onChange).toHaveBeenCalledWith('128');
+  });
+
+  it('is described by its description, so a screen reader reads it with the choice', () => {
+    // ⛔ The Speed and Reduced motion rows explain themselves only through this.
+    render(
+      <Selector
+        label="Speed"
+        description="How fast the title turns."
+        value="normal"
+        options={[
+          { value: 'normal', label: 'Normal' },
+          { value: 'quick', label: 'Quick' },
+        ]}
+        onChange={() => undefined}
+        testId="selector"
+      />,
+    );
+    expect(screen.getByTestId('selector')).toHaveAccessibleDescription('How fast the title turns.');
   });
 });
 
@@ -476,6 +619,29 @@ describe('Meter', () => {
     // for ever.
     render(<Meter label="Master" level={-12} testId="meter" />);
     expect(screen.getByRole('button', { name: /Master/ })).toBeInTheDocument();
+  });
+
+  it('⛔ marks a held over on the top LED while the level falls', () => {
+    // ▶ The peak LED went dark for any peak above +1.25 dBFS, so a +3 dBFS
+    // over held for 1.5 s was marked by nothing — the one moment the marker is
+    // for. ⚠ Under the producer's Reduce, `settle` steps to each level with no
+    // clock to run, so the peak is held exactly where the over put it.
+    usePreferences.setState({ motion: { speed: 'normal', reduce: 'reduce' } });
+    try {
+      const { rerender } = render(<Meter label="Master" level={3} testId="meter" />);
+      rerender(<Meter label="Master" level={-20} testId="meter" />);
+      const meter = screen.getByTestId('meter');
+      const leds = [...meter.querySelectorAll('.wavelyne-meter-led')];
+      expect(leds).toHaveLength(24);
+      // −20 dBFS lights the bottom sixteen, up to the LED at −20 itself…
+      expect(meter).toHaveAttribute('data-lit', '16');
+      expect(leds[15]).toHaveAttribute('data-lit', 'true');
+      expect(leds[16]).toHaveAttribute('data-lit', 'false');
+      // …and the +3 peak is held on the top one.
+      expect(leds[23]).toHaveAttribute('data-lit', 'true');
+    } finally {
+      usePreferences.setState({ motion: DEFAULTS.motion });
+    }
   });
 });
 

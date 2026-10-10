@@ -79,18 +79,14 @@ const NON_TEXT = [
   // ⛔ The focus ring — the kit's own green for it, AA on every light surface.
   '--color-focus',
   '--color-signal',
-  '--meter-low',
-  '--meter-mid',
-  '--meter-hot',
-  '--meter-clip',
+  // ⚠ The bar meter's ladder (`--meter-low|mid|hot|clip`) and the fader cap
+  // (`--fader-cap`, owner's report 2026-08-26: the control blended into the
+  // strip) were measured here until both became the Freally renders
+  // (2026-10-06). The LEDs are measured against their unlit LED below; the
+  // fader's edge is the render's own lit bevel — `.wavelyne-fader` says why.
   '--track-audio',
   '--track-midi',
   '--track-group',
-  // ⛔ **The fader cap** — owner's report, 2026-08-26: the control blended into
-  // the strip behind it. It is here rather than exempt precisely because
-  // "blends in" is a contrast ratio, and a fix nobody measured is a fix that
-  // regresses the next time somebody adjusts a surface.
-  '--fader-cap',
   '--peer-1',
   '--peer-2',
   '--peer-3',
@@ -153,16 +149,6 @@ const EXEMPT_FROM_CONTRAST = new Set([
   '--color-border',
   '--grid-bar',
   '--grid-beat',
-  // ⛔ **The fader's groove.** A recess reads by its edges, not by its area —
-  // and on a near-black ground it could not read any other way: there is no
-  // colour 3:1 *darker* than `--color-bg`, the maths has no solution. The
-  // contrast that matters for this control is on `--fader-cap`, which IS
-  // checked.
-  '--fader-groove',
-  // ⚠ The grip line across the cap. It is drawn **only** on `--fader-cap`,
-  // never against a ground, so a ratio against one would be a number with no
-  // meaning.
-  '--fader-grip',
   // ⛔⛔ **THE HIGH-CONTRAST PROMPTER'S PAIR** — TASK-119, § F-14. They are
   // drawn against **each other** and against nothing else: white words on a
   // black stage that covers the region entirely, so a ratio against
@@ -193,7 +179,11 @@ const EXEMPT_FROM_CONTRAST = new Set([
   '--color-meter-yellow',
   '--color-meter-red',
   '--color-meter-off',
-  // ⚠ The slider's groove: a recess, read by its edges — `--fader-groove`'s case.
+  // ⚠ The slider's groove: a recess, and a recess reads by its edges, not by
+  // its area — on a near-black ground it could not read any other way: there
+  // is no colour 3:1 *darker* than `--color-bg`, the maths has no solution.
+  // The part that must be unmistakably not-the-background is the thumb, which
+  // is the playbook's render.
   '--hw-groove',
   // The wordmark's green shoulder: drawn on the wordmark's own face, behind it.
   '--wordmark-shoulder',

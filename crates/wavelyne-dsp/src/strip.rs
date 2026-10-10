@@ -49,9 +49,12 @@
 //!
 //! Not "close" — the same bits. A stage whose knob is at rest (its target zero
 //! and its glide arrived at zero) is skipped outright, never run at unity, and a
-//! strip whose seven knobs are all at their defaults is not put in the render
-//! graph at all (see `wavelyne_audio::mixer`). So every project written before
-//! this existed, and every test that renders one, sounds exactly as it did.
+//! strip whose seven knobs have never left their defaults is not put in the
+//! render graph at all (see `wavelyne_audio::mixer`). So every project written
+//! before this existed, and every test that renders one, sounds exactly as it
+//! did. ⚠ One turned back down stays in a live plan (CRR-1) — it glides and
+//! rings out — and once every stage has left the path it hands each block back
+//! untouched, the same bits again.
 //!
 //! ## ⛔ The audio thread
 //!
@@ -218,7 +221,8 @@ impl StripKnobs {
     }
 
     /// ⛔⛔ **Is every knob at its default?** — the question that decides
-    /// whether the strip is in the render graph at all.
+    /// whether the strip is in the render graph at all, unless the plan before
+    /// had it there and it is ringing out (CRR-1, `wavelyne_audio::mixer`).
     ///
     /// ⚠ **Exact equality, deliberately**, the rule `EqParams::is_flat` states
     /// in the family: a knob nudged to 0.001 is a knob a producer touched, and
@@ -308,6 +312,54 @@ impl Glide {
     }
 }
 
+/// ⛔⛔ **Heat's dry side, made late by as much as its wet side is — without
+/// losing any top** (CRR-6). A first-order Thiran all-pass: `lag` samples late
+/// at low frequencies, every frequency at its own level.
+///
+/// ▶ **Why the dry side needs it.** [`Shaper`] is first-order antiderivative
+/// anti-aliasing, and in its near-linear region it answers
+/// `g·(x[n] + x[n−1])/2`: the signal HALF A SAMPLE LATE. The knob's first
+/// tenth blends that with the dry signal, and a blend of two copies half a
+/// sample apart is a comb, not a fade — at heat 0.05 it works out about 1.2 dB
+/// under the two sides' own levels at 16 kHz, so turning Heat barely up dulled
+/// the top.
+///
+/// ⚠ **The lag follows the blend, from 0 to ½** (see `StripFx::frame`), rather
+/// than sitting at ½. A dry side switched to half a sample late the instant
+/// Heat left zero would be a jump in time — a click on anything bright — at
+/// every engage and every release. ⚠ And an all-pass, not a two-tap average:
+/// averaging the dry side too would itself be the treble cut (−6 dB at 16 kHz
+/// the moment the knob moved), only sooner.
+#[derive(Clone, Copy, Debug, Default)]
+struct Lag {
+    /// The previous input.
+    input: f64,
+    /// The previous output.
+    output: f64,
+}
+
+impl Lag {
+    /// ⚠ Where a constant `x` would have left it, so coming into the path is
+    /// not a step.
+    fn prime(&mut self, x: f64) {
+        self.input = x;
+        self.output = x;
+    }
+
+    /// One sample through, `lag` samples late (`0.0 ..= 0.5` here).
+    ///
+    /// ⚠ `y[n] = a·(x[n] − y[n−1]) + x[n−1]`, `a = (1 − lag)/(1 + lag)`: at a
+    /// lag of zero that is `x[n]` itself, and a constant passes at every lag.
+    #[inline]
+    fn process(&mut self, x: f64, lag: f64) -> f64 {
+        let coefficient = (1.0 - lag) / (1.0 + lag);
+        let y = flush_denormal(coefficient.mul_add(x - self.output, self.input));
+        self.input = x;
+        self.output = y;
+        y
+    }
+}
+
 /// ⛔ A sample a stage may safely hold in its state. A NaN or an infinity that
 /// reached a filter or a delay line would stay there for good.
 #[inline]
@@ -358,13 +410,32 @@ pub struct StripFx {
     echo_floor: [OnePole; 2],
     /// The echo's current length, in samples, gliding to the tempo's.
     echo_time: f64,
+    /// ⛔⛔ **How many samples in a row the echo has read AND written nothing
+    /// above [`TAIL_FLOOR`]** — CRR-3, carried across blocks.
+    ///
+    /// ▶ The echo used to leave the path after one quiet BLOCK of what it
+    /// read. Repeats sit a dotted eighth apart, so with material that ends in
+    /// digital silence the read went quiet between two repeats while the lines
+    /// still held the next one — and the next `engage` emptied them: the rest
+    /// of the tail, thrown away. ⚠ So the question is what the lines HOLD, and
+    /// it is answered by this: quiet for longer than the read head reaches
+    /// back means nothing in them can come out again.
+    echo_quiet: usize,
+    /// ⛔ **The echo lines have been written since they were last emptied** —
+    /// CRR-4. See [`StripFx::engage`].
+    echo_dirty: bool,
 
     room_on: bool,
     room_tank: Fdn,
     room_floor: [OnePole; 2],
+    /// ⛔ The room's tank has run since it was last emptied — CRR-4.
+    room_dirty: bool,
 
     heat_on: bool,
     heat: [Shaper; 2],
+    /// ⛔ Heat's dry side, lagged to meet the shaper's half sample — CRR-6. See
+    /// [`Lag`].
+    heat_lag: [Lag; 2],
 
     /// Whether each band is in the path.
     eq_on: [bool; 3],
@@ -374,6 +445,12 @@ pub struct StripFx {
     eq_built: [f64; 3],
     /// Samples until the coefficients are next brought up to the glide.
     eq_countdown: u32,
+
+    /// ⚠ How many times [`StripFx::engage`] has emptied a stage's buffers on
+    /// the audio thread — for the test that holds it to the ones that hold
+    /// something (CRR-4).
+    #[cfg(test)]
+    clears: u32,
 }
 
 impl StripFx {
@@ -402,6 +479,17 @@ impl StripFx {
         tank.set_size(1.0);
         tank.set_decay(ROOM_DECAY_SECONDS, sample_rate);
         tank.set_damping(ROOM_DAMPING_HZ, sample_rate);
+        let echo_lines = [DelayLine::new(echo_reserve), DelayLine::new(echo_reserve)];
+        // ⛔⛔ **THE BIG BUFFERS ARE LEFT UNTOUCHED UNTIL A STAGE USES THEM** —
+        // CRR-4, and the fix review's FR-7. ▶ A `vec![0.0; n]` this size comes
+        // back as demand-zero pages; the old first engage emptied all of them at
+        // once, in the callback — about a thousand page faults and a
+        // several-megabyte memset at 192 kHz. `engage` now empties only a stage
+        // that has run (`*_dirty`), so a fresh strip's first engage writes
+        // nothing, and processing touches the lines one sample at a time — a page
+        // fault every few blocks, never a burst. ⚠ Writing them up front instead
+        // would commit ~2.7 MiB per strip at 48 kHz (~10.5 MiB at 192 kHz) for an
+        // EQ-only strip, and touched strips now stay in the plan (CRR-1).
         #[allow(clippy::cast_possible_truncation)]
         let pitch = PitchFx::new(sample_rate as f32);
         Self {
@@ -411,19 +499,25 @@ impl StripFx {
             knobs: [Glide::default(); KNOBS],
             pitch,
             echo_on: false,
-            echo_lines: [DelayLine::new(echo_reserve), DelayLine::new(echo_reserve)],
+            echo_lines,
             echo_tone: [OnePole::new(ECHO_TONE_HZ.1, sample_rate); 2],
             echo_floor: [OnePole::new(ECHO_TONE_HZ.0, sample_rate); 2],
             echo_time: echo_samples(120.0, sample_rate),
+            echo_quiet: 0,
+            echo_dirty: false,
             room_on: false,
             room_tank: tank,
             room_floor: [OnePole::new(ROOM_HIGH_PASS_HZ, sample_rate); 2],
+            room_dirty: false,
             heat_on: false,
             heat: [Shaper::new(Curve::Tanh); 2],
+            heat_lag: [Lag::default(); 2],
             eq_on: [false; 3],
             eq: [[Svf::default(); 3]; 2],
             eq_built: [f64::NAN; 3],
             eq_countdown: 0,
+            #[cfg(test)]
+            clears: 0,
         }
     }
 
@@ -467,9 +561,10 @@ impl StripFx {
         }
     }
 
-    /// One frame through every stage that is in the path.
+    /// One frame through every stage that is in the path. ⚠ `room_peak` is the
+    /// loudest the room's tail came out this block, for `disengage`.
     #[allow(clippy::too_many_lines)]
-    fn frame(&mut self, input: [f64; 2], echo_target: f64, peaks: &mut [f64; 2]) -> [f64; 2] {
+    fn frame(&mut self, input: [f64; 2], echo_target: f64, room_peak: &mut f64) -> [f64; 2] {
         let glide = self.glide;
         let mut values = [0.0; KNOBS];
         for (value, knob) in values.iter_mut().zip(self.knobs.iter_mut()) {
@@ -506,10 +601,25 @@ impl StripFx {
             // ⚠ In on the left, back across to the right and home again:
             // the repeats walk across the image rather than sitting on it.
             let fed = 0.5 * (x[0] + x[1]) * send;
-            self.echo_lines[0].write(flush_denormal(feedback.mul_add(returned[1], fed)));
-            self.echo_lines[1].write(flush_denormal(feedback * returned[0]));
+            let written = [
+                flush_denormal(feedback.mul_add(returned[1], fed)),
+                flush_denormal(feedback * returned[0]),
+            ];
+            self.echo_lines[0].write(written[0]);
+            self.echo_lines[1].write(written[1]);
+            // ⛔ CRR-3: what went IN counts as much as what came out — see
+            // `echo_quiet`.
+            let loudest = heard[0]
+                .abs()
+                .max(heard[1].abs())
+                .max(written[0].abs())
+                .max(written[1].abs());
+            self.echo_quiet = if loudest < TAIL_FLOOR {
+                self.echo_quiet.saturating_add(1)
+            } else {
+                0
+            };
             for side in 0..2 {
-                peaks[0] = peaks[0].max(heard[side].abs());
                 x[side] = heard[side].mul_add(ECHO_LEVEL, x[side]);
             }
         }
@@ -524,7 +634,7 @@ impl StripFx {
             }
             let tail = self.room_tank.process(fed, 0.0, 0.0);
             for side in 0..2 {
-                peaks[1] = peaks[1].max(tail[side].abs());
+                *room_peak = room_peak.max(tail[side].abs());
                 x[side] = tail[side].mul_add(ROOM_LEVEL, x[side]);
             }
         }
@@ -534,9 +644,27 @@ impl StripFx {
             let heat = values[HEAT];
             let drive = heat.mul_add(9.0, 1.0);
             let blend = (heat / HEAT_FADE_IN).min(1.0);
-            for (shaper, sample) in self.heat.iter_mut().zip(x.iter_mut()) {
+            // ⛔ CRR-6: the dry side is as late as the shaper's half sample in
+            // proportion to how much of the shaper is heard — see `Lag`.
+            let lag = 0.5 * blend;
+            for ((shaper, dry), sample) in self
+                .heat
+                .iter_mut()
+                .zip(self.heat_lag.iter_mut())
+                .zip(x.iter_mut())
+            {
+                // ⚠ Run every sample the stage is in, heard or not, so the
+                // knob coming back under its first tenth finds it warm.
+                let late = dry.process(*sample, lag);
                 let hot = shaper.process(drive * *sample) / (1.0 + heat);
-                *sample = blend.mul_add(hot - *sample, *sample);
+                *sample = if blend < 1.0 {
+                    blend.mul_add(hot - late, late)
+                } else {
+                    // ⚠ Fully in, the dry side is not heard: the expression
+                    // this stage always used, so a Heat held at or above its
+                    // first tenth renders the bits it always did.
+                    blend.mul_add(hot - *sample, *sample)
+                };
             }
         }
 
@@ -560,19 +688,45 @@ impl StripFx {
 
     /// ⛔ **Brings stages into the path whose knob has moved off zero**, each
     /// starting clean. Once per block, before it.
+    ///
+    /// ⛔⛔ **CRR-4 — A STAGE'S BIG BUFFERS ARE EMPTIED HERE ONLY IF SOMETHING
+    /// WAS WRITTEN INTO THEM SINCE THEY WERE LAST EMPTY.** ▶ This runs in the
+    /// callback, and the echo lines and the room's tank are megabytes at high
+    /// rates. Every engage used to empty them — including the first engage of
+    /// a strip built a moment ago, whose buffers had never been written, which
+    /// is the commonest engage there is. ⚠ A fresh strip is clean (and its
+    /// pages already touched, off the thread — see `at`), so its first engage
+    /// empties nothing; a stage that has run (`echo_dirty`, `room_dirty`) is
+    /// emptied once as it comes back. The small filters are reset every time:
+    /// they cost nothing.
     fn engage(&mut self, echo_target: f64, first: [f64; 2]) {
         if !self.echo_on && !self.knobs[ECHO].at_rest() {
-            for line in &mut self.echo_lines {
-                line.reset();
+            if self.echo_dirty {
+                for line in &mut self.echo_lines {
+                    line.reset();
+                }
+                self.echo_dirty = false;
+                #[cfg(test)]
+                {
+                    self.clears += 1;
+                }
             }
             for filter in self.echo_tone.iter_mut().chain(self.echo_floor.iter_mut()) {
                 filter.reset();
             }
             self.echo_time = echo_target;
+            self.echo_quiet = 0;
             self.echo_on = true;
         }
         if !self.room_on && !self.knobs[ROOM].at_rest() {
-            self.room_tank.reset();
+            if self.room_dirty {
+                self.room_tank.reset();
+                self.room_dirty = false;
+                #[cfg(test)]
+                {
+                    self.clears += 1;
+                }
+            }
             for filter in &mut self.room_floor {
                 filter.reset();
             }
@@ -580,10 +734,18 @@ impl StripFx {
         }
         if !self.heat_on && !self.knobs[HEAT].at_rest() {
             // ⚠ Primed where the signal already is, so the anti-aliasing's
-            // first difference quotient is not a jump from silence.
+            // first difference quotient is not a jump from silence — and the
+            // dry side's lag (CRR-6) for the same reason.
             let drive = self.knobs[HEAT].value.mul_add(9.0, 1.0);
-            for (shaper, sample) in self.heat.iter_mut().zip(first) {
-                shaper.prime(drive * sane(sample));
+            for ((shaper, dry), sample) in self
+                .heat
+                .iter_mut()
+                .zip(self.heat_lag.iter_mut())
+                .zip(first)
+            {
+                let sample = sane(sample);
+                shaper.prime(drive * sample);
+                dry.prime(sample);
             }
             self.heat_on = true;
         }
@@ -601,11 +763,11 @@ impl StripFx {
 
     /// ⛔ **Takes out of the path every stage whose knob is at rest and whose
     /// tail is over.** Once per block, after it.
-    fn disengage(&mut self, peaks: [f64; 2]) {
-        if self.echo_on && self.knobs[ECHO].at_rest() && peaks[0] < TAIL_FLOOR {
+    fn disengage(&mut self, echo_target: f64, room_peak: f64) {
+        if self.echo_on && self.knobs[ECHO].at_rest() && self.echo_holds_nothing(echo_target) {
             self.echo_on = false;
         }
-        if self.room_on && self.knobs[ROOM].at_rest() && peaks[1] < TAIL_FLOOR {
+        if self.room_on && self.knobs[ROOM].at_rest() && room_peak < TAIL_FLOOR {
             self.room_on = false;
         }
         if self.heat_on && self.knobs[HEAT].at_rest() {
@@ -616,6 +778,20 @@ impl StripFx {
                 self.eq_on[band] = false;
             }
         }
+    }
+
+    /// ⛔ **Nothing in the echo lines can come out again** — CRR-3: quiet, in
+    /// and out, for longer than the read head reaches back.
+    ///
+    /// ⚠ The reach is the longer of where the head is and where it is gliding
+    /// to (a tempo change moves it), plus the Lagrange kernel's few samples
+    /// either side. Once the stage is out it is not read at all, and coming
+    /// back it is emptied — so nothing past this can be lost.
+    fn echo_holds_nothing(&self, echo_target: f64) -> bool {
+        let reach = self.echo_time.max(echo_target).ceil() + 8.0;
+        #[allow(clippy::cast_precision_loss)]
+        let quiet = self.echo_quiet as f64;
+        quiet >= reach
     }
 }
 
@@ -667,26 +843,18 @@ impl StockDevice for StripFx {
     }
 
     fn reset(&mut self) {
-        // ⚠ In place, allocating nothing — a reset may come from anywhere. Each
-        // stage is taken out of the path, and `engage` empties it again as it
-        // comes back. ⚠ `PitchFx` cannot be emptied from outside; it empties
-        // itself every time it wakes from rest, which is the same promise.
+        // ⚠ In place, allocating nothing and emptying nothing — a reset may
+        // come from anywhere, the audio thread included (SR-2). Every stage is
+        // taken out of the path; `engage` empties each one as it comes back,
+        // and only the ones that hold something (CRR-4) — it already reset the
+        // small filters and primed the shapers, so emptying them here as well
+        // was the same megabytes of memset twice. ⚠ `PitchFx` cannot be emptied
+        // from outside; it empties itself every time it wakes from rest, which
+        // is the same promise.
         self.echo_on = false;
         self.room_on = false;
         self.heat_on = false;
         self.eq_on = [false; 3];
-        for line in &mut self.echo_lines {
-            line.reset();
-        }
-        self.room_tank.reset();
-        for shaper in &mut self.heat {
-            shaper.reset();
-        }
-        for channel in &mut self.eq {
-            for filter in channel {
-                filter.reset();
-            }
-        }
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -695,6 +863,7 @@ impl StockDevice for StripFx {
         if self.idle() {
             return;
         }
+        let frames = block.frames();
         let echo_target = echo_samples(block.context.tempo_bpm, self.sample_rate);
         let [left, right] = &mut block.lanes;
         let first = [
@@ -702,13 +871,19 @@ impl StockDevice for StripFx {
             right.first().copied().unwrap_or(0.0),
         ];
         self.engage(echo_target, first);
-        let mut peaks = [0.0_f64; 2];
+        // ⛔ CRR-4: a stage in the path writes its buffers this block, so the
+        // `engage` that next brings it back must empty them.
+        if frames > 0 {
+            self.echo_dirty |= self.echo_on;
+            self.room_dirty |= self.room_on;
+        }
+        let mut room_peak = 0.0_f64;
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
-            let [out_l, out_r] = self.frame([*l, *r], echo_target, &mut peaks);
+            let [out_l, out_r] = self.frame([*l, *r], echo_target, &mut room_peak);
             *l = out_l;
             *r = out_r;
         }
-        self.disengage(peaks);
+        self.disengage(echo_target, room_peak);
     }
 }
 
@@ -1005,6 +1180,121 @@ mod tests {
         // sample; switching the gain in one step would leap by about a whole
         // unit.
         assert!(worst < 0.1, "a sample leapt by {worst}");
+    }
+
+    /// ⛔⛔ **CRR-3 — ECHO TURNED DOWN RINGS OUT**, across the silent gaps
+    /// between its repeats.
+    ///
+    /// ▶ An impulse into a full echo, and the knob turned to zero straight
+    /// after. The send is shut, so nothing new goes in; what is in the lines
+    /// must still come out — the module note's *"what is already ringing rings
+    /// out"*. ⚠ It used to leave the path the first quiet block after the knob
+    /// arrived at zero (~0.41 s): between the first repeat (375 ms, left) and
+    /// the second (750 ms, right) the READ is digital silence, while the right
+    /// line holds that second repeat — and the next `engage` emptied it.
+    #[test]
+    fn echo_turned_down_rings_out() {
+        let mut input = vec![0.0; (RATE * 2.0) as usize];
+        input[0] = 1.0;
+        let mut fx = strip(with(ECHO, 1.0));
+        let (mut l, mut r) = run(&mut fx, &input[..BLOCK], &input[..BLOCK]);
+        fx.set_param(ECHO, 0.0);
+        let (rest_l, rest_r) = run(&mut fx, &input[BLOCK..], &input[BLOCK..]);
+        l.extend_from_slice(&rest_l);
+        r.extend_from_slice(&rest_r);
+        let at = (RATE * 0.375) as usize;
+        let peak = |signal: &[f64], from: usize| -> f64 {
+            signal[from - 4..from + 4]
+                .iter()
+                .fold(0.0_f64, |most, x| most.max(x.abs()))
+        };
+        assert!(
+            peak(&l, at) > 0.1,
+            "no first repeat on the left: {}",
+            peak(&l, at)
+        );
+        assert!(
+            peak(&r, 2 * at) > 0.02,
+            "⛔ the second repeat was thrown away: {}",
+            peak(&r, 2 * at)
+        );
+        assert!(
+            peak(&l, 3 * at) > 0.005,
+            "⛔ the third repeat was thrown away: {}",
+            peak(&l, 3 * at)
+        );
+    }
+
+    /// ⛔⛔ **CRR-4 / SR-2 — THE AUDIO THREAD EMPTIES A STAGE'S BUFFERS ONLY
+    /// WHEN THEY HOLD SOMETHING.**
+    ///
+    /// ▶ `engage` emptied the echo lines and the room's tank every time a
+    /// stage came into the path — megabytes of memset in the callback, at
+    /// 192 kHz — including on a strip built a moment ago whose buffers had never
+    /// been written; and `reset` emptied them as well, only for `engage` to do
+    /// it again. ⚠ Counted, not timed: a wall clock on a shared machine proves
+    /// nothing either way.
+    #[test]
+    fn a_stage_is_emptied_on_the_audio_thread_only_when_it_holds_something() {
+        let input = music(0.1);
+        let block = &input[..BLOCK];
+        let mut both = with(ROOM, 1.0);
+        both.echo = 1.0;
+        let mut fx = strip(both);
+
+        let _ = run(&mut fx, block, block);
+        assert_eq!(
+            fx.clears, 0,
+            "a strip built a moment ago emptied buffers nothing had written"
+        );
+
+        fx.reset();
+        assert_eq!(fx.clears, 0, "a reset emptied buffers on the audio thread");
+        assert!(
+            !fx.echo_on && !fx.room_on,
+            "a reset left a stage in the path"
+        );
+
+        // ⚠ Both stages ran a block, so coming back each is emptied — once.
+        let _ = run(&mut fx, block, block);
+        assert_eq!(fx.clears, 2, "a stage that had run came back unemptied");
+        let _ = run(&mut fx, block, block);
+        assert_eq!(
+            fx.clears, 2,
+            "a stage already in the path was emptied again"
+        );
+    }
+
+    /// ⛔⛔ **CRR-6 — HEAT BARELY UP IS A FADE, NOT A TREBLE CUT.**
+    ///
+    /// ▶ Below a tenth, Heat blends the dry signal with the shaper's, whose
+    /// near-linear output is the input HALF A SAMPLE LATE (first-order
+    /// anti-aliasing: `g·(x[n] + x[n−1])/2`). Blended with a dry side that is
+    /// not late, the two cancel towards the top: at heat 0.05, 16 kHz comes out
+    /// about 1.2 dB under what the two sides' own levels add up to. ⚠ The
+    /// measure: a fade between two paths that are in step is the fade of their
+    /// LEVELS — `(1 − b)·1 + b·g·cos(πf/fs)` — so that is what comes out.
+    #[test]
+    fn heat_barely_up_is_a_fade_and_not_a_treble_cut() {
+        let hz = 16_000.0;
+        let level = 10.0_f64.powf(-30.0 / 20.0);
+        let input = sine(hz, 1.0, level);
+        // ⚠ 24 000 frames: a whole number of the 3-sample period, so the
+        // RMS of the steady state is exact.
+        let half = input.len() / 2;
+        let heat = 0.05;
+        let (l, _) = run(&mut strip(with(HEAT, heat)), &input, &input);
+
+        let blend = heat / HEAT_FADE_IN;
+        let gain = heat.mul_add(9.0, 1.0) / (1.0 + heat);
+        let rolled = (core::f64::consts::PI * hz / RATE).cos();
+        let expected = (1.0 - blend) + blend * gain * rolled;
+        let measured = rms(&l[half..]) / rms(&input[half..]);
+        let off_db = 20.0 * (measured / expected).log10();
+        assert!(
+            off_db.abs() < 0.5,
+            "⛔ heat {heat} at {hz} Hz came out {off_db:.2} dB off a fade of its two sides"
+        );
     }
 
     /// ⛔ **Nothing it is fed makes it blow up**, at every knob's extreme.

@@ -146,6 +146,18 @@
    * Blender renders (`--hw-art-fader_*` in `tokens.css`), the same fader in
    * every Freally app; the width follows from the track's own aspect
    * (`Fader.tsx`). § F-35: below 120 px of travel a fader cannot be set. */
+  /* ⛔ **The fader is an object, and it has to look like one.** Owner's report,
+   * 2026-08-26: *"the slider needs to be different colours than the
+   * background, not the same colour as the background, they blend in too
+   * much."* The cap was `--color-surface-2` fading to `--color-surface`, which
+   * IS the strip behind it — so the control had no edge at all in its lower
+   * half — and it then wore its own `--fader-cap`, held to 3:1 on every ground
+   * by `tokens.contrast`. ⚠ Since 2026-10-06 the cap is the render, and its
+   * edge is the render's own lit bevel and cast shadow, in a dark and a light
+   * variant. ⚠ **The cap carries the contrast, the groove does not, and that
+   * is physics rather than a shortcut:** nothing is 3:1 *darker* than a
+   * near-black ground, so a recess reads by its edges, exactly as a real one
+   * does. */
   position: relative;
   /* ⛔ Flipcopy's long-throw fader (owner, 2026-10-06: *"thin tall fader
    * caps"*): the track's own aspect at the mixer's height — thin and tall. */
@@ -182,7 +194,14 @@
  * ⛔ Freally Flipcopy's LED meter (owner, 2026-10-06): a dark LED well in both
  * themes (the Freally UI kit's `--color-meter-*`, every lit LED ≥ 3:1 on an
  * unlit one), the clip light at the top. ⚠ A picture of a physical object:
- * never mirrored in a right-to-left language. */
+ * never mirrored in a right-to-left language.
+ *
+ * ⚠ **Measured against its own well, not the ground.** The bar it replaced
+ * was drawn on the ground in Wavelyne's own ladder (`--meter-low|mid|hot|clip`),
+ * held to 3:1 on every ground in both themes because the kit's lit-LED yellow
+ * is 1.8:1 in daylight. The LEDs sit in their own dark well in both themes, so
+ * what each lit one has to clear is an unlit one (`tokens.contrast`, "the LED
+ * meter") — and the ladder went with the bar. */
 .wavelyne-meter-wrap {
   display: flex;
   flex-direction: column;
@@ -481,7 +500,9 @@
  * label in every language (`e2e/hardware-keys.spec.ts`). The key's frame is
  * 400 × 180 render px around a 320 × 100 cap; three slices keep the rounded
  * ends at the render's proportions: an end is 64 of the frame's 400 px at the
- * key's height, and the middle stretches.
+ * key's height, and the middle stretches. ⚠ Every render length is a multiple
+ * of the kit's `--hard-key-u` — one render px of the 180 px-tall frame at the
+ * key's height — so no rule here repeats the frame's size.
  *
  * ⛔ **Every key is the same size everywhere — it does not scale with the
  * window.** The interface scale is published on the app's frame, and a dialog
@@ -499,7 +520,7 @@
   inline-size: var(--hard-key-w);
   block-size: var(--hard-key-h);
   padding-block: 0;
-  padding-inline: calc(var(--hard-key-h) * 64 / 180);
+  padding-inline: calc(var(--hard-key-u) * 64);
   border: 0;
   background: none;
   color: var(--color-text);
@@ -520,7 +541,7 @@
 .wavelyne-hard-button:focus-visible {
   border-radius: var(--radius-control);
   outline: 2px solid var(--color-focus);
-  outline-offset: calc(var(--hard-key-h) * -30 / 180);
+  outline-offset: calc(var(--hard-key-u) * -30);
 }
 
 .wavelyne-hard-button:disabled {
@@ -546,8 +567,8 @@
 
 .wavelyne-hard-button-end {
   flex: none;
-  inline-size: calc(var(--hard-key-h) * 64 / 180);
-  background-size: calc(var(--hard-key-h) * 400 / 180) calc(var(--hard-key-h) * 8);
+  inline-size: calc(var(--hard-key-u) * 64);
+  background-size: calc(var(--hard-key-u) * 400) calc(var(--hard-key-h) * 8);
 }
 
 /* the middle 272 render px, stretched to the key's width */
@@ -563,11 +584,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   /* the cap is below the frame's centre: the render is lit and seen from above */
-  translate: 0 calc(var(--hard-key-h) * -4 / 180);
+  translate: 0 calc(var(--hard-key-u) * -4);
 }
 
 .wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-label {
-  translate: 0 calc(var(--hard-key-h) * 2 / 180);
+  translate: 0 calc(var(--hard-key-u) * 2);
 }
 
 /* ⚠ reduced motion keeps the press — the cap down — without the bloom */
@@ -575,6 +596,11 @@
   .wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-face {
     scale: 0.985;
   }
+}
+
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-face {
+  scale: 0.985;
 }
 
 /* ── The toggle key (M, S, R, I) ───────────────────────────────────────────
@@ -618,15 +644,25 @@
 
 /* ⛔ Never colour alone: the LED is lit AND the letter changes tone, and solo,
  * arm and monitor each keep their own — a session left soloed or armed must not
- * look like every other lit control. */
+ * look like every other lit control.
+ *
+ * ⚠ Solo lit is the warning tone rather than the brand one: a session left
+ * soloed is the single most common "why is everything silent" question, and the
+ * key that caused it should not look like every other lit control. */
 .wavelyne-hard-toggle[data-role='solo'][aria-pressed='true'] {
   color: var(--color-warning);
 }
 
+/* ⛔ Arm lit is the error tone, and that is deliberate rather than decorative.
+ * An armed track is the one that will be written to disk, and a session left
+ * armed by accident is how a take lands on the wrong track. It must not look
+ * like every other lit control. */
 .wavelyne-hard-toggle[data-role='arm'][aria-pressed='true'] {
   color: var(--color-error);
 }
 
+/* ⚠ Monitoring lit is the signal tone — it means sound is reaching the
+ * outputs right now, which is a different kind of fact from "this will record". */
 .wavelyne-hard-toggle[data-role='monitor'][aria-pressed='true'] {
   color: var(--color-signal);
 }

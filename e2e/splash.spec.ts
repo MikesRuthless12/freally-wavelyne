@@ -206,8 +206,13 @@ test.describe('the splash page', () => {
       (window as unknown as { __at: number | null }).__at = null;
       Object.defineProperty(window, '__TAURI_INTERNALS__', {
         value: {
-          invoke: () => {
-            (window as unknown as { __at: number | null }).__at ??= performance.now();
+          // ⛔ The hand-off only. The splash asks `preferences_read` first, for
+          // the producer's Reduce, so stamping the first call of any kind timed
+          // that read and reported a splash "over" before it had begun.
+          invoke: (command: string) => {
+            if (command === 'splash_finished') {
+              (window as unknown as { __at: number | null }).__at ??= performance.now();
+            }
             return Promise.resolve(undefined);
           },
         },
@@ -250,6 +255,31 @@ test.describe('the splash page', () => {
       () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
     );
     expect(drawn, `reduced motion still draws ${drawn}`).toContain('splash-still');
+  });
+
+  /**
+   * ⛔ **The producer's own Reduce gets the still too** — Settings ▸ Appearance
+   * ▸ Reduced motion (TASK-F01; the DoD review of 2026-10-09 found the splash
+   * window still played the moving logo at somebody who had chosen it, because
+   * it never read the preferences). The system asks for nothing here.
+   */
+  test("⛔ under the producer's Reduce: a still frame, though the system asks for nothing", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(
+      ({ key }) => {
+        localStorage.setItem(key, JSON.stringify({ motion: { reduce: 'reduce' } }));
+      },
+      { key: 'freally-wavelyne.preferences' },
+    );
+    await page.goto('/splash.html');
+    await playing(page);
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+    const drawn = await page.evaluate(
+      () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
+    );
+    expect(drawn, `the producer's Reduce still draws ${drawn}`).toContain('splash-still');
   });
 
   /**

@@ -1101,7 +1101,9 @@
       "pitchMod": "音高调制",
       "pan": "声像"
     },
-    "knobFor": "{{channel}}的{{knob}}"
+    "knobFor": "{{channel}}的{{knob}}",
+    "knobs": "旋钮",
+    "knobsHint": "显示每条通道上的效果旋钮。关闭时调音台只剩推子和电平表，效果仍会继续工作。"
   },
   "op": {
     "addClip": "添加片段",
@@ -1287,12 +1289,13 @@
     "lastPanic": "上一次 Freally Wavelyne 意外关闭了。",
     "none": "这台机器上没有报告。",
     "openFolder": "打开报告文件夹",
-    "openIssue": "打开报告",
+    "email": "通过邮件发送",
+    "emailPaste": "完整报告已在剪贴板中——请粘贴到这一行下方。",
     "preparing": "正在准备报告…",
     "privacy": "下面的报告只存在于这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息。只有你选择发送时，它才会离开你的电脑。",
     "save": "保存一份副本",
     "title": "界面出了点问题",
-    "openIssueHint": "在浏览器中打开已填好的报告",
+    "emailHint": "将此报告通过邮件发送到 {{address}}。完整报告也会被复制，方便你粘贴。",
     "copyHint": "复制到剪贴板"
   },
   "roles": {
@@ -1478,6 +1481,10 @@
     "privacy": "没有账号，没有遥测。Wavelyne 只在你要求时才联网——你打开的房间，或者你主动发起的更新检查。",
     "rebind": "更改 {{action}} 的快捷键",
     "recording": "录音",
+    "reduce": "减弱动态效果",
+    "reduceDescription": "“减弱”会停止动画并让标题保持平放。否则由系统设置决定。",
+    "reduceFollow": "跟随系统",
+    "reduceOn": "减弱",
     "reset": "重置",
     "resetAction": "将 {{action}} 恢复为默认",
     "scale": "界面缩放",
@@ -1487,6 +1494,12 @@
     "shortcutsDescription": "点击某个快捷键，然后按下你想要的按键。",
     "skipSplash": "跳过启动画面",
     "skipSplashDescription": "从下次启动起直接进入工作区。",
+    "crashReports": "崩溃报告",
+    "crashPrivacy": "崩溃报告只写在这台机器上。其中没有文件路径、没有项目名称，也没有关于其他人的任何信息；只有你选择发送时，才会离开你的电脑。",
+    "speed": "速度",
+    "speedDescription": "标题旋转的速度。“快速”只需一半时间。",
+    "speedNormal": "正常",
+    "speedQuick": "快速",
     "theme": "主题",
     "themeDescription": "跟随系统，或自行选择。",
     "title": "设置",

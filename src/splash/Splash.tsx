@@ -33,6 +33,8 @@ import { useEffect, useRef, useState } from 'react';
 import artwork from '../assets/splash/splash.gif';
 import { callBackend } from '../lib/backend';
 
+import { producerReduces } from './reduce';
+
 /**
  * ⛔ **How long the logo plays — two whole loops.**
  *
@@ -50,27 +52,53 @@ const PLAY_MS = 3900;
 const LEAVE_MS = 420;
 
 /**
- * ⛔ **Reduced motion gets one still frame and a shorter wait.**
+ * ⛔ **Reduced motion gets one still frame and a shorter wait** — the system's
+ * `prefers-reduced-motion` or the producer's own *Reduce*, either one.
  *
- * ⚠ A looping animation is exactly what `prefers-reduced-motion` is for, and it
- * cannot be paused from CSS — a GIF plays regardless. So the stylesheet swaps
- * the moving image for the still poster under that query, and the hold shortens
+ * ⚠ A looping animation is exactly what reduced motion is for, and it cannot
+ * be paused from CSS — a GIF plays regardless. So the stylesheet swaps the
+ * moving image for the still poster under either switch, and the hold shortens
  * to the length of a splash rather than the length of an animation nobody is
  * being shown.
  */
 const STILL_MS = 900;
 
 export function Splash() {
-  const reduced =
+  const system =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ⛔⛔ **The producer's own Reduce** (Settings ▸ Appearance, TASK-F01) —
+  // `null` until the stored preferences have answered. This window never loads
+  // them, so it played the looping logo at a producer who had asked the whole
+  // application to stop moving (DoD review, 2026-10-09); `reduce.ts` reads the
+  // one field without the preferences module.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const reduced = system || chosen === true;
   const [leaving, setLeaving] = useState(false);
   // ⛔ **Nothing starts until the artwork has actually decoded.** The first
   // frame waits on this image — measured at about 1.5 s in a cold browser — and
   // timers started on mount were already that far into their countdown before
   // anything had appeared, so the window closed part-way through.
   const [playing, setPlaying] = useState(false);
+  // ⚠ **And not until the choice is known**, or the logo would show moving
+  // for as long as the read took and then turn into the still. The read is one
+  // small file from disk and runs beside the decode, which is the slower.
+  const ready = playing && chosen !== null;
   const done = useRef(false);
   const logo = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void producerReduces().then((reduce) => {
+      if (cancelled) return;
+      // ⚠ On `<html>`, as `state/motion.ts` writes it in the application's
+      // windows, so `window.css` answers it as it answers the system's query.
+      if (reduce) document.documentElement.dataset.motion = 'reduce';
+      setChosen(reduce);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const image = logo.current;
@@ -99,7 +127,7 @@ export function Splash() {
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!ready) return;
     const hold = reduced ? STILL_MS : PLAY_MS;
     const toLeave = setTimeout(() => {
       setLeaving(true);
@@ -117,7 +145,7 @@ export function Splash() {
       clearTimeout(toLeave);
       clearTimeout(toClose);
     };
-  }, [playing, reduced]);
+  }, [ready, reduced]);
 
   return (
     // ⚠ The fade goes on this layer rather than on the image: the GIF is
@@ -126,7 +154,7 @@ export function Splash() {
     <div
       className="wavelyne-splash-stage"
       data-leaving={leaving}
-      data-playing={playing}
+      data-playing={ready}
       data-reduced={reduced}
     >
       <img

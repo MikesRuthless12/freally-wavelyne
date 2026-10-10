@@ -517,18 +517,19 @@ export function Editor() {
             enforced it would be a second opinion, and every other door — a
             drag, a recording, a peer — would be unguarded.
 
-            ⚠ The switch takes no `title`, so the explanation it carried rides
-            on the element round it. */}
-        <span title={t('editor.scaleLockWhy')}>
-          <Toggle
-            label={t('editor.scaleLock')}
-            checked={view.scaleLock}
-            testId="roll-scale-lock"
-            onChange={(on) => {
-              void editNote({ do: 'setScaleLock', on });
-            }}
-          />
-        </span>
+            ⚠ The explanation is the switch's `hint`: a tooltip for the
+            pointer, and its description to a screen reader. ▶ It rode on a
+            `title` round the switch, which a screen reader never reached
+            (DoD review, 2026-10-09). */}
+        <Toggle
+          label={t('editor.scaleLock')}
+          hint={t('editor.scaleLockWhy')}
+          checked={view.scaleLock}
+          testId="roll-scale-lock"
+          onChange={(on) => {
+            void editNote({ do: 'setScaleLock', on });
+          }}
+        />
 
         {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
         <Toggle label={t('editor.fold')} checked={folded} onChange={setFolded} testId="roll-fold" />

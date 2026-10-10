@@ -38,6 +38,17 @@ use ts_rs::TS;
 
 /// ⛔ **The one endpoint, and the only URL in the application shell.**
 ///
+/// ⛔⛔ **UNDECIDED — AND NOT A PUBLIC REPOSITORY, EVER.** The owner,
+/// 2026-10-09: *"i am doing LemonSqueezy, i do not want installers to be public
+/// at all"* — every download, trial and paid, comes through Polar. So no
+/// public GitHub release will ever answer this URL (the `FreallyProducts`
+/// organisation is retired, and nothing was published there). ▶ **The owner
+/// chose *notify only*** (2026-10-09): the build that turns sales on reads a
+/// small public version file on freallyproducts.com and sends the buyer to their
+/// Polar order for the new installer — so this endpoint, its test and
+/// `tauri.conf.json` are replaced then, not repointed. ⚠ Until then *Check for updates*
+/// cannot reach anything, which is honest for a build nobody can download.
+///
 /// ⚠ `releases/latest/download/latest.json` rather than a versioned path: the
 /// tag moves, the URL does not, and a per-release URL would mean an installed
 /// build could only ever learn about the release that existed when it shipped.

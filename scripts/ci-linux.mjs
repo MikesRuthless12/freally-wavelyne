@@ -77,7 +77,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -220,7 +220,14 @@ rsync -a --delete \
   --exclude '/target' --exclude '/node_modules' \
   --exclude '/src-tauri/target' --exclude '/playwright-report' \
   --exclude '/test-results' --exclude '/dist' \
+  --exclude '/packaging/secrets' \
   /src/ /work/
+
+# The updater's private key never lands in the volume, which outlives every
+# container (v1.0.0 audit, 2026-10-09). An excluded path is not deleted by
+# --delete either, so a copy an older run left behind is removed outright.
+# Nothing in the gates signs anything: the key is release-local.mjs's alone.
+rm -rf /work/packaging/secrets
 
 # ⛔⛔ **REBUILD A REAL REPOSITORY WHEN THE SOURCE IS A WORKTREE.**
 #
@@ -370,6 +377,16 @@ async function main() {
     // working tree — a gate that edits the thing it is checking is not a gate.
     '-v',
     `${ROOT}:/src:ro`,
+    // ⛔⛔ **THE UPDATER KEY IS NOT EVEN VISIBLE IN HERE** (security review of
+    // 2026-10-09, SEC-1). The read-only mount above would otherwise hand
+    // `packaging/secrets/` to every npm postinstall, cargo build script and test
+    // the gates run. An empty tmpfs laid over it hides it from all of them, and
+    // nothing in the gates signs anything. ⚠ Only where the directory exists:
+    // on every machine but one there is nothing to hide, and the mount point
+    // has to exist inside a read-only bind.
+    ...(existsSync(path.join(ROOT, 'packaging', 'secrets'))
+      ? ['--mount', 'type=tmpfs,destination=/src/packaging/secrets']
+      : []),
     '-v',
     `${VOLUME}:/work`,
     '-v',
@@ -396,7 +413,9 @@ async function main() {
     IMAGE,
   ];
   if (SHELL) {
-    args.push('-l');
+    // ⚠ The shell skips the recipe, so it would also skip the recipe's removal
+    // of a key an older run left in the volume.
+    args.push('-lc', 'rm -rf /work/packaging/secrets; exec bash -l');
   } else {
     args.push('-lc', RECIPE, '--', ...PASSTHROUGH);
   }

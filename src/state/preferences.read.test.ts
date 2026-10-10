@@ -214,3 +214,17 @@ describe('a key column is never narrower than one key', () => {
     }
   });
 });
+
+describe('the mixer’s knob grids', () => {
+  // ⛔ Folded away unless a document says exactly `true` (owner, 2026-10-10:
+  // the seven knobs on every strip took too much room). A document from before
+  // the key existed keeps the room.
+  it('are folded away unless the document says exactly true', () => {
+    expect(parsePreferences({}).mixerKnobs).toBe(false);
+    expect(DEFAULTS.mixerKnobs).toBe(false);
+    expect(parsePreferences({ mixerKnobs: true }).mixerKnobs).toBe(true);
+    for (const rubbish of ['yes', 1, null, 'true']) {
+      expect(parsePreferences({ mixerKnobs: rubbish }).mixerKnobs, String(rubbish)).toBe(false);
+    }
+  });
+});

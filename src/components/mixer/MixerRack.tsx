@@ -29,6 +29,7 @@ import type { PointerDrag } from '../../lib/pointerDrag';
 import { enableLoudness, useLoudness } from '../../state/loudness';
 import { enableMasking, useMasking } from '../../state/masking';
 import { watchMeters } from '../../state/meters';
+import { usePreferences } from '../../state/preferences';
 import {
   addTrack,
   dismissMixerProblem,
@@ -82,6 +83,8 @@ export function MixerRack() {
   // React counts hooks per render and an early return had been skipping this one.
   const radarOn = useMasking((state) => state.on);
   const loudnessOn = useLoudness((state) => state.on);
+  const knobsShown = usePreferences((state) => state.mixerKnobs);
+  const updatePreferences = usePreferences((state) => state.update);
 
   if (!loaded) {
     return (
@@ -254,6 +257,24 @@ export function MixerRack() {
           }}
         >
           {t('mixer.removeTrack')}
+        </HardButton>
+
+        {/* ⛔⛔ **THE KNOB GRIDS' KEY** (owner, 2026-10-10: *"do i really need all
+            these knobs here on the mixer panels … that's taking up a lot of room
+            for my actual app"*). One key for every strip's Low, Mid, High, Room,
+            Echo, Heat and Pitch Mod: off by default, so the rack is faders and
+            meters, and remembered (`Preferences.mixerKnobs`). Folded, the
+            effects keep sounding and following their automation. */}
+        <HardButton
+          aria-pressed={knobsShown}
+          data-testid="mixer-knobs"
+          title={t('mixer.knobsHint')}
+          aria-label={t('mixer.knobs')}
+          onClick={() => {
+            updatePreferences({ mixerKnobs: !knobsShown });
+          }}
+        >
+          {t('mixer.knobs')}
         </HardButton>
 
         {/* ⛔⛔ **THE RADAR'S AFFORDANCE** — TASK-123, § F-16's "Mixer → Radar".

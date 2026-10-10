@@ -21,6 +21,11 @@ public/ui/fader/** -text
 
 # ⛔ The Freally UI kit, held to its source byte for byte (`check-ui-kit.mjs`).
 src/ui-kit/** -text
+# ⛔ Held byte for byte to the Freally playbook by `sync-ui-sfx.mjs --check`
+# (code review, 2026-10-09): the playbook writes on Windows, and a line-ending
+# rewrite on a fresh clone would fail the gate everywhere but here.
+public/ui/sfx/** -text
+src/components/motion/motion.json -text
 
 # ⛔⛔ **SDP IS CRLF BY SPEC (RFC 4566), SO GIT MUST NOT NORMALISE IT.**
 #

@@ -44,7 +44,7 @@ describe('the command key', () => {
   it('is a real button: it clicks and takes the keyboard', () => {
     const onClick = vi.fn();
     render(
-      <HardButton testId="key" onClick={onClick}>
+      <HardButton data-testid="key" onClick={onClick}>
         Send
       </HardButton>,
     );
@@ -57,7 +57,7 @@ describe('the command key', () => {
 
   it('⛔ is one key: one class, whatever a caller would add', () => {
     // every key is drawn `--hard-key-w` wide (`e2e/hardware-keys.spec.ts`)
-    render(<HardButton testId="key">Send</HardButton>);
+    render(<HardButton data-testid="key">Send</HardButton>);
     expect(screen.getByTestId('key').className).toBe('wavelyne-hard-button');
   });
 
@@ -73,7 +73,7 @@ describe('the command key', () => {
   });
 
   it('wears the rendered key, three slices of one atlas', () => {
-    const { container } = render(<HardButton testId="key">Send</HardButton>);
+    const { container } = render(<HardButton data-testid="key">Send</HardButton>);
     const slices = container.querySelectorAll<HTMLElement>('.wavelyne-hard-button-face > span');
     expect(slices).toHaveLength(3);
     for (const slice of slices) expect(slice.style.backgroundImage).toBe(art(BUTTON.atlas));
@@ -83,7 +83,7 @@ describe('the command key', () => {
   });
 
   it('plays the cap down with its bloom, holds, and plays it back', () => {
-    render(<HardButton testId="key">Send</HardButton>);
+    render(<HardButton data-testid="key">Send</HardButton>);
     const key = screen.getByTestId('key');
     fireEvent.pointerEnter(key);
     expect(frame()).toBe('hover');
@@ -104,7 +104,7 @@ describe('the command key', () => {
   });
 
   it('lets go when the pointer leaves held, or the press is cancelled', () => {
-    render(<HardButton testId="key">Stop</HardButton>);
+    render(<HardButton data-testid="key">Stop</HardButton>);
     const key = screen.getByTestId('key');
     fireEvent.pointerDown(key, { button: 0 });
     fireEvent.pointerLeave(key);
@@ -121,9 +121,51 @@ describe('the command key', () => {
     expect(key.getAttribute('data-held')).toBe('false');
   });
 
+  it('⛔ lets go when it loses the keyboard while held', () => {
+    // ▶ Enter fires the click on key-DOWN. A click that moves focus — the crash
+    // notice's *Open folder* hands it to Explorer, a dialog focuses its first
+    // control — sends the key-up somewhere else, and the key stayed drawn
+    // pressed, cap down and bloom lit, until a pointer happened to cross it.
+    render(<HardButton data-testid="key">Open folder</HardButton>);
+    const key = screen.getByTestId('key');
+    fireEvent.keyDown(key, { key: 'Enter' });
+    expect(key.getAttribute('data-held')).toBe('true');
+    fireEvent.blur(key);
+    act(() => {
+      vi.advanceTimersByTime(FRAME_MS * 8);
+    });
+    expect(key.getAttribute('data-held')).toBe('false');
+    expect(frame()).toBe('rest');
+  });
+
+  it('⛔ lets go when the window loses focus while held', () => {
+    // ⚠ Space held and another application raised, or a press whose key never
+    // took focus at all — WebKit does not focus a button it clicks.
+    render(<HardButton data-testid="key">Send</HardButton>);
+    const key = screen.getByTestId('key');
+    fireEvent.pointerDown(key, { button: 0 });
+    expect(key.getAttribute('data-held')).toBe('true');
+    fireEvent.blur(window);
+    act(() => {
+      vi.advanceTimersByTime(FRAME_MS * 8);
+    });
+    expect(key.getAttribute('data-held')).toBe('false');
+  });
+
+  it("still calls a caller's own blur handler", () => {
+    const onBlur = vi.fn();
+    render(
+      <HardButton data-testid="key" onBlur={onBlur}>
+        Send
+      </HardButton>,
+    );
+    fireEvent.blur(screen.getByTestId('key'));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
   it('under reduced motion keeps the press without the bloom', () => {
     motion(true);
-    render(<HardButton testId="key">Send</HardButton>);
+    render(<HardButton data-testid="key">Send</HardButton>);
     const key = screen.getByTestId('key');
     fireEvent.pointerDown(key, { button: 0 });
     act(() => {
@@ -150,7 +192,7 @@ describe('the toggle key', () => {
     expect(TOGGLE.frames[toggleFrame(false, false)]).toBe('off');
     expect(TOGGLE.frames[toggleFrame(true, true)]).toBe('onPressed');
     render(
-      <HardToggle testId="key" on label="Solo Bassline" data-role="solo">
+      <HardToggle data-testid="key" on label="Solo Bassline" data-role="solo">
         S
       </HardToggle>,
     );

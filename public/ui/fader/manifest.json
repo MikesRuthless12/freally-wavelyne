@@ -32,18 +32,18 @@
     },
     {
       "path": "dark/knob_atlas.webp",
-      "bytes": 103924,
-      "sha256": "9c6706577648c2092a081dca71cff6f273162cbabae45c27fb139b8da301af81"
+      "bytes": 117942,
+      "sha256": "f93a8e1f9be0624eb4b8b492e16509b87c215cfab4042f0675d3195f05ba6e7e"
     },
     {
       "path": "dark/knob_pointer.webp",
-      "bytes": 808,
-      "sha256": "58e53d424f13bd0df68abb218dc5d35de1cc0e435260fca1d0ff0d4fcf14640d"
+      "bytes": 802,
+      "sha256": "512fb59a5fe9c1286c259be26ae1334365679afc4ec750c99c2bc5adee904109"
     },
     {
       "path": "dark/knob_shadow.webp",
-      "bytes": 8602,
-      "sha256": "1c9d4d74d7e06618b83adc92545e0716f681a0d4dfedcd4addcb5489ff4d7632"
+      "bytes": 8348,
+      "sha256": "3f3b90447dd23b75c2fc62d30c9b77d362c7a2f7514e59deebd2178d3023cc3a"
     },
     {
       "path": "dark/slider_thumb.webp",

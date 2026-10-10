@@ -16,13 +16,22 @@
  * (`--hw-art-switch_*`); the word is the page's, so it is said in every
  * language. ⚠ A picture of a physical object: on is to the right in every
  * language, as the fader's scale stays on its left.
+ *
+ * ⛔⛔ **The *why* is said WITH the switch** (DoD review, 2026-10-09). The
+ * switch is named by `aria-label`, so the description beside it was a sibling
+ * nothing pointed at: a screen reader heard "Include the room code, switch,
+ * off" and never that the code is a password, and a dimmed switch never said
+ * why. Both the drawn description and the undrawn `hint` are the switch's
+ * `aria-describedby`.
  */
 
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export function Toggle({
   label,
   description,
+  hint,
   checked,
   onChange,
   disabled = false,
@@ -31,18 +40,36 @@ export function Toggle({
   label: string;
   /** The line under the label. Optional, and it is where the *why* goes. */
   description?: string;
+  /**
+   * ⛔ **The *why*, for a switch with no room to draw it** — a toolbar's, like
+   * the piano roll's scale lock. Never drawn: said to a screen reader as the
+   * switch's description, and shown to the pointer as the row's tooltip.
+   */
+  hint?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
   testId?: string;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const descriptionId = description === undefined ? undefined : `${id}-description`;
+  const hintId = hint === undefined ? undefined : `${id}-hint`;
+  // ⚠ The drawn line first, then the hint: the order a sighted reader meets them.
+  const describedBy = [descriptionId, hintId].filter((part) => part !== undefined).join(' ');
   return (
-    <label className="wavelyne-toggle-row">
+    <label className="wavelyne-toggle-row" title={hint}>
       <span className="wavelyne-toggle-text">
         <span className="wavelyne-toggle-label">{label}</span>
         {description !== undefined && (
-          <span className="wavelyne-toggle-description">{description}</span>
+          <span id={descriptionId} className="wavelyne-toggle-description">
+            {description}
+          </span>
+        )}
+        {hint !== undefined && (
+          <span id={hintId} className="wavelyne-visually-hidden">
+            {hint}
+          </span>
         )}
       </span>
 
@@ -51,6 +78,7 @@ export function Toggle({
         role="switch"
         aria-checked={checked}
         aria-label={label}
+        aria-describedby={describedBy === '' ? undefined : describedBy}
         disabled={disabled}
         data-testid={testId}
         className="wavelyne-toggle"

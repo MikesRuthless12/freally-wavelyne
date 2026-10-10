@@ -118,13 +118,11 @@ export function DeviceShell({
         <HardToggle
           on={enabled}
           label={enabled ? t('devices.switchOff') : t('devices.switchOn')}
-          testId="device-power"
+          data-testid="device-power"
           data-on={enabled ? 'true' : 'false'}
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(!enabled)}
-        >
-          {null}
-        </HardToggle>
+        />
         <h3 className="wavelyne-device-name" title={whatItIs}>
           {name}
         </h3>

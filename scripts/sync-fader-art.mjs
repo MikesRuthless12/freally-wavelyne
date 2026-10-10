@@ -40,7 +40,7 @@ import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 
 import { ROOT } from './lib/files.mjs';
-import { isMain, playbookDir, setProblems, sha256 } from './lib/playbook.mjs';
+import { isMain, playbookDir, refuseLink, setProblems, sha256 } from './lib/playbook.mjs';
 
 export const DEST = join(ROOT, 'public', 'ui', 'fader');
 /** The two variants, one per theme (owner, 2026-10-06: light and dark only). */
@@ -87,6 +87,16 @@ function shipped(dir) {
   const files = new Map(setFiles(dir).map((path) => [path, readFileSync(join(dir, path))]));
   for (const name of readdirSync(dir))
     if (name !== MANIFEST && !VARIANTS.includes(name)) files.set(name, Buffer.alloc(0));
+  // ⛔ **And a stray INSIDE a variant** (code review, 2026-10-09, CRF-9):
+  // `setFiles` keeps only the set's own kinds, so a stray `dark/old.png` or a
+  // subfolder was invisible to the gate and shipped in `dist`.
+  for (const variant of VARIANTS) {
+    if (!existsSync(join(dir, variant))) continue;
+    for (const name of readdirSync(join(dir, variant))) {
+      const path = `${variant}/${name}`;
+      if (!files.has(path)) files.set(path, Buffer.alloc(0));
+    }
+  }
   return files;
 }
 
@@ -108,6 +118,8 @@ function sync() {
     );
     exit(1);
   }
+  // ⛔ Nothing copied is a link (SEC-3), checked before anything is removed.
+  for (const path of setFiles(from)) refuseLink(join(from, path));
   rmSync(DEST, { recursive: true, force: true });
   for (const path of setFiles(from)) {
     mkdirSync(join(DEST, path, '..'), { recursive: true });

@@ -225,10 +225,22 @@ export function SessionCard() {
 
           {/* ⛔ § F-31: off by default, and the warning is INLINE. */}
           {/* ⚠ The rendered switch, as every other on/off setting is (owner,
-              2026-10-06), with its warning directly under it. */}
+              2026-10-06), with its warning directly under its label.
+              ⛔⛔ **The warning is the switch's DESCRIPTION**, so it is said
+              with the switch: as a sibling span nothing pointed at, a
+              screen-reader user turned the code on without hearing it is a
+              password, and heard "dimmed" with no reason when no room was open
+              (`sessioncard.warning.test.tsx`). */}
           <div className="wavelyne-card-toggle">
             <Toggle
               label={t('sessionCard.includeRoomCode')}
+              description={
+                roomCode === null
+                  ? t('sessionCard.noRoom')
+                  : codeFits
+                    ? t('sessionCard.roomCodeWarning')
+                    : t('sessionCard.codeTooLong')
+              }
               checked={includeRoomCode && codeFits}
               disabled={!codeFits}
               testId="session-card-room-code"
@@ -236,13 +248,6 @@ export function SessionCard() {
                 setIncludeRoomCode(on);
               }}
             />
-            <span className="wavelyne-card-warning" data-testid="session-card-warning">
-              {roomCode === null
-                ? t('sessionCard.noRoom')
-                : codeFits
-                  ? t('sessionCard.roomCodeWarning')
-                  : t('sessionCard.codeTooLong')}
-            </span>
           </div>
 
           {copyRefused !== null && (

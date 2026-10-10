@@ -115,26 +115,23 @@
    own time; see `--duration-panel-show` for why the signature's own duration is
    left alone.
 
-   ⚠ **`data-panel-cut`, set by `Region`**, so it is the region that opts in
-   rather than a selector here having to know which classes are panels.
+   ⚠ **`data-panel-cut`, set by `Region` on its wipe**, so it is the region
+   that opts in rather than a selector here having to know which classes are
+   panels. ⛔ It sat on the region's FADE for a whole release, so no panel
+   matched these rows and every one wiped on `--duration-cut` — held by
+   `region.cut.test.tsx`, which asks these selectors whether they match a
+   rendered region.
 
    ⛔⛔ **Each way is its row of the Freally timing table** (owner, 2026-10-06):
    a panel shows in `panel.show`'s time and hides in `panel.hide`'s, so the
    interface sound that plays with it ends as the panel lands. See
-   `--duration-panel-show`. */
+   `--duration-panel-show`. The reduced-motion fade needs no rule: every
+   duration is zero there. */
 .wavelyne-cut[data-panel-cut='true'][data-cut='in'] {
   animation-duration: var(--duration-panel-show);
 }
 
 .wavelyne-cut[data-panel-cut='true'][data-cut='out'] {
-  animation-duration: var(--duration-panel-hide);
-}
-
-.wavelyne-fade[data-panel-cut='true'][data-cut='in'] {
-  animation-duration: var(--duration-panel-show);
-}
-
-.wavelyne-fade[data-panel-cut='true'][data-cut='out'] {
   animation-duration: var(--duration-panel-hide);
 }
 

@@ -87,12 +87,29 @@ use std::sync::Arc;
 
 use wavelyne_dsp::device::{Block, Context, Domain, StockDevice};
 
-/// ⛔ **Which device this is, across plans** — the project's `DeviceId` bytes.
+/// ⛔ **Which device this is, across plans.**
 ///
 /// ⚠ Per INSTANCE: two reverbs on one strip are two tails. See
 /// [`crate::mixer::StockSlot::key`].
+///
+/// ⛔⛔ **TWO KINDS, AND NEITHER CAN BE SPELLED AS THE OTHER** — SEC-5. ▶ A
+/// strip's own section used to be keyed by sixteen bytes made from its
+/// channel's id, in the same space as the project's `DeviceId` bytes, on the
+/// promise that a v4 UUID's variant bits could never match them. Nothing held
+/// a project to v4: a room peer or a crafted file could give a device exactly
+/// a strip's key, and the second user of a key is built fresh on every plan —
+/// so every fader move cut that strip's room and echo, or reset that device. ⚠
+/// A kind in the key makes the collision unrepresentable rather than unlikely,
+/// and nothing that is saved or synced carries a key: it lives in memory, for
+/// the length of a session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct DeviceKey(pub [u8; 16]);
+pub enum DeviceKey {
+    /// A device on a chain: the project's `DeviceId`, as its sixteen bytes.
+    Device([u8; 16]),
+    /// ⛔ A strip's own seven effects, by its channel — see
+    /// `crate::mixer::Channel::strip_key`.
+    Strip(crate::mixer::ChannelId),
+}
 
 /// ⛔ **What the audio thread tells the scheduler about a carried device.**
 ///
@@ -159,6 +176,9 @@ pub struct Carry {
     /// ⚠ A plan was published with a device it could not resolve; the next
     /// build must not trust this memory for it — see [`Self::latency_moved`].
     stale: bool,
+    /// ⛔ **A plan has been published through the scheduler this memory
+    /// belongs to** — see [`Self::has_published`].
+    published: bool,
 }
 
 impl Carry {
@@ -166,6 +186,30 @@ impl Carry {
     #[must_use]
     pub fn none() -> Self {
         Self::default()
+    }
+
+    /// ⛔⛔ **Is a plan built now joining audio somebody is already hearing?**
+    /// True once anything has been published through this memory's scheduler
+    /// — the live stream after its first plan, a bounce after ITS first.
+    ///
+    /// ⚠ `false` for [`Self::none`]: an offline render's first plan, a
+    /// freeze, a test — and the first plan of every stream. That is where a
+    /// device built fresh is SETTLED at its controls (CRD16): nobody has heard
+    /// anything yet. After it, a strip placed for the first time has been heard
+    /// all along — as bypass — so it glides in from zero instead; see
+    /// `GraphBuilder::add_strip`.
+    #[must_use]
+    pub fn has_published(&self) -> bool {
+        self.published
+    }
+
+    /// ⛔ **Did the last published plan place `key` as a `type_id`?** — what
+    /// keeps a strip in a live plan after its last knob reaches zero, while
+    /// its tail rings out (CRR-1). See `Mixer::to_graph_carrying`.
+    pub(crate) fn holds(&self, key: DeviceKey, type_id: &str) -> bool {
+        self.devices
+            .get(&key)
+            .is_some_and(|carried| carried.type_id == type_id)
     }
 
     /// How many devices the last published plan could hand on.
@@ -270,8 +314,14 @@ fn hand_on(from: &mut Stock, stock: &mut Stock) -> bool {
             // ⛔ CRD16: a device in a plan nobody heard has never processed a
             // sample, so it starts at THIS plan's controls — exactly as one
             // built fresh does (`rack_device`). ⚠ Never on the swap: a device
-            // that is playing glides.
-            device.settle();
+            // that is playing glides. ⚠ **Nor a device built to glide IN**
+            // (`glides_in`, a strip placed during live play): it starts where it
+            // was built — at zero — and glides to this plan's controls, as it
+            // would have glided to the unheard plan's.
+            if !from.glides_in {
+                device.settle();
+            }
+            stock.glides_in = from.glides_in;
             let latency = device.latency_samples();
             stock.report.observed.store(latency, Ordering::Release);
             stock.device = Some(device);
@@ -326,6 +376,10 @@ struct Stock {
     source: Source,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ **Built at zero, to glide to its controls rather than be settled at
+    /// them** — a strip placed while the stream was already heard. See
+    /// [`Carry::has_published`] and [`hand_on`], which must not settle it.
+    glides_in: bool,
     /// The latency this plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
@@ -520,7 +574,7 @@ impl DeviceRack {
     /// [`Self::push_built`] for one that will.
     pub fn push(&mut self, device: Box<dyn StockDevice>) -> u32 {
         let latency = device.latency_samples();
-        self.push_built(device, None, &[], 0.0, 0, latency)
+        self.push_built(device, None, &[], 0.0, 0, latency, false)
     }
 
     /// ⛔ **Add a device that was just built, and may be carried onward.** Off
@@ -528,7 +582,8 @@ impl DeviceRack {
     ///
     /// ⚠ `params` are the controls it was built with — what it HOLDS, which is
     /// what the swap compares the next plan's against. `latency` is what the
-    /// plan is compensating it by.
+    /// plan is compensating it by. `glides_in` says it was NOT settled at those
+    /// controls but built at zero to glide to them — see [`Stock::glides_in`].
     pub(crate) fn push_built(
         &mut self,
         device: Box<dyn StockDevice>,
@@ -537,6 +592,7 @@ impl DeviceRack {
         sample_rate: f64,
         max_block: usize,
         latency: u32,
+        glides_in: bool,
     ) -> u32 {
         let live_params = live_params(device.as_ref());
         self.push_slot(Slot::Stock(Stock {
@@ -548,6 +604,7 @@ impl DeviceRack {
             max_block,
             source: Source::Owned,
             live_params,
+            glides_in,
             assumed: latency,
             report: Report::new(latency),
         }))
@@ -575,6 +632,9 @@ impl DeviceRack {
             max_block: carried.max_block,
             source: Source::Wanted,
             live_params: carried.live_params,
+            // ⚠ A carried device is playing, never settled; should it come
+            // from an unheard plan instead, `hand_on` copies that plan's flag.
+            glides_in: false,
             assumed: latency,
             report: Arc::clone(&carried.report),
         }));
@@ -655,6 +715,9 @@ impl DeviceRack {
         // ⚠ A device this plan could not resolve renders missing until the
         // next plan builds it — so the seam must be told to build one.
         memory.stale = misses > 0;
+        // ⛔ From here on, a plan built from this memory joins audio that is
+        // being heard — see `Carry::has_published`.
+        memory.published = true;
         for (at, slot) in self.devices.iter().enumerate() {
             let Slot::Stock(stock) = slot else {
                 continue;

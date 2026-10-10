@@ -27,7 +27,7 @@ import type { ArmedPanel } from '../../../bindings/ArmedPanel';
 import type { ChannelStrip } from '../../../bindings/ChannelStrip';
 import type { PanelParam } from '../../../bindings/PanelParam';
 import '../../../i18n';
-import { callBackend } from '../../../lib/backend';
+import { callBackend, callBackendResult } from '../../../lib/backend';
 import { pitchName } from '../../../lib/notes';
 import { actionFor } from '../../../lib/shortcuts';
 import { useMixer } from '../../../state/mixer';
@@ -347,25 +347,62 @@ describe('⛔ CRA7 — a letter that is a shortcut is the shortcut’s', () => {
 });
 
 /**
- * ⛔⛔ **A MACRO KNOB IS A DEVICE PARAMETER, AND GOES THROUGH THAT DOOR** — SA3.
+ * ⛔⛔ **THE RACK'S ROOM, ECHO, HEAT AND PITCH MOD ARE THE STRIP'S** (owner,
+ * 2026-10-10: *"don't i have this below my piano rolls … for my different
+ * tracks?"*).
  *
- * ▶ The rack's four macro knobs called `device_set_param` straight from each
- * pointer move: no `sendLatest`, so a drag's values raced each other to the
- * lock and could land out of order, and no `absorb`, so Undo never lit and the
- * unsaved dot never showed for a change that WAS in the project.
- * `setDeviceParam` is the door the device panel and the cards already use.
+ * ▶ They were the instrument's four macro parameters, while the mixer strip
+ * carried a Room, an Echo, a Heat and a Pitch Mod of its own: two reverbs under
+ * one name on every instrument track. Like Gain and Pan (IB4 below), the four
+ * are now a VIEW over the strip — one value, drawn in the rack and on the strip,
+ * moved from either. ⚠ SA3's rule (a turn goes through the door that coalesces
+ * and absorbs) still holds: the strip's door is `setStripFx`, which does both.
  */
-describe('⛔ SA3 — the macro knobs move the device the way the panel does', () => {
-  it('⛔ a macro turned on the rack goes through `setDeviceParam`', async () => {
+describe('⛔ the rack’s four effect knobs are the mixer strip’s', () => {
+  const FX = {
+    eqLowDb: 0,
+    eqMidDb: 0,
+    eqHighDb: 0,
+    room: 0.25,
+    echo: 0.5,
+    heat: 0,
+    pitchMod: 0.1,
+  };
+
+  afterEach(() => {
+    useMixer.setState({ strips: [] });
+  });
+
+  it('⛔ draws the strip’s own effect values', () => {
+    useMixer.setState({
+      strips: [{ trackId: 'track-1', gainDb: 0, pan: 0, fx: FX } as unknown as ChannelStrip],
+    });
+    render(<MacroRow armed={armed()} />);
+    expect(screen.getByTestId('macro-room')).toHaveAttribute('aria-valuenow', '0.25');
+    expect(screen.getByTestId('macro-echo')).toHaveAttribute('aria-valuetext', '50%');
+    expect(screen.getByTestId('macro-pitchMod')).toHaveAttribute('aria-valuenow', '0.1');
+  });
+
+  it('⛔ a turn on the rack moves the strip — `mixer_set_fx`, never the instrument', async () => {
     const user = userEvent.setup();
     vi.mocked(setDeviceParam).mockClear();
-    await board();
-    const knob = await screen.findByTestId('macro-macro_reverb');
+    vi.mocked(callBackendResult).mockClear();
+    useMixer.setState({
+      strips: [{ trackId: 'track-1', gainDb: 0, pan: 0, fx: FX } as unknown as ChannelStrip],
+    });
+    render(<MacroRow armed={armed()} />);
+    const knob = screen.getByTestId('macro-room');
     knob.focus();
     await user.keyboard('{ArrowUp}');
-    expect(setDeviceParam).toHaveBeenCalled();
-    const [track, device, index] = vi.mocked(setDeviceParam).mock.calls[0] ?? [];
-    expect([track, device, index]).toEqual(['track-1', 'device-1', 0]);
+    // ⚠ `callBackendResult`: the strip's door is `commitSeam`, which asks for
+    // the answer's error as well as its value.
+    await waitFor(() => {
+      expect(callBackendResult).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: 'track-1', field: 'room' }),
+      );
+    });
+    expect(setDeviceParam).not.toHaveBeenCalled();
   });
 });
 
@@ -386,7 +423,7 @@ describe('⛔ IB4 — the rack’s Gain and Pan follow the mixer strip', () => {
     useMixer.setState({
       strips: [{ trackId: 'track-1', gainDb: -6, pan: 0.5 } as unknown as ChannelStrip],
     });
-    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    render(<MacroRow armed={armed()} />);
     expect(screen.getByTestId('macro-gain')).toHaveAttribute('aria-valuenow', '-6');
     expect(screen.getByTestId('macro-pan')).toHaveAttribute('aria-valuenow', '0.5');
   });
@@ -395,7 +432,7 @@ describe('⛔ IB4 — the rack’s Gain and Pan follow the mixer strip', () => {
     useMixer.setState({
       strips: [{ trackId: 'track-1', gainDb: -6, pan: 0 } as unknown as ChannelStrip],
     });
-    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    render(<MacroRow armed={armed()} />);
     act(() => {
       useMixer.setState({
         strips: [{ trackId: 'track-1', gainDb: -12, pan: 0 } as unknown as ChannelStrip],
@@ -413,7 +450,7 @@ describe('⛔ IB4 — the rack’s Gain and Pan follow the mixer strip', () => {
     useMixer.setState({
       strips: [{ trackId: 'track-1', gainDb: 0, pan: 0.5 } as unknown as ChannelStrip],
     });
-    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    render(<MacroRow armed={armed()} />);
     fireEvent.contextMenu(screen.getByTestId('macro-pan'));
     expect(screen.getByRole('textbox')).toHaveValue('50');
   });
@@ -423,25 +460,26 @@ describe('the sound rack', () => {
   it('is not drawn at all when the instrument cannot be pitch-modulated', () => {
     // ⛔⛔ **THE OWNER'S INSTRUCTION OF 2026-09-02**, and it supersedes
     // TASK-195 § 4's `noPitchMod` wording. Not disabled, not explained — absent.
-    render(<MacroRow armed={armed(false)} onChange={vi.fn()} />);
+    render(<MacroRow armed={armed(false)} />);
     expect(screen.queryByTestId('macro-row')).not.toBeInTheDocument();
   });
 
   it('is not drawn when the track has no instrument at all', () => {
-    render(<MacroRow armed={null} onChange={vi.fn()} />);
+    render(<MacroRow armed={null} />);
     expect(screen.queryByTestId('macro-row')).not.toBeInTheDocument();
   });
 
   it('draws six controls when the instrument has pitch modulation', () => {
-    // ⛔ Four from the instrument, two from the track's own strip. TASK-195 § 4:
-    // *"the knob rack above the keyboard carries the same six controls"*.
-    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    // ⛔ All six from the track's own strip since 2026-10-10: its Room, Echo,
+    // Heat and Pitch Mod, then its Gain and Pan. TASK-195 § 4: *"the knob rack
+    // above the keyboard carries the same six controls"*.
+    render(<MacroRow armed={armed()} />);
     expect(screen.getByTestId('macro-row')).toBeInTheDocument();
     for (const id of [
-      'macro-macro_reverb',
-      'macro-macro_delay',
-      'macro-macro_drive',
-      'macro-macro_pitch',
+      'macro-room',
+      'macro-echo',
+      'macro-heat',
+      'macro-pitchMod',
       'macro-gain',
       'macro-pan',
     ]) {
@@ -456,7 +494,7 @@ describe('the sound rack', () => {
     // ⚠ And the DSP's own names must NOT appear: `controlLabels.reverb` is still
     // "Reverb" because twenty-eight effect devices share it, and renaming that
     // to "Room" to satisfy this rack would have been wrong on every one of them.
-    render(<MacroRow armed={armed()} onChange={vi.fn()} />);
+    render(<MacroRow armed={armed()} />);
     // ⚠ **By accessible name.** `Knob` puts its label on the control's
     // `aria-label` rather than in a text node, so `getByText` would find nothing
     // and this test would fail for a reason that is not the one it is about.

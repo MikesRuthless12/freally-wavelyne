@@ -1123,7 +1123,9 @@
       "pitchMod": "Mod. de altura",
       "pan": "Panorâmica"
     },
-    "knobFor": "{{knob}} de {{channel}}"
+    "knobFor": "{{knob}} de {{channel}}",
+    "knobs": "Potenciômetros",
+    "knobsHint": "Mostra os potenciômetros de efeito em cada canal. Desligado, o mixer fica só com faders e medidores, e os efeitos continuam funcionando."
   },
   "op": {
     "addClip": "Adicionar clipe",
@@ -1312,13 +1314,14 @@
     "lastPage": "Recentemente um painel parou de ser desenhado.",
     "lastPanic": "Da última vez o Freally Wavelyne fechou inesperadamente.",
     "none": "Nenhum relatório nesta máquina.",
-    "openFolder": "Abrir a pasta de relatórios",
-    "openIssue": "Abrir relato",
+    "openFolder": "Abrir pasta de relatórios",
+    "email": "Enviar por e-mail",
+    "emailPaste": "O relatório inteiro está na sua área de transferência — cole-o abaixo desta linha.",
     "preparing": "Preparando o relatório…",
     "privacy": "O relatório abaixo está apenas nesta máquina. Não contém caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas. Só sai do seu computador se você escolher enviá-lo.",
     "save": "Salvar uma cópia",
     "title": "Algo deu errado na interface",
-    "openIssueHint": "Abrir um relato preenchido no seu navegador",
+    "emailHint": "Envie este relatório por e-mail para {{address}}. O relatório inteiro também é copiado, para você colar.",
     "copyHint": "Copiar para a área de transferência"
   },
   "roles": {
@@ -1512,6 +1515,10 @@
     "privacy": "Sem conta e sem telemetria. O Wavelyne só se conecta quando você pede: uma sala que você abre ou uma verificação de atualização que você solicitou.",
     "rebind": "Alterar o atalho de {{action}}",
     "recording": "Gravação",
+    "reduce": "Movimento reduzido",
+    "reduceDescription": "“Reduzir” para as animações e mantém o título plano. Caso contrário, decide a configuração do seu sistema.",
+    "reduceFollow": "Seguir o sistema",
+    "reduceOn": "Reduzir",
     "reset": "Redefinir",
     "resetAction": "Voltar {{action}} ao padrão",
     "scale": "Escala da interface",
@@ -1521,6 +1528,12 @@
     "shortcutsDescription": "Clique em um atalho e depois pressione as teclas que quiser.",
     "skipSplash": "Pular a tela de abertura",
     "skipSplashDescription": "Ir direto para a área de trabalho a partir da próxima inicialização.",
+    "crashReports": "Relatórios de falhas",
+    "crashPrivacy": "Os relatórios de falhas ficam apenas nesta máquina. Não contêm caminhos de arquivos, nomes de projetos nem nada sobre outras pessoas, e só saem do seu computador se você escolher enviar um.",
+    "speed": "Velocidade",
+    "speedDescription": "A velocidade com que o título gira. “Rápida” leva metade do tempo.",
+    "speedNormal": "Normal",
+    "speedQuick": "Rápida",
     "theme": "Tema",
     "themeDescription": "Seguir o sistema ou escolher um.",
     "title": "Configurações",

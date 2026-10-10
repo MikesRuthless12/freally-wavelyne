@@ -249,6 +249,11 @@ webkit2gtk = { version = "2.0", features = ["v2_40"] }
 # — the same argument the Win32 bindings above carry — so `deny.toml`,
 # `THIRD-PARTY-NOTICES.md` and `credits.generated.json` are untouched by it.
 minisign-verify = "0.2"
+# ⛔ **The comparator the updater plugin itself uses**, so
+# `an_rc_install_is_offered_stable.rs` asks the real ordering whether an
+# installed `1.0.0-rc` is offered this build (TASK-155). ⚠ Zero new nodes, for
+# the reason above: `tauri-plugin-updater` already resolves it.
+semver = "1"
 
 [lints]
 workspace = true

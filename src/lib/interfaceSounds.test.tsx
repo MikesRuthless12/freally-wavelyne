@@ -168,7 +168,8 @@ describe('the interface sounds', () => {
   it('⛔ switched off in Settings, the page asks for none — and the setting is stored for the engine', async () => {
     render(<Chrome />);
     fireEvent.click(screen.getByTestId('panel-button-settings'));
-    fireEvent.click(await screen.findByTestId('settings-tab-appearance'));
+    // ⚠ General, since 2026-10-10: the switches for the whole application.
+    fireEvent.click(await screen.findByTestId('settings-tab-general'));
     const toggle = await screen.findByTestId('settings-sounds-interface');
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(toggle);

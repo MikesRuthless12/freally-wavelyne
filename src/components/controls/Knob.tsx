@@ -94,7 +94,7 @@ export function Knob({
   testId,
   caption,
 }: KnobProps) {
-  const { dragging, fine, handlers, id, fraction, editor } = useValueControl({
+  const { dragging, turned, fine, handlers, id, fraction, editor } = useValueControl({
     label,
     value,
     min,
@@ -126,6 +126,13 @@ export function Knob({
    * drawn while the snap went somewhere else.
    */
   const detentFraction = detent === undefined || max <= min ? null : (detent - min) / (max - min);
+
+  /**
+   * ⛔ **The caption gives way to the value whenever a hand is on the knob** —
+   * a drag, or a turn from the keyboard or the wheel (`turned`). ▶ Only a drag
+   * did, so a producer on the arrows read "Pan" and never L25 / C / R50.
+   */
+  const named = caption !== undefined && !dragging && !turned;
 
   return (
     <div className="wavelyne-knob-wrap">
@@ -217,9 +224,9 @@ export function Knob({
         className="wavelyne-knob-readout"
         data-dragging={dragging}
         data-fine={fine}
-        data-caption={caption !== undefined && !dragging ? true : undefined}
+        data-caption={named ? true : undefined}
       >
-        {caption !== undefined && !dragging ? caption : format(value, fine)}
+        {named ? caption : format(value, fine)}
       </span>
 
       {editor}

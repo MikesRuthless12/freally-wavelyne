@@ -10,6 +10,11 @@
 //! ⛔ **And the strip survives a rebuild.** A plan is rebuilt on every fader
 //! move; a room whose tail reset each time would be a room nobody could use, so
 //! the strip is carried by the rack exactly as a reverb on the chain is.
+//!
+//! ⛔⛔ **And it survives its own knobs going to zero** (CRR-1): turned down, it
+//! rings out and glides rather than leaving the plan with its tail cut — and,
+//! turned up for the first time during play, it glides IN rather than switching
+//! on at full (B-2).
 
 // ⚠ An integration test binary links the whole crate's dependency list —
 // see the note in `audio_thread.rs`.
@@ -26,7 +31,7 @@ use windows as _;
 
 use wavelyne_audio::graph::RenderPlan;
 use wavelyne_audio::meter::Meters;
-use wavelyne_audio::mixer::{ChannelId, ChannelKind, Mixer, NoVoices};
+use wavelyne_audio::mixer::{ChainSlot, ChannelId, ChannelKind, Mixer, NoVoices, StockSlot};
 use wavelyne_audio::schedule::{self, AudioSide, Scheduler};
 use wavelyne_dsp::strip::{StripKnobs, KNOBS, TYPE_ID};
 
@@ -46,6 +51,11 @@ struct Rig {
 
 impl Rig {
     fn new(knobs: StripKnobs) -> Self {
+        Self::with_chain(knobs, |_| Vec::new())
+    }
+
+    /// The same, with `chain` — told the vox channel's id — on the vox strip.
+    fn with_chain(knobs: StripKnobs, chain: impl FnOnce(ChannelId) -> Vec<ChainSlot>) -> Self {
         let mut mixer = Mixer::new();
         mixer.set_sample_rate(RATE);
         let vox = mixer.add(ChannelKind::Track, "Vox");
@@ -55,6 +65,7 @@ impl Rig {
                 strip.input = Some(0);
                 strip.monitor = true;
                 strip.fx = knobs;
+                strip.chain = chain(vox);
             }
             None => panic!("the channel that was just added is not there"),
         }
@@ -143,10 +154,30 @@ fn music(seconds: f64) -> Vec<f32> {
         .collect()
 }
 
+/// A steady cosine — at its peak on frame zero, and on every whole period.
+fn tone(hz: f64, frames: usize, level: f64) -> Vec<f32> {
+    (0..frames)
+        .map(|i| {
+            #[allow(clippy::cast_precision_loss)]
+            let t = i as f64 / RATE;
+            #[allow(clippy::cast_possible_truncation)]
+            let sample = (level * (core::f64::consts::TAU * hz * t).cos()) as f32;
+            sample
+        })
+        .collect()
+}
+
 fn largest_difference(a: &[f32], b: &[f32]) -> f32 {
     a.iter()
         .zip(b)
         .fold(0.0_f32, |worst, (a, b)| worst.max((a - b).abs()))
+}
+
+/// The largest leap between two consecutive samples — a click, if it is big.
+fn largest_step(signal: &[f32]) -> f32 {
+    signal
+        .windows(2)
+        .fold(0.0_f32, |worst, pair| worst.max((pair[1] - pair[0]).abs()))
 }
 
 fn energy(signal: &[f32]) -> f64 {
@@ -160,9 +191,14 @@ fn one(index: usize, value: f64) -> StripKnobs {
 }
 
 /// ⛔⛔ **AT ZERO THERE IS NO STRIP IN THE PLAN — AND A KNOB TURNED UP AND
-/// BACK DOWN LEAVES THE SAME BITS AS ONE NEVER TOUCHED.**
+/// BACK DOWN, ONCE WHAT IT LEFT RINGING HAS RUNG OUT, LEAVES THE SAME BITS AS
+/// ONE NEVER TOUCHED.**
+///
+/// ⚠ CRR-1: the strip turned back down STAYS in the plan — it rings out
+/// rather than being cut (see `a_strip_turned_to_zero_rings_out`) — and, once
+/// every stage has left its path, hands each block back untouched.
 #[test]
-fn at_zero_the_plan_has_no_strip_and_the_mix_is_the_same_bits() {
+fn a_strip_never_touched_is_not_in_the_plan_and_one_rung_out_is_the_same_bits() {
     let input = music(1.0);
     let mut untouched = Rig::new(StripKnobs::default());
     assert!(
@@ -179,9 +215,15 @@ fn at_zero_the_plan_has_no_strip_and_the_mix_is_the_same_bits() {
     touched.vox().fx = StripKnobs::default();
     touched.publish();
     assert!(
-        !touched.plan_has_a_strip(),
-        "the strip stayed in the plan at zero"
+        touched.plan_has_a_strip(),
+        "⛔ the strip left the plan with its room still ringing"
     );
+
+    // ⚠ Eight seconds — the device test's figure, long enough for a 1.8 s
+    // room to fall below the strip's floor and every stage to leave the path.
+    let silence = vec![0.0_f32; FRAMES * 1_500];
+    let _ = untouched.render(&silence);
+    let _ = touched.render(&silence);
 
     let (a_left, a_right) = untouched.render(&input);
     let (b_left, b_right) = touched.render(&input);
@@ -248,11 +290,20 @@ fn a_lane_holds_a_knob_where_it_says() {
         "a lane off zero did not put the strip in the plan"
     );
     assert!((rig.vox().strip_knobs().heat - 0.8).abs() < 1e-12);
-    // ⚠ And a lane at zero over a turned knob takes the stage out.
+    // ⚠ And a lane at zero over a turned knob holds it at zero — the lane wins.
+    // ⛔ The strip stays in the plan (CRR-1): the stage glides out rather than
+    // being cut off.
     rig.vox().fx = one(wavelyne_dsp::strip::HEAT, 0.5);
     rig.vox().fx_automation[wavelyne_dsp::strip::HEAT] = Some(0.0);
     rig.publish();
-    assert!(!rig.plan_has_a_strip());
+    assert!(
+        rig.vox().strip_knobs().is_bypass(),
+        "a lane at zero did not win over the knob"
+    );
+    assert!(
+        rig.plan_has_a_strip(),
+        "⛔ the strip was cut out of the plan rather than let glide out"
+    );
 }
 
 /// ⛔⛔ **A FADER MOVE ON ANOTHER STRIP DOES NOT CUT THIS STRIP'S ROOM.**
@@ -288,6 +339,163 @@ fn a_rebuild_keeps_the_room_ringing() {
     assert!(
         largest_difference(&still_tail, &rebuilt_tail) < 1e-6,
         "⛔⛔ a rebuild cut or changed the strip's room: {}",
+        largest_difference(&still_tail, &rebuilt_tail)
+    );
+}
+
+/// A short 440 Hz burst, then silence: `frames` long.
+fn a_burst(frames: usize) -> Vec<f32> {
+    let mut signal = vec![0.0_f32; frames];
+    for (index, sample) in signal.iter_mut().take(FRAMES * 2).enumerate() {
+        #[allow(clippy::cast_precision_loss)]
+        let t = index as f32 / 48_000.0;
+        *sample = 0.5 * (core::f32::consts::TAU * 440.0 * t).sin();
+    }
+    signal
+}
+
+/// ⛔⛔ **CRR-1 (a) — THE LAST KNOB TO ZERO LETS THE ROOM RING OUT.**
+///
+/// ▶ The strip's own module note: *"turning either knob down stops feeding it,
+/// and what is already ringing rings out"*. The node used to leave the plan
+/// the moment all seven knobs were at zero — a drag, an undo, a lane, a peer —
+/// and the running strip, with nothing to be carried into, was freed: the
+/// tail stopped dead on the next block.
+#[test]
+fn a_strip_turned_to_zero_rings_out() {
+    let mut rig = Rig::new(one(wavelyne_dsp::strip::ROOM, 1.0));
+    let _ = rig.render(&a_burst(FRAMES * 8));
+    rig.vox().fx = StripKnobs::default();
+    rig.publish();
+    let silence = vec![0.0_f32; FRAMES * 16];
+    let (tail, _) = rig.render(&silence);
+    assert!(
+        energy(&tail) > 1e-6,
+        "⛔⛔ turning the room down cut its tail: {}",
+        energy(&tail)
+    );
+}
+
+/// ⛔⛔ **CRR-1 (b) — THE LAST KNOB TO ZERO GLIDES; IT DOES NOT CLICK.**
+///
+/// ▶ Low at +18 dB on a bass note, then an undo: the strip left the plan and
+/// the output stepped from the shelf to flat in one sample. ⚠ The plan-level
+/// twin of the device test `a_knob_turned_mid_stream_glides_rather_than_clicks`,
+/// which only ever covered a strip that stayed in the plan.
+#[test]
+fn the_last_knob_to_zero_glides_rather_than_clicks() {
+    let input = tone(80.0, FRAMES * 64, 0.25);
+    let mut rig = Rig::new(one(wavelyne_dsp::strip::LOW, 18.0));
+    let (mut heard, _) = rig.render(&input[..FRAMES * 8]);
+    rig.vox().fx = StripKnobs::default();
+    rig.publish();
+    let (after, _) = rig.render(&input[FRAMES * 8..]);
+    heard.extend_from_slice(&after);
+    // ⚠ An 80 Hz tone lifted by the shelf moves ~0.02 a sample at most; the
+    // shelf switched out in one sample leaps by most of a unit.
+    let worst = largest_step(&heard);
+    assert!(
+        worst < 0.1,
+        "⛔⛔ a sample leapt by {worst} as the knob went to zero"
+    );
+}
+
+/// ⛔⛔ **B-2 — A STRIP TURNED UP FOR THE FIRST TIME DURING PLAY GLIDES IN.**
+///
+/// ▶ A strip that was not in the plan was built fresh and SETTLED at its
+/// knobs — CRD16's rule for a device nobody has heard. But a strip at zero
+/// was being heard, as bypass, so Heat at 1.0 switched the waveform from
+/// `x` to `tanh(10x)/2` on one sample. ⚠ Switched on at the tone's peak,
+/// where that step is largest.
+#[test]
+fn a_strip_first_turned_up_during_play_glides_in() {
+    // ⚠ 1 024 frames a period, so the switch — after eight blocks — lands on
+    // a peak.
+    let input = tone(RATE / 1_024.0, FRAMES * 64, 0.25);
+    let mut rig = Rig::new(StripKnobs::default());
+    assert!(!rig.plan_has_a_strip());
+    let (mut heard, _) = rig.render(&input[..FRAMES * 8]);
+    rig.vox().fx = one(wavelyne_dsp::strip::HEAT, 1.0);
+    rig.publish();
+    let (after, _) = rig.render(&input[FRAMES * 8..]);
+    assert!(rig.plan_has_a_strip(), "the knob did not reach the plan");
+    heard.extend_from_slice(&after);
+    let worst = largest_step(&heard);
+    assert!(
+        worst < 0.1,
+        "⛔⛔ a sample leapt by {worst} as the strip came in"
+    );
+}
+
+/// ⛔ **B-2, through the rack's other door: two plans before one block.**
+///
+/// ▶ A plan the audio thread never took hands its freshly built devices to the
+/// plan replacing it, and settles them there (`rack::hand_on`, CRD16) — right
+/// for a device nobody has heard, and wrong for a strip built to glide in: a
+/// knob turned while the previous plan was still waiting for a block would
+/// have switched in at full after all.
+#[test]
+fn a_strip_turned_up_twice_before_a_block_still_glides_in() {
+    let input = tone(RATE / 1_024.0, FRAMES * 64, 0.25);
+    let mut rig = Rig::new(StripKnobs::default());
+    let (mut heard, _) = rig.render(&input[..FRAMES * 8]);
+    rig.vox().fx = one(wavelyne_dsp::strip::HEAT, 0.5);
+    rig.publish();
+    // ⚠ The second plan displaces the first before any block takes it.
+    rig.vox().fx = one(wavelyne_dsp::strip::HEAT, 1.0);
+    rig.publish();
+    let (after, _) = rig.render(&input[FRAMES * 8..]);
+    assert!(rig.plan_has_a_strip(), "the knob did not reach the plan");
+    heard.extend_from_slice(&after);
+    let worst = largest_step(&heard);
+    assert!(
+        worst < 0.1,
+        "⛔⛔ a sample leapt by {worst} as a strip handed on unheard came in"
+    );
+}
+
+/// ⛔⛔ **SEC-5 — A DEVICE CANNOT BE NAMED SO IT TAKES A STRIP'S PLACE.**
+///
+/// ▶ A strip used to be keyed by sixteen bytes made from its channel's id —
+/// `b"oscillat\0-st"` and the id, little-endian — in the same space as the
+/// project's device ids, which nothing holds to v4. A room peer or a crafted
+/// file could give a device on the strip exactly those bytes: the device,
+/// built first, took the key, and the strip — the second user of it — was
+/// built fresh on every plan, so every fader move anywhere cut its room.
+#[test]
+fn a_device_named_like_a_strip_cannot_take_its_place() {
+    let forged = |vox: ChannelId| -> Vec<ChainSlot> {
+        let mut bytes = *b"wavelyne-strip\0";
+        bytes[8] = 0;
+        bytes[12..16].copy_from_slice(&vox.0.to_le_bytes());
+        vec![StockSlot {
+            type_id: "hilt".to_owned(),
+            params: vec![20.0],
+            key: Some(bytes),
+        }
+        .into()]
+    };
+    let knobs = one(wavelyne_dsp::strip::ROOM, 1.0);
+    let mut still = Rig::with_chain(knobs, forged);
+    let mut rebuilt = Rig::with_chain(knobs, forged);
+    let signal = a_burst(FRAMES * 8);
+    let _ = still.render(&signal);
+    let _ = rebuilt.render(&signal);
+
+    // ⚠ Somebody else's pan: a rebuild that changes nothing on this strip.
+    let other = rebuilt.other;
+    if let Some(strip) = rebuilt.mixer.get_mut(other) {
+        strip.pan = 0.5;
+    }
+    rebuilt.publish();
+
+    let silence = vec![0.0_f32; FRAMES * 16];
+    let (still_tail, _) = still.render(&silence);
+    let (rebuilt_tail, _) = rebuilt.render(&silence);
+    assert!(energy(&still_tail) > 1e-6, "the room left no tail to keep");
+    assert!(
+        largest_difference(&still_tail, &rebuilt_tail) < 1e-6,
+        "⛔⛔ a device keyed like the strip cost the strip its room on a rebuild: {}",
         largest_difference(&still_tail, &rebuilt_tail)
     );
 }

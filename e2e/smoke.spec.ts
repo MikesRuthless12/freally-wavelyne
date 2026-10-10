@@ -176,6 +176,12 @@ test.describe('the theme', () => {
     await expect(root).toHaveAttribute('data-theme', 'light');
 
     await page.getByTestId('settings-theme').selectOption('dark');
+    // ⛔ **Dark first, and seen to land.** The swap writes `data-theme` at the
+    // cut's midpoint, and choosing `system` straight after cancels that write —
+    // so the attribute was still `light` from the step above, and the check
+    // below passed on its first poll whether `system` resolved or not (DoD
+    // review, 2026-10-09). From `dark`, `light` can only come from `system`.
+    await expect(root).toHaveAttribute('data-theme', 'dark');
     await page.getByTestId('settings-theme').selectOption('system');
     await expect(root).toHaveAttribute('data-theme', 'light');
     await closeSettings(page);

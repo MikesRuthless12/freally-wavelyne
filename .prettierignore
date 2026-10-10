@@ -33,3 +33,4 @@ docs/
 public/ui/fader/
 public/ui/sfx/
 src/ui-kit/
+src/components/motion/motion.json

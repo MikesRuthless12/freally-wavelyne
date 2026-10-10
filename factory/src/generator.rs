@@ -9,6 +9,7 @@
 //! LFOs more aggressively while staying inside the archetype's musical envelope,
 //! so generated packs sound like deliberate variations rather than noise.
 
+use super::PianoVoice;
 use synth::engine_kind::EngineKind;
 use synth::filter::FilterMode;
 use synth::lfo::LfoShape;
@@ -37,9 +38,16 @@ pub(super) mod wt {
 
 /// Build a finished patch for an (instrument, genre) pair.
 pub fn generate(instrument: Instrument, genre: Genre, seed: u64) -> Patch {
+    generate_with(instrument, genre, seed, PianoVoice::Acoustic)
+}
+
+/// [`generate`], its hammered pianos in `voice` — [`PianoVoice::Classic`] is
+/// every preset exactly as it was built before the measured acoustic voice
+/// (`tests/classic_pianos.rs` holds it to `shared-v14`'s fingerprints).
+pub fn generate_with(instrument: Instrument, genre: Genre, seed: u64, voice: PianoVoice) -> Patch {
     let mut rng = Rng::new(seed);
     let prof = profile(genre);
-    let mut p = archetype(instrument, &mut rng);
+    let mut p = archetype(instrument, &mut rng, voice);
     apply_genre(&mut p, instrument, &prof, &mut rng);
     finalize(&mut p, instrument, genre, seed);
     p
@@ -53,9 +61,20 @@ pub fn randomize_for_pack(
     seed: u64,
     variation: usize,
 ) -> Patch {
+    randomize_for_pack_with(instrument, genre, seed, variation, PianoVoice::Acoustic)
+}
+
+/// [`randomize_for_pack`], its hammered pianos in `voice` (as [`generate_with`]).
+pub fn randomize_for_pack_with(
+    instrument: Instrument,
+    genre: Genre,
+    seed: u64,
+    variation: usize,
+    voice: PianoVoice,
+) -> Patch {
     let mut rng = Rng::new(seed);
     let prof = profile(genre);
-    let mut p = archetype(instrument, &mut rng);
+    let mut p = archetype(instrument, &mut rng, voice);
     apply_genre(&mut p, instrument, &prof, &mut rng);
 
     // ⛔⛔ **A MODELLED ENGINE IGNORES EVERY LINE BELOW** — Mike, 2026-08-31:
@@ -170,7 +189,7 @@ pub fn randomize_for_pack(
 // Instrument archetypes
 // ---------------------------------------------------------------------------
 
-fn archetype(inst: Instrument, rng: &mut Rng) -> Patch {
+fn archetype(inst: Instrument, rng: &mut Rng, voice: PianoVoice) -> Patch {
     use Instrument::*;
     let mut p = Patch::default();
     p.osc_a.enabled = true;
@@ -192,7 +211,7 @@ fn archetype(inst: Instrument, rng: &mut Rng) -> Patch {
 
     if let Some(choice) = super::engine_map::engine_for(inst) {
         choice.apply(&mut p);
-        modelled_defaults(&mut p, inst, rng);
+        modelled_defaults(&mut p, inst, rng, voice);
         return p;
     }
 
@@ -880,7 +899,10 @@ fn fallback_archetype(p: &mut Patch, inst: Instrument) {
 /// as a light frame around it: the amp envelope must not clamp the model's
 /// natural decay shut, and the filter starts open so the instrument's own body
 /// resonances are what colour it.
-fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
+fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng, voice: PianoVoice) {
+    // ⛔ The measured acoustic voice (2026-10-06), or the classic one a copy
+    // made before it was played with — kept exactly (`PianoVoice`).
+    let acoustic = voice == PianoVoice::Acoustic;
     // Pass-through amp envelope: let the model's own decay dominate.
     p.amp_env.attack = 0.001;
     p.amp_env.decay = 0.05;
@@ -1009,12 +1031,14 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
         //
         // ⚠ **Only the three hammered kinds.** A Rhodes, a Wurlitzer, a celeste
         // and a toy piano keep the classic voice and every figure above.
-        if matches!(
-            p.model.piano.kind,
-            synth::piano::PianoKind::GrandPiano
-                | synth::piano::PianoKind::UprightPiano
-                | synth::piano::PianoKind::HonkyTonk
-        ) {
+        if acoustic
+            && matches!(
+                p.model.piano.kind,
+                synth::piano::PianoKind::GrandPiano
+                    | synth::piano::PianoKind::UprightPiano
+                    | synth::piano::PianoKind::HonkyTonk
+            )
+        {
             let m = &mut p.model.piano;
             m.acoustic = true;
             m.damp = 1.0;
@@ -1071,7 +1095,7 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
             // ⚠ `decay` 1.0, not the classic voice's 1.45: the acoustic voice's
             // 1.0 *is* the recorded concert grand's sustain.
             m.body = 0.95;
-            m.decay = 1.0;
+            m.decay = if acoustic { 1.0 } else { 1.45 };
             m.hardness = 0.42;
             m.hammer_noise = 0.85;
             m.release = 1.2;
@@ -1082,7 +1106,7 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng) {
             // ⚠ `decay` 0.7 keeps the classic pair's ratio to the grand (0.95
             // against 1.45) now that the grand sits at the acoustic voice's 1.0.
             m.body = 0.70;
-            m.decay = 0.7;
+            m.decay = if acoustic { 0.7 } else { 0.95 };
             m.hardness = 0.58;
             m.hammer_noise = 1.15;
             m.release = 0.9;

@@ -39,16 +39,11 @@ pub const PREFERENCE_KEY: &str = "interfaceSounds";
 /// the default and the safe direction is the default: a missing key (a document
 /// from before the switch existed), a missing file, or a hand-edited `"no"`
 /// leaves them on, rather than silencing a feature nobody chose to silence.
+/// ⚠ Read through [`crate::prefs::bool_in`], the module that owns the
+/// document's flags — this states only the default.
 #[must_use]
 pub fn on_in(document: Option<&str>) -> bool {
-    document
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
-        .and_then(|value| {
-            value
-                .get(PREFERENCE_KEY)
-                .and_then(serde_json::Value::as_bool)
-        })
-        != Some(false)
+    document.and_then(|text| crate::prefs::bool_in(text, PREFERENCE_KEY)) != Some(false)
 }
 
 /// Every sound's file, compiled in, in [`UiSound::ALL`]'s order. ⚠ The order

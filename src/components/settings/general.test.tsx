@@ -19,6 +19,7 @@ import '../../i18n';
 
 import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
 
+import { AppearanceSection } from './AppearanceSection';
 import { GeneralSection } from './GeneralSection';
 
 const { callBackend, hasBackend } = vi.hoisted(() => ({
@@ -131,6 +132,40 @@ describe('the crash notice', () => {
     withReports();
     render(<GeneralSection />);
     expect(screen.getByTestId('general-no-backend')).toBeInTheDocument();
+  });
+
+  /**
+   * ⛔⛔ **GENERAL IS NEVER JUST A NOTICE** (owner, 2026-10-10: *"the 'General'
+   * tab on the 'Settings' modal doesn't have anything inside of it again"*).
+   * With no crash on record it drew two grey lines and nothing to set. It holds
+   * what a producer sets for the whole application, as Freally MIDI Master's
+   * does: whether the splash plays, and the interface sounds. Appearance keeps
+   * what the window looks like, and the two are not in both places.
+   */
+  it('holds the switches a producer sets for the whole application', async () => {
+    withReports();
+    render(<GeneralSection />);
+    expect(screen.getByTestId('settings-skip-splash')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-sounds-interface')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('general-no-crashes')).toBeInTheDocument();
+    });
+  });
+
+  it('leaves them out of Appearance, so each has one place', () => {
+    render(<AppearanceSection />);
+    expect(screen.queryByTestId('settings-skip-splash')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('settings-sounds-interface')).not.toBeInTheDocument();
+    expect(screen.getByTestId('settings-theme')).toBeInTheDocument();
+  });
+
+  it('never points at a report that is not there', async () => {
+    withReports();
+    render(<GeneralSection />);
+    await waitFor(() => {
+      expect(screen.getByTestId('general-no-crashes')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('general-privacy')).not.toHaveTextContent(/below/i);
   });
 
   it('repeats the promise where the reports are', async () => {

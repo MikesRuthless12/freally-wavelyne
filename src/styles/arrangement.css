@@ -189,14 +189,8 @@
   min-inline-size: 12rem;
   flex-direction: column;
   padding: var(--space-1);
-  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it. */
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-float);
-  background:
-    var(--chassis-lit) top center / 100% 1px no-repeat,
-    var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--chassis-shadow), var(--shadow-float);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it —
+   * the one glass rule in `modal.css`, which lists this menu. */
 }
 
 .wavelyne-clip-menu > button {
@@ -669,14 +663,8 @@
   display: flex;
   gap: 2px;
   padding: var(--space-1);
-  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it. */
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-float);
-  background:
-    var(--chassis-lit) top center / 100% 1px no-repeat,
-    var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--chassis-shadow), var(--shadow-float);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it —
+   * the one glass rule in `modal.css`, which lists this picker. */
 }
 
 .wavelyne-track-swatch {

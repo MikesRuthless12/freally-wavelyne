@@ -24,13 +24,13 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0-rc"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
 license = "LicenseRef-AllRightsReserved"
 publish = false
-repository = "https://github.com/FreallyProducts/freally-wavelyne"
+repository = "https://github.com/MikesRuthless12/freally-wavelyne"
 
 [workspace.dependencies]
 # ⛔ Named, not pinned — `docs/prd.md` § 2.2. The two exceptions that DO pin are

@@ -98,14 +98,7 @@
   flex-direction: column;
   overflow-y: auto;
   padding: var(--space-2);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-float);
-  background:
-    var(--chassis-lit) top center / 100% 1px no-repeat,
-    var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--chassis-shadow), var(--shadow-float);
+  /* ⛔ Glass: the one glass rule in `modal.css`, which lists every menu. */
 }
 
 .wavelyne-menu-popover > button {
@@ -270,14 +263,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-float);
-  background:
-    var(--chassis-lit) top center / 100% 1px no-repeat,
-    var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--chassis-shadow), var(--shadow-float);
+  /* ⚠ The menu's glass — `modal.css`'s one glass rule lists both. */
   white-space: normal;
 }
 

@@ -1112,7 +1112,9 @@
       "pitchMod": "Perde mod.",
       "pan": "Denge"
     },
-    "knobFor": "{{channel}} {{knob}}"
+    "knobFor": "{{channel}} {{knob}}",
+    "knobs": "Düğmeler",
+    "knobsHint": "Her kanal şeridindeki efekt düğmelerini gösterir. Kapalıyken mikser yalnızca fader ve göstergelerden oluşur ve efektler çalışmaya devam eder."
   },
   "op": {
     "addClip": "Klip ekle",
@@ -1300,12 +1302,13 @@
     "lastPanic": "Geçen sefer Freally Wavelyne beklenmedik şekilde kapandı.",
     "none": "Bu bilgisayarda rapor yok.",
     "openFolder": "Rapor klasörünü aç",
-    "openIssue": "Bildirim aç",
+    "email": "E-postayla gönder",
+    "emailPaste": "Raporun tamamı panonda — bu satırın altına yapıştır.",
     "preparing": "Rapor hazırlanıyor…",
     "privacy": "Aşağıdaki rapor yalnızca bu bilgisayarda. İçinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yok. Bilgisayarınızdan yalnızca göndermeyi seçerseniz çıkar.",
     "save": "Bir kopya kaydet",
     "title": "Arayüzde bir şeyler ters gitti",
-    "openIssueHint": "Tarayıcınızda hazır doldurulmuş bir bildirim açın",
+    "emailHint": "Bu raporu {{address}} adresine e-postayla gönder. Raporun tamamı da kopyalanır, böylece yapıştırabilirsin.",
     "copyHint": "Panoya kopyala"
   },
   "roles": {
@@ -1495,6 +1498,10 @@
     "privacy": "Hesap yok, telemetri yok. Wavelyne yalnızca sen istediğinde bağlanır: açtığın bir oda ya da istediğin bir güncelleme denetimi.",
     "rebind": "{{action}} kısayolunu değiştir",
     "recording": "Kayıt",
+    "reduce": "Azaltılmış hareket",
+    "reduceDescription": "“Azalt” animasyonları durdurur ve başlığı düz tutar. Aksi hâlde sisteminizin ayarı belirler.",
+    "reduceFollow": "Sisteme uy",
+    "reduceOn": "Azalt",
     "reset": "Sıfırla",
     "resetAction": "{{action}} kısayolunu varsayılana döndür",
     "scale": "Arayüz ölçeği",
@@ -1504,6 +1511,12 @@
     "shortcutsDescription": "Bir kısayola tıklayın, sonra istediğiniz tuşlara basın.",
     "skipSplash": "Açılış ekranını atla",
     "skipSplashDescription": "Bir sonraki açılıştan itibaren doğrudan çalışma alanına git.",
+    "crashReports": "Çökme raporları",
+    "crashPrivacy": "Çökme raporları yalnızca bu bilgisayara yazılır. İçlerinde dosya yolu, proje adı ya da başkalarına dair hiçbir şey yoktur ve bilgisayarınızdan yalnızca birini göndermeyi seçerseniz çıkarlar.",
+    "speed": "Hız",
+    "speedDescription": "Başlığın ne kadar hızlı döndüğü. “Hızlı” yarı sürede döner.",
+    "speedNormal": "Normal",
+    "speedQuick": "Hızlı",
     "theme": "Tema",
     "themeDescription": "Sistemi izleyin ya da birini seçin.",
     "title": "Ayarlar",

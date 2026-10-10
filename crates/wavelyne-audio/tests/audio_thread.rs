@@ -2412,7 +2412,11 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         for _ in 0..200 {
             process(&mut strip, &mut samples);
         }
-        // …and back in again, which empties every line it re-engages.
+        // …and back in again, which empties every line it re-engages. ⚠ Echo
+        // now stays in the path until its LINES hold nothing (CRR-3) — longer
+        // than this loop — so `reset` takes every stage out first, and the
+        // re-engage below really does empty the dirty lines under the counter.
+        strip.reset();
         strip.set_param(wavelyne_dsp::strip::ECHO, 0.5);
         strip.set_param(wavelyne_dsp::strip::HEAT, 0.5);
         strip.set_param(wavelyne_dsp::strip::LOW, 6.0);

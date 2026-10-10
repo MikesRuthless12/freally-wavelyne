@@ -39,10 +39,11 @@ workflow that runs, which means by any change to a workflow file.
 ⛔ **What it costs, and it is a real cost:** a release that carries updater
 artifacts can no longer be built by CI. It is built **here**, with
 `npm run release:local`, and the artifacts are uploaded to the release
-afterwards. ⚠ `release.yml` still reads the secret, so **as written it will fail
-at its first step** until somebody either sets the secret or changes the workflow
-to publish artifacts built elsewhere. That is the honest state of it, and it is
-written here rather than discovered on release day.
+afterwards. ⚠ `release.yml` no longer builds anything: it finishes a draft
+that `release:upload` staged. ⛔ **And for `v1.0.0`, Actions stay off
+altogether** (owner, 2026-10-09) — `docs/runbooks/release.md` replays its
+build steps only: ⛔ **no installer is ever public** (owner, 2026-10-09:
+*"and i am doing LemonSqueezy, i do not want installers to be public at all"*) — downloads come through Polar.
 
 ⚠ **Verified 2026-09-15 rather than assumed:** the repository has **zero**
 secrets (`gh api …/actions/secrets`), the key is ignored by **two** rules
@@ -57,6 +58,25 @@ than reading `.gitignore` and reasoning about it.
 1. **Back the private key up somewhere that is not this machine.** A password
    manager entry holding the file's contents is enough. ⚠ Do it before the first
    release, not after — the first release is what makes the key irreplaceable.
+   ✅ **The owner confirmed it is backed up, 2026-10-09.**
+
+### ⚠ Two findings of the 2026-10-09 security review — the owner's to decide
+
+- **SEC-1 (fixed in the gates, a choice left):** until that day `npm run
+  ci:linux` copied `packaging/secrets/` into its Docker volume
+  `wavelyne-ci-linux-work` on every run. The recipe now excludes and removes
+  it, and lays an empty tmpfs over it so nothing in the container can read it.
+  The copy is still in the volume until the next run (or `docker volume rm
+  wavelyne-ci-linux-work`). It never left this machine. ▶ **Rotating the key
+  is cheapest before the first public release** — no installed build trusts it
+  yet — and costs the four steps below after it.
+- **SEC-2 (open):** the key has **no passphrase** and lives **inside the
+  repository folder**, and `release:local` puts it in the environment of the
+  whole `tauri build` — every build script and bundler plugin can read it. The
+  passphrase-free choice was made for unattended CI, which no longer signs
+  anything. ▶ The hardening: move the key outside the repository with a
+  passphrase, build without updater artifacts, then sign the installers in a
+  separate `tauri signer sign` step so only that process ever holds it.
 
 ⚠ **`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` is set to an empty string, not left
 unset**, by `scripts/release-local.mjs`. The key has no passphrase, and Tauri

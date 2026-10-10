@@ -89,8 +89,24 @@ fn payload() -> Vec<u8> {
     out
 }
 
+/// ⛔⛔ **The running sidecar, stopped when the test ends — passed OR panicked.**
+///
+/// ▶ It used to be stopped only by the last two lines of the test, so any
+/// failed assertion above them left `wavelyne-mixsir` running with the test's
+/// output handles inherited (Windows hands a child every inheritable handle).
+/// The runner then waited for a pipe nobody would close: on 2026-10-10 one red
+/// assertion held `ci:local` for a quarter of an hour instead of failing it.
+struct Sidecar(Child);
+
+impl Drop for Sidecar {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
 /// Start the sidecar with the payload on its `stdin`, and wait for the port.
-fn start(path: &std::path::Path) -> Option<Child> {
+fn start(path: &std::path::Path) -> Option<Sidecar> {
     let mut child = Command::new(path)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -104,7 +120,7 @@ fn start(path: &std::path::Path) -> Option<Child> {
     // flaky on a loaded machine.
     for _ in 0..200 {
         if TcpStream::connect(("127.0.0.1", PORT)).is_ok() {
-            return Some(child);
+            return Some(Sidecar(child));
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
@@ -159,7 +175,8 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
         );
         return;
     };
-    let Some(mut child) = start(&path) else {
+    // ⚠ Held to the end of the test: dropping it stops the sidecar.
+    let Some(_sidecar) = start(&path) else {
         panic!("⛔ the sidecar did not open port {PORT} — it binds nothing, or it exited");
     };
 
@@ -243,7 +260,4 @@ fn the_shipped_sidecar_binds_serves_and_refuses() {
         let (status, _) = get(unknown).expect("no answer");
         assert_eq!(status, 403, "{unknown} was answered");
     }
-
-    let _ = child.kill();
-    let _ = child.wait();
 }

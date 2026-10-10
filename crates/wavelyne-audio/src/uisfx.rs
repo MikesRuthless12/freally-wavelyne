@@ -212,12 +212,6 @@ impl UiSounds {
         self.on.store(on, Ordering::Release);
     }
 
-    /// Whether they are on.
-    #[must_use]
-    pub fn is_on(&self) -> bool {
-        self.on.load(Ordering::Acquire)
-    }
-
     /// ⛔ **Hands a bank to the audio thread** — app thread, once per device
     /// open, at the rate the device opened at.
     ///

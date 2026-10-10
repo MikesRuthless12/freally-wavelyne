@@ -8,19 +8,19 @@
  *   - a file the manifest lists that is missing or not its bytes (sha256);
  *   - a file in `src/ui-kit/` the manifest does not list;
  *   - a manifest whose version is not the hash of its files;
- *   - on a machine with the kit's source, a manifest that is not the source's
- *     (the copy is behind, or the source moved on without a sync).
+ *   - on a machine with the kit's source, a source whose files are not its own
+ *     manifest's (edited without a sync), or a manifest that is not the
+ *     source's (the copy is behind).
  *
  *   node scripts/check-ui-kit.mjs
  */
 
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { env, exit } from 'node:process';
 
-import { ROOT } from './lib/files.mjs';
-import { isMain } from './lib/playbook.mjs';
+import { ROOT, walk } from './lib/files.mjs';
+import { isMain, sha256 } from './lib/playbook.mjs';
 
 export const KIT = join(ROOT, 'src', 'ui-kit');
 const MANIFEST = 'manifest.json';
@@ -28,14 +28,6 @@ const MANIFEST = 'manifest.json';
 /** Where the kit's source is: `FREALLY_UI_KIT_DIR`, else beside this repo. */
 export const sourceDir = () =>
   resolve(env.FREALLY_UI_KIT_DIR ?? join(ROOT, '..', 'Freally Bugs', 'ui-kit', 'kit'));
-
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
-  );
-}
 
 /** The version a manifest's files hash to (`sync-kit.mjs`'s rule). */
 export const versionOf = (files) =>
@@ -51,7 +43,7 @@ export function problems(dir = KIT) {
   if (!existsSync(at)) return [`${relative(ROOT, dir)} has no ${MANIFEST}`];
   const manifest = JSON.parse(readFileSync(at, 'utf8'));
   const out = [];
-  const present = walk(dir)
+  const present = walk(dir, { skip: new Set() })
     .map((file) => relative(dir, file).split('\\').join('/'))
     .filter((path) => path !== MANIFEST);
   for (const [path, hash] of Object.entries(manifest.files)) {
@@ -65,17 +57,34 @@ export function problems(dir = KIT) {
   return out;
 }
 
+/**
+ * Everything that says `kit` is not the kit's `source` — none when they are
+ * the same, file for file.
+ *
+ * ⛔⛔ **The source's FILES, not only its saved manifest** (code review,
+ * 2026-10-09). Comparing the two manifests' versions alone passed a source
+ * edited without `sync-kit.mjs` being run — its manifest still named the old
+ * bytes — and printed *"byte for byte, the source's"* over a copy that no
+ * longer was. So the source is held to its own manifest first, exactly as the
+ * copy is, and only then are the two compared.
+ */
+export function sourceProblems(source, kit = KIT) {
+  const out = problems(source).map((problem) => `the kit's source: ${problem}`);
+  const theirs = JSON.parse(readFileSync(join(source, MANIFEST), 'utf8'));
+  const ours = JSON.parse(readFileSync(join(kit, MANIFEST), 'utf8'));
+  if (theirs.version !== ours.version)
+    out.push(
+      `src/ui-kit is ${ours.version}, the kit's source is ${theirs.version} — run node "Freally Bugs/ui-kit/sync-kit.mjs" "<this repo>"`,
+    );
+  return out;
+}
+
 function check() {
   const found = problems();
   const source = sourceDir();
   let from = '';
   if (existsSync(join(source, MANIFEST))) {
-    const theirs = JSON.parse(readFileSync(join(source, MANIFEST), 'utf8'));
-    const ours = JSON.parse(readFileSync(join(KIT, MANIFEST), 'utf8'));
-    if (theirs.version !== ours.version)
-      found.push(
-        `src/ui-kit is ${ours.version}, the kit's source is ${theirs.version} — run node "Freally Bugs/ui-kit/sync-kit.mjs" "<this repo>"`,
-      );
+    found.push(...sourceProblems(source));
     from = ", the source's";
   }
   if (found.length > 0) {

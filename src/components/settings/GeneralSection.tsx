@@ -1,5 +1,14 @@
 /**
- * Settings → General — § F-28's notice.
+ * Settings → General — what a producer sets for the whole application, then
+ * § F-28's notice.
+ *
+ * ⛔⛔ **Never just a notice** (owner, 2026-10-10: *"the 'General' tab on the
+ * 'Settings' modal doesn't have anything inside of it again"*). With no crash
+ * on record this tab drew two grey lines and nothing to set. It now carries the
+ * application-wide switches — whether the splash plays and the interface
+ * sounds — as Freally MIDI Master's General does since the same complaint on
+ * 2026-10-06. Appearance keeps what the window looks like; neither switch is in
+ * both places (`general.test.tsx`).
  *
  * ⛔ **It names the most recent crash and offers a button that opens the
  * folder.** The report is on disk whether or not anybody looks; this is how
@@ -17,12 +26,15 @@ import type { CrashReport } from '../../bindings/CrashReport';
 import { callBackend, hasBackend } from '../../lib/backend';
 import { usePreferences } from '../../state/preferences';
 
+import { Toggle } from '../controls/Toggle';
 import { HardButton } from '../hardware/HardButton';
 
 export function GeneralSection() {
   const { t } = useTranslation();
   const [reports, setReports] = useState<CrashReport[] | null>(null);
   const dismissed = usePreferences((state) => state.dismissedCrash);
+  const skipSplash = usePreferences((state) => state.skipSplash);
+  const interfaceSounds = usePreferences((state) => state.interfaceSounds);
   const update = usePreferences((state) => state.update);
 
   useEffect(() => {
@@ -40,6 +52,52 @@ export function GeneralSection() {
 
   return (
     <div className="wavelyne-settings-group">
+      {/* ⚠ **Always available, and deliberately not disabled on a first run.**
+          Owner decision: the splash is mandatory until it has played through
+          once, and that is enforced in Rust where the record lives — turning it
+          on during the very first launch simply takes effect from the next one.
+          A control greyed out for reasons the user cannot see is worse than one
+          whose description says when it applies. */}
+      <Toggle
+        label={t('settings.skipSplash')}
+        description={t('settings.skipSplashDescription')}
+        checked={skipSplash}
+        testId="settings-skip-splash"
+        onChange={(next) => {
+          update({ skipSplash: next });
+        }}
+      />
+
+      {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
+          in the Settings modal you have a toggle for On & Off to turn the sounds
+          off for the animations"*. ⚠ It switches the sounds of the moves — a
+          dialog, a panel, a pop-out — and nothing else: the metronome and the
+          preview are not interface sounds. The engine reads the same key out of
+          the stored document (`wavelyne_app::uisfx`), so the switch is honoured
+          even by a window that never asks. */}
+      <Toggle
+        label={t('settings.interfaceSounds')}
+        description={t('settings.interfaceSoundsDescription')}
+        checked={interfaceSounds}
+        testId="settings-sounds-interface"
+        onChange={(next) => {
+          update({ interfaceSounds: next });
+        }}
+      />
+
+      {/* ⛔ The claim the whole feature rests on, said where the reports are —
+          in words that hold whether there is a report or not. (`report.privacy`
+          is the report dialog's: it says "the report below", and here there
+          was nothing below it.) */}
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <span className="wavelyne-field-label">{t('settings.crashReports')}</span>
+          <span className="wavelyne-field-description" data-testid="general-privacy">
+            {t('settings.crashPrivacy')}
+          </span>
+        </span>
+      </div>
+
       {!hasBackend() && (
         // ⚠ A real state: in a browser there is no crashes folder to read.
         // Rendering nothing here would read as "no crashes have happened".
@@ -86,11 +144,6 @@ export function GeneralSection() {
           </div>
         </div>
       )}
-
-      {/* ⛔ The claim the whole feature rests on, said where the reports are. */}
-      <p className="wavelyne-field-description" data-testid="general-privacy">
-        {t('report.privacy')}
-      </p>
     </div>
   );
 }

@@ -66,9 +66,11 @@ body {
   height: 100%;
   background: transparent;
   /* ⛔ **Hidden until the artwork has decoded.** `Splash.tsx` sets
-   * `data-playing` from `decode()`; without this the browser paints the image's
-   * intrinsic box as an empty rectangle first, which on a transparent window is
-   * a flash of nothing in the middle of the desktop. */
+   * `data-playing` from `decode()` — and from the producer's Reduce having been
+   * read, so the logo never shows moving before it turns into the still;
+   * without this the browser paints the image's intrinsic box as an empty
+   * rectangle first, which on a transparent window is a flash of nothing in
+   * the middle of the desktop. */
   opacity: 0;
   transition: opacity var(--leave-duration) ease-out;
 }
@@ -122,4 +124,20 @@ body {
   .wavelyne-splash-stage {
     transition: none;
   }
+}
+
+/*
+ * ⛔⛔ **…AND UNDER THE PRODUCER'S OWN REDUCE** (Settings ▸ Appearance,
+ * TASK-F01), the same two rules. ▶ This window never loads the preferences,
+ * so the producer's choice played the looping logo at them for 3.9 s (DoD
+ * review, 2026-10-09). `Splash.tsx` now reads that one field and writes
+ * `html[data-motion='reduce']`, as the application's windows do, and
+ * `splash.reduce.test.tsx` holds this twin beside the query's.
+ */
+html[data-motion='reduce'] .wavelyne-splash-logo {
+  content: url('../assets/splash/splash-still.png');
+}
+
+html[data-motion='reduce'] .wavelyne-splash-stage {
+  transition: none;
 }

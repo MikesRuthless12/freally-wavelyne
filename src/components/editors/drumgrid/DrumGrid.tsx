@@ -213,7 +213,7 @@ export function DrumGrid() {
                 <HardToggle
                   on={muted}
                   label={t('editor.muteVoice')}
-                  testId={`drum-mute-${row.pitch}`}
+                  data-testid={`drum-mute-${row.pitch}`}
                   title={t('editor.muteVoice')}
                   onClick={() => {
                     void editorEdit({

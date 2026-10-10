@@ -53,6 +53,8 @@ use ts_rs as _;
 
 // ⛔ TASK-128 — the updater and the verifier `updater_signature.rs` drives.
 use minisign_verify as _;
+// ⛔ TASK-155: the updater's own comparator, which `an_rc_install_is_offered_stable.rs` drives.
+use semver as _;
 use tauri_plugin_updater as _;
 
 // ⛔ TASK-134A — the native macOS splash's AppKit bindings. ⚠ Gated, because

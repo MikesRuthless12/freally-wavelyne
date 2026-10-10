@@ -12,14 +12,25 @@
 
 use serde_json::Value;
 
+/// ⛔ **A boolean key, if the document holds one** — the one parse every flag
+/// is read through (SR-4).
+///
+/// ⚠ `None` for a missing key, a value that is not a JSON boolean, or a
+/// document that does not parse. What `None` MEANS is the caller's default, and
+/// each caller says it where it reads: [`flag_in`] is off unless literally
+/// `true`; `crate::uisfx::on_in` is on unless literally `false`.
+#[must_use]
+pub fn bool_in(document: &str, key: &str) -> Option<bool> {
+    serde_json::from_str::<Value>(document)
+        .ok()
+        .and_then(|value| value.get(key).and_then(Value::as_bool))
+}
+
 /// Reads a boolean flag. ⚠ Anything that is not literally `true` is `false` —
 /// a hand-edited `"skipSplash": "yes"` is not a yes.
 #[must_use]
 pub fn flag_in(document: &str, key: &str) -> bool {
-    serde_json::from_str::<Value>(document)
-        .ok()
-        .and_then(|value| value.get(key).and_then(Value::as_bool))
-        .unwrap_or(false)
+    bool_in(document, key).unwrap_or(false)
 }
 
 /// Sets a boolean flag, leaving every other key alone.
@@ -161,6 +172,17 @@ mod tests {
         assert!(!flag_in("{}", "skipSplash"));
         assert!(!flag_in("not json", "skipSplash"));
         assert!(!flag_in("", "skipSplash"));
+    }
+
+    /// ⚠ SR-4: the one read under both defaults — a boolean when it is one,
+    /// and `None` for everything else, so each caller's default is its own.
+    #[test]
+    fn a_boolean_is_read_as_itself_and_anything_else_as_nothing() {
+        assert_eq!(bool_in(r#"{"k":true}"#, "k"), Some(true));
+        assert_eq!(bool_in(r#"{"k":false}"#, "k"), Some(false));
+        for document in [r#"{"k":"no"}"#, r#"{"k":0}"#, "{}", "not json", ""] {
+            assert_eq!(bool_in(document, "k"), None, "for {document:?}");
+        }
     }
 
     #[test]

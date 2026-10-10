@@ -85,6 +85,17 @@ describe("the editor's toolbar", () => {
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-9', on: true }]);
   });
 
+  it('⛔ the scale lock says why to a screen reader, not only to a mouse', () => {
+    // ▶ Its explanation rode on a `title` round the switch, which a screen
+    // reader never reached: "Lock to key, switch" and no reason (DoD review,
+    // 2026-10-09). It is the switch's own description now.
+    open();
+    render(<Editor />);
+    expect(screen.getByTestId('roll-scale-lock')).toHaveAccessibleDescription(
+      /Every note you draw or play lands in/,
+    );
+  });
+
   // ───────────────────────────────────────────────────────────────────────
   // ⛔ The pencil — owner instruction, 2026-08-29
   // ───────────────────────────────────────────────────────────────────────

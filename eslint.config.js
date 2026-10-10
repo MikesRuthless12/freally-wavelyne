@@ -28,6 +28,11 @@ export default tseslint.config(
       // never in a site. And the catalogues it writes from `docs/i18n/*.json`.
       'docs/kit/**',
       'docs/i18n/**',
+      // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
+      // one machine only. Prettier skips them by reading `.gitignore`, but a flat
+      // config never does, so a local CDP script made the lint gate red there and
+      // nowhere else.
+      'private/**',
     ],
   },
 

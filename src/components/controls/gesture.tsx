@@ -77,6 +77,9 @@ const PIXELS_FOR_FULL_RANGE = 200;
 /** ⚠ `Shift` is a quarter, not a tenth: a tenth needs 2000 px of travel for a full sweep. */
 const FINE_FACTOR = 0.25;
 
+/** How long a turn from the keyboard or the wheel counts as turning — see `turned`. */
+const TURNED_MS = 1000;
+
 /**
  * ⛔ **The grip zone**: inside this fraction of the control's radius, a grab is
  * fine rather than coarse.
@@ -120,6 +123,17 @@ export interface DragValueOptions {
 export interface DragValueResult {
   /** Is the pointer down on this control? Drives the readout and the dimming. */
   readonly dragging: boolean;
+  /**
+   * ⛔ **Did the keyboard or the wheel just turn it?** True for about a second
+   * after each such turn, renewed by the next.
+   *
+   * ▶ A captioned knob shows its name at rest and its value "while it turns",
+   * and turning meant only a drag: a producer on the arrows or the wheel read
+   * "Pan" and never the value (DoD review, 2026-10-09). ⚠ A time rather than
+   * focus, because the wheel turns a knob nobody has focused, and a knob that
+   * merely has focus is not being turned.
+   */
+  readonly turned: boolean;
   /**
    * ⛔ **Is the drag in fine mode?** — `Shift`, or a grab inside the grip zone.
    *
@@ -306,6 +320,24 @@ export function useDragValue({
 }: DragValueOptions): DragValueResult {
   const [dragging, setDragging] = useState(false);
   const [fine, setFine] = useState(false);
+  const [turned, setTurned] = useState(false);
+  const turnedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** ⚠ Marks a turn from the keyboard or the wheel — see `turned`. */
+  const turn = useCallback(() => {
+    setTurned(true);
+    clearTimeout(turnedTimer.current);
+    turnedTimer.current = setTimeout(() => {
+      setTurned(false);
+    }, TURNED_MS);
+  }, []);
+  useEffect(() => {
+    // ⚠ The ref itself, not its `current`: the cleanup clears whichever timer
+    // is running when the control unmounts.
+    const timer = turnedTimer;
+    return () => {
+      clearTimeout(timer.current);
+    };
+  }, []);
   const start = useRef<{
     /** Where the drag is measured from. ⚠ Re-based when a detent lets go. */
     y: number;
@@ -493,12 +525,13 @@ export function useDragValue({
       const scale = event.shiftKey ? FINE_FACTOR : 1;
       const direction = delta < 0 ? 1 : -1;
       onChange(clamp(value + direction * step * scale, min, max));
+      turn();
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       element.removeEventListener('wheel', onWheel);
     };
-  }, [max, min, onChange, step, value]);
+  }, [max, min, onChange, step, turn, value]);
 
   const onContextMenu = useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
@@ -526,23 +559,27 @@ export function useDragValue({
       if (move !== undefined) {
         event.preventDefault();
         onChange(clamp(value + move, min, max));
+        turn();
         return;
       }
       if (event.key === 'Home') {
         event.preventDefault();
         onChange(min);
+        turn();
         return;
       }
       if (event.key === 'End') {
         event.preventDefault();
         onChange(max);
+        turn();
       }
     },
-    [max, min, onChange, step, value],
+    [max, min, onChange, step, turn, value],
   );
 
   return {
     dragging,
+    turned,
     fine,
     focus,
     handlers: {

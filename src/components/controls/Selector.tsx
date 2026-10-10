@@ -39,6 +39,10 @@ export function Selector<T extends string>({
   testId?: string;
 }) {
   const id = useId();
+  // ⛔ The description is the select's own, read with it — the same defect class
+  // the Toggle fixed (CRF-4): a description beside a control and linked to
+  // nothing is said to nobody (fix review, 2026-10-09).
+  const describedBy = description === undefined ? undefined : `${id}-description`;
 
   return (
     <div className="wavelyne-field-row">
@@ -47,12 +51,15 @@ export function Selector<T extends string>({
           {label}
         </label>
         {description !== undefined && (
-          <span className="wavelyne-field-description">{description}</span>
+          <span id={describedBy} className="wavelyne-field-description">
+            {description}
+          </span>
         )}
       </span>
 
       <select
         id={id}
+        aria-describedby={describedBy}
         value={value}
         disabled={disabled}
         data-testid={testId}

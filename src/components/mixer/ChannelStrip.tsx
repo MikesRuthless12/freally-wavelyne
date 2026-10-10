@@ -49,8 +49,8 @@ import {
   setNotesFrom,
   setPan,
   setStripFx,
-  type StripFxField,
 } from '../../state/mixer';
+import { usePreferences } from '../../state/preferences';
 import { useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
@@ -59,37 +59,10 @@ import { Knob } from '../controls/Knob';
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatPan, PAN_TYPED } from './pan';
+import { STRIP_FX } from './stripFx';
 import { HardToggle } from '../hardware/HardButton';
 
 /** A strip effect's readout: a level in decibels, or an amount in percent. */
-const decibels = (value: number, fine: boolean): string =>
-  `${value > 0 ? '+' : ''}${value.toFixed(fine ? 2 : 1)} dB`;
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
-
-/**
- * ⛔⛔ **Freally Flipcopy's knob grid, in its order** (owner, 2026-10-06): Low,
- * Mid and High (±18 dB, centred), then Room, Echo, Heat and Pitch Mod (0 to
- * 100%). The ranges are the engine's (`StripFxField::range`), which refuses
- * anything past them; every default is zero, and zero is that stage switched
- * out.
- */
-const STRIP_FX: ReadonlyArray<{
-  readonly field: StripFxField;
-  readonly label: 'low' | 'mid' | 'high' | 'room' | 'echo' | 'heat' | 'pitchMod';
-  readonly min: number;
-  readonly max: number;
-  readonly step: number;
-  readonly format: (value: number, fine: boolean) => string;
-}> = [
-  { field: 'eqLowDb', label: 'low', min: -18, max: 18, step: 0.1, format: decibels },
-  { field: 'eqMidDb', label: 'mid', min: -18, max: 18, step: 0.1, format: decibels },
-  { field: 'eqHighDb', label: 'high', min: -18, max: 18, step: 0.1, format: decibels },
-  { field: 'room', label: 'room', min: 0, max: 1, step: 0.01, format: percent },
-  { field: 'echo', label: 'echo', min: 0, max: 1, step: 0.01, format: percent },
-  { field: 'heat', label: 'heat', min: 0, max: 1, step: 0.01, format: percent },
-  { field: 'pitchMod', label: 'pitchMod', min: 0, max: 1, step: 0.01, format: percent },
-];
-
 /** How a fader position reads. ⚠ `−∞` at the bottom, never `-96.0`. */
 function formatGain(db: number): string {
   if (db <= MIN_FADER_DB) return '−∞ dB';
@@ -114,6 +87,9 @@ export function ChannelStripView({
   dropTarget?: boolean;
 }) {
   const { t } = useTranslation();
+  // ⛔ Folded away unless the rack's Knobs key asked for the grid (owner,
+  // 2026-10-10). See `Preferences.mixerKnobs`.
+  const knobsShown = usePreferences((state) => state.mixerKnobs);
   const isMaster = strip.kind === 'master';
   const track = strip.trackId;
   const selected = useMixer((state) => state.selected) === track && track !== null;
@@ -247,8 +223,10 @@ export function ChannelStripView({
       {/* ⛔ The knob grid: seven real effects on the strip (the engine's
           `strip.rs`), each saved, undone in one step and heard by every peer.
           The master has none — its fader is its only control, as Flipcopy's
-          is — so it draws no grid. */}
-      {strip.fx !== undefined && track !== null && (
+          is — so it draws no grid. ⚠ And no strip draws it while the rack's
+          Knobs key is off: folded, the effects still sound and still follow
+          their automation; only the knobs are put away. */}
+      {knobsShown && strip.fx !== undefined && track !== null && (
         <div className="wavelyne-strip-fx" data-testid={`strip-fx-${strip.id}`}>
           {STRIP_FX.map((knob) => (
             <Knob

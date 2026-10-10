@@ -109,6 +109,19 @@ pub fn max_song_frames(sample_rate: u32) -> usize {
 /// ⛔ **And a block never runs across a tempo mark** — see [`tempo_block`].
 const BLOCK_FRAMES: usize = 2_048;
 
+/// ⛔⛔ **HOW OFTEN A BOUNCE READS THE STRIP KNOBS' LANES**, in sweeps per
+/// second of song — the live playback worker's ~50. CRR-2.
+///
+/// ▶ A strip knob is a control on a running device, so its lane reaches the
+/// plan as one value per sweep (`mixer::automate_strip`), not as a curve the
+/// way the fader's does. The bounce swept once a BEAT, so an echo throw a
+/// sixteenth long between two beats was missing from the export and a High
+/// sweep across a bar came out as four steps — while playback, sweeping fifty
+/// times a second, had both. ⚠ Only for a song with a lane on a strip knob
+/// (`mixer::has_strip_lanes`): every other song renders in [`BLOCK_FRAMES`]
+/// blocks, to the bit what it always did.
+const STRIP_SWEEPS_PER_SECOND: u32 = 50;
+
 /// ⛔⛔ **HOW LONG A BLOCK MAY BE INSIDE A TEMPO RAMP** — review item 13.
 ///
 /// ⚠ `Transport::advance` reads the tempo once per block and holds it, which
@@ -689,6 +702,17 @@ pub fn render(
     // watching.
     let meters = Meters::new(usize::from(CHANNELS));
     let beat = u64::from(project.ppq()) * SUBTICKS_PER_TICK;
+    // ⛔ CRR-2: a song with a lane on a strip knob renders in blocks no longer
+    // than the live worker's sweep, and sweeps the knobs every block — see
+    // `STRIP_SWEEPS_PER_SECOND`. Every other song keeps `BLOCK_FRAMES`.
+    let strip_lanes = crate::mixer::has_strip_lanes(project);
+    let longest = if strip_lanes {
+        usize::try_from(sample_rate / STRIP_SWEEPS_PER_SECOND)
+            .unwrap_or(BLOCK_FRAMES)
+            .clamp(1, BLOCK_FRAMES)
+    } else {
+        BLOCK_FRAMES
+    };
 
     // ⛔ **The first sweep and the first plan come before the first block**,
     // because the plan is what says how late the output is — and so how much
@@ -731,7 +755,7 @@ pub fn render(
     let _flush = wavelyne_audio::denormal::Guard::new();
     while done < total {
         // ⛔ Review item 13 — never across a tempo mark; short inside a ramp.
-        let wanted = tempo_block(&transport, sample_rate, BLOCK_FRAMES.min(total - done));
+        let wanted = tempo_block(&transport, sample_rate, longest.min(total - done));
 
         // ⛔⛔ **PER BLOCK, WHAT THE ENGINE DOES PER BLOCK** — CRAPP1.
         //
@@ -767,13 +791,19 @@ pub fn render(
         // ⚠ **Swept a beat ahead, and again only when a block would run past
         // what was swept** — not every block. A curve that moves means a new
         // plan, and a plan per block would be a rebuild every 40 ms of song.
-        let moved = if to > automated_to {
+        let swept = if to > automated_to {
             automated_to = ahead;
             projection.automate(project, &mut mixer, from, ahead)
         } else {
             false
         };
-        if moved {
+        // ⛔⛔ **AND THE STRIP'S KNOBS EVERY BLOCK, WHEN ANY HAS A LANE** —
+        // CRR-2. ⚠ A knob is one value per sweep, not a curve, so the beat-long
+        // window above would hold it for a whole beat; `longest` keeps these
+        // blocks to the live worker's sweep. A plan is built only when a knob
+        // actually moved.
+        let knobs_moved = strip_lanes && projection.automate_strips(project, &mut mixer, from);
+        if swept || knobs_moved {
             scheduler.publish(Box::new(build(&mixer)?));
             audio.take_pending();
             // ⚠ The plan it replaced, freed here: there is no audio thread to

@@ -7,13 +7,13 @@
 blank_issues_enabled: false
 contact_links:
   - name: A question, or something you are not sure is a bug
-    url: https://github.com/FreallyProducts/freally-wavelyne/discussions
+    url: https://github.com/MikesRuthless12/freally-wavelyne/discussions
     about: Ask here. A question is not a worse issue; it is a different thing.
   - name: The manual
-    url: https://freallyproducts.github.io/freally-wavelyne/documentation.html
+    url: https://freallyproducts.com/freally-wavelyne/documentation.html
     about: >-
       Every panel, every shortcut, and a section called "The limits, stated
       plainly" — several of the commonest reports are in it.
   - name: A security problem
-    url: https://github.com/FreallyProducts/freally-wavelyne/security/advisories/new
+    url: https://github.com/MikesRuthless12/freally-wavelyne/security/advisories/new
     about: ⛔ Not a public issue. Report it privately here; SECURITY.md has the terms.

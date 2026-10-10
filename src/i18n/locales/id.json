@@ -1101,7 +1101,9 @@
       "pitchMod": "Mod. nada",
       "pan": "Panorama"
     },
-    "knobFor": "{{knob}} untuk {{channel}}"
+    "knobFor": "{{knob}} untuk {{channel}}",
+    "knobs": "Kenop",
+    "knobsHint": "Menampilkan kenop efek di setiap strip. Saat mati, mixer hanya berisi fader dan meter, dan efek tetap bekerja."
   },
   "op": {
     "addClip": "Tambah klip",
@@ -1287,12 +1289,13 @@
     "lastPanic": "Freally Wavelyne tertutup tak terduga terakhir kali.",
     "none": "Tidak ada laporan di komputer ini.",
     "openFolder": "Buka folder laporan",
-    "openIssue": "Buka laporan",
+    "email": "Kirim lewat email",
+    "emailPaste": "Seluruh laporan ada di papan klipmu — tempel di bawah baris ini.",
     "preparing": "Menyiapkan laporan…",
     "privacy": "Laporan di bawah hanya ada di komputer ini. Tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain. Laporan ini meninggalkan komputer Anda hanya jika Anda memilih mengirimnya.",
     "save": "Simpan salinan",
     "title": "Ada yang salah pada antarmuka",
-    "openIssueHint": "Buka laporan terisi di peramban",
+    "emailHint": "Kirim laporan ini lewat email ke {{address}}. Seluruh laporan juga disalin agar bisa kamu tempel.",
     "copyHint": "Salin ke papan klip"
   },
   "roles": {
@@ -1478,6 +1481,10 @@
     "privacy": "Tanpa akun, tanpa telemetri. Wavelyne hanya terhubung bila kamu memintanya — ruang yang kamu buka, atau pemeriksaan pembaruan yang kamu minta.",
     "rebind": "Ubah pintasan untuk {{action}}",
     "recording": "Perekaman",
+    "reduce": "Pengurangan gerakan",
+    "reduceDescription": "Kurangi menghentikan animasi dan menahan judul tetap datar. Jika tidak, pengaturan sistem Anda yang menentukan.",
+    "reduceFollow": "Ikuti sistem",
+    "reduceOn": "Kurangi",
     "reset": "Setel ulang",
     "resetAction": "Kembalikan {{action}} ke bawaan",
     "scale": "Skala antarmuka",
@@ -1487,6 +1494,12 @@
     "shortcutsDescription": "Klik sebuah pintasan, lalu tekan tombol yang diinginkan.",
     "skipSplash": "Lewati layar pembuka",
     "skipSplashDescription": "Langsung ke ruang kerja mulai peluncuran berikutnya.",
+    "crashReports": "Laporan crash",
+    "crashPrivacy": "Laporan crash hanya ditulis di komputer ini. Laporan tidak memuat jalur berkas, nama proyek, atau apa pun tentang orang lain, dan hanya meninggalkan komputer Anda jika Anda memilih mengirimnya.",
+    "speed": "Kecepatan",
+    "speedDescription": "Seberapa cepat judul berputar. Cepat memakan separuh waktu.",
+    "speedNormal": "Normal",
+    "speedQuick": "Cepat",
     "theme": "Tema",
     "themeDescription": "Ikuti sistem, atau pilih satu.",
     "title": "Pengaturan",

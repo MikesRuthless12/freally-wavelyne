@@ -154,23 +154,84 @@ describe('the report dialog', () => {
     expect(screen.getByTestId('report-privacy')).toHaveTextContent(/only if you choose to send/i);
   });
 
-  it('hands a GitHub URL to the operating system rather than fetching it', () => {
+  it('hands the report e-mail to the operating system rather than sending it', () => {
     // ⛔ § F-28: "Wavelyne itself never makes the request." That is what keeps the
     // no-HTTP-client-outside-`wavelyne-link` gate honest.
+    // ▶ And it goes to the Freally contact (owner, 2026-10-06) — it used to open
+    // an issue on a GitHub repository that never existed, a 404 for every report.
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
-    fireEvent.click(screen.getByTestId('report-issue'));
+    fireEvent.click(screen.getByTestId('report-email'));
 
     expect(fetchSpy, 'the report dialog made a network request').not.toHaveBeenCalled();
     const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
-    expect(opened, 'nothing was handed to the browser').toBeDefined();
+    expect(opened, 'nothing was handed to the mail program').toBeDefined();
     const url = String((opened?.[1] as { url?: string } | undefined)?.url ?? '');
-    expect(url.startsWith('https://github.com/')).toBe(true);
-    // ⚠ The body carries the report; the title is deliberately fixed wording,
-    // because an error message is the likeliest place for a path to hide and an
-    // issue title is the part of a public report nobody can edit away later.
+    expect(url.startsWith('mailto:freallyproducts@gmail.com?subject=')).toBe(true);
+    // ⛔ No other recipient rides along — Rust refuses one anyway.
+    expect(url).not.toMatch(/[?&](cc|bcc|to)=/i);
+    // ⚠ The body carries the report; the subject is deliberately fixed wording,
+    // because an error message is the likeliest place for a path to hide.
     expect(decodeURIComponent(url)).toContain('boom');
     fetchSpy.mockRestore();
+  });
+
+  /** The `mailto:` URL handed to the operating system, once it has been. */
+  const handed = async (): Promise<string> => {
+    let url = '';
+    await waitFor(() => {
+      const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
+      url = String((opened?.[1] as { url?: string } | undefined)?.url ?? '');
+      expect(url).not.toBe('');
+    });
+    return url;
+  };
+
+  /** A clipboard that takes the copy, or refuses it, for one test. */
+  function withClipboard(lands: boolean): Mock {
+    const writeText = vi.fn(() =>
+      lands ? Promise.resolve() : Promise.reject(new Error('denied')),
+    );
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    return writeText;
+  }
+
+  it('keeps a long report whole: the link carries its start, the clipboard all of it', async () => {
+    // ⚠ A realistic report — spaces, newlines, a Cyrillic name and an emoji right
+    // where a cut could fall — because percent-encoding doubles or triples those,
+    // and a budget counted before encoding passed a test made of plain x's.
+    const line = 'at Mixer.render (strip 3, «Вокал» 🎤) — the room tail\n';
+    const report = `boom\n${line.repeat(120)}THE END`;
+    const writeText = withClipboard(true);
+    try {
+      render(<ReportDialog report={report} onDismiss={() => undefined} />);
+      fireEvent.click(screen.getByTestId('report-email'));
+      // ⛔ The whole report goes to the clipboard, not the start the link carries.
+      expect(writeText).toHaveBeenCalledWith(report);
+      const url = await handed();
+      // ⚠ Short enough, ENCODED, for a mail program to take whole on every platform.
+      expect(url.length).toBeLessThanOrEqual(1800);
+      const body = decodeURIComponent(url);
+      expect(body).not.toContain('THE END');
+      expect(body).toContain('boom');
+      // ⛔ …and the e-mail says where the rest is, because it IS there.
+      expect(body).toContain('clipboard');
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('never claims the clipboard holds a report it could not copy', async () => {
+    withClipboard(false);
+    try {
+      render(<ReportDialog report={'boom\n\na stack'} onDismiss={() => undefined} />);
+      fireEvent.click(screen.getByTestId('report-email'));
+      const body = decodeURIComponent(await handed());
+      expect(body).toContain('boom');
+      expect(body).not.toContain('clipboard');
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   it('offers a way out that is not sending it', () => {
@@ -195,7 +256,7 @@ describe('what the report dialog is allowed to show and send', () => {
     );
   }
 
-  it('⛔ never puts an absolute path into the GitHub URL', async () => {
+  it('⛔ never puts an absolute path into the report e-mail', async () => {
     // ⛔ THE test. The Rust side redacts on the way to *disk*; the dialog used
     // to re-join the raw props itself, so the copy that actually left the
     // machine — clipboard, download, and a public GitHub issue — was the one
@@ -208,16 +269,16 @@ describe('what the report dialog is allowed to show and send', () => {
       </ErrorBoundary>,
     );
     await waitFor(() => {
-      expect(screen.getByTestId('report-issue')).toBeEnabled();
+      expect(screen.getByTestId('report-email')).toBeEnabled();
     });
-    fireEvent.click(screen.getByTestId('report-issue'));
+    fireEvent.click(screen.getByTestId('report-email'));
 
     const opened = callBackend.mock.calls.find((call) => call[0] === 'open_external');
     const url = decodeURIComponent(
       String((opened?.[1] as { url?: string } | undefined)?.url ?? ''),
     );
-    expect(url, 'a user name reached a public issue').not.toContain('Ægir');
-    expect(url, 'a project name reached a public issue').not.toContain('my track');
+    expect(url, 'a user name reached the e-mail').not.toContain('Ægir');
+    expect(url, 'a project name reached the e-mail').not.toContain('my track');
     expect(url).not.toMatch(/[A-Za-z]:\\/);
   });
 
@@ -245,7 +306,7 @@ describe('what the report dialog is allowed to show and send', () => {
         <ExplodesWith detail={PRIVATE} />
       </ErrorBoundary>,
     );
-    expect(screen.queryByTestId('report-issue')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('report-email')).not.toBeInTheDocument();
     expect(screen.queryByTestId('report-copy')).not.toBeInTheDocument();
     // ⛔ But it still says what happened, and still lets the user carry on.
     expect(screen.getByTestId('report-dismiss')).toBeInTheDocument();

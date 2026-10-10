@@ -1101,7 +1101,9 @@
       "pitchMod": "피치 모드",
       "pan": "팬"
     },
-    "knobFor": "{{channel}}의 {{knob}}"
+    "knobFor": "{{channel}}의 {{knob}}",
+    "knobs": "노브",
+    "knobsHint": "각 스트립의 이펙트 노브를 표시합니다. 끄면 믹서에는 페이더와 미터만 남고, 이펙트는 계속 작동합니다."
   },
   "op": {
     "addClip": "클립 추가",
@@ -1287,12 +1289,13 @@
     "lastPanic": "지난번에 Freally Wavelyne 이(가) 예기치 않게 종료되었습니다.",
     "none": "이 컴퓨터에는 보고서가 없습니다.",
     "openFolder": "보고서 폴더 열기",
-    "openIssue": "보고 열기",
+    "email": "이메일로 보내기",
+    "emailPaste": "보고서 전체가 클립보드에 있습니다 — 이 줄 아래에 붙여 넣으세요.",
     "preparing": "보고서를 준비하는 중…",
     "privacy": "아래 보고서는 이 컴퓨터에만 있습니다. 파일 경로도, 프로젝트 이름도, 다른 사람에 대한 정보도 담고 있지 않습니다. 보내기를 선택할 때만 컴퓨터를 떠납니다.",
     "save": "사본 저장",
     "title": "인터페이스에서 문제가 발생했습니다",
-    "openIssueHint": "브라우저에서 내용이 채워진 보고 열기",
+    "emailHint": "이 보고서를 {{address}}으로 이메일로 보냅니다. 보고서 전체도 복사되므로 붙여 넣을 수 있습니다.",
     "copyHint": "클립보드에 복사"
   },
   "roles": {
@@ -1478,6 +1481,10 @@
     "privacy": "계정 없음, 텔레메트리 없음. Wavelyne는 요청할 때만 연결합니다 — 직접 연 방, 또는 직접 요청한 업데이트 확인.",
     "rebind": "{{action}} 의 단축키 변경",
     "recording": "녹음",
+    "reduce": "동작 줄이기",
+    "reduceDescription": "‘줄이기’는 애니메이션을 멈추고 제목을 평평하게 유지합니다. 그렇지 않으면 시스템 설정을 따릅니다.",
+    "reduceFollow": "시스템 설정 따르기",
+    "reduceOn": "줄이기",
     "reset": "초기화",
     "resetAction": "{{action}} 을(를) 기본값으로 되돌리기",
     "scale": "인터페이스 배율",
@@ -1487,6 +1494,12 @@
     "shortcutsDescription": "단축키를 클릭한 뒤 원하는 키를 누르세요.",
     "skipSplash": "스플래시 화면 건너뛰기",
     "skipSplashDescription": "다음 실행부터 작업 공간으로 바로 이동합니다.",
+    "crashReports": "충돌 보고서",
+    "crashPrivacy": "충돌 보고서는 이 컴퓨터에만 기록됩니다. 파일 경로도, 프로젝트 이름도, 다른 사람에 대한 정보도 담고 있지 않으며, 보내기를 선택할 때만 컴퓨터를 떠납니다.",
+    "speed": "속도",
+    "speedDescription": "제목이 회전하는 속도입니다. ‘빠르게’는 절반의 시간이 걸립니다.",
+    "speedNormal": "보통",
+    "speedQuick": "빠르게",
     "theme": "테마",
     "themeDescription": "시스템을 따르거나 직접 고르세요.",
     "title": "설정",

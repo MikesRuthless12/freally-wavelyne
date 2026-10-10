@@ -63,6 +63,19 @@ describe('the interface sounds are the playbook set', () => {
     ]);
   });
 
+  it('a manifest name that is not a plain file name is named (SEC-3)', () => {
+    // ⛔ The sync copies what the playbook's manifest lists into public/, which
+    // ships in the app: a listed `../` path would write outside the set.
+    const { manifest, files, table } = committed();
+    const hostile = {
+      ...manifest,
+      files: [...manifest.files, { path: '../../.github/workflows/ci.yml', bytes: 1, sha256: 'x' }],
+    };
+    expect(problems(hostile, files, table)).toContain(
+      '"../../.github/workflows/ci.yml" is not a plain file name',
+    );
+  });
+
   it('the gate passes on this tree', () => {
     const run = spawnSync('node', ['scripts/sync-ui-sfx.mjs', '--check'], {
       cwd: ROOT,

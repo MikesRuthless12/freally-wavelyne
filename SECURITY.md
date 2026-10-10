@@ -152,9 +152,10 @@ somebody else can write to.
   live in your own application-data folder, the newest twenty are kept, and
   **every absolute path and every IP address is removed before the file is
   written** — so a report never carries your user name, a project name or a
-  peer's address. *Open a pre-filled issue* hands a URL to **your browser**;
-  Wavelyne itself makes no request. `docs/runbooks/crash.md` says exactly what a
-  report contains.
+  peer's address. *Email it* copies the report and hands a pre-filled e-mail to
+  **your own mail program**, addressed to freallyproducts@gmail.com and to nobody
+  else — the application refuses any other recipient, and Wavelyne itself sends
+  nothing. `docs/runbooks/crash.md` says exactly what a report contains.
 - **No part of Wavelyne can reach an HTTP client except the collaboration crate**,
   and a build gate enforces it by walking the dependency graph rather than by
   searching for names. ⚠ Said precisely, because it is checkable: the Tauri

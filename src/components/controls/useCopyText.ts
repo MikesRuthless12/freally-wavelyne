@@ -16,17 +16,29 @@ import { useCallback, useState } from 'react';
 
 export function useCopyText(): {
   readonly copied: boolean;
-  readonly copy: (text: string) => void;
+  /** ⚠ `onDone` hears whether the copy landed — the report's e-mail says
+   * "it is on your clipboard" only when it is. */
+  readonly copy: (text: string, onDone?: (copied: boolean) => void) => void;
 } {
   const [copied, setCopied] = useState(false);
-  const copy = useCallback((text: string) => {
+  const copy = useCallback((text: string, onDone?: (copied: boolean) => void) => {
+    // ⚠ A webview without clipboard access has no `navigator.clipboard` at all;
+    // that is a copy that did not land, never a throw that takes the caller's
+    // next step with it (the report's e-mail opens after its copy).
+    if (typeof navigator === 'undefined' || navigator.clipboard === undefined) {
+      setCopied(false);
+      onDone?.(false);
+      return;
+    }
     void navigator.clipboard
       .writeText(text)
       .then(() => {
         setCopied(true);
+        onDone?.(true);
       })
       .catch(() => {
         setCopied(false);
+        onDone?.(false);
       });
   }, []);
   return { copied, copy };

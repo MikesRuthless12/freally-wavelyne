@@ -122,4 +122,28 @@ describe('⛔⛔ the updater signing key stays on this machine', () => {
     const workflow = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     expect(workflow.includes(key), 'release.yml contains the private key as a literal').toBe(false);
   });
+
+  it('⛔⛔ the Linux runner never copies the key into its Docker volume', () => {
+    // ▶ Found by the v1.0.0 audit, 2026-10-09: `ci-linux.mjs` mounts the whole
+    // repository read-only at /src and rsyncs it into the named volume
+    // `wavelyne-ci-linux-work`, which OUTLIVES the container. The exclude list
+    // named only build output, so every run left the private key in a volume
+    // that `docker volume` can copy anywhere. ⚠ An rsync exclude also stops
+    // `--delete` from removing a copy an older run left behind, so the recipe
+    // has to remove it outright as well.
+    const recipe = readFileSync(join(root, 'scripts', 'ci-linux.mjs'), 'utf8');
+    expect(recipe, 'ci-linux.mjs rsyncs packaging/secrets into the volume').toContain(
+      "--exclude '/packaging/secrets'",
+    );
+    expect(recipe, 'ci-linux.mjs leaves an older copy of the key in the volume').toContain(
+      'rm -rf /work/packaging/secrets',
+    );
+    // ⛔ And it is not even readable through the read-only /src mount: an empty
+    // tmpfs is laid over it, so no build script or test in the container sees it.
+    expect(recipe, 'ci-linux.mjs lets the container read the key through /src').toContain(
+      'type=tmpfs,destination=/src/packaging/secrets',
+    );
+    // ⚠ The interactive shell skips the recipe, so it removes the copy itself.
+    expect(recipe).toContain('rm -rf /work/packaging/secrets; exec bash -l');
+  });
 });

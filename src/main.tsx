@@ -22,6 +22,7 @@ import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
+import { applyMotion } from './state/motion';
 // ⛔ Imported for its registration: another window's language reaches this one.
 import './state/language';
 import { setCountIn } from './state/transport';
@@ -51,8 +52,11 @@ void loadPreferences().then(async () => {
   // correcting once the file arrives is a visible flash of the wrong theme on
   // every launch — and on a light machine whose user chose dark, it is a white
   // flash in a dark room, which is the worst version of it.
-  const { theme, locale } = usePreferences.getState();
+  const { theme, locale, motion } = usePreferences.getState();
   applyTheme(theme);
+  // ⚠ The motion pair rides with the theme, for the same reason: a producer
+  // who chose Reduce must never see the title turn for the first frames.
+  applyMotion(motion);
   // ⚠ Same reason as the theme: correcting the language after the first paint
   // is a visible flash of English on every launch for anybody who is not
   // reading it.

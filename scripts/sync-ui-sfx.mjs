@@ -39,7 +39,14 @@ import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 
 import { ROOT } from './lib/files.mjs';
-import { isMain, playbookDir, setProblems, sha256 } from './lib/playbook.mjs';
+import {
+  isMain,
+  isPlainPath,
+  playbookDir,
+  refuseLink,
+  setProblems,
+  sha256,
+} from './lib/playbook.mjs';
 
 export const DEST = join(ROOT, 'public', 'ui', 'sfx', 'ui');
 export const TABLE = join(ROOT, 'src', 'components', 'motion', 'motion.json');
@@ -64,7 +71,10 @@ export function readManifest(dir) {
  * `table` is the timing table's bytes, or `null` when it is missing.
  */
 export function problems(manifest, files, table) {
-  const out = setProblems(manifest.files, files);
+  const out = manifest.files
+    .filter((f) => !isPlainPath(f.path))
+    .map((f) => `${JSON.stringify(f.path)} is not a plain file name`);
+  out.push(...setProblems(manifest.files, files));
   if (!table) {
     out.push(`${TABLE_NAME} is missing`);
   } else if (table.length !== manifest.motion.bytes || sha256(table) !== manifest.motion.sha256) {
@@ -86,6 +96,23 @@ function shipped() {
 function sync(from) {
   const src = join(from, 'renders', 'sfx', 'ui');
   const { manifest } = readManifest(src);
+  // ⛔ Every name checked, and every source refused if it is a link, BEFORE
+  // anything here is removed or written (SEC-3).
+  const bad = manifest.files.filter((f) => !isPlainPath(f.path));
+  if (bad.length > 0) {
+    console.error(
+      `art:ui-sfx: the playbook manifest lists names that are not plain file names: ${bad.map((f) => JSON.stringify(f.path)).join(', ')}`,
+    );
+    exit(1);
+  }
+  const missing = manifest.files.filter((f) => !existsSync(join(src, f.path)));
+  if (missing.length > 0) {
+    console.error(
+      `art:ui-sfx: the playbook manifest lists sounds it does not have: ${missing.map((f) => f.path).join(', ')}`,
+    );
+    exit(1);
+  }
+  for (const f of manifest.files) refuseLink(join(src, f.path));
   rmSync(DEST, { recursive: true, force: true });
   mkdirSync(DEST, { recursive: true });
   for (const f of manifest.files) copyFileSync(join(src, f.path), join(DEST, f.path));

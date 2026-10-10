@@ -34,6 +34,7 @@ pub mod crash;
 pub mod drop;
 pub mod editor;
 pub mod exporting;
+pub mod external;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.

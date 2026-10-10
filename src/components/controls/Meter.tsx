@@ -22,25 +22,37 @@
  * this component's.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useReducedMotion } from '../motion/useCut';
 
-import { CLIP_DB, FLOOR_DB, SILENT, advance, bandOf, clearClip, settle } from './ballistics';
+import {
+  CLIP_DB,
+  FLOOR_DB,
+  LED_COUNT,
+  LED_STEP_DB,
+  SILENT,
+  advance,
+  bandOf,
+  clearClip,
+  ledsLit,
+  peakLed,
+  settle,
+} from './ballistics';
 
 /**
  * ⛔⛔ **Freally Flipcopy's LED meter** (owner, 2026-10-06: *"i want the same led
  * meters"*): 24 LEDs up the strip, bottom to top, each the dBFS it lights at —
  * green below −12, yellow to −3, red above (`bandOf`, the owner's colours) —
  * the peak's LED held lit, and the clip light at the top. Wavelyne's own
- * ballistics drive it, unchanged.
+ * ballistics drive it, unchanged; which LEDs are lit is `ledsLit` and
+ * `peakLed`, beside them.
  */
-const LEDS: readonly number[] = Array.from({ length: 24 }, (_, i) => FLOOR_DB + (i + 1) * 2.5);
-
-/** The LED the peak marker sits on, or −1 at the floor. */
-const peakLed = (peak: number): number =>
-  peak <= FLOOR_DB ? -1 : LEDS.findIndex((at) => Math.abs(peak - at) < 1.25);
+const LEDS: readonly number[] = Array.from(
+  { length: LED_COUNT },
+  (_, i) => FLOOR_DB + (i + 1) * LED_STEP_DB,
+);
 
 export function Meter({
   label,
@@ -109,8 +121,26 @@ export function Meter({
   // discard it in favour of whatever the ballistics happened to derive.
   const latched = clipped ?? state.clipped;
 
-  const lit = LEDS.filter((at) => state.level >= at).length;
+  const lit = ledsLit(state.level);
   const peak = peakLed(state.peak);
+  // ⛔ **The column is rebuilt only when what it shows changes.** The loop
+  // above re-renders every meter every frame, and 24 spans reconciled per strip
+  // per frame is thousands of diffs a frame on a large session for a picture
+  // that changes a few times a second. The same elements hand React nothing to
+  // diff.
+  const leds = useMemo(
+    () =>
+      LEDS.map((at, i) => (
+        <span
+          key={at}
+          className="wavelyne-meter-led"
+          aria-hidden="true"
+          data-band={bandOf(at)}
+          data-lit={i < lit || i === peak}
+        />
+      )),
+    [lit, peak],
+  );
   return (
     <div className="wavelyne-meter-wrap">
       {/* ⛔ The latch is a button, because clearing it is an action and because
@@ -140,15 +170,7 @@ export function Meter({
         data-lit={lit}
         className="wavelyne-meter"
       >
-        {LEDS.map((at, i) => (
-          <span
-            key={at}
-            className="wavelyne-meter-led"
-            aria-hidden="true"
-            data-band={bandOf(at)}
-            data-lit={i < lit || i === peak}
-          />
-        ))}
+        {leds}
       </div>
     </div>
   );

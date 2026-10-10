@@ -384,7 +384,7 @@ function Stage({
           on={settings.mirror}
           label={t('prompter.mirror')}
           title={t('prompter.mirror')}
-          testId="prompter-mirror"
+          data-testid="prompter-mirror"
           onClick={() => {
             setPrompterSettings({ mirror: !settings.mirror });
           }}
@@ -395,7 +395,7 @@ function Stage({
           on={settings.contrast}
           label={t('prompter.contrast')}
           title={t('prompter.contrast')}
-          testId="prompter-contrast"
+          data-testid="prompter-contrast"
           onClick={() => {
             setPrompterSettings({ contrast: !settings.contrast });
           }}

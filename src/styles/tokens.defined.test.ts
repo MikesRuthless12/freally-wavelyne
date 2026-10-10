@@ -60,7 +60,7 @@ describe('tokens.defined', () => {
       '--light-info',
       '--color-primary-ink',
       '--chassis-fill',
-      '--meter-clip',
+      '--switch-lit',
       '--track-midi',
       '--grid-bar',
       '--peer-4',

@@ -10219,20 +10219,22 @@ fn takes_open_folder() -> Result<(), String> {
     open_path(&dir.to_string_lossy())
 }
 
-/// Hands a URL to the user's browser.
+/// Hands a URL to the user's browser or mail program.
 ///
-/// ⛔ **Wavelyne never makes the request.** F-28's "open a pre-filled GitHub
-/// issue" hands the text to the browser through a URL; the browser is what
-/// talks to GitHub. That is exactly what keeps the
+/// ⛔ **Wavelyne never makes the request.** F-28's pre-filled report e-mail
+/// (once a GitHub issue, to a repository that never existed) hands the text to
+/// the mail program through a `mailto:` URL, and an `https:` link goes to the
+/// browser; they are what talk to anyone. That is exactly what keeps the
 /// no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third rule
 /// true.
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
-    // ⛔ Only ever `https:`. A `file:` or a shell-interpretable string
-    // reaching the platform opener is arbitrary local execution, and the URL
-    // comes from the front end.
-    if !url.starts_with("https://") {
-        return Err("only https URLs may be opened".to_owned());
+    // ⛔ Only `https:`, and the crash reporter's one `mailto:`. A `file:` or a
+    // shell-interpretable string reaching the platform opener is arbitrary
+    // local execution, and the URL comes from the front end — the rule and its
+    // tests are `wavelyne_app::external::may_open`.
+    if !wavelyne_app::external::may_open(&url) {
+        return Err("only https URLs and the report e-mail may be opened".to_owned());
     }
     open_path(&url)
 }
@@ -11281,6 +11283,7 @@ mod tests {
     // bin's *test* build reports it unused. ⛔ It is acknowledged in here rather
     // than at the top of the file: see the note on this module.
     use minisign_verify as _;
+    use semver as _;
 
     /// A dropped audio file as `landing_for` answers it, stored at `stored`.
     fn landed(stored: &str) -> wavelyne_app::drop::Landing {

@@ -479,8 +479,9 @@
   /* ⛔ **`--color-on-primary`, the Freally UI kit's ink on a green fill.** This
      was `--color-bg`, which answered the question while Wavelyne's light
      primary was a dark green; the kit's lime is the same in both themes, so
-     the light ground on it would be 1.6:1. `.wavelyne-drums-mute` and the
-     preview player's pressed buttons take the same token. */
+     the light ground on it would be 1.6:1. The preview player's pressed
+     buttons and the number on a curve band's lime handle (`devices.css`) take
+     the same token. */
   color: var(--color-on-primary);
 }
 

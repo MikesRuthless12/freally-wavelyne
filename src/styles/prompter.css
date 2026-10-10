@@ -83,6 +83,11 @@
   }
 }
 
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-prompter-column {
+  transition: none;
+}
+
 .wavelyne-prompter-line {
   margin: 0;
   overflow: hidden;

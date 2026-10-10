@@ -1123,7 +1123,9 @@
       "pitchMod": "Mod. de tono",
       "pan": "Panorámica"
     },
-    "knobFor": "{{knob}} de {{channel}}"
+    "knobFor": "{{knob}} de {{channel}}",
+    "knobs": "Perillas",
+    "knobsHint": "Muestra las perillas de efectos en cada canal. Desactivado, el mezclador queda en faders y medidores, y los efectos siguen funcionando."
   },
   "op": {
     "addClip": "Añadir clip",
@@ -1312,13 +1314,14 @@
     "lastPage": "Hace poco un panel dejó de dibujarse.",
     "lastPanic": "Freally Wavelyne se cerró inesperadamente la última vez.",
     "none": "No hay informes en este equipo.",
-    "openFolder": "Abrir la carpeta de informes",
-    "openIssue": "Abrir informe",
+    "openFolder": "Abrir carpeta de informes",
+    "email": "Enviar por correo",
+    "emailPaste": "El informe completo está en tu portapapeles: pégalo debajo de esta línea.",
     "preparing": "Preparando el informe…",
     "privacy": "El informe de abajo está solo en este equipo. No contiene rutas de archivos, ni nombres de proyectos, ni nada sobre otras personas. Solo sale de tu ordenador si decides enviarlo.",
     "save": "Guardar una copia",
     "title": "Algo salió mal en la interfaz",
-    "openIssueHint": "Abrir un informe rellenado en tu navegador",
+    "emailHint": "Envía este informe por correo a {{address}}. El informe completo también se copia para que puedas pegarlo.",
     "copyHint": "Copiar al portapapeles"
   },
   "roles": {
@@ -1512,6 +1515,10 @@
     "privacy": "Sin cuenta y sin telemetría. Wavelyne se conecta solo cuando se lo pides: una sala que abres o una comprobación de actualizaciones que solicitaste.",
     "rebind": "Cambiar el atajo de {{action}}",
     "recording": "Grabación",
+    "reduce": "Movimiento reducido",
+    "reduceDescription": "«Reducir» detiene las animaciones y deja el título plano. Si no, decide la configuración de tu sistema.",
+    "reduceFollow": "Seguir al sistema",
+    "reduceOn": "Reducir",
     "reset": "Restablecer",
     "resetAction": "Restablecer {{action}} a su valor predeterminado",
     "scale": "Escala de la interfaz",
@@ -1521,6 +1528,12 @@
     "shortcutsDescription": "Haz clic en un atajo y pulsa las teclas que quieras.",
     "skipSplash": "Omitir la pantalla de inicio",
     "skipSplashDescription": "Ir directamente al espacio de trabajo desde el próximo inicio.",
+    "crashReports": "Informes de fallos",
+    "crashPrivacy": "Los informes de fallos se guardan solo en este equipo. No contienen rutas de archivos, ni nombres de proyectos, ni nada sobre otras personas, y solo salen de tu ordenador si decides enviar uno.",
+    "speed": "Velocidad",
+    "speedDescription": "Lo rápido que gira el título. «Rápida» tarda la mitad.",
+    "speedNormal": "Normal",
+    "speedQuick": "Rápida",
     "theme": "Tema",
     "themeDescription": "Seguir al sistema o elegir uno.",
     "title": "Ajustes",

@@ -1,29 +1,36 @@
 /**
  * Settings → Appearance.
  *
- * Theme, the interface sounds' switch, and the scale factor the interface is
- * running at. ⚠ *Meter style* (§ F-23's blade meter) belongs here too and
- * arrives with the meter it switches — a toggle for a drawing that does not
- * exist yet is a control that does nothing.
+ * Theme, the motion pair (Speed and Reduced motion), and the scale factor the
+ * interface is running at — what the window looks like. ⚠ The splash's skip and
+ * the interface sounds moved to General on 2026-10-10, where the switches for
+ * the whole application are (`GeneralSection.tsx`). ⚠ *Meter style*
+ * (§ F-23's blade meter) belongs here too and arrives with the meter it
+ * switches — a toggle for a drawing that does not exist yet is a control that
+ * does nothing.
  */
 
 import { useTranslation } from 'react-i18next';
 
 import { useViewport } from '../../state/layout';
-import { usePreferences } from '../../state/preferences';
+import { setMotion } from '../../state/motion';
+import {
+  MOTION_REDUCES,
+  MOTION_SPEEDS,
+  usePreferences,
+  type MotionReduce,
+  type MotionSpeed,
+} from '../../state/preferences';
 import { THEME_CHOICES, setThemeChoice, useThemeChoice, type ThemeChoice } from '../../state/theme';
 import { scaleFor, typeScaleFor } from '../../lib/uiScale';
 import { Selector } from '../controls/Selector';
-import { Toggle } from '../controls/Toggle';
 
 export function AppearanceSection() {
   const { t } = useTranslation();
   const theme = useThemeChoice();
   const width = useViewport((state) => state.width);
   const scale = scaleFor(width);
-  const skipSplash = usePreferences((state) => state.skipSplash);
-  const interfaceSounds = usePreferences((state) => state.interfaceSounds);
-  const update = usePreferences((state) => state.update);
+  const motion = usePreferences((state) => state.motion);
 
   return (
     <div className="wavelyne-settings-group">
@@ -36,36 +43,36 @@ export function AppearanceSection() {
         onChange={setThemeChoice}
       />
 
-      {/* ⚠ **Always available, and deliberately not disabled on a first run.**
-          Owner decision: the splash is mandatory until it has played through
-          once, and that is enforced in Rust where the record lives — turning it
-          on during the very first launch simply takes effect from the next one.
-          A control greyed out for reasons the user cannot see is worse than one
-          whose description says when it applies. */}
-      <Toggle
-        label={t('settings.skipSplash')}
-        description={t('settings.skipSplashDescription')}
-        checked={skipSplash}
-        testId="settings-skip-splash"
-        onChange={(next) => {
-          update({ skipSplash: next });
+      {/* ⛔⛔ **SPEED AND REDUCED MOTION** — the Freally family's pair, as Freally
+          Flipcopy has it (owner, 2026-10-06; TASK-F01 and TASK-F02). *Quick*
+          turns the title in half the time; *Reduce* stops every animation and
+          lays the title flat, and wins over both speeds. *Follow the system*
+          leaves the operating system's setting in charge. */}
+      <Selector<MotionSpeed>
+        label={t('settings.speed')}
+        description={t('settings.speedDescription')}
+        value={motion.speed}
+        testId="settings-speed"
+        options={MOTION_SPEEDS.map((speed) => ({
+          value: speed,
+          label: speed === 'quick' ? t('settings.speedQuick') : t('settings.speedNormal'),
+        }))}
+        onChange={(speed) => {
+          setMotion({ ...motion, speed });
         }}
       />
 
-      {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
-          in the Settings modal you have a toggle for On & Off to turn the sounds
-          off for the animations"*. ⚠ It switches the sounds of the moves — a
-          dialog, a panel, a pop-out — and nothing else: the metronome and the
-          preview are not interface sounds. The engine reads the same key out of
-          the stored document (`wavelyne_app::uisfx`), so the switch is honoured
-          even by a window that never asks. */}
-      <Toggle
-        label={t('settings.interfaceSounds')}
-        description={t('settings.interfaceSoundsDescription')}
-        checked={interfaceSounds}
-        testId="settings-sounds-interface"
-        onChange={(next) => {
-          update({ interfaceSounds: next });
+      <Selector<MotionReduce>
+        label={t('settings.reduce')}
+        description={t('settings.reduceDescription')}
+        value={motion.reduce}
+        testId="settings-reduce"
+        options={MOTION_REDUCES.map((reduce) => ({
+          value: reduce,
+          label: reduce === 'reduce' ? t('settings.reduceOn') : t('settings.reduceFollow'),
+        }))}
+        onChange={(reduce) => {
+          setMotion({ ...motion, reduce });
         }}
       />
 

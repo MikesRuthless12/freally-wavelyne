@@ -13,12 +13,15 @@ import {
   CLIP_DB,
   DECAY_DB_PER_SECOND,
   FLOOR_DB,
+  LED_COUNT,
+  LED_STEP_DB,
   PEAK_HOLD_MS,
   SILENT,
   advance,
   bandOf,
   clearClip,
-  positionOf,
+  ledsLit,
+  peakLed,
   settle,
 } from './ballistics';
 
@@ -128,20 +131,56 @@ describe('the clip indicator', () => {
   });
 });
 
-describe('the ladder', () => {
-  it('puts the floor at the bottom and 0 dBFS at the top', () => {
-    expect(positionOf(FLOOR_DB)).toBe(0);
-    expect(positionOf(CLIP_DB)).toBe(1);
-    expect(positionOf(-30)).toBeCloseTo(0.5, 1);
+describe('the LED column', () => {
+  it("is Flipcopy's 24 LEDs sharing the floor-to-clip span", () => {
+    expect(LED_COUNT).toBe(24);
+    expect(LED_STEP_DB * LED_COUNT).toBe(CLIP_DB - FLOOR_DB);
   });
 
-  it('clamps a level from outside the range', () => {
-    expect(positionOf(-200)).toBe(0);
-    expect(positionOf(6)).toBe(1);
+  it('lights each LED from the level it stands for, at the boundary exactly', () => {
+    expect(ledsLit(FLOOR_DB)).toBe(0);
+    expect(ledsLit(FLOOR_DB + LED_STEP_DB - 0.01)).toBe(0);
+    expect(ledsLit(FLOOR_DB + LED_STEP_DB)).toBe(1);
+    expect(ledsLit(-20)).toBe(16);
+    expect(ledsLit(CLIP_DB)).toBe(LED_COUNT);
   });
 
-  it('bands at the token boundaries', () => {
-    // ⚠ The same thresholds `tokens.css` documents for the meter ladder:
+  it('never lights more than it has, nor fewer than none', () => {
+    // ⚠ The ballistics clamp at `CLIP_DB + 6`, past the top LED.
+    expect(ledsLit(CLIP_DB + 6)).toBe(LED_COUNT);
+    expect(ledsLit(-200)).toBe(0);
+    expect(ledsLit(Number.NaN)).toBe(0);
+  });
+
+  it('⛔ holds the peak on the top LED when the peak is over 0 dBFS', () => {
+    // ▶ The marker went DARK for any peak above +1.25 dBFS — a nearest-LED
+    // search that found nothing within half a step of the top — so a held +3
+    // dBFS over was marked by nothing, exactly when the hottest moment should
+    // be. The bar meter it replaced clamped the marker to the top.
+    expect(peakLed(1.5)).toBe(LED_COUNT - 1);
+    expect(peakLed(3)).toBe(LED_COUNT - 1);
+    expect(peakLed(CLIP_DB + 6)).toBe(LED_COUNT - 1);
+  });
+
+  it('⚠ marks every peak from half a step up, with no gap between two LEDs', () => {
+    // ▶ A peak exactly between two LEDs was within half a step of neither, and
+    // flickered dark for a frame as it fell through each one.
+    expect(peakLed(-20)).toBe(15);
+    expect(peakLed(-21.25)).toBe(15);
+    for (let db = FLOOR_DB + LED_STEP_DB / 2; db <= CLIP_DB + 6; db += 0.25) {
+      expect(peakLed(db), `${db} dBFS`).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('marks no peak at the floor', () => {
+    expect(peakLed(FLOOR_DB)).toBe(-1);
+    expect(peakLed(Number.NaN)).toBe(-1);
+  });
+});
+
+describe('the bands', () => {
+  it("bands at the owner's colours' boundaries", () => {
+    // ⚠ The thresholds `bandOf` documents for the LED column:
     // −∞…−12 low, −12…−3 mid, −3…0 hot.
     expect(bandOf(-40)).toBe('low');
     expect(bandOf(-12)).toBe('mid');

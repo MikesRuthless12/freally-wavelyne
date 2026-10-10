@@ -248,7 +248,9 @@ impl ClapDevice {
         let host_info = HostInfo::new(
             "Freally Wavelyne",
             "Freally",
-            "https://github.com/FreallyProducts/freally-wavelyne",
+            // ⚠ The public face a plugin may show: the product's site, never the
+            // private source repository.
+            "https://freallyproducts.com/freally-wavelyne/",
             env!("CARGO_PKG_VERSION"),
         )
         .map_err(|error| DeviceError::NotLoadable {

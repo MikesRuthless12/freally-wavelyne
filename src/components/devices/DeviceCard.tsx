@@ -220,13 +220,11 @@ export function DeviceCardView({
         <HardToggle
           on={card.enabled}
           label={card.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-          testId={`device-power-${card.id}`}
+          data-testid={`device-power-${card.id}`}
           data-on={card.enabled ? 'true' : 'false'}
           title={t('devices.bypassWhy')}
           onClick={() => onBypass(card.id, !card.enabled)}
-        >
-          {null}
-        </HardToggle>
+        />
         {/* ⛔ Untranslated: "VST3" and "CLAP" are names of formats, not English
             words. A localised badge would be a different name for one thing in
             eighteen catalogues. */}
@@ -330,8 +328,8 @@ export function DeviceCardView({
         {card.knobs.length > 0 && !card.missing ? (
           <div className="wavelyne-device-card-knobs" data-testid={`device-knobs-${card.id}`}>
             {card.knobs.map(({ at, param }) => (
-              // ⛔⛔ **The same knob `DevicePanel` and the sound rack draw** — in
-              //     travel, with the backend's readouts; see `ParamKnob`.
+              // ⛔⛔ **The same knob `DevicePanel` draws** — in travel, with the
+              //     backend's readouts; see `ParamKnob`.
               <ParamKnob
                 key={param.id}
                 param={param}

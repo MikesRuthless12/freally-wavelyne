@@ -158,13 +158,47 @@ export function clearClip(state: MeterState): MeterState {
   return { ...state, clipped: false };
 }
 
-/** Where a level sits on the meter, 0 at the floor and 1 at 0 dBFS. */
-export function positionOf(db: number): number {
-  return Math.max(0, Math.min(1, (db - FLOOR_DB) / (CLIP_DB - FLOOR_DB)));
+/** ⛔ Freally Flipcopy's LED column (owner, 2026-10-06): 24 LEDs, bottom to top. */
+export const LED_COUNT = 24;
+
+/**
+ * What one LED is worth: the floor-to-clip span shared out, 2.5 dB.
+ *
+ * ⚠ Derived, never written as `2.5`: a literal silently assumes a 60 dB span,
+ * and a floor that moved would leave the column lighting at the old levels.
+ */
+export const LED_STEP_DB = (CLIP_DB - FLOOR_DB) / LED_COUNT;
+
+/**
+ * How many LEDs a level lights, from the bottom: LED `i` lights at
+ * `FLOOR_DB + (i + 1) × LED_STEP_DB` and above.
+ *
+ * ⚠ **Arithmetic, not a search of the column.** The meter asks every frame,
+ * on every strip; a filter over 24 levels allocated an array per meter per
+ * frame. ⚠ `!(level > FLOOR_DB)` so a `NaN` is silence, not a column of `NaN`.
+ */
+export function ledsLit(level: number): number {
+  if (!(level > FLOOR_DB)) return 0;
+  return Math.min(LED_COUNT, Math.floor((level - FLOOR_DB) / LED_STEP_DB));
 }
 
 /**
- * Which band a level is in — the ladder from `tokens.css`.
+ * The LED the peak marker sits on — the nearest one — or −1 at the floor.
+ *
+ * ⛔ **Clamped to the top LED.** The ballistics hold a peak up to `CLIP_DB + 6`,
+ * and a nearest-LED search found nothing within half a step of a +3 dBFS over,
+ * so the marker went DARK for exactly the hottest peak of the session. ⚠ And
+ * rounded rather than searched within ±half a step, so a peak exactly between
+ * two LEDs lands on one instead of flickering dark between them.
+ */
+export function peakLed(peak: number): number {
+  if (!(peak > FLOOR_DB)) return -1;
+  return Math.min(LED_COUNT - 1, Math.round((peak - FLOOR_DB) / LED_STEP_DB) - 1);
+}
+
+/**
+ * Which band a level is in — the owner's colours for the LED column: green
+ * below −12, yellow to −3, red above (the Freally UI kit's `--color-meter-*`).
  *
  * ⛔ Not colour alone: the component draws a latching marker for `clip` as
  * well as changing the hue, because *"clipping latches a marker as well as

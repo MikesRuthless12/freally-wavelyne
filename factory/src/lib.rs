@@ -116,8 +116,13 @@ pub use articulation::Articulation;
 // ⚠ `combo_count` and `presets_for_instrument` left with the 2026-09-25 re-import
 // (upstream `c93c9d15` removed them as dead code); nothing in this product
 // called either.
+// ⚠ `PianoVoice` too: the imported `generator.rs` names it `super::PianoVoice`, as
+// it is in Freally MIDI Master's `presets` module, where it lives in `mod.rs` —
+// here that is `preset.rs`, so the crate root re-exports it (re-import of
+// `4af8c49b`, 2026-10-09).
 pub use preset::{
-    index_of_genre, index_of_instrument, library_size, presets_for, PresetId, VARIATIONS_PER_COMBO,
+    index_of_genre, index_of_instrument, library_size, presets_for, PianoVoice, PresetId,
+    VARIATIONS_PER_COMBO,
 };
 pub use taxonomy::{Collection, Family, Genre, Instrument, Role};
 pub use tone::Tone;

@@ -42,6 +42,24 @@ pub const VARIATIONS_PER_COMBO: usize = 24;
 /// ⛔ **This is the whole address space.** Five small values name any of the
 /// 410,688 sounds, which is why the browser can offer all of them and why a
 /// session can remember one in a few bytes.
+/// ⛔ **Which voice the hammered pianos play** — Grand, Acoustic, Upright and
+/// Honky-Tonk (`synth::piano::PianoParams::acoustic`). The measured
+/// [`PianoVoice::Acoustic`] voice is every new sound's from 2026-10-06; the
+/// [`PianoVoice::Classic`] one is kept exactly so that a sound made with it —
+/// a Freally Flipcopy copy, made again from its ticket — is made again byte for
+/// byte (`tests/classic_pianos.rs`). Every other instrument is the same in both.
+#[derive(
+    Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "camelCase")]
+pub enum PianoVoice {
+    /// The voice before the measurements (two tanh stages, the old decays).
+    Classic,
+    /// The measured concert grand and upright (2026-10-06).
+    #[default]
+    Acoustic,
+}
+
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PresetId {
     pub instrument: Instrument,
@@ -135,12 +153,24 @@ impl PresetId {
 
     /// Render this preset to a patch.
     pub fn build(&self) -> Patch {
+        self.build_with(PianoVoice::Acoustic)
+    }
+
+    /// [`Self::build`], its hammered pianos in `voice` (the classic one is a
+    /// sound made before the measured voice, kept exactly).
+    pub fn build_with(&self, voice: PianoVoice) -> Patch {
         // ⚠ Variation 0 is the "signature" preset for the pair; later variations
         // explore further from the archetype.
         let mut patch = if self.variation == 0 {
-            generator::generate(self.instrument, self.genre, self.seed())
+            generator::generate_with(self.instrument, self.genre, self.seed(), voice)
         } else {
-            generator::randomize_for_pack(self.instrument, self.genre, self.seed(), self.variation)
+            generator::randomize_for_pack_with(
+                self.instrument,
+                self.genre,
+                self.seed(),
+                self.variation,
+                voice,
+            )
         };
         // ⛔ Order matters: the technique reshapes the performance, and then the
         // tone colour has the final say on mood.

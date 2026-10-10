@@ -33,6 +33,7 @@
 
 import type { UiSound } from '../bindings/UiSound';
 import type { MoveId, SoundId } from '../components/motion/motion';
+import { reducedMotion } from '../state/motion';
 import { usePreferences } from '../state/preferences';
 
 import { callBackend } from './backend';
@@ -69,28 +70,15 @@ function listen(): void {
 listen();
 
 /**
- * Does this machine ask for less movement?
- *
- * ⚠ The same question `useReducedMotion` subscribes to, asked at the moment a
- * sound is chosen: Wavelyne follows the operating system's setting and has no
- * second one of its own.
- */
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-/**
  * ⛔ **Plays the sound of a move that is starting** — a dialog opening or
  * closing, a docked panel shown or hidden, a panel popped out or back in.
  */
 export function playMove(id: MoveId): void {
   if (!acted) return;
   if (!usePreferences.getState().interfaceSounds) return;
-  const sound: UiSound = prefersReducedMotion() ? 'still' : id;
+  // ⚠ The same question `useReducedMotion` subscribes to — the producer's
+  // *Reduce* or the system's — asked at the moment a sound is chosen.
+  const sound: UiSound = reducedMotion() ? 'still' : id;
   void callBackend('ui_sound_play', { sound });
 }
 

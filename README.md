@@ -14,15 +14,21 @@ Windows · macOS · Linux
 
 ---
 
-> **Status: in development. Downloads are coming — they are not here yet.**
+> **Status: `v1.0.0` is built and in the owner's testing. There are no
+> downloads.** Wavelyne will be **sold through Polar** — a trial
+> version and a paid version — and its installers are **never public**
+> (owner, 2026-10-09). Until sales are switched on, nothing in the build asks
+> for payment.
 >
-> **Feature freeze — 11 September 2026.** The feature list above and below is
-> now closed. Until `v1.0.0` stable, only defects, hardening, optimisation,
-> documentation and localisation land in this tree; an idea that arrives during
-> the beta gets a version number after 1.0 rather than a place in it. ⚠ Three
-> tasks specified before the freeze are still being finished and are named in
-> the changelog — carrying an unfinished feature is not the same as adding a new
-> one, and saying which is which in advance is the point of a freeze.
+> ⚠ **The Windows installers are not code-signed** (`packaging/SIGNING_UPGRADE.md`),
+> so SmartScreen says *"Windows protected your PC"* the first time: **More
+> info** → check the file name → **Run anyway**. Updates *are* signed.
+>
+> **macOS and Linux follow in a later release**, built from source meanwhile —
+> see [Building from source](#building-from-source).
+>
+> **Feature freeze — 11 September 2026, through `v1.0.0`.** What 1.0 does is
+> closed; ideas that arrived during the beta have version numbers after it.
 >
 > **What Wavelyne is:** a **standalone desktop application** for Windows, macOS and
 > Linux. It installs, it runs offline, and it needs no browser and no account.
@@ -32,16 +38,10 @@ Windows · macOS · Linux
 > gate is already in the build, but **there is no web app to use today** and
 > nothing on any site links to one. When there is, it will be said here first.
 >
-> **There are no downloads, and there will not be until `v1.0.0`.** No beta on
-> this page, no preview build, no early access. A DAW that half-works is worse
-> than one that is not there yet, so it ships when the QA matrix is green on
-> every operating system. **Until then the only way to run it is to build it** —
-> see [Building from source](#building-from-source), which is a supported path
-> rather than a workaround.
->
-> **It is free, permanently.** No tier, no trial, no account, no licence key, no
-> in-app purchase, no advertising. Every feature is in the free build or is not
-> in the build.
+> **It is free for now.** No tier, no account, no licence key, no in-app
+> purchase, no advertising today. ⚠ The owner plans a **trial version and a paid
+> version** later, sold through Polar (2026-10-09); until he turns that
+> on, nothing in the build asks for payment.
 >
 > **It contains no AI.** No model, no inference, no training, no "smart"
 > anything — and that is enforced by a build gate
@@ -55,12 +55,11 @@ Windows · macOS · Linux
 > static file and sends nothing about you or your machine, every update is
 > signed, and none is installed without your choice.
 >
-> **Documentation:** the site is in [`docs/`](docs/) and publishes from `main`
-> to GitHub Pages at `v1.0.0b` — home, the full manual with annotated
-> screenshots, and the changelog, in all 18 languages. ⛔ **No installer, no
-> download and no web app appears on it before `v1.0.0`**: the download page is
-> built and switched off, and until it is switched on the site's honest answer
-> to "where do I get it" is "you build it, and here is exactly how".
+> **Documentation:** the site is in [`docs/`](docs/), built by the Freally site
+> kit and published to [freallyproducts.com/freally-wavelyne](https://freallyproducts.com/freally-wavelyne/)
+> — home, features, the full manual with annotated screenshots, and the
+> changelog, in all 18 languages. ⛔ It links no download until the owner's
+> testing is done (2026-10-09).
 
 ## Where it is today
 
@@ -290,7 +289,7 @@ room code into Discord and up to three other producers drop into your session:
 you see their cameras, you hear them, their cursors move on your timeline, and
 when you are finished it prints a **split sheet** saying who wrote what.
 
-It is free forever because **there is no server behind it.** The room code *is*
+It costs nothing to run because **there is no server behind it.** The room code *is*
 the connection offer, so the first person to join pastes a code and after that
 the room relays for everybody else. Nothing to keep running, nothing to pay for,
 nothing anybody can switch off.
@@ -359,8 +358,9 @@ nothing anybody can switch off.
 
 ## Building from source
 
-This is a supported path, not a workaround — until `v1.0.0` it is the only way
-to run Wavelyne, so it is expected to work on a clean machine.
+This is a supported path, not a workaround — on macOS and Linux it is the way
+to run Wavelyne `v1.0.0` until their installers follow, so it is expected to
+work on a clean machine.
 
 **You need**
 

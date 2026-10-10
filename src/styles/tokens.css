@@ -39,25 +39,14 @@
 :root {
   --light-info: #1d4ed8;
 
-  /* Wavelyne's own tokens, light half. Same rule: named once, mapped below. */
-  --light-meter-low: #15803d;
-  --light-meter-mid: #b45309;
-  --light-meter-hot: #b91c1c;
-  --light-meter-clip: #7f1d1d;
+  /* Wavelyne's own tokens, light half. Same rule: named once, mapped below.
+   * ⚠ The meter's and the fader's own colours went when both became the
+   * Freally renders (2026-10-06): the LEDs are the kit's `--color-meter-*` and
+   * the fader is the playbook's picture — see `.wavelyne-meter` and
+   * `.wavelyne-fader` in `controls.css` for what each one owes its owner. */
   --light-track-audio: #0e7490;
   --light-track-midi: #7e22ce;
   --light-track-group: #4b5361;
-
-  /* ⛔ The fader. Owner's report, 2026-08-26: "the slider needs to be different
-   * colours than the background, not the same colour as the background, they
-   * blend in too much." The cap was `--color-surface-2` fading to
-   * `--color-surface`, which IS the strip behind it — so the control had no
-   * edge at all in its lower half. `--fader-cap` is checked against all three
-   * grounds by `tokens.contrast.test.ts`, because blending in is measurable and
-   * the fix has to be measured rather than eyeballed. */
-  --light-fader-cap: #5b6373;
-  --light-fader-grip: #f1f2f6;
-  --light-fader-groove: #d0d4dd;
 
   /* ⛔ **The hardware set, lit on the light ground** — the Freally playbook's
    * Blender renders (`public/ui/fader/light`, `npm run art:fader`). Every
@@ -115,14 +104,6 @@
   /* ── Wavelyne's own tokens ──────────────────────────────────────────────
    * Additions, not overrides. Nothing above changes. */
 
-  /* The mixer's meter ladder. ⚠ Wavelyne's own, not the kit's LEDs: a bar
-   * drawn on the ground, held to 3:1 on every ground in both themes
-   * (`tokens.contrast`), where the kit's lit-LED yellow is 1.8:1 in daylight. */
-  --meter-low: #4ade80; /* −∞ to −12 dBFS */
-  --meter-mid: #fbbf24; /* −12 to −3 dBFS */
-  --meter-hot: #f87171; /* −3 to 0 dBFS */
-  --meter-clip: #ffffff; /* Over — latches until clicked */
-
   /* Track kinds. ⚠ Defaults: a user recolours any track, and the picker offers
    * a fixed palette drawn from these so a recoloured project still passes
    * contrast in both themes. */
@@ -134,19 +115,6 @@
    * colour of selection and focus. */
   --track-midi: #a855f7;
   --track-group: #9aa3b2;
-
-  /* ⛔ **The fader is an object, and it has to look like one.** Owner's report,
-   * 2026-08-26. See the light half for the defect this replaces.
-   *
-   * ⚠ **The cap carries the contrast, the groove does not, and that is
-   * physics rather than a shortcut.** You cannot make anything 3:1 *darker*
-   * than a near-black ground — the maths has no solution — so a recess on this
-   * palette reads by its edges, exactly as a real one does. The cap is the part
-   * that must be unmistakably not-the-background, and it is the part the gate
-   * measures. */
-  --fader-cap: #c3cad8;
-  --fader-grip: #14161c;
-  --fader-groove: #05060a;
 
   /* ⛔⛔ **THE HARDWARE SET — ONE SET, EVERY FREALLY APP** (owner, 2026-10-06:
    * *"all my apps will have the same exact blender based controls"*). The
@@ -533,16 +501,9 @@
  * ───────────────────────────────────────────────────────────────────────── */
 :root[data-theme='light'] {
   --color-info: var(--light-info);
-  --meter-low: var(--light-meter-low);
-  --meter-mid: var(--light-meter-mid);
-  --meter-hot: var(--light-meter-hot);
-  --meter-clip: var(--light-meter-clip);
   --track-audio: var(--light-track-audio);
   --track-midi: var(--light-track-midi);
   --track-group: var(--light-track-group);
-  --fader-cap: var(--light-fader-cap);
-  --fader-grip: var(--light-fader-grip);
-  --fader-groove: var(--light-fader-groove);
   --grid-bar: var(--light-grid-bar);
   --grid-beat: var(--light-grid-beat);
   --peer-1: var(--light-peer-1);
@@ -597,5 +558,60 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ THE PRODUCER'S OWN REDUCE — the same path as the system's.
+ *
+ * ▶ The Freally family's *Reduce* (owner, 2026-10-06; TASK-F01), Settings ▸
+ * Appearance ▸ Reduced motion, written by `state/motion.ts` as
+ * `html[data-motion='reduce']`. ⛔ It is the block above, word for word —
+ * `motion.reduced.test.ts` holds the two equal, so a duration added to one and
+ * forgotten in the other fails the gate rather than animating for one of the
+ * two people who asked it not to.
+ * ───────────────────────────────────────────────────────────────────────── */
+html[data-motion='reduce'] {
+  --duration-fast: 0ms;
+  --duration-generate: 0ms;
+  --duration-cut: 0ms;
+  --duration-modal-open: 0ms;
+  --duration-modal-close: 0ms;
+  --duration-panel-show: 0ms;
+  --duration-panel-hide: 0ms;
+  --duration-splash: 0ms;
+  --duration-wordmark: 0ms;
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ QUICK REACHES EVERY TURNING THING — and only outside reduced motion.
+ *
+ * ▶ Owner, 2026-10-06: *"ensure that when you press the 'Quick' button that it
+ * actually goes quicker instead of the same pace as normal does for the
+ * rotations"* (TASK-F02). Settings ▸ Appearance ▸ Speed writes
+ * `html[data-speed='quick']` (`state/motion.ts`), and each motion the speed
+ * governs takes half its time HERE — this list, and only this list, so a new
+ * turning or spinning thing joins the speed by using one of its tokens. Freally
+ * Flipcopy's numbers: the title's 7 s turn becomes 3.5 s.
+ *
+ * ⚠ **The panels and dialogs keep their pace**, because each move is exactly
+ * as long as its interface sound (`motion.json`), and the splash is mandatory.
+ * ⛔ Reduced motion — the system's or the producer's — wins over both speeds.
+ * ⚠ `(prefers-reduced-motion: no-preference)`, never `not (… reduce)`: WebKit
+ * before Safari 16.4 reads a bare `not (feature)` as `not all`, which would
+ * make Quick silently do nothing on an older Mac (code review, 2026-10-09).
+ * ───────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-speed='quick']:not([data-motion='reduce']) {
+    --duration-wordmark: 3500ms;
   }
 }

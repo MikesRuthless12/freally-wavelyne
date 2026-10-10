@@ -7,13 +7,13 @@
  * over, and that is the whole difference between this and telemetry.
  *
  * Three things they can do with it, and **all three are theirs**:
- * *Copy to clipboard*, *Save a copy*, and *Open a pre-filled GitHub issue in
- * your browser*.
+ * *Copy*, *Save a copy*, and *Email it* — a pre-filled e-mail to the Freally
+ * contact, opened in their own mail program.
  *
- * ⛔ **That last one hands the text to the browser through a URL. Wavelyne itself
- * never makes the request** — which is exactly what keeps the
- * no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's third rule
- * true.
+ * ⛔ **That last one hands the text to the mail program through a `mailto:`
+ * URL. Wavelyne itself never sends anything** — which is exactly what keeps
+ * the no-HTTP-client-outside-`wavelyne-link` gate honest and the charter's
+ * third rule true.
  */
 
 import { useTranslation } from 'react-i18next';
@@ -24,26 +24,47 @@ import { useModalKeys, useModalSound } from '../motion/useModal';
 import { HardButton } from '../hardware/HardButton';
 
 /**
- * Where a pre-filled issue goes. ⚠ The repository, and nothing else.
+ * ⛔⛔ **Where a report is sent: the Freally contact, by e-mail.** The owner,
+ * 2026-10-06: *"put to contact freallyproducts@gmail.com for … bug reports"*.
  *
- * ⛔ **It was the WRONG OWNER until 2026-09-11**, and that is worth recording
- * rather than quietly fixing: the repository moved to the `FreallyProducts`
- * organisation and this URL did not move with it. Every producer who pressed
- * *Open a pre-filled GitHub issue* got a 404 — a bug report that was written,
- * formatted, and thrown away at the last step, by the one path the whole crash
- * reporter exists to reach. ⚠ `Cargo.toml`'s `repository` field and the clap
- * host's `HostInfo` had the same stale owner; all three are corrected together.
+ * ⚠ **It replaced *Open an issue***, which pointed at
+ * `FreallyProducts/freally-wavelyne` — a repository that never existed, so every
+ * report that reached the last step ended on a 404 (the same failure this file
+ * once recorded for an older owner). The source repositories are private, and
+ * no installer or repository is public (owner, 2026-10-09). ⛔ Rust holds the
+ * same address and refuses any other recipient (`wavelyne_app::external`).
  */
-const ISSUES_URL = 'https://github.com/FreallyProducts/freally-wavelyne/issues/new';
+const REPORT_ADDRESS = 'freallyproducts@gmail.com';
 
 /**
- * How much of a report fits in a URL.
+ * The longest e-mail link handed to the mail program, ENCODED.
  *
- * ⚠ Browsers and servers both cut long URLs off, and a truncated report that
- * *looks* complete is worse than an obviously short one. The rest stays on the
- * clipboard path, and the body says so.
+ * ⚠ A `mailto:` link is a URL, and the hand-off from the operating system to a
+ * mail program truncates long ones — on Windows around two thousand characters.
+ * ⛔ Counted after percent-encoding, which doubles a space or a newline and
+ * triples or more a letter outside ASCII, so a Russian report is held to the
+ * same limit as an English one (fix review, 2026-10-09). The whole report is on
+ * the clipboard, and the e-mail says so when it is.
  */
-const URL_BUDGET = 6000;
+const MAIL_URL_MAX = 1800;
+
+/**
+ * The longest start of `report` whose link, built by `link`, still fits —
+ * cut on whole characters, never inside one (a split surrogate pair makes
+ * `encodeURIComponent` throw, and the e-mail would never open).
+ */
+function fitted(report: string, link: (body: string) => string): string {
+  if (link(report).length <= MAIL_URL_MAX) return report;
+  const characters = Array.from(report);
+  let fits = 0;
+  let over = characters.length;
+  while (over - fits > 1) {
+    const middle = Math.floor((fits + over) / 2);
+    if (link(`${characters.slice(0, middle).join('')}\n…`).length <= MAIL_URL_MAX) fits = middle;
+    else over = middle;
+  }
+  return `${characters.slice(0, fits).join('')}\n…`;
+}
 
 /**
  * Which titlebar, if any, the scrim has to stop short of.
@@ -63,7 +84,7 @@ export function ReportDialog({
    * being written, and on a build with no Rust behind it at all.
    *
    * ⛔ The dialog never receives the raw error. Everything it can show, copy,
-   * download or paste into a public issue is this one string, which is
+   * download or e-mail is this one string, which is
    * byte-for-byte the file on disk — so "shown to you in full" is literally
    * true and the privacy line above it is checkable.
    */
@@ -101,24 +122,27 @@ export function ReportDialog({
     URL.revokeObjectURL(url);
   };
 
-  const openIssue = () => {
+  const email = () => {
     if (report === null) return;
-    const body =
-      report.length > URL_BUDGET
-        ? `${report.slice(0, URL_BUDGET)}
-…`
-        : report;
-    // ⚠ A fixed title. The error's own message is the likeliest place for a
-    // path or a project name to hide, and an issue title is the one part of a
-    // public report nobody can edit away afterwards.
-    const url = `${ISSUES_URL}?title=${encodeURIComponent(t('report.title'))}&body=${encodeURIComponent(body)}`;
-    // ⛔ Handed to the operating system, which hands it to the browser. Wavelyne
-    // opens no connection.
-    if (hasBackend()) {
-      void callBackend('open_external', { url });
-      return;
-    }
-    window.open(url, '_blank', 'noopener,noreferrer');
+    // ⛔ **The whole report goes to the clipboard first**, so what the e-mail
+    // link cannot carry is one paste away — and the e-mail says so, but only
+    // when the copy actually landed.
+    copyText(report, (copied) => {
+      const lead = copied ? `${t('report.emailPaste')}\n\n` : '';
+      // ⚠ A fixed subject. The error's own message is the likeliest place for a
+      // path or a project name to hide.
+      const subject = encodeURIComponent(t('report.title'));
+      const link = (body: string) =>
+        `mailto:${REPORT_ADDRESS}?subject=${subject}&body=${encodeURIComponent(`${lead}${body}`)}`;
+      const url = link(fitted(report, link));
+      // ⛔ Handed to the operating system, which hands it to the mail program.
+      // Wavelyne sends nothing itself.
+      if (hasBackend()) {
+        void callBackend('open_external', { url });
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
   };
 
   return (
@@ -182,11 +206,11 @@ export function ReportDialog({
                 {t('report.save')}
               </HardButton>
               <HardButton
-                data-testid="report-issue"
-                title={t('report.openIssueHint')}
-                onClick={openIssue}
+                data-testid="report-email"
+                title={t('report.emailHint', { address: REPORT_ADDRESS })}
+                onClick={email}
               >
-                {t('report.openIssue')}
+                {t('report.email')}
               </HardButton>
             </>
           )}

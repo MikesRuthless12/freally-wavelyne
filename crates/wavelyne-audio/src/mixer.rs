@@ -497,15 +497,13 @@ impl Channel {
     /// carry hands it on by.
     ///
     /// ⚠ **Derived from the channel's id**, which the projection keeps stable
-    /// for the life of a session (it is what decides the meter slot, too). ⚠ It
-    /// can never meet a device's key: those are the project's v4 UUIDs, whose
-    /// variant bits (`10xx` in byte 8) this zero can never match.
+    /// for the life of a session (it is what decides the meter slot, too). ⚠
+    /// It can never meet a device's key, because it is a different KIND of key
+    /// — [`crate::rack::DeviceKey::Strip`] — not because of which bytes a
+    /// device id happens to have: SEC-5 found a peer could pick those bytes.
     #[must_use]
     pub fn strip_key(&self) -> crate::rack::DeviceKey {
-        let mut key = *b"wavelyne-strip\0";
-        key[8] = 0;
-        key[12..16].copy_from_slice(&self.id.0.to_le_bytes());
-        crate::rack::DeviceKey(key)
+        crate::rack::DeviceKey::Strip(self.id)
     }
 }
 
@@ -1040,7 +1038,7 @@ impl Mixer {
                 type_id: stock.type_id.as_str(),
                 params: stock.params.as_slice(),
                 // ⛔ ST1: the project's device id, so a rebuild carries it.
-                key: stock.key.map(crate::rack::DeviceKey),
+                key: stock.key.map(crate::rack::DeviceKey::Device),
             }),
             // ⚠ **The host decides what handing one over means.** The
             // application's answer shares a cell rather than moving the voice,
@@ -1443,18 +1441,35 @@ impl Mixer {
             // FADER** — Freally Flipcopy's knob grid, where a console's channel
             // section sits. A pre-fader send taps them as it taps the devices.
             //
-            // ⛔ **Only when a knob is off zero.** All seven at their defaults
-            // puts nothing in the plan, so every session that never turns one
-            // renders the bits it always did — see `wavelyne_dsp::strip`.
+            // ⛔ **Only when a knob is off zero — or when the plan this one
+            // replaces already had the strip.** All seven at their defaults on
+            // a strip that was never placed puts nothing in the plan, so every
+            // session that never turns one renders the bits it always did — see
+            // `wavelyne_dsp::strip`.
+            //
+            // ⛔⛔ **CRR-1: ONCE PLACED, A STRIP STAYS IN THE PLANS THAT CARRY
+            // IT.** ▶ The node used to leave the plan the moment the last knob
+            // reached zero — a drag, an undo, a lane, a peer — and the carry,
+            // finding nothing to hand it to, freed the running strip: a room or
+            // echo tail stopped dead on the next block, and an EQ or Heat
+            // setting stepped to bypass in one sample instead of gliding. ⚠
+            // Kept while the carry holds it, the strip glides its knobs to zero,
+            // rings out, and then hands each block back untouched — the same
+            // bits, since the rack's `f32 → f64 → f32` is exact — so keeping
+            // it costs a copy and nothing audible. ⚠ The carry is the plan's
+            // own scheduler's: the live stream's, or a bounce's own, which a
+            // bounce's first plan (`Carry::none`) has not got — so an export of
+            // a session that never touched a knob still has no strip at all.
             let knobs = channel.strip_knobs();
-            if !knobs.is_bypass() {
+            let key = channel.strip_key();
+            if !knobs.is_bypass() || builder.strip_was_placed(key) {
                 if let Some((node, latency)) = builder.add_strip(
                     pre_node,
                     &knobs.params(),
                     self.sample_rate,
                     max_frames,
                     channel_index,
-                    channel.strip_key(),
+                    key,
                 ) {
                     pre_node = node;
                     stock_latency = stock_latency.saturating_add(latency);

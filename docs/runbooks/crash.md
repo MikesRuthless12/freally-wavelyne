@@ -96,6 +96,10 @@ and names nobody; without it a report is a list of hexadecimal addresses.
 crash uploader. A report is written locally, shown to the user in full, and
 leaves their machine only if they choose to send it.
 
-⚠ *Open a pre-filled issue in your browser* hands the text to **their browser**
-through a URL. ⛔ Wavelyne itself never makes the request — which is what keeps the
+⚠ *Email it* (2026-10-09; it replaced *Open a pre-filled issue*, which pointed at a
+repository that never existed) copies the whole report and hands a `mailto:` to
+**their own mail program**, addressed to freallyproducts@gmail.com only — Rust
+refuses any other recipient (`wavelyne_app::external::may_open`). The link carries
+as much of the report as fits once encoded (1 800 characters); the e-mail says the
+rest is on the clipboard only when the copy landed. ⛔ Wavelyne itself never sends anything — which is what keeps the
 "nothing phones home" claim true and testable rather than merely stated.

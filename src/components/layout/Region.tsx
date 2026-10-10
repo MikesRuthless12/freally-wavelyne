@@ -126,7 +126,6 @@ export function Region({
         data-testid={testId}
         data-size={size}
         data-cut={cut.direction}
-        data-panel-cut={cut.panel ? 'true' : undefined}
         // ⛔ **The whole region carries its name, not just the header.** The
         // status bar was silent everywhere except directly over a region's
         // titlebar, so a producer inside the mixer had no idea what they were
@@ -154,6 +153,13 @@ export function Region({
       data-testid={testId}
       data-size={size}
       data-cut={cut.direction}
+      // ⛔⛔ **A panel's wipe runs on the timing table's `panel.show` /
+      // `panel.hide`**, which `motion.css` selects by this attribute — the same
+      // way Settings writes `data-modal-cut`. ⚠ On THIS branch, the wipe's: it
+      // sat on the fade's for a whole release, where every duration is zero, so
+      // no panel ever matched and each one wiped on `--duration-cut` while its
+      // sound ran longer (`region.cut.test.tsx`).
+      data-panel-cut="true"
       // ⛔ See the other branch: the region names itself, and says what it is
       // for, so the status bar can answer both from anywhere within it.
       data-region={title}

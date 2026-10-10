@@ -22,9 +22,10 @@ export interface ParamKnobProps {
   readonly onChange: (value: number) => void;
   readonly testId: string;
   /**
-   * ⚠ What the knob is called when it is not the control's own name — the sound
-   * rack's `Room` for `macro_reverb`. Left out, it is the control's label in the
-   * producer's language; see below.
+   * ⚠ What the knob is called when it is not the control's own name. Left out,
+   * it is the control's label in the producer's language; see below. (The sound
+   * rack used this for `Room` over `macro_reverb` until 2026-10-10, when its four
+   * became the mixer strip's own effects.)
    */
   readonly label?: string;
 }

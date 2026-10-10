@@ -53,17 +53,34 @@
 <div class="wrap changelog">
 <nav class="changelog__rail" data-spy aria-label="Versions" data-i18n-attr="aria-label:kit.changelog.versions">
 <span class="label" data-i18n="kit.changelog.versions">Versions</span>
-<ol><li><a href="#1-0-0-rc-2026-09-25">v1.0.0-rc</a></li><li><a href="#0-1-0-2026-08-25">v0.1.0</a></li><li><a href="#0-0-1-2026-08-24">v0.0.1</a></li></ol>
+<ol><li><a href="#1-0-0-2026-10-09">v1.0.0</a></li><li><a href="#1-0-0-rc-2026-09-25">v1.0.0-rc</a></li><li><a href="#0-1-0-2026-08-25">v0.1.0</a></li><li><a href="#0-0-1-2026-08-24">v0.0.1</a></li></ol>
 </nav>
-<div class="releases"><article class="release release--latest" id="1-0-0-rc-2026-09-25">
+<div class="releases"><article class="release release--latest" id="1-0-0-2026-10-09">
+<h2 class="release__head" data-i18n-html="changelog.77d42d7c2487"><span class="release__meta"><span class="release__ver">v1.0.0</span><time class="release__date" datetime="2026-10-09">2026-10-09</time></span></h2>
+<p data-i18n-html="changelog.e0b00ac11c8b"><strong>Version 1.0.0, built for testing — there are no downloads yet.</strong> Everything in the release candidate below, the defects its review found, and two settings every Freally app has.</p>
+<h3 id="1-0-0-2026-10-09-added" data-i18n-html="changelog.6b02e0d363a4">Added</h3>
+<ul>
+<li data-i18n-html="changelog.ab16cb9401f9"><strong>Speed and Reduced motion</strong> in Settings ▸ Appearance, the same pair every Freally app has. <em>Quick</em> turns the title twice as fast; <em>Reduce</em> stops every animation — the splash included — and holds the title flat, whatever the system says.</li>
+<li data-i18n-html="changelog.ac49a12e1f61"><strong>Email a report.</strong> When the interface hits a problem, <em>Email it</em> opens your own mail program with the report addressed to freallyproducts@gmail.com, and copies the whole report too. It replaces a link to a page that did not exist.</li>
+</ul>
+<h3 id="1-0-0-2026-10-09-fixed" data-i18n-html="changelog.1246fc93bca0">Fixed</h3>
+<ul>
+<li data-i18n-html="changelog.e088f2f8847a"><strong>The channel strip's effects ring out.</strong> Turning the last strip knob back to zero no longer cuts a Room or Echo tail or clicks; a knob turned up during playback glides in; Echo's later repeats are no longer lost; a touch of Heat no longer dulls the top end; and switching Room or Echo on no longer risks a dropout at high sample rates.</li>
+<li data-i18n-html="changelog.3c2767adacb5"><strong>Exports follow the strip's automation</strong> as closely as playback does, so a quick Echo or Heat throw is in the bounce.</li>
+<li data-i18n-html="changelog.4abd4bab9fc5"><strong>Panels move exactly as long as their sound</strong>: 320 ms in, 280 ms out.</li>
+<li data-i18n-html="changelog.3882af1c3146"><strong>Meters, knobs and keys:</strong> the peak light stays lit above 0 dBFS; a knob shows its value while turned from the keyboard or the wheel; a key no longer stays pressed when focus jumps away from it.</li>
+<li data-i18n-html="changelog.dea443b9c7d5"><strong>Screen readers</strong> hear the session card's room-code warning and the scale lock's explanation again.</li>
+</ul>
+</article>
+<article class="release" id="1-0-0-rc-2026-09-25">
 <h2 class="release__head" data-i18n-html="changelog.7ba875906742"><span class="release__meta"><span class="release__ver">v1.0.0-rc</span><time class="release__date" datetime="2026-09-25">2026-09-25</time></span></h2>
 <p data-i18n-html="changelog.508d2f7ec832"><strong>The release-candidate review of 24–25 September 2026</strong> is at the top: one new feature, the defects the review found, and what now sounds different in a saved project. Below it come the 19 September fixes, then <strong>the beta's machinery</strong> (Phase 11), then <strong>faces, voices, turns and credits</strong> (Phase 9.5), then <strong>the room</strong> (Phase 9), then <strong>the writing tools</strong> (Phase 8), <strong>Wavelyne's own devices</strong> (Phase 7), <strong>plugin hosting</strong> (Phase 6), <strong>the editors</strong> (Phase 5) and <strong>the arrangement view and the project underneath it</strong> (Phases 3 and 4, the whole <code>v0.2.0</code> rung).</p>
 <h3 id="1-0-0-rc-2026-09-25-changed-the-freally-family-s-controls-theme-and-sounds-2026-10-06" data-i18n-html="changelog.b1f634b002e5">Changed — the Freally family's controls, theme and sounds (2026-10-06)</h3>
 <ul>
-<li data-i18n-html="changelog.aeb5f3ef1840"><strong>The Blender hardware set, one key width.</strong> Every knob, fader, slider, on/off switch, key and toggle key is now the Freally playbook's Blender render, dark and light, the same files as Freally Flipcopy. Every button that had a button's face is a key, all one width that fits every label in all eighteen languages; buttons drawn as text and the transport stay as they were.</li>
+<li data-i18n-html="changelog.cce1ebda3172"><strong>The Blender hardware set, one key width.</strong> Every knob, fader, slider, on/off switch, key and toggle key is now the Freally playbook's Blender render, dark and light, the same files as Freally Flipcopy. Every button that had a button's face is a key, all one width that fits every label in all eighteen languages; buttons drawn as text and the transport stay as they were. The knob is the same brushed-silver knob in both themes.</li>
 <li data-i18n-html="changelog.be6f318c395c"><strong>The Freally UI kit.</strong> The palette, the raised panels, the glass dialogs and menus and the wordmark come from the shared kit. Freally green is a fill and a glow; green words and lines use its ink. System still follows the OS.</li>
-<li data-i18n-html="changelog.5f6295111cee"><strong>Interface sounds.</strong> Dialogs, panels and pop-outs play the family's sound for each move, on the audio output and never in a bounce. Settings ▸ Appearance ▸ Interface sounds turns them off.</li>
-<li data-i18n-html="changelog.a00da3555422"><strong>Freally Flipcopy's channel strip in the mixer</strong>: a knob grid, a long thin fader beside an LED meter, then Solo and Mute, with Master at the far end. Its seven knobs are real effects — Low, Mid, High, Room, Echo, Heat and Pitch Mod — saved, undoable, shared in a room and automatable; at zero they change nothing.</li>
+<li data-i18n-html="changelog.00660e46fb29"><strong>Interface sounds.</strong> Dialogs, panels and pop-outs play the family's sound for each move, on the audio output and never in a bounce. Settings ▸ General ▸ Interface sounds turns them off.</li>
+<li data-i18n-html="changelog.6fae69200b7e"><strong>Freally Flipcopy's channel strip in the mixer</strong>: a knob grid, a long thin fader beside an LED meter, then Solo and Mute, with Master at the far end. Its seven knobs are real effects — Low, Mid, High, Room, Echo, Heat and Pitch Mod — saved, undoable, shared in a room and automatable; at zero they change nothing. They fold away until the rack's <strong>Knobs</strong> key shows them, and the sound rack above the piano roll's keyboard turns the same Room, Echo, Heat and Pitch Mod.</li>
 <li data-i18n-html="changelog.0e780ad471b9"><strong>Everywhere else, and MixSir.</strong> On/off settings are the rendered switch, small on/off keys are toggle keys, and the phone mixer wears the same set.</li>
 <li data-i18n-html="changelog.dc28fa7b5e37"><strong>The acoustic pianos</strong> are Freally MIDI Master's rebuilt ones. ⚠ They are 10–12 dB quieter, and a saved project keeps its old piano until it is picked again.</li>
 </ul>

@@ -277,12 +277,26 @@ export interface Preferences {
    */
   readonly keyboardOpen: boolean;
   /**
+   * ⛔⛔ **WHETHER THE MIXER SHOWS ITS STRIPS' KNOB GRIDS** — Low, Mid, High,
+   * Room, Echo, Heat and Pitch Mod on every strip.
+   *
+   * ▶ Owner, 2026-10-10: *"do i really need all these knobs here on the mixer
+   * panels … that's taking up a lot of room for my actual app"*. Seven knobs on
+   * every strip made the mixer mostly knobs, so the grid folds away until the
+   * rack's **Knobs** key asks for it, one key for every strip.
+   *
+   * ⚠ **Off by default** — the opposite default to `keyboardOpen`, because here
+   * the owner asked for the room back; the effects themselves keep working and
+   * stay automatable while folded. Remembered like every other preference.
+   */
+  readonly mixerKnobs: boolean;
+  /**
    * ⛔⛔ **WHETHER THE INTERFACE SOUNDS PLAY** — a dialog opening and closing,
    * a panel shown and hidden, popped out and back in.
    *
    * ▶ Owner, 2026-10-06: *"ensure that in the Settings modal you have a toggle
    * for On & Off to turn the sounds off for the animations"*. Settings ▸
-   * Appearance ▸ *Interface sounds*.
+   * General ▸ *Interface sounds* (in Appearance until 2026-10-10).
    *
    * ⚠ **On by default**, and it switches these sounds and nothing else: the
    * metronome and the preview are not interface sounds.
@@ -294,6 +308,22 @@ export interface Preferences {
    * (`lib/interfaceSounds.ts`).
    */
   readonly interfaceSounds: boolean;
+  /**
+   * ⛔⛔ **SPEED AND REDUCED MOTION** — the Freally family's pair, ported from
+   * Freally Flipcopy (`src/lib/motion.ts`; roadmap TASK-F01 and TASK-F02).
+   *
+   * ▶ Owner, 2026-10-06, for every Freally app: *"when you click the 'Reduce'
+   * button … it actually straightens the titlebar label so that it is flat"*
+   * and *"when you press the 'Quick' button … it actually goes quicker instead
+   * of the same pace as normal does for the rotations"*. Settings ▸ Appearance.
+   *
+   * ⚠ `reduce: 'followSystem'` is the default and changes nothing: the
+   * system's `prefers-reduced-motion` is still honoured on its own. `'reduce'`
+   * adds the producer's own switch on top of it, it never removes the system's.
+   * ⛔ Reduced motion wins over both speeds. `state/motion.ts` writes the pair
+   * onto `<html>`.
+   */
+  readonly motion: MotionPrefs;
   /**
    * ⛔⛔ **THE ROOM'S NETWORK SETTINGS** — TASK-103 and TASK-104.
    *
@@ -438,6 +468,27 @@ export function clampPrompterSize(raw: number): PrompterSize {
   if (!Number.isFinite(raw)) return PROMPTER_MIN_PX as PrompterSize;
   return Math.min(Math.max(Math.round(raw), PROMPTER_MIN_PX), PROMPTER_MAX_PX) as PrompterSize;
 }
+
+/** How fast the turning things turn: the family's Normal, or Quick at half the time. */
+export type MotionSpeed = 'normal' | 'quick';
+
+/** Whether to reduce motion: as the system says, or always. */
+export type MotionReduce = 'followSystem' | 'reduce';
+
+/**
+ * Speed and reduced motion, kept per machine — Freally Flipcopy's
+ * `MotionPrefs`, the same two fields and the same values.
+ */
+export interface MotionPrefs {
+  readonly speed: MotionSpeed;
+  readonly reduce: MotionReduce;
+}
+
+/** Every speed, in the order Settings lists them. */
+export const MOTION_SPEEDS: readonly MotionSpeed[] = ['normal', 'quick'];
+
+/** Every reduced-motion choice, in the order Settings lists them. */
+export const MOTION_REDUCES: readonly MotionReduce[] = ['followSystem', 'reduce'];
 
 /**
  * ⛔ **What the room is allowed to contact, and who this machine says it is.**
@@ -624,9 +675,13 @@ export const DEFAULTS: Preferences = {
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
   keyboardOpen: true,
+  // ⚠ **Folded away**: the owner asked for the room back. See the field.
+  mixerKnobs: false,
   // ⚠ **On**: the owner asked for the sounds, and the switch is for turning
   // them off.
   interfaceSounds: true,
+  // ⚠ **Normal, and the system decides**, as Freally Flipcopy ships it.
+  motion: { speed: 'normal', reduce: 'followSystem' },
   // ⚠ **The shipped STUN list, no relay, no handle.** An empty handle is drawn
   // as the peer's own short id — see `RoomPanel` — rather than as "Anonymous",
   // which would look like an account somebody chose not to make.
@@ -802,11 +857,15 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
+    // ⚠ **`=== true`**: folded is the default, so a missing key — a document
+    // from before the key existed — keeps the room the owner asked for.
+    mixerKnobs: source.mixerKnobs === true,
     // ⚠ **`!== false`, like `keyboardOpen`**: on is the default, so a document
     // from before the switch existed leaves them on. ⛔ And it is the rule
     // `wavelyne_app::uisfx::on_in` applies to the same key, so the page and
     // the engine cannot read one document two ways.
     interfaceSounds: source.interfaceSounds !== false,
+    motion: readMotion(source.motion),
     collaboration: readCollaboration(source.collaboration),
     prompter: readPrompter(source.prompter),
     // ⛔⛔ **`=== true`, and the safe direction is the one that contacts
@@ -854,6 +913,18 @@ function readPrompter(source: unknown): PrompterSettings {
     // direction is the plain picture.
     mirror: source.mirror === true,
     contrast: source.contrast === true,
+  };
+}
+
+/** Speed and reduced motion from a stored document, shape-checked. */
+function readMotion(source: unknown): MotionPrefs {
+  // ⚠ **Each field against its list**, so a hand-edited `"speed": "warp"`
+  // turns at the family's pace rather than at a speed nobody designed, and an
+  // unknown `reduce` leaves the system in charge — never the other way round.
+  if (!isRecord(source)) return DEFAULTS.motion;
+  return {
+    speed: source.speed === 'quick' ? 'quick' : 'normal',
+    reduce: source.reduce === 'reduce' ? 'reduce' : 'followSystem',
   };
 }
 

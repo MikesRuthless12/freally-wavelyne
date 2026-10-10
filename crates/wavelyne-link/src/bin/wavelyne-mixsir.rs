@@ -96,7 +96,11 @@ fn main() {
 
         // ⛔ **Every request goes through `serve_one`, which checks the token
         // BEFORE this closure is called.** A handler cannot serve audio to a
-        // request that presented nothing, because it is never asked.
+        // request that presented nothing, because it is never asked. ⚠ And
+        // which gives the connection its read and write deadlines (CRR-5 /
+        // SEC-4): this loop serves one connection at a time, so a socket that
+        // says nothing is let go after `serve::READ_TIMEOUT` rather than
+        // holding every phone's request behind it.
         let served = serve::serve_one(&mut stream, &mut pairing, |route| match route {
             // ⚠ The page and the files it is drawn with are compiled in, and
             // `serve::compiled_in` is the one place that says so.

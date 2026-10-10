@@ -1112,7 +1112,9 @@
       "pitchMod": "Pitch Mod",
       "pan": "Pan"
     },
-    "knobFor": "{{knob}} on {{channel}}"
+    "knobFor": "{{knob}} on {{channel}}",
+    "knobs": "Knobs",
+    "knobsHint": "Shows the effect knobs on every strip. Off, the mixer is faders and meters, and the effects keep working."
   },
   "op": {
     "addClip": "Add clip",
@@ -1300,12 +1302,13 @@
     "lastPanic": "Freally Wavelyne closed unexpectedly last time.",
     "none": "No reports on this machine.",
     "openFolder": "Open the reports folder",
-    "openIssue": "Open an issue",
+    "email": "Email it",
+    "emailPaste": "The whole report is on your clipboard — paste it below this line.",
     "preparing": "Preparing the report…",
     "privacy": "The report below is on this machine only. It contains no file paths, no project names and nothing about anyone else. It leaves your computer only if you choose to send it.",
     "save": "Save a copy",
     "title": "Something went wrong in the interface",
-    "openIssueHint": "Open a pre-filled issue in your browser",
+    "emailHint": "Email this report to {{address}}. The whole report is copied too, so you can paste it.",
     "copyHint": "Copy to clipboard"
   },
   "roles": {
@@ -1495,6 +1498,10 @@
     "privacy": "No account and no telemetry. Wavelyne connects only when you ask it to — a room you open, or an update check you asked for.",
     "rebind": "Change the shortcut for {{action}}",
     "recording": "Recording",
+    "reduce": "Reduced motion",
+    "reduceDescription": "Reduce stops the animations and holds the title flat. Otherwise your system's setting decides.",
+    "reduceFollow": "Follow the system",
+    "reduceOn": "Reduce",
     "reset": "Reset",
     "resetAction": "Reset {{action}} to its default",
     "scale": "Interface scale",
@@ -1504,6 +1511,12 @@
     "shortcutsDescription": "Click a shortcut, then press the keys you want.",
     "skipSplash": "Skip the splash screen",
     "skipSplashDescription": "Go straight to the workspace from the next launch.",
+    "crashReports": "Crash reports",
+    "crashPrivacy": "Crash reports are written to this machine only. They contain no file paths, no project names and nothing about anyone else, and leave your computer only if you choose to send one.",
+    "speed": "Speed",
+    "speedDescription": "How fast the title turns. Quick takes half the time.",
+    "speedNormal": "Normal",
+    "speedQuick": "Quick",
     "theme": "Theme",
     "themeDescription": "Follow the system, or choose one.",
     "title": "Settings",

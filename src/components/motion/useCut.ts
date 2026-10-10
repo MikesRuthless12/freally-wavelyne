@@ -13,33 +13,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { useReducedMotion } from '../../state/motion';
+
 /**
- * Does this user want less movement?
+ * Does this user want less movement — the producer's *Reduce* or the system's?
  *
- * ⚠ Subscribed, not sampled. The setting can change while the application is
- * open — a macOS user toggling *Reduce motion* expects it to take effect now,
- * not at the next launch.
+ * ⚠ **Re-exported, not defined, here.** Its home is `state/motion.ts`, beside
+ * the non-hook `reducedMotion()` and the one listener on the system's query, so
+ * the rule is written once; the cut's consumers keep importing it from beside
+ * the cut.
  */
-export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (event: MediaQueryListEvent) => {
-      setReduced(event.matches);
-    };
-    query.addEventListener('change', onChange);
-    return () => {
-      query.removeEventListener('change', onChange);
-    };
-  }, []);
-
-  return reduced;
-}
+export { useReducedMotion };
 
 /**
  * How long the wipe runs, read from the token so there is one duration.
@@ -85,10 +69,6 @@ export interface CutState {
   readonly className: 'wavelyne-cut' | 'wavelyne-fade';
   /** Which way it is going. */
   readonly direction: 'in' | 'out';
-  /** ⛔ Whether it cuts at a panel's speed — see [[useCut]]. */
-  readonly panel: boolean;
-  /** ⛔ Which move it is, and so which rows of the timing table it runs on. */
-  readonly kind: CutKind;
 }
 
 /**
@@ -151,13 +131,10 @@ export function useCut(show: boolean, kind: CutKind = 'moment'): CutState {
     // `.wavelyne-cut` — so the mask layer cannot be mounted-but-not-animated.
     className: reduced ? 'wavelyne-fade' : 'wavelyne-cut',
     direction: show ? 'in' : 'out',
-    /**
-     * ⛔ **Whether this is a panel's cut** — a workaday toggle rather than a
-     * moment. ⚠ Carried out so the element can wear `data-panel-cut`, which is
-     * what `motion.css` shortens; a selector there listing which classes are
-     * panels would be a second place to keep the answer.
-     */
-    panel: kind === 'panel',
-    kind,
+    // ⚠ **The kind is not handed back.** Each element that cuts writes its own
+    // as a literal on its wipe — `data-panel-cut` on a region, `data-modal-cut`
+    // on Settings — which `motion.css` times by; a flag carried out of here was
+    // one more thing to put on the wrong branch, and it was (DoD review,
+    // 2026-10-09; `region.cut.test.tsx`).
   };
 }

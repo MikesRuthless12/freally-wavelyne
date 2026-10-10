@@ -3,12 +3,21 @@
  * (owner, 2026-10-06: *"all my apps will have the same exact blender based
  * controls"*). Ported from Flipcopy's `src/components/button/HardButton.tsx`.
  *
- * ▶ Wavelyne differences, each marked where it is: reduced motion is read
- * from the OS (`useReducedMotion`), and **every command key is one width**
- * (owner, 2026-10-06: *"all button widths are wide enough to carry all
- * translations and … all the same width for every single button"*) —
- * `--hard-key-w` in `controls.css`, which `e2e/hardware-keys.spec.ts` holds
- * wide enough for every key's label in all eighteen languages.
+ * ▶ Wavelyne differences, each marked where it is:
+ *
+ * - reduced motion is `reducedMotion()` (the producer's *Reduce* or the OS's,
+ *   as Flipcopy's `useMotion` answers it), read **at the press** rather than
+ *   subscribed — the look is CSS (`data-held` and the reduced-motion `scale`),
+ *   so only the frames a press plays need the answer, and a subscription per
+ *   key was a hundred listeners and a hundred re-renders whenever the setting
+ *   flipped;
+ * - **every command key is one width** (owner, 2026-10-06: *"all button widths
+ *   are wide enough to carry all translations and … all the same width for
+ *   every single button"*) — `--hard-key-w` in `controls.css`, which
+ *   `e2e/hardware-keys.spec.ts` holds wide enough for every key's label in all
+ *   eighteen languages;
+ * - a press is let go when the key or the window loses focus (`release`);
+ * - a test id is the caller's own `data-testid`, as on any other button.
  */
 
 import {
@@ -20,7 +29,7 @@ import {
   type Ref,
 } from 'react';
 
-import { useReducedMotion } from '../motion/useCut';
+import { reducedMotion } from '../../state/motion';
 
 import {
   art,
@@ -36,14 +45,13 @@ import {
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> & {
   children: ReactNode;
-  testId?: string;
   /** The one action a place is for (agree, recover my work): its label in the accent. */
   primary?: boolean;
   ref?: Ref<HTMLButtonElement>;
 };
 
 /** The press, played: the frame to show now. */
-function usePress(reduced: boolean) {
+function usePress() {
   const [frame, setFrame] = useState('rest');
   /** Held down — what reduced motion shows, as the cap down with no bloom. */
   const [held, setHeld] = useState(false);
@@ -68,9 +76,38 @@ function usePress(reduced: boolean) {
   const up = () => {
     down.current = false;
     setHeld(false);
-    if (reduced) setFrame(hover.current ? 'hover' : 'rest');
+    if (reducedMotion()) setFrame(hover.current ? 'hover' : 'rest');
     else play(PRESS_UP, () => (hover.current ? 'hover' : 'rest'));
   };
+
+  /**
+   * ⛔ **Lets go of a press whose key-up or pointer-up will never come here.**
+   *
+   * ▶ Enter fires a button's click on key-DOWN, so a click that moves focus —
+   * the crash notice's *Open folder* hands it to Explorer, a dialog focuses its
+   * first control — sends the key-up somewhere else, and the key stayed drawn
+   * pressed until a pointer happened to cross it (DoD review, 2026-10-09). The
+   * key losing focus, or the window losing it, is the end of the press.
+   */
+  const release = () => {
+    if (down.current) up();
+  };
+
+  // ⚠ The window's blur, only while held: a listener per key for the life of
+  // the page is a hundred listeners for a moment that is one key's. ⚠ Through
+  // a ref, so the listener always lets go with this render's `up`.
+  const releasing = useRef(release);
+  releasing.current = release;
+  useEffect(() => {
+    if (!held) return;
+    const onWindowBlur = () => {
+      releasing.current();
+    };
+    window.addEventListener('blur', onWindowBlur);
+    return () => {
+      window.removeEventListener('blur', onWindowBlur);
+    };
+  }, [held]);
 
   return {
     frame,
@@ -79,9 +116,10 @@ function usePress(reduced: boolean) {
       down.current = true;
       setHeld(true);
       // ⚠ reduced motion keeps the press — the cap down — without the bloom
-      if (!reduced) play(PRESS_DOWN, () => PRESS_DOWN[PRESS_DOWN.length - 1] ?? 'rest');
+      if (!reducedMotion()) play(PRESS_DOWN, () => PRESS_DOWN[PRESS_DOWN.length - 1] ?? 'rest');
     },
     up,
+    release,
     enter: () => {
       hover.current = true;
       setFrame((was) => (was === 'rest' ? 'hover' : was));
@@ -105,24 +143,22 @@ function usePress(reduced: boolean) {
  * (`hardware.json`'s `slice`): the ends are drawn at the key's height and the
  * middle stretches to the one width every key shares.
  */
-export function HardButton({ children, testId, style, primary, ...rest }: Props) {
-  const reduced = useReducedMotion();
-  const press = usePress(reduced);
+export function HardButton({ children, primary, ...rest }: Props) {
+  const press = usePress();
   const row = rowPosition(frameRow(press.frame));
   const image = art(BUTTON.atlas);
   return (
     <button
       type="button"
+      // ⚠ A caller's `data-testid`, `style` and every other attribute arrive
+      // here; only the handlers below are wrapped, and each still calls theirs.
       {...rest}
       // ⚠ One literal class and no caller's: every key is the same key, and a
       // place that needs to arrange keys styles its own container.
       className="wavelyne-hard-button"
-      // ⚠ only when given: a caller's own `data-testid` arrives in `rest`
-      {...(testId === undefined ? {} : { 'data-testid': testId })}
       data-primary={primary === true ? true : undefined}
       data-frame={press.frame}
       data-held={press.held}
-      style={style}
       onPointerEnter={(e) => {
         press.enter();
         rest.onPointerEnter?.(e);
@@ -150,6 +186,11 @@ export function HardButton({ children, testId, style, primary, ...rest }: Props)
       onKeyUp={(e) => {
         if (e.key === 'Enter' || e.key === ' ') press.up();
         rest.onKeyUp?.(e);
+      }}
+      onBlur={(e) => {
+        // ⛔ Focus gone mid-press: its key-up goes elsewhere — see `release`.
+        press.release();
+        rest.onBlur?.(e);
       }}
     >
       <span className="wavelyne-hard-button-face" aria-hidden="true">
@@ -179,24 +220,26 @@ export function HardToggle({
   on,
   label,
   children,
-  testId,
   ...rest
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> & {
   on: boolean;
   label: string;
-  children: ReactNode;
-  testId?: string;
+  /**
+   * The legend on the key — a letter or a glyph. ⚠ Optional: a power key's LED
+   * is its whole face (the device card, the group bar, the shell).
+   */
+  children?: ReactNode;
 }) {
   const [pressed, setPressed] = useState(false);
   const frame = toggleFrame(on, pressed);
   return (
     <button
       type="button"
+      // ⚠ A caller's `data-testid` and every other attribute arrive here.
       {...rest}
       className="wavelyne-hard-toggle"
       aria-pressed={on}
       aria-label={label}
-      {...(testId === undefined ? {} : { 'data-testid': testId })}
       data-frame={frame}
       style={{
         backgroundImage: art(TOGGLE.atlas),

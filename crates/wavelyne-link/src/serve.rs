@@ -39,6 +39,7 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::time::Duration;
 
 use crate::assets::{self, Asset};
 use crate::page;
@@ -52,6 +53,26 @@ use crate::pair::Pairing;
 /// allocated to hold it — `prd.md`'s rule for untrusted input, and this is the
 /// most untrusted input in the product.
 pub const MAX_REQUEST_BYTES: usize = 8 * 1024;
+
+/// ⛔⛔ **HOW LONG A CONNECTION MAY SAY NOTHING BEFORE IT IS LET GO** — CRR-5 /
+/// SEC-4.
+///
+/// ▶ The sidecar serves one connection at a time, and reading a request had no
+/// deadline: one socket that connected and sent nothing — a phone browser's
+/// speculative preconnect, a client that walked out of Wi-Fi range, anybody on
+/// the café network — held every other request, and the phone sat on "Loading
+/// the mix…" until that socket closed. The page fires a score of asset fetches
+/// at once, which made an idle neighbour among them likelier. ⚠ A real `GET`
+/// arrives in milliseconds; five seconds is a stranger.
+pub const READ_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// ⛔ **How long a reply may wait for the other side to take it** — the same
+/// door from the other direction: a client that asks for a stem and never
+/// reads it would otherwise block in `write_all` once the socket's buffers
+/// fill. ⚠ Per write, not per reply — a phone on slow Wi-Fi still taking a
+/// stem is making progress — and longer than the read's, for a phone that
+/// roams between access points mid-download.
+pub const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// ⛔ **The port MixSir listens on.**
 ///
@@ -307,6 +328,10 @@ pub fn bind() -> std::io::Result<TcpListener> {
 /// ever called **after** the check, so a handler cannot accidentally serve
 /// something to an unauthorised request by forgetting to ask.
 ///
+/// ⛔ **And every connection is given its deadlines here** — [`READ_TIMEOUT`],
+/// [`WRITE_TIMEOUT`] — so no caller can forget them and one silent socket
+/// cannot hold the door.
+///
 /// # Errors
 /// [`ServeError`] if the request could not be read or the reply not written.
 pub fn serve_one(
@@ -314,6 +339,8 @@ pub fn serve_one(
     pairing: &mut Pairing,
     mut body: impl FnMut(Route) -> Option<(String, Vec<u8>)>,
 ) -> Result<(), ServeError> {
+    stream.set_read_timeout(Some(READ_TIMEOUT))?;
+    stream.set_write_timeout(Some(WRITE_TIMEOUT))?;
     let request = match read_request(stream) {
         Ok(request) => request,
         Err(_) => {
@@ -740,5 +767,63 @@ mod tests {
                 asset.path
             );
         }
+    }
+
+    /// ⛔⛔ **CRR-5 / SEC-4 — EVERY CONNECTION LEAVES `serve_one` WITH ITS
+    /// DEADLINES.** The instant half: what the socket was given.
+    #[test]
+    fn every_connection_is_given_a_deadline() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("no loopback");
+        let address = listener.local_addr().expect("no address");
+        let phone = std::thread::spawn(move || {
+            let mut stream = TcpStream::connect(address).expect("did not connect");
+            stream
+                .write_all(b"GET / HTTP/1.1\r\nHost: phone\r\n\r\n")
+                .expect("did not send");
+            let mut raw = Vec::new();
+            let _ = stream.read_to_end(&mut raw);
+        });
+        let (mut stream, _) = listener.accept().expect("nobody connected");
+        let (mut pair, _) = pairing();
+        serve_one(&mut stream, &mut pair, |_| None).expect("did not serve");
+        assert!(
+            stream.read_timeout().expect("a socket").is_some(),
+            "⛔ a connection was served with no read deadline"
+        );
+        assert!(
+            stream.write_timeout().expect("a socket").is_some(),
+            "⛔ a connection was served with no write deadline"
+        );
+        drop(stream);
+        phone.join().expect("the phone side panicked");
+    }
+
+    /// ⛔⛔ **CRR-5 / SEC-4 — A SOCKET THAT SAYS NOTHING DOES NOT HOLD THE
+    /// DOOR.** The behaviour: a connection that never sends a byte is let go.
+    ///
+    /// ⚠ It waits out the real [`READ_TIMEOUT`] (five seconds) — asleep, not
+    /// spinning — and allows thirty, so a loaded machine cannot make it flaky.
+    /// Before the deadlines it waited the full thirty and failed.
+    #[test]
+    fn a_socket_that_says_nothing_does_not_hold_the_door() {
+        let patience = std::time::Duration::from_secs(30);
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("no loopback");
+        let address = listener.local_addr().expect("no address");
+        // ⚠ Connected, silent, and held open until the end.
+        let idle = TcpStream::connect(address).expect("did not connect");
+        let (stream, _) = listener.accept().expect("nobody connected");
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut stream = stream;
+            let (mut pair, _) = pairing();
+            let _ = serve_one(&mut stream, &mut pair, |_| None);
+            let _ = done.send(());
+        });
+        let freed = finished.recv_timeout(patience);
+        drop(idle);
+        assert!(
+            freed.is_ok(),
+            "⛔⛔ one silent connection held the server for {patience:?}"
+        );
     }
 }

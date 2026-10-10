@@ -18,6 +18,7 @@ import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
 import { resetMetersForTest, useMeterState } from '../../state/meters';
 import { useAudioStatus } from '../../state/audio';
 import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '../../state/mixer';
+import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
@@ -435,12 +436,70 @@ describe('the mixer rack', () => {
 });
 
 /**
+ * ⛔⛔ **THE GRID FOLDS AWAY** (owner, 2026-10-10: *"do i really need all these
+ * knobs here on the mixer panels … that's taking up a lot of room for my actual
+ * app"*). Seven knobs on every strip made the mixer mostly knobs. They are
+ * folded away until the producer asks for them with the rack's **Knobs** key —
+ * one key for every strip, beside Loudness and Radar — and the choice is
+ * remembered. The pan, the fader and the keys never fold.
+ */
+describe('the knob grid folds away', () => {
+  const FX = {
+    eqLowDb: 0,
+    eqMidDb: 0,
+    eqHighDb: 0,
+    room: 0.25,
+    echo: 0,
+    heat: 0,
+    pitchMod: 0,
+  };
+
+  beforeEach(() => {
+    resetPreferencesForTest();
+  });
+  afterEach(() => {
+    resetPreferencesForTest();
+  });
+
+  it('is folded away by default, and the Knobs key says so', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    expect(screen.queryByTestId('strip-fx-4')).not.toBeInTheDocument();
+    expect(screen.getByTestId('strip-pan-4')).toBeInTheDocument();
+    expect(screen.getByTestId('mixer-knobs')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows every strip’s grid from one key, and remembers the choice', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX }), strip({ id: 5, trackId: TRACK_A, fx: FX })]);
+    fireEvent.click(screen.getByTestId('mixer-knobs'));
+    expect(screen.getByTestId('strip-fx-4')).toBeInTheDocument();
+    expect(screen.getByTestId('strip-fx-5')).toBeInTheDocument();
+    expect(screen.getByTestId('mixer-knobs')).toHaveAttribute('aria-pressed', 'true');
+    expect(usePreferences.getState().mixerKnobs).toBe(true);
+
+    fireEvent.click(screen.getByTestId('mixer-knobs'));
+    expect(screen.queryByTestId('strip-fx-4')).not.toBeInTheDocument();
+    expect(usePreferences.getState().mixerKnobs).toBe(false);
+  });
+});
+
+/**
  * ⛔⛔ **Freally Flipcopy's channel strip** (owner, 2026-10-06: *"the same led
  * meters and thin tall fader caps with knob grids and s/m toggles"*): the knob
  * grid's seven are real effects in the engine (`strip.rs`), so each is drawn
  * from the strip's own values and each turn is a project operation.
  */
 describe("the strip's knob grid", () => {
+  // ⚠ Shown: the grid folds away by default since 2026-10-10 (the next block).
+  beforeEach(() => {
+    resetPreferencesForTest();
+    usePreferences.getState().update({ mixerKnobs: true });
+  });
+  afterEach(() => {
+    resetPreferencesForTest();
+  });
+
   const FX = {
     eqLowDb: 3,
     eqMidDb: 0,

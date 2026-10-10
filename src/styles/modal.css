@@ -66,6 +66,12 @@
   }
 }
 
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-modal-scrim {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* ⛔⛔ **A dialog is the Freally UI kit's glass** (owner, 2026-10-06: *"just
  * like Flipcopy"*): the room seen through it, the thread of green along its top
  * edge, the chassis's light and shadow round it.
@@ -74,15 +80,23 @@
  * scrim's `backdrop-filter` makes it the root the dialog's backdrop stops at —
  * so what reads is the glass's 84 % face over the already-blurred room. It is
  * still declared, so a dialog over the unblurred scrim (reduced motion) or over
- * none at all is glass rather than a hole. */
-.wavelyne-modal {
-  position: relative;
-  z-index: 51;
-  display: flex;
-  width: min(900px, 100%);
-  height: min(620px, 100%);
-  flex-direction: column;
-  overflow: hidden;
+ * none at all is glass rather than a hole.
+ *
+ * ⛔⛔ **ONE GLASS, AND EVERY FLOAT JOINS THIS LIST** — the menus, the File
+ * menu's recovery offer and problem, the clip menu and the track-colour picker
+ * are the same glass (*"glass, as every menu is"*, the Freally UI kit). Each
+ * used to write the recipe out again, and the copies had already drifted: the
+ * two arrangement popovers had lost `-webkit-backdrop-filter`, so on an older
+ * Mac they were glass with nothing blurred behind them
+ * (`backdrop.prefix.test.ts`). ⚠ Joining the selector list rather than
+ * duplicating it means the shape cannot drift; each float's own rule keeps only
+ * where it sits and how it lays out, and none sets these properties again. */
+.wavelyne-modal,
+.wavelyne-menu-popover,
+.wavelyne-recovery,
+.wavelyne-problem,
+.wavelyne-clip-menu,
+.wavelyne-track-colours {
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-float);
   background:
@@ -91,6 +105,16 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--chassis-shadow), var(--shadow-float);
+}
+
+.wavelyne-modal {
+  position: relative;
+  z-index: 51;
+  display: flex;
+  width: min(900px, 100%);
+  height: min(620px, 100%);
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .wavelyne-modal-header {
@@ -600,16 +624,24 @@
   gap: var(--space-2);
 }
 
-/* ⚠ The rendered switch (`Toggle`, owner 2026-10-06) and, under it, its
- * warning: one column, so the switch's own row lays out its word and pill. */
+/* ⚠ The rendered switch (`Toggle`, owner 2026-10-06): one column, so the
+ * switch's own row lays out its label, its word and its pill. */
 .wavelyne-card-toggle {
   display: grid;
   gap: var(--space-1) var(--space-2);
   margin-block: var(--space-3) 0;
 }
 
-/* ⛔ § F-31: the warning is INLINE, on the toggle, not in a tooltip. It spans
- * both columns so it sits under the label rather than beside it. */
+/* ⛔ § F-31: the room code's warning is INLINE, on the toggle, not in a
+ * tooltip — the switch's own description, under its label, so a screen reader
+ * says it with the switch — and it is drawn in the warning tone, as the card's
+ * other notices are. */
+.wavelyne-card-toggle .wavelyne-toggle-description {
+  color: var(--color-warning);
+}
+
+/* ⚠ The card's notices — a refused copy, a saved file, a problem. They span
+ * both columns, so each sits under what it is about rather than beside it. */
 .wavelyne-card-warning {
   grid-column: 1 / -1;
   margin: 0;
