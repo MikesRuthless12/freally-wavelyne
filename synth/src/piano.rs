@@ -923,11 +923,37 @@ struct AcousticSpec {
     t60_bass: f32,
     t60_treble: f32,
     /// How fast the upper partials of one note die: `(f/f0)^−gamma` with a
-    /// corner at `t60_fhi` Hz. The recorded grand holds partials up to ~3 kHz
-    /// at 60–100 % of the fundamental's T60, which is why it sounds like a
-    /// struck string and not a pluck.
+    /// corner at `t60_fhi` Hz.
+    ///
+    /// ⛔⛔ **MIKE, 2026-10-12: THE BUZZ HAS TO FADE.** *"the buzzing sound that
+    /// the 'Grand Piano' starts with (and other pianos) needs to fade out, not
+    /// keep that buzzing sound throughout the entire waveform."* This was
+    /// `gamma` 0.05 with the corner at 6 kHz, fitted to a recorded grand that
+    /// "holds partials up to ~3 kHz at 60–100 % of the fundamental's T60" — so a
+    /// partial at 2.6 kHz on middle C rang 2.5 s against the fundamental's 3,
+    /// and the bright share of a note barely fell as it decayed (the grand's C4
+    /// at a firm blow: 0.56 of the energy above 1.5·f0 at the strike, 0.41
+    /// two seconds on). A struck string loses its upper partials first: that
+    /// darkening is what makes the strike read as a strike and the tail as
+    /// tone. `gamma` 0.5 and a 3 kHz corner put it back.
     t60_gamma: f32,
     t60_fhi: f32,
+    /// Below this frequency (Hz) a partial keeps the fundamental's length; the
+    /// `gamma` law runs from here up. ⚠ **In hertz, not partial numbers** — the
+    /// losses that shorten a partial (air, the board's radiation) grow with
+    /// frequency, so a bass note's low partials ring as long as its
+    /// fundamental. Counted in partials, `gamma` shortened C2's 3rd–9th and
+    /// made the honky-tonk's bass spikier in its first half-second (pulse index
+    /// 0.61 → 0.68).
+    t60_fref: f32,
+    /// Where the long copies stop being long (Hz). The aftersound and the
+    /// second polarisation ring 3–9× the prompt sound — Weinreich's double
+    /// decay, a property of the fundamental and the low partials. ⛔ They were
+    /// given to every partial up to 6 kHz, so two seconds into a note its
+    /// brightness was being carried by the slowest copies and climbed back up
+    /// (the honky-tonk's C4: 0.45 at the strike, 0.73 at 2 s). Above this corner
+    /// the extra length tapers away, `1 / (1 + (f/fc)²)`.
+    after_fc: f32,
     /// Half-spread of the unison detune, cents.
     detune_cents: f32,
     /// Radiation high-pass (Hz): a soundboard radiates poorly below its first
@@ -1099,8 +1125,10 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
         t60: 3.0,
         t60_bass: 0.6,
         t60_treble: 0.85,
-        t60_gamma: 0.05,
-        t60_fhi: 6000.0,
+        t60_gamma: 0.5,
+        t60_fhi: 3000.0,
+        t60_fref: 600.0,
+        after_fc: 1000.0,
         detune_cents: 0.5,
         radiation: 75.0,
         knock: &GRAND_KNOCK,
@@ -1759,7 +1787,8 @@ impl PianoVoice {
             // its strings, because the hammer strikes them together.
             let phase = phase0 + PI * nn * nn / n_flat + 0.5 * PI * (self.rng.next_f32() - 0.5);
             let hi = f * damp / a.t60_fhi;
-            let pt = t60_0 * (f / f0).powf(-a.t60_gamma * damp) / (1.0 + hi * hi).sqrt();
+            let above = (f / f0.max(a.t60_fref)).max(1.0);
+            let pt = t60_0 * above.powf(-a.t60_gamma * damp) / (1.0 + hi * hi).sqrt();
             // ⚠ High partials die in a fraction of a second, where the beating
             // and the double decay are inaudible, so they get fewer copies —
             // that is what keeps a bass note inside `MAX_MODES` — at the
@@ -1782,7 +1811,14 @@ impl PianoVoice {
                     continue;
                 }
                 let ca = amp * camp[c] * full / used.max(1.0e-6);
-                let mult = if pick.len() == 1 { 1.6 } else { ct60[c] };
+                // ⚠ The long copies are long for the low partials only — see
+                // `AcousticSpec::after_fc`. The prompt copy keeps its own length.
+                let mult = if pick.len() == 1 {
+                    1.6
+                } else {
+                    let lift = 1.0 / (1.0 + (fcopy / a.after_fc).powi(2));
+                    ct60[0] + (ct60[c] - ct60[0]).max(0.0) * lift
+                };
                 let ct = (pt * mult).clamp(0.01, t60_cap);
                 self.modes[idx].set(fcopy, ct, sr);
                 self.base_f[idx] = fcopy;
@@ -2959,6 +2995,34 @@ mod tests {
         }
     }
 
+    /// ⛔⛔ **THE BUZZ FADES** — Mike, 2026-10-12: *"the buzzing sound that the
+    /// 'Grand Piano' starts with (and other pianos) needs to fade out, not keep
+    /// that buzzing sound throughout the entire waveform … it should not be
+    /// buzzing loudly like that throughout the entire note"*. The share of a
+    /// firm note's energy above 1 kHz, in 85 ms windows: under the old decay
+    /// law it never fell — the grand's C5 read 0.50 at the strike and 0.45 two
+    /// seconds on, the honky-tonk's 0.33 and then 0.40. A struck string sheds
+    /// its upper partials first, so by two seconds the band must hold a fifth
+    /// of what the strike did, and by one second half.
+    #[test]
+    fn the_acoustic_buzz_fades_over_the_note() {
+        let share_at = |buf: &[f32], t: f32| {
+            let at = (t * SR) as usize;
+            hf_share(&buf[at..at + 4096], 1000.0)
+        };
+        for &k in &HAMMERED {
+            for &f0 in &[261.63f32, 523.25] {
+                let buf = render_with(&acoustic(k), f0, 0.9, (SR * 2.2) as usize);
+                let strike = share_at(&buf, 0.0);
+                let (one, two) = (share_at(&buf, 1.0), share_at(&buf, 2.0));
+                assert!(
+                    one < 0.5 * strike && two < 0.2 * strike,
+                    "{k:?} at {f0} Hz: the share above 1 kHz went {strike:.3} -> {one:.3} at                      1 s -> {two:.3} at 2 s; the buzz has to fade"
+                );
+            }
+        }
+    }
+
     /// A struck note is still a struck note: a hard blow puts real energy above
     /// 2 kHz, and far more of it than a soft one — the recorded grand's C4 goes
     /// from 0.0003 of its onset energy there at p to 0.035 at ff.
@@ -3109,6 +3173,12 @@ mod tests {
                 "{k:?}: a stolen voice carried state"
             );
         }
+        // ⚠ **The tail's RMS, not its peak** (2026-10-12). Once the upper
+        // partials stopped carrying the tail, a few beating low partials were
+        // left, and the peak of a beating sum jumps with where the beats fall:
+        // A1 at 96 kHz read 3.5 dB off by peak and 0.02 dB off by RMS. The old
+        // law's peaks wandered 1.6 dB for the same reason. Energy is what has to
+        // be independent of the rate.
         for &f0 in &[27.5f32, 55.0, 110.0] {
             let p = acoustic(PianoKind::GrandPiano);
             let tail = |sr: f32| -> f32 {
@@ -3116,14 +3186,15 @@ mod tests {
                 let mut rng = Rng::new(9);
                 v.note_on(f0, 1.0, &p, &mut rng);
                 let (n, from) = ((sr * 6.0) as usize, (sr * 5.5) as usize);
-                let mut pk = 0.0f32;
+                let (mut energy, mut count) = (0.0f64, 0usize);
                 for i in 0..n {
-                    let s = v.render(&p).abs();
+                    let s = v.render(&p);
                     if i >= from {
-                        pk = pk.max(s);
+                        energy += f64::from(s * s);
+                        count += 1;
                     }
                 }
-                pk
+                (energy / count.max(1) as f64).sqrt() as f32
             };
             let a = tail(44_100.0);
             for &sr in &[96_000.0f32, 192_000.0] {
