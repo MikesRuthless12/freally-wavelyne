@@ -1,7 +1,5 @@
 # Runbook — a crash report
 
-**Build spec:** `build-prompts-guide.md` § F-28 · **Task:** TASK-024B · **Rung:** `v0.1.0`
-
 Adapted from Freally MIDI Master's. ⚠ Public: this is the page a user is sent
 to, so it says nothing about internal process.
 
