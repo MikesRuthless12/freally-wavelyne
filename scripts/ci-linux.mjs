@@ -71,6 +71,7 @@
  * Usage:
  *     npm run ci:linux
  *     npm run ci:linux -- --only=hostproc,clippy,cargo-test
+ *     npm run ci:linux -- --playwright     # …and the Playwright gates, off by default
  *     npm run ci:linux -- --rebuild        # rebuild the image first
  *     npm run ci:linux -- --shell          # a prompt inside, for poking at it
  */
@@ -80,6 +81,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+
+import { needsBrowser } from './lib/ci-plan.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -108,6 +111,10 @@ const SHELL = argv.includes('--shell');
 /** ⚠ Everything else is handed to `ci-local.mjs` untouched, so `--only=` and
  *  `--slow` behave exactly as they do on Windows. */
 const PASSTHROUGH = argv.filter((a) => a !== '--rebuild' && a !== '--shell');
+/** ⚠ Playwright is off by default (`PLAYWRIGHT_BY_DEFAULT`), and installing its
+ *  browser's system libraries is an apt run every time — the container is
+ *  `--rm`, so they never persist. Only a run that opens a browser pays for it. */
+const BROWSER = needsBrowser(PASSTHROUGH);
 
 const say = (s) => process.stdout.write(`${s}\n`);
 
@@ -267,11 +274,17 @@ echo "── npm ci ────────────────────
 # from the sync above for exactly that reason.
 npm ci --prefer-offline --no-audit --fund=false
 
-echo "── playwright's browser ───────────────────────────────────────"
-# The system libraries go in as root; the browser goes in as runner, so it lands
-# in the cache volume rather than root's home. Both are no-ops once warm.
-sudo npx playwright install-deps chromium
-npx playwright install chromium
+# Only when a gate in this run opens a browser: Playwright is off by default,
+# and WAVELYNE_PLAYWRIGHT is always passed (1 or 0) because of set -u.
+if [ "$WAVELYNE_PLAYWRIGHT" = 1 ]; then
+  echo "── playwright's browser ───────────────────────────────────────"
+  # The system libraries go in as root; the browser goes in as runner, so it
+  # lands in the cache volume rather than root's home.
+  sudo npx playwright install-deps chromium
+  npx playwright install chromium
+else
+  echo "── playwright is off: no browser installed (run with --playwright) ──────"
+fi
 
 echo "── the gates ────────────────────────────────────────────────────────────"
 # ⛔ scripts/ci-local.mjs — the SAME FILE, not a second list. The gate set is
@@ -405,6 +418,8 @@ async function main() {
     // `set -u`, where reading an unset variable is a fatal error.
     '-e',
     `WAVELYNE_WT=${WT ? WT.name : ''}`,
+    '-e',
+    `WAVELYNE_PLAYWRIGHT=${BROWSER ? 1 : 0}`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.

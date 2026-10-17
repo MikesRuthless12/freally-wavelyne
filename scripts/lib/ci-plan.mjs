@@ -19,6 +19,67 @@
 export const PLAYWRIGHT_JSON = 'test-results/playwright.json';
 
 /**
+ * ⛔⛔ **PLAYWRIGHT IS OFF IN `ci:local` AND `ci:linux` UNTIL THE OWNER TURNS IT
+ * BACK ON.**
+ *
+ * ▶ Owner instruction, 2026-10-17: *"stop doing e2e playwright tests ... keep
+ * not doing the playwright tests for now until i actually want to, because
+ * local:ci & linux:ci take forever now"*.
+ *
+ * ⚠ **Off means skipped and SAID, never deleted.** The gates stay in `GATES`,
+ * the table prints them as `skip`, and the runner names them under the verdict,
+ * so a green run never reads as one that drove a browser. Every other test —
+ * vitest's `src/` and `scripts/` globs, every cargo test binary — still runs,
+ * and a new test written there is collected with no change here.
+ *
+ * ▶ `--playwright` runs them for one run, and naming one in `--only=` runs that
+ * one. ⛔ **To run them by default again, set this to `true`**: it is the one
+ * switch for `ci:local`, `ci:linux` and `ci:all`.
+ */
+export const PLAYWRIGHT_BY_DEFAULT = false;
+
+/**
+ * The gates that drive a browser. `ci-local.mjs` marks the same ones
+ * `playwright: true` and refuses to start when the two disagree, because
+ * `ci-linux.mjs` reads this list to decide whether to install Chromium at all.
+ */
+export const PLAYWRIGHT_GATES = ['e2e', 'sweep', 'docs-shots'];
+
+/**
+ * The `--only=` ids, or `undefined` when there is no selection.
+ *
+ * @param {readonly string[]} argv
+ * @returns {string[] | undefined}
+ */
+export function onlyFrom(argv) {
+  return argv
+    .find((a) => a.startsWith('--only='))
+    ?.slice('--only='.length)
+    .split(',');
+}
+
+/**
+ * Does a full run (no `--only=`) include the Playwright gates?
+ *
+ * @param {readonly string[]} argv
+ */
+export function playwrightOn(argv) {
+  return PLAYWRIGHT_BY_DEFAULT || argv.includes('--playwright');
+}
+
+/**
+ * ⚠ **Will any gate in this run open a browser?** A selection runs what it
+ * names, whatever the switch says, so `--only=e2e` needs Chromium and
+ * `--playwright --only=unit` does not.
+ *
+ * @param {readonly string[]} argv
+ */
+export function needsBrowser(argv) {
+  const only = onlyFrom(argv);
+  return only === undefined ? playwrightOn(argv) : only.some((id) => PLAYWRIGHT_GATES.includes(id));
+}
+
+/**
  * ⛔⛔ **A SELECTION RUNS WHAT ITS GATES NEED, AND SAYS WHAT IT ADDED.**
  *
  * ▶ Review, 2026-09-24 (CRH11). `--only=e2e` ran Playwright against whatever

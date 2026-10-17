@@ -385,6 +385,7 @@ npm ci                   # `ci`, not `install` — build from the lockfile
 npm run tauri dev        # run it
 npm run ci:local         # every gate, with CI's own environment
 npm run ci:local -- --slow   # …and the supply-chain checks, before a release
+npm run ci:local -- --playwright   # …and the Playwright browser suites, off by default for now
 ```
 
 `npm run ci:local --list` prints the gates. Each one exits non-zero on failure,

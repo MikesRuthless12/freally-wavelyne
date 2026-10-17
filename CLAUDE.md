@@ -78,3 +78,10 @@ So a Reticle verdict here comes from a **browser** against `npm run dev`, never 
 
 Making it work in the window would require `freezePrototype: false`. There is no dev-only variant the way `devCsp` exists for CSP, so that would weaken the shipped app too — an owner's decision, not a default.
 
+## ⛔ Playwright is off in `ci:local` and `ci:linux` until the owner turns it back on
+
+Owner, 2026-10-17: the runners take too long, so the three Playwright gates (`e2e`, `sweep`, `docs-shots`) are skipped by default and reported as `skip`. Every other gate still runs.
+
+- **Write new tests where the runners collect them**: vitest beside the code (`src/**/*.test.ts(x)`, `scripts/**/*.test.mjs`) or a Rust `#[test]`. Both are picked up with no runner change. A new `e2e/*.spec.ts` runs only with `--playwright`, so don't make one the only check for a change.
+- `npm run ci:local -- --playwright` (same flag for `ci:linux` and `ci:all`) runs them for one run. Only the owner decides when they come back by default: `PLAYWRIGHT_BY_DEFAULT` in `scripts/lib/ci-plan.mjs`.
+

@@ -25,6 +25,9 @@
  * Flags:
  *   `--slow`   also run the slow gates — `cargo deny` (minutes, and it wants the
  *              network) and `parity` (the WASM/native numeric probe)
+ *   `--playwright`  also run the Playwright gates — `e2e`, `sweep` and
+ *              `docs-shots`, off by default since 2026-10-17 (see
+ *              `PLAYWRIGHT_BY_DEFAULT` in `scripts/lib/ci-plan.mjs`)
  *   `--only=`  comma-separated gate ids — how CI selects a job's share
  *   `--list`   print the gate ids and exit
  */
@@ -32,17 +35,22 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PLAYWRIGHT_JSON, flakyFrom, selectGates } from './lib/ci-plan.mjs';
+import {
+  PLAYWRIGHT_GATES,
+  PLAYWRIGHT_JSON,
+  flakyFrom,
+  onlyFrom,
+  playwrightOn,
+  selectGates,
+} from './lib/ci-plan.mjs';
 import { ROOT } from './lib/files.mjs';
 import { launch } from './lib/spawn.mjs';
 import { readVersions } from './lib/version.mjs';
 
 const argv = process.argv.slice(2);
 const RUN_SLOW = argv.includes('--slow');
-const ONLY = argv
-  .find((a) => a.startsWith('--only='))
-  ?.slice('--only='.length)
-  .split(',');
+const RUN_PLAYWRIGHT = playwrightOn(argv);
+const ONLY = onlyFrom(argv);
 
 /**
  * ⛔ `CI=true`, always.
@@ -346,6 +354,22 @@ const GATES = [
  * entire CI job into a green no-op. That is worse than having no job: the tick
  * is still there, and nobody looks at a green run.
  */
+/**
+ * ⛔ **The gates marked `playwright: true` are the ones `PLAYWRIGHT_GATES`
+ * names.** The mark decides what the switch skips here; the list decides
+ * whether `ci-linux.mjs` installs a browser. A fourth Playwright gate on only
+ * one of them would run in a container with no Chromium, or never be skipped.
+ */
+const marked = GATES.filter((gate) => gate.playwright === true).map((gate) => gate.id);
+if (marked.join(',') !== PLAYWRIGHT_GATES.join(',')) {
+  process.stderr.write(
+    `\n⛔ The Playwright gates disagree: GATES marks ${marked.join(', ')}, ` +
+      `PLAYWRIGHT_GATES in scripts/lib/ci-plan.mjs names ${PLAYWRIGHT_GATES.join(', ')}.\n` +
+      'No gate ran.\n',
+  );
+  process.exit(1);
+}
+
 if (ONLY !== undefined) {
   const known = new Set(GATES.map((gate) => gate.id));
   const unknown = ONLY.filter((id) => !known.has(id));
@@ -363,6 +387,7 @@ if (argv.includes('--list')) {
   for (const gate of GATES) {
     process.stdout.write(
       `${gate.id.padEnd(14)} ${gate.title}${gate.slow === true ? '  (--slow)' : ''}` +
+        `${gate.playwright === true && !RUN_PLAYWRIGHT ? '  (--playwright)' : ''}` +
         `${gate.needs === undefined ? '' : `  (needs ${gate.needs.join(', ')})`}\n`,
     );
   }
@@ -466,6 +491,11 @@ for (const gate of plan.selected) {
     results.push({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
     continue;
   }
+  // ⚠ Same shape as `--slow`: an explicit `--only=e2e` still runs it.
+  if (gate.playwright === true && !RUN_PLAYWRIGHT && ONLY === undefined) {
+    results.push({ ...gate, state: 'skipped', note: 'Playwright is off — run with --playwright' });
+    continue;
+  }
   if (!isAvailable(gate.command)) {
     // ⛔ Not a skip. A gate that cannot run has not passed, and a runner that
     // quietly downgrades a missing tool to "fine" is how a supply-chain check
@@ -545,6 +575,12 @@ process.stdout.write(
 
 if (!RUN_SLOW && ONLY === undefined) {
   process.stdout.write('\u26a0 cargo deny and parity did not run. Before a phase gate: --slow\n');
+}
+if (!RUN_PLAYWRIGHT && ONLY === undefined) {
+  process.stdout.write(
+    `\u26a0 Playwright did not run (${PLAYWRIGHT_GATES.join(', ')}) \u2014 it is off by default. ` +
+      'To run it: --playwright\n',
+  );
 }
 
 /**

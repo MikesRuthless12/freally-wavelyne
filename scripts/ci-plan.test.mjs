@@ -22,7 +22,16 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { PLAYWRIGHT_JSON, flakyFrom, selectGates } from './lib/ci-plan.mjs';
+import {
+  PLAYWRIGHT_BY_DEFAULT,
+  PLAYWRIGHT_GATES,
+  PLAYWRIGHT_JSON,
+  flakyFrom,
+  needsBrowser,
+  onlyFrom,
+  playwrightOn,
+  selectGates,
+} from './lib/ci-plan.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -70,6 +79,41 @@ describe('selectGates — --only with its prerequisites', () => {
 
   it('⛔ refuses a prerequisite that is not a gate', () => {
     expect(() => selectGates([{ id: 'e2e', needs: ['bulid'] }], ['e2e'])).toThrow(/bulid/);
+  });
+});
+
+/**
+ * ⚠ Written against the switch rather than its current value: the owner turns
+ * Playwright back on by flipping `PLAYWRIGHT_BY_DEFAULT`, and these must stay
+ * green on both sides of that.
+ */
+describe('the Playwright switch — off by default since 2026-10-17', () => {
+  it('reads --only= the way the runner always has', () => {
+    expect(onlyFrom(['--slow'])).toBeUndefined();
+    expect(onlyFrom(['--only=fmt,e2e'])).toEqual(['fmt', 'e2e']);
+  });
+
+  it('⛔ --playwright turns a full run on, whatever the default', () => {
+    expect(playwrightOn(['--playwright'])).toBe(true);
+    expect(playwrightOn([])).toBe(PLAYWRIGHT_BY_DEFAULT);
+    expect(needsBrowser(['--playwright', '--slow'])).toBe(true);
+    expect(needsBrowser([])).toBe(PLAYWRIGHT_BY_DEFAULT);
+  });
+
+  it('⛔ a selection needs a browser exactly when it names a Playwright gate', () => {
+    for (const id of PLAYWRIGHT_GATES) expect(needsBrowser([`--only=fmt,${id}`]), id).toBe(true);
+    expect(needsBrowser(['--only=hostproc,clippy,cargo-test'])).toBe(false);
+    // ⚠ The switch decides a FULL run; a selection runs what it names.
+    expect(needsBrowser(['--playwright', '--only=unit'])).toBe(false);
+  });
+
+  it('⛔ names every Playwright project ci-local.mjs runs', () => {
+    // ⚠ Text, not import — `ci-local.mjs` runs CI at import time. A Playwright
+    // gate missing from the list would run in a container with no Chromium.
+    const runner = readFileSync(join(ROOT, 'scripts', 'ci-local.mjs'), 'utf8');
+    const projects = [...runner.matchAll(/'--project=([a-z0-9-]+)'/g)].map((m) => m[1]);
+    expect(projects.length).toBeGreaterThan(0);
+    expect(projects).toEqual(PLAYWRIGHT_GATES);
   });
 });
 
