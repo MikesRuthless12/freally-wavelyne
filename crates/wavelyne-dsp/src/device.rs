@@ -1053,6 +1053,17 @@ pub enum NoteMessage {
     /// ⛔ **Everything stops.** The playhead moved, so a note that was sounding
     /// has no *off* coming — the stuck note every DAW has shipped at least once.
     AllOff,
+    /// ⛔ **The pedal is changed: every note already let go is damped now**, and
+    /// a key still down is not (`synth::piano::PianoParams::repedal`, Freally
+    /// MIDI Master's review of 2026-10-12).
+    ///
+    /// ▶ A piano that rings a released note out keeps it sounding until the
+    /// next strike changes the pedal. Three more things change it: the sustain
+    /// pedal lifted at the MIDI door, and the last quarter-second of an offline
+    /// render and of an export, so neither ends on a ringing piano cut off. ⚠
+    /// Only such a piano hears it — to every other instrument it is nothing,
+    /// and a note effect passes it on as it found it.
+    ChangePedal,
     /// ⛔⛔ **PER-NOTE PRESSURE** — MPE's Z axis, and the first of the three
     /// that made `Press` unbuildable.
     ///
@@ -1099,7 +1110,8 @@ pub enum NoteMessage {
 }
 
 impl NoteMessage {
-    /// ⛔ **Which note this is about**, or `None` for [`Self::AllOff`].
+    /// ⛔ **Which note this is about**, or `None` for [`Self::AllOff`] and
+    /// [`Self::ChangePedal`].
     ///
     /// ⚠ Every device that keys state by pitch needs this, and writing the
     /// match out per device is how one of them ends up forgetting a variant the
@@ -1112,7 +1124,7 @@ impl NoteMessage {
             | Self::Pressure { note, .. }
             | Self::Timbre { note, .. }
             | Self::Bend { note, .. } => Some(note),
-            Self::AllOff => None,
+            Self::AllOff | Self::ChangePedal => None,
         }
     }
 

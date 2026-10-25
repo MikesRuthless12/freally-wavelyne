@@ -1300,6 +1300,7 @@ impl SignatureVoice {
             release: 4.0,
             // Held pedal: the point of this kind is that nothing ever quite stops.
             sustain_pedal: true,
+            repedal: false,
             level: 1.0,
         };
 
@@ -2396,6 +2397,7 @@ impl SignatureVoice {
             acoustic: false,
             release: 3.0,
             sustain_pedal: true,
+            repedal: false,
             level: 1.0,
         };
         self.need_shifters();

@@ -19,10 +19,10 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, NoteId};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use freally_extract as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;

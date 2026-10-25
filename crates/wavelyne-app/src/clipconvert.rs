@@ -8,7 +8,7 @@
 //!
 //! | | |
 //! |---|---|
-//! | `wavelyne-midiex` | **hears** the audio — onsets and pitch, no model |
+//! | `freally-extract` | **hears** the audio — onsets, the grid and every part's notes, no model |
 //! | `wavelyne-project` | **plans** the change — one `Gesture`, landing beside the source |
 //! | here | **reads and renders**, because both need a disk and a device registry |
 //!
@@ -271,7 +271,9 @@ impl ReadRefusal {
 /// ⚠ **A plan rather than a live borrow**, so the session lock is let go of
 /// before the disk is touched. Decoding with it held blocks every other command
 /// for the length of the read.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// ⚠ `PartialEq` without `Eq`: it carries the tempo it is heard at ([`HearAt`]).
+#[derive(Clone, Debug, PartialEq)]
 pub struct ReadPlan {
     /// ⛔ **Where the samples are — from the PROJECT, never from the page.**
     pub path: String,
@@ -283,6 +285,9 @@ pub struct ReadPlan {
     pub frames: u64,
     /// ⚠ Whether the placement plays backwards — TASK-055A.
     pub reversed: bool,
+    /// The project's tempo and meter where the clip starts — what it is heard
+    /// against ([`hear_mono`]).
+    pub at: HearAt,
 }
 
 /// ⛔⛔ **WHERE AN AUDIO CLIP'S SAMPLES ARE**, answered by the project.
@@ -342,36 +347,99 @@ pub fn reading(project: &Project, clip: ClipId) -> Result<ReadPlan, ReadRefusal>
         // source — a producer who stretched it — must read what is there.
         frames: frames.min(source.frames.saturating_sub(source_start_frame)),
         reversed,
+        at: hear_at(project, held.start_tick),
     })
+}
+
+/// The project's tempo and meter at `tick`: the last time signature at or
+/// before it (4/4 with none), the tempo the map gives there.
+fn hear_at(project: &Project, tick: u64) -> HearAt {
+    let meter = project
+        .time_sig_map()
+        .iter()
+        .take_while(|mark| mark.tick <= tick)
+        .last()
+        .map_or((4, 4), |mark| (mark.numerator, mark.denominator));
+    HearAt {
+        bpm: wavelyne_project::timeline::tempo_at(tick, project.tempo_map()),
+        numerator: meter.0,
+        denominator: meter.1,
+    }
+}
+
+/// The tempo and meter a clip is heard against: the project's, where the clip
+/// starts. ⚠ The tempo breaks the octave tie in the reading and nothing else —
+/// a loop at 70 in a 140 project reads at 140, never at a tempo the file is not.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HearAt {
+    /// The tempo where the clip starts, in beats a minute.
+    pub bpm: f64,
+    /// Beats per bar.
+    pub numerator: u8,
+    /// What kind of beat.
+    pub denominator: u8,
 }
 
 /// ⛔ **The same as [`hear`], for samples that are already mono.**
 ///
 /// ⚠ Split out so the caller can reverse the fold before transcribing: what a
 /// reversed clip plays is what has to be heard.
+///
+/// ⛔⛔ **Heard by the extractor every Freally product shares** (`freally-extract`;
+/// owner, 2026-10-25: *"use whichever extractor is better"*): its onsets, its
+/// grid read from the hits, and each part's notes — every pitched part's notes
+/// here, together, and a drum part's hits counted as unpitched (a clip
+/// conversion lands one pitched pattern).
 #[must_use]
-pub fn hear_mono(mono: &[f32], sample_rate: f64) -> (Vec<Heard>, usize) {
-    let found = wavelyne_midiex::transcribe::transcribe(mono, sample_rate);
-    let notes = found
-        .notes
-        .iter()
-        .map(|note| Heard {
-            start: note.start,
-            duration: note.duration,
-            key: note.key,
-            velocity: note.velocity,
-        })
-        .collect();
-    (notes, found.unpitched)
+pub fn hear_mono(mono: &[f32], sample_rate: f64, at: HearAt) -> (Vec<Heard>, usize) {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let audio = freally_extract::DecodedAudio {
+        samples: mono.to_vec(),
+        sample_rate: sample_rate.round().max(0.0) as u32,
+    };
+    #[allow(clippy::cast_possible_truncation)]
+    let Ok(split) = freally_extract::split_with(
+        &audio,
+        "wavelyne",
+        at.bpm as f32,
+        at.numerator,
+        at.denominator,
+        freally_extract::SplitOptions {
+            countermelody: true,
+            free_tempo: true,
+        },
+    ) else {
+        // no audio, or nothing in it read as notes: nothing heard
+        return (Vec::new(), 0);
+    };
+    let mut notes: Vec<Heard> = Vec::new();
+    let mut unpitched = 0_usize;
+    for part in &split.parts {
+        if part.part == freally_extract::Part::Drums {
+            unpitched += part.notes as usize;
+            continue;
+        }
+        let seconds_per_tick = 60.0 / f64::from(split.bpm) / f64::from(part.pattern.ppq.max(1));
+        for lane in &part.pattern.lanes {
+            notes.extend(lane.notes.iter().map(|note| Heard {
+                start: f64::from(note.start_tick) * seconds_per_tick,
+                duration: f64::from(note.len_ticks) * seconds_per_tick,
+                key: note.pitch,
+                velocity: note.vel.max(1),
+            }));
+        }
+    }
+    notes.sort_by(|a, b| a.start.total_cmp(&b.start).then(a.key.cmp(&b.key)));
+    (notes, unpitched)
 }
 
 /// ⛔⛔ **HEAR AN AUDIO CLIP AS NOTES** — the analysis half, on real samples.
 ///
 /// ⚠ **Mono-folded here**, because how to fold is a question about the material
-/// and `wavelyne-midiex` should not have an opinion about it.
+/// and the extractor should not have an opinion about it.
 #[must_use]
-pub fn hear(samples: &[f32], channels: u16, sample_rate: f64) -> (Vec<Heard>, usize) {
-    hear_mono(&fold(samples, channels), sample_rate)
+pub fn hear(samples: &[f32], channels: u16, sample_rate: f64, at: HearAt) -> (Vec<Heard>, usize) {
+    hear_mono(&fold(samples, channels), sample_rate, at)
 }
 
 /// ⛔ **Interleaved to mono, by averaging.**

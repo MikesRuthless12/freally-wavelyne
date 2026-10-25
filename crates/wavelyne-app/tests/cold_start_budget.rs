@@ -34,11 +34,11 @@ use std::time::Instant;
 use wavelyne_app::session::Session;
 
 // ⚠ Named rather than the lint weakened.
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use wavelyne_project as _;
 use png as _;
 use serde as _;

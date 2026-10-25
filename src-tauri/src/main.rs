@@ -6014,7 +6014,7 @@ fn clip_to_midi_inner(
             1,
         );
         publish_converting(app, &progress);
-        wavelyne_app::clipconvert::hear_mono(&mono, f64::from(source.sample_rate()))
+        wavelyne_app::clipconvert::hear_mono(&mono, f64::from(source.sample_rate()), plan.at)
     };
 
     let (notes, unpitched) = heard;

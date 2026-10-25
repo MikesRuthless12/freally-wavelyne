@@ -196,6 +196,45 @@ function worktree() {
   return { common, name: path.basename(own) };
 }
 
+/**
+ * ⛔⛔ **THE SHARED CRATES, CHECKED OUT ON THE HOST — THE CONTAINER HOLDS NO
+ * CREDENTIAL** (2026-10-25). `freally-extract` is a git dependency on Freally
+ * MIDI Master's private repository, and a clone from inside the container
+ * failed to authenticate — which is right: nothing in here may hold one. So the
+ * host, with its own, makes a shallow clone at the pinned tag, the container
+ * mounts it read-only at `/mm`, and git's `insteadOf` sends cargo's fetch of
+ * that URL there. ⚠ `Cargo.lock` is untouched: the commit it pins is the commit
+ * cargo checks out, from the host's copy.
+ */
+function sharedCheckout() {
+  const manifest = readFileSync(path.join(ROOT, 'Cargo.toml'), 'utf8');
+  const line = manifest.split(/\r?\n/).find((entry) => entry.startsWith('freally-extract'));
+  const git = line && /git = "([^"]+)"/.exec(line)?.[1];
+  const tag = line && /tag = "([^"]+)"/.exec(line)?.[1];
+  if (!git || !tag) {
+    process.stderr.write(
+      "\n⛔ could not read freally-extract's git URL and tag from Cargo.toml.\n\n",
+    );
+    process.exit(1);
+  }
+  const dir = path.join(ROOT, 'target', 'ci-linux-mm', tag);
+  if (!existsSync(path.join(dir, '.git'))) {
+    say(`▶ checking out Freally MIDI Master ${tag} on the host, for the shared crates`);
+    const cloned = spawnSync(
+      'git',
+      ['clone', '--quiet', '--depth', '1', '--branch', tag, git, dir],
+      {
+        stdio: 'inherit',
+      },
+    );
+    if (cloned.status !== 0) {
+      process.stderr.write(`\n⛔ could not check out Freally MIDI Master ${tag}. No gate ran.\n\n`);
+      process.exit(1);
+    }
+  }
+  return { git, dir };
+}
+
 function volumeExists(name) {
   return spawnSync('docker', ['volume', 'inspect', name], { stdio: 'ignore' }).status === 0;
 }
@@ -268,6 +307,16 @@ cd /work
 # ⚠ Proves the repository is real before a gate depends on it, and says so in
 # one line rather than as a stack trace 200 lines later.
 git rev-parse --is-inside-work-tree > /dev/null
+
+echo "── the shared crates, from the host's checkout ──────────────────────────"
+# Freally MIDI Master's repository is private and nothing in here holds a
+# credential: cargo's fetch of it goes to the read-only checkout at /mm (see
+# sharedCheckout). WAVELYNE_MM_GIT is always passed, because of set -u.
+# The mount belongs to another user, so git is told it is safe - by the path a
+# fetch from it names, /mm/.git, as well as /mm.
+git config --global --add safe.directory /mm
+git config --global --add safe.directory /mm/.git
+git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"
 
 echo "── npm ci ───────────────────────────────────────────────────────────────"
 # ⚠ Linux's own node_modules. The host's are Windows binaries and are excluded
@@ -378,6 +427,7 @@ async function main() {
 
   // ⚠ Computed before the argument list because it decides two of its entries.
   const WT = worktree();
+  const MM = sharedCheckout();
 
   const args = [
     'run',
@@ -414,6 +464,14 @@ async function main() {
     // carries the object store and this worktree's HEAD, index and refs alike.
     // ⚠ Absent for an ordinary clone, where `.git` rsyncs with the tree.
     ...(WT ? ['-v', `${WT.common}:/srcgit:ro`] : []),
+    // ⛔ The shared crates' checkout, read-only — see `sharedCheckout`. ⚠ With
+    // the git CLI doing cargo's fetch, so `insteadOf` applies to it.
+    '-v',
+    `${MM.dir}:/mm:ro`,
+    '-e',
+    `WAVELYNE_MM_GIT=${MM.git}`,
+    '-e',
+    'CARGO_NET_GIT_FETCH_WITH_CLI=true',
     // ⚠ Always passed, empty for an ordinary clone: the recipe runs under
     // `set -u`, where reading an unset variable is a fatal error.
     '-e',
@@ -430,7 +488,13 @@ async function main() {
   if (SHELL) {
     // ⚠ The shell skips the recipe, so it would also skip the recipe's removal
     // of a key an older run left in the volume.
-    args.push('-lc', 'rm -rf /work/packaging/secrets; exec bash -l');
+    args.push(
+      '-lc',
+      'git config --global --add safe.directory /mm; ' +
+        'git config --global --add safe.directory /mm/.git; ' +
+        'git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"; ' +
+        'rm -rf /work/packaging/secrets; exec bash -l',
+    );
   } else {
     args.push('-lc', RECIPE, '--', ...PASSTHROUGH);
   }

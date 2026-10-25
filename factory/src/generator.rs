@@ -1044,6 +1044,9 @@ fn modelled_defaults(p: &mut Patch, inst: Instrument, rng: &mut Rng, voice: Pian
             m.damp = 1.0;
             m.decay = 1.0;
             m.prompt_decay = 1.0;
+            // ⛔ A note rings out until the next one (2026-10-12) — see
+            // `synth::piano::PianoParams::repedal`.
+            m.repedal = true;
         }
     }
 

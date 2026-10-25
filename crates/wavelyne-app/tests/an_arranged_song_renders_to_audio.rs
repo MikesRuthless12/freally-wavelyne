@@ -29,10 +29,10 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, NoteId};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use freally_extract as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;
@@ -1196,4 +1196,45 @@ fn a_plan_reports_the_latency_of_its_output() {
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
     assert_eq!(plan.output_latency(), 0);
+}
+
+/// ⛔⛔ **AN EXPORT ENDS ON SILENCE, NOT ON A RINGING PIANO CUT OFF.**
+///
+/// ▶ The Grand rings a released note out until the pedal is changed
+/// (`synth::piano::PianoParams::repedal`, Freally MIDI Master 2026-10-12), so a
+/// lone note let go before the end was still sounding when the tail ran out,
+/// and the file stopped on it. The last quarter-second of the export changes
+/// the pedal (`NoteMessage::ChangePedal`), as Freally MIDI Master's renderer
+/// does.
+#[test]
+fn an_export_of_a_ringing_piano_ends_on_silence() {
+    let mut project = Project::new(AuthorId::nil(), "Ring Out", 0);
+    // ⚠ One beat of middle C in a one-bar pattern: two seconds of song.
+    midi_track(&mut project, "Keys", &[(0, 960, 60)], 0, 3_840, true);
+    let mut rig = Rig::wired(project);
+    let second = RATE as usize;
+    let mix = rig
+        .mix_with_tail(2 * second)
+        .expect("the mix did not render");
+    let frames = mix.len() / 2;
+    let window = |from: usize, to: usize| -> f64 {
+        let left: Vec<f64> = mix[from * 2..to * 2]
+            .chunks(2)
+            .map(|frame| f64::from(frame[0]))
+            .collect();
+        #[allow(clippy::cast_precision_loss)]
+        let n = left.len().max(1) as f64;
+        (left.iter().map(|s| s * s).sum::<f64>() / n).sqrt()
+    };
+    let before = window(frames - second / 2, frames - second / 4);
+    let end = window(frames - second / 50, frames);
+    assert!(
+        before > 0.0,
+        "the Grand was silent before the end — nothing here was ringing"
+    );
+    assert!(
+        end < before * 0.1,
+        "⛔ the export ended on a ringing piano: the last 20 ms at {end:.2e} against \
+         {before:.2e} a quarter-second earlier"
+    );
 }

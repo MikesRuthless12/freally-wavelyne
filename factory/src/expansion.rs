@@ -307,6 +307,99 @@ pub fn apply(p: &mut Patch, s: &Spec) {
     p.glide = s.glide;
 }
 
+/// The sustain level at or below which a Keys row is struck or plucked rather
+/// than held — a piano, a hammer, a zither, a quill — and not an organ or a
+/// bellows.
+const STRUCK_SUSTAIN: f32 = 0.3;
+
+/// The attack at or under which a Keys row is struck rather than swelled. ⚠
+/// Measured: the 130 struck rows reach full level in 30 ms or less, and the 27
+/// that swell — the tape and dust pianos — take 180 ms or more. Nothing lies
+/// between.
+const STRUCK_ATTACK: f32 = 0.05;
+
+/// Where a dying key's tone settles: a firm C4 keeps what is under 600 Hz, the
+/// frequency above which the acoustic pianos' upper partials die faster
+/// (`synth::piano`, `t60_fref`).
+const TAIL_HZ: f32 = 600.0;
+
+/// The velocity a dying key is darkened from: a firm strike, not the firmest.
+///
+/// ⚠ **Not 1.0** (review, 2026-10-12). Measured from the firmest strike, the
+/// tail settles at `600 · 2^(−8 · vel_cut · (1 − v))` Hz, which for a soft note
+/// is under its own fundamental — Brass Hammer at velocity 64 ended near 180 Hz
+/// on a 262 Hz C4, so a soft note choked rather than darkened. From 0.8 a firm
+/// C4 still ends under 1 kHz and a soft one keeps its fundamental.
+const FIRM: f32 = 0.8;
+
+/// A struck note: it reaches full level fast and then dies. Read off the patch
+/// that plays, after the articulation has had its say.
+pub fn struck(p: &Patch) -> bool {
+    p.amp_env.attack <= STRUCK_ATTACK && p.amp_env.sustain <= STRUCK_SUSTAIN
+}
+
+/// ⛔⛔ **A STRUCK KEY'S TONE DARKENS AS ITS NOTE DIES** — Mike, 2026-10-12, of
+/// the Ivory Hall expansions after the acoustic pianos were fixed: *"what about
+/// Ivory Hall Instruments like the 'Trap Ancient Zither' and 'Trap Brass
+/// Hammer', do those all carry those same fixes … it doesn't sound like they
+/// do"*. They did not. Measured over a held C4, the share of a Trap
+/// variation's sound above 1 kHz went 0.147 → 0.160 for Brass Hammer and
+/// 0.020 → 0.020 for Ancient Zither while each fell 21–22 dB. Every row's tone
+/// was fixed after its first 0.1–0.7 s, so the attack's buzz rode the whole
+/// decay down.
+///
+/// ▶ **The amp envelope closes the filter** from a firm strike's cutoff down to
+/// [`TAIL_HZ`], with the cutoff lowered by the same amount, so the strike
+/// sounds where the patch put it and the tone darkens **as much as the note
+/// dies**. ⚠ The distance counts the velocity's brightness: `vel_cut` keeps a
+/// firm note 2–4 octaves brighter for its whole life, and a fixed four-octave
+/// close left Brass Hammer and Ancient Zither near 1.5 kHz two seconds in. A
+/// patch already darker than the tail is left alone.
+///
+/// ⛔ **Run last, on the patch that plays** (review, 2026-10-12):
+/// `PresetId::build_with` calls this after the genre, the variation, the
+/// articulation and the tone. Run inside the row's own build, a tone's cutoff
+/// floor lifted the lowered cutoff back up and opened the strike wide, and a
+/// Swell's slow envelope turned the route into a filter sweep.
+///
+/// ▶ **A struck Peak becomes a low-pass with the same resonance.** A Peak
+/// passes every partial above its cutoff whatever the cutoff does (`LP − HP`),
+/// so nothing could darken it. ⚠ A Notch — the Hollow tone's — is left alone:
+/// the notch is the tone. ⚠ A *held* note — an organ, a bellows, an electric
+/// piano held at half — is left alone: it does not die. ⚠ So is one that
+/// *swells*: the envelope would open its filter on the way in as well.
+pub fn keys_darken_as_they_die(p: &mut Patch, inst: Instrument) {
+    let Some(s) = spec(inst) else {
+        return;
+    };
+    if s.family != Family::Keys || !struck(p) {
+        return;
+    }
+    if p.filter.mode == FilterMode::Peak {
+        p.filter.mode = FilterMode::LowPass;
+    }
+    if p.filter.mode != FilterMode::LowPass {
+        return;
+    }
+    let vel_cut: f32 = p
+        .mod_matrix
+        .iter()
+        .filter(|r| r.enabled && r.source == ModSource::Velocity && r.dest == ModDest::FilterCutoff)
+        .map(|r| r.amount)
+        .sum();
+    // octaves (÷ 8) from a firm strike's cutoff down to the tail
+    let close = (p.filter.cutoff / TAIL_HZ).log2() / 8.0 + FIRM * vel_cut;
+    if close <= 0.0 {
+        return;
+    }
+    p.filter.cutoff *= (-8.0 * close).exp2();
+    p.mod_matrix.push(ModRoute::new(
+        ModSource::AmpEnv,
+        ModDest::FilterCutoff,
+        close,
+    ));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

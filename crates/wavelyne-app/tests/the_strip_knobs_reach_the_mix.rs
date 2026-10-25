@@ -28,9 +28,9 @@ use wavelyne_project::track::{
 use wavelyne_project::{ops, AuthorId, NoteId, TrackId};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use freally_extract as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use thiserror as _;

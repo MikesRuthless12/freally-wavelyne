@@ -17,10 +17,10 @@
 // ⚠ Workspace dependencies this test does not use. ⛔ An integration test binary
 // links the whole crate's dependency list, so `unused_crate_dependencies` fires
 // on every one it does not name — and CI runs clippy with `-D warnings`.
+use freally_extract as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;

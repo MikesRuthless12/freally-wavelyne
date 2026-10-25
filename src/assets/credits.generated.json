@@ -1,18 +1,19 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 971,
+    "total": 997,
     "byLicence": {
-      "MIT": 727,
+      "MIT": 735,
       "Apache-2.0": 112,
       "BSD-3-Clause": 11,
       "0BSD": 2,
-      "Unlicense": 12,
+      "Unlicense": 13,
       "BSD-3-Clause AND MIT": 1,
       "Zlib": 19,
-      "MPL-2.0": 19,
+      "MPL-2.0": 33,
       "Apache-2.0 AND MIT": 1,
       "CC0-1.0": 1,
+      "LicenseRef-AllRightsReserved": 7,
       "Unicode-3.0": 18,
       "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
@@ -23,8 +24,7 @@
       "MIT-0": 1,
       "Python-2.0": 1,
       "CC-BY-4.0": 1,
-      "BlueOak-1.0.0": 1,
-      "LicenseRef-AllRightsReserved": 4
+      "BlueOak-1.0.0": 1
     }
   },
   "entries": [
@@ -981,6 +981,24 @@
     },
     {
       "kind": "crate",
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "kind": "crate",
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "kind": "crate",
       "name": "crossbeam-utils",
       "version": "0.8.22",
       "licence": "MIT OR Apache-2.0",
@@ -1443,6 +1461,17 @@
     },
     {
       "kind": "crate",
+      "name": "engine",
+      "version": "1.0.0-rc",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "https://github.com/MikesRuthless12/freally-midi-master"
+    },
+    {
+      "kind": "crate",
       "name": "enumflags2",
       "version": "0.7.12",
       "licence": "MIT OR Apache-2.0",
@@ -1519,6 +1548,17 @@
         "John Nunley <dev@notgull.net>"
       ],
       "url": "https://github.com/smol-rs/event-listener-strategy"
+    },
+    {
+      "kind": "crate",
+      "name": "extended",
+      "version": "0.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Dietrich Epp <depp@zdome.net>"
+      ],
+      "url": "https://github.com/depp/extended-rs"
     },
     {
       "kind": "crate",
@@ -1650,6 +1690,28 @@
         "The rust-url developers"
       ],
       "url": "https://github.com/servo/rust-url"
+    },
+    {
+      "kind": "crate",
+      "name": "freally-encode",
+      "version": "1.0.0-rc",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "https://github.com/MikesRuthless12/freally-midi-master"
+    },
+    {
+      "kind": "crate",
+      "name": "freally-extract",
+      "version": "1.0.0-rc",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "https://github.com/MikesRuthless12/freally-midi-master"
     },
     {
       "kind": "crate",
@@ -2550,6 +2612,17 @@
     },
     {
       "kind": "crate",
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Marvin Löbel <loebel.marvin@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang-nursery/lazy-static.rs"
+    },
+    {
+      "kind": "crate",
       "name": "libappindicator",
       "version": "0.9.0",
       "licence": "Apache-2.0 OR MIT",
@@ -2730,6 +2803,17 @@
     },
     {
       "kind": "crate",
+      "name": "midly",
+      "version": "0.5.3",
+      "licence": "Unlicense",
+      "taken": "Unlicense",
+      "authors": [
+        "negamartin"
+      ],
+      "url": "https://github.com/negamartin/midly"
+    },
+    {
+      "kind": "crate",
       "name": "mime",
       "version": "0.3.17",
       "licence": "MIT OR Apache-2.0",
@@ -2899,6 +2983,17 @@
         "Vincent Esche <regexident@gmail.com>"
       ],
       "url": "https://github.com/illicitonion/num_enum"
+    },
+    {
+      "kind": "crate",
+      "name": "num-complex",
+      "version": "0.4.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-num/num-complex"
     },
     {
       "kind": "crate",
@@ -3606,6 +3701,24 @@
     },
     {
       "kind": "crate",
+      "name": "rayon",
+      "version": "1.12.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "kind": "crate",
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "kind": "crate",
       "name": "redox_syscall",
       "version": "0.5.18",
       "licence": "MIT",
@@ -3665,6 +3778,18 @@
       "kind": "crate",
       "name": "regex-automata",
       "version": "0.4.18",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers",
+        "Andrew Gallant <jamslam@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang/regex"
+    },
+    {
+      "kind": "crate",
+      "name": "regex-lite",
+      "version": "0.1.9",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -4344,6 +4469,163 @@
         "The swift-rs contributors"
       ],
       "url": "https://github.com/Brendonovich/swift-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-bundle-flac",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-bundle-mp3",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-aac",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>",
+        "Kostya Shishkov <kostya.shiskov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-adpcm",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>",
+        "Johannes Hackel <geckoxx90@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-alac",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-pcm",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-vorbis",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-common",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-core",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-isomp4",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-ogg",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-riff",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>",
+        "dedobbin <dedobbindedobbin@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-metadata",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
     },
     {
       "kind": "crate",
@@ -8116,71 +8398,71 @@
     {
       "kind": "npm",
       "name": "@vitest/expect",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/mocker",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/pretty-format",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/runner",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/snapshot",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/spy",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/utils",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-4.1.12.tgz",
       "dev": true
     },
     {
@@ -8376,11 +8658,11 @@
     {
       "kind": "npm",
       "name": "chai",
-      "version": "6.2.2",
+      "version": "6.3.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/chai/-/chai-6.2.2.tgz",
+      "url": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
       "dev": true
     },
     {
@@ -9909,11 +10191,11 @@
     {
       "kind": "npm",
       "name": "tinyrainbow",
-      "version": "3.1.1",
+      "version": "3.2.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.1.1.tgz",
+      "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.0.tgz",
       "dev": true
     },
     {
@@ -10047,21 +10329,21 @@
     {
       "kind": "npm",
       "name": "vite",
-      "version": "7.3.6",
+      "version": "7.3.7",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/vite/-/vite-7.3.6.tgz",
+      "url": "https://registry.npmjs.org/vite/-/vite-7.3.7.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "vitest",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/vitest/-/vitest-4.1.12.tgz",
       "dev": true
     },
     {

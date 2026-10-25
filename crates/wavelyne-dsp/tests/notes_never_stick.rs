@@ -140,6 +140,8 @@ fn left_sounding(out: &[Event]) -> Vec<u8> {
             NoteMessage::On { note, .. } => sounding[usize::from(note)] = true,
             NoteMessage::Off { note } => sounding[usize::from(note)] = false,
             NoteMessage::AllOff => sounding = [false; 128],
+            // ⚠ A pedal change lets no key up.
+            NoteMessage::ChangePedal => {}
             NoteMessage::Pressure { .. }
             | NoteMessage::Timbre { .. }
             | NoteMessage::Bend { .. } => {}
@@ -716,6 +718,32 @@ fn an_all_off_is_passed_on_by_every_note_device() {
             out.iter()
                 .any(|(_, message)| matches!(message, NoteMessage::AllOff)),
             "{} swallowed the all-off: {out:?}",
+            spec.type_id
+        );
+    }
+}
+
+#[test]
+fn a_pedal_change_is_passed_on_by_every_note_device() {
+    // ⛔ `NoteMessage::ChangePedal` (2026-10-25): a piano that rings a released
+    // note out is damped by it, so a note device that swallowed it would leave
+    // the piano after it ringing through a lifted pedal and past the end of a
+    // render.
+    for spec in registry::ALL {
+        if spec.status != Status::Built || spec.domain != Domain::Note {
+            continue;
+        }
+        let mut device = build(spec.type_id);
+        let events = [
+            on(0, 60, 0.8),
+            (500, NoteMessage::Off { note: 60 }),
+            (1_000, NoteMessage::ChangePedal),
+        ];
+        let out = render(device.as_mut(), &events, 4_800, 480);
+        assert!(
+            out.iter()
+                .any(|(_, message)| matches!(message, NoteMessage::ChangePedal)),
+            "{} swallowed the pedal change: {out:?}",
             spec.type_id
         );
     }

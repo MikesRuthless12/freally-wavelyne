@@ -479,6 +479,8 @@ impl StockDevice for Skin {
                         self.noise.reset();
                         self.claps = [-1.0; CLAP_BURSTS];
                     }
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -808,6 +810,8 @@ impl StockDevice for Bronze {
                         self.plate.reset();
                         self.wash.reset();
                     }
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -1136,6 +1140,8 @@ impl StockDevice for Sideband {
                             }
                             NoteMessage::Off { .. } => {}
                             NoteMessage::AllOff => envelope.reset(),
+                            // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                            NoteMessage::ChangePedal => {}
                             // ⛔ **MPE expression is not a note event**, and it
                             // is listed rather than `_` — see
                             // `NoteMessage::is_expression`.

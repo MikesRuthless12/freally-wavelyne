@@ -2192,8 +2192,9 @@ fn a_live_note_from_either_door_allocates_nothing() {
         live.drain(1, &mut out)
     });
     assert!(counted.is_clean(), "a live note allocated: {counted:?}");
-    // ⚠ The port's on and off (the pedal is refused by the note queue), and the
-    // screen's release — the screen's note-on was cleared.
+    // ⚠ The port's on and off (the pedal going down is refused by the note
+    // queue — only its lift is carried), and the screen's release — the
+    // screen's note-on was cleared.
     assert_eq!(taken, 3);
 }
 

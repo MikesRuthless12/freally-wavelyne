@@ -62,8 +62,9 @@
 use wavelyne_audio::freeze::{render_offline_into, FreezeError};
 use wavelyne_audio::graph::{RenderPlan, MAX_BLOCK_FRAMES};
 use wavelyne_audio::meter::Meters;
+use wavelyne_audio::midi::Message;
 use wavelyne_audio::mixer::{Mixer, SoloMode};
-use wavelyne_audio::notes::NoteBank;
+use wavelyne_audio::notes::{NoteBank, NoteEvent};
 use wavelyne_audio::player::PlayerBank;
 use wavelyne_audio::transport::{TempoCurve, Transport, SUBTICKS_PER_TICK};
 use wavelyne_project::id::TrackId;
@@ -748,6 +749,18 @@ pub fn render(
         .map_err(|_| no_memory(total, sample_rate, 1))?;
     let mut done = 0usize;
 
+    // ⛔ **The last quarter-second changes the pedal** (Freally MIDI Master's
+    // review, 2026-10-12): a piano that rings a released note out
+    // (`NoteMessage::ChangePedal`) was still sounding when the tail ran out,
+    // and the file stopped on it. ⚠ Never before the song's end, so it goes
+    // into each ring behind every note there, in order.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let quarter = (f64::from(sample_rate) * 0.25) as usize;
+    let damp_at = total
+        .saturating_sub(quarter)
+        .max(frames.saturating_sub(tail_frames));
+    let mut damped = false;
+
     // ⛔ **Flush-to-zero for the whole offline loop** — CRD20, as the device
     // callback runs. A reverb tail decaying into denormals costs a hundred
     // times a normal multiply on x86, and an export is nothing but tails at the
@@ -780,6 +793,23 @@ pub fn render(
         // ⛔⛔ **IA1 — AS MUCH AUDIO AS THE BLOCK WILL TAKE.** See
         // `Playback::fill_ahead`: one pass per block filled half of each one.
         playback.fill_ahead(project, &players, done as u64, wanted);
+        // ⚠ The pedal lifted, as the MIDI door passes it on: the graph turns it
+        // into `NoteMessage::ChangePedal` for every track's instrument.
+        if !damped && done.saturating_add(wanted) > damp_at {
+            damped = true;
+            let lifted = [NoteEvent {
+                at_subtick: from,
+                message: Message::Control {
+                    controller: 64,
+                    value: 0,
+                },
+            }];
+            for slot in 0..notes.len() {
+                if let Some(ring) = notes.ring(slot) {
+                    let _ = ring.push(&lifted);
+                }
+            }
+        }
 
         // ⛔⛔ **THE FADER'S AUTOMATION, FOR THIS BLOCK** — CRAPP1. ▶ Nothing
         // swept automation for a bounce, so the copy carried whatever curve the

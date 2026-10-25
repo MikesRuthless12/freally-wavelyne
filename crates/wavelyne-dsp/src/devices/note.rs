@@ -127,6 +127,8 @@ impl Held {
             NoteMessage::On { note, velocity } => self.press(note, velocity),
             NoteMessage::Off { note } => self.release(note),
             NoteMessage::AllOff => self.clear(),
+            // ⚠ A pedal change sounds no note and lets none up.
+            NoteMessage::ChangePedal => {}
             // ⛔ **MPE expression is not a note event**, and it is listed rather
             // than `_` — see `NoteMessage::is_expression`.
             // ⚠ **Ignored here.** This match is bookkeeping about which pitches
@@ -397,6 +399,8 @@ impl Emitted {
                 self.clear();
                 stream.emit(event)
             }
+            // ⚠ A pedal change passes through as it came.
+            NoteMessage::ChangePedal => stream.emit(event),
             // ⛔ **MPE expression is not a note event**, and it is listed rather
             // than `_` — see `NoteMessage::is_expression`.
             NoteMessage::Pressure { .. }
@@ -860,6 +864,14 @@ impl StockDevice for Runner {
                             message: NoteMessage::AllOff,
                         });
                     }
+                    // ⛔ A pedal change is passed on, always, like an all-off: the
+                    // piano after it damps the pattern notes already let go.
+                    NoteMessage::ChangePedal => {
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: NoteMessage::ChangePedal,
+                        });
+                    }
                     // ⛔ Latched, the chord sounds under the pattern — which is
                     // what the control is for. ⚠ Through `emitted`, so the
                     // pattern and the chord share a pitch without either
@@ -1293,6 +1305,13 @@ impl StockDevice for Hold {
                             message: NoteMessage::AllOff,
                         });
                         self.active_count = 0;
+                    }
+                    // ⚠ A pedal change passes through as it came.
+                    NoteMessage::ChangePedal => {
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: NoteMessage::ChangePedal,
+                        });
                     }
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
@@ -2034,6 +2053,10 @@ impl StockDevice for Stack {
                     self.emitted.clear();
                     let _ = stream.emit(*event);
                 }
+                // ⚠ A pedal change passes through as it came.
+                NoteMessage::ChangePedal => {
+                    let _ = stream.emit(*event);
+                }
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
                 // than `_` — see `NoteMessage::is_expression`. ⚠ It follows the
                 // note it belongs to onto every voice that note became.
@@ -2562,6 +2585,8 @@ impl StockDevice for Turn {
                     }
                     NoteMessage::On { note, .. } => lowest_struck = lowest_struck.min(note),
                     NoteMessage::AllOff => self.down = [0; 128],
+                    // ⚠ A pedal change sounds no note and lets none up.
+                    NoteMessage::ChangePedal => {}
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
@@ -2806,6 +2831,10 @@ impl StockDevice for Approach {
                     NoteMessage::AllOff => {
                         self.sounding = None;
                         self.emitted.clear();
+                        let _ = stream.emit(event);
+                    }
+                    // ⚠ A pedal change passes through as it came.
+                    NoteMessage::ChangePedal => {
                         let _ = stream.emit(event);
                     }
                     NoteMessage::Pressure { .. }
@@ -3291,6 +3320,7 @@ impl StockDevice for Weave {
             let mut struck = false;
             let mut velocity = 0.8_f32;
             let mut all_off = false;
+            let mut pedal = false;
             while end < input.len() && input[end].frame == frame {
                 match input[end].message {
                     NoteMessage::On {
@@ -3305,6 +3335,9 @@ impl StockDevice for Weave {
                     }
                     NoteMessage::Off { note } => self.held.release(note),
                     NoteMessage::AllOff => all_off = true,
+                    // ⚠ Passed on at the end of the run, after any voicing let up
+                    // here, so the piano after it damps that too.
+                    NoteMessage::ChangePedal => pedal = true,
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored here.** This match is bookkeeping about which pitches
@@ -3381,6 +3414,12 @@ impl StockDevice for Weave {
                     }
                 }
                 self.sounding_count = 0;
+            }
+            if pedal {
+                let _ = stream.emit(TimedNote {
+                    frame,
+                    message: NoteMessage::ChangePedal,
+                });
             }
             at = end;
         }
@@ -3764,6 +3803,16 @@ impl StockDevice for Tread {
                         message: NoteMessage::AllOff,
                     }) {
                         break;
+                    }
+                }
+                // ⛔ **A pedal change keeps the groove's time**, as a release
+                // at this moment would: sent ahead of an Off the groove holds
+                // back, it would leave that note ringing.
+                NoteMessage::ChangePedal => {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let at = arrival + shift as u64;
+                    if !self.schedule(at, NoteMessage::ChangePedal) {
+                        let _ = stream.emit(event);
                     }
                 }
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
@@ -4200,9 +4249,13 @@ impl StockDevice for Revoice {
             #[allow(clippy::cast_possible_truncation)]
             let at = frame as u32;
             let global = start + frame as u64;
+            // ⚠ A pedal change at this frame, passed on once the voicing has
+            // let up what it lets up here, so the piano after it damps that too.
+            let mut pedal = false;
             while next_event < input.len() && input[next_event].frame as usize <= frame {
                 let event = input[next_event];
                 self.held.apply(event.message);
+                pedal |= matches!(event.message, NoteMessage::ChangePedal);
                 if matches!(event.message, NoteMessage::AllOff) {
                     // ⛔⛔ **THE ALL-OFF IS PASSED ON** — CRD20. It was
                     // consumed: the voices this device sounded were let up,
@@ -4234,6 +4287,12 @@ impl StockDevice for Revoice {
                 if written != self.voicing_count || shaped[..written] != self.voicing[..written] {
                     self.adopt(stream, at, &shaped[..written]);
                 }
+            }
+            if pedal {
+                let _ = stream.emit(TimedNote {
+                    frame: at,
+                    message: NoteMessage::ChangePedal,
+                });
             }
 
             // ⛔ **A humanised strike goes out at its own frame**, in whichever
@@ -4702,6 +4761,7 @@ impl StockDevice for Yield {
                     self.holding = [0; 128];
                     None
                 }
+                NoteMessage::ChangePedal => None,
                 NoteMessage::Off { .. }
                 | NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
@@ -5024,6 +5084,10 @@ impl StockDevice for Press {
                         self.members = [None; PRESS_MEMBERS];
                         let _ = stream.emit(event);
                     }
+                    // ⚠ A pedal change passes through as it came.
+                    NoteMessage::ChangePedal => {
+                        let _ = stream.emit(event);
+                    }
                     // ⛔⛔ **INCOMING EXPRESSION IS REPLACED, NOT FORWARDED.**
                     //
                     // ▶ This device's whole job is to *rewrite* pressure, timbre
@@ -5269,6 +5333,8 @@ mod tests {
                 NoteMessage::On { .. } => sounding += 1,
                 NoteMessage::Off { .. } => sounding -= 1,
                 NoteMessage::AllOff => sounding = 0,
+                // ⚠ A pedal change sounds no note and lets none up.
+                NoteMessage::ChangePedal => {}
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
                 // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored here.** This match is bookkeeping about which pitches
@@ -5439,6 +5505,8 @@ mod tests {
                         *sounding.entry(note).or_insert(0_i32) -= 1;
                     }
                     NoteMessage::AllOff => sounding.clear(),
+                    // ⚠ A pedal change sounds no note and lets none up.
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored here.** This match is bookkeeping about which pitches
@@ -5627,6 +5695,8 @@ mod tests {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
                 NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
+                // ⚠ A pedal change sounds no note and lets none up.
+                NoteMessage::ChangePedal => {}
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
                 // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored here.** This match is bookkeeping about which pitches

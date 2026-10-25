@@ -35,10 +35,11 @@ wavelyne-audio.workspace = true
 # rule is that the audio thread touches no file must not be able to.
 wavelyne-explorer.workspace = true
 
-# ⛔ **The analyser behind a clip conversion** — TASK-099A. ⚠ It is here rather
-# than in `src-tauri` for the reason every other seam crate is: what a clip
-# becomes can be tested without a window.
-wavelyne-midiex.workspace = true
+# ⛔ **The analyser behind a clip conversion** — TASK-099A: the extractor every
+# Freally product shares (owner, 2026-10-25). ⚠ It is here rather than in
+# `src-tauri` for the reason every other seam crate is: what a clip becomes
+# can be tested without a window.
+freally-extract.workspace = true
 
 # ⚠ The project model, the operation log, undo and the `.wavelyne` container.
 # `session` is what a producer's *Save*, *Undo* and *Open recent* actually

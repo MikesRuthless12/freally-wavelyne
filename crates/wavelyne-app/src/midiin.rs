@@ -29,11 +29,13 @@
 //!   velocity zero, which *is* a note-off), the sustain pedal (CC 64), and the
 //!   panic controllers 120 and 123.
 //! - ⚠ **The sustain pedal is held HERE, at the door**, by deferring note-offs
-//!   until the pedal lifts. No instrument in the crate takes a pedal —
-//!   `NoteMessage` has no controller — so this is the only way a pedal can do
-//!   anything, and it works the same for every instrument. ⚠ A take therefore
-//!   records the notes **as long as they were heard**, not as long as the keys
-//!   were held.
+//!   until the pedal lifts. No instrument in the crate holds a note for a
+//!   pedal, so this is the only way a pedal can hold one, and it works the same
+//!   for every instrument. ⚠ A take therefore records the notes **as long as
+//!   they were heard**, not as long as the keys were held.
+//! - ⛔ **The lift itself is passed on too**, after the releases it made
+//!   ([`Keys::pedal`]): a piano that rings a released note out is damped by a
+//!   pedal change (`NoteMessage::ChangePedal`), not by a note-off.
 //! - ⛔ **Dropped, and said so rather than faked:** pitch bend, the mod wheel
 //!   (CC 1) and every other controller, channel pressure, polyphonic
 //!   aftertouch and program change. The instruments DO take per-note bend and
@@ -276,6 +278,12 @@ impl Keys {
 
     /// ⛔ **The sustain pedal.** Lifting it releases every note it was holding
     /// whose key is no longer down.
+    ///
+    /// ⛔ **And then the lift itself is passed on**, after those releases, to
+    /// every track this door played since the last all-off: a piano that rings
+    /// a released note out (`NoteMessage::ChangePedal`) is damped by the pedal
+    /// changing, not by a note-off, so without it a lifted pedal left the
+    /// whole chord ringing (Freally MIDI Master's review of 2026-10-12).
     pub fn pedal(&self, down: bool) {
         self.pedal.store(down, Ordering::Relaxed);
         if down {
@@ -291,6 +299,20 @@ impl Keys {
             };
             if self.send(channel, Message::NoteOff { note, velocity: 0 }) != Sent::Full {
                 sounding.store(0, Ordering::Relaxed);
+            }
+        }
+        let lifted = Message::Control {
+            controller: SUSTAIN,
+            value: 0,
+        };
+        for (index, touched) in self.touched.iter().enumerate() {
+            let channel = touched.load(Ordering::Relaxed);
+            // ⚠ Once per track: the first note that went to it carries it.
+            let first = !self.touched[..index]
+                .iter()
+                .any(|earlier| earlier.load(Ordering::Relaxed) == channel);
+            if channel != 0 && first {
+                let _ = self.send(channel, lifted);
             }
         }
     }
@@ -1069,6 +1091,14 @@ mod tests {
         Message::NoteOff { note, velocity: 0 }
     }
 
+    /// The pedal lifted, as the door passes it on.
+    const fn lift() -> Message {
+        Message::Control {
+            controller: 64,
+            value: 0,
+        }
+    }
+
     // ── Routing ─────────────────────────────────────────────────────────────
 
     /// ⛔⛔ **A KEY ON THE HARDWARE KEYBOARD REACHES THE ARMED TRACK.**
@@ -1224,8 +1254,9 @@ mod tests {
         rig.bench.play(&[0xB0, 64, 0]);
         assert_eq!(
             drained(&rig.live, 2),
-            vec![off(60)],
-            "the pedal lifted and the note held on"
+            vec![off(60), lift()],
+            "⛔ the pedal lifted and the note held on — or the piano that rings a \
+             released note out was never told the pedal changed"
         );
     }
 
@@ -1246,8 +1277,9 @@ mod tests {
         rig.bench.play(&[0xB0, 64, 0]);
         assert_eq!(
             drained(&rig.live, 2),
-            vec![on(60, 100), off(60), on(60, 80), on(64, 70)],
-            "both keys are still down, so lifting the pedal releases neither"
+            vec![on(60, 100), off(60), on(60, 80), on(64, 70), lift()],
+            "both keys are still down, so lifting the pedal releases neither — and \
+             the pedal change is passed on, which damps neither"
         );
         rig.bench.play(&[0x80, 60, 0]);
         rig.bench.play(&[0x80, 64, 0]);

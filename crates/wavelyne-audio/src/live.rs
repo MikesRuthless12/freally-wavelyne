@@ -304,6 +304,9 @@ impl Target {
 /// dropped the notes would leave a chord half-sounding with no way to tell.
 pub const MAX_PENDING: usize = 256;
 
+/// The sustain pedal's controller.
+const SUSTAIN: u8 = 64;
+
 /// ⛔ **A live note event, packed into one word.**
 ///
 /// ▶ **`u32` so the queue can be atomics rather than a lock.** A `Mutex` here
@@ -317,9 +320,17 @@ pub(crate) const fn pack(message: Message) -> u32 {
     match message {
         Message::NoteOn { note, velocity } => 1 | ((note as u32) << 8) | ((velocity as u32) << 16),
         Message::NoteOff { note, velocity } => 2 | ((note as u32) << 8) | ((velocity as u32) << 16),
-        // ⚠ Everything else — control changes, pitch bend, program changes —
-        // is not a note and does not belong in a note queue. It is refused at
-        // `push` rather than packed to a tag nothing reads.
+        // ⛔ **The sustain pedal's lift is the one controller carried**: the
+        // door passes it on, after the releases it made, for a piano that
+        // rings a released note out (`NoteMessage::ChangePedal`). ⚠ The pedal
+        // going down is held at the door and refused here, like the rest.
+        Message::Control {
+            controller: SUSTAIN,
+            value: value @ 0..=63,
+        } => 3 | ((value as u32) << 16),
+        // ⚠ Everything else — other control changes, pitch bend, program
+        // changes — is not a note and does not belong in a note queue. It is
+        // refused at `push` rather than packed to a tag nothing reads.
         _ => 0,
     }
 }
@@ -331,6 +342,10 @@ pub(crate) const fn unpack(word: u32) -> Option<Message> {
     match word & 0xFF {
         1 => Some(Message::NoteOn { note, velocity }),
         2 => Some(Message::NoteOff { note, velocity }),
+        3 => Some(Message::Control {
+            controller: SUSTAIN,
+            value: velocity,
+        }),
         _ => None,
     }
 }
@@ -730,6 +745,27 @@ mod tests {
             velocity: 0,
         }; 4];
         assert_eq!(live.drain(0, &mut out), 0);
+    }
+
+    #[test]
+    fn the_sustain_pedal_is_queued_and_read_back_as_it_was() {
+        // ⛔ The one controller a note queue carries: the door passes the
+        // pedal's lift on, after the releases it made, so a piano that rings a
+        // released note out is damped (`NoteMessage::ChangePedal`).
+        let live = LiveNotes::new(1);
+        let lifted = Message::Control {
+            controller: 64,
+            value: 0,
+        };
+        let released = Message::NoteOff {
+            note: 60,
+            velocity: 0,
+        };
+        assert!(live.push(0, released));
+        assert!(live.push(0, lifted));
+        let mut out = [Message::AllNotesOff; 4];
+        let taken = live.drain(0, &mut out);
+        assert_eq!(out[..taken], [released, lifted]);
     }
 
     #[test]

@@ -29,11 +29,11 @@ use wavelyne_project::project::PPQ;
 use wavelyne_project::source::MidiSource;
 use wavelyne_project::template::Template;
 
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;

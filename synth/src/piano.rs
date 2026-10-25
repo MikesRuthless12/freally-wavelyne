@@ -229,6 +229,23 @@ pub struct PianoParams {
     pub acoustic: bool,
     /// Damper pedal: while true, `note_off` does not engage the dampers.
     pub sustain_pedal: bool,
+    /// ⛔⛔ **A PIANIST'S PEDAL: A NOTE RINGS OUT UNTIL THE NEXT ONE.** Mike,
+    /// 2026-10-12, of a recorded grand that rings for seven seconds: *"it
+    /// should play the entire waveform so that way if you only have 1 key
+    /// being played for the countermelody or whatever with the 'Grand Piano'
+    /// that it plays the whole note out."* A released key leaves its dampers
+    /// up, and the next note struck changes the pedal: every note already let
+    /// go is damped then, and a key still held keeps ringing. So a lone note
+    /// plays its whole decay, and a chord change still clears the last chord.
+    ///
+    /// ⚠ **Not [`Self::sustain_pedal`]**, which holds the pedal down for ever:
+    /// with twelve voices, a fast part would steal notes still ringing at full
+    /// level, and a stolen voice is cut, not faded.
+    ///
+    /// ⚠ Left out of a patch's JSON while it is off, so every patch saved
+    /// before it — and every fingerprint taken of one — is unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub repedal: bool,
     /// Output level.
     pub level: f32,
 }
@@ -248,6 +265,7 @@ impl Default for PianoParams {
             damp: 1.0,
             acoustic: false,
             sustain_pedal: false,
+            repedal: false,
             level: 1.0,
         }
     }
@@ -919,6 +937,14 @@ struct AcousticSpec {
     strike: f32,
     /// Prompt-sound T60 at C4 (seconds) and its register exponents below and
     /// above. Measured: ~10–12 s at A1, 4–4.5 s at C4, 2 s at C5, 1 s at C6.
+    ///
+    /// ⛔ **The grand's is 4.0, from Mike's reference** (2026-10-12): a recorded
+    /// grand's middle C that he gave as *"how a piano should sound completely
+    /// for about 7 seconds and fading all the way to the end"*. At 3.0 a held
+    /// C4 was 8 dB under it at four seconds (−36 dB against −28 under each
+    /// one's loudest moment) and 5.6 dB rms off from 0.5 s to 6 s; at 4.0 it
+    /// is 1.2 dB rms off and never 2 dB — close, not on it. The upright
+    /// already followed its own reference as well as any figure did.
     t60: f32,
     t60_bass: f32,
     t60_treble: f32,
@@ -936,6 +962,11 @@ struct AcousticSpec {
     /// two seconds on). A struck string loses its upper partials first: that
     /// darkening is what makes the strike read as a strike and the tail as
     /// tone. `gamma` 0.5 and a 3 kHz corner put it back.
+    ///
+    /// ⚠ **The grand's is 0.75 since its T60 went to 4 s** (2026-10-12, Mike's
+    /// reference): 4/3 the length on every partial would have given its buzz
+    /// a third more time too. At 0.75 its partials around 2 kHz keep the
+    /// length they had, and the body is what got longer.
     t60_gamma: f32,
     t60_fhi: f32,
     /// Below this frequency (Hz) a partial keeps the fundamental's length; the
@@ -1122,10 +1153,10 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
         s_treble: 0.4,
         s_bass: 0.15,
         strike: 0.12,
-        t60: 3.0,
+        t60: 4.0,
         t60_bass: 0.6,
         t60_treble: 0.85,
-        t60_gamma: 0.5,
+        t60_gamma: 0.75,
         t60_fhi: 3000.0,
         t60_fref: 600.0,
         after_fc: 1000.0,
@@ -1155,6 +1186,8 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
             t60: 3.0,
             t60_bass: 0.55,
             t60_treble: 0.8,
+            // the grand's 0.75 pairs with its longer 4 s; these keep 3 s and 2 s
+            t60_gamma: 0.5,
             detune_cents: 0.8,
             radiation: 140.0,
             knock: &UPRIGHT_KNOCK,
@@ -1179,6 +1212,8 @@ fn acoustic_spec(kind: PianoKind) -> Option<AcousticSpec> {
             t60: 2.0,
             t60_bass: 0.55,
             t60_treble: 0.8,
+            // the grand's 0.75 pairs with its longer 4 s; these keep 3 s and 2 s
+            t60_gamma: 0.5,
             detune_cents: 14.0,
             radiation: 130.0,
             knock: &UPRIGHT_KNOCK,
@@ -1276,6 +1311,9 @@ pub struct PianoVoice {
     damper: f32,
     damper_coef: f32,
     gate: bool,
+    /// The key is up and the pedal has been changed since
+    /// (`PianoParams::repedal`).
+    repedalled: bool,
     active: bool,
     follow: f32,
     follow_coef: f32,
@@ -1325,6 +1363,7 @@ impl PianoVoice {
             noise_level: 0.0,
             damper: 1.0,
             damper_coef: 0.0,
+            repedalled: false,
             acoustic: false,
             knock: [Mode::default(); MAX_KNOCK],
             n_knock: 0,
@@ -1621,6 +1660,7 @@ impl PianoVoice {
         self.damper = 1.0;
 
         self.gate = true;
+        self.repedalled = false;
         self.active = self.n_modes > 0 || self.noise_level > 0.0;
         self.age = 0;
         self.follow = 1.0;
@@ -1894,6 +1934,7 @@ impl PianoVoice {
         self.damper = 1.0;
 
         self.gate = true;
+        self.repedalled = false;
         self.active = self.n_modes > 0 || self.noise_level > 0.0;
         self.age = 0;
         self.follow = 1.0;
@@ -1901,6 +1942,14 @@ impl PianoVoice {
 
     pub fn note_off(&mut self) {
         self.gate = false;
+    }
+
+    /// The pedal is changed (`PianoParams::repedal`): a note whose key is up
+    /// is damped from now. A key still held is not.
+    pub fn change_pedal(&mut self) {
+        if !self.gate {
+            self.repedalled = true;
+        }
     }
 
     /// Retune every string partial to `ratio` x its struck pitch, mid-ring.
@@ -1983,7 +2032,7 @@ impl PianoVoice {
             x = c + self.pickup * c * c;
         }
 
-        if !self.gate && !p.sustain_pedal {
+        if !self.gate && !p.sustain_pedal && (!p.repedal || self.repedalled) {
             self.damper *= self.damper_coef;
         }
         x *= self.damper;
@@ -2086,6 +2135,7 @@ impl PianoVoice {
         self.pickup = 0.0;
         self.damper = 1.0;
         self.gate = false;
+        self.repedalled = false;
         self.active = false;
         self.follow = 0.0;
         self.age = 0;
@@ -2351,6 +2401,7 @@ mod tests {
             inharmonicity: 4.0,
             release: 0.05,
             sustain_pedal: true,
+            repedal: true,
             level: 4.0,
         };
         for &sr in &[44_100.0f32, 48_000.0, 96_000.0, 192_000.0] {
@@ -2811,6 +2862,7 @@ mod tests {
                     release: rng.range(-1.0, 20.0),
                     sustain_pedal: rng.chance(0.5),
                     level: rng.range(-1.0, 8.0),
+                    repedal: rng.chance(0.5),
                 };
                 let f0 = rng.range(15.0, 9000.0);
                 let vel = rng.range(-0.2, 1.2);

@@ -185,6 +185,14 @@ impl ModelVoice {
         }
     }
 
+    /// The pedal is changed at a new note — a piano's own question; see
+    /// `PianoParams::repedal`.
+    pub fn change_pedal(&mut self) {
+        if let ModelVoice::Piano(v) = self {
+            v.change_pedal();
+        }
+    }
+
     pub fn note_off(&mut self) {
         match self {
             ModelVoice::Modal(v) => v.note_off(),

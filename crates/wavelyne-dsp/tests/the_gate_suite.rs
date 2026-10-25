@@ -594,6 +594,8 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
                 NoteMessage::On { note, .. } => *sounding.entry(note).or_insert(0_i32) += 1,
                 NoteMessage::Off { note } => *sounding.entry(note).or_insert(0_i32) -= 1,
                 NoteMessage::AllOff => sounding.clear(),
+                // ⚠ A pedal change lets no key up.
+                NoteMessage::ChangePedal => {}
                 // ⚠ Expression is not a note. A device that emitted one is
                 // not leaving anything sounding by doing so.
                 NoteMessage::Pressure { .. }

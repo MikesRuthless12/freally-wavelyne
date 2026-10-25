@@ -323,6 +323,18 @@ impl Voice {
         }
     }
 
+    /// Sounding with its key still down — not released and ringing on.
+    pub fn is_held(&self) -> bool {
+        self.active && self.amp_env.is_held()
+    }
+
+    /// See `PianoParams::repedal`.
+    pub fn change_pedal(&mut self) {
+        if let Some(model) = &mut self.model {
+            model.change_pedal();
+        }
+    }
+
     /// Stop this voice, whatever it is playing — the panic path.
     ///
     /// ⛔⛔ **A KEY COMING UP AND A PANIC ARE DIFFERENT QUESTIONS, AND ANSWERING

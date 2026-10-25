@@ -22,11 +22,11 @@ use wavelyne_project::track::{Device, DeviceChain, DeviceKind, Domain, Track, Tr
 use wavelyne_project::{ops, Project};
 
 // ⚠ Named rather than the lint weakened.
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use thiserror as _;

@@ -56,6 +56,11 @@ impl Adsr {
         self.progress = 0.0;
     }
 
+    /// The key is still down: attack, decay or sustain, not released or idle.
+    pub fn is_held(&self) -> bool {
+        matches!(self.stage, Stage::Attack | Stage::Decay | Stage::Sustain)
+    }
+
     pub fn note_off(&mut self) {
         if self.stage != Stage::Idle {
             self.release_from = self.level;

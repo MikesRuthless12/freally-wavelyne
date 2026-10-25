@@ -41,6 +41,8 @@ use std::time::Instant;
 
 use wavelyne_dsp::secretarium::{self, FactoryInstrument, Instrument};
 use wavelyne_synth::engine::SynthEngine;
+use wavelyne_synth::engine_kind::EngineKind;
+use wavelyne_synth::patch::Patch;
 
 /// ⚠ 44.1 kHz mono 16-bit: a demonstration clip, not a master. Stereo would
 /// double the bundle for a difference nobody can hear in a two-second one-shot,
@@ -74,8 +76,29 @@ const PEAK: f32 = 0.891; // −1 dBFS.
 /// every one-shot bakes to the same audio it did before the re-import. ⚠ This
 /// is the only reader of these numbers; if the upstream ever reintroduces an
 /// answer, delete this and call that.
-fn shape(instrument: &Instrument) -> (f32, f32) {
-    render_time(instrument.instrument)
+///
+/// ⛔ **A piano that rings a released note out plays its whole decay**
+/// (`synth::piano::PianoParams::repedal`, Freally MIDI Master 2026-10-12): at
+/// the table's 1.3 s rung, the Grand's one-shot stopped with the note still
+/// loud. [`trim_tail`] then ends it where it falls under the floor.
+fn shape(instrument: &Instrument, patch: &Patch) -> (f32, f32) {
+    let (hold, ring) = render_time(instrument.instrument);
+    if rings_out(patch) {
+        (hold, RING_OUT_TAIL_SECS)
+    } else {
+        (hold, ring)
+    }
+}
+
+/// The tail of a piano that rings a released note out — Freally MIDI Master's
+/// `audition::RING_OUT_TAIL_SECS`, value for value: its recorded grand rings
+/// for 7.7 s.
+const RING_OUT_TAIL_SECS: f32 = 6.5;
+
+/// ⚠ The engine as well as the flag, as Freally MIDI Master asks: a Pizzicato
+/// piano is a harp — the articulation changes its engine and leaves the flag.
+fn rings_out(patch: &Patch) -> bool {
+    patch.model.piano.repedal && patch.engine == EngineKind::Piano
 }
 
 /// `(hold, ring)` in seconds, per instrument — the table `factory::taxonomy`
@@ -155,9 +178,10 @@ fn main() {
 
 /// ⛔ **Rendered at the instrument's own note**, from `natural_note`.
 fn render(instrument: &Instrument) -> Vec<f32> {
-    let (gate, tail) = shape(instrument);
+    let patch = secretarium::patch_for(instrument);
+    let (gate, tail) = shape(instrument, &patch);
     let mut engine = SynthEngine::new(RATE);
-    engine.set_patch(secretarium::patch_for(instrument));
+    engine.set_patch(patch);
     engine.prime();
     let (left, right) = engine.render_note(instrument.note, 0.85, gate, tail);
 
@@ -228,4 +252,45 @@ fn write_wav(path: &std::path::Path, samples: &[f32]) -> std::io::Result<u64> {
     let mut file = fs::File::create(path)?;
     file.write_all(&out)?;
     Ok(out.len() as u64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn instrument(id: &str) -> &'static Instrument {
+        secretarium::find(id).unwrap_or_else(|| panic!("⛔ no {id}"))
+    }
+
+    #[test]
+    fn a_piano_that_rings_out_gets_the_whole_decay_and_nothing_else_does() {
+        // ⛔ Freally MIDI Master, 2026-10-12: the one-shot of a piano that
+        // rings a released note out stopped at four seconds with the note
+        // still 24 dB up. Its tail is the ring-out's; every other instrument's
+        // is the table's.
+        let grand = instrument("factory.grandpiano");
+        let (_, tail) = shape(grand, &secretarium::patch_for(grand));
+        assert!((tail - RING_OUT_TAIL_SECS).abs() < f32::EPSILON);
+        for id in ["factory.violin", "factory.warmpad"] {
+            let other = instrument(id);
+            assert_eq!(
+                shape(other, &secretarium::patch_for(other)),
+                render_time(other.instrument),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_grands_one_shot_is_not_cut_off_while_it_rings() {
+        let grand = instrument("factory.grandpiano");
+        let samples = render(grand);
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = samples.len() as f32 / RATE;
+        // ⚠ The table's 1.2 s held and 1.3 s rung would end it at 2.5 s.
+        assert!(
+            seconds > 4.0,
+            "⛔ the Grand's one-shot ends at {seconds:.2} s, cut off while it rings"
+        );
+    }
 }

@@ -332,7 +332,14 @@ const GATES = [
     // `libm` ever stops matching, the remedy itself is gone and the task's
     // premise is wrong. That is the thing worth waking someone up for.
   },
-  { id: 'npm-audit', title: 'npm audit', command: 'npm', args: ['audit', '--audit-level=high'] },
+  // ⛔ High and above, with the one advisory the owner allowed by name
+  // (`scripts/check-npm-audit.mjs`, 2026-10-25).
+  {
+    id: 'npm-audit',
+    title: 'npm audit',
+    command: 'node',
+    args: ['scripts/check-npm-audit.mjs'],
+  },
 
   // ── Slow and optional: minutes, and it wants the network ─────────────────
   //

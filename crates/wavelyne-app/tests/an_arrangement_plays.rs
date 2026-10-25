@@ -30,10 +30,10 @@ use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, TrackId};
 use std::io::Write;
 
 // ⚠ Workspace dependencies this test does not use. See `two_hundred_tracks`.
+use freally_extract as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;

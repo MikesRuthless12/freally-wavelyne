@@ -35,11 +35,11 @@
 use wavelyne_app::preview::{devices_in, Place};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use wavelyne_project as _;
 use png as _;
 use serde as _;

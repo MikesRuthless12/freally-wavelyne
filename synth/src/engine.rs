@@ -193,6 +193,9 @@ impl SynthEngine {
     }
 
     pub fn note_on(&mut self, note: u8, velocity: f32) {
+        // ⛔ A pianist changes the pedal at the next note: every note already
+        // let go is damped now (`PianoParams::repedal`).
+        self.change_pedal();
         self.age_counter += 1;
         let max_voices = self.patch.voices.clamp(1, VOICE_POOL);
         let glide = self.patch.glide > 1e-4;
@@ -206,16 +209,19 @@ impl SynthEngine {
                 break;
             }
         }
+        // ⛔ **A key still down is the last thing taken** (review, 2026-10-12).
+        // With `PianoParams::repedal` a released note keeps its voice until the
+        // next strike, so the oldest voice is often a bass still held under a
+        // released chord — and a stolen voice is cut, not faded. The oldest
+        // released voice goes first; the oldest of all only when every one is
+        // held.
         let idx = chosen.unwrap_or_else(|| {
-            let mut oldest = 0usize;
-            let mut oldest_age = u64::MAX;
-            for i in 0..max_voices {
-                if self.voices[i].age < oldest_age {
-                    oldest_age = self.voices[i].age;
-                    oldest = i;
-                }
-            }
-            oldest
+            let oldest = |held: bool| {
+                (0..max_voices)
+                    .filter(|&i| held || !self.voices[i].is_held())
+                    .min_by_key(|&i| self.voices[i].age)
+            };
+            oldest(false).or_else(|| oldest(true)).unwrap_or(0)
         });
 
         let age = self.age_counter;
@@ -226,6 +232,28 @@ impl SynthEngine {
         // `Voice::bend_at_strike`.
         let bend = self.ctx.pitch_bend;
         self.voices[idx].note_on(note, velocity, patch, age, glide, bend);
+    }
+
+    /// Change the pedal on a piano that rings a released note out
+    /// (`PianoParams::repedal`): every note already let go is damped now, a
+    /// held key is not. A strike does it; so does a sustain pedal lifted and a
+    /// render that is about to end. Nothing on any other patch.
+    pub fn change_pedal(&mut self) {
+        if !(self.patch.model.piano.repedal
+            && self.patch.engine == crate::engine_kind::EngineKind::Piano)
+        {
+            return;
+        }
+        for v in &mut self.voices {
+            if v.active {
+                v.change_pedal();
+            }
+        }
+    }
+
+    /// The voices sounding with their key still down.
+    pub fn held_voice_count(&self) -> usize {
+        self.voices.iter().filter(|v| v.is_held()).count()
     }
 
     pub fn note_off(&mut self, note: u8) {

@@ -563,7 +563,8 @@ fn velocity_of(wire: u8) -> f32 {
 /// `wavelyne-dsp` — see [`velocity_of`].
 ///
 /// ⚠ **Controllers and pitch bend do not reach a device yet, and they are
-/// DROPPED rather than mapped onto something.** `NoteMessage` has no variant for
+/// DROPPED rather than mapped onto something** — except the sustain pedal's
+/// lift, which is [`wavelyne_dsp::device::NoteMessage::ChangePedal`]. `NoteMessage` has no variant for
 /// them because nothing downstream could act on one — `Crucible` has no Bend
 /// Range control for exactly the same reason. They arrive together, with the
 /// message that gives them somewhere to go.
@@ -579,6 +580,13 @@ fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::N
             Some(wavelyne_dsp::device::NoteMessage::Off { note })
         }
         crate::midi::Message::AllNotesOff => Some(wavelyne_dsp::device::NoteMessage::AllOff),
+        // ⛔ **The sustain pedal lifted is a pedal change** — the one
+        // controller that reaches a device. A piano that rings a released note
+        // out is damped by it; the pedal going down is held at the door.
+        crate::midi::Message::Control {
+            controller: 64,
+            value: 0..=63,
+        } => Some(wavelyne_dsp::device::NoteMessage::ChangePedal),
         crate::midi::Message::Control { .. } | crate::midi::Message::PitchBend { .. } => None,
     }
 }
@@ -2422,7 +2430,8 @@ impl RenderPlan {
                         }
                         // ⚠ The same one conversion the scheduled notes make
                         // above. `LiveNotes` refuses anything that is not a note
-                        // at `push`, so only an on or an off can arrive here.
+                        // at `push`, so only an on, an off or the pedal's lift
+                        // can arrive here.
                         let Some(message) = note_message(self.live_scratch[index]) else {
                             continue;
                         };
@@ -2995,6 +3004,25 @@ impl crate::schedule::Handover for RenderPlan {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ **The pedal's lift is a pedal change, and nothing else a controller
+    /// says reaches a device.** A piano that rings a released note out is
+    /// damped by it (`NoteMessage::ChangePedal`); the pedal going down is held
+    /// at the door (`midiin`), and every other controller is still dropped.
+    #[test]
+    fn the_pedal_lifted_is_a_pedal_change_and_no_other_controller_reaches_a_device() {
+        use wavelyne_dsp::device::NoteMessage;
+        let control = |controller, value| crate::midi::Message::Control { controller, value };
+        assert_eq!(note_message(control(64, 0)), Some(NoteMessage::ChangePedal));
+        assert_eq!(
+            note_message(control(64, 63)),
+            Some(NoteMessage::ChangePedal)
+        );
+        assert_eq!(note_message(control(64, 64)), None);
+        assert_eq!(note_message(control(64, 127)), None);
+        assert_eq!(note_message(control(74, 0)), None);
+        assert_eq!(note_message(control(1, 0)), None);
+    }
 
     /// ⛔⛔ **A SUBTICK SURVIVES THE ROUND TRIP TO A FRAME AND BACK.**
     ///

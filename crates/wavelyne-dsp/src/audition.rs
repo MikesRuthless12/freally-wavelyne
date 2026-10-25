@@ -200,6 +200,14 @@ pub fn render_sequence(
         crate::device::MAX_BLOCK_NOTES
     ];
 
+    // ⛔ **The end of the render changes the pedal** (Freally MIDI Master's
+    // review, 2026-10-12): a piano that rings a released note out
+    // (`NoteMessage::ChangePedal`) was still loud when the file stopped, so it
+    // ended on a cut. A quarter-second out its dampers fall and it ends on
+    // silence. Nothing else hears it.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let damp_at = frames.saturating_sub((0.25 * sample_rate) as usize);
+
     let mut at = 0;
     while at < frames {
         let take = SLICE.min(frames - at);
@@ -228,6 +236,15 @@ pub fn render_sequence(
                     message: NoteMessage::Off { note: note.note },
                 });
             }
+        }
+        // ⚠ After the notes, so the sort below keeps it behind an Off at its
+        // frame: the note let go there is damped too.
+        if damp_at >= at && damp_at < at + take {
+            input.push(TimedNote {
+                #[allow(clippy::cast_possible_truncation)]
+                frame: (damp_at - at) as u32,
+                message: NoteMessage::ChangePedal,
+            });
         }
         // ⚠ **Sorted within the slice.** Two notes on the same key, one ending
         // exactly where the next begins, must arrive off-then-on — the other

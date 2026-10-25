@@ -27,7 +27,7 @@
 //! cannot drift from the upstream without the build saying which line moved.
 //! That is the same gate `synth/` already carries, pointed at a second import.
 
-use crate::{articulation, generator, tone};
+use crate::{articulation, expansion, generator, tone};
 use crate::{Articulation, Collection, Family, Genre, Instrument, Tone};
 use synth::patch::Patch;
 
@@ -47,7 +47,10 @@ pub const VARIATIONS_PER_COMBO: usize = 24;
 /// [`PianoVoice::Acoustic`] voice is every new sound's from 2026-10-06; the
 /// [`PianoVoice::Classic`] one is kept exactly so that a sound made with it —
 /// a Freally Flipcopy copy, made again from its ticket — is made again byte for
-/// byte (`tests/classic_pianos.rs`). Every other instrument is the same in both.
+/// byte (`tests/classic_pianos.rs`). So are the Ivory Hall keys, whose tone
+/// darkens as the note dies only in the acoustic voice (2026-10-12,
+/// `expansion::keys_darken_as_they_die`). Every other instrument is the same in
+/// both.
 #[derive(
     Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
 )]
@@ -176,6 +179,25 @@ impl PresetId {
         // tone colour has the final say on mood.
         articulation::apply(&mut patch, self.instrument, self.articulation);
         tone::apply(&mut patch, self.instrument, self.tone);
+        // ⛔ The classic voice is a copy made before these, made again byte for
+        // byte (`tests/classic_pianos.rs`).
+        if voice == PianoVoice::Acoustic {
+            // Last, on the patch that plays — see the function.
+            expansion::keys_darken_as_they_die(&mut patch, self.instrument);
+            // ⛔ A short articulation is a damped note (review, 2026-10-12): a
+            // Staccato or a Mute piano rang through the rest after it once the
+            // pedal stayed down (`synth::piano::PianoParams::repedal`).
+            if matches!(
+                self.articulation,
+                Articulation::Staccato
+                    | Articulation::Spiccato
+                    | Articulation::Mute
+                    | Articulation::EnsembleStaccato
+                    | Articulation::EnsembleMute
+            ) {
+                patch.model.piano.repedal = false;
+            }
+        }
         patch.name = self.name();
         patch
     }

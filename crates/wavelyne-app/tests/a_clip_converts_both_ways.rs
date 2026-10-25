@@ -1,6 +1,6 @@
 //! ⛔⛔ **A CLIP CONVERTS, END TO END, THROUGH A REAL FILE** — TASK-099A.
 //!
-//! ▶ **The pieces are not the claim.** `wavelyne-midiex` hears; `convert` plans;
+//! ▶ **The pieces are not the claim.** `freally-extract` hears; `convert` plans;
 //! `clipconvert` reads and renders; a Tauri command joins them. Every one of
 //! those has gates of its own and all of them were green while the feature did
 //! not exist, because nothing walked the whole path.
@@ -25,8 +25,8 @@
 //! rewritten out of its history.
 
 // ⚠ Workspace dependencies this test does not use.
+use freally_extract as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;
@@ -175,8 +175,16 @@ fn an_audio_clip_on_the_disk_becomes_a_pattern_beside_it() {
     assert!(got > 0, "nothing was decoded");
     samples.truncate(got * channels);
 
-    let (heard, unpitched) =
-        wavelyne_app::clipconvert::hear(&samples, decoder.channels(), f64::from(RATE));
+    let (heard, unpitched) = wavelyne_app::clipconvert::hear(
+        &samples,
+        decoder.channels(),
+        f64::from(RATE),
+        wavelyne_app::clipconvert::HearAt {
+            bpm: 120.0,
+            numerator: 4,
+            denominator: 4,
+        },
+    );
     assert!(
         !heard.is_empty(),
         "a rendered phrase transcribed to nothing — {unpitched} onsets went unpitched"

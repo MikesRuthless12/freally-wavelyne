@@ -23,11 +23,11 @@ use wavelyne_project::track::{Track, TrackKind};
 use wavelyne_project::{ops, Project};
 
 // ⚠ Named rather than the lint weakened.
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

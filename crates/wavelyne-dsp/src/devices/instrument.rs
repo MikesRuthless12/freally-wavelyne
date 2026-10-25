@@ -470,6 +470,9 @@ impl StockDevice for Crucible {
                 NoteMessage::On { note, velocity } => self.engine.note_on(note, velocity),
                 NoteMessage::Off { note } => self.engine.note_off(note),
                 NoteMessage::AllOff => self.engine.all_notes_off(),
+                // ⛔ A piano that rings a released note out is damped by a
+                // pedal change, not by a note-off (`NoteMessage::ChangePedal`).
+                NoteMessage::ChangePedal => self.engine.change_pedal(),
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
                 // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -751,6 +754,8 @@ impl StockDevice for Flint {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -1020,6 +1025,8 @@ impl StockDevice for Hammer {
                     // stop; `reset` killed every voice in one sample, a click
                     // at full level on every stop and every locate.
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -1235,6 +1242,8 @@ impl StockDevice for Bench {
                     NoteMessage::Off { .. } => {}
                     // ⛔ **Released, not reset** — see `Hammer`'s all-off.
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -2150,6 +2159,8 @@ impl StockDevice for Armory {
                     }
                     NoteMessage::Off { note } => self.pool.note_off(note),
                     NoteMessage::AllOff => self.pool.all_off(),
+                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
+                    NoteMessage::ChangePedal => {}
                     // ⛔ **MPE expression is not a note event**, and it is listed rather
                     // than `_` — see `NoteMessage::is_expression`.
                     // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -2580,6 +2591,7 @@ impl StockDevice for Muster {
                     NoteMessage::On { note, velocity } => player.engine.note_on(note, velocity),
                     NoteMessage::Off { note } => player.engine.note_off(note),
                     NoteMessage::AllOff => player.engine.all_notes_off(),
+                    NoteMessage::ChangePedal => player.engine.change_pedal(),
                     // ⚠ The imported engine has no per-note expression input.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
@@ -2886,6 +2898,8 @@ impl StockDevice for Quiver {
                     // split.
                     NoteMessage::Off { note } => self.chains[index].engine.note_off(note),
                     NoteMessage::AllOff => self.chains[index].engine.all_notes_off(),
+                    // ⚠ A pedal change, like an off, goes to every chain.
+                    NoteMessage::ChangePedal => self.chains[index].engine.change_pedal(),
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}

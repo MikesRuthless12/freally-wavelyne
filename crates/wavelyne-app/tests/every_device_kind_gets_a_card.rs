@@ -23,10 +23,10 @@ use wavelyne_project::id::DeviceId;
 use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use freally_extract as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;

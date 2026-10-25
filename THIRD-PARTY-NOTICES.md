@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**605 components ship inside Freally Wavelyne.** A further 366 are build
+**631 components ship inside Freally Wavelyne.** A further 366 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 971 in total.
+application. 997 in total.
 
-0BSD: 2 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 4 · MIT: 727 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 19 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 19
+0BSD: 2 · Apache-2.0: 112 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 20 · LicenseRef-AllRightsReserved: 7 · MIT: 735 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 33 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 19
 
 ## Plug-in SDKs (3)
 
@@ -38,7 +38,7 @@ application. 971 in total.
 | rusty_mp3 | 0.7.0 | Apache-2.0 |
 | rusty_vorbis | 0.1.1 | Apache-2.0 |
 
-## Rust crates (580)
+## Rust crates (606)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -120,6 +120,8 @@ application. 971 in total.
 | crc-catalog | 2.5.0 | MIT OR Apache-2.0 |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 |
 | cssparser | 0.36.0 | MPL-2.0 |
@@ -159,6 +161,7 @@ application. 971 in total.
 | embed_plist | 1.2.2 | MIT OR Apache-2.0 |
 | embed-resource | 3.0.11 | MIT |
 | endi | 1.1.1 | MIT |
+| engine | 1.0.0-rc | LicenseRef-AllRightsReserved |
 | enumflags2 | 0.7.12 | MIT OR Apache-2.0 |
 | enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 |
 | equivalent | 1.0.2 | Apache-2.0 OR MIT |
@@ -166,6 +169,7 @@ application. 971 in total.
 | errno | 0.3.14 | MIT OR Apache-2.0 |
 | event-listener | 5.4.2 | Apache-2.0 OR MIT |
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT |
+| extended | 0.1.0 | MIT |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
 | field-offset | 0.3.6 | MIT OR Apache-2.0 |
@@ -178,6 +182,8 @@ application. 971 in total.
 | foreign-types-macros | 0.2.4 | MIT/Apache-2.0 |
 | foreign-types-shared | 0.3.1 | MIT/Apache-2.0 |
 | form_urlencoded | 1.2.2 | MIT OR Apache-2.0 |
+| freally-encode | 1.0.0-rc | LicenseRef-AllRightsReserved |
+| freally-extract | 1.0.0-rc | LicenseRef-AllRightsReserved |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 |
@@ -261,6 +267,7 @@ application. 971 in total.
 | json-patch | 3.0.1 | MIT/Apache-2.0 |
 | jsonptr | 0.6.3 | MIT OR Apache-2.0 |
 | keyboard-types | 0.7.0 | MIT OR Apache-2.0 |
+| lazy_static | 1.5.1 | MIT OR Apache-2.0 |
 | libappindicator | 0.9.0 | Apache-2.0 OR MIT |
 | libappindicator-sys | 0.9.0 | Apache-2.0 OR MIT |
 | libc | 0.2.189 | MIT OR Apache-2.0 |
@@ -278,6 +285,7 @@ application. 971 in total.
 | memchr | 2.8.3 | Unlicense OR MIT |
 | memoffset | 0.9.1 | MIT |
 | midir | 0.10.4 | MIT |
+| midly | 0.5.3 | Unlicense |
 | mime | 0.3.17 | MIT OR Apache-2.0 |
 | minimal-lexical | 0.2.1 | MIT/Apache-2.0 |
 | minisign-verify | 0.2.5 | MIT |
@@ -293,6 +301,7 @@ application. 971 in total.
 | nom | 7.1.3 | MIT |
 | num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| num-complex | 0.4.6 | MIT OR Apache-2.0 |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
 | num-derive | 0.4.2 | MIT OR Apache-2.0 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
@@ -360,12 +369,15 @@ application. 971 in total.
 | rand_chacha | 0.9.0 | MIT OR Apache-2.0 |
 | rand_core | 0.9.5 | MIT OR Apache-2.0 |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
+| rayon | 1.12.0 | MIT OR Apache-2.0 |
+| rayon-core | 1.13.0 | MIT OR Apache-2.0 |
 | redox_syscall | 0.5.18 | MIT |
 | redox_users | 0.5.2 | MIT |
 | ref-cast | 1.0.27 | MIT OR Apache-2.0 |
 | ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 |
 | regex | 1.13.1 | MIT OR Apache-2.0 |
 | regex-automata | 0.4.18 | MIT OR Apache-2.0 |
+| regex-lite | 0.1.9 | MIT OR Apache-2.0 |
 | regex-syntax | 0.8.11 | MIT OR Apache-2.0 |
 | reqwest | 0.13.4 | MIT OR Apache-2.0 |
 | rfd | 0.16.0 | MIT |
@@ -427,6 +439,20 @@ application. 971 in total.
 | strsim | 0.11.1 | MIT |
 | subtle | 2.6.1 | BSD-3-Clause |
 | swift-rs | 1.0.8 | MIT OR Apache-2.0 |
+| symphonia | 0.6.1 | MPL-2.0 |
+| symphonia-bundle-flac | 0.6.1 | MPL-2.0 |
+| symphonia-bundle-mp3 | 0.6.1 | MPL-2.0 |
+| symphonia-codec-aac | 0.6.1 | MPL-2.0 |
+| symphonia-codec-adpcm | 0.6.1 | MPL-2.0 |
+| symphonia-codec-alac | 0.6.1 | MPL-2.0 |
+| symphonia-codec-pcm | 0.6.1 | MPL-2.0 |
+| symphonia-codec-vorbis | 0.6.1 | MPL-2.0 |
+| symphonia-common | 0.6.1 | MPL-2.0 |
+| symphonia-core | 0.6.1 | MPL-2.0 |
+| symphonia-format-isomp4 | 0.6.1 | MPL-2.0 |
+| symphonia-format-ogg | 0.6.1 | MPL-2.0 |
+| symphonia-format-riff | 0.6.1 | MPL-2.0 |
+| symphonia-metadata | 0.6.1 | MPL-2.0 |
 | syn | 1.0.109 | MIT OR Apache-2.0 |
 | syn | 2.0.119 | MIT OR Apache-2.0 |
 | syn | 3.0.4 | MIT OR Apache-2.0 |
@@ -800,13 +826,13 @@ application. 971 in total.
 | @typescript-eslint/utils *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/visitor-keys *(build only)* | 8.68.0 | MIT |
 | @vitejs/plugin-react *(build only)* | 5.2.0 | MIT |
-| @vitest/expect *(build only)* | 4.1.11 | MIT |
-| @vitest/mocker *(build only)* | 4.1.11 | MIT |
-| @vitest/pretty-format *(build only)* | 4.1.11 | MIT |
-| @vitest/runner *(build only)* | 4.1.11 | MIT |
-| @vitest/snapshot *(build only)* | 4.1.11 | MIT |
-| @vitest/spy *(build only)* | 4.1.11 | MIT |
-| @vitest/utils *(build only)* | 4.1.11 | MIT |
+| @vitest/expect *(build only)* | 4.1.12 | MIT |
+| @vitest/mocker *(build only)* | 4.1.12 | MIT |
+| @vitest/pretty-format *(build only)* | 4.1.12 | MIT |
+| @vitest/runner *(build only)* | 4.1.12 | MIT |
+| @vitest/snapshot *(build only)* | 4.1.12 | MIT |
+| @vitest/spy *(build only)* | 4.1.12 | MIT |
+| @vitest/utils *(build only)* | 4.1.12 | MIT |
 | acorn *(build only)* | 8.18.0 | MIT |
 | acorn-jsx *(build only)* | 5.3.2 | MIT |
 | agent-base *(build only)* | 7.1.4 | MIT |
@@ -826,7 +852,7 @@ application. 971 in total.
 | browserslist *(build only)* | 4.28.8 | MIT |
 | callsites *(build only)* | 3.1.0 | MIT |
 | caniuse-lite *(build only)* | 1.0.30001810 | CC-BY-4.0 |
-| chai *(build only)* | 6.2.2 | MIT |
+| chai *(build only)* | 6.3.0 | MIT |
 | chalk *(build only)* | 4.1.2 | MIT |
 | color-convert *(build only)* | 2.0.1 | MIT |
 | color-name *(build only)* | 1.1.4 | MIT |
@@ -980,7 +1006,7 @@ application. 971 in total.
 | tinybench *(build only)* | 2.9.0 | MIT |
 | tinyexec *(build only)* | 1.3.1 | MIT |
 | tinyglobby *(build only)* | 0.2.17 | MIT |
-| tinyrainbow *(build only)* | 3.1.1 | MIT |
+| tinyrainbow *(build only)* | 3.2.0 | MIT |
 | tldts *(build only)* | 6.1.86 | MIT |
 | tldts-core *(build only)* | 6.1.86 | MIT |
 | tough-cookie *(build only)* | 5.1.2 | BSD-3-Clause |
@@ -994,8 +1020,8 @@ application. 971 in total.
 | update-browserslist-db *(build only)* | 1.3.1 | MIT |
 | uri-js *(build only)* | 4.4.1 | BSD-2-Clause |
 | use-sync-external-store | 1.6.0 | MIT |
-| vite *(build only)* | 7.3.6 | MIT |
-| vitest *(build only)* | 4.1.11 | MIT |
+| vite *(build only)* | 7.3.7 | MIT |
+| vitest *(build only)* | 4.1.12 | MIT |
 | void-elements | 3.1.0 | MIT |
 | w3c-xmlserializer *(build only)* | 5.0.0 | MIT |
 | webidl-conversions *(build only)* | 7.0.0 | BSD-2-Clause |

@@ -63,10 +63,10 @@ use std::io::Write;
 // ⚠ `wavelyne_explorer` joined them when `landing_for` moved into `wavelyne-app`:
 // this file used to call `peaks::scan` itself, which is exactly the copy the
 // move removed.
+use freally_extract as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
-use wavelyne_midiex as _;
 use png as _;
 use serde as _;
 use serde_json as _;
