@@ -43,7 +43,8 @@
  * is `0.1.0`, `0.3.0`, `0.4.0` or `0.5.5`.
  *
  * ▶ Owner's decision, 2026-09-19, taken over renumbering the version: the
- * scheme (`v1.0.0RC`, and `v2.0.0b` for betas) is deliberate and documented,
+ * scheme (then `v1.0.0RC`, and `v2.0.0b` for betas; since the merge `v1.0.0-rc.N` and
+ * `v1.0.0-beta.N`, `scripts/lib/version.mjs`) is deliberate and documented,
  * and **MSI returns at `1.0.0` final** when the suffix goes away.
  *
  * ⛔⛔ **That promise was false until 2026-09-24 (CRH4).** The first fix pinned

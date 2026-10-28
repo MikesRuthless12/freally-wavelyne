@@ -1,79 +1,58 @@
 /**
  * ⛔⛔ **THE TAG THE OWNER TYPES, AND THE VERSION THE UPDATER CAN COMPARE.**
  *
- * ▶ **Owner's scheme, 2026-09-16:** a full version gets a beta and a release
- * candidate — `v2.0.0b`, `v2.0.0RC` — and every other version is plain:
- * `v2.2.0`, `v2.5.0`. That is what goes on the git tag and on the release page.
+ * ▶ **The scheme since the merge (owner, 2026-10-27, TASK-301 (a)): the fleet's
+ * spelling.** A tag is the version with a `v` in front: `v0.7.0` … `v0.16.0`,
+ * then `v1.0.0-beta.N`, `v1.0.0-rc.N` and `v1.0.0`, as Freally Flipcopy tags
+ * (`v1.0.0-beta`, `v1.0.0-beta.1`). Nothing is translated any more.
  *
- * ## ⛔⛔ AND IT CANNOT BE THE VERSION, WHICH IS WHY THIS FILE EXISTS
+ * ## ⛔ THE SHELVED SPELLING IS REFUSED, BY NAME
  *
- * ⚠ **Verified 2026-09-16 rather than assumed** — `cargo metadata` over a
- * throwaway crate:
+ * Until the merge the owner's scheme (2026-09-16) was `v2.0.0b` / `v2.0.0RC`,
+ * translated into `2.0.0-b` / `2.0.0-rc` because Cargo refuses `1.0.0b` and
+ * `1.0.0RC` (verified 2026-09-16 with `cargo metadata`). The `v1.0.0RC` tag is
+ * the one it ever made, shelved and never published. ⚠ Accepting both
+ * spellings now would give one version two tags, which an updater cannot be
+ * asked to resolve, so `versionProblems` refuses the old one and names the
+ * spelling to use.
+ *
+ * ## ✅ THE ORDER IS SEMVER'S, AND IT COMES OUT RIGHT
  *
  * ```
- * ⛔ cargo REJECTS 1.0.0b   -> unexpected character 'b' after patch version number
- * ⛔ cargo REJECTS 1.0.0RC  -> unexpected character 'R' after patch version number
- * ✅ cargo ACCEPTS 1.0.0-rc.1
+ * ✅ 0.7.0 -> 0.16.0 -> 1.0.0-beta -> 1.0.0-beta.2 -> 1.0.0-rc -> 1.0.0-rc.2 -> 1.0.0 -> 2.0.0-beta.1
  * ```
  *
- * Cargo versions are semver and semver has exactly one way to say
- * "pre-release": a hyphen. ▶ So `1.0.0b` cannot be the workspace version — the
- * project would not *build* — and it cannot reach `latest.json` either, because
- * the updater parses that field as semver and compares it against the running
- * build's `Cargo.toml` version.
+ * Semver orders every pre-release BEFORE its own release, and `beta` before
+ * `rc` (identifiers that are not all digits compare as text). A beta tester is
+ * carried to stable without reinstalling, and a stable user is never offered a
+ * beta. ⚠ `.2` rather than `2`: `rc10` would sort before `rc2` as text, and a
+ * numeric field of its own is what makes `rc.10` newer than `rc.2`.
+ * The updater's own semver pins that order over the ladder, in
+ * `src-tauri/tests/an_rc_install_is_offered_stable.rs` (TASK-311).
  *
  * ⛔ **A version the updater cannot parse is not a loud failure.** § F-32: the
  * updater that cannot read a manifest does nothing at all, and a producer reads
  * that as "there is no update".
- *
- * ## ✅ SO THE TAG IS TRANSLATED, AND THE ORDER STILL COMES OUT RIGHT
- *
- * ⚠ The thing that actually had to be true — that each rung reads as *newer*
- * than the one before it, so a beta tester is carried all the way to stable
- * without reinstalling. Checked against `semver`, 2026-09-16:
- *
- * ```
- * ✅ 1.0.0-b -> 1.0.0-b.2 -> 1.0.0-rc -> 1.0.0-rc.2 -> 1.0.0 -> 1.1.0 -> 2.0.0-b
- * ```
- *
- * ▶ Semver orders every pre-release BEFORE its own release, which is exactly
- * the wanted behaviour and is worth knowing is not a coincidence: `1.0.0-rc` is
- * less than `1.0.0`, so an RC tester is offered stable, and a stable user is
- * never offered an RC.
- *
- * ## THE MAPPING
- *
- * | tag           | version      | what it is                       |
- * |---------------|--------------|----------------------------------|
- * | `v2.0.0b`     | `2.0.0-b`    | the first beta of 2.0.0          |
- * | `v2.0.0b2`    | `2.0.0-b.2`  | the second, and so on            |
- * | `v2.0.0RC`    | `2.0.0-rc`   | the first release candidate      |
- * | `v2.0.0RC2`   | `2.0.0-rc.2` | the RC cycle repeats — TASK-151  |
- * | `v2.2.0`      | `2.2.0`      | everything that is not those     |
- *
- * ⛔ **`b` and `RC` exactly, in that case.** ⚠ Accepting `rc` as well would
- * give two different tags that mean one version — and two releases claiming the
- * same version is the one thing an updater cannot be asked to resolve.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * ⛔ A tag carrying the owner's pre-release marker. The number is optional
- * because the first beta is `v2.0.0b`, not `v2.0.0b1`.
+ * ⛔ The shelved spelling (2026-09-16 to the merge): `v1.0.0b`, `v1.0.0RC2`.
+ * Matched only to be refused with the spelling that replaced it.
  */
-const OWNER_TAG = /^(\d+\.\d+\.\d+)(b|RC)(\d*)$/;
-
-/** What each marker becomes in semver. ⚠ Lowercase — semver is case sensitive. */
-const MARKER = { b: 'b', RC: 'rc' };
+const SHELVED_TAG = /^(\d+\.\d+\.\d+)(b|RC)(\d*)$/;
 
 /**
- * ⚠ Deliberately narrow. This is not a general semver validator — it is "does
- * this look like the thing `Cargo.toml` will accept", used to say so before a
- * release rather than after one.
+ * ⛔⛔ **THE LADDER'S GRAMMAR, AND THE ONE RULE A TAG'S VERSION MEETS.** A
+ * release `X.Y.Z`, or a beta or a release candidate of one, numbered or not:
+ * `1.0.0-beta`, `1.0.0-beta.2`, `1.0.0-rc.1`. Everything Cargo and the updater
+ * need (semver, so no leading zero in any number) and nothing the ladder has
+ * no rung for (`-alpha`, build metadata, `-rc2`).
  */
-const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const LADDER_VERSION =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:beta|rc)(?:\.(?:0|[1-9]\d*))?)?$/;
 
 /**
  * The version each manifest declares.
@@ -133,45 +112,24 @@ function workspaceVersionOf(toml) {
 }
 
 /**
- * ⛔⛔ **THE TAG THE OWNER TYPES → THE VERSION EVERYTHING ELSE USES.**
+ * ⛔⛔ **THE TAG THE OWNER TYPES → THE VERSION EVERYTHING ELSE USES.** The
+ * leading `v` comes off, and nothing else changes.
  *
- * See the table in this file's header. A tag that carries no marker loses only
- * its leading `v`; one that does is translated into a semver pre-release.
- *
- * @param {string} tag e.g. `v2.0.0RC`
- * @returns {string} e.g. `2.0.0-rc`
+ * @param {string} tag e.g. `v1.0.0-rc.2`
+ * @returns {string} e.g. `1.0.0-rc.2`
  */
 export function versionOf(tag) {
-  const bare = tag.startsWith('v') ? tag.slice(1) : tag;
-
-  const owner = OWNER_TAG.exec(bare);
-  if (owner === null) return bare;
-
-  const [, release, marker, number] = owner;
-  // ⚠ `.2` rather than `2`: `1.0.0-rc2` would sort as the single identifier
-  // "rc2", and "rc10" would then come BEFORE "rc2" because identifiers that are
-  // not all digits compare as text. Splitting the number into its own numeric
-  // field is what makes rc10 newer than rc2.
-  return `${release}-${MARKER[marker]}${number === '' ? '' : `.${number}`}`;
+  return tag.startsWith('v') ? tag.slice(1) : tag;
 }
 
 /**
  * The inverse, for naming the release a workspace version belongs on.
  *
- * ⚠ **Not every semver has a tag under this scheme** — `1.0.0-alpha.1` is a
- * perfectly good version that the owner's naming has no spelling for. It comes
- * back as a plain `v`-prefixed tag rather than being mangled into one.
- *
- * @param {string} version e.g. `2.0.0-rc.2`
- * @returns {string} e.g. `v2.0.0RC2`
+ * @param {string} version e.g. `1.0.0-beta.1`
+ * @returns {string} e.g. `v1.0.0-beta.1`
  */
 export function tagOf(version) {
-  const match = /^(\d+\.\d+\.\d+)-(b|rc)(?:\.(\d+))?$/.exec(version);
-  if (match === null) return `v${version}`;
-
-  const [, release, marker, number] = match;
-  const spelt = marker === 'rc' ? 'RC' : 'b';
-  return `v${release}${spelt}${number ?? ''}`;
+  return `v${version}`;
 }
 
 /**
@@ -204,20 +162,27 @@ export function versionProblems({ tag, npm, cargo }) {
     );
   }
 
-  const version = versionOf(tag);
-
-  // ⛔⛔ **THE CASE THIS FILE WAS WRITTEN FOR.** `v1.0.0rc` is not the scheme,
-  // and left alone it would sail through as the literal version `1.0.0rc` —
-  // which Cargo refuses and the updater cannot parse. ▶ Caught here, where it
-  // costs a re-type, rather than at the bundling step of a 90-minute build.
-  if (!SEMVER.test(version)) {
+  // ⛔⛔ **One rule** (`LADDER_VERSION`); the message says which way it failed.
+  // ⚠ A shelved spelling still names the version it meant, so the manifests are
+  // compared against that too: every disagreement at once.
+  let version = versionOf(tag);
+  if (!LADDER_VERSION.test(version)) {
+    const shelved = SHELVED_TAG.exec(version);
+    if (shelved === null) {
+      problems.push(
+        `⛔⛔ "${tag}" gives the version "${version}", which the ladder cannot carry. Cargo and ` +
+          'the updater need semver, and nobody is offered an update they cannot compare. ' +
+          'The scheme is a plain version like v0.7.0, or v1.0.0-beta.1 / v1.0.0-rc.1 for a ' +
+          'beta or a release candidate.',
+      );
+      return problems;
+    }
+    const [, release, marker, number] = shelved;
+    version = `${release}-${marker === 'RC' ? 'rc' : 'beta'}${number === '' ? '' : `.${Number(number)}`}`;
     problems.push(
-      `⛔⛔ "${tag}" gives the version "${version}", which is not semver — Cargo refuses it ` +
-        'and the updater cannot compare it, so nobody is ever offered the update. ' +
-        'The scheme is a plain version like v2.2.0, or v2.0.0b / v2.0.0RC for a ' +
-        'beta or a release candidate. ⚠ "b" and "RC" exactly, in that case.',
+      `⛔⛔ "${tag}" is the shelved spelling. Since the merge the ladder writes it "v${version}" ` +
+        "(the fleet's spelling, TASK-301 (a)), and one version is never given two tags.",
     );
-    return problems;
   }
 
   if (npm === undefined) {
@@ -236,7 +201,7 @@ export function versionProblems({ tag, npm, cargo }) {
 }
 
 /**
- * Does this semver carry a pre-release suffix — `1.0.0-rc`, `1.0.0-b.2`?
+ * Does this semver carry a pre-release suffix — `1.0.0-rc`, `1.0.0-beta.2`?
  *
  * ⚠ A hyphen straight after the patch number, and nothing else: `+build`
  * metadata is not a pre-release, and a version that is not semver at all is not

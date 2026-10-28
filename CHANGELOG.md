@@ -3877,6 +3877,16 @@ hashed, and then **retained rather than published**.
 | `v0.5.5` | The room, live — voice, video, screen share, Takeover, Kumite, the Split Sheet |
 | `v0.6.0` | Identity — the Lyric Lane, Session Timelapse, session cards, the credits page |
 | `v0.6.5` | The family look, the same in every Freally app — Blender-rendered knobs, faders and buttons, light and dark on Freally green, interface sounds and a dark title bar — and one instrument library shared with Freally MIDI Master |
-| `v1.0.0b` | The public beta, the auto-updater, the docs site and the illustrated manual |
-| `v1.0.0RC` | Hardening, optimisation and the full review sweep, aimed by the beta |
-| `v1.0.0` | Stable — and the first downloads that have ever existed |
+| `v0.7.0` | One engine — the shared audio and instrument crates pinned at one tag, the next rungs' foundations brought in, and the Freally family's cursor and toggles |
+| `v0.8.0` | Freally MIDI Master, Flipcopy and Takelight in the box — stock plugins in the browser with a tutorial, MIDI Master's songs dragged onto the arrangement, and exports that carry hosted plugins |
+| `v0.9.0` | The stage — 3D hands that play any MIDI track, new voices, an amp and a drum machine, and the instrument browser |
+| `v0.10.0` | Sheets — engraved notation, guitar TAB, the sheet reader, lyrics under the staff, and the PDF |
+| `v0.11.0` | Lessons — fifteen courses, Show me, and live listening through your own input, graded |
+| `v0.12.0` | The studio's own — pitch moves, time stretch, live analysis, a doubler and a ducker, a master for each destination, and the final checks |
+| `v0.13.0` | MixSir — the mix on your phone, paired from a QR code |
+| `v0.14.0` | New devices, wave one — the low end and the groove |
+| `v0.15.0` | New devices, wave two — instruments for the sound designer |
+| `v0.16.0` | New devices, wave three — a record button that reaches back in time, and find-similar across your sounds |
+| `v1.0.0-beta` | The beta — a new feature freeze, the whole app in one look and 18 languages, and this site rewritten. It repeats until the testing is done. No downloads on this page |
+| `v1.0.0-rc` | The release candidate — hardening, the full review sweep, and every feature tested in the release app, in Windows' engine and in macOS's and Linux's. It repeats until one survives clean |
+| `v1.0.0` | Stable and free, with Freally MIDI Master, Flipcopy and Takelight inside. Downloads open later |

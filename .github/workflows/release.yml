@@ -74,12 +74,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        # ⛔⛔ **THE EXAMPLE IS THE OWNER'S SCHEME, AND IT DID NOT USED TO BE.**
-        # ▶ It said `v1.0.0-rc.1`, which `scripts/lib/version.mjs` REFUSES —
-        # the scheme is `v1.0.0RC`, `v2.0.0b`, `v2.5.0`. An example that fails
-        # the very gate the next job runs is worse than no example: it is the
-        # first thing somebody copies.
-        description: 'The tag whose draft release is ready to finish, e.g. v1.0.0RC'
+        # ⛔⛔ **THE EXAMPLE IS THE LADDER'S SCHEME.** Since the merge
+        # (2026-10-27) that is the fleet's spelling: `v0.7.0`, `v1.0.0-beta.1`,
+        # `v1.0.0-rc.1`, and `scripts/lib/version.mjs` refuses the shelved
+        # `v1.0.0RC` / `v2.0.0b`. An example that fails the very gate the next
+        # job runs is worse than no example: it is the first thing somebody copies.
+        description: 'The tag whose draft release is ready to finish, e.g. v1.0.0-rc.1'
         type: string
         required: true
       platforms:
@@ -121,9 +121,9 @@ jobs:
   # ▶ The comparison itself is `scripts/lib/version.mjs`, unit tested in
   # `scripts/version.test.mjs`. It used to be shell right here, where the only
   # way to exercise it was to push a tag that was wrong on purpose — so it never
-  # was exercised. ⚠ It also now has to do real work: the owner's tag scheme
-  # (`v2.0.0b`, `v2.0.0RC`) is NOT semver, and Cargo refuses those strings
-  # outright, so the tag is translated rather than just stripped of its `v`.
+  # was exercised. ⚠ It does real work: a tag must be one the ladder can carry
+  # (`v0.7.0`, `v1.0.0-beta.N`, `v1.0.0-rc.N`), and the shelved `v1.0.0RC` /
+  # `v2.0.0b` spelling, which Cargo refuses, is refused by name.
   version:
     name: the tag matches the version
     runs-on: ubuntu-latest
@@ -345,18 +345,24 @@ jobs:
       #     gh release edit <tag> --draft=false --latest         (a stable rung)
       # ⛔ A STABLE rung must never be --prerelease: releases/latest skips
       # pre-releases, and releases/latest is the URL every installed updater asks.
+      # ⚠ Decided on the VERSION the `version` job validated, by semver's own
+      # rule: a ladder version carries a hyphen exactly when it is a beta or an
+      # RC (`scripts/version.test.mjs` › *the publish hint*). It matched the
+      # shelved `*RC` / `*b` on the tag until 2026-10-28, which sent
+      # `v1.0.0-rc.1` to `--latest`.
       - name: What is left for a human
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
           echo "✅ $TAG is complete, verified, and still a DRAFT."
           echo
           echo "Nothing is downloadable by anybody yet. To release it:"
           echo
-          case "$TAG" in
-            *b|*b[0-9]*|*RC|*RC[0-9]*)
+          case "$VERSION" in
+            *-*)
               echo "    gh release edit $TAG --draft=false --prerelease" ;;
             *)
               echo "    gh release edit $TAG --draft=false --latest"

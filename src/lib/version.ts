@@ -1,21 +1,20 @@
 /**
- * ⛔⛔ **THE VERSION THE PRODUCT *IS*, SPELLED THE WAY THE OWNER NAMES IT.**
+ * ⛔⛔ **THE VERSION THE PRODUCT *IS*, SPELLED THE WAY ITS TAG IS.**
  *
- * ▶ Owner's scheme, 2026-09-16: a full version gets a beta and a release
- * candidate — `v2.0.0b`, `v2.0.0RC` — and everything else is plain, `v2.2.0`.
- * That is what goes on the git tag, on the release page, and on the titlebar.
+ * ▶ Since the merge (owner, 2026-10-27, TASK-301 (a)) the ladder uses the
+ * fleet's spelling: a tag is the version with a `v` in front, `v0.7.0`,
+ * `v1.0.0-beta.1`, `v1.0.0-rc.2`. That is what goes on the git tag, on the
+ * release page and on the titlebar. (Until then the owner's scheme was
+ * `v1.0.0RC` / `v2.0.0b`, translated from `1.0.0-rc` / `2.0.0-b`; the one tag it
+ * made is shelved.)
  *
- * ⛔ **It cannot be what the manifests carry.** Cargo versions are semver and
- * semver spells a pre-release with a hyphen: `cargo metadata` rejects `1.0.0RC`
- * outright (verified 2026-09-16), and the updater parses `latest.json`'s
- * `version` as semver to decide what is newer. So the workspace is `1.0.0-rc`
- * and this turns that back into `v1.0.0RC` for the one place a person reads it.
+ * ## ⛔ TWO COPIES OF ONE LINE, AND WHY THEY STAY TWO
  *
- * ## ⛔⛔ THERE ARE TWO IMPLEMENTATIONS OF THIS MAPPING AND THAT IS DELIBERATE
- *
- * `scripts/lib/version.mjs` owns the build-time half — it decides which tag a
- * release is cut under. This owns the display half, inside the bundle, where a
- * Node script cannot reach.
+ * `scripts/lib/version.mjs` owns the build-time half: it decides which tag a
+ * release is cut under. It reads the manifests with `node:fs`, so the bundle
+ * cannot import it, and this is the display half. Since the merge both are a
+ * `v` in front of the version; they stay one named function each so the
+ * titlebar and the release can only change together.
  *
  * ⚠ **`src/lib/version.test.ts` drives BOTH and asserts they agree**, over the
  * whole table, in both directions. ▶ That gate is the only reason a second copy
@@ -26,20 +25,9 @@
 /**
  * The tag a workspace version belongs on.
  *
- * ⚠ **A version the scheme has no spelling for comes back as a plain `v` tag**
- * rather than being mangled into one that means something else. `1.0.0-alpha.1`
- * is a perfectly good version the owner's naming simply has no word for.
- *
- * @param version e.g. `1.0.0-rc` or `1.0.0-rc.2`
- * @returns e.g. `v1.0.0RC` or `v1.0.0RC2`
+ * @param version e.g. `1.0.0-rc.2`
+ * @returns e.g. `v1.0.0-rc.2`
  */
 export function tagOf(version: string): string {
-  const match = /^(\d+\.\d+\.\d+)-(b|rc)(?:\.(\d+))?$/.exec(version);
-  if (match === null) return `v${version}`;
-
-  const [, release, marker, number] = match;
-  // ⚠ Uppercase `RC`, lowercase `b` — the scheme's own spelling, and the thing
-  // `versionProblems` refuses a tag for getting wrong.
-  const spelt = marker === 'rc' ? 'RC' : 'b';
-  return `v${release}${spelt}${number ?? ''}`;
+  return `v${version}`;
 }

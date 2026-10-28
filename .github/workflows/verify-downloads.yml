@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'The release tag to check, e.g. v1.0.0b'
+        description: 'The release tag to check, e.g. v1.0.0-beta.1'
         type: string
         required: true
   # ⚠ Also whenever a release is edited or published by hand, which is exactly

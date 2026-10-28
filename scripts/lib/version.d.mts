@@ -13,10 +13,10 @@
  * JSDoc is already its documentation.
  */
 
-/** The tag the owner types → the semver everything else uses. `v2.0.0RC` → `2.0.0-rc`. */
+/** The tag → the version everything else uses: the leading `v` off. `v1.0.0-rc.2` → `1.0.0-rc.2`. */
 export function versionOf(tag: string): string;
 
-/** The inverse. `2.0.0-rc` → `v2.0.0RC`. */
+/** The inverse. `1.0.0-rc.2` → `v1.0.0-rc.2`. */
 export function tagOf(version: string): string;
 
 /** What `package.json` and `Cargo.toml` each declare. */

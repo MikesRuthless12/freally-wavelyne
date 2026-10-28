@@ -18,19 +18,15 @@ import { tagOf as tagOfMjs, versionOf } from '../../scripts/lib/version.mjs';
 
 import { tagOf } from './version';
 
-/** Every shape the owner's scheme defines, plus the ones it deliberately does not. */
+/** Every shape the merged ladder defines. */
 const VERSIONS = [
+  '0.7.0',
+  '0.16.0',
+  '1.0.0-beta',
+  '1.0.0-beta.2',
   '1.0.0-rc',
-  '1.0.0-rc.2',
   '1.0.0-rc.10',
-  '2.0.0-b',
-  '2.0.0-b.3',
   '2.2.0',
-  '0.5.5',
-  '10.20.30',
-  // ⚠ Outside the scheme on purpose — both sides must fall back the same way.
-  '1.0.0-alpha.1',
-  '1.0.0-rc.beta',
 ];
 
 describe('the tag scheme, across both implementations', () => {
@@ -38,13 +34,14 @@ describe('the tag scheme, across both implementations', () => {
     expect(tagOf(version)).toBe(tagOfMjs(version));
   });
 
-  // ⛔ The pairs the owner actually named, asserted as literals so a change to
-  // BOTH implementations still has to be deliberate.
-  it('spells the owner’s scheme', () => {
-    expect(tagOf('1.0.0-rc')).toBe('v1.0.0RC');
-    expect(tagOf('2.0.0-b')).toBe('v2.0.0b');
-    expect(tagOf('1.0.0-rc.2')).toBe('v1.0.0RC2');
-    expect(tagOf('2.2.0')).toBe('v2.2.0');
+  // ⛔ The pairs the ladder actually uses (the fleet's spelling, since the
+  // merge), asserted as literals so a change to BOTH implementations still
+  // has to be deliberate.
+  it('spells the merged ladder', () => {
+    expect(tagOf('0.7.0')).toBe('v0.7.0');
+    expect(tagOf('1.0.0-beta.1')).toBe('v1.0.0-beta.1');
+    expect(tagOf('1.0.0-rc')).toBe('v1.0.0-rc');
+    expect(tagOf('1.0.0-rc.2')).toBe('v1.0.0-rc.2');
   });
 
   /**
@@ -54,10 +51,5 @@ describe('the tag scheme, across both implementations', () => {
    */
   it.each(VERSIONS)('%s survives a round trip through the build-time half', (version) => {
     expect(versionOf(tagOf(version))).toBe(version);
-  });
-
-  // ⚠ A version the scheme cannot spell is passed through, not mangled.
-  it('leaves an unspellable version alone', () => {
-    expect(tagOf('1.0.0-alpha.1')).toBe('v1.0.0-alpha.1');
   });
 });

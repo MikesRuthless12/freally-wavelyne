@@ -9,7 +9,7 @@
  * only way to exercise it was to push a tag that was wrong on purpose.
  *
  * ```
- * node scripts/check-version.mjs --tag v1.0.0RC
+ * node scripts/check-version.mjs --tag v1.0.0-rc.1
  * ```
  *
  * ⚠ Prints the version on stdout when it agrees, so a caller can read it back
@@ -27,7 +27,7 @@ const index = process.argv.indexOf('--tag');
 const tag = index === -1 || index === process.argv.length - 1 ? undefined : process.argv[index + 1];
 
 if (tag === undefined) {
-  process.stderr.write('\n  · ⛔ --tag is required, e.g. --tag v1.0.0RC\n');
+  process.stderr.write('\n  · ⛔ --tag is required, e.g. --tag v1.0.0-rc.1\n');
   process.exit(1);
 }
 

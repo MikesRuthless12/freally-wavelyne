@@ -323,7 +323,7 @@ export function buildManifest({
   if (typeof version !== 'string' || version.trim() === '') {
     problems.push('⛔ no version was given, and an updater compares versions');
   }
-  // ⚠ A leading `v` is the tag, not the version. `1.0.0b` vs `v1.0.0b` is a
+  // ⚠ A leading `v` is the tag, not the version. `1.0.0-rc.1` vs `v1.0.0-rc.1` is a
   // comparison that never says "newer", so every installation stays put.
   if (typeof version === 'string' && version.startsWith('v')) {
     problems.push(

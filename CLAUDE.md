@@ -78,10 +78,10 @@ So a Reticle verdict here comes from a **browser** against `npm run dev`, never 
 
 Making it work in the window would require `freezePrototype: false`. There is no dev-only variant the way `devCsp` exists for CSP, so that would weaken the shipped app too — an owner's decision, not a default.
 
-## ⛔ Playwright is off in `ci:local` and `ci:linux` until the owner turns it back on
+## ⛔ Playwright's three old gates stay off in `ci:local` and `ci:linux`, for good
 
-Owner, 2026-10-17: the runners take too long, so the three Playwright gates (`e2e`, `sweep`, `docs-shots`) are skipped by default and reported as `skip`. Every other gate still runs.
+Owner, 2026-10-17: the runners take too long, so the three Playwright gates (`e2e`, `sweep`, `docs-shots`) are skipped by default and reported as `skip`. Every other gate still runs. ⛔ **Owner, 2026-10-28: they stay off** (*"i don't want to turn the playwright gates back on, remember, we are doing the coverage.json stuff"*). This app's Playwright testing is the **`coverage.json` app leg**, Freally Handscore's way: `npm run test:e2e:app`, one spec per feature of `e2e/app/coverage.json`, on the release app over CDP. It is built in Phase MR and run in full at `v1.0.0`, `v2.0.0` and `v3.0.0`, with its WebKit run at the same three (`docs/product-roadmap.md` › *THE WEBKIT LEG › Freally Wavelyne: three times*). Every closeout adds its phase's features to `coverage.json`.
 
-- **Write new tests where the runners collect them**: vitest beside the code (`src/**/*.test.ts(x)`, `scripts/**/*.test.mjs`) or a Rust `#[test]`. Both are picked up with no runner change. A new `e2e/*.spec.ts` runs only with `--playwright`, so don't make one the only check for a change.
-- `npm run ci:local -- --playwright` (same flag for `ci:linux` and `ci:all`) runs them for one run. Only the owner decides when they come back by default: `PLAYWRIGHT_BY_DEFAULT` in `scripts/lib/ci-plan.mjs`.
+- **Write new tests where the runners collect them**: vitest beside the code (`src/**/*.test.ts(x)`, `scripts/**/*.test.mjs`) or a Rust `#[test]`. Both are picked up with no runner change. Never make a new `e2e/*.spec.ts` the check for a change. A feature's end-to-end proof is its `coverage.json` entry, whose spec is written with the app leg.
+- `PLAYWRIGHT_BY_DEFAULT` in `scripts/lib/ci-plan.mjs` stays `false`, and **never suggest `--playwright`** to turn the old three back on. The WebKit gate runs by name (`--only="e2e (Playwright, WebKit)"`), over `coverage.json` only.
 

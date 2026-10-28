@@ -19,10 +19,10 @@
  *
  * ```
  * node scripts/build-updater-manifest.mjs --extract-notes \
- *   --changelog CHANGELOG.md --version 1.0.0-rc --out notes.md
+ *   --changelog CHANGELOG.md --version 1.0.0-rc.1 --out notes.md
  *
  * node scripts/build-updater-manifest.mjs --build \
- *   --dir dist/release --version 1.0.0-rc --tag v1.0.0RC \
+ *   --dir dist/release --version 1.0.0-rc.1 --tag v1.0.0-rc.1 \
  *   --notes-file notes.md --out latest.json \
  *   --platforms windows-x86_64
  *

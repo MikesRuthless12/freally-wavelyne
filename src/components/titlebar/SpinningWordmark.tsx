@@ -80,12 +80,11 @@ function layerColour(depth: number): string {
 
 export function SpinningWordmark({ version }: { readonly version: string }) {
   /**
-   * ⛔ **`v1.0.0RC`, not `v1.0.0-rc`.** The workspace has to carry semver or
-   * Cargo refuses it outright and the updater cannot compare it — so the
-   * manifests say `1.0.0-rc` and `tagOf` puts it back into the owner's own
-   * spelling for the one place a person reads it. ⚠ `src/lib/version.test.ts`
-   * drives this against `scripts/lib/version.mjs`, so the titlebar and the tag a
-   * release is cut under cannot drift apart.
+   * ⛔ **The tag, as the release is cut under it** (`v1.0.0-rc.2`). Since the
+   * merge the ladder's tag is the version with a `v` in front (the shelved
+   * `v1.0.0RC` spelling is refused). ⚠ `src/lib/version.test.ts` drives `tagOf`
+   * against `scripts/lib/version.mjs`, so the titlebar and the tag a release is
+   * cut under cannot drift apart.
    */
   const tag = tagOf(version);
 

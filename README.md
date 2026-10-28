@@ -14,11 +14,11 @@ Windows · macOS · Linux
 
 ---
 
-> **Status: `v1.0.0` is built and in the owner's testing. There are no
-> downloads.** Wavelyne will be **sold through Polar** — a trial
-> version and a paid version — and its installers are **never public**
-> (owner, 2026-10-09). Until sales are switched on, nothing in the build asks
-> for payment.
+> **Status: Wavelyne is growing into a larger free DAW, rung by rung, and
+> `v0.7.0` is next.** The `v1.0.0` that was in the owner's testing is shelved
+> (its tag is kept and was never published); the road to the new `v1.0.0` is
+> [the ladder](CHANGELOG.md#the-ladder). **There are no downloads**, and there
+> won't be at `v1.0.0` until the owner decides.
 >
 > ⚠ **The Windows installers are not code-signed** (`packaging/SIGNING_UPGRADE.md`),
 > so SmartScreen says *"Windows protected your PC"* the first time: **More
@@ -27,8 +27,8 @@ Windows · macOS · Linux
 > **macOS and Linux follow in a later release**, built from source meanwhile —
 > see [Building from source](#building-from-source).
 >
-> **Feature freeze — 11 September 2026, through `v1.0.0`.** What 1.0 does is
-> closed; ideas that arrived during the beta have version numbers after it.
+> **The feature freeze of 11 September 2026 is lifted** while the new rungs
+> are built, and declared again at the `v1.0.0` beta.
 >
 > **What Wavelyne is:** a **standalone desktop application** for Windows, macOS and
 > Linux. It installs, it runs offline, and it needs no browser and no account.
@@ -38,10 +38,9 @@ Windows · macOS · Linux
 > gate is already in the build, but **there is no web app to use today** and
 > nothing on any site links to one. When there is, it will be said here first.
 >
-> **It is free for now.** No tier, no account, no licence key, no in-app
-> purchase, no advertising today. ⚠ The owner plans a **trial version and a paid
-> version** later, sold through Polar (2026-10-09); until he turns that
-> on, nothing in the build asks for payment.
+> **It is free.** No tier, no account, no licence key, no in-app purchase, no
+> advertising, and nothing in the build asks for payment. Every Freally product
+> is free (the owner, 2026-10-27).
 >
 > **It contains no AI.** No model, no inference, no training, no "smart"
 > anything — and that is enforced by a build gate
